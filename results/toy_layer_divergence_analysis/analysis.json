@@ -1,0 +1,134 @@
+{
+  "layers": [
+    {
+      "layer": 0,
+      "input_hidden_error": 0.0,
+      "post_attention_error": 0.0,
+      "post_mlp_error": 0.0,
+      "affine_hidden_test_error": 6.669289578117779e-10,
+      "target_projection_key_error": 0.0,
+      "target_projection_value_error": 0.0,
+      "mapped_key_train_error": 4.5468782812820444e-09,
+      "mapped_key_test_error": 4.7475501180633435e-09,
+      "mapped_value_train_error": 3.984499736216075e-09,
+      "mapped_value_test_error": 4.053136512024474e-09,
+      "key_design_condition_number": 87.3573309053753
+    },
+    {
+      "layer": 1,
+      "input_hidden_error": 0.0,
+      "post_attention_error": 0.109237536894968,
+      "post_mlp_error": 0.13426505786987927,
+      "affine_hidden_test_error": 1.1580982019098953e-09,
+      "target_projection_key_error": 0.0,
+      "target_projection_value_error": 0.0,
+      "mapped_key_train_error": 1.9853016545635473e-07,
+      "mapped_key_test_error": 2.2247627381545474e-07,
+      "mapped_value_train_error": 2.2167664778489776e-08,
+      "mapped_value_test_error": 2.1975358911723446e-08,
+      "key_design_condition_number": 389.86949012568994
+    },
+    {
+      "layer": 2,
+      "input_hidden_error": 0.13773275007490599,
+      "post_attention_error": 0.17340242876174797,
+      "post_mlp_error": 0.18366318402428894,
+      "affine_hidden_test_error": 0.08576388089858791,
+      "target_projection_key_error": 0.13319237315403365,
+      "target_projection_value_error": 0.14749245588935092,
+      "mapped_key_train_error": 0.07978758252093278,
+      "mapped_key_test_error": 0.08153495473845734,
+      "mapped_value_train_error": 0.08661713808266981,
+      "mapped_value_test_error": 0.08891805935697028,
+      "key_design_condition_number": 160.62039199613076
+    },
+    {
+      "layer": 3,
+      "input_hidden_error": 0.1862736933097493,
+      "post_attention_error": 0.21277324440434656,
+      "post_mlp_error": 0.22086178041298252,
+      "affine_hidden_test_error": 0.12116619993391446,
+      "target_projection_key_error": 0.18822824331549484,
+      "target_projection_value_error": 0.18128268536782552,
+      "mapped_key_train_error": 0.11181197574964385,
+      "mapped_key_test_error": 0.11833194051782137,
+      "mapped_value_train_error": 0.10933654100183476,
+      "mapped_value_test_error": 0.11725269272259965,
+      "key_design_condition_number": 5944.132323415715
+    }
+  ],
+  "interventions": [
+    {
+      "variant": "raw source",
+      "logit_error": 0.14784226821750368,
+      "top1_agreement": 0.7916666666666666
+    },
+    {
+      "variant": "mapped",
+      "logit_error": 0.05365033006005596,
+      "top1_agreement": 0.9791666666666666
+    },
+    {
+      "variant": "+ true L2",
+      "logit_error": 0.04127638647256965,
+      "top1_agreement": 1.0
+    },
+    {
+      "variant": "+ true L3",
+      "logit_error": 0.030483072426856866,
+      "top1_agreement": 1.0
+    },
+    {
+      "variant": "+ true L2\u2013L3",
+      "logit_error": 3.722361715116926e-08,
+      "top1_agreement": 1.0
+    },
+    {
+      "variant": "full target",
+      "logit_error": 4.697931234387311e-16,
+      "top1_agreement": 1.0
+    }
+  ],
+  "ridge_sweep": [
+    {
+      "ridge": 0.0,
+      "logit_error": 0.05365001629567564,
+      "top1_agreement": 0.9791666666666666
+    },
+    {
+      "ridge": 1e-08,
+      "logit_error": 0.053650019437812474,
+      "top1_agreement": 0.9791666666666666
+    },
+    {
+      "ridge": 1e-06,
+      "logit_error": 0.05365033006005596,
+      "top1_agreement": 0.9791666666666666
+    },
+    {
+      "ridge": 0.0001,
+      "logit_error": 0.05367730777208938,
+      "top1_agreement": 0.9791666666666666
+    },
+    {
+      "ridge": 0.01,
+      "logit_error": 0.05384773432866031,
+      "top1_agreement": 0.9791666666666666
+    },
+    {
+      "ridge": 0.1,
+      "logit_error": 0.05404098889494019,
+      "top1_agreement": 0.9791666666666666
+    },
+    {
+      "ridge": 1.0,
+      "logit_error": 0.054633669718619104,
+      "top1_agreement": 0.9583333333333334
+    },
+    {
+      "ridge": 10.0,
+      "logit_error": 0.0590578126356428,
+      "top1_agreement": 0.9791666666666666
+    }
+  ]
+}
