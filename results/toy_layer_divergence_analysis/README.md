@@ -87,7 +87,7 @@ This creates useful hybrid choices:
 3. Compute the target layer-2 K/V projections.
 4. Keep the mapped layer-3 cache.
 
-The oracle analogue reached **100% top-1** and reduced logit error to **4.13%**. This is the most promising lower-compute hybrid, but it must be tested across seeds and rollouts because 48/48 is a noisy discrete result.
+The actual partial-recompute implementation reached **100% top-1**, produced an exactly correct layer-2 anchor cache, and reduced logit error to **4.13%** while retaining the mapped layer-3 cache. This is the most promising lower-compute hybrid, but it must be tested across seeds and rollouts because 48/48 is a noisy discrete result.
 
 ### Option B: recompute through the layer-3 cache anchor
 
@@ -95,7 +95,7 @@ The oracle analogue reached **100% top-1** and reduced logit error to **4.13%**.
 2. Compute exact layer-3 K/V projections.
 3. Continue target decoding.
 
-This constructs exact caches for layers 1–3 without needing to run layer 3's prefix attention/MLP or final LM head. In this toy construction, it should reproduce target decoding almost exactly. It saves less compute than mapping but is much safer.
+This was also executed rather than only inferred: the recomputed layer-3 anchor cache had **zero measured cache error**, end-to-end logit error fell to `3.16e-9`, and agreement was **100%**. It constructs exact caches for layers 1–3 without needing to run layer 3's prefix attention/MLP or final LM head. It saves less compute than mapping but is much safer.
 
 ### Important clarification
 
@@ -153,5 +153,6 @@ The best practical response is not to “fix” the cache matrix indefinitely. I
 - `layer_diagnostics.csv`: per-layer causal diagnostics
 - `cache_interventions.csv`: oracle layer-replacement results
 - `ridge_sweep.csv`: regularization sensitivity results
+- `suffix_recomputation.csv`: executed partial target-prefill results
 - `layer_divergence_analysis.svg`: vector graph
 - `generate.py`: deterministic analysis generator

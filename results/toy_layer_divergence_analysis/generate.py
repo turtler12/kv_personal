@@ -93,6 +93,43 @@ def cache_kind_error(observed: KvCache, expected: KvCache, layer: int, kind: str
     return _nrmse(left, right)
 
 
+def recompute_target_cache_through(
+    model: ToyDecoder,
+    boundary_hidden: np.ndarray,
+    base_cache: KvCache,
+    *,
+    start_layer: int,
+    through_cache_layer: int,
+) -> KvCache:
+    """Actually compute a target-cache prefix from an exact shared boundary.
+
+    Blocks before ``through_cache_layer`` are fully evaluated to construct the next
+    target hidden state. At the final layer only K/V projections are needed.
+    """
+    hidden = np.asarray(boundary_hidden, dtype=np.float64)
+    positions = np.arange(hidden.shape[0], dtype=np.float64)
+    mask = np.triu(np.ones((len(hidden), len(hidden)), dtype=bool), k=1)
+    layers = list(base_cache)
+    for index in range(start_layer, through_cache_layer + 1):
+        layer = model.layers[index]
+        normalized = _rms_norm(hidden)
+        queries = _apply_rope(_split_heads(normalized @ layer.w_q, model.config), positions)
+        keys = _apply_rope(_split_heads(normalized @ layer.w_k, model.config), positions)
+        values = _split_heads(normalized @ layer.w_v, model.config)
+        layers[index] = LayerCache(keys, values)
+        if index == through_cache_layer:
+            break
+        scores = np.einsum("thd,shd->hts", queries, keys, optimize=True)
+        scores = scores / math.sqrt(model.config.head_dim)
+        scores = np.where(mask[np.newaxis, :, :], -1e30, scores)
+        probabilities = _softmax(scores, axis=-1)
+        context = np.einsum("hts,shd->thd", probabilities, values, optimize=True)
+        hidden = hidden + _merge_heads(context) @ layer.w_o
+        mlp_input = _rms_norm(hidden)
+        hidden = hidden + _gelu(mlp_input @ layer.w_up) @ layer.w_down
+    return tuple(layers)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     config = ToyConfig()
@@ -205,6 +242,30 @@ def main() -> None:
             "top1_agreement": float(np.mean(agreements)),
         })
 
+    recomputation: list[dict[str, float | str]] = []
+    for through_layer in (2, 3):
+        errors, agreements, cache_errors = [], [], []
+        for index, prompt in enumerate(test):
+            cache = recompute_target_cache_through(
+                target,
+                source_test_traces[index][0].output,
+                mapped_test_caches[index],
+                start_layer=1,
+                through_cache_layer=through_layer,
+            )
+            expected = target.forward(prompt)[0][-1]
+            logits = target.decode_token(prompt[-1], cache)
+            errors.append(_nrmse(logits, expected))
+            agreements.append(float(np.argmax(logits) == np.argmax(expected)))
+            cache_errors.append(cache_kind_error(cache, target_test_caches[index], through_layer, "key"))
+            cache_errors.append(cache_kind_error(cache, target_test_caches[index], through_layer, "value"))
+        recomputation.append({
+            "variant": f"recompute through L{through_layer}",
+            "logit_error": float(np.mean(errors)),
+            "top1_agreement": float(np.mean(agreements)),
+            "anchor_cache_error": float(np.mean(cache_errors)),
+        })
+
     ridge_sweep: list[dict[str, float]] = []
     for ridge in (0.0, 1e-8, 1e-6, 1e-4, 1e-2, 0.1, 1.0, 10.0):
         ridge_maps = fit_cache_maps(source_train_caches, target_train_caches, ridge=ridge)
@@ -230,9 +291,17 @@ def main() -> None:
     with (OUT / "ridge_sweep.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(ridge_sweep[0]))
         writer.writeheader(); writer.writerows(ridge_sweep)
+    with (OUT / "suffix_recomputation.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(recomputation[0]))
+        writer.writeheader(); writer.writerows(recomputation)
     (OUT / "analysis.json").write_text(
         json.dumps(
-            {"layers": rows, "interventions": intervention, "ridge_sweep": ridge_sweep},
+            {
+                "layers": rows,
+                "interventions": intervention,
+                "suffix_recomputation": recomputation,
+                "ridge_sweep": ridge_sweep,
+            },
             indent=2,
         ),
         encoding="utf-8",

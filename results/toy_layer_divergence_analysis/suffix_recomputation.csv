@@ -1,0 +1,3 @@
+variant,logit_error,top1_agreement,anchor_cache_error
+recompute through L2,0.041276387863397455,1.0,0.0
+recompute through L3,3.1593588392422165e-09,1.0,0.0

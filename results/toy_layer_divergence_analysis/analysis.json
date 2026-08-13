@@ -89,6 +89,20 @@
       "top1_agreement": 1.0
     }
   ],
+  "suffix_recomputation": [
+    {
+      "variant": "recompute through L2",
+      "logit_error": 0.041276387863397455,
+      "top1_agreement": 1.0,
+      "anchor_cache_error": 0.0
+    },
+    {
+      "variant": "recompute through L3",
+      "logit_error": 3.1593588392422165e-09,
+      "top1_agreement": 1.0,
+      "anchor_cache_error": 0.0
+    }
+  ],
   "ridge_sweep": [
     {
       "ridge": 0.0,
