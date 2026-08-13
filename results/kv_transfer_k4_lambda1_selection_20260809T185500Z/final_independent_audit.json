@@ -1,0 +1,85 @@
+{
+  "artifact_integrity": {
+    "all_passed": true,
+    "current_local_sidecars_verified": 73,
+    "nfs_sidecars_verified": 23,
+    "prior_local_sidecars_verified": 72,
+    "self_sidecar_verified": true
+  },
+  "comparability": {
+    "all_evaluation_ids_byte_identical": true,
+    "baseline": "selected_k=1 from configured [1,2,4] sweep, not a separately forced-k1 run",
+    "failed_and_stabilized_k4_samples_layer_scores_and_positional_records_byte_identical": true,
+    "failed_to_stabilized_k4_only_config_delta": "lambda 0.01 -> 1.0"
+  },
+  "evaluation_sample_ids_sha256": {
+    "forced_k4_lambda0p01": "1e1bc9f48e4ae44886f98478259aaa02ea3acb7312666a5e75c235d008dbd1db",
+    "forced_k4_lambda1p0": "1e1bc9f48e4ae44886f98478259aaa02ea3acb7312666a5e75c235d008dbd1db",
+    "selected_k1": "1e1bc9f48e4ae44886f98478259aaa02ea3acb7312666a5e75c235d008dbd1db"
+  },
+  "fresh_nfs_public_report": {
+    "exit_code": 1,
+    "outcome": "quality_failure",
+    "output_sha256": "c678ac7270650a83f420dd2a3a4a8c5d6c888fe38677ff741eb7fc43a7538d7c",
+    "retention": 0.7641472868217056,
+    "top1": 0.62
+  },
+  "h100_full_suite": {
+    "errors": 0,
+    "failures": 0,
+    "junit_sha256": "e940869a00bd5469acdf0a47efa60f0ea97af41e0079cc7f2cf7cbca7591383f",
+    "skipped": 0,
+    "suite": "tests/real_kv_transfer",
+    "tests": 88
+  },
+  "known_serialization_issue": "Skipped latency is still represented by failing sentinel latency values in the verdict, while the outcome correctly remains quality_failure.",
+  "latency": {
+    "artifacts": 0,
+    "status": "skipped by fail-fast quality gate"
+  },
+  "reconstructed_metrics": {
+    "forced_k4_lambda0p01": {
+      "attention_cosine": 0.3166020669469227,
+      "floor_retention": -0.0953488372093023,
+      "hellaswag": 0.236,
+      "kl": 14.049336810318163,
+      "outcome": "quality_failure",
+      "perplexity": 5738823.477081901,
+      "piqa": 0.464,
+      "top1": 0.0,
+      "top5": 0.002
+    },
+    "forced_k4_lambda1p0": {
+      "attention_cosine": 0.7578272328951527,
+      "floor_retention": 0.7641472868217056,
+      "hellaswag": 0.512,
+      "kl": 1.1207567548877775,
+      "outcome": "quality_failure",
+      "perplexity": 17.074414577960457,
+      "piqa": 0.684,
+      "top1": 0.62,
+      "top5": 0.614
+    },
+    "selected_k1": {
+      "attention_cosine": 0.7935121425879853,
+      "floor_retention": 0.8510658914728683,
+      "hellaswag": 0.546,
+      "kl": 1.2605735367962085,
+      "outcome": "quality_failure",
+      "perplexity": 17.349601720076922,
+      "piqa": 0.702,
+      "top1": 0.61,
+      "top5": 0.594
+    }
+  },
+  "result": "Independent primary-artifact reconstruction, full H100 suite, Ruff, public NFS report, and checksums all corroborate the stabilized k4 quality_failure.",
+  "ruff": {
+    "passed": true,
+    "scope": [
+      "router/research/real_kv_transfer",
+      "tests/real_kv_transfer"
+    ]
+  },
+  "schema_version": "kv-transfer-final-independent-audit/v1",
+  "source_policy": "Metrics reconstructed only from primary evaluation.json and verdict.json artifacts; comparison/report summaries were not metric sources."
+}

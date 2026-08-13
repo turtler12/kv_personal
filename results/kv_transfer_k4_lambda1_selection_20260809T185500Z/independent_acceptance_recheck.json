@@ -1,0 +1,79 @@
+{
+  "baseline_label_note": {
+    "configured_k_candidates": [
+      1,
+      2,
+      4
+    ],
+    "configured_transfer_k": 4,
+    "evaluated_selected_k": 1,
+    "evidence": "results/kv_transfer_h100_20260809T084345Z/fit/selection.json",
+    "interpretation": "The baseline is the k=1 mapper selected from the original sweep, not a separately forced-k=1 configuration.",
+    "label": "selected k=1, lambda 0.01"
+  },
+  "comparison_matches_committed_public_full_evaluation": true,
+  "evaluation_sample_ids_sha256": {
+    "k1_lambda_0p01": "1e1bc9f48e4ae44886f98478259aaa02ea3acb7312666a5e75c235d008dbd1db",
+    "k4_lambda_0p01": "1e1bc9f48e4ae44886f98478259aaa02ea3acb7312666a5e75c235d008dbd1db",
+    "k4_lambda_1p0": "1e1bc9f48e4ae44886f98478259aaa02ea3acb7312666a5e75c235d008dbd1db"
+  },
+  "local_sha256_sidecars_verified": 70,
+  "metrics": {
+    "k1_lambda_0p01": {
+      "attention_output_cosine": 0.7935121425879853,
+      "hellaswag_accuracy": 0.546,
+      "mean_floor_normalized_task_retention": 0.8510658914728683,
+      "mean_raw_task_retention": 0.933920283920284,
+      "next_token_kl_from_oracle": 1.2605735367962085,
+      "next_token_top1_agreement": 0.61,
+      "next_token_top5_overlap": 0.594,
+      "piqa_accuracy": 0.702,
+      "prefix_perplexity": 17.349601720076922
+    },
+    "k4_lambda_0p01": {
+      "attention_output_cosine": 0.3166020669469227,
+      "hellaswag_accuracy": 0.236,
+      "mean_floor_normalized_task_retention": -0.0953488372093023,
+      "mean_raw_task_retention": 0.5121667121667122,
+      "next_token_kl_from_oracle": 14.049336810318163,
+      "next_token_top1_agreement": 0.0,
+      "next_token_top5_overlap": 0.002,
+      "piqa_accuracy": 0.464,
+      "prefix_perplexity": 5738823.477081901
+    },
+    "k4_lambda_1p0": {
+      "attention_output_cosine": 0.7578272328951527,
+      "hellaswag_accuracy": 0.512,
+      "mean_floor_normalized_task_retention": 0.7641472868217056,
+      "mean_raw_task_retention": 0.8931385931385932,
+      "next_token_kl_from_oracle": 1.1207567548877775,
+      "next_token_top1_agreement": 0.62,
+      "next_token_top5_overlap": 0.614,
+      "piqa_accuracy": 0.684,
+      "prefix_perplexity": 17.074414577960457
+    }
+  },
+  "nfs_integrity": {
+    "all_passed": true,
+    "latency_artifacts": 0,
+    "run_dir": "/home/ubuntu/kv/artifacts/qwen3-0p6b-to-1p7b-k4-lambda1-selection-20260809T185500Z",
+    "schema_version": "kv-transfer-nfs-integrity-independent/v1",
+    "sidecars_verified": 23,
+    "top1": 0.62,
+    "verdict": "quality_failure"
+  },
+  "observed_contradiction": "Report serializes missing latency as sentinel failures even though fail-fast skipped latency; final outcome is quality_failure, not latency_failure.",
+  "public_report": {
+    "byte_identical_to_committed_recheck": true,
+    "exit_code": 1,
+    "outcome": "quality_failure",
+    "output_sha256": "c678ac7270650a83f420dd2a3a4a8c5d6c888fe38677ff741eb7fc43a7538d7c"
+  },
+  "schema_version": "kv-transfer-independent-recheck/v1",
+  "source_policy": "reconstructed directly from evaluation.json and verdict.json; summary and Markdown excluded as metric sources",
+  "verdicts": {
+    "k1_lambda_0p01": "quality_failure",
+    "k4_lambda_0p01": "quality_failure",
+    "k4_lambda_1p0": "quality_failure"
+  }
+}

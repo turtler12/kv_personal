@@ -1,0 +1,251 @@
+{
+  "checks": [
+    {
+      "name": "all_requirement_ids_traced",
+      "observed": {
+        "missing": [],
+        "required": 41
+      },
+      "passed": true
+    },
+    {
+      "name": "stage_doctor_passed",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "stage_stage0_passed",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "stage_smoke_passed",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "stage_controls_passed",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "stage_capture_passed",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "stage_fit_passed",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "stage_evaluate_failed_as_declared",
+      "observed": false,
+      "passed": true
+    },
+    {
+      "name": "stage_report_failed_as_declared",
+      "observed": false,
+      "passed": true
+    },
+    {
+      "name": "latency_absent_after_quality_gate",
+      "observed": "absent",
+      "passed": true
+    },
+    {
+      "name": "mapped_top1_observed_failure",
+      "observed": 0.61,
+      "passed": true
+    },
+    {
+      "name": "mapped_perplexity_ratio_passed",
+      "observed": 1.1402463305395427,
+      "passed": true
+    },
+    {
+      "name": "mapped_beats_direct_kl",
+      "observed": {
+        "direct": 7.975452515509372,
+        "mapped": 1.2605735367962085
+      },
+      "passed": true
+    },
+    {
+      "name": "mapped_beats_direct_perplexity",
+      "observed": {
+        "direct": 44.21686631041184,
+        "mapped": 17.349601720076922
+      },
+      "passed": true
+    },
+    {
+      "name": "mapped_beats_direct_attention",
+      "observed": {
+        "direct": 0.11566487925567866,
+        "mapped": 0.7935121425879853
+      },
+      "passed": true
+    },
+    {
+      "name": "task_retention_passed",
+      "observed": 0.8510658914728683,
+      "passed": true
+    },
+    {
+      "name": "mapped_rollout_collapse_observed",
+      "observed": 0.98,
+      "passed": true
+    },
+    {
+      "name": "evaluation_counts",
+      "observed": {
+        "hellaswag": 500,
+        "piqa": 500,
+        "wikitext": 100
+      },
+      "passed": true
+    },
+    {
+      "name": "calibration_counts",
+      "observed": {
+        "selection": 25,
+        "train": 50
+      },
+      "passed": true
+    },
+    {
+      "name": "frozen_k1_selected",
+      "observed": {
+        "candidates": 3,
+        "selected_k": 1
+      },
+      "passed": true
+    },
+    {
+      "name": "serialized_cache_exact",
+      "observed": 0.0,
+      "passed": true
+    },
+    {
+      "name": "all_negative_controls_detected",
+      "observed": {
+        "head": {
+          "detected": true,
+          "max_abs_logit_error": 35.75
+        },
+        "layer": {
+          "detected": true,
+          "max_abs_logit_error": 38.25
+        },
+        "position": {
+          "detected": true,
+          "max_abs_logit_error": 34.75
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "public_verdict_quality_failure",
+      "observed": {
+        "outcome": "quality_failure",
+        "passed": false
+      },
+      "passed": true
+    },
+    {
+      "name": "checksum:compatibility_manifest.json",
+      "observed": "0713d75cb4cedbdba83b39143a7259866aafda7d98e105ec9e537d8d193f6198",
+      "passed": true
+    },
+    {
+      "name": "checksum:sample_ids.json",
+      "observed": "7eafccdcd2ad1fa3e407d8f0e81ffc53e2b7db07961a886703b6784fef3adc7a",
+      "passed": true
+    },
+    {
+      "name": "checksum:run_manifest.json",
+      "observed": "4901086619c7f16d09845752d4ff03b633a33964bdb07323ee848dc9f9f33534",
+      "passed": true
+    },
+    {
+      "name": "checksum:verdict.json",
+      "observed": "6e918d4f9a44c90e45fc1bd7ac3131d832f4dc16fdf1d30c45d790c36eaafcbf",
+      "passed": true
+    },
+    {
+      "name": "checksum:evaluation_sample_ids.json",
+      "observed": "1e1bc9f48e4ae44886f98478259aaa02ea3acb7312666a5e75c235d008dbd1db",
+      "passed": true
+    },
+    {
+      "name": "checksum:evaluation.json",
+      "observed": "6ee28b6dcd347f6ef2732e15c1090d55fc35df42d3a447c16a3aee2731149a00",
+      "passed": true
+    },
+    {
+      "name": "checksum:fit/layer_scores.json",
+      "observed": "3d8681b431f1ddea09b43b56f12cad1e9b9918637e618d21f4dc7ff95642096b",
+      "passed": true
+    },
+    {
+      "name": "checksum:fit/selection.json",
+      "observed": "72e3756d928341f56bc5608ef2c1fd9a0484537c6d729b8772711b4cb913288a",
+      "passed": true
+    },
+    {
+      "name": "checksum:stages/report.json",
+      "observed": "afedc8c5b61e1510299d6e6c6d12a081aa00e5ecb5db01aad0aff2d14c90bcbf",
+      "passed": true
+    },
+    {
+      "name": "checksum:stages/controls.json",
+      "observed": "85a8a81eed6b7b490e00a248a1d13cb1b7e0a4e06c79da0596377ff3eeef506c",
+      "passed": true
+    },
+    {
+      "name": "checksum:stages/stage0.json",
+      "observed": "895d7960e1aaed1c9c2ac40bb1834fdb7b5b36364634d4108917d0f1b4d04350",
+      "passed": true
+    },
+    {
+      "name": "checksum:stages/doctor.json",
+      "observed": "d3523919a14e3367faa26105cf52ac1350bed80481264adcd250e2f22aad1c2a",
+      "passed": true
+    },
+    {
+      "name": "checksum:stages/capture.json",
+      "observed": "f748f69c76e476e735b22a6ac54ac488cff9dd976401286b4eaed27066c3c8aa",
+      "passed": true
+    },
+    {
+      "name": "checksum:stages/evaluate.json",
+      "observed": "0073a9549f110e23263df874a40f16ba365e6ff9574cfb83c7f99fe33d5eb5c4",
+      "passed": true
+    },
+    {
+      "name": "checksum:stages/fit.json",
+      "observed": "638f693394bb394f8967ec0afa19f02f36e83d5145857e0f25359b416c6b94b5",
+      "passed": true
+    },
+    {
+      "name": "checksum:stages/smoke.json",
+      "observed": "4f5389caadfa8f20a2c4910e36eb4cf335299ccfe959fcde668985d932a0f0b8",
+      "passed": true
+    },
+    {
+      "name": "required_public_outputs_retained",
+      "observed": {
+        "missing": []
+      },
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "summary": {
+    "latency_status": "not_run_by_gate",
+    "quality_outcome": "quality_failure",
+    "requirements_traced": 41,
+    "sidecars_verified": 16
+  }
+}

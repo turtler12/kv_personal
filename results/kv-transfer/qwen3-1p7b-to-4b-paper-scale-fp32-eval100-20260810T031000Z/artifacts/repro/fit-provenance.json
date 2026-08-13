@@ -1,0 +1,8 @@
+{
+  "reason": "Evaluate the requested 100-prompt held-out cohort after the 200-prompt configuration exceeded pinned WikiText-2 capacity before metrics were computed.",
+  "reuse_method": "local hardlinks to immutable fit artifacts",
+  "selected_k": 24,
+  "selected_mapper": "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-optimized-20260810T024500Z/fit/mapper-k24.safetensors",
+  "source_fit_run_id": "qwen3-1p7b-to-4b-paper-scale-fp32-optimized-20260810T024500Z",
+  "source_selection_sha256": "0d41cdcaf06a8cbe1814e0a7f77a6331e3292ae0f22bfdc792a757bd193aba4d"
+}

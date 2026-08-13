@@ -1,0 +1,80 @@
+{
+  "features": 4096,
+  "kind": "value",
+  "outputs": 1024,
+  "rows": [
+    {
+      "dtype": "torch.float32",
+      "elapsed_seconds": 0.1419183059997522,
+      "lambda": 0.01,
+      "train_r2": -378306.21875,
+      "weight_fro_norm": 17505080.0,
+      "weight_max_abs": 367781.4375
+    },
+    {
+      "dtype": "torch.float32",
+      "elapsed_seconds": 0.03284887700010586,
+      "lambda": 0.1,
+      "train_r2": 0.29653388261795044,
+      "weight_fro_norm": 22171.26171875,
+      "weight_max_abs": 621.5053100585938
+    },
+    {
+      "dtype": "torch.float32",
+      "elapsed_seconds": 0.020272007000130543,
+      "lambda": 1.0,
+      "train_r2": 0.6712026000022888,
+      "weight_fro_norm": 695.4452514648438,
+      "weight_max_abs": 13.405447006225586
+    },
+    {
+      "dtype": "torch.float32",
+      "elapsed_seconds": 0.020103763999941293,
+      "lambda": 10.0,
+      "train_r2": 0.6557224988937378,
+      "weight_fro_norm": 253.652587890625,
+      "weight_max_abs": 3.3742098808288574
+    },
+    {
+      "dtype": "torch.float32",
+      "elapsed_seconds": 0.02009997699997257,
+      "lambda": 100.0,
+      "train_r2": 0.629915714263916,
+      "weight_fro_norm": 100.13004302978516,
+      "weight_max_abs": 1.38334321975708
+    },
+    {
+      "dtype": "torch.float32",
+      "elapsed_seconds": 0.020099690000279224,
+      "lambda": 1000.0,
+      "train_r2": 0.5877994894981384,
+      "weight_fro_norm": 38.1423454284668,
+      "weight_max_abs": 0.48170560598373413
+    },
+    {
+      "dtype": "torch.float32",
+      "elapsed_seconds": 0.02009665400009908,
+      "lambda": 10000.0,
+      "train_r2": 0.5245416164398193,
+      "weight_fro_norm": 14.38625717163086,
+      "weight_max_abs": 0.1815178245306015
+    },
+    {
+      "dtype": "torch.float64",
+      "elapsed_seconds": 0.04031466800006456,
+      "lambda": 0.01,
+      "train_r2": 0.6880151016032767,
+      "weight_fro_norm": 4304.012348447961,
+      "weight_max_abs": 121.77428850016152
+    }
+  ],
+  "samples": 12800,
+  "schema_version": "kv-transfer-ridge-stability-sweep/v1",
+  "source_layers": [
+    14,
+    13,
+    12,
+    17
+  ],
+  "target_layer": 14
+}

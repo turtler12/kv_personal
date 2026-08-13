@@ -1,0 +1,220 @@
+{
+  "rows": [
+    {
+      "difference_final_minus_initial": 0.8909304380835965,
+      "final_mapped_attention_output_cosine": 0.9699142211675644,
+      "initial_direct_attention_output_cosine": 0.07898378308396786,
+      "target_layer": 0
+    },
+    {
+      "difference_final_minus_initial": 0.8943876697216183,
+      "final_mapped_attention_output_cosine": 0.9139863455295563,
+      "initial_direct_attention_output_cosine": 0.01959867580793798,
+      "target_layer": 1
+    },
+    {
+      "difference_final_minus_initial": 0.8060703053267206,
+      "final_mapped_attention_output_cosine": 0.8091675561666488,
+      "initial_direct_attention_output_cosine": 0.003097250839928165,
+      "target_layer": 2
+    },
+    {
+      "difference_final_minus_initial": 0.7968047223798931,
+      "final_mapped_attention_output_cosine": 0.7973999243974685,
+      "initial_direct_attention_output_cosine": 0.0005952020175755024,
+      "target_layer": 3
+    },
+    {
+      "difference_final_minus_initial": 0.7681668294681003,
+      "final_mapped_attention_output_cosine": 0.7649739921092987,
+      "initial_direct_attention_output_cosine": -0.0031928373588016256,
+      "target_layer": 4
+    },
+    {
+      "difference_final_minus_initial": 0.8021956268383655,
+      "final_mapped_attention_output_cosine": 0.8125872164964676,
+      "initial_direct_attention_output_cosine": 0.01039158965810202,
+      "target_layer": 5
+    },
+    {
+      "difference_final_minus_initial": 0.8192993165308144,
+      "final_mapped_attention_output_cosine": 0.824661545753479,
+      "initial_direct_attention_output_cosine": 0.0053622292226646094,
+      "target_layer": 6
+    },
+    {
+      "difference_final_minus_initial": 0.6863071178266545,
+      "final_mapped_attention_output_cosine": 0.6896594572067261,
+      "initial_direct_attention_output_cosine": 0.0033523393800714983,
+      "target_layer": 7
+    },
+    {
+      "difference_final_minus_initial": 0.7084953244414647,
+      "final_mapped_attention_output_cosine": 0.7052051284909249,
+      "initial_direct_attention_output_cosine": -0.003290195950539783,
+      "target_layer": 8
+    },
+    {
+      "difference_final_minus_initial": 0.7667068267017021,
+      "final_mapped_attention_output_cosine": 0.7609349998831749,
+      "initial_direct_attention_output_cosine": -0.005771826818527188,
+      "target_layer": 9
+    },
+    {
+      "difference_final_minus_initial": 0.7669415566977114,
+      "final_mapped_attention_output_cosine": 0.761683002114296,
+      "initial_direct_attention_output_cosine": -0.005258554583415389,
+      "target_layer": 10
+    },
+    {
+      "difference_final_minus_initial": 0.7934706013440154,
+      "final_mapped_attention_output_cosine": 0.8019834476709365,
+      "initial_direct_attention_output_cosine": 0.008512846326921135,
+      "target_layer": 11
+    },
+    {
+      "difference_final_minus_initial": 0.8454832897870801,
+      "final_mapped_attention_output_cosine": 0.8443329191207886,
+      "initial_direct_attention_output_cosine": -0.0011503706662915646,
+      "target_layer": 12
+    },
+    {
+      "difference_final_minus_initial": 0.8100075395358727,
+      "final_mapped_attention_output_cosine": 0.8070303079485893,
+      "initial_direct_attention_output_cosine": -0.0029772315872833134,
+      "target_layer": 13
+    },
+    {
+      "difference_final_minus_initial": 0.8301721060351701,
+      "final_mapped_attention_output_cosine": 0.8095341385900974,
+      "initial_direct_attention_output_cosine": -0.02063796744507272,
+      "target_layer": 14
+    },
+    {
+      "difference_final_minus_initial": 0.8020608950452879,
+      "final_mapped_attention_output_cosine": 0.8014623601734638,
+      "initial_direct_attention_output_cosine": -0.0005985348718240858,
+      "target_layer": 15
+    },
+    {
+      "difference_final_minus_initial": 0.7372886607446708,
+      "final_mapped_attention_output_cosine": 0.7421589085832239,
+      "initial_direct_attention_output_cosine": 0.0048702478385530415,
+      "target_layer": 16
+    },
+    {
+      "difference_final_minus_initial": 0.8060498508851742,
+      "final_mapped_attention_output_cosine": 0.8026388805359602,
+      "initial_direct_attention_output_cosine": -0.0034109703492140398,
+      "target_layer": 17
+    },
+    {
+      "difference_final_minus_initial": 0.8034590522164945,
+      "final_mapped_attention_output_cosine": 0.7833546517603099,
+      "initial_direct_attention_output_cosine": -0.020104400456184522,
+      "target_layer": 18
+    },
+    {
+      "difference_final_minus_initial": 0.7740111304388847,
+      "final_mapped_attention_output_cosine": 0.7831702172011137,
+      "initial_direct_attention_output_cosine": 0.00915908676222898,
+      "target_layer": 19
+    },
+    {
+      "difference_final_minus_initial": 0.7995642229972874,
+      "final_mapped_attention_output_cosine": 0.7850120241940022,
+      "initial_direct_attention_output_cosine": -0.014552198803285137,
+      "target_layer": 20
+    },
+    {
+      "difference_final_minus_initial": 0.7952469948004,
+      "final_mapped_attention_output_cosine": 0.7911064504832029,
+      "initial_direct_attention_output_cosine": -0.0041405443171970546,
+      "target_layer": 21
+    },
+    {
+      "difference_final_minus_initial": 0.7803821181639795,
+      "final_mapped_attention_output_cosine": 0.7877326184511184,
+      "initial_direct_attention_output_cosine": 0.007350500287138857,
+      "target_layer": 22
+    },
+    {
+      "difference_final_minus_initial": 0.8133307893399615,
+      "final_mapped_attention_output_cosine": 0.8108815249055624,
+      "initial_direct_attention_output_cosine": -0.002449264434399083,
+      "target_layer": 23
+    },
+    {
+      "difference_final_minus_initial": 0.7969139655434992,
+      "final_mapped_attention_output_cosine": 0.800981474481523,
+      "initial_direct_attention_output_cosine": 0.00406750893802382,
+      "target_layer": 24
+    },
+    {
+      "difference_final_minus_initial": 0.7703052147570998,
+      "final_mapped_attention_output_cosine": 0.7686682857573033,
+      "initial_direct_attention_output_cosine": -0.0016369289997965096,
+      "target_layer": 25
+    },
+    {
+      "difference_final_minus_initial": 0.6931915015180129,
+      "final_mapped_attention_output_cosine": 0.6846161539852619,
+      "initial_direct_attention_output_cosine": -0.008575347532751038,
+      "target_layer": 26
+    },
+    {
+      "difference_final_minus_initial": 0.7619164830911904,
+      "final_mapped_attention_output_cosine": 0.7517816205322743,
+      "initial_direct_attention_output_cosine": -0.010134862558916212,
+      "target_layer": 27
+    },
+    {
+      "difference_final_minus_initial": 0.8084873826336115,
+      "final_mapped_attention_output_cosine": 0.8088236635178327,
+      "initial_direct_attention_output_cosine": 0.00033628088422119615,
+      "target_layer": 28
+    },
+    {
+      "difference_final_minus_initial": 0.36709915012586863,
+      "final_mapped_attention_output_cosine": 0.3836624904721975,
+      "initial_direct_attention_output_cosine": 0.016563340346328913,
+      "target_layer": 29
+    },
+    {
+      "difference_final_minus_initial": 0.6970367231720593,
+      "final_mapped_attention_output_cosine": 0.6998688566684723,
+      "initial_direct_attention_output_cosine": 0.002832133496413007,
+      "target_layer": 30
+    },
+    {
+      "difference_final_minus_initial": 0.44272352803731335,
+      "final_mapped_attention_output_cosine": 0.45895910933613776,
+      "initial_direct_attention_output_cosine": 0.016235581298824398,
+      "target_layer": 31
+    },
+    {
+      "difference_final_minus_initial": 0.4207979289768264,
+      "final_mapped_attention_output_cosine": 0.425559514015913,
+      "initial_direct_attention_output_cosine": 0.00476158503908664,
+      "target_layer": 32
+    },
+    {
+      "difference_final_minus_initial": 0.3338807539502159,
+      "final_mapped_attention_output_cosine": 0.3434624364972115,
+      "initial_direct_attention_output_cosine": 0.00958168254699558,
+      "target_layer": 33
+    },
+    {
+      "difference_final_minus_initial": 0.7176512316474691,
+      "final_mapped_attention_output_cosine": 0.7166036000847816,
+      "initial_direct_attention_output_cosine": -0.0010476315626874566,
+      "target_layer": 34
+    },
+    {
+      "difference_final_minus_initial": 0.7513774077943526,
+      "final_mapped_attention_output_cosine": 0.7497052323818206,
+      "initial_direct_attention_output_cosine": -0.0016721754125319421,
+      "target_layer": 35
+    }
+  ]
+}

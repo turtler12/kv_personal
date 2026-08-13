@@ -1,0 +1,1 @@
+Attempt 1 stopped after 2/100 WikiText samples because BF16 attention cosine exceeded the strict 1e-6 range tolerance. Retry commit promotes cosine inputs to FP32 while preserving strict validation.

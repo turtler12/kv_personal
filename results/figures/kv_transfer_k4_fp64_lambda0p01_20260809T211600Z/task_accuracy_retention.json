@@ -1,0 +1,109 @@
+{
+  "rows": [
+    {
+      "accuracy": 0.594,
+      "task": "hellaswag",
+      "variant": "oracle"
+    },
+    {
+      "accuracy": 0.74,
+      "task": "piqa",
+      "variant": "oracle"
+    },
+    {
+      "accuracy": 0.366,
+      "task": "hellaswag",
+      "variant": "direct"
+    },
+    {
+      "accuracy": 0.6,
+      "task": "piqa",
+      "variant": "direct"
+    },
+    {
+      "accuracy": 0.514,
+      "task": "hellaswag",
+      "variant": "mapped"
+    },
+    {
+      "accuracy": 0.674,
+      "task": "piqa",
+      "variant": "mapped"
+    },
+    {
+      "accuracy": 0.588,
+      "task": "hellaswag",
+      "variant": "reinjection"
+    },
+    {
+      "accuracy": 0.74,
+      "task": "piqa",
+      "variant": "reinjection"
+    },
+    {
+      "accuracy": 0.514,
+      "task": "hellaswag.candidate_score",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.25,
+      "task": "hellaswag.chance_floor",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.7674418604651164,
+      "task": "hellaswag.floor_normalized_retention",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": true,
+      "task": "hellaswag.oracle_meaningfully_above_floor",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.594,
+      "task": "hellaswag.oracle_score",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.8653198653198654,
+      "task": "hellaswag.raw_retention",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.674,
+      "task": "piqa.candidate_score",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.5,
+      "task": "piqa.chance_floor",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.7250000000000002,
+      "task": "piqa.floor_normalized_retention",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": true,
+      "task": "piqa.oracle_meaningfully_above_floor",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.74,
+      "task": "piqa.oracle_score",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.9108108108108108,
+      "task": "piqa.raw_retention",
+      "variant": "mapped_retention"
+    },
+    {
+      "accuracy": 0.7462209302325583,
+      "task": "mean",
+      "variant": "floor_normalized_retention"
+    }
+  ]
+}

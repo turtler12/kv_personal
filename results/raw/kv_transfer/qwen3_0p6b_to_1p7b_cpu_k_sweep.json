@@ -1,0 +1,71 @@
+{
+  "calibration": {
+    "documents": 50,
+    "samples": 12800,
+    "sequence_length": 1024,
+    "stride": 4
+  },
+  "dataset": {
+    "id": "HuggingFaceFW/fineweb-edu",
+    "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "subset": "sample-10BT"
+  },
+  "evaluation": {
+    "prefix_length": 128,
+    "prefixes": 10
+  },
+  "generated_at": "2026-08-09",
+  "models": {
+    "source": {
+      "id": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    "target": {
+      "id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    }
+  },
+  "results": {
+    "1": {
+      "direct_mean_kl": 8.187925790074084,
+      "direct_mean_nrmse": 0.9727296113967896,
+      "direct_top1_agreement": 0.0,
+      "evaluation_seconds": 6.923819041927345,
+      "fit_seconds": 6.272286250023171,
+      "mapped_beats_direct_kl": true,
+      "mapped_beats_direct_nrmse": true,
+      "mapped_mean_kl": 0.3341666249254023,
+      "mapped_mean_nrmse": 0.3494056284427643,
+      "mapped_top1_agreement": 0.8,
+      "meets_80pct_top1": true
+    },
+    "2": {
+      "direct_mean_kl": 8.187925790074084,
+      "direct_mean_nrmse": 0.9727296113967896,
+      "direct_top1_agreement": 0.0,
+      "evaluation_seconds": 10.957456082920544,
+      "fit_seconds": 10.185596959083341,
+      "mapped_beats_direct_kl": true,
+      "mapped_beats_direct_nrmse": true,
+      "mapped_mean_kl": 4.086888341240498,
+      "mapped_mean_nrmse": 0.6812474772334098,
+      "mapped_top1_agreement": 0.2,
+      "meets_80pct_top1": false
+    },
+    "4": {
+      "direct_mean_kl": 8.187925790074084,
+      "direct_mean_nrmse": 0.9727296113967896,
+      "direct_top1_agreement": 0.0,
+      "evaluation_seconds": 9.722640292020515,
+      "fit_seconds": 34.42232974991202,
+      "mapped_beats_direct_kl": false,
+      "mapped_beats_direct_nrmse": false,
+      "mapped_mean_kl": 15.41998591339204,
+      "mapped_mean_nrmse": 1.5195801496505736,
+      "mapped_top1_agreement": 0.0,
+      "meets_80pct_top1": false
+    }
+  },
+  "scope": "Full configured calibration count for k={1,2,4}; reduced ten-prefix next-token CPU diagnostic; not the frozen selection or acceptance suite",
+  "score_seconds": 62.07952324999496
+}

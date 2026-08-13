@@ -1,0 +1,73 @@
+{
+  "artifact_integrity": {
+    "all_passed": true,
+    "current_local_sidecars_verified": 72,
+    "nfs_sidecars_verified": 23,
+    "prior_local_sidecars_verified": 71,
+    "representative_regression_self_sidecar_verified": true
+  },
+  "comparability": {
+    "baseline_note": "The baseline evaluated selected_k=1 from a configured [1,2,4] sweep; it was not a separately forced-k1 run.",
+    "evaluation_sample_ids_identical_across_three_runs": true,
+    "failed_and_stabilized_k4_samples_layer_scores_and_rope_records_identical": true,
+    "failed_to_stabilized_k4_only_config_delta": "lambda 0.01 -> 1.0"
+  },
+  "completed_run_stage_observations": {
+    "capture": true,
+    "controls": true,
+    "doctor": true,
+    "evaluate": false,
+    "evaluate_errors": [
+      "mapped next-token agreement is below the acceptance threshold",
+      "floor-normalized task retention is below the acceptance threshold"
+    ],
+    "fit": true,
+    "latency": "skipped by quality fail-fast; no latency artifacts",
+    "report": false,
+    "report_outcome": "quality_failure",
+    "smoke": true,
+    "stage0": true
+  },
+  "fresh_nfs_public_report": {
+    "exit_code": 1,
+    "mapped_top1_agreement": 0.62,
+    "mapped_top1_threshold": ">= 0.8",
+    "mean_floor_normalized_retention": 0.7641472868217056,
+    "outcome": "quality_failure",
+    "output_sha256": "c678ac7270650a83f420dd2a3a4a8c5d6c888fe38677ff741eb7fc43a7538d7c",
+    "retention_threshold": ">= 0.8"
+  },
+  "h100_integration_tests": {
+    "environment": "same H100 Python environment and TrustRouter source tree used by the experiment",
+    "errors": 0,
+    "failures": 0,
+    "files": [
+      "tests/real_kv_transfer/test_cli.py",
+      "tests/real_kv_transfer/test_report.py",
+      "tests/real_kv_transfer/test_artifacts.py",
+      "tests/real_kv_transfer/test_execution.py"
+    ],
+    "skipped": 0,
+    "tests": 14
+  },
+  "known_serialization_issue": "Skipped latency is represented by sentinel failing latency checks; no latency stage ran and outcome remains quality_failure.",
+  "public_cli": {
+    "help_exit_code": 0,
+    "module": "python -m router.research.real_kv_transfer",
+    "stages_exposed": [
+      "doctor",
+      "stage0",
+      "smoke",
+      "controls",
+      "capture",
+      "fit",
+      "evaluate",
+      "latency",
+      "report",
+      "pilot"
+    ]
+  },
+  "result": "Representative public-interface and integration checks corroborate the persisted quality_failure and all reported metrics.",
+  "schema_version": "kv-transfer-representative-public-regression/v1",
+  "scope": "Completed stabilized k4 result exercised through public interfaces and integration boundaries after all result/report changes."
+}

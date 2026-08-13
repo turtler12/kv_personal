@@ -1,0 +1,31 @@
+{
+  "rows": [
+    {
+      "collapse_rate": 1.0,
+      "collapsed_prompts": 50,
+      "continuation_tokens": 128,
+      "mean_tokens_before_collapse": 0.0,
+      "prompts": 50,
+      "repetition_rate": 0.8428125,
+      "variant": "direct"
+    },
+    {
+      "collapse_rate": 1.0,
+      "collapsed_prompts": 50,
+      "continuation_tokens": 128,
+      "mean_tokens_before_collapse": 2.08,
+      "prompts": 50,
+      "repetition_rate": 0.73296875,
+      "variant": "mapped"
+    },
+    {
+      "collapse_rate": 0.82,
+      "collapsed_prompts": 41,
+      "continuation_tokens": 128,
+      "mean_tokens_before_collapse": 128.0,
+      "prompts": 50,
+      "repetition_rate": 0.64125,
+      "variant": "oracle"
+    }
+  ]
+}

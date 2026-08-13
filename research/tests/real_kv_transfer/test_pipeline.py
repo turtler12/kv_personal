@@ -1,0 +1,133 @@
+"""Tests for fail-fast ordering in the real-checkpoint pipeline."""
+
+# pyright: reportPrivateUsage=false
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from router.research.real_kv_transfer.artifacts import write_artifact_json
+from router.research.real_kv_transfer.config import load_config
+from router.research.real_kv_transfer.pipeline import (
+    PipelineError,
+    RealKvTransferPipeline,
+    _benchmark_cache_shard_write,
+    _decode_boundary,
+)
+
+
+def test_smoke_requires_doctor_and_stage0_before_any_download(tmp_path: Path) -> None:
+    pipeline = RealKvTransferPipeline(
+        load_config(Path("configs/kv-transfer/qwen3-0p6b-to-1p7b.yaml")),
+        tmp_path / "run",
+    )
+
+    with pytest.raises(PipelineError, match=r"doctor.*has not run"):
+        pipeline.smoke()
+
+    write_artifact_json(
+        pipeline.run_dir / "stages" / "doctor.json",
+        {"stage": "doctor", "passed": True, "metrics": {}, "errors": []},
+    )
+    with pytest.raises(PipelineError, match=r"stage0.*has not run"):
+        pipeline.smoke()
+
+
+def test_pipeline_accepts_legacy_manifest_with_implicit_float32_solve(
+    tmp_path: Path,
+) -> None:
+    config = load_config(Path("configs/kv-transfer/qwen3-0p6b-to-1p7b.yaml"))
+    legacy_config = config.to_dict()
+    legacy_config["transfer"].pop("solve_dtype")
+    run_dir = tmp_path / "legacy-run"
+    manifest_path = run_dir / "run_manifest.json"
+    write_artifact_json(manifest_path, {"config": legacy_config, "environment": {}})
+    manifest_before = manifest_path.read_bytes()
+
+    RealKvTransferPipeline(config, run_dir)
+
+    assert manifest_path.read_bytes() == manifest_before
+
+
+def test_pipeline_rejects_legacy_manifest_when_solve_dtype_materially_changes(
+    tmp_path: Path,
+) -> None:
+    config_path = Path("configs/kv-transfer/qwen3-0p6b-to-1p7b.yaml")
+    float32_config = load_config(config_path)
+    legacy_config = float32_config.to_dict()
+    legacy_config["transfer"].pop("solve_dtype")
+    run_dir = tmp_path / "legacy-run"
+    write_artifact_json(run_dir / "run_manifest.json", {"config": legacy_config, "environment": {}})
+    float64_path = tmp_path / "float64.yaml"
+    float64_path.write_text(
+        config_path.read_text(encoding="utf-8").replace(
+            "capture_stride: 4", "capture_stride: 4\n  solve_dtype: float64"
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(PipelineError, match="different config"):
+        RealKvTransferPipeline(load_config(float64_path), run_dir)
+
+
+def test_smoke_shard_benchmark_writes_a_measured_safetensor(tmp_path: Path) -> None:
+    torch = pytest.importorskip("torch")
+    cache = (
+        (
+            torch.zeros((1, 2, 4, 8), dtype=torch.float32),
+            torch.ones((1, 2, 4, 8), dtype=torch.float32),
+        ),
+    )
+    path = tmp_path / "smoke" / "source-prefix.safetensors"
+
+    result = _benchmark_cache_shard_write(cache, path)
+
+    assert path.is_file()
+    assert result["path"] == str(path)
+    assert result["size_bytes"] == path.stat().st_size
+    assert result["elapsed_seconds"] > 0
+    assert result["write_mib_per_second"] > 0
+
+
+def test_decode_boundary_moves_loaded_cache_to_boundary_device(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    torch = pytest.importorskip("torch")
+
+    class DeviceSpy:
+        shape = (1, 2, 3, 4)
+
+        def __init__(self) -> None:
+            self.devices: list[object] = []
+
+        def to(self, *, device: object) -> DeviceSpy:
+            self.devices.append(device)
+            return self
+
+    key = DeviceSpy()
+    value = DeviceSpy()
+    boundary = torch.tensor([[7]], dtype=torch.long)
+    captured: dict[str, object] = {}
+
+    def fake_create_dynamic_cache(cache: object) -> object:
+        captured["cache"] = cache
+        return cache
+
+    class Model:
+        def __call__(self, **kwargs: object) -> str:
+            captured.update(kwargs)
+            return "decoded"
+
+    monkeypatch.setattr(
+        "router.research.real_kv_transfer.pipeline.create_dynamic_cache",
+        fake_create_dynamic_cache,
+    )
+
+    result = _decode_boundary(Model(), boundary, ((key, value),))
+
+    assert result == "decoded"
+    assert key.devices == [boundary.device]
+    assert value.devices == [boundary.device]
+    assert captured["cache"] == ((key, value),)
+    assert torch.equal(captured["cache_position"], torch.tensor([3]))

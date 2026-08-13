@@ -1,0 +1,87 @@
+{
+  "output_dir": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z",
+  "plots": [
+    {
+      "csv": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/layer_r2_heatmap.csv",
+      "json": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/layer_r2_heatmap.json",
+      "name": "layer_r2_heatmap",
+      "png": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/layer_r2_heatmap.png",
+      "source_artifacts": [
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/fit/layer_scores.json",
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/fit/selection.json",
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-optimized-20260810T024500Z/fit/layer_diagnostics-k24.json"
+      ],
+      "svg": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/layer_r2_heatmap.svg"
+    },
+    {
+      "csv": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/k_sweep_metrics.csv",
+      "json": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/k_sweep_metrics.json",
+      "name": "k_sweep_metrics",
+      "png": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/k_sweep_metrics.png",
+      "source_artifacts": [
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/fit/selection_details.json"
+      ],
+      "svg": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/k_sweep_metrics.svg"
+    },
+    {
+      "csv": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/selection_sample_distributions.csv",
+      "json": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/selection_sample_distributions.json",
+      "name": "selection_sample_distributions",
+      "png": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/selection_sample_distributions.png",
+      "source_artifacts": [
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/fit/selection_details.json"
+      ],
+      "svg": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/selection_sample_distributions.svg"
+    },
+    {
+      "csv": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation_per_layer_cosine.csv",
+      "json": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation_per_layer_cosine.json",
+      "name": "evaluation_per_layer_cosine",
+      "png": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation_per_layer_cosine.png",
+      "source_artifacts": [
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation/similarity_diagnostics.json"
+      ],
+      "svg": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation_per_layer_cosine.svg"
+    },
+    {
+      "csv": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation_sample_distributions.csv",
+      "json": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation_sample_distributions.json",
+      "name": "evaluation_sample_distributions",
+      "png": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation_sample_distributions.png",
+      "source_artifacts": [
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation/similarity_diagnostics.json"
+      ],
+      "svg": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation_sample_distributions.svg"
+    },
+    {
+      "csv": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/task_accuracy_retention.csv",
+      "json": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/task_accuracy_retention.json",
+      "name": "task_accuracy_retention",
+      "png": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/task_accuracy_retention.png",
+      "source_artifacts": [
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation.json"
+      ],
+      "svg": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/task_accuracy_retention.svg"
+    },
+    {
+      "csv": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/rollout_fidelity.csv",
+      "json": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/rollout_fidelity.json",
+      "name": "rollout_fidelity",
+      "png": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/rollout_fidelity.png",
+      "source_artifacts": [
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/evaluation.json"
+      ],
+      "svg": "/home/ubuntu/kv-transfer-local/figures/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/rollout_fidelity.svg"
+    }
+  ],
+  "run_dir": "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z",
+  "skipped_plots": [
+    {
+      "name": "latency_phase_speedup",
+      "reason": "latency artifact unavailable",
+      "source_artifacts": [
+        "/home/ubuntu/kv-transfer-local/artifacts/qwen3-1p7b-to-4b-paper-scale-fp32-eval100-20260810T031000Z/latency.json"
+      ]
+    }
+  ]
+}

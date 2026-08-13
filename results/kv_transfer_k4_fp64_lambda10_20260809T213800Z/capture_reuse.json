@@ -1,0 +1,1 @@
+{"lambda": 10.0, "reason": "out-of-sample FP64 lambda selection sweep using identical captured tensors", "sample_ids_sha256": "7eafccdcd2ad1fa3e407d8f0e81ffc53e2b7db07961a886703b6784fef3adc7a", "schema_version": "kv-transfer-capture-reuse/v1", "source_run": "/home/ubuntu/kv-transfer-local/artifacts/qwen3-0p6b-to-1p7b-k4-fp64-lambda0p01-20260809T211600Z"}

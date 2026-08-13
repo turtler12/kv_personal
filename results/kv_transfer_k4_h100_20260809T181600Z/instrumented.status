@@ -1,0 +1,8 @@
+run_id=qwen3-0p6b-to-1p7b-k4-h100-20260809T181600Z
+run_dir=/home/ubuntu/kv-transfer-local/artifacts/qwen3-0p6b-to-1p7b-k4-h100-20260809T181600Z
+config=configs/kv-transfer/qwen3-0p6b-to-1p7b-k4.yaml
+commit=0199adb4eacd304041b8fc529c9abb0a602d13eb
+restart_reason=enable durable intermediate diagnostics
+started=2026-08-09T18:20:55Z
+completed=2026-08-09T18:38:54Z
+exit_code=1

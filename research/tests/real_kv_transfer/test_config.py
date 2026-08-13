@@ -1,0 +1,125 @@
+"""Tests for strict real KV-transfer config loading."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from router.research.real_kv_transfer.config import (
+    RealKvTransferConfig,
+    load_config,
+)
+
+PIN_A = "a" * 40
+PIN_B = "b" * 40
+
+
+def _valid_config_text() -> str:
+    return f"""
+source:
+  model_id: Qwen/Qwen3-0.6B
+  revision: {PIN_A}
+  snapshot_path: /models/source
+target:
+  model_id: local/qwen3-target
+  revision: {PIN_B}
+  snapshot_path: /models/target
+transfer:
+  k: 8
+  lambda: 0.125
+  shared_layers: 20
+  solve_dtype: float64
+sequence:
+  lengths: [512, 2048, 8192]
+  max_length: 8192
+counts:
+  train_prompts: 64
+  calibration_prompts: 8
+  eval_prompts: 16
+thresholds:
+  same_model_max_logit_error: 0.0001
+  same_model_cache_nrmse: 0.05
+  cache_nrmse: 0.01
+  logit_nrmse: 0.001
+  kl_divergence: 0.0005
+  top_token_agreement: 0.99
+""".strip()
+
+
+def test_load_config_accepts_pinned_revisions_and_validated_knobs(tmp_path: Path) -> None:
+    path = tmp_path / "config.yaml"
+    path.write_text(_valid_config_text(), encoding="utf-8")
+
+    config = load_config(path)
+
+    assert isinstance(config, RealKvTransferConfig)
+    assert config.source.revision == PIN_A
+    assert config.target.revision == PIN_B
+    assert config.transfer.k == 8
+    assert config.transfer.lambda_ == 0.125
+    assert config.transfer.solve_dtype == "float64"
+    assert config.sequence.lengths == (512, 2048, 8192)
+    assert config.counts.eval_prompts == 16
+    assert config.thresholds.top_token_agreement == 0.99
+    assert config.thresholds.same_model_cache_nrmse == 0.05
+    assert config.to_dict()["transfer"]["lambda"] == 0.125
+    assert config.to_dict()["transfer"]["solve_dtype"] == "float64"
+
+
+@pytest.mark.parametrize(
+    ("bad_yaml", "message"),
+    [
+        (_valid_config_text().replace("revision: " + PIN_A, "revision: main", 1), "pinned"),
+        (_valid_config_text().replace("k: 8", "k: 0"), "transfer.k"),
+        (_valid_config_text().replace("lambda: 0.125", "lambda: .nan"), "transfer.lambda"),
+        (
+            _valid_config_text().replace("solve_dtype: float64", "solve_dtype: float16"),
+            "solve_dtype",
+        ),
+        (
+            _valid_config_text().replace(
+                "lengths: [512, 2048, 8192]",
+                "lengths: [2048, 512]",
+            ),
+            "sorted",
+        ),
+        (
+            _valid_config_text().replace("train_prompts: 64", "train_prompts: 0"),
+            "counts.train_prompts",
+        ),
+        (
+            _valid_config_text().replace(
+                "top_token_agreement: 0.99",
+                "top_token_agreement: 1.5",
+            ),
+            "top_token_agreement",
+        ),
+    ],
+)
+def test_load_config_rejects_unpinned_or_invalid_values(
+    tmp_path: Path,
+    bad_yaml: str,
+    message: str,
+) -> None:
+    path = tmp_path / "config.yaml"
+    path.write_text(bad_yaml, encoding="utf-8")
+
+    with pytest.raises(ValueError, match=message):
+        load_config(path)
+
+
+def test_load_config_rejects_unknown_top_level_and_nested_keys(tmp_path: Path) -> None:
+    path = tmp_path / "config.yaml"
+    path.write_text(_valid_config_text() + "\nextra: true\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r"unknown key.*config.*extra"):
+        load_config(path)
+
+    nested = _valid_config_text().replace(
+        "shared_layers: 20",
+        "shared_layers: 20\n  surprise: true",
+    )
+    path.write_text(nested, encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r"unknown key.*transfer.*surprise"):
+        load_config(path)

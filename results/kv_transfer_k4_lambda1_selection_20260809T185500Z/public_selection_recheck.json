@@ -1,0 +1,33 @@
+{
+  "comparability": {
+    "config_equal_except_lambda": true,
+    "layer_scores_byte_identical": true,
+    "sample_ids_byte_identical": true
+  },
+  "observed_behavior": "The packaged public H100 workflow passed doctor through fit. Raising lambda from 0.01 to 1.0 rescued disjoint k4 selection NLL from 15.0175 to 4.0333 and attention cosine from 0.3292 to 0.8020, close to k1 at 3.9653 and 0.8286.",
+  "public_stages": {
+    "capture": true,
+    "controls": true,
+    "doctor": true,
+    "fit": true,
+    "smoke": true,
+    "stage0": true
+  },
+  "run_id": "qwen3-0p6b-to-1p7b-k4-lambda1-selection-20260809T185500Z",
+  "schema_version": "kv-transfer-public-stability-selection/v1",
+  "scope": "Selection-stage confirmation only. No evaluate, report, or latency stage was run for lambda 1.0.",
+  "selection": {
+    "k1_lambda_0p01": {
+      "attention_cosine": 0.828591763057879,
+      "mean_nll": 3.965345273017883
+    },
+    "k4_lambda_0p01": {
+      "attention_cosine": 0.3292369834699535,
+      "mean_nll": 15.0175
+    },
+    "k4_lambda_1p0": {
+      "attention_cosine": 0.8019689615709441,
+      "mean_nll": 4.033267574310303
+    }
+  }
+}

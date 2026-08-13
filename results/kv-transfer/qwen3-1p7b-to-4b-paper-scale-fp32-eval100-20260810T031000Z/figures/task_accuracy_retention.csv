@@ -1,0 +1,15 @@
+variant,task,accuracy,candidate_score,oracle_score,chance_floor
+oracle,hellaswag,0.665,,,
+oracle,piqa,0.761,,,
+direct,hellaswag,0.246,,,
+direct,piqa,0.509,,,
+mapped,hellaswag,0.624,,,
+mapped,piqa,0.741,,,
+reinjection,hellaswag,0.663,,,
+reinjection,piqa,0.761,,,
+mapped_retention_raw,hellaswag,0.938345864661654,0.624,0.665,0.25
+mapped_retention_floor_normalized,hellaswag,0.9012048192771084,0.624,0.665,0.25
+mapped_retention_raw,piqa,0.973718791064389,0.741,0.761,0.5
+mapped_retention_floor_normalized,piqa,0.9233716475095785,0.741,0.761,0.5
+mapped_retention_raw,mean,0.9560323278630215,,,
+mapped_retention_floor_normalized,mean,0.9122882333933434,,,
