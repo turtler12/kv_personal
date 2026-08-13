@@ -1,0 +1,22 @@
+{
+  "seed": 17,
+  "perturbation": 0.12,
+  "direct_cache_nrmse_by_layer": [
+    0.0,
+    0.11740571725027439,
+    0.18655236171814335,
+    0.22035357282830412
+  ],
+  "mapped_cache_nrmse_by_layer": [
+    4.4404005358004926e-09,
+    1.5654810901072185e-07,
+    0.08492679236503375,
+    0.1173690216576898
+  ],
+  "direct_agreement": 0.7916666666666666,
+  "mapped_agreement": 0.9791666666666666,
+  "direct_cache_error": 0.1747705505989073,
+  "mapped_cache_error": 0.06743199019027751,
+  "direct_logit_error": 0.14784226821750368,
+  "mapped_logit_error": 0.05365033006005596
+}
