@@ -57,6 +57,7 @@ def main() -> None:
     )
 
     plt.style.use("seaborn-v0_8-whitegrid")
+    plt.rcParams["svg.hashsalt"] = "toy-kv-transfer-performance-v1"
     fig, axes = plt.subplots(2, 2, figsize=(15, 10), constrained_layout=True)
     fig.suptitle("Toy KV-Cache Transfer: Does Mapping Recover Target Behavior?", fontsize=20, weight="bold")
 
@@ -125,8 +126,15 @@ def main() -> None:
 
     subtitle = "Default: seed 17, α=0.12, 192 train prompts, 48 held-out prompts | Sweep: 5 α values × 10 seeds"
     fig.text(0.5, 0.002, subtitle, ha="center", fontsize=10, color="#52616b")
-    for suffix in ("png", "svg"):
-        fig.savefig(OUT / f"toy_kv_transfer_performance.{suffix}", dpi=200, bbox_inches="tight")
+    fig.savefig(
+        OUT / "toy_kv_transfer_performance.png", dpi=200, bbox_inches="tight"
+    )
+    fig.savefig(
+        OUT / "toy_kv_transfer_performance.svg",
+        dpi=200,
+        bbox_inches="tight",
+        metadata={"Date": None},
+    )
     plt.close(fig)
 
 
