@@ -32,8 +32,10 @@ case "$PROFILE" in
     TOP_SPECS="${KV_TOP_SPECS:-3}"
     ;;
   full)
-    REPLAY_COUNT="${KV_REPLAY_COUNT:-100}"
-    ROLLOUT_TOKENS="${KV_ROLLOUT_TOKENS:-128}"
+    # Match the runbook's bounded full experiment. Larger validation sweeps must
+    # be requested explicitly after checking the available disjoint chunks.
+    REPLAY_COUNT="${KV_REPLAY_COUNT:-48}"
+    ROLLOUT_TOKENS="${KV_ROLLOUT_TOKENS:-64}"
     ORACLE_CHECKPOINTS="${KV_ORACLE_CHECKPOINTS:-1 8 32 128}"
     INTERVENTION_COUNT="${KV_INTERVENTION_COUNT:-24}"
     FORCED_SAMPLES="${KV_FORCED_SAMPLES:-12}"

@@ -97,8 +97,8 @@ Record `git rev-parse HEAD`, `nvidia-smi`, and `pip freeze` equivalents into
 `$DIAG_DIR/repro/` before the first GPU stage, as the pipeline manifests do.
 
 All diagnostic modules (`diagnostic_execution`, `diagnostic_interventions`,
-`diagnostic_report`) are committed. Once the orchestration script
-`research/kv-transfer/run_diagnostic_phase.sh` is committed, prefer it for the
+`diagnostic_report`) and the orchestration script are committed. Prefer
+`research/kv-transfer/run_diagnostic_phase.sh` for the
 replay/interventions/report sequence: it wires the same module CLIs with
 `smoke`/`full` staging profiles (`KV_DIAGNOSTIC_PROFILE`), dry-run support,
 and consistent artifact paths under `RUN_DIR/diagnostics/`. The manual
