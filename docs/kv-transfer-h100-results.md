@@ -15,7 +15,7 @@ The final reserved WikiText test slice was intentionally not consumed. Two corre
 - Target: `Qwen/Qwen3-4B`
 - Durable run root: `/home/ubuntu/kv-runs/qwen3-1p7b-to-4b-diagnostics-20260814T061727Z`
 - Dataset: `Salesforce/wikitext`, `wikitext-2-raw-v1`
-- Every long-running job recorded its command, terminal status, GPU telemetry, log, and infrastructure hashes under `logs/`.
+- Every canonical long-running job recorded its command, terminal status, GPU telemetry, log, and infrastructure hashes under `logs/`. Two aliases for an abandoned wrong-`k` intervention attempt retain their original `started` records; `diagnostics/status-reconciliation.json` preserves and reconciles them against the completed canonical replacement.
 - Scientific audits and their checksums are under `diagnostics/`.
 
 ## Experimental story
@@ -47,7 +47,7 @@ The strongest retained mapper used `k=24` and was evaluated on 100 held-out Wiki
 
 A target-cache reinjection control produced 100% top-1 agreement and KL 0.00056. This shows that the target execution path preserves a correct cache. The learned representation itself is the limiting factor.
 
-Artifact: `diagnostics/e1-audit.json`.
+Authoritative task-complete artifact: `diagnostics/e1-final-audit.json`. The earlier `diagnostics/e1-audit.json` is preserved as a WikiText-complete snapshot taken while HellaSwag evaluation was still in progress; its WikiText and rollout metrics remain valid, while final task scores and sample counts come from `evaluation.json` and `evaluation_sample_ids.json`.
 
 ### 3. Test whether mapper rank is the main problem
 
@@ -132,3 +132,7 @@ Run these as new hypotheses, not post-hoc tuning on the exhausted validation sli
 5. **Use a new dataset slice and freeze rules before each branch.** The current validation range is exhausted through chunk 127. Keep test chunks 100 through 143 reserved until a new method passes a prospective validation gate.
 
 Latency remains intentionally unmeasured for the rejected mapper because the public workflow gates latency on quality. Any later H100 timings should be labeled as hardware deviations from the declared L40S production gate.
+
+## Final verification authority
+
+`diagnostics/whole-result-acceptance.json` is the authoritative aggregate acceptance record. On deployed commit `0f5d792`, real-checkpoint `doctor`, `stage0`, `smoke`, and `controls` passed; a completed replay resumed without changing its SHA-256; the diagnostic report regenerated as complete; and the repository-wide gate passed 182 tests, Ruff, and Pyright. The earlier `diagnostics/final-research-report.json` remains a scientific snapshot from commit `6a06c60` and its 156-test validation count is superseded by the whole-result record.
