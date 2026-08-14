@@ -253,7 +253,9 @@ def _as_numpy(value: object) -> np.ndarray:
     detach = getattr(value, "detach", None)
     if callable(detach):
         detached: Any = detach()
-        value = detached.cpu().numpy()
+        # NumPy has no bfloat16 dtype.  Real Qwen attention captures use the
+        # runtime BF16 dtype, so cross the framework boundary in float64.
+        value = detached.cpu().double().numpy()
     return np.asarray(value, dtype=np.float64)
 
 

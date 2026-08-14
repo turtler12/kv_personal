@@ -174,6 +174,43 @@ def test_injected_runner_outputs_baseline_stage_a_and_stage_b_top_specs(tmp_path
     assert "not a serving method" in result["warning"]
 
 
+def test_injected_runner_accepts_real_bfloat16_attention_tensors(tmp_path):
+    import torch
+
+    mapped = _cache(0, layers=1)
+    oracle = _cache(100, layers=1)
+    oracle_attention = torch.tensor([[[0.0, 1.0], [1.0, 0.0]]], dtype=torch.bfloat16)
+    candidate_attention = torch.tensor([[1.0, 0.0]], dtype=torch.bfloat16)
+    runner = DiagnosticInterventionRunner(
+        samples=[{"tokens": [1, 2, 3], "exact_id": "s1", "token_hash": "h1"}],
+        mapper_k=1,
+        prepare_fn=lambda sample: {
+            "oracle_logits": np.array([[0.0, 2.0]]),
+            "oracle_prefix_cache": oracle,
+            "oracle_full_cache": oracle,
+            "oracle_attentions": [oracle_attention],
+        },
+        map_prefix_fn=lambda prepared: mapped,
+        decode_fn=lambda cache, prepared: {
+            "logits": np.array([[0.0, 1.0]]),
+            "cache": cache,
+            "attentions": [candidate_attention],
+        },
+        forced_fn=lambda *args, **kwargs: pytest.fail("stage B should not run"),
+        fidelity_fn=lambda *args, **kwargs: pytest.fail("stage B should not run"),
+        output=tmp_path / "bf16-attention.json",
+        oracle_checkpoints=(1,),
+        top_specs=0,
+        forced_samples=0,
+        resume=False,
+    )
+
+    result = runner.run()
+
+    assert result["status"] == "complete"
+    assert all(row["status"] == "ok" for row in result["stage_a_rows"])
+
+
 def test_validation_options_reject_bad_counts_and_knobs():
     with pytest.raises(ValueError, match="count"):
         validate_run_options(count=0, oracle_checkpoints=(1,), top_specs=0, forced_samples=0)
