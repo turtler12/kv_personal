@@ -78,7 +78,8 @@
   "controls": {
     "mapped_k24_baseline": true,
     "exact_target_baseline": true,
-    "oracle_target_boundary_hidden_suffix": true,
+    "exact_lower_cache_plus_exact_boundary_hidden_suffix_equivalence": true,
+    "mapped_lower_cache_plus_exact_boundary_hidden_operational_ceiling": true,
     "shuffled_mapped_boundary_hidden_negative": true,
     "oracle_suffix_next_token_max_abs_logit_error": 0.02,
     "sample_hashes_unique_and_disjoint_from_prior_artifacts": true,
@@ -86,7 +87,7 @@
     "cuda_synchronize_before_and_after_timing": true
   },
   "primary_metric": "oracle_forced_32step_kl",
-  "gap_recovery": "(mapped_baseline_kl32 - candidate_kl32) / (mapped_baseline_kl32 - oracle_boundary_kl32)",
+  "gap_recovery": "(mapped_baseline_kl32 - candidate_kl32) / (mapped_baseline_kl32 - mapped_lower_plus_exact_boundary_operational_ceiling_kl32)",
   "pilot_rule": {
     "stop_if_every_oracle_boundary_arm_gap_recovery_is_below": 0.8,
     "selection": "Among arms whose oracle boundary control reaches at least 0.8 gap recovery, freeze the target boundary, source tap, and lambda with lowest candidate KL@32; break ties toward the larger boundary, then larger lambda.",
