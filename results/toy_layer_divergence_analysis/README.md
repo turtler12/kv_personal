@@ -147,6 +147,24 @@ changed layer-1 attention and MLP
 
 The best practical response is not to “fix” the cache matrix indefinitely. It is to combine mapping with an **exact target-side anchor or partial target prefill** at the point where representation divergence becomes consequential.
 
+## Public acceptance verification
+
+The documented command was rerun from the repository root:
+
+```bash
+uv run --project research/kv-transfer python results/toy_layer_divergence_analysis/generate.py
+```
+
+Observed acceptance behavior on the generated public `analysis.json`:
+
+- mapped baseline logit error: `0.053650330060`;
+- recompute-through-L2 logit error: `0.041276387863`, a **23.06% reduction**, with top-1 agreement non-decreasing from 97.9% to 100%;
+- recompute-through-L3 logit error: `3.159e-9`, with 100% top-1 agreement;
+- the focused public/integration suite passed **13/13**, including invalid layer ranges, layer counts, hidden shapes, cache lengths, graph formats, and output packaging;
+- whole-source Ruff passed.
+
+A broader repository run reached **101 passed and 15 skipped**, but had three failures outside this toy analysis: two real-transfer tests and one missing `safetensors` dependency. Therefore, the toy workflow's acceptance behavior is directly validated, while the repository-wide gate is not clean and CUDA/real-checkpoint generalization remains outside this result.
+
 ## Artifacts
 
 - `analysis.json`: full machine-readable results
