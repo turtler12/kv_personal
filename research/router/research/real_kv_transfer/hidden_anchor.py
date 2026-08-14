@@ -1389,10 +1389,12 @@ def execute_target_suffix_layers(
         raise ValueError("position_ids must have shape [batch, sequence]")
     if attention_mask is not None:
         attention_mask = torch.as_tensor(attention_mask, device=device)
-    causal_mask = _qwen_causal_mask(
+    causal_mask = _target_causal_mask(
+        model,
         boundary_hidden,
         attention_mask=attention_mask,
         cache_position=cache_position,
+        position_ids=position_ids,
         key_length=sequence,
     )
     dynamic_cache = cache_factory(_move_legacy(lower, device=device))
@@ -1733,7 +1735,7 @@ def _score_variant_row(
             top1_agreement(exact_state.logits, state.logits)
         ),
         "oracle_forced_32step_mean_kl": float(checkpoint["mean_kl_from_oracle"]),
-        "oracle_forced_32step_top1_agreement": float(checkpoint["top1_agreement"]),
+        "oracle_forced_32step_top1_agreement": float(checkpoint["mean_top1_agreement"]),
         "oracle_forced_tokens": [int(token) for token in forced_tokens],
         "continuation_nll": float(nll),
         "exact_continuation_nll": float(oracle_nll),
@@ -2084,6 +2086,51 @@ def _qwen_causal_mask(
         pad_blocked = ~visible.view(batch, 1, 1, key_length)
         mask = mask.masked_fill(pad_blocked, min_value)
     return mask
+
+
+def _target_causal_mask(
+    model: Any,
+    hidden_states: Any,
+    *,
+    attention_mask: Any | None,
+    cache_position: Any,
+    position_ids: Any,
+    key_length: int,
+) -> Any:
+    """Build the exact no-past prefill mask used by the installed target model.
+
+    The lower-layer cache is already populated for the same prefix, but every
+    suffix layer is processing that prefix for the first time. Passing the
+    populated cache to ``create_causal_mask`` would incorrectly treat the prefix
+    as past context. The no-past call also preserves the SDPA fast path, which
+    returns ``None`` for an all-visible causal prefill. Tiny injected test models
+    without a Transformers config retain the deterministic additive fallback.
+    """
+
+    backbone = getattr(model, "model", model)
+    config = getattr(backbone, "config", None)
+    if config is not None:
+        try:
+            from transformers.masking_utils import create_causal_mask
+
+            return create_causal_mask(
+                config=config,
+                input_embeds=hidden_states,
+                attention_mask=attention_mask,
+                cache_position=cache_position,
+                past_key_values=None,
+                position_ids=position_ids,
+            )
+        except (ImportError, TypeError, ValueError) as exc:
+            raise HiddenAnchorBlocked(
+                "target model causal-mask construction failed for suffix prefill"
+            ) from exc
+    return _qwen_causal_mask(
+        hidden_states,
+        attention_mask=attention_mask,
+        cache_position=cache_position,
+        key_length=key_length,
+    )
 
 
 def _rotary_position_embeddings(
