@@ -46,7 +46,7 @@ def _replay(*, status: str = "complete", selected_delta: float = 0.0, selected_k
 def _interventions(*, status: str = "complete", include_baseline: bool = True, specs: list[dict] | None = None) -> dict:
     specs = specs or [
         {"spec_id": "mapped", "count": 2, "mean_metrics": {"boundary_kl": 1.0}},
-        {"spec_id": "single:layer0:kv", "count": 2, "mean_metrics": {"boundary_kl": 0.40}},
+        {"spec_id": "single:layer0:kv", "count": 2, "mean_metrics": {"boundary_kl": 0.19}},
         {"spec_id": "bottom_up:layer1:kv", "count": 2, "mean_metrics": {"boundary_kl": 0.19}},
         {"spec_id": "bottom_up:layer2:kv", "count": 2, "mean_metrics": {"boundary_kl": 0.10}},
     ]
@@ -76,9 +76,11 @@ def test_build_report_orders_stages_and_routes_localized_anchor_when_interventio
     assert report["replay"]["paired_delta_to_baseline_mean"] == pytest.approx(0.0)
     minimal = report["interventions"]["minimal_80pct_boundary_kl_reduction"]
     assert minimal["found"] is True
-    assert minimal["spec_id"] == "bottom_up:layer1:kv"
-    assert minimal["oracle_replaced_layer_count"] == 2
+    assert minimal["spec_id"] == "single:layer0:kv"
+    assert minimal["oracle_replaced_layer_count"] == 1
     assert minimal["boundary_kl_reduction"] == pytest.approx(0.81)
+    assert minimal["localized_layer_limit"] == 1
+    assert minimal["within_localized_budget"] is True
     assert report["recommended_branch"] == "localized_target_anchor"
 
 
@@ -149,13 +151,16 @@ def test_top_down_layer_count_unknown_unless_explicit_count_present() -> None:
         specs=[
             {"spec_id": "mapped", "mean_metrics": {"boundary_kl": 1.0}},
             {"spec_id": "top_down:layer2:kv", "oracle_replaced_layer_count": 5, "mean_metrics": {"boundary_kl": 0.05}},
+            {"spec_id": "top_down:layer0:kv", "oracle_replaced_layer_count": 12, "mean_metrics": {"boundary_kl": 0.0}},
         ]
     )
     explicit_report = build_diagnostic_report(_replay(), top_down_explicit)
     minimal = explicit_report["interventions"]["minimal_80pct_boundary_kl_reduction"]
     assert minimal["found"] is True
     assert minimal["oracle_replaced_layer_count"] == 5
-    assert explicit_report["recommended_branch"] == "localized_target_anchor"
+    assert minimal["localized_layer_limit"] == 4
+    assert minimal["within_localized_budget"] is False
+    assert explicit_report["recommended_branch"] == "diffuse_representation"
 
 
 def test_cli_writes_json_and_markdown(tmp_path) -> None:

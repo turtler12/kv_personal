@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -17,6 +18,7 @@ SCHEMA_VERSION = "kv-transfer-diagnostic-report/v1"
 REPLAY_SCHEMA_VERSION = "kv-transfer-k-replay/v1"
 INTERVENTION_SCHEMA_VERSION = "kv-transfer-oracle-cache-interventions/v1"
 BOUNDARY_REDUCTION_TARGET = 0.80
+MAX_LOCALIZED_LAYER_FRACTION = 1.0 / 3.0
 
 
 Stage = dict[str, str]
@@ -152,10 +154,26 @@ def _explicit_baseline(interventions: Mapping[str, Any]) -> Mapping[str, Any] | 
     return baseline if isinstance(baseline, Mapping) else None
 
 
-def _minimal_oracle_count(interventions: Mapping[str, Any], baseline_kl: float | None) -> dict[str, Any] | None:
+def _target_layer_count(interventions: Mapping[str, Any]) -> int | None:
+    counts = [
+        count
+        for spec in _intervention_specs(interventions)
+        if (count := _spec_layer_count(spec)) is not None
+    ]
+    return max(counts) if counts else None
+
+
+def _minimal_oracle_count(
+    interventions: Mapping[str, Any], baseline_kl: float | None, target_layer_count: int | None
+) -> dict[str, Any] | None:
     if baseline_kl is None or baseline_kl <= 0:
         return None
     target_kl = baseline_kl * (1.0 - BOUNDARY_REDUCTION_TARGET)
+    localized_limit = (
+        max(1, math.floor(target_layer_count * MAX_LOCALIZED_LAYER_FRACTION))
+        if target_layer_count is not None
+        else None
+    )
     eligible = []
     for spec in _intervention_specs(interventions):
         spec_id = str(spec.get("spec_id", ""))
@@ -167,8 +185,28 @@ def _minimal_oracle_count(interventions: Mapping[str, Any], baseline_kl: float |
         if reduction >= BOUNDARY_REDUCTION_TARGET:
             eligible.append({"spec_id": spec_id, "oracle_replaced_layer_count": count, "boundary_kl": kl, "boundary_kl_reduction": reduction})
     if not eligible:
-        return {"target_boundary_kl": target_kl, "found": False}
-    return dict(sorted(eligible, key=lambda item: (item["oracle_replaced_layer_count"], item["boundary_kl"], item["spec_id"]))[0], found=True, target_boundary_kl=target_kl)
+        return {
+            "target_boundary_kl": target_kl,
+            "found": False,
+            "localized_layer_limit": localized_limit,
+            "within_localized_budget": False,
+        }
+    result = sorted(
+        eligible,
+        key=lambda item: (
+            item["oracle_replaced_layer_count"],
+            item["boundary_kl"],
+            item["spec_id"],
+        ),
+    )[0]
+    count = int(result["oracle_replaced_layer_count"])
+    return dict(
+        result,
+        found=True,
+        target_boundary_kl=target_kl,
+        localized_layer_limit=localized_limit,
+        within_localized_budget=localized_limit is not None and count <= localized_limit,
+    )
 
 
 def _selection_fix_supported(replay_summary: Mapping[str, Any]) -> bool:
@@ -186,7 +224,11 @@ def _recommend_branch(replay_summary: Mapping[str, Any], intervention_summary: M
     if intervention_summary is None or not intervention_summary.get("complete") or intervention_summary.get("mapped_baseline_boundary_kl") is None:
         return "intervention_pending"
     minimal = intervention_summary.get("minimal_80pct_boundary_kl_reduction")
-    if isinstance(minimal, Mapping) and minimal.get("found"):
+    if (
+        isinstance(minimal, Mapping)
+        and minimal.get("found")
+        and minimal.get("within_localized_budget")
+    ):
         return "localized_target_anchor"
     if _selection_fix_supported(replay_summary):
         return "selection_fix"
@@ -198,12 +240,14 @@ def _intervention_summary(interventions: Mapping[str, Any] | None) -> dict[str, 
         return None
     baseline = _explicit_baseline(interventions)
     baseline_kl = _spec_metric(baseline) if baseline is not None else None
-    minimal = _minimal_oracle_count(interventions, baseline_kl)
+    target_layer_count = _target_layer_count(interventions)
+    minimal = _minimal_oracle_count(interventions, baseline_kl, target_layer_count)
     return {
         "status": _status(interventions),
         "complete": _is_complete(interventions),
         "mapped_baseline_spec_id": baseline.get("spec_id") if baseline is not None else None,
         "mapped_baseline_boundary_kl": baseline_kl,
+        "target_layer_count": target_layer_count,
         "minimal_80pct_boundary_kl_reduction": minimal,
     }
 
@@ -278,8 +322,14 @@ def _intervention_decision(summary: Mapping[str, Any]) -> str:
     if summary.get("mapped_baseline_boundary_kl") is None:
         return "No explicit mapped baseline was present; route conservatively without localization or diffuse-representation claims."
     minimal = summary.get("minimal_80pct_boundary_kl_reduction") or {}
-    if minimal.get("found"):
+    if minimal.get("found") and minimal.get("within_localized_budget"):
         return f"Localized target anchor candidate: {minimal.get('oracle_replaced_layer_count')} oracle-replaced layer(s) reach at least 80% boundary-KL reduction."
+    if minimal.get("found"):
+        return (
+            f"The first 80% boundary-KL recovery needs {minimal.get('oracle_replaced_layer_count')} "
+            f"layers, above the predeclared localized budget of {minimal.get('localized_layer_limit')}; "
+            "evidence favors diffuse representation or non-local error."
+        )
     return "No measured intervention reaches 80% boundary-KL reduction; evidence favors diffuse representation or non-local error."
 
 
