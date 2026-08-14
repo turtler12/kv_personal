@@ -863,6 +863,7 @@ def sweep_from_paths(
     if (candidate_boundary is None) != (candidate_lambda is None):
         raise ValueError("candidate boundary and lambda must be supplied together")
     if candidate_boundary is not None:
+        assert candidate_lambda is not None
         if phase != "confirmation":
             raise ValueError("a frozen candidate may only be used for confirmation")
         if candidate_boundary not in protocol.target_boundaries:
@@ -978,6 +979,8 @@ def run_sweep(
     hidden_maps = _hidden_maps_to_device(hidden_maps, device=str(device))
     mapper = load_mapper_artifact(mapper_path, device=str(device), dtype=dtype)
     _validate_retained_mapper(mapper, target_layers=len(_decoder_layers(target_model)))
+    if candidate_boundary is not None:
+        assert candidate_lambda is not None
     boundaries = (
         (int(candidate_boundary),)
         if candidate_boundary is not None
