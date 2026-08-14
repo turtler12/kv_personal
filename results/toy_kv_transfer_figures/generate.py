@@ -80,7 +80,9 @@ def main() -> None:
         means, lows, highs = [], [], []
         for perturbation in PERTURBATIONS:
             vals = np.array([metrics(reports[(perturbation, seed)])[f"{variant}_agreement"] for seed in SEEDS]) * 100
-            means.append(vals.mean()); lows.append(vals.min()); highs.append(vals.max())
+            means.append(vals.mean())
+            lows.append(vals.min())
+            highs.append(vals.max())
         color = COLORS[variant]
         label = "Raw source cache" if variant == "direct" else "Mapped cache"
         ax.plot(PERTURBATIONS, means, marker="o", linewidth=2.5, color=color, label=label)

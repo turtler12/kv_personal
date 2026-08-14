@@ -6,6 +6,7 @@ from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.axes import Axes
 
 
 OUT = Path(__file__).resolve().parent
@@ -20,7 +21,7 @@ def load_data() -> dict[str, Any]:
     return json.loads(DATA.read_text(encoding="utf-8"))
 
 
-def quality(ax: plt.Axes, data: dict[str, Any]) -> None:
+def quality(ax: Axes, data: dict[str, Any]) -> None:
     values = [data["top1_agreement_percent"], data["task_retention_percent"]]
     gates = [data["top1_gate_percent"], data["task_retention_gate_percent"]]
     labels = ["Next-token agreement", "Task retention"]
@@ -47,7 +48,7 @@ def quality(ax: plt.Axes, data: dict[str, Any]) -> None:
     )
 
 
-def localization(ax: plt.Axes, data: dict[str, Any]) -> None:
+def localization(ax: Axes, data: dict[str, Any]) -> None:
     records = data["single_layer_recovery_percent"]
     labels = list(records)
     x = np.arange(len(labels))
@@ -73,7 +74,7 @@ def localization(ax: plt.Axes, data: dict[str, Any]) -> None:
     )
 
 
-def followups(ax: plt.Axes, data: dict[str, Any]) -> None:
+def followups(ax: Axes, data: dict[str, Any]) -> None:
     labels = list(data)
     observed = [data[label]["kl_improvement"] for label in labels]
     required = [data[label]["promotion_threshold"] for label in labels]
@@ -90,7 +91,7 @@ def followups(ax: plt.Axes, data: dict[str, Any]) -> None:
         ax.text(index - width / 2, value + 0.0015, f"{value:.3f}", ha="center", fontsize=9)
 
 
-def toy_anchor(ax: plt.Axes, data: dict[str, float]) -> None:
+def toy_anchor(ax: Axes, data: dict[str, float]) -> None:
     labels = list(data)
     values = list(data.values())
     x = np.arange(len(labels))

@@ -16,8 +16,8 @@ def load_generator() -> Any:
         / "generate_kv_transfer_graphs.py"
     )
     spec = importlib.util.spec_from_file_location("generate_kv_transfer_graphs", path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
     spec.loader.exec_module(module)
     return module
 
