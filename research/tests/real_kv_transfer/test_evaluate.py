@@ -19,7 +19,11 @@ from router.research.real_kv_transfer.evaluate import (
     mean_cosine_similarity,
     negative_log_likelihood,
     next_token_quality_metrics,
+    ngram_loop_diagnostics,
+    oracle_forced_multistep_fidelity,
     perplexity,
+    rollout_fidelity_metrics,
+    rollout_quality_metrics,
     top1_agreement,
     top_k_overlap,
 )
@@ -127,3 +131,90 @@ def test_evaluation_result_schema_collects_four_paths_retention_and_rollout() ->
         np.mean([(0.69 - 0.25) / (0.80 - 0.25), (0.70 - 0.50) / (0.75 - 0.50)])
     )
     assert result.rollout_collapse_summary["mapped"].collapse_rate == 0.04
+
+
+def test_rollout_fidelity_reports_common_prefix_agreement_and_exact_match() -> None:
+    oracle = np.asarray([[1, 2, 3, 4], [5, 6, 7, 8], [9, 9, 9, 9]])
+    candidate = np.asarray([[1, 2, 0, 4], [5, 6, 7, 8], [0, 9, 9, 9]])
+
+    metrics = rollout_fidelity_metrics(oracle, candidate)
+
+    assert metrics["prompts"] == 3
+    assert metrics["continuation_tokens"] == 4
+    assert metrics["per_rollout_common_prefix"] == [2, 4, 0]
+    assert metrics["mean_common_prefix"] == pytest.approx(2.0)
+    assert metrics["token_agreement"] == pytest.approx(10 / 12)
+    assert metrics["exact_match_rate"] == pytest.approx(1 / 3)
+
+
+def test_rollout_fidelity_mask_only_changes_token_agreement() -> None:
+    oracle = np.asarray([[1, 2, 3], [4, 5, 6]])
+    candidate = np.asarray([[1, 0, 3], [4, 0, 0]])
+    mask = np.asarray([[1, 0, 1], [1, 0, 0]])
+
+    metrics = rollout_fidelity_metrics(oracle, candidate, mask=mask)
+
+    assert metrics["per_rollout_common_prefix"] == [1, 1]
+    assert metrics["token_agreement"] == pytest.approx(1.0)
+
+
+def test_ngram_loop_diagnostics_are_relative_to_oracle_not_unique_token_collapse() -> None:
+    oracle = np.asarray([[7, 7, 7, 7, 7, 7], [1, 2, 1, 2, 1, 2]])
+    faithful_candidate = oracle.copy()
+    loopy_candidate = np.asarray([[7, 7, 7, 7, 7, 7], [3, 4, 3, 4, 3, 4]])
+
+    faithful = ngram_loop_diagnostics(oracle, faithful_candidate, n=2, loop_repetitions=3)
+    loopy = ngram_loop_diagnostics(oracle, loopy_candidate, n=2, loop_repetitions=3)
+
+    assert faithful["candidate_repeated_ngram_rate"] > 0.5
+    assert faithful["excess_repeated_ngram_rate"] == pytest.approx(0.0)
+    assert faithful["excess_loop_rate"] == pytest.approx(0.0)
+    assert loopy["candidate_loop_rate"] == pytest.approx(1.0)
+    assert loopy["excess_repeated_ngram_rate"] == pytest.approx(0.0)
+    assert loopy["excess_loop_rate"] == pytest.approx(0.0)
+
+
+def test_rollout_quality_schema_separates_fidelity_from_degeneration() -> None:
+    oracle = np.asarray([[1, 2, 3, 4], [5, 6, 7, 8]])
+    candidate = np.asarray([[1, 2, 0, 0], [5, 6, 7, 8]])
+
+    quality = rollout_quality_metrics(oracle, candidate, ns=(2,))
+
+    payload = quality.to_dict()
+
+    assert payload["fidelity"]["per_rollout_common_prefix"] == [2, 4]
+    assert set(payload["ngram_diagnostics"]) == {2}
+    assert payload["ngram_diagnostics"][2]["n"] == 2
+
+
+def test_oracle_forced_multistep_fidelity_summarizes_per_step_checkpoints() -> None:
+    oracle = np.asarray(
+        [
+            [[4.0, 0.0, 0.0], [0.0, 4.0, 0.0], [0.0, 0.0, 4.0]],
+            [[4.0, 0.0, 0.0], [0.0, 4.0, 0.0], [0.0, 0.0, 4.0]],
+        ]
+    )
+    candidate = oracle.copy()
+    candidate[:, 1, :] = np.asarray([4.0, 0.0, 0.0])
+
+    summary = oracle_forced_multistep_fidelity(oracle, candidate, checkpoints=(1, 2, 8))
+
+    assert len(summary["per_step_kl_from_oracle"]) == 3
+    assert summary["per_step_top1_agreement"] == [1.0, 0.0, 1.0]
+    assert summary["checkpoints"][1]["mean_top1_agreement"] == pytest.approx(1.0)
+    assert summary["checkpoints"][2]["mean_top1_agreement"] == pytest.approx(0.5)
+    assert summary["checkpoints"][8]["steps_evaluated"] == 3
+    assert summary["checkpoints"][8]["mean_top1_agreement"] == pytest.approx(2 / 3)
+    assert summary["checkpoints"][2]["mean_kl_from_oracle"] > 0.0
+
+
+def test_oracle_forced_multistep_fidelity_supports_step_masks() -> None:
+    oracle = np.asarray([[[5.0, 0.0], [0.0, 5.0]], [[5.0, 0.0], [0.0, 5.0]]])
+    candidate = oracle.copy()
+    candidate[0, 1, :] = np.asarray([5.0, 0.0])
+    mask = np.asarray([[1.0, 0.0], [1.0, 1.0]])
+
+    summary = oracle_forced_multistep_fidelity(oracle, candidate, checkpoints=(2,), mask=mask)
+
+    assert summary["per_step_top1_agreement"] == [1.0, 1.0]
+    assert summary["checkpoints"][2]["mean_kl_from_oracle"] == pytest.approx(0.0)

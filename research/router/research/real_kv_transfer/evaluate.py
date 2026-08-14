@@ -35,6 +35,48 @@ class NextTokenMetrics(TypedDict):
     topk_overlap: dict[int, float]
 
 
+class RolloutFidelityMetrics(TypedDict):
+    """Exact rollout fidelity versus an oracle token rollout."""
+
+    prompts: int
+    continuation_tokens: int
+    per_rollout_common_prefix: list[int]
+    mean_common_prefix: float
+    token_agreement: float
+    exact_match_rate: float
+
+
+class NGramLoopDiagnostics(TypedDict):
+    """Repeated n-gram and loop diagnostics relative to oracle continuations."""
+
+    n: int
+    candidate_repeated_ngram_rate: float
+    oracle_repeated_ngram_rate: float
+    excess_repeated_ngram_rate: float
+    candidate_loop_rate: float
+    oracle_loop_rate: float
+    excess_loop_rate: float
+
+
+class OracleForcedCheckpointMetrics(TypedDict):
+    """Oracle-forced multistep fidelity summary at one horizon checkpoint."""
+
+    checkpoint: int
+    steps_evaluated: int
+    mean_kl_from_oracle: float
+    mean_top1_agreement: float
+    per_step_kl_from_oracle: list[float]
+    per_step_top1_agreement: list[float]
+
+
+class OracleForcedFidelitySummary(TypedDict):
+    """Oracle-forced fidelity summaries keyed by requested horizon."""
+
+    checkpoints: dict[int, OracleForcedCheckpointMetrics]
+    per_step_kl_from_oracle: list[float]
+    per_step_top1_agreement: list[float]
+
+
 @dataclass(frozen=True, slots=True)
 class ConfidenceInterval:
     """Percentile bootstrap confidence interval for a scalar statistic."""
@@ -104,6 +146,24 @@ class RolloutCollapseMetrics:
 
 
 @dataclass(frozen=True, slots=True)
+class RolloutQualityMetrics:
+    """Rollout quality split into exact fidelity and degeneration diagnostics.
+
+    This schema supersedes the older collapse-only view while keeping
+    ``RolloutCollapseMetrics`` available for existing artifact readers.
+    Degeneration is measured relative to the oracle rollout, so repetitive but
+    oracle-faithful continuations are not mislabeled as collapse.
+    """
+
+    fidelity: RolloutFidelityMetrics
+    ngram_diagnostics: Mapping[int, NGramLoopDiagnostics] = field(default_factory=dict)
+    notes: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+@dataclass(frozen=True, slots=True)
 class VariantEvaluation:
     """Quality schema for one held-out evaluation path.
 
@@ -122,6 +182,8 @@ class VariantEvaluation:
     per_layer_attention_output_cosine: tuple[float, ...] = ()
     task_scores: Mapping[str, float] = field(default_factory=dict)
     rollout_collapse: RolloutCollapseMetrics | None = None
+    rollout_quality: RolloutQualityMetrics | None = None
+    oracle_forced_fidelity: OracleForcedFidelitySummary | None = None
     metric_cis: Mapping[str, ConfidenceInterval] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -549,6 +611,154 @@ def next_token_quality_metrics(
     }
 
 
+def rollout_fidelity_metrics(
+    oracle_token_ids: ArrayInput,
+    candidate_token_ids: ArrayInput,
+    *,
+    mask: ArrayInput | None = None,
+) -> RolloutFidelityMetrics:
+    """Exact rollout fidelity versus oracle tokens.
+
+    Returns per-rollout common-prefix lengths, aggregate token agreement, and
+    exact-match rate. Inputs must be shaped ``(prompts, continuation_tokens)``.
+    A mask of the same shape can exclude padded positions from token agreement,
+    while common-prefix length is still computed over the visible rollout axis.
+    """
+
+    oracle, candidate = _paired_token_rollouts(oracle_token_ids, candidate_token_ids)
+    prompts, continuation_tokens = oracle.shape
+    agreements = oracle == candidate
+    common_prefixes = [_common_prefix_length(agreements[row]) for row in range(prompts)]
+    if mask is None:
+        token_agreement_value = (
+            float(np.mean(agreements.astype(np.float64))) if oracle.size else math.nan
+        )
+    else:
+        token_agreement_value = _masked_mean(agreements.astype(np.float64).reshape(-1), mask)
+    exact_matches = (
+        np.all(agreements, axis=1) if continuation_tokens else np.ones(prompts, dtype=bool)
+    )
+    return {
+        "prompts": int(prompts),
+        "continuation_tokens": int(continuation_tokens),
+        "per_rollout_common_prefix": [int(value) for value in common_prefixes],
+        "mean_common_prefix": float(np.mean(common_prefixes)) if common_prefixes else math.nan,
+        "token_agreement": token_agreement_value,
+        "exact_match_rate": (
+            float(np.mean(exact_matches.astype(np.float64))) if prompts else math.nan
+        ),
+    }
+
+
+def ngram_loop_diagnostics(
+    oracle_token_ids: ArrayInput,
+    candidate_token_ids: ArrayInput,
+    *,
+    n: int = 4,
+    loop_repetitions: int = 3,
+) -> NGramLoopDiagnostics:
+    """Repeated n-gram and loop diagnostics measured relative to an oracle rollout."""
+
+    if n <= 0:
+        raise ValueError("n must be positive")
+    if loop_repetitions <= 1:
+        raise ValueError("loop_repetitions must be greater than 1")
+    oracle, candidate = _paired_token_rollouts(oracle_token_ids, candidate_token_ids)
+    candidate_repeat = _mean_repeated_ngram_rate(candidate, n)
+    oracle_repeat = _mean_repeated_ngram_rate(oracle, n)
+    candidate_loop = _mean_loop_rate(candidate, n, loop_repetitions)
+    oracle_loop = _mean_loop_rate(oracle, n, loop_repetitions)
+    return {
+        "n": int(n),
+        "candidate_repeated_ngram_rate": candidate_repeat,
+        "oracle_repeated_ngram_rate": oracle_repeat,
+        "excess_repeated_ngram_rate": max(0.0, candidate_repeat - oracle_repeat),
+        "candidate_loop_rate": candidate_loop,
+        "oracle_loop_rate": oracle_loop,
+        "excess_loop_rate": max(0.0, candidate_loop - oracle_loop),
+    }
+
+
+def rollout_quality_metrics(
+    oracle_token_ids: ArrayInput,
+    candidate_token_ids: ArrayInput,
+    *,
+    ns: Sequence[int] = (2, 3, 4),
+    mask: ArrayInput | None = None,
+    loop_repetitions: int = 3,
+) -> RolloutQualityMetrics:
+    """Build the backward-compatible rollout quality schema without collapse heuristics."""
+
+    return RolloutQualityMetrics(
+        fidelity=rollout_fidelity_metrics(oracle_token_ids, candidate_token_ids, mask=mask),
+        ngram_diagnostics={
+            int(n): ngram_loop_diagnostics(
+                oracle_token_ids,
+                candidate_token_ids,
+                n=int(n),
+                loop_repetitions=loop_repetitions,
+            )
+            for n in ns
+        },
+    )
+
+
+def oracle_forced_multistep_fidelity(
+    reference_logits: object,
+    candidate_logits: object,
+    *,
+    checkpoints: Sequence[int] = (1, 8, 32, 128),
+    mask: ArrayInput | None = None,
+) -> OracleForcedFidelitySummary:
+    """Per-step KL/top-1 and checkpoint summaries for oracle-forced decoding.
+
+    Logits are shaped ``(..., steps, vocab)``. The final non-vocabulary axis is
+    interpreted as oracle-forced step index. Checkpoints are clipped to available
+    steps, allowing callers to request standard horizons such as 128 for shorter
+    fixtures.
+    """
+
+    ref = as_numpy_float(reference_logits)
+    cand = as_numpy_float(candidate_logits)
+    _require_same_shape(ref, cand, "reference_logits", "candidate_logits")
+    if ref.ndim < 2:
+        raise ValueError("logits must include step and vocabulary dimensions")
+    steps = ref.shape[-2]
+    per_step_kl: list[float] = []
+    per_step_top1: list[float] = []
+    step_mask = None if mask is None else np.asarray(mask, dtype=np.float64)
+    for step in range(steps):
+        current_mask = None if step_mask is None else np.take(step_mask, step, axis=-1)
+        per_step_kl.append(
+            kl_divergence_from_logits(ref[..., step, :], cand[..., step, :], mask=current_mask)
+        )
+        per_step_top1.append(
+            top1_agreement(ref[..., step, :], cand[..., step, :], mask=current_mask)
+        )
+    summaries: dict[int, OracleForcedCheckpointMetrics] = {}
+    for checkpoint in checkpoints:
+        horizon = min(int(checkpoint), steps)
+        if checkpoint <= 0:
+            raise ValueError("checkpoints must be positive")
+        if horizon <= 0:
+            raise ValueError("cannot summarize zero decoding steps")
+        kl_values = per_step_kl[:horizon]
+        top1_values = per_step_top1[:horizon]
+        summaries[int(checkpoint)] = {
+            "checkpoint": int(checkpoint),
+            "steps_evaluated": int(horizon),
+            "mean_kl_from_oracle": float(np.mean(kl_values)),
+            "mean_top1_agreement": float(np.mean(top1_values)),
+            "per_step_kl_from_oracle": list(kl_values),
+            "per_step_top1_agreement": list(top1_values),
+        }
+    return {
+        "checkpoints": summaries,
+        "per_step_kl_from_oracle": per_step_kl,
+        "per_step_top1_agreement": per_step_top1,
+    }
+
+
 def clamp_cosine_roundoff(value: float, *, tolerance: float = 1e-6) -> float:
     """Clamp tiny numerical excursions from the mathematical cosine range.
 
@@ -567,6 +777,70 @@ def _top_k_indices(values: FloatArray, k: int) -> IntArray:
     top_values = np.take_along_axis(values, indices, axis=-1)
     order = np.argsort(-top_values, axis=-1, kind="stable")
     return np.take_along_axis(indices, order, axis=-1).astype(np.int64)
+
+
+def _paired_token_rollouts(first: ArrayInput, second: ArrayInput) -> tuple[IntArray, IntArray]:
+    first_array = np.asarray(first, dtype=np.int64)
+    second_array = np.asarray(second, dtype=np.int64)
+    if first_array.shape != second_array.shape:
+        raise ValueError(
+            f"oracle_token_ids shape {first_array.shape} does not match "
+            f"candidate_token_ids shape {second_array.shape}"
+        )
+    if first_array.ndim != 2:
+        raise ValueError("token rollouts must be shaped (prompts, continuation_tokens)")
+    return first_array, second_array
+
+
+def _common_prefix_length(agreements: NDArray[np.bool_]) -> int:
+    mismatches = np.flatnonzero(~agreements)
+    if mismatches.size == 0:
+        return int(agreements.size)
+    return int(mismatches[0])
+
+
+def _mean_repeated_ngram_rate(token_ids: IntArray, n: int) -> float:
+    rates = [_repeated_ngram_rate(row, n) for row in token_ids]
+    return float(np.mean(rates)) if rates else math.nan
+
+
+def _repeated_ngram_rate(token_ids: IntArray, n: int) -> float:
+    total = int(token_ids.size) - n + 1
+    if total <= 0:
+        return 0.0
+    seen: set[tuple[int, ...]] = set()
+    repeated = 0
+    for start in range(total):
+        ngram = tuple(int(value) for value in token_ids[start : start + n])
+        if ngram in seen:
+            repeated += 1
+        else:
+            seen.add(ngram)
+    return float(repeated / total)
+
+
+def _mean_loop_rate(token_ids: IntArray, n: int, repetitions: int) -> float:
+    rates = [_loop_rate(row, n, repetitions) for row in token_ids]
+    return float(np.mean(rates)) if rates else math.nan
+
+
+def _loop_rate(token_ids: IntArray, n: int, repetitions: int) -> float:
+    window = n * repetitions
+    total = int(token_ids.size) - window + 1
+    if total <= 0:
+        return 0.0
+    loops = 0
+    for start in range(total):
+        base = token_ids[start : start + n]
+        is_loop = True
+        for repeat in range(1, repetitions):
+            segment = token_ids[start + repeat * n : start + (repeat + 1) * n]
+            if not np.array_equal(base, segment):
+                is_loop = False
+                break
+        if is_loop:
+            loops += 1
+    return float(loops / total)
 
 
 def _masked_mean(values: FloatArray, mask: ArrayInput | None) -> float:
