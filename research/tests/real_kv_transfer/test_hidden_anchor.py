@@ -165,27 +165,38 @@ def test_suffix_execution_exact_oracle_equivalence_tiny_decoder() -> None:
         torch.testing.assert_close(actual_v, expected_v)
 
 
-def test_selection_uses_kl32_gap_recovery_then_larger_boundary_and_lambda() -> None:
+def test_selection_uses_oracle_feasible_boundary_then_candidate_kl() -> None:
     aggregates = {
+        "exact": {
+            "variant": "exact_target",
+            "oracle_forced_32step_mean_kl_mean": 0.0,
+        },
+        "baseline": {
+            "variant": "mapped_baseline",
+            "oracle_forced_32step_mean_kl_mean": 1.0,
+        },
+        "ceiling-12": {
+            "variant": "operational_causal_ceiling",
+            "boundary": 12,
+            "oracle_forced_32step_mean_kl_mean": 0.1,
+        },
+        "ceiling-18": {
+            "variant": "operational_causal_ceiling",
+            "boundary": 18,
+            "oracle_forced_32step_mean_kl_mean": 0.3,
+        },
         "a": {
             "variant": "hidden_anchor",
             "boundary": 12,
             "ridge_lambda": 0.1,
-            "kl32_gap_recovery_mean": 0.9,
-            "oracle_forced_32step_mean_kl_mean": 0.5,
+            "kl32_gap_recovery_mean": -1.0,
+            "oracle_forced_32step_mean_kl_mean": 0.6,
         },
         "b": {
             "variant": "hidden_anchor",
             "boundary": 18,
             "ridge_lambda": 1.0,
             "kl32_gap_recovery_mean": 0.9,
-            "oracle_forced_32step_mean_kl_mean": 0.5,
-        },
-        "c": {
-            "variant": "hidden_anchor",
-            "boundary": 24,
-            "ridge_lambda": 10.0,
-            "kl32_gap_recovery_mean": 0.7,
             "oracle_forced_32step_mean_kl_mean": 0.1,
         },
     }
@@ -194,9 +205,10 @@ def test_selection_uses_kl32_gap_recovery_then_larger_boundary_and_lambda() -> N
         aggregates, thresholds={"pilot_ceiling_gap_recovery": 0.8}
     )
 
-    assert selection["selected"]["boundary"] == 18
-    assert selection["selected"]["ridge_lambda"] == 1.0
-    assert selection["decisions"]["c"]["passed_pilot_ceiling"] is False
+    assert selection["selected"]["boundary"] == 12
+    assert selection["selected"]["ridge_lambda"] == 0.1
+    assert selection["decisions"]["a"]["passed_oracle_boundary_ceiling"] is True
+    assert selection["decisions"]["b"]["passed_oracle_boundary_ceiling"] is False
 
 
 class TinyCache:

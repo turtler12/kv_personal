@@ -326,6 +326,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     sweep.add_argument("--forced-steps", type=int, default=DEFAULT_FORCED_STEPS)
     sweep.add_argument("--rollout-tokens", type=int, default=DEFAULT_ROLLOUT_TOKENS)
+    sweep.add_argument(
+        "--candidate-boundary",
+        type=int,
+        default=None,
+        help="frozen target boundary for confirmation; must be paired with --candidate-lambda",
+    )
+    sweep.add_argument(
+        "--candidate-lambda",
+        type=float,
+        default=None,
+        help="frozen ridge lambda for confirmation; must be paired with --candidate-boundary",
+    )
     sweep.add_argument("--json", action="store_true", help="emit compact JSON")
     return parser.parse_args(argv)
 
@@ -352,6 +364,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             mapper_path=args.mapper,
             forced_steps=args.forced_steps,
             rollout_tokens=args.rollout_tokens,
+            candidate_boundary=args.candidate_boundary,
+            candidate_lambda=args.candidate_lambda,
             hidden_maps=hidden_maps,
         )
     else:  # pragma: no cover - argparse enforces choices.
@@ -836,6 +850,8 @@ def sweep_from_paths(
     mapper_path: Path | None = None,
     forced_steps: int = DEFAULT_FORCED_STEPS,
     rollout_tokens: int = DEFAULT_ROLLOUT_TOKENS,
+    candidate_boundary: int | None = None,
+    candidate_lambda: float | None = None,
     hidden_maps: HiddenMapArtifact | None = None,
 ) -> dict[str, Any]:
     """CLI boundary for resumable protocol-pinned WikiText train sweeps."""
@@ -844,6 +860,15 @@ def sweep_from_paths(
     cfg = load_config(config_path)
     protocol = load_protocol(protocol_path)
     phase_cfg = protocol.phase(phase)
+    if (candidate_boundary is None) != (candidate_lambda is None):
+        raise ValueError("candidate boundary and lambda must be supplied together")
+    if candidate_boundary is not None:
+        if phase != "confirmation":
+            raise ValueError("a frozen candidate may only be used for confirmation")
+        if candidate_boundary not in protocol.target_boundaries:
+            raise ValueError("candidate boundary is not in the frozen protocol")
+        if float(candidate_lambda) not in protocol.ridge_lambdas:
+            raise ValueError("candidate lambda is not in the frozen protocol")
     maps = hidden_maps or load_hidden_map_artifact(hidden_maps_path)
     mapper = mapper_path or run_dir / "fit" / "mapper-k24.safetensors"
     if not mapper.exists():
@@ -871,6 +896,8 @@ def sweep_from_paths(
         "continuation_length": int(phase_cfg.continuation_tokens),
         "forced_steps": int(forced_steps),
         "rollout_tokens": int(rollout_tokens),
+        "candidate_boundary": candidate_boundary,
+        "candidate_lambda": candidate_lambda,
     }
     output_dir.mkdir(parents=True, exist_ok=True)
     existing = _resume_payload(output_dir, run_identity)
@@ -894,6 +921,8 @@ def sweep_from_paths(
         hidden_maps=maps,
         forced_steps=int(forced_steps),
         rollout_tokens=int(rollout_tokens),
+        candidate_boundary=candidate_boundary,
+        candidate_lambda=candidate_lambda,
         progress_writer=lambda payload: write_progress(
             output_dir,
             {
@@ -924,6 +953,8 @@ def run_sweep(
     hidden_maps: HiddenMapArtifact,
     forced_steps: int = DEFAULT_FORCED_STEPS,
     rollout_tokens: int = DEFAULT_ROLLOUT_TOKENS,
+    candidate_boundary: int | None = None,
+    candidate_lambda: float | None = None,
     progress_writer: Callable[[Mapping[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Run all controls and hidden-anchor candidates on protocol train chunks."""
@@ -947,6 +978,16 @@ def run_sweep(
     hidden_maps = _hidden_maps_to_device(hidden_maps, device=str(device))
     mapper = load_mapper_artifact(mapper_path, device=str(device), dtype=dtype)
     _validate_retained_mapper(mapper, target_layers=len(_decoder_layers(target_model)))
+    boundaries = (
+        (int(candidate_boundary),)
+        if candidate_boundary is not None
+        else protocol.target_boundaries
+    )
+    ridge_lambdas = (
+        (float(candidate_lambda),)
+        if candidate_lambda is not None
+        else protocol.ridge_lambdas
+    )
     samples = load_wikitext_samples(
         phase_cfg,
         tokenizer=target_loaded.tokenizer,
@@ -963,8 +1004,8 @@ def run_sweep(
                 mapper=mapper,
                 hidden_maps=hidden_maps,
                 sample=sample,
-                boundaries=protocol.target_boundaries,
-                ridge_lambdas=protocol.ridge_lambdas,
+                boundaries=boundaries,
+                ridge_lambdas=ridge_lambdas,
                 device=str(device),
                 source_rope=QwenRotaryAdapter(source_model),
                 target_rope=QwenRotaryAdapter(target_model),
@@ -1681,13 +1722,49 @@ def select_best_hidden_anchor(
     *,
     thresholds: Mapping[str, float] | None = None,
 ) -> dict[str, Any]:
-    """Select by protocol primary KL@32 gap recovery, with larger-boundary/lambda ties."""
+    """Select the lowest-KL candidate at an oracle-feasible boundary."""
     thresholds = thresholds or {}
     minimum_recovery = float(
         thresholds.get(
             "pilot_ceiling_gap_recovery", thresholds.get("min_kl32_gap_recovery", 0.8)
         )
     )
+    baseline = next(
+        (
+            row
+            for row in aggregates.values()
+            if row.get("variant") == "mapped_baseline"
+        ),
+        None,
+    )
+    exact = next(
+        (row for row in aggregates.values() if row.get("variant") == "exact_target"),
+        None,
+    )
+    baseline_kl = (
+        baseline.get("oracle_forced_32step_mean_kl_mean") if baseline else None
+    )
+    exact_kl = exact.get("oracle_forced_32step_mean_kl_mean") if exact else None
+    feasible_boundaries: dict[int, dict[str, Any]] = {}
+    if isinstance(baseline_kl, int | float) and isinstance(exact_kl, int | float):
+        denominator = float(baseline_kl) - float(exact_kl)
+        for row in aggregates.values():
+            if row.get("variant") != "operational_causal_ceiling":
+                continue
+            boundary = row.get("boundary")
+            ceiling_kl = row.get("oracle_forced_32step_mean_kl_mean")
+            if not isinstance(boundary, int) or not isinstance(ceiling_kl, int | float):
+                continue
+            recovery = (
+                (float(baseline_kl) - float(ceiling_kl)) / denominator
+                if abs(denominator) > 1e-12
+                else math.nan
+            )
+            feasible_boundaries[boundary] = {
+                "oracle_boundary_gap_recovery": recovery,
+                "passed_oracle_boundary_ceiling": recovery >= minimum_recovery,
+                "oracle_forced_32step_mean_kl_mean": float(ceiling_kl),
+            }
     candidates: list[Mapping[str, Any]] = []
     decisions: dict[str, Any] = {}
     for key, row in aggregates.items():
@@ -1695,11 +1772,14 @@ def select_best_hidden_anchor(
             continue
         recovery = row.get("kl32_gap_recovery_mean")
         kl32 = row.get("oracle_forced_32step_mean_kl_mean")
-        passed = (
-            isinstance(recovery, int | float) and float(recovery) >= minimum_recovery
-        )
+        boundary = row.get("boundary")
+        ceiling = feasible_boundaries.get(int(boundary)) if isinstance(boundary, int) else None
+        passed = bool(ceiling and ceiling["passed_oracle_boundary_ceiling"])
         decisions[key] = {
-            "passed_pilot_ceiling": passed,
+            "passed_oracle_boundary_ceiling": passed,
+            "oracle_boundary_gap_recovery": (
+                ceiling.get("oracle_boundary_gap_recovery") if ceiling else None
+            ),
             "kl32_gap_recovery_mean": recovery,
             "oracle_forced_32step_mean_kl_mean": kl32,
         }
@@ -1708,7 +1788,8 @@ def select_best_hidden_anchor(
     if not candidates:
         return {
             "selected": None,
-            "reason": "no hidden_anchor candidate reached protocol KL@32 gap-recovery ceiling",
+            "reason": "no operational oracle boundary reached the protocol recovery ceiling",
+            "oracle_boundaries": feasible_boundaries,
             "decisions": decisions,
         }
     selected = min(
@@ -1732,7 +1813,8 @@ def select_best_hidden_anchor(
             ),
             "continuation_ppl_ratio_mean": selected.get("continuation_ppl_ratio_mean"),
         },
-        "reason": "protocol primary KL@32 gap recovery passed; chose lowest candidate KL@32 with larger-boundary/lambda tie-breaks",
+        "reason": "oracle boundary passed; chose lowest candidate KL@32 with larger-boundary/lambda tie-breaks",
+        "oracle_boundaries": feasible_boundaries,
         "decisions": decisions,
     }
 
