@@ -427,16 +427,14 @@ def _fit_kind(
 
     import torch
 
-    selected = source[list(selected_layers)]
-    layers, batch, heads, sequence, dim = selected.shape
-    design = selected.permute(1, 3, 0, 2, 4).reshape(batch * sequence, layers * heads * dim)
+    design = _build_float32_design(source, selected_layers)
     target_heads = int(target_layer_cache.shape[1])
     target_dim = int(target_layer_cache.shape[3])
     response = target_layer_cache.permute(0, 2, 1, 3).reshape(
-        batch * sequence, target_heads * target_dim
+        design.shape[0], target_heads * target_dim
     )
     fitted = fit_centered_ridge(
-        design.to(dtype=torch.float32),
+        design,
         response.to(dtype=torch.float32),
         regularization=ridge_lambda,
         solve_dtype=solve_dtype,
@@ -457,6 +455,34 @@ def _fit_kind(
             )
         )
     return tuple(result)
+
+
+def _build_float32_design(source: Any, selected_layers: Sequence[int]) -> Any:
+    """Build the ridge design without materializing a selected BF16 cache copy.
+
+    Advanced indexing all selected layers first retains a large low-precision
+    tensor beside the FP32 design. At paper scale that duplicate pushed k=24
+    beyond an 80 GiB H100. Copying one layer at a time into a preallocated FP32
+    design preserves the exact feature order while bounding transient memory.
+    """
+
+    import torch
+
+    if not selected_layers:
+        raise ValueError("selected_layers must not be empty")
+    _layers, batch, heads, sequence, dim = source.shape
+    samples = int(batch * sequence)
+    features_per_layer = int(heads * dim)
+    design = torch.empty(
+        (samples, len(selected_layers) * features_per_layer),
+        dtype=torch.float32,
+        device=source.device,
+    )
+    for offset, layer_index in enumerate(selected_layers):
+        layer = source[layer_index].permute(0, 2, 1, 3).reshape(samples, features_per_layer)
+        start = offset * features_per_layer
+        design[:, start : start + features_per_layer].copy_(layer)
+    return design
 
 
 def _apply_head_maps(features: Any, maps: Sequence[LinearHeadMap]) -> Any:

@@ -1,5 +1,7 @@
 """Tests for paper-faithful real KV-transfer mapper runtime behavior."""
 
+# pyright: reportPrivateUsage=false
+
 from __future__ import annotations
 
 import numpy as np
@@ -12,6 +14,7 @@ from router.research.real_kv_transfer.mapper import (
     LinearHeadMap,
     TargetLayerMap,
     TransferMapArtifact,
+    _build_float32_design,
     apply_negative_control,
     fit_transfer_map,
     load_mapper_artifact,
@@ -134,6 +137,19 @@ def test_fit_and_serialization_recover_cross_layer_mapping(tmp_path: object) -> 
     torch.testing.assert_close(remapped[0].keys, mapped[0].keys)
     assert loaded.digest() == artifact.digest()
     assert loaded.metadata["solve_dtype"] == "float64"
+
+
+def test_float32_design_preserves_selected_layer_head_feature_order() -> None:
+    torch = pytest.importorskip("torch")
+    source = torch.arange(3 * 2 * 2 * 4 * 3, dtype=torch.bfloat16).reshape(3, 2, 2, 4, 3)
+    selected_layers = (2, 0)
+
+    actual = _build_float32_design(source, selected_layers)
+    selected = source[list(selected_layers)]
+    expected = selected.permute(1, 3, 0, 2, 4).reshape(8, 12).float()
+
+    assert actual.dtype == torch.float32
+    torch.testing.assert_close(actual, expected)
 
 
 def _source_cache() -> tuple[CacheLayer, CacheLayer]:
