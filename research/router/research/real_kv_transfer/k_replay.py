@@ -287,6 +287,7 @@ def progress_payload(
     split: str,
     completed_samples: int,
     expected_samples: int,
+    sample_ids: Sequence[Mapping[str, Any]],
     records: Sequence[CandidateReplayRecord | Mapping[str, Any]],
 ) -> dict[str, Any]:
     return {
@@ -297,6 +298,7 @@ def progress_payload(
         "split": split,
         "completed_samples": completed_samples,
         "expected_samples": expected_samples,
+        "sample_ids": [dict(sample) for sample in sample_ids],
         "records": [record.to_dict() if isinstance(record, CandidateReplayRecord) else dict(record) for record in records],
     }
 
@@ -311,6 +313,67 @@ def completed_sample_count(progress: Mapping[str, Any] | None) -> int:
     if not progress:
         return 0
     return int(progress.get("completed_samples", 0))
+
+
+def _incompatible_resume(message: str) -> ValueError:
+    return ValueError(f"incompatible-resume: {message}")
+
+
+def _sample_id(ref: ReplaySampleRef) -> dict[str, Any]:
+    return {"sample_index": ref.sample_index, "exact_id": ref.exact_id, "token_hash": ref.token_hash}
+
+
+def _expected_sample_ids(refs: Sequence[ReplaySampleRef]) -> list[dict[str, Any]]:
+    return [_sample_id(ref) for ref in refs]
+
+
+def _validate_resume_progress(
+    progress: Mapping[str, Any],
+    *,
+    candidate_ks: Sequence[int],
+    baseline_k: int,
+    split: str,
+    expected_sample_ids: Sequence[Mapping[str, Any]],
+) -> tuple[list[dict[str, Any]], int, bool]:
+    if progress.get("schema_version") != SCHEMA_VERSION:
+        raise _incompatible_resume("schema_version mismatch")
+    if list(progress.get("candidate_ks", [])) != list(candidate_ks):
+        raise _incompatible_resume("candidate_ks mismatch")
+    if int(progress.get("baseline_k", -1)) != int(baseline_k):
+        raise _incompatible_resume("baseline_k mismatch")
+    if progress.get("split") != split:
+        raise _incompatible_resume("split mismatch")
+    if int(progress.get("expected_samples", -1)) != len(expected_sample_ids):
+        raise _incompatible_resume("expected_samples mismatch")
+    if [dict(item) for item in progress.get("sample_ids", [])] != [dict(item) for item in expected_sample_ids]:
+        raise _incompatible_resume("sample identity/hash mismatch")
+    status = str(progress.get("status", ""))
+    if status not in {"in_progress", "complete"}:
+        raise _incompatible_resume("status must be in_progress or complete")
+    completed = int(progress.get("completed_samples", -1))
+    if completed < 0 or completed > len(expected_sample_ids):
+        raise _incompatible_resume("completed_samples out of range")
+    records = [dict(record) for record in progress.get("records", [])]
+    expected_record_count = completed * len(candidate_ks)
+    if len(records) != expected_record_count:
+        raise _incompatible_resume("record count does not match completed_samples and candidate_ks")
+    for sample_index in range(completed):
+        expected_sample = dict(expected_sample_ids[sample_index])
+        for offset, k in enumerate(candidate_ks):
+            record = records[sample_index * len(candidate_ks) + offset]
+            if int(record.get("k", -1)) != int(k):
+                raise _incompatible_resume("record k/order mismatch")
+            sample = dict(record.get("sample", {}))
+            actual_sample = {
+                "sample_index": int(sample.get("sample_index", -1)),
+                "exact_id": sample.get("exact_id"),
+                "token_hash": sample.get("token_hash"),
+            }
+            if actual_sample != expected_sample or sample.get("split") != split:
+                raise _incompatible_resume("record sample alignment mismatch")
+    if status == "complete" and completed != len(expected_sample_ids):
+        raise _incompatible_resume("complete artifact has incomplete completed_samples")
+    return records, completed, status == "complete"
 
 
 ReplayEvaluator = Callable[[int, Mapping[str, Any]], ReplayMetrics | Mapping[str, Any]]
@@ -344,9 +407,21 @@ def run_replay(
         for index, sample in enumerate(samples)
     ]
     validate_no_final_test_leakage(refs)
+    expected_ids = _expected_sample_ids(refs)
     progress = load_progress(output_path)
-    records: list[dict[str, Any]] = list(progress.get("records", [])) if progress else []
-    start_index = completed_sample_count(progress)
+    if progress:
+        records, start_index, is_complete = _validate_resume_progress(
+            progress,
+            candidate_ks=candidate_ks,
+            baseline_k=baseline_k,
+            split=split,
+            expected_sample_ids=expected_ids,
+        )
+        if is_complete:
+            return dict(progress)
+    else:
+        records = []
+        start_index = 0
     for sample_index in range(start_index, len(samples)):
         for k in candidate_ks:
             started = perf_counter()
@@ -364,6 +439,7 @@ def run_replay(
                 split=split,
                 completed_samples=sample_index + 1,
                 expected_samples=len(samples),
+                sample_ids=expected_ids,
                 records=records,
             ),
         )
@@ -372,6 +448,12 @@ def run_replay(
     result = {
         "schema_version": SCHEMA_VERSION,
         "status": "complete",
+        "candidate_ks": list(candidate_ks),
+        "baseline_k": baseline_k,
+        "split": split,
+        "completed_samples": len(samples),
+        "expected_samples": len(samples),
+        "sample_ids": expected_ids,
         "aggregate": aggregate,
         "selection": selection,
         "records": records,

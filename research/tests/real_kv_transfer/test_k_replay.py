@@ -94,14 +94,14 @@ def test_rejects_final_test_leakage_and_misaligned_samples() -> None:
 def test_progress_resume_and_runner_write_durable_json(tmp_path: Path) -> None:
     output = tmp_path / "replay.json"
     samples: list[dict[str, Any]] = [
-        {"exact_id": "a", "token_ids": [1, 2], "token_hash": "h0"},
-        {"exact_id": "b", "token_ids": [3, 4], "token_hash": "h1"},
+        {"exact_id": "sample-0", "token_ids": [1, 2], "token_hash": "hash-0"},
+        {"exact_id": "sample-1", "token_ids": [3, 4], "token_hash": "hash-1"},
     ]
     calls: list[tuple[int, str]] = []
 
     def evaluator(k: int, sample: dict[str, Any]) -> dict[str, Any]:
         calls.append((k, str(sample["exact_id"])))
-        offset = 0.0 if sample["exact_id"] == "a" else 0.1
+        offset = 0.0 if sample["exact_id"] == "sample-0" else 0.1
         value = {1: 0.6, 2: 0.5}[k] + offset
         return {
             "next_token_kl": value,
@@ -120,6 +120,10 @@ def test_progress_resume_and_runner_write_durable_json(tmp_path: Path) -> None:
         split="selection_replay",
         completed_samples=1,
         expected_samples=2,
+        sample_ids=[
+            {"sample_index": 0, "exact_id": "sample-0", "token_hash": "hash-0"},
+            {"sample_index": 1, "exact_id": "sample-1", "token_hash": "hash-1"},
+        ],
         records=[
             _record(1, 0, 0.6).to_dict(),
             _record(2, 0, 0.5).to_dict(),
@@ -130,12 +134,102 @@ def test_progress_resume_and_runner_write_durable_json(tmp_path: Path) -> None:
 
     result = run_replay(samples, [1, 2], 1, output, evaluator)
 
-    assert calls == [(1, "b"), (2, "b")]
+    assert calls == [(1, "sample-1"), (2, "sample-1")]
     assert result["status"] == "complete"
     assert result["selection"]["selected_k"] == 2
     assert output.with_name("replay.json.sha256").exists()
     saved = json.loads(output.read_text(encoding="utf-8"))
     assert saved["aggregate"]["sample_count"] == 2
+
+
+def test_complete_resume_is_idempotent_without_evaluator_calls(tmp_path: Path) -> None:
+    output = tmp_path / "replay.json"
+    samples = [
+        {"exact_id": "sample-0", "token_ids": [1, 2], "token_hash": "hash-0"},
+        {"exact_id": "sample-1", "token_ids": [3, 4], "token_hash": "hash-1"},
+    ]
+
+    first = run_replay(
+        samples,
+        [1, 2],
+        1,
+        output,
+        lambda k, sample: {
+            "next_token_kl": 0.7 if k == 1 else 0.5,
+            "next_token_top1_agreement": 1.0,
+            "oracle_forced_checkpoint_kl": [0.7 if k == 1 else 0.5],
+        },
+    )
+
+    def fail_evaluator(k: int, sample: dict[str, Any]) -> dict[str, Any]:
+        raise AssertionError("complete resume should not call evaluator")
+
+    second = run_replay(samples, [1, 2], 1, output, fail_evaluator)
+
+    assert second == first
+    assert second["candidate_ks"] == [1, 2]
+    assert second["completed_samples"] == 2
+    assert second["expected_samples"] == 2
+    assert second["sample_ids"] == [
+        {"sample_index": 0, "exact_id": "sample-0", "token_hash": "hash-0"},
+        {"sample_index": 1, "exact_id": "sample-1", "token_hash": "hash-1"},
+    ]
+
+
+def test_resume_rejects_config_and_sample_mismatches(tmp_path: Path) -> None:
+    output = tmp_path / "replay.json"
+    samples = [{"exact_id": "sample-0", "token_ids": [1, 2], "token_hash": "hash-0"}]
+    run_replay(
+        samples,
+        [1, 2],
+        1,
+        output,
+        lambda k, sample: {
+            "next_token_kl": 0.7 if k == 1 else 0.5,
+            "next_token_top1_agreement": 1.0,
+            "oracle_forced_checkpoint_kl": [0.7 if k == 1 else 0.5],
+        },
+    )
+
+    with pytest.raises(ValueError, match="incompatible-resume: candidate_ks mismatch"):
+        run_replay(samples, [2, 1], 1, output, lambda k, sample: {})
+    with pytest.raises(ValueError, match="incompatible-resume: baseline_k mismatch"):
+        run_replay(samples, [1, 2], 2, output, lambda k, sample: {})
+    with pytest.raises(ValueError, match="incompatible-resume: split mismatch"):
+        run_replay(samples, [1, 2], 1, output, lambda k, sample: {}, split="other")
+    changed_samples = [{"exact_id": "sample-0", "token_ids": [1, 2], "token_hash": "changed"}]
+    with pytest.raises(ValueError, match="incompatible-resume: sample identity/hash mismatch"):
+        run_replay(changed_samples, [1, 2], 1, output, lambda k, sample: {})
+
+
+def test_partial_resume_rejects_bad_record_count_and_order(tmp_path: Path) -> None:
+    output = tmp_path / "replay.json"
+    sample_ids = [
+        {"sample_index": 0, "exact_id": "sample-0", "token_hash": "hash-0"},
+        {"sample_index": 1, "exact_id": "sample-1", "token_hash": "hash-1"},
+    ]
+    partial = progress_payload(
+        status="in_progress",
+        candidate_ks=[1, 2],
+        baseline_k=1,
+        split="selection_replay",
+        completed_samples=1,
+        expected_samples=2,
+        sample_ids=sample_ids,
+        records=[_record(1, 0, 0.6).to_dict()],
+    )
+    output.write_text(json.dumps(partial), encoding="utf-8")
+    samples = [
+        {"exact_id": "sample-0", "token_ids": [1, 2], "token_hash": "hash-0"},
+        {"exact_id": "sample-1", "token_ids": [3, 4], "token_hash": "hash-1"},
+    ]
+    with pytest.raises(ValueError, match="record count"):
+        run_replay(samples, [1, 2], 1, output, lambda k, sample: {})
+
+    partial["records"] = [_record(2, 0, 0.5).to_dict(), _record(1, 0, 0.6).to_dict()]
+    output.write_text(json.dumps(partial), encoding="utf-8")
+    with pytest.raises(ValueError, match="record k/order mismatch"):
+        run_replay(samples, [1, 2], 1, output, lambda k, sample: {})
 
 
 def test_sample_hash_is_deterministic_and_cli_aggregates(tmp_path: Path) -> None:
