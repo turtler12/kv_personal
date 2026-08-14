@@ -19,6 +19,7 @@ from typing import Any
 
 import numpy as np
 
+from .artifacts import write_artifact_json
 from .config import load_config
 from .evaluate import (
     kl_divergence_from_logits,
@@ -501,7 +502,7 @@ def _attach_diagnostic_provenance(
     }
     result = dict(result)
     result["diagnostic_provenance"] = provenance
-    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_artifact_json(output, result)
     return result
 
 
