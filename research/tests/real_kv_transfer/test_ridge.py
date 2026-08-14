@@ -97,6 +97,27 @@ def test_explicit_float64_solve_upcasts_low_precision_inputs() -> None:
     assert torch.isfinite(model.coef).all()
 
 
+def test_standardized_ridge_is_invariant_to_feature_units() -> None:
+    import torch
+    from router.research.real_kv_transfer.ridge import fit_centered_ridge
+
+    generator = torch.Generator().manual_seed(17)
+    x = torch.randn(128, 3, generator=generator, dtype=torch.float64)
+    y = x @ torch.tensor([[2.0], [-0.5], [1.25]], dtype=torch.float64)
+    units = torch.tensor([1e-4, 1.0, 1e4], dtype=torch.float64)
+
+    original = fit_centered_ridge(
+        x, y, regularization=1.0, solve_dtype="float64", standardize=True
+    )
+    rescaled = fit_centered_ridge(
+        x * units, y, regularization=1.0, solve_dtype="float64", standardize=True
+    )
+
+    assert torch.allclose(
+        original.predict(x), rescaled.predict(x * units), atol=1e-10, rtol=1e-10
+    )
+
+
 def test_centered_ridge_rejects_unknown_solve_dtype() -> None:
     import torch
     from router.research.real_kv_transfer.ridge import fit_centered_ridge

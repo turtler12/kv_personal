@@ -54,6 +54,7 @@ class TransferConfig:
     k_candidates: tuple[int, ...] = (1, 2, 4)
     capture_stride: int = 4
     solve_dtype: str = "float32"
+    standardize: bool = False
 
     def __post_init__(self) -> None:
         _validate_positive_int(self.k, "transfer.k")
@@ -84,6 +85,7 @@ class TransferConfig:
                 "k_candidates",
                 "capture_stride",
                 "solve_dtype",
+                "standardize",
             },
             "transfer",
         )
@@ -95,9 +97,10 @@ class TransferConfig:
             k_candidates=_optional_int_tuple(raw, "k_candidates", "transfer", default=(k,)),
             capture_stride=_optional_int(raw, "capture_stride", "transfer", default=4),
             solve_dtype=_optional_str(raw, "solve_dtype", "transfer") or "float32",
+            standardize=_optional_bool(raw, "standardize", "transfer", default=False),
         )
 
-    def to_dict(self) -> dict[str, int | float | str | list[int]]:
+    def to_dict(self) -> dict[str, bool | int | float | str | list[int]]:
         return {
             "k": self.k,
             "lambda": self.lambda_,
@@ -105,6 +108,7 @@ class TransferConfig:
             "k_candidates": list(self.k_candidates),
             "capture_stride": self.capture_stride,
             "solve_dtype": self.solve_dtype,
+            "standardize": self.standardize,
         }
 
 

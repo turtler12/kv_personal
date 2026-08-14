@@ -265,6 +265,7 @@ def fit_transfer_map(
     k: int,
     ridge_lambda: float,
     solve_dtype: str = "float32",
+    standardize: bool = False,
     source_model_id: str,
     source_revision: str,
     target_model_id: str,
@@ -313,6 +314,7 @@ def fit_transfer_map(
             kind="key",
             ridge_lambda=ridge_lambda,
             solve_dtype=solve_dtype,
+            standardize=standardize,
         )
         value_maps = _fit_kind(
             source_values,
@@ -322,6 +324,7 @@ def fit_transfer_map(
             kind="value",
             ridge_lambda=ridge_lambda,
             solve_dtype=solve_dtype,
+            standardize=standardize,
         )
         if len(key_maps) != target_heads or key_maps[0].weights.shape[-1] != target_dim:
             raise RuntimeError("fitted mapper geometry does not match target cache")
@@ -341,7 +344,12 @@ def fit_transfer_map(
         layer_maps=tuple(layer_maps),
         source_kv_heads=int(source_keys.shape[2]),
         head_dim=int(source_keys.shape[4]),
-        metadata={"k": str(k), "ridge_lambda": str(ridge_lambda), "solve_dtype": solve_dtype},
+        metadata={
+            "k": str(k),
+            "ridge_lambda": str(ridge_lambda),
+            "solve_dtype": solve_dtype,
+            "standardize": str(standardize).lower(),
+        },
     )
 
 
@@ -422,6 +430,7 @@ def _fit_kind(
     kind: CacheKind,
     ridge_lambda: float,
     solve_dtype: str,
+    standardize: bool,
 ) -> tuple[LinearHeadMap, ...]:
     """Fit one target layer and K/V kind with a shared covariance solve."""
 
@@ -438,6 +447,7 @@ def _fit_kind(
         response.to(dtype=torch.float32),
         regularization=ridge_lambda,
         solve_dtype=solve_dtype,
+        standardize=standardize,
     )
     result: list[LinearHeadMap] = []
     for head in range(target_heads):

@@ -107,6 +107,7 @@ def fit_centered_ridge(
     *,
     regularization: object = 0.0,
     solve_dtype: str | None = None,
+    standardize: bool = False,
 ) -> RidgeMap:
     """Fit a centered ridge map from ``x`` to multi-output ``y``.
 
@@ -141,6 +142,21 @@ def fit_centered_ridge(
     y_mean = y_work.mean(dim=-2)
     x_centered = x_work - x_mean.unsqueeze(-2)
     y_centered = y_work - y_mean.unsqueeze(-2)
+    del x_work, y_work
+
+    x_scale = None
+    y_scale = None
+    if standardize:
+        # Make λ dimensionless and invariant to the heterogeneous scale of KV
+        # features. Constant features retain unit scale and therefore zero
+        # centered contribution rather than producing NaNs.
+        epsilon = torch.finfo(common_dtype).eps
+        x_scale = torch.mean(x_centered.square(), dim=-2).sqrt()
+        y_scale = torch.mean(y_centered.square(), dim=-2).sqrt()
+        x_scale = torch.where(x_scale > epsilon, x_scale, torch.ones_like(x_scale))
+        y_scale = torch.where(y_scale > epsilon, y_scale, torch.ones_like(y_scale))
+        x_centered.div_(x_scale.unsqueeze(-2))
+        y_centered.div_(y_scale.unsqueeze(-2))
 
     xt = x_centered.transpose(-2, -1)
     sample_count = int(x.shape[-2])
@@ -158,6 +174,9 @@ def fit_centered_ridge(
         eye = torch.eye(feature_count, dtype=common_dtype, device=x.device)
         rhs = xt @ y_centered
         coef = _solve_spd(gram + (regularization * eye), rhs)
+    if standardize:
+        assert x_scale is not None and y_scale is not None
+        coef = coef * y_scale.unsqueeze(-2) / x_scale.unsqueeze(-1)
     return RidgeMap(
         x_mean=x_mean.detach().clone(),
         y_mean=y_mean.detach().clone(),

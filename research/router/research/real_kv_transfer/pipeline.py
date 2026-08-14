@@ -448,6 +448,7 @@ class RealKvTransferPipeline:
                 k=k,
                 ridge_lambda=self.config.transfer.lambda_,
                 solve_dtype=self.config.transfer.solve_dtype,
+                standardize=self.config.transfer.standardize,
                 source_model_id=self.config.source.model_id,
                 source_revision=self.config.source.revision,
                 target_model_id=self.config.target.model_id,
@@ -1188,7 +1189,11 @@ def _normalize_manifest_config(value: object) -> object:
     normalized = dict(value)
     transfer = value.get("transfer")
     if isinstance(transfer, dict):
-        normalized["transfer"] = {"solve_dtype": "float32", **transfer}
+        normalized["transfer"] = {
+            "solve_dtype": "float32",
+            "standardize": False,
+            **transfer,
+        }
     return normalized
 
 

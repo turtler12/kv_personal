@@ -29,6 +29,7 @@ transfer:
   lambda: 0.125
   shared_layers: 20
   solve_dtype: float64
+  standardize: true
 sequence:
   lengths: [512, 2048, 8192]
   max_length: 8192
@@ -58,12 +59,14 @@ def test_load_config_accepts_pinned_revisions_and_validated_knobs(tmp_path: Path
     assert config.transfer.k == 8
     assert config.transfer.lambda_ == 0.125
     assert config.transfer.solve_dtype == "float64"
+    assert config.transfer.standardize is True
     assert config.sequence.lengths == (512, 2048, 8192)
     assert config.counts.eval_prompts == 16
     assert config.thresholds.top_token_agreement == 0.99
     assert config.thresholds.same_model_cache_nrmse == 0.05
     assert config.to_dict()["transfer"]["lambda"] == 0.125
     assert config.to_dict()["transfer"]["solve_dtype"] == "float64"
+    assert config.to_dict()["transfer"]["standardize"] is True
 
 
 @pytest.mark.parametrize(

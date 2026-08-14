@@ -113,6 +113,7 @@ def test_fit_and_serialization_recover_cross_layer_mapping(tmp_path: object) -> 
         k=1,
         ridge_lambda=1e-6,
         solve_dtype="float64",
+        standardize=True,
         source_model_id="source",
         source_revision="a" * 40,
         target_model_id="target",
@@ -122,6 +123,7 @@ def test_fit_and_serialization_recover_cross_layer_mapping(tmp_path: object) -> 
     assert artifact.layer_by_target(0).source_layers == (0,)
     assert artifact.layer_by_target(1).source_layers == (1,)
     assert artifact.metadata["solve_dtype"] == "float64"
+    assert artifact.metadata["standardize"] == "true"
     source_cache = tuple(CacheLayer(keys=layer, values=layer) for layer in source)
     mapped = map_source_cache_to_target_cache(source_cache, artifact)
     torch.testing.assert_close(mapped[0].keys, target[0], rtol=1e-4, atol=1e-4)
@@ -137,6 +139,7 @@ def test_fit_and_serialization_recover_cross_layer_mapping(tmp_path: object) -> 
     torch.testing.assert_close(remapped[0].keys, mapped[0].keys)
     assert loaded.digest() == artifact.digest()
     assert loaded.metadata["solve_dtype"] == "float64"
+    assert loaded.metadata["standardize"] == "true"
 
 
 def test_float32_design_preserves_selected_layer_head_feature_order() -> None:
