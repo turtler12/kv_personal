@@ -185,11 +185,11 @@ def _recommend_branch(replay_summary: Mapping[str, Any], intervention_summary: M
         return "undetermined"
     if intervention_summary is None or not intervention_summary.get("complete") or intervention_summary.get("mapped_baseline_boundary_kl") is None:
         return "intervention_pending"
-    if _selection_fix_supported(replay_summary):
-        return "selection_fix"
     minimal = intervention_summary.get("minimal_80pct_boundary_kl_reduction")
     if isinstance(minimal, Mapping) and minimal.get("found"):
         return "localized_target_anchor"
+    if _selection_fix_supported(replay_summary):
+        return "selection_fix"
     return "diffuse_representation"
 
 

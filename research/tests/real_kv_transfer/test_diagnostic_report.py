@@ -83,7 +83,28 @@ def test_build_report_orders_stages_and_routes_localized_anchor_when_interventio
 
 
 def test_selection_fix_requires_different_selected_k_and_negative_paired_delta() -> None:
-    assert build_diagnostic_report(_replay(selected_delta=-0.2, selected_k=2), _interventions())["recommended_branch"] == "selection_fix"
+    diffuse = _interventions(
+        specs=[
+            {"spec_id": "mapped", "mean_metrics": {"boundary_kl": 1.0}},
+            {
+                "spec_id": "single:layer0:kv",
+                "oracle_replaced_layer_count": 1,
+                "mean_metrics": {"boundary_kl": 0.5},
+            },
+        ]
+    )
+    assert (
+        build_diagnostic_report(_replay(selected_delta=-0.2, selected_k=2), diffuse)[
+            "recommended_branch"
+        ]
+        == "selection_fix"
+    )
+    assert (
+        build_diagnostic_report(
+            _replay(selected_delta=-0.2, selected_k=2), _interventions()
+        )["recommended_branch"]
+        == "localized_target_anchor"
+    )
     assert build_diagnostic_report(_replay(selected_delta=0.1, selected_k=2), _interventions())["recommended_branch"] == "localized_target_anchor"
     assert build_diagnostic_report(_replay(selected_delta=0.0, selected_k=1), _interventions())["recommended_branch"] == "localized_target_anchor"
 
