@@ -2,8 +2,8 @@
 
 This runbook defines the next research phase for the real-checkpoint KV-cache
 transfer program. It sequences the new diagnostic modules
-(`k_replay`, `evaluate` fidelity metrics, `cache_interventions`,
-`diagnostic_execution`, and the in-flight `diagnostic_report`) into one ordered,
+(`k_replay`, `evaluate` fidelity metrics, `diagnostic_execution`,
+`diagnostic_interventions`, and `diagnostic_report`) into one ordered,
 resumable investigation of why the Qwen3 1.7B -> 4B linear mapper clears every
 gate except next-token top-1 agreement, and what to do about it.
 
@@ -96,25 +96,38 @@ mkdir -p "$DIAG_DIR"
 Record `git rev-parse HEAD`, `nvidia-smi`, and `pip freeze` equivalents into
 `$DIAG_DIR/repro/` before the first GPU stage, as the pipeline manifests do.
 
-Note: `diagnostic_report.py` is still landing in the shared repo (currently an
-uncommitted module alongside a modified `diagnostic_execution.py`). Before the
-GPU day, confirm both are committed and `python -m pytest
-research/tests/real_kv_transfer` passes on the exact checkout you will run.
+All diagnostic modules (`diagnostic_execution`, `diagnostic_interventions`,
+`diagnostic_report`) are committed. Once the orchestration script
+`research/kv-transfer/run_diagnostic_phase.sh` is committed, prefer it for the
+replay/interventions/report sequence: it wires the same module CLIs with
+`smoke`/`full` staging profiles (`KV_DIAGNOSTIC_PROFILE`), dry-run support,
+and consistent artifact paths under `RUN_DIR/diagnostics/`. The manual
+commands below remain the reference for what it runs. Before the GPU day,
+confirm `python -m pytest research/tests/real_kv_transfer` passes on the
+exact checkout you will run.
 
 ### 3.2 Data-split leakage rules (mandatory)
 
 - The 100 retained WikiText **evaluation** chunks and the 1,000-example
   HellaSwag/PIQA suites from the paper-scale run are the **final test set**.
   They must never be read by E2, E3, or any tuning step.
-- E2/E3 use `diagnostic_validation` chunks from WikiText-103 **validation**
-  drawn strictly after `--chunk-offset`. `diagnostic_execution` refuses
-  `test`/`final` dataset splits by construction; keep that guard intact.
+- E2/E3 use `diagnostic_validation` chunks from the config-pinned
+  `Salesforce/wikitext` / `wikitext-2-raw-v1` dataset, forced to the
+  **validation** split via `--dataset-split validation` (the config's own
+  `wikitext` block points at the `test` split, which the prior phase consumed
+  for final evaluation; the diagnostic CLIs refuse `test`/`final` splits by
+  construction, keep that guard intact). Chunks are drawn strictly after
+  `--chunk-offset`, which is **exclusive**: offset 0 starts at chunk 1.
+  WikiText-2 validation is small, so verify the requested `count` of complete
+  chunks exists at your offset; the loader raises if it runs out.
 - Choose `--chunk-offset` at least as large as the highest chunk index any
   prior selection or evaluation consumed. Verify disjointness by comparing
   `token_sha256` values in the new replay artifact against
-  `$BASE_RUN_DIR/artifacts/evaluation_sample_ids.json` and
-  `sample_ids.json`; the intersection must be empty. Record the check's
-  output in `$DIAG_DIR/leakage_check.json`.
+  `$BASE_RUN_DIR/evaluation_sample_ids.json` and
+  `$BASE_RUN_DIR/sample_ids.json`; the intersection must be empty. Record the
+  check's output in `$DIAG_DIR/leakage_check.json`. The replay runner also
+  scans the run directory's retained sample-ID manifests itself; keep those
+  files in place so its provenance guard can see them.
 - Any k, layer set, or method chosen in E2-E4 is frozen **before** the final
   E5 evaluation touches the retained test set. One shot, no post-hoc reselect.
 - Oracle cache splicing (E3) is diagnostic-only, never a serving method: the
@@ -176,14 +189,16 @@ Expected artifacts: `run_manifest.json`, `compatibility_manifest.json`,
 
 ## 5. E1: audit the retained evaluation with corrected metrics
 
-Goal: re-score the existing baseline with the post-`25fa1a0` rollout-quality
-metrics and the new `evaluate.py` fidelity metrics
-(`oracle_forced_multistep_fidelity`, corrected rollout quality), so H1 is
-settled before any new modeling work.
+Goal: re-score the existing baseline with the post-`25fa1a0` corrected
+`rollout_quality` metrics, so H1 is settled before any new modeling work.
+Note the scope precisely: the corrected rollout-quality metrics are wired
+into the standard `evaluate` stage; the oracle-forced multistep fidelity
+metrics are **not** part of standard evaluation and appear only in the E2
+diagnostic replay (`--oracle-checkpoints`).
 
 ```bash
 $KV --config "$CFG" --run-dir "$BASE_RUN_DIR" evaluate
-cp "$BASE_RUN_DIR/artifacts/evaluation.json" "$DIAG_DIR/evaluation_corrected.json"
+cp "$BASE_RUN_DIR/evaluation.json" "$DIAG_DIR/evaluation_corrected.json"
 ```
 
 This recomputes the evaluation on the same retained evaluation split with the
@@ -216,13 +231,18 @@ continuation NLL, attention cosine, mapping time).
 
 Pilot, then full:
 
+Remember `--chunk-offset` is exclusive: `--chunk-offset 0` starts at chunk 1,
+and `--chunk-offset N` starts at chunk `N+1`.
+
 ```bash
 # Pilot: 16 chunks
 $PYMOD router.research.real_kv_transfer.diagnostic_execution replay \
   --config "$CFG" --run-dir "$BASE_RUN_DIR" \
   --output "$DIAG_DIR/k_replay_pilot.json" \
   --count 16 --chunk-offset <OFFSET_PAST_ALL_PRIOR_USE> \
-  --checkpoints 1 2 4 6 8 10 12 16 20 24 \
+  --candidate-ks 1 2 4 6 8 10 12 16 20 24 \
+  --oracle-checkpoints 1 8 32 128 \
+  --dataset-split validation \
   --rollout-tokens 32 --baseline-k 24
 
 # Full: scale count only if pilot CIs overlap for the leading candidates
@@ -230,9 +250,14 @@ $PYMOD router.research.real_kv_transfer.diagnostic_execution replay \
   --config "$CFG" --run-dir "$BASE_RUN_DIR" \
   --output "$DIAG_DIR/k_replay_full.json" \
   --count 48 --chunk-offset <SAME_OFFSET> \
-  --checkpoints 1 2 4 6 8 10 12 16 20 24 \
+  --candidate-ks 1 2 4 6 8 10 12 16 20 24 \
+  --oracle-checkpoints 1 8 32 128 \
+  --dataset-split validation \
   --rollout-tokens 32 --baseline-k 24
 ```
+
+(`--checkpoints` still exists only as a deprecated alias for
+`--candidate-ks`; do not use it in new scripts.)
 
 Then aggregate/select (also usable standalone on an existing records file):
 
@@ -250,7 +275,7 @@ Hypothesis links and decision rules:
 - **H2 supported:** some `k* != 24` beats k=24 on `multistep_kl` beyond one
   standard error. Freeze `k*`. If E3 shows a *localized* profile, still run
   E3's branch first; otherwise the conditional follow-up is
-  **selected-k final validation** (section 7A).
+  **selected-k final validation** (section 8A).
 - **H2 rejected, curve flat or k=24 best:** k selection is not the lever.
   Proceed to E3 with `--mapper-k` set to the best available k.
 - Prior-evidence caveat: for 0.6B -> 1.7B, wider k either exploded (FP32,
@@ -269,26 +294,40 @@ Goal: localize behavioral damage by splicing the target-oracle cache into the
 mapped cache one layer (and one part) at a time, plus bottom-up and top-down
 cumulative sweeps. Diagnostic only; see the module warning.
 
-```bash
-# Pilot: single-layer sweep, few samples
-$PYMOD router.research.real_kv_transfer.cache_interventions \
-  --config "$CFG" --run-dir "$BASE_RUN_DIR" \
-  --output "$DIAG_DIR/interventions_pilot.json" \
-  --split selection --mapper-k <K_FROM_E2> \
-  --max-samples 8 --forced-multistep-tokens 16
+Use `diagnostic_interventions`, not the older `cache_interventions` runner:
+the current code rejects the retired fake forced-multistep path and instead
+runs a staged A/B **true forced** evaluation on fresh chunks. It screens the
+full single-layer/cumulative spec grid cheaply, then promotes the `--top-specs`
+most promising specs to true oracle-forced decoding on `--forced-samples`
+samples at the `--oracle-checkpoints` horizons. Never point E3 at the saved
+selection split; it draws its own fresh `diagnostic_validation` chunks. Give
+it a chunk range disjoint from E2 (for example, offset = E2 offset + E2
+count; the offset is exclusive, as in E2).
 
-# Full: more samples, longer forced multistep window
-$PYMOD router.research.real_kv_transfer.cache_interventions \
+```bash
+# Pilot: few samples, small promotion budget
+$PYMOD router.research.real_kv_transfer.diagnostic_interventions \
   --config "$CFG" --run-dir "$BASE_RUN_DIR" \
+  --replay "$DIAG_DIR/k_replay_full.json" \
+  --output "$DIAG_DIR/interventions_pilot.json" \
+  --count 8 --chunk-offset <E2_OFFSET_PLUS_E2_COUNT> \
+  --dataset-split validation --mapper-k <K_FROM_E2> \
+  --top-specs 3 --forced-samples 4 --oracle-checkpoints 1 8 32
+
+# Full: more samples and a wider promotion budget
+$PYMOD router.research.real_kv_transfer.diagnostic_interventions \
+  --config "$CFG" --run-dir "$BASE_RUN_DIR" \
+  --replay "$DIAG_DIR/k_replay_full.json" \
   --output "$DIAG_DIR/interventions_full.json" \
-  --split selection --mapper-k <K_FROM_E2> \
-  --max-samples 24 --forced-multistep-tokens 32
+  --count 24 --chunk-offset <SAME_E3_OFFSET> \
+  --dataset-split validation --mapper-k <K_FROM_E2> \
+  --top-specs 5 --forced-samples 12 --oracle-checkpoints 1 8 32
 ```
 
 The module resumes from partial output by default; pass `--no-resume` only to
-restart deliberately. Use the selection split here, never the final split.
+restart deliberately.
 
-Read the profile with the narrative report tool once it has landed:
+Read the profile with the narrative report tool:
 
 ```bash
 $PYMOD router.research.real_kv_transfer.diagnostic_report \
@@ -305,14 +344,14 @@ mapped-to-oracle KL gap, matching `BOUNDARY_REDUCTION_TARGET`, using at most
 
 - **Localized (H3):** a small contiguous or near-contiguous set of layers, or
   one part (for example V-only in middle layers, echoing the k=4 value-map
-  instability), recovers >=80% of the gap. Branch to 7B.
+  instability), recovers >=80% of the gap. Branch to 8B.
 - **Diffuse (H4):** recovery grows roughly linearly with the number of
-  replaced layers; no small set clears 80%. Branch to 7C.
+  replaced layers; no small set clears 80%. Branch to 8C.
 - **K vs V asymmetry:** whichever profile appears, record the K-only vs
-  V-only decomposition; it directs where 7B recomputes or 7C spends capacity.
+  V-only decomposition; it directs where 8B recomputes or 8C spends capacity.
 
 Expected artifacts: `interventions_full.json`
-(`kv-transfer-oracle-cache-interventions/v1`), `diagnostic_report.{json,md}`.
+(`kv-transfer-diagnostic-interventions/v1`), `diagnostic_report.{json,md}`.
 
 ## 8. E4: choose exactly one conditional follow-up
 
@@ -320,17 +359,29 @@ Only one branch runs on the second reservation. The choice is made from E2+E3
 artifacts alone and written to `$DIAG_DIR/e4_decision.md` *before* launch,
 including the frozen k, layers, and method.
 
-### 7A. Selected-k final validation (if E2 found a clear winner and E3 is not localized)
+### 8A. Selected-k final validation (if E2 found a clear winner and E3 is not localized)
 
-Freeze `k*`. Run the standard evaluate/latency/report stages against a
-**new** final evaluation slice that E2/E3 never touched (fresh chunk range,
-disjoint by hash from both the paper-scale evaluation chunks and the
-diagnostic replay chunks):
+Freeze `k*`. The final validation must run on a **new** final evaluation
+slice that E2/E3 never touched: a fresh, frozen chunk range disjoint by hash
+from both the paper-scale evaluation chunks and every diagnostic chunk. The
+previous retained test set is already consumed (it was the prior phase's
+final set and E1 re-audited it) and cannot serve again.
+
+**Explicit engineering prerequisite:** the standard `evaluate` CLI currently
+has no chunk-offset or fresh-slice option; it always rebuilds the same
+config-defined evaluation split. Copying captures and mappers into a new run
+directory and re-running `evaluate` does **not** create a fresh slice. Before
+8A can execute, a final-evaluation path must be added that (1) takes a new
+frozen chunk range, (2) writes a hash manifest of the chosen chunks, and (3)
+is verified disjoint against all prior sample-ID manifests, all *before* the
+one-shot final evaluation is launched. Land that with CPU tests first.
+
+Once that exists:
 
 ```bash
 export FINAL_RUN_DIR=$TRUSTROUTER_KV_RUN_ROOT/qwen3-1p7b-to-4b-k<K*>-final-$(date -u +%Y%m%dT%H%M%SZ)
-# copy captures + selected mapper from $BASE_RUN_DIR, then:
-$KV --config "$CFG" --run-dir "$FINAL_RUN_DIR" evaluate
+# copy captures + selected mapper from $BASE_RUN_DIR, freeze and verify the
+# new final chunk manifest, then run the final evaluator plus:
 $KV --config "$CFG" --run-dir "$FINAL_RUN_DIR" latency
 $KV --config "$CFG" --run-dir "$FINAL_RUN_DIR" report
 ```
@@ -338,7 +389,7 @@ $KV --config "$CFG" --run-dir "$FINAL_RUN_DIR" report
 Success is the unchanged gate set in `$CFG` thresholds. A miss is a valid
 negative result; do not rerun with a different k after seeing the final set.
 
-### 7B. Target-side anchor / partial recompute (if E3 localized)
+### 8B. Target-side anchor / partial recompute (if E3 localized)
 
 This transfers the toy L2/L3-anchor result to the real pair: keep mapped
 caches for well-transferred layers, and rebuild the localized bad layers with
@@ -359,9 +410,10 @@ Steps:
    deepens. Report quality *and* the fraction of full-prefill FLOPs consumed;
    an anchor at 2/3 depth that saves less than the 2x latency gate requires
    is a negative result even at perfect quality.
-4. Evaluate on a fresh final slice as in 7A, then latency and report.
+4. Evaluate on a fresh final slice as in 8A (same engineering prerequisite),
+   then latency and report.
 
-### 7C. Richer mapping / more data / better fit (if E3 diffuse)
+### 8C. Richer mapping / more data / better fit (if E3 diffuse)
 
 Diffuse damage plus the toy affine-ceiling evidence means linear-per-layer k
 tuning is exhausted. Predeclare and run at most two of, in this order of
@@ -378,18 +430,19 @@ prior support:
    protocol. This is a new modeling effort; scope it as its own phase plan
    if steps 1-2 fail to move `multistep_kl` by more than one standard error.
 
-Each step reuses the E2 machinery for selection and only then earns a 7A-style
-final validation.
+Each step reuses the E2 machinery for selection and only then earns an
+8A-style final validation.
 
 ## 9. E5: quality gates and latency
 
 Whatever E4 produces, the finishing protocol is fixed:
 
 1. Full evaluation on the untouched final slice (WikiText continuation +
-   next-token suite + HellaSwag/PIQA retention per `$CFG` counts).
+   next-token suite + HellaSwag/PIQA retention per `$CFG` counts), via the
+   fresh-slice final evaluator required by 8A.
 2. All correctness controls re-verified in the final run directory.
 3. Latency suite at 128/512/2048/8192 tokens, 50 warmups, 100 reps,
-   synchronized timing, including any recompute cost from 7B inside the
+   synchronized timing, including any recompute cost from 8B inside the
    measured transfer path.
 4. `report` writes the verdict against unchanged thresholds: top-1 >= 80%,
    perplexity ratio <= 1.25, retention >= 80%, p50 <= 250 ms, p95 <= 400 ms,
@@ -400,11 +453,14 @@ Whatever E4 produces, the finishing protocol is fixed:
 ## 10. Resumability and artifact discipline
 
 - Every stage writes into an immutable run or diagnostic directory with
-  `.sha256` sidecars; re-invoking a stage must either resume
-  (`cache_interventions` default) or refuse to overwrite.
+  `.sha256` sidecars. The E2 k replay hardens resume semantics and preserves
+  checksums across restarts, and `diagnostic_interventions` resumes from
+  partial output by default; re-invoking either must resume or refuse to
+  overwrite, never silently restart.
 - After any interruption, re-run the same command with the same `--output`;
-  for the staged pipeline, consult `artifacts/current-stage.txt` and per-stage
-  `.rc` files to find the restart point, as the paper-scale retry did.
+  for the staged pipeline, consult the run directory's `current-stage.txt`
+  and per-stage `.rc` files to find the restart point, as the paper-scale
+  retry did.
 - Keep per-sample `exact_id` + `token_sha256` in every JSON so disjointness is
   provable after the fact.
 - Retain in git only compact JSON/MD summaries under `results/` (mirroring
@@ -419,17 +475,17 @@ flowchart TD
     E0[E0 reuse/re-baseline] --> E1[E1 corrected-metric audit]
     E1 --> E2[E2 fresh-disjoint all-k replay]
     E2 --> E3[E3 oracle K/V/KV interventions]
-    E3 -->|localized >=80% recovery, small layer set| B[7B anchor/partial recompute]
-    E3 -->|diffuse| C[7C fit hygiene -> data -> richer maps]
-    E2 -->|clear k* and E3 not localized| A[7A selected-k final validation]
+    E3 -->|localized >=80% recovery, small layer set| B[8B anchor/partial recompute]
+    E3 -->|diffuse| C[8C fit hygiene -> data -> richer maps]
+    E2 -->|clear k* and E3 not localized| A[8A selected-k final validation]
     A --> E5[E5 gates + latency]
     B --> E5
     C --> E5
 ```
 
 Stop conditions: if E1 shows the corrected metrics already clear the honest
-quality picture at some existing k (unlikely given the 65% top-1), skip to 7A.
-If E3 is diffuse **and** 7C step 1-2 both fail to improve `multistep_kl`
+quality picture at some existing k (unlikely given the 65% top-1), skip to 8A.
+If E3 is diffuse **and** 8C step 1-2 both fail to improve `multistep_kl`
 beyond one standard error, declare a negative phase result for linear-family
 mapping on this pair and write the closing report; the transcript-fallback
 production boundary from the POC runbook remains the shipping answer.
