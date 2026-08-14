@@ -1,0 +1,75 @@
+{
+  "schema_version": "kv-transfer-anchor-recompute-protocol/v1",
+  "created_before_measurement": true,
+  "model_pair": {
+    "source": "Qwen/Qwen3-1.7B",
+    "target": "Qwen/Qwen3-4B",
+    "mapper_k": 24
+  },
+  "hypothesis": "Exact target prefill through a lower-layer anchor, followed by mapped upper-layer KV reuse, can recover the fidelity gate while retaining a material target-prefill saving.",
+  "operational_clarification": "Exact upper-layer target KV cannot be produced from mapped lower KV alone because target hidden states are sequentially dependent. The serving-realistic experiment therefore recomputes exact target prefix layers from the embedding upward and retains mapped KV above the anchor.",
+  "candidate_exact_lower_layers": [0, 12, 18, 20, 24, 26, 28, 30, 32, 34, 36],
+  "total_target_layers": 36,
+  "pilot": {
+    "dataset_id": "Salesforce/wikitext",
+    "dataset_name": "wikitext-2-raw-v1",
+    "dataset_split": "train",
+    "chunk_offset_exclusive": 0,
+    "first_chunk": 1,
+    "count": 16,
+    "chunk_tokens": 2048,
+    "oracle_checkpoints": [1, 8, 32],
+    "rollout_tokens": 32
+  },
+  "confirmation": {
+    "dataset_id": "Salesforce/wikitext",
+    "dataset_name": "wikitext-2-raw-v1",
+    "dataset_split": "train",
+    "chunk_offset_exclusive": 16,
+    "first_chunk": 17,
+    "count": 48,
+    "chunk_tokens": 2048,
+    "oracle_checkpoints": [1, 8, 32],
+    "rollout_tokens": 32
+  },
+  "controls": {
+    "zero_layers_matches_mapped_baseline": true,
+    "all_36_layers_matches_target_reinjection": true,
+    "recomputed_lower_cache_nrmse_max": 0.001,
+    "sample_hashes_unique_and_disjoint_from_prior_artifacts": true,
+    "immutable_resume_required": true
+  },
+  "primary_metric": "oracle_forced_32step_kl",
+  "supporting_metrics": [
+    "next_token_top1_agreement",
+    "oracle_forced_32step_top1_agreement",
+    "continuation_perplexity_ratio",
+    "greedy_common_prefix_tokens",
+    "attention_output_cosine",
+    "mapping_time_s",
+    "target_partial_prefill_time_s",
+    "target_full_prefill_time_s",
+    "incremental_target_prefill_speedup"
+  ],
+  "confirmation_promotion_rule": {
+    "selection": "smallest exact_lower_layers candidate satisfying every gate",
+    "candidate_must_be_less_than_36": true,
+    "next_token_top1_agreement_min": 0.8,
+    "continuation_perplexity_ratio_max": 1.25,
+    "oracle_forced_32step_kl_improvement_vs_zero_layers": "strictly greater than one zero-layer baseline standard error",
+    "incremental_target_prefill_speedup_min": 1.2,
+    "declared_production_speedup_target": 2.0,
+    "production_speedup_target_is_reported_but_not_required_for_diagnostic_promotion": true
+  },
+  "conditional_final": {
+    "run_only_if_confirmation_promotes": true,
+    "wikitext_test_chunk_offset": 100,
+    "wikitext_test_count": 44,
+    "hellaswag_examples": 1000,
+    "piqa_examples": 1000,
+    "rollout_tokens": 128,
+    "quality_and_task_gates_unchanged": true,
+    "latency_hardware": "H100 deviation from L40S gate"
+  },
+  "stop_rule": "If no candidate passes every confirmation gate, preserve the final test slice and reject this anchor method for the current model pair."
+}
