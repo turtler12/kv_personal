@@ -24,6 +24,9 @@ free generation diverged after 2.45 tokens on average.
    128,000-position fit budget, helped modestly but missed the frozen promotion
    threshold.
 
+The two follow-ups used different validation slices and baselines, so each KL
+gain should be compared only with its own frozen threshold.
+
 Together these tests point to a context-dependent nonlinear representation
 mismatch that accumulates through the upper target layers. A static linear KV
 map is too weak, rather than merely under-tuned or numerically unstable.
@@ -51,6 +54,7 @@ uv run --project research/kv-transfer python \
   results/recent_experiment_summary/generate.py
 ```
 
-Numbers are transcribed from `docs/kv-transfer-h100-results.md` and
-`results/toy_fix_validation/README.md`; the exact values and provenance are in
-`data.json`.
+Numbers are transcribed from `docs/kv-transfer-h100-results.md`,
+`results/toy_fix_validation/README.md`, and the frozen anchor protocol in
+`configs/kv-transfer/qwen3-1p7b-to-4b-anchor-recompute-protocol.json`; the exact
+values and provenance are in `data.json`.

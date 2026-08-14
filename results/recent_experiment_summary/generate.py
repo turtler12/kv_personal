@@ -24,7 +24,7 @@ def load_data() -> dict[str, Any]:
 def quality(ax: Axes, data: dict[str, Any]) -> None:
     values = [data["top1_agreement_percent"], data["task_retention_percent"]]
     gates = [data["top1_gate_percent"], data["task_retention_gate_percent"]]
-    labels = ["Next-token agreement", "Task retention"]
+    labels = ["Next-token agreement", "Floor-normalized task retention"]
     y = np.arange(len(labels))
     ax.barh(y, values, color=[GATE, REAL], height=0.55)
     for index, (value, gate) in enumerate(zip(values, gates)):
@@ -87,6 +87,15 @@ def followups(ax: Axes, data: dict[str, Any]) -> None:
     ax.set_ylim(0, 0.061)
     ax.legend(frameon=False, loc="upper left")
     ax.set_title("C. Real H100 follow-ups: neither promoted")
+    ax.text(
+        0.99,
+        0.96,
+        "Different validation slices.\nCompare each gain only with its own threshold.",
+        transform=ax.transAxes,
+        ha="right",
+        va="top",
+        fontsize=9,
+    )
     for index, value in enumerate(observed):
         ax.text(index - width / 2, value + 0.0015, f"{value:.3f}", ha="center", fontsize=9)
 
@@ -106,7 +115,7 @@ def toy_anchor(ax: Axes, data: dict[str, float]) -> None:
     ax.text(
         0.01,
         0.96,
-        "Toy result only. It motivates, but does not prove, the real-model follow-up.",
+        "Toy evidence only.\nNot proof for real models.",
         transform=ax.transAxes,
         va="top",
         fontsize=9,

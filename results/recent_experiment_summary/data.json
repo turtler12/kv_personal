@@ -38,6 +38,7 @@
   },
   "sources": [
     "docs/kv-transfer-h100-results.md",
-    "results/toy_fix_validation/README.md"
+    "results/toy_fix_validation/README.md",
+    "configs/kv-transfer/qwen3-1p7b-to-4b-anchor-recompute-protocol.json"
   ]
 }
