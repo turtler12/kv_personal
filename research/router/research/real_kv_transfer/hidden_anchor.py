@@ -1522,7 +1522,7 @@ def load_wikitext_samples(
     }
     if phase.revision is not None:
         kwargs["revision"] = phase.revision
-    dataset = load_dataset(
+    dataset: Any = load_dataset(
         **{key: value for key, value in kwargs.items() if value is not None}
     )
     text = "\n\n".join(
@@ -2000,14 +2000,20 @@ def _calibration_tokenized_samples(
     sequence_length = int(
         calibration.get("sequence_length", cfg.data.calibration_sequence_length)
     )
+    # FineWeb rows vary widely in token length. Rank a bounded candidate pool
+    # before tokenization, then retain exactly the protocol-pinned number of
+    # 1,024-token samples. This mirrors the proven real-checkpoint capture path
+    # and avoids materializing the multi-million-row split locally.
+    candidate_count = min(count * 8, scan_limit)
     selection = load_and_select_dataset_samples(
         path=dataset_id,
         name=dataset_name,
         split=split,
-        count=count,
+        count=candidate_count,
         text_key=text_key,
         id_key=cfg.data.calibration.id_key,
         namespace="qwen3-hidden-anchor-calibration-v2",
+        streaming=True,
         loader_kwargs={"revision": revision},
         max_rows=scan_limit,
     )
