@@ -59,6 +59,39 @@ def test_hidden_map_prediction_moves_loaded_cpu_tensors_to_input_device() -> Non
     )
 
 
+def test_hidden_maps_are_moved_once_without_changing_digest() -> None:
+    mapping = ha.HiddenBoundaryMap(
+        9,
+        12,
+        0.01,
+        ha.RidgeMap(
+            x_mean=torch.tensor([1.0], dtype=torch.float64),
+            y_mean=torch.tensor([3.0], dtype=torch.float64),
+            coef=torch.tensor([[2.0]], dtype=torch.float64),
+            regularization=0.01,
+        ),
+    )
+    artifact = ha.HiddenMapArtifact(
+        source_model_id="source",
+        source_revision="source-revision",
+        target_model_id="target",
+        target_revision="target-revision",
+        source_taps=(9,),
+        target_boundaries=(12,),
+        ridge_lambdas=(0.01,),
+        maps=(mapping,),
+        sample_provenance={},
+        mapper_provenance={},
+        metadata={},
+    )
+
+    moved = ha._hidden_maps_to_device(artifact, device="cpu")
+
+    assert moved.digest() == artifact.digest()
+    assert moved.maps[0].ridge.coef.device.type == "cpu"
+    assert moved.maps[0].ridge.coef.dtype == torch.float64
+
+
 def test_suffix_execution_exact_oracle_equivalence_tiny_decoder() -> None:
     model = TinyModel(depth=3)
     tokens = torch.tensor([[1, 2, 3, 4]])

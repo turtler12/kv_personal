@@ -623,7 +623,10 @@ def run_capture_fit(
     source_model = source_loaded.model.eval()
     target_model = target_loaded.model.eval()
     device = _model_device(target_model)
-    mapper = load_mapper_artifact(mapper_path, device=str(device), dtype=dtype)
+    # Capture-fit only validates and records the retained mapper. Keep its original
+    # CPU dtype so the artifact digest is stable and NumPy never has to encode
+    # runtime bfloat16 tensors. The mapper is not executed in this phase.
+    mapper = load_mapper_artifact(mapper_path)
     _validate_retained_mapper(mapper, target_layers=len(_decoder_layers(target_model)))
     samples, selection = _calibration_tokenized_samples(
         cfg,
@@ -939,6 +942,9 @@ def run_sweep(
     source_model = source_loaded.model.eval()
     target_model = target_loaded.model.eval()
     device = _model_device(target_model)
+    # Ridge coefficients are reused for every sample and candidate. Move them
+    # once instead of copying multi-gigabyte FP64 matrices inside predict().
+    hidden_maps = _hidden_maps_to_device(hidden_maps, device=str(device))
     mapper = load_mapper_artifact(mapper_path, device=str(device), dtype=dtype)
     _validate_retained_mapper(mapper, target_layers=len(_decoder_layers(target_model)))
     samples = load_wikitext_samples(
@@ -1500,6 +1506,41 @@ def load_hidden_map_artifact(
         mapper_provenance=dict(description.get("mapper_provenance", {})),
         metadata=dict(description.get("metadata", {})),
         format_version=str(description["format_version"]),
+    )
+
+
+def _hidden_maps_to_device(
+    artifact: HiddenMapArtifact, *, device: str
+) -> HiddenMapArtifact:
+    """Return an equivalent artifact whose FP64 ridge tensors are device-resident."""
+    torch = _torch()
+    maps = tuple(
+        HiddenBoundaryMap(
+            source_tap=item.source_tap,
+            target_boundary=item.target_boundary,
+            ridge_lambda=item.ridge_lambda,
+            ridge=RidgeMap(
+                x_mean=item.ridge.x_mean.to(device=device, dtype=torch.float64),
+                y_mean=item.ridge.y_mean.to(device=device, dtype=torch.float64),
+                coef=item.ridge.coef.to(device=device, dtype=torch.float64),
+                regularization=item.ridge.regularization,
+            ),
+        )
+        for item in artifact.maps
+    )
+    return HiddenMapArtifact(
+        source_model_id=artifact.source_model_id,
+        source_revision=artifact.source_revision,
+        target_model_id=artifact.target_model_id,
+        target_revision=artifact.target_revision,
+        source_taps=artifact.source_taps,
+        target_boundaries=artifact.target_boundaries,
+        ridge_lambdas=artifact.ridge_lambdas,
+        maps=maps,
+        sample_provenance=artifact.sample_provenance,
+        mapper_provenance=artifact.mapper_provenance,
+        metadata=artifact.metadata,
+        format_version=artifact.format_version,
     )
 
 
