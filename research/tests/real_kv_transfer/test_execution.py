@@ -8,7 +8,11 @@ from typing import Any
 
 import pytest
 from router.research.real_kv_transfer.cache_adapter import to_legacy_cache
-from router.research.real_kv_transfer.execution import _boundary_variants
+from router.research.real_kv_transfer.execution import (
+    _boundary_variants,
+    _rollout_metrics,
+    _rollout_quality,
+)
 from router.research.real_kv_transfer.mapper import CacheLayer
 from router.research.real_kv_transfer.pipeline import _smoke_token_batches
 
@@ -91,3 +95,30 @@ def test_smoke_tokens_expand_to_the_full_latency_length() -> None:
 
     assert len(batches) == 1
     assert len(batches[0]) == 8192
+
+
+def test_rollout_quality_does_not_label_repetitive_oracle_as_degenerate() -> None:
+    tokens = [1, 2] * 64
+    rows = [
+        {
+            "common_prefix_tokens": 128,
+            "token_agreement": 1.0,
+            "repetition_rate": 1.0 - 2.0 / 128.0,
+            "collapsed": False,
+            "oracle_token_ids": tokens,
+            "candidate_token_ids": tokens,
+        }
+    ]
+
+    legacy = _rollout_metrics(rows, 128)
+    quality = _rollout_quality(rows)
+
+    assert legacy is not None
+    assert legacy.collapse_rate == 0.0
+    assert quality is not None
+    assert quality.fidelity["mean_common_prefix"] == 128.0
+    assert quality.fidelity["token_agreement"] == 1.0
+    assert all(
+        metrics["excess_repeated_ngram_rate"] == 0.0
+        for metrics in quality.ngram_diagnostics.values()
+    )

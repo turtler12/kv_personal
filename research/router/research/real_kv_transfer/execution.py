@@ -20,11 +20,13 @@ from .data import select_deterministic_samples
 from .evaluate import (
     EvaluationResult,
     RolloutCollapseMetrics,
+    RolloutQualityMetrics,
     VariantEvaluation,
     bootstrap_ci,
     build_evaluation_result,
     clamp_cosine_roundoff,
     kl_divergence_from_logits,
+    rollout_quality_metrics,
     top1_agreement,
     top_k_overlap,
 )
@@ -96,7 +98,7 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
     next_top5: dict[str, list[float]] = {name: [] for name in _VARIANTS}
     attention: dict[str, list[float]] = {name: [] for name in _VARIANTS}
     per_layer_attention: dict[str, list[list[float]]] = {name: [] for name in _VARIANTS}
-    rollout: dict[str, list[dict[str, float | int | bool]]] = {name: [] for name in _VARIANTS}
+    rollout: dict[str, list[dict[str, Any]]] = {name: [] for name in _VARIANTS}
 
     continuation_count = pipeline.config.counts.eval_prompts
     for index, token_ids in enumerate(wiki_chunks):
@@ -163,7 +165,13 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
                         "common_prefix_tokens": common,
                         "token_agreement": _token_agreement(oracle_tokens, candidate_tokens),
                         "repetition_rate": repetition,
-                        "collapsed": bool(common < 8 or repetition > 0.5),
+                        # Retain the legacy field for artifact compatibility, but
+                        # define it only as early exact-oracle divergence. The old
+                        # unique-token heuristic labeled the oracle itself as
+                        # collapsed on normal text and is no longer used.
+                        "collapsed": bool(common < 8),
+                        "oracle_token_ids": oracle_tokens,
+                        "candidate_token_ids": candidate_tokens,
                     }
                 )
         del variants, tokens, prefix, continuation
@@ -277,6 +285,7 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
     for name in _VARIANTS:
         mean_nll = float(np.mean(nlls[name]))
         rollout_metrics = _rollout_metrics(rollout[name], pipeline.data.rollout_tokens)
+        rollout_quality = _rollout_quality(rollout[name])
         evaluations[name] = VariantEvaluation(
             name=name,  # type: ignore[arg-type]
             prefix_nll=mean_nll,
@@ -290,6 +299,7 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
             ),
             task_scores=task_scores[name],
             rollout_collapse=rollout_metrics,
+            rollout_quality=rollout_quality,
             metric_cis={
                 "continuation_nll": bootstrap_ci(nlls[name], n_resamples=2_000),
                 "next_token_kl": bootstrap_ci(next_kl[name], n_resamples=2_000),
@@ -777,7 +787,7 @@ def _task_rows(pipeline: RealKvTransferPipeline) -> dict[str, list[dict[str, Any
 
 
 def _rollout_metrics(
-    rows: list[dict[str, float | int | bool]], continuation_tokens: int
+    rows: list[dict[str, Any]], continuation_tokens: int
 ) -> RolloutCollapseMetrics | None:
     if not rows:
         return None
@@ -791,7 +801,21 @@ def _rollout_metrics(
             np.mean([float(row["common_prefix_tokens"]) for row in rows])
         ),
         repetition_rate=float(np.mean([float(row["repetition_rate"]) for row in rows])),
+        notes=(
+            "Legacy compatibility metric: collapse now means exact oracle common prefix below "
+            "eight tokens. Use rollout_quality for fidelity and degeneration analysis.",
+        ),
     )
+
+
+def _rollout_quality(rows: list[dict[str, Any]]) -> RolloutQualityMetrics | None:
+    """Aggregate exact fidelity and oracle-relative loop diagnostics."""
+
+    if not rows:
+        return None
+    oracle = np.asarray([row["oracle_token_ids"] for row in rows], dtype=np.int64)
+    candidate = np.asarray([row["candidate_token_ids"] for row in rows], dtype=np.int64)
+    return rollout_quality_metrics(oracle, candidate)
 
 
 def _mapped_beats_direct(mapped: VariantEvaluation, direct: VariantEvaluation) -> bool:
@@ -1013,6 +1037,17 @@ def _load_evaluation(path: Path) -> EvaluationResult:
         item = raw[name]
         rollout_raw = item.get("rollout_collapse")
         rollout = RolloutCollapseMetrics(**rollout_raw) if rollout_raw else None
+        quality_raw = item.get("rollout_quality")
+        rollout_quality = None
+        if quality_raw:
+            rollout_quality = RolloutQualityMetrics(
+                fidelity=quality_raw["fidelity"],
+                ngram_diagnostics={
+                    int(key): value
+                    for key, value in quality_raw.get("ngram_diagnostics", {}).items()
+                },
+                notes=tuple(quality_raw.get("notes", ())),
+            )
         variants[name] = VariantEvaluation(
             name=name,  # type: ignore[arg-type]
             prefix_nll=item.get("prefix_nll"),
@@ -1029,6 +1064,8 @@ def _load_evaluation(path: Path) -> EvaluationResult:
             ),
             task_scores=item.get("task_scores", {}),
             rollout_collapse=rollout,
+            rollout_quality=rollout_quality,
+            oracle_forced_fidelity=item.get("oracle_forced_fidelity"),
         )
     return build_evaluation_result(
         oracle=variants["oracle"],
