@@ -22,6 +22,7 @@ from .cache_interventions import (
     boundary_metrics,
 )
 from .cache_adapter import slice_cache, to_legacy_cache
+from .artifacts import write_artifact_json
 from .mapper import load_mapper_artifact, map_source_cache_to_target_cache
 
 SCHEMA_VERSION = "kv-transfer-diagnostic-interventions/v1"
@@ -93,6 +94,8 @@ def select_top_specs(aggregate: Mapping[str, Any], *, top_specs: int) -> tuple[s
 
     if top_specs < 0:
         raise ValueError("top_specs must be non-negative")
+    if top_specs == 0:
+        return ()
     ranking = aggregate.get("rankings", {}).get("relative_kl_reduction_highest", [])
     selected = []
     for row in ranking:
@@ -147,12 +150,16 @@ def aggregate_stage_a(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     specs = []
     for bucket in grouped.values():
         count = int(bucket["count"])
+        layer_count = int(bucket["oracle_replaced_layers"])
+        means = {key: value / count for key, value in bucket["sums"].items()}
+        means["oracle_replaced_layer_count"] = layer_count
         specs.append(
             {
                 "spec_id": bucket["spec_id"],
                 "count": count,
-                "oracle_replaced_layers": int(bucket["oracle_replaced_layers"]),
-                "mean_metrics": {key: value / count for key, value in bucket["sums"].items()},
+                "oracle_replaced_layers": layer_count,
+                "oracle_replaced_layer_count": layer_count,
+                "mean_metrics": means,
             }
         )
 
@@ -196,9 +203,30 @@ def load_progress(path: Path) -> dict[str, Any] | None:
     if not path.exists():
         return None
     payload = json.loads(path.read_text(encoding="utf-8"))
-    if payload.get("schema_version") != SCHEMA_VERSION:
-        raise ValueError("cannot resume incompatible diagnostic intervention output")
+    if payload.get("schema_version") != SCHEMA_VERSION or "status" not in payload:
+        raise ValueError("incompatible-resume: schema/status mismatch")
     return payload
+
+
+def validate_run_options(*, count: int, oracle_checkpoints: Sequence[int], top_specs: int, forced_samples: int) -> tuple[int, ...]:
+    if int(count) <= 0:
+        raise ValueError("count must be positive")
+    checkpoints = tuple(int(step) for step in oracle_checkpoints)
+    if not checkpoints or any(step <= 0 for step in checkpoints):
+        raise ValueError("oracle_checkpoints must be positive")
+    if int(top_specs) < 0:
+        raise ValueError("top_specs must be non-negative")
+    if int(forced_samples) < 0:
+        raise ValueError("forced_samples must be non-negative")
+    return checkpoints
+
+
+def sample_identity(sample: Mapping[str, Any], index: int) -> dict[str, str]:
+    return {
+        "sample_id": _sample_id(sample, index),
+        "exact_id": str(sample.get("exact_id", "")),
+        "token_hash": str(sample.get("token_hash") or sample.get("token_sha256") or ""),
+    }
 
 
 def completed_keys(progress: Mapping[str, Any] | None, stage: Stage) -> set[tuple[str, str]]:
@@ -257,7 +285,7 @@ def run_stage_b_forced(
 
 
 class DiagnosticInterventionRunner:
-    """Injectable staged runner. Production callers should use ``from_real_checkpoint``."""
+    """Injectable staged runner. Production callers should use real checkpoint wrapper."""
 
     def __init__(
         self,
@@ -274,6 +302,7 @@ class DiagnosticInterventionRunner:
         top_specs: int,
         forced_samples: int,
         resume: bool = True,
+        provenance: Mapping[str, Any] | None = None,
     ) -> None:
         self.samples = list(samples)
         self.mapper_k = int(mapper_k)
@@ -283,70 +312,101 @@ class DiagnosticInterventionRunner:
         self.forced_fn = forced_fn
         self.fidelity_fn = fidelity_fn
         self.output = output
-        self.oracle_checkpoints = tuple(int(step) for step in oracle_checkpoints)
+        self.oracle_checkpoints = validate_run_options(count=len(self.samples), oracle_checkpoints=oracle_checkpoints, top_specs=top_specs, forced_samples=forced_samples)
         self.top_specs = int(top_specs)
         self.forced_samples = int(forced_samples)
+        self.provenance = dict(provenance or {})
+        self.sample_identities = [sample_identity(sample, i) for i, sample in enumerate(self.samples)]
         self.progress = load_progress(output) if resume else None
+        if self.progress:
+            self._validate_resume()
+
+    def _validate_resume(self) -> None:
+        assert self.progress is not None
+        expected = {
+            "mapper_k": self.mapper_k,
+            "sample_identities": self.sample_identities,
+            "oracle_checkpoints": list(self.oracle_checkpoints),
+            "top_specs": self.top_specs,
+            "forced_samples": self.forced_samples,
+        }
+        for key, value in expected.items():
+            if self.progress.get(key) != value:
+                raise ValueError(f"incompatible-resume: {key} mismatch")
 
     def run(self) -> dict[str, Any]:
+        if self.progress and self.progress.get("status") == "complete":
+            return dict(self.progress)
         stage_a_rows = list(self.progress.get("stage_a_rows", [])) if self.progress else []
+        stage_b_rows = list(self.progress.get("stage_b_rows", [])) if self.progress else []
         done_a = completed_keys(self.progress, "A")
-        prepared_by_id: dict[str, Mapping[str, Any]] = {}
+        layer_count: int | None = None
         for index, sample in enumerate(self.samples):
             sample_id = _sample_id(sample, index)
             prepared = self.prepare_fn(sample)
-            prepared_by_id[sample_id] = prepared
             mapped_cache = self.map_prefix_fn(prepared)
             oracle_cache = to_legacy_cache(prepared["oracle_prefix_cache"])
             layer_count = len(to_legacy_cache(mapped_cache))
             for spec in stage_a_specs(layer_count):
                 if (sample_id, spec.id) in done_a:
                     continue
-                stage_a_rows.append(self._boundary_row(sample_id, sample, prepared, mapped_cache, oracle_cache, spec, stage="A"))
-            self._write("in_progress", stage_a_rows, [])
+                stage_a_rows.append(self._boundary_row(sample_id, sample, prepared, mapped_cache, oracle_cache, spec, stage="A", retain_private=False))
+            self._write("in_progress", stage_a_rows, stage_b_rows)
+            del prepared, mapped_cache, oracle_cache
 
+        if any(row.get("status") != "ok" for row in stage_a_rows):
+            self._write("failed", stage_a_rows, stage_b_rows)
+            raise RuntimeError("stage-A diagnostic intervention errors were recorded")
         aggregate = aggregate_stage_a(stage_a_rows)
         selected = (BASELINE_SPEC_ID,) + select_top_specs(aggregate, top_specs=self.top_specs)
-        stage_b_rows = list(self.progress.get("stage_b_rows", [])) if self.progress else []
         done_b = completed_keys(self.progress, "B")
-        spec_by_id = {spec.id: spec for spec in stage_a_specs(len(to_legacy_cache(self.map_prefix_fn(next(iter(prepared_by_id.values()))))))} if prepared_by_id else {}
+        if layer_count is None and self.samples:
+            first = self.prepare_fn(self.samples[0])
+            layer_count = len(to_legacy_cache(self.map_prefix_fn(first)))
+        spec_by_id = {spec.id: spec for spec in stage_a_specs(layer_count or 1)}
         for index, sample in enumerate(self.samples[: self.forced_samples]):
             sample_id = _sample_id(sample, index)
-            prepared = prepared_by_id.get(sample_id) or self.prepare_fn(sample)
+            prepared = self.prepare_fn(sample)
             mapped_cache = self.map_prefix_fn(prepared)
             oracle_cache = to_legacy_cache(prepared["oracle_prefix_cache"])
             for spec_id in selected:
                 if (sample_id, spec_id) in done_b:
                     continue
                 spec = spec_by_id[spec_id]
-                row = self._boundary_row(sample_id, sample, prepared, mapped_cache, oracle_cache, spec, stage="B")
-                forced = run_stage_b_forced(
-                    model=prepared.get("target_model"),
-                    oracle_logits=prepared["oracle_logits"],
-                    oracle_cache=prepared["oracle_full_cache"],
-                    candidate_logits=row["_candidate_logits"],
-                    candidate_cache=row["_candidate_cache"],
-                    checkpoints=self.oracle_checkpoints,
-                    oracle_forced_fn=self.forced_fn,
-                    fidelity_fn=self.fidelity_fn,
-                )
-                row.pop("_candidate_logits", None)
-                row.pop("_candidate_cache", None)
-                row["metrics"]["oracle_forced"] = forced["oracle_forced"]
-                row["oracle_forced_tokens"] = forced["oracle_forced_tokens"]
+                row = self._boundary_row(sample_id, sample, prepared, mapped_cache, oracle_cache, spec, stage="B", retain_private=True)
+                if row.get("status") == "ok":
+                    forced = run_stage_b_forced(
+                        model=prepared.get("target_model"),
+                        oracle_logits=prepared["oracle_logits"],
+                        oracle_cache=prepared["oracle_full_cache"],
+                        candidate_logits=row.pop("_candidate_logits"),
+                        candidate_cache=row.pop("_candidate_cache"),
+                        checkpoints=self.oracle_checkpoints,
+                        oracle_forced_fn=self.forced_fn,
+                        fidelity_fn=self.fidelity_fn,
+                    )
+                    row["metrics"]["oracle_forced"] = forced["oracle_forced"]
+                    row["oracle_forced_tokens"] = forced["oracle_forced_tokens"]
                 stage_b_rows.append(row)
             self._write("in_progress", stage_a_rows, stage_b_rows)
-        return self._write("complete", stage_a_rows, stage_b_rows)
+            del prepared, mapped_cache, oracle_cache
+        status = "complete" if all(row.get("status") == "ok" for row in stage_b_rows) else "failed"
+        result = self._write(status, stage_a_rows, stage_b_rows)
+        if status != "complete":
+            raise RuntimeError("stage-B diagnostic intervention errors were recorded")
+        return result
 
-    def _boundary_row(self, sample_id: str, sample: Mapping[str, Any], prepared: Mapping[str, Any], mapped_cache: object, oracle_cache: object, spec: DiagnosticSpec, *, stage: Stage) -> dict[str, Any]:
+    def _boundary_row(self, sample_id: str, sample: Mapping[str, Any], prepared: Mapping[str, Any], mapped_cache: object, oracle_cache: object, spec: DiagnosticSpec, *, stage: Stage, retain_private: bool) -> dict[str, Any]:
         try:
             cache = apply_diagnostic_spec(mapped_cache, oracle_cache, spec)
             decoded = self.decode_fn(cache, prepared)
+            oracle_attention = _attention_boundary(prepared.get("oracle_attentions", []))
+            candidate_attention = _attention_boundary(decoded.get("attentions", []))
             metrics = boundary_metrics(
                 prepared["oracle_logits"],
                 decoded["logits"],
-                _attention_boundary(prepared.get("oracle_attentions", [])),
-                _attention_boundary(decoded.get("attentions", [])),
+                oracle_attention or None,
+                candidate_attention or None,
             )
             row = {
                 "stage": stage,
@@ -358,37 +418,51 @@ class DiagnosticInterventionRunner:
                 "spec_id": spec.id,
                 "spec": spec.to_dict(),
                 "oracle_replaced_layers": spec.oracle_replaced_layers,
+                "oracle_replaced_layer_count": spec.oracle_replaced_layers,
                 "metrics": metrics,
-                "_candidate_logits": decoded.get("logits"),
-                "_candidate_cache": decoded.get("cache"),
             }
+            if retain_private:
+                row["_candidate_logits"] = decoded.get("logits")
+                row["_candidate_cache"] = decoded.get("cache")
             return row
-        except Exception as exc:  # pragma: no cover - production provenance path
+        except Exception as exc:
             return {
                 "stage": stage,
                 "status": "error",
                 "provenance": "fresh_validation_oracle_cache_intervention",
                 "sample_id": sample_id,
+                "token_hash": sample.get("token_hash") or sample.get("token_sha256"),
+                "exact_id": sample.get("exact_id"),
                 "spec_id": spec.id,
                 "spec": spec.to_dict(),
                 "oracle_replaced_layers": spec.oracle_replaced_layers,
+                "oracle_replaced_layer_count": spec.oracle_replaced_layers,
                 "error": f"{type(exc).__name__}: {exc}",
             }
 
     def _write(self, status: str, stage_a_rows: list[dict[str, Any]], stage_b_rows: list[dict[str, Any]]) -> dict[str, Any]:
+        clean_a = [{k: v for k, v in row.items() if not k.startswith("_")} for row in stage_a_rows]
         clean_b = [{k: v for k, v in row.items() if not k.startswith("_")} for row in stage_b_rows]
+        aggregate = aggregate_stage_a(clean_a)
+        aggregate["mapped_baseline_spec_id"] = BASELINE_SPEC_ID
         payload = {
             "schema_version": SCHEMA_VERSION,
             "status": status,
             "warning": DIAGNOSTIC_WARNING,
             "mapper_k": self.mapper_k,
-            "stage_a_rows": [{k: v for k, v in row.items() if not k.startswith("_")} for row in stage_a_rows],
+            "sample_identities": self.sample_identities,
+            "oracle_checkpoints": list(self.oracle_checkpoints),
+            "top_specs": self.top_specs,
+            "forced_samples": self.forced_samples,
+            "mapped_baseline_spec_id": BASELINE_SPEC_ID,
+            "provenance": self.provenance,
+            "stage_a_rows": clean_a,
             "stage_b_rows": clean_b,
-            "stage_a_aggregate": aggregate_stage_a(stage_a_rows),
+            "stage_a_aggregate": aggregate,
+            "aggregate": aggregate,
             "stage_b_count": len(clean_b),
         }
-        self.output.parent.mkdir(parents=True, exist_ok=True)
-        self.output.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
+        write_artifact_json(self.output, payload)
         return payload
 
 
@@ -419,6 +493,7 @@ def run_real_checkpoint_interventions(
     from .pipeline import RealKvTransferPipeline, capture_attention_outputs, decode_boundary, model_device, runtime_dtype, torch_module
 
     dataset_split = de.validate_dataset_split(dataset_split)
+    validate_run_options(count=count, oracle_checkpoints=oracle_checkpoints, top_specs=top_specs, forced_samples=forced_samples)
     resolved_k = read_mapper_k(replay, mapper_k)
     cfg = load_config(config)
     pipeline = RealKvTransferPipeline(cfg, run_dir, enforce_acceptance_hardware=False)
@@ -457,7 +532,7 @@ def run_real_checkpoint_interventions(
             "tokens": tokens,
             "boundary": boundary,
             "source_cache": to_legacy_cache(source_out.past_key_values),
-            "oracle_logits": oracle_out.logits[:, -1, :].detach().cpu().numpy(),
+            "oracle_logits": oracle_out.logits[:, -1, :].detach(),
             "oracle_full_cache": to_legacy_cache(oracle_out.past_key_values),
             "oracle_prefix_cache": slice_cache(oracle_out.past_key_values, end=tokens.shape[1] - 1, preserve_type=False),
             "oracle_attentions": list(oracle_attn),
@@ -473,7 +548,7 @@ def run_real_checkpoint_interventions(
     def decode(cache: object, prepared: Mapping[str, Any]) -> Mapping[str, Any]:
         with capture_attention_outputs(target.model) as attn:
             out = decode_boundary(target.model, prepared["boundary"], cache)
-        return {"logits": out.logits[:, -1, :].detach().cpu().numpy(), "cache": to_legacy_cache(out.past_key_values), "attentions": list(attn)}
+        return {"logits": out.logits[:, -1, :].detach(), "cache": to_legacy_cache(out.past_key_values), "attentions": list(attn)}
 
     runner = DiagnosticInterventionRunner(
         samples=samples,
@@ -488,6 +563,15 @@ def run_real_checkpoint_interventions(
         top_specs=top_specs,
         forced_samples=forced_samples,
         resume=resume,
+        provenance={
+            "dataset_id": cfg.data.wikitext.dataset_id,
+            "dataset_name": cfg.data.wikitext.name,
+            "dataset_revision": cfg.data.wikitext.revision,
+            "source_dataset_split": dataset_split,
+            "chunk_offset": int(chunk_offset),
+            "count": int(count),
+            "sample_hashes": [sample.get("token_hash") or sample.get("token_sha256") for sample in samples],
+        },
     )
     return runner.run()
 

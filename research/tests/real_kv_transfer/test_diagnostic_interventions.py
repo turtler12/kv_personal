@@ -17,7 +17,9 @@ from router.research.real_kv_transfer.diagnostic_interventions import (
     run_stage_b_forced,
     select_top_specs,
     stage_a_specs,
+    validate_run_options,
 )
+from router.research.real_kv_transfer.diagnostic_report import build_diagnostic_report
 
 
 def _cache(base: float, layers: int = 2):
@@ -103,6 +105,7 @@ def test_resume_shape_and_mapper_k_from_replay(tmp_path):
 
     progress = {
         "schema_version": SCHEMA_VERSION,
+        "status": "in_progress",
         "stage_a_rows": [{"status": "ok", "sample_id": "s", "spec_id": BASELINE_SPEC_ID}],
         "stage_b_rows": [{"status": "ok", "sample_id": "s", "spec_id": "single:layer0:k"}],
     }
@@ -169,3 +172,144 @@ def test_injected_runner_outputs_baseline_stage_a_and_stage_b_top_specs(tmp_path
     assert len(result["stage_b_rows"]) == 2
     assert forced_calls and forced_calls[0]["steps"] == 2
     assert "not a serving method" in result["warning"]
+
+
+def test_validation_options_reject_bad_counts_and_knobs():
+    with pytest.raises(ValueError, match="count"):
+        validate_run_options(count=0, oracle_checkpoints=(1,), top_specs=0, forced_samples=0)
+    with pytest.raises(ValueError, match="positive"):
+        validate_run_options(count=1, oracle_checkpoints=(0,), top_specs=0, forced_samples=0)
+    with pytest.raises(ValueError, match="top_specs"):
+        validate_run_options(count=1, oracle_checkpoints=(1,), top_specs=-1, forced_samples=0)
+    with pytest.raises(ValueError, match="forced_samples"):
+        validate_run_options(count=1, oracle_checkpoints=(1,), top_specs=0, forced_samples=-1)
+
+
+def test_complete_resume_returns_without_prepare_and_mismatch_raises(tmp_path):
+    samples = [{"exact_id": "s1", "token_hash": "h1"}]
+    payload = {
+        "schema_version": SCHEMA_VERSION,
+        "status": "complete",
+        "mapper_k": 2,
+        "sample_identities": [{"sample_id": "s1", "exact_id": "s1", "token_hash": "h1"}],
+        "oracle_checkpoints": [1],
+        "top_specs": 0,
+        "forced_samples": 0,
+        "stage_a_rows": [],
+        "stage_b_rows": [],
+    }
+    path = tmp_path / "complete.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    calls = []
+    runner = DiagnosticInterventionRunner(
+        samples=samples,
+        mapper_k=2,
+        prepare_fn=lambda sample: calls.append(sample) or {},
+        map_prefix_fn=lambda prepared: (),
+        decode_fn=lambda cache, prepared: {},
+        forced_fn=lambda *a, **k: None,
+        fidelity_fn=lambda *a, **k: {},
+        output=path,
+        oracle_checkpoints=(1,),
+        top_specs=0,
+        forced_samples=0,
+    )
+    assert runner.run()["status"] == "complete"
+    assert calls == []
+    with pytest.raises(ValueError, match="incompatible-resume"):
+        DiagnosticInterventionRunner(
+            samples=samples,
+            mapper_k=3,
+            prepare_fn=lambda sample: {},
+            map_prefix_fn=lambda prepared: (),
+            decode_fn=lambda cache, prepared: {},
+            forced_fn=lambda *a, **k: None,
+            fidelity_fn=lambda *a, **k: {},
+            output=path,
+            oracle_checkpoints=(1,),
+            top_specs=0,
+            forced_samples=0,
+        )
+
+
+def test_stage_a_does_not_persist_private_payload_or_accumulate_prepared(tmp_path):
+    samples = [{"exact_id": "s1", "token_hash": "h1"}, {"exact_id": "s2", "token_hash": "h2"}]
+    live = []
+    max_live = 0
+    mapped = _cache(0, layers=1)
+    oracle = _cache(100, layers=1)
+
+    def prepare(sample):
+        nonlocal max_live
+        marker = object()
+        live.append(marker)
+        max_live = max(max_live, len(live))
+        return {"oracle_logits": np.array([[0.0, 1.0]]), "oracle_prefix_cache": oracle, "oracle_full_cache": oracle, "oracle_attentions": [], "marker": marker}
+
+    def map_prefix(prepared):
+        live.remove(prepared["marker"])
+        return mapped
+
+    runner = DiagnosticInterventionRunner(
+        samples=samples,
+        mapper_k=1,
+        prepare_fn=prepare,
+        map_prefix_fn=map_prefix,
+        decode_fn=lambda cache, prepared: {"logits": np.array([[0.0, 0.5]]), "cache": cache, "attentions": []},
+        forced_fn=lambda *a, **k: (np.zeros((1, 1, 2)), np.zeros((1, 1, 2)), [1]),
+        fidelity_fn=lambda *a, **k: {},
+        output=tmp_path / "out.json",
+        oracle_checkpoints=(1,),
+        top_specs=0,
+        forced_samples=0,
+        resume=False,
+    )
+    result = runner.run()
+    assert max_live == 1
+    assert all("_candidate_cache" not in row and "_candidate_logits" not in row for row in result["stage_a_rows"])
+
+
+def test_stage_b_requires_torch_like_logits_for_true_forced(tmp_path):
+    torch = pytest.importorskip("torch")
+    samples = [{"exact_id": "s1", "token_hash": "h1"}]
+    mapped = _cache(0, layers=1)
+    oracle = _cache(100, layers=1)
+
+    seen = []
+    def forced(model, oracle_logits, oracle_cache, candidate_logits, candidate_cache, *, steps):
+        assert hasattr(oracle_logits, "detach")
+        assert hasattr(candidate_logits, "detach")
+        seen.append((oracle_logits.detach().shape, candidate_logits.detach().shape))
+        return torch.zeros((1, steps, 2)), torch.zeros((1, steps, 2)), [1] * steps
+
+    runner = DiagnosticInterventionRunner(
+        samples=samples,
+        mapper_k=1,
+        prepare_fn=lambda sample: {"target_model": "m", "oracle_logits": torch.tensor([[0.0, 1.0]]), "oracle_prefix_cache": oracle, "oracle_full_cache": oracle, "oracle_attentions": []},
+        map_prefix_fn=lambda prepared: mapped,
+        decode_fn=lambda cache, prepared: {"logits": torch.tensor([[0.0, 0.5]]), "cache": cache, "attentions": []},
+        forced_fn=forced,
+        fidelity_fn=lambda ref, cand, *, checkpoints: {"checkpoints": {int(c): {} for c in checkpoints}},
+        output=tmp_path / "torchlike.json",
+        oracle_checkpoints=(1,),
+        top_specs=0,
+        forced_samples=1,
+        resume=False,
+    )
+    result = runner.run()
+    assert result["status"] == "complete"
+    assert seen == [(torch.Size([1, 2]), torch.Size([1, 2]))]
+
+
+def test_report_integration_sees_mapped_baseline_and_layer_count():
+    rows = [
+        {"status": "ok", "sample_id": "s", "spec_id": BASELINE_SPEC_ID, "oracle_replaced_layers": 0, "metrics": {"boundary_kl": 10.0, "top1_agreement": 0.0, "attention_cosine": 0.0}},
+        {"status": "ok", "sample_id": "s", "spec_id": "single:layer0:kv", "oracle_replaced_layers": 1, "metrics": {"boundary_kl": 1.0, "top1_agreement": 1.0, "attention_cosine": 1.0}},
+    ]
+    aggregate = aggregate_stage_a(rows)
+    artifact = {"schema_version": SCHEMA_VERSION, "status": "complete", "mapped_baseline_spec_id": BASELINE_SPEC_ID, "aggregate": aggregate}
+    replay = {"status": "complete", "selection": {"selected_k": 2}, "aggregate": {"baseline_k": 1, "candidates": [{"k": 1, "multistep_kl": 2.0}, {"k": 2, "multistep_kl": 2.0}]}}
+    report = build_diagnostic_report(replay, artifact)
+    assert report["interventions"]["mapped_baseline_spec_id"] == BASELINE_SPEC_ID
+    assert report["interventions"]["minimal_80pct_boundary_kl_reduction"]["oracle_replaced_layer_count"] == 1
+    assert report["recommended_branch"] == "localized_target_anchor"
