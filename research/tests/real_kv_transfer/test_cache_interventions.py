@@ -17,6 +17,7 @@ from router.research.real_kv_transfer.cache_interventions import (
     deterministic_intervention_specs,
     load_progress,
     replace_target_layer,
+    run_cache_interventions,
 )
 
 
@@ -101,6 +102,30 @@ def test_boundary_metrics_include_kl_top1_attention_and_optional_forced_kl():
     assert metrics["top1_agreement"] == 1.0
     assert metrics["attention_cosine"] == pytest.approx(1.0)
     assert metrics["oracle_forced_multistep_kl"] == 0.25
+
+
+def test_boundary_attention_compares_last_prefill_token_to_boundary_decode():
+    oracle_attention = [np.array([[[9.0, 9.0], [1.0, 0.0]]])]
+    candidate_attention = [np.array([[[1.0, 0.0]]])]
+
+    metrics = boundary_metrics(
+        np.array([[2.0, 0.0]]),
+        np.array([[2.0, 0.0]]),
+        oracle_attention=oracle_attention,
+        candidate_attention=candidate_attention,
+    )
+
+    assert metrics["attention_cosine"] == pytest.approx(1.0)
+
+
+def test_runner_rejects_fake_forced_multistep_before_loading_models(tmp_path):
+    with pytest.raises(ValueError, match="true oracle-forced diagnostic executor"):
+        run_cache_interventions(
+            tmp_path / "missing-config.yaml",
+            tmp_path / "missing-run",
+            tmp_path / "output.json",
+            forced_multistep_tokens=1,
+        )
 
 
 def test_aggregate_ranks_by_all_diagnostic_metrics():

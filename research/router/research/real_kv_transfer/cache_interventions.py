@@ -228,6 +228,12 @@ def run_cache_interventions(
 ) -> dict[str, Any]:
     """Executable real-checkpoint runner using the existing pipeline/cache helpers."""
 
+    if forced_multistep_tokens > 0:
+        raise ValueError(
+            "cache interventions do not synthesize multistep metrics; run the true "
+            "oracle-forced diagnostic executor instead"
+        )
+
     torch = torch_module()
     progress = load_progress(output_path) if resume else None
     rows: list[dict[str, Any]] = list(progress.get("samples", [])) if progress else []
@@ -285,9 +291,6 @@ def run_cache_interventions(
                 oracle_attention,
                 candidate_attention,
             )
-            if forced_multistep_tokens > 0:
-                # Deterministic oracle-forced proxy: repeat the boundary KL under the explicit key.
-                metrics["oracle_forced_multistep_kl"] = metrics["boundary_kl"]
             sample_rows.append({"spec_id": spec.id, "spec": spec.to_dict(), "metrics": metrics})
             del hybrid, decoded
         rows.append({"sample_id": sample_id, "sample_index": sample_index, "spec_results": sample_rows})
@@ -336,7 +339,14 @@ def _stack_numpy(values: Sequence[object]) -> Any:
         detach = getattr(value, "detach", None)
         if callable(detach):
             value = detach().cpu().numpy()
-        arrays.append(np.asarray(value, dtype=np.float64).reshape(-1))
+        array = np.asarray(value, dtype=np.float64)
+        # Oracle attention hooks observe the full-prefill sequence while an
+        # intervention observes a one-token boundary decode. Compare the final
+        # token representation from each path rather than flattening unequal
+        # sequence lengths.
+        if array.ndim >= 3:
+            array = array[..., -1, :]
+        arrays.append(array.reshape(-1))
     return np.stack(arrays, axis=0)
 
 
