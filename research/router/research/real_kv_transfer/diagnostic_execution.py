@@ -525,17 +525,20 @@ def run_real_replay(
     resolved_oracle_checkpoints = validate_positive_ints(oracle_checkpoints, "oracle_checkpoints")
     baseline = int(baseline_k if baseline_k is not None else resolved_candidate_ks[0])
     mapper_paths = _mapper_paths(run_dir, resolved_candidate_ks)
+    data = config.data
+    if data is None:
+        raise ValueError("diagnostic replay requires a config data section")
     pipeline = RealKvTransferPipeline(config, run_dir, enforce_acceptance_hardware=False)
     source = pipeline.load_model(config.source)
     target = pipeline.load_model(config.target)
-    chunk_length = config.data.wikitext_prefix_length + config.data.wikitext_continuation_length
+    chunk_length = data.wikitext_prefix_length + data.wikitext_continuation_length
     chunks = load_diagnostic_validation_chunks(
         tokenizer=target.tokenizer,
-        dataset_id=config.data.wikitext.dataset_id,
-        name=config.data.wikitext.name,
+        dataset_id=data.wikitext.dataset_id,
+        name=data.wikitext.name,
         split=dataset_split,
-        revision=config.data.wikitext.revision,
-        text_key=config.data.wikitext.text_key,
+        revision=data.wikitext.revision,
+        text_key=data.wikitext.text_key,
         chunk_length=chunk_length,
         count=count,
         chunk_offset=chunk_offset,
@@ -561,9 +564,9 @@ def run_real_replay(
     return _attach_diagnostic_provenance(
         result,
         output,
-        dataset_id=config.data.wikitext.dataset_id,
-        dataset_name=config.data.wikitext.name,
-        dataset_revision=config.data.wikitext.revision,
+        dataset_id=data.wikitext.dataset_id,
+        dataset_name=data.wikitext.name,
+        dataset_revision=data.wikitext.revision,
         source_dataset_split=dataset_split,
         chunk_offset=chunk_offset,
         count=count,

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -99,7 +100,7 @@ def test_progress_resume_and_runner_write_durable_json(tmp_path: Path) -> None:
     ]
     calls: list[tuple[int, str]] = []
 
-    def evaluator(k: int, sample: dict[str, Any]) -> dict[str, Any]:
+    def evaluator(k: int, sample: Mapping[str, Any]) -> dict[str, Any]:
         calls.append((k, str(sample["exact_id"])))
         offset = 0.0 if sample["exact_id"] == "sample-0" else 0.1
         value = {1: 0.6, 2: 0.5}[k] + offset
@@ -145,7 +146,7 @@ def test_progress_resume_and_runner_write_durable_json(tmp_path: Path) -> None:
 def test_run_replay_ignores_empty_optional_checkpoint_metric(tmp_path: Path) -> None:
     samples = [{"exact_id": "validation-0", "token_hash": "hash-0"}]
 
-    def evaluator(k: int, sample: dict[str, Any]) -> ReplayMetrics:
+    def evaluator(k: int, sample: Mapping[str, Any]) -> ReplayMetrics:
         return ReplayMetrics(
             next_token_kl=float(k),
             next_token_top1_agreement=1.0,
@@ -188,7 +189,7 @@ def test_complete_resume_is_idempotent_without_evaluator_calls(tmp_path: Path) -
         },
     )
 
-    def fail_evaluator(k: int, sample: dict[str, Any]) -> dict[str, Any]:
+    def fail_evaluator(k: int, sample: Mapping[str, Any]) -> dict[str, Any]:
         raise AssertionError("complete resume should not call evaluator")
 
     second = run_replay(samples, [1, 2], 1, output, fail_evaluator)

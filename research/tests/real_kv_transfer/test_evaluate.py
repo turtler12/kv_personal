@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import math
+from typing import Any, cast
 
 import numpy as np
 import pytest
@@ -180,7 +181,7 @@ def test_rollout_quality_schema_separates_fidelity_from_degeneration() -> None:
 
     quality = rollout_quality_metrics(oracle, candidate, ns=(2,))
 
-    payload = quality.to_dict()
+    payload = cast(dict[str, Any], quality.to_dict())
 
     assert payload["fidelity"]["per_rollout_common_prefix"] == [2, 4]
     assert set(payload["ngram_diagnostics"]) == {2}

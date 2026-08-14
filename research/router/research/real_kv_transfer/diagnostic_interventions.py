@@ -252,7 +252,8 @@ def _attention_boundary(values: Sequence[object]) -> list[object]:
 def _as_numpy(value: object) -> np.ndarray:
     detach = getattr(value, "detach", None)
     if callable(detach):
-        value = detach().cpu().numpy()
+        detached: Any = detach()
+        value = detached.cpu().numpy()
     return np.asarray(value, dtype=np.float64)
 
 
@@ -501,6 +502,9 @@ def run_real_checkpoint_interventions(
         raise FileNotFoundError(
             f"missing fitted mapper artifact: {mapper_path}; run the prepare/fit phase first"
         )
+    data = cfg.data
+    if data is None:
+        raise ValueError("diagnostic interventions require a config data section")
     pipeline = RealKvTransferPipeline(cfg, run_dir, enforce_acceptance_hardware=False)
     source = pipeline.load_model(cfg.source)
     target = pipeline.load_model(cfg.target)
@@ -509,14 +513,14 @@ def run_real_checkpoint_interventions(
     mapper = load_mapper_artifact(mapper_path, device=str(device), dtype=runtime_dtype(cfg))
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
-    chunk_length = cfg.data.wikitext_prefix_length + cfg.data.wikitext_continuation_length
+    chunk_length = data.wikitext_prefix_length + data.wikitext_continuation_length
     chunks = de.load_diagnostic_validation_chunks(
         tokenizer=target.tokenizer,
-        dataset_id=cfg.data.wikitext.dataset_id,
-        name=cfg.data.wikitext.name,
+        dataset_id=data.wikitext.dataset_id,
+        name=data.wikitext.name,
         split=dataset_split,
-        revision=cfg.data.wikitext.revision,
-        text_key=cfg.data.wikitext.text_key,
+        revision=data.wikitext.revision,
+        text_key=data.wikitext.text_key,
         chunk_length=chunk_length,
         count=count,
         chunk_offset=chunk_offset,
@@ -569,9 +573,9 @@ def run_real_checkpoint_interventions(
         forced_samples=forced_samples,
         resume=resume,
         provenance={
-            "dataset_id": cfg.data.wikitext.dataset_id,
-            "dataset_name": cfg.data.wikitext.name,
-            "dataset_revision": cfg.data.wikitext.revision,
+            "dataset_id": data.wikitext.dataset_id,
+            "dataset_name": data.wikitext.name,
+            "dataset_revision": data.wikitext.revision,
             "source_dataset_split": dataset_split,
             "chunk_offset": int(chunk_offset),
             "count": int(count),

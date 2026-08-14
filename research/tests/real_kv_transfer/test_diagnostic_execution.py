@@ -125,9 +125,6 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
         loaded.append((path, device))
         return {"path": str(path)}
 
-    class Variants(SimpleNamespace):
-        pass
-
     calls = {"prepare": 0, "map": 0}
 
     def prepare_fn(source_model, target_model, tokens):
@@ -146,7 +143,7 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
         calls["map"] += 1
         assert mapper["path"].endswith("mapper-k2.safetensors")
         assert prepared.prompt_tokens.shape[1] == 3
-        return Variants(
+        return de.BoundaryVariants(
             logits={
                 "oracle": prepared.oracle_logits,
                 "mapped": torch.tensor([[0.0, 1.0, 2.0]]),

@@ -338,7 +338,8 @@ def _stack_numpy(values: Sequence[object]) -> Any:
             raise ValueError("attention output is missing")
         detach = getattr(value, "detach", None)
         if callable(detach):
-            value = detach().cpu().numpy()
+            detached: Any = detach()
+            value = detached.cpu().numpy()
         array = np.asarray(value, dtype=np.float64)
         # Oracle attention hooks observe the full-prefill sequence while an
         # intervention observes a one-token boundary decode. Compare the final
