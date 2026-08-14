@@ -1067,7 +1067,11 @@ def evaluate_hidden_anchor_sample(
         prefix.shape[1], device=prefix.device, dtype=torch.long
     )
 
-    # Exact target comparison point is the post-boundary state for the full prompt.
+    # Keep a full-prompt pass only as a numerical-backend diagnostic. All transfer
+    # variants decode the boundary token from a prefix cache, so the acceptance
+    # oracle must use that same incremental path. At long BF16 contexts, comparing
+    # incremental SDPA decode with full-prompt SDPA prefill introduces backend
+    # rounding drift that is unrelated to suffix reconstruction correctness.
     with torch.inference_mode():
         _sync(device)
         exact_prompt_start = time.perf_counter()
@@ -1076,7 +1080,7 @@ def evaluate_hidden_anchor_sample(
         )
         _sync(device)
         exact_prompt_time = time.perf_counter() - exact_prompt_start
-    exact_state = VariantState(
+    full_prompt_state = VariantState(
         logits=exact_prompt_output.logits[:, -1, :].detach(),
         cache=_detach_legacy(to_legacy_cache(exact_prompt_output.past_key_values)),
         timings={"target_full_prompt_prefill_s": exact_prompt_time},
@@ -1093,6 +1097,15 @@ def evaluate_hidden_anchor_sample(
         exact_prefix_time = time.perf_counter() - exact_prefix_start
     exact_prefix_cache = _detach_legacy(
         to_legacy_cache(exact_prefix_output.past_key_values)
+    )
+    exact_state = _decode_boundary_from_prefix_cache(
+        target_model,
+        boundary_token=boundary_token,
+        prefix_cache=exact_prefix_cache,
+        timings={
+            "target_exact_prefix_prefill_s": exact_prefix_time,
+            "composed_transfer_s": exact_prefix_time,
+        },
     )
     exact_prefix_hidden = _hidden_tuple(
         exact_prefix_output, min_required=max(boundaries)
@@ -1150,6 +1163,18 @@ def evaluate_hidden_anchor_sample(
         oracle_nll=oracle_nll,
         forced_steps=forced_steps,
         rollout_tokens=rollout_tokens,
+    )
+    exact_row["full_prefill_incremental_logit_max_abs_error"] = float(
+        torch.max(torch.abs(full_prompt_state.logits.float() - exact_state.logits.float()))
+        .detach()
+        .cpu()
+        .item()
+    )
+    exact_row["full_prefill_incremental_kl"] = float(
+        kl_divergence_from_logits(full_prompt_state.logits, exact_state.logits)
+    )
+    exact_row["full_prefill_incremental_top1_agreement"] = float(
+        top1_agreement(full_prompt_state.logits, exact_state.logits)
     )
     rows.append(exact_row)
     baseline_row = _score_variant_row(
