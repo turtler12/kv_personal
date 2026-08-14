@@ -45,6 +45,47 @@ def test_load_diagnostic_validation_chunks_start_after_offset_and_hashes():
     assert chunks[0].to_sample()["token_hash"] == chunks[0].token_sha256
 
 
+def test_diagnostic_chunks_reject_final_split_and_skip_excluded_ids():
+    rows = [{"text": "abcdefghijklmnopqrstuvwxyz0123456789"}]
+
+    with pytest.raises(ValueError, match="test/final"):
+        de.load_diagnostic_validation_chunks(
+            tokenizer=TinyTokenizer(),
+            dataset_loader=lambda **kwargs: rows,
+            chunk_length=4,
+            count=1,
+            chunk_offset=0,
+            split="test",
+        )
+
+    excluded_tokens = tuple(range(4, 8))
+    chunks = de.load_diagnostic_validation_chunks(
+        tokenizer=TinyTokenizer(),
+        dataset_loader=lambda **kwargs: rows,
+        chunk_length=4,
+        count=2,
+        chunk_offset=0,
+        split="validation",
+        excluded_ids={de.token_hash(excluded_tokens)},
+    )
+
+    assert [chunk.token_offset for chunk in chunks] == [8, 12]
+    assert all(chunk.source_dataset_split == "validation" for chunk in chunks)
+
+
+def test_load_excluded_sample_ids_reads_recursive_artifacts(tmp_path):
+    nested = tmp_path / "a" / "b"
+    nested.mkdir(parents=True)
+    (tmp_path / "evaluation_sample_ids.json").write_text(
+        '{"samples": [{"token_sha256": "hash-a", "exact_id": "id-a"}]}', encoding="utf-8"
+    )
+    (nested / "sample_ids.json").write_text(
+        '{"other": [{"token_hash": "hash-b"}, "raw-id"]}', encoding="utf-8"
+    )
+
+    assert {"hash-a", "id-a", "hash-b", "raw-id"}.issubset(de.load_excluded_sample_ids(tmp_path))
+
+
 def test_oracle_forced_decode_feeds_oracle_greedy_token_to_both_caches(monkeypatch):
     monkeypatch.setattr(de, "create_dynamic_cache", lambda cache: cache)
     monkeypatch.setattr(de, "_clone_legacy", lambda cache: cache)
@@ -85,17 +126,32 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
     class Variants(SimpleNamespace):
         pass
 
-    def boundary_fn(source_model, target_model, mapper, prompt_tokens, *, source_rope, target_rope):
+    calls = {"prepare": 0, "map": 0}
+
+    def prepare_fn(source_model, target_model, tokens):
+        calls["prepare"] += 1
+        assert tokens.tolist() == [[10, 11, 12, 13, 14, 15]]
+        return de.PreparedSample(
+            prompt_tokens=tokens[:, :3],
+            continuation=tokens[:, 3:],
+            source_cache="source-cache",
+            oracle_logits=torch.tensor([[0.0, 2.0, 0.0]]),
+            oracle_cache="oracle-cache",
+            oracle_attentions=["ao"],
+        )
+
+    def mapped_variant_fn(target_model, mapper, prepared, *, source_rope, target_rope):
+        calls["map"] += 1
         assert mapper["path"].endswith("mapper-k2.safetensors")
-        assert prompt_tokens.tolist() == [[10, 11, 12]]
+        assert prepared.prompt_tokens.tolist() == [[10, 11, 12]]
         return Variants(
             logits={
-                "oracle": torch.tensor([[0.0, 2.0, 0.0]]),
+                "oracle": prepared.oracle_logits,
                 "mapped": torch.tensor([[0.0, 1.0, 2.0]]),
             },
             caches={"oracle": "oracle-cache", "mapped": "mapped-cache"},
             attentions={"oracle": ["ao"], "mapped": ["am"]},
-        )
+        ), 0.123
 
     def score_fn(model, logits, cache, continuation):
         assert continuation.tolist() == [[13, 14, 15]]
@@ -118,9 +174,10 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
         source_rope=object(),
         target_rope=object(),
         rollout_tokens=3,
-        checkpoints=(1, 3),
+        oracle_checkpoints=(1, 3),
         mapper_loader=mapper_loader,
-        boundary_fn=boundary_fn,
+        prepare_fn=prepare_fn,
+        mapped_variant_fn=mapped_variant_fn,
         score_continuation_fn=score_fn,
         greedy_rollout_fn=rollout_fn,
         oracle_forced_fn=forced_fn,
@@ -128,7 +185,9 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
     )
 
     assert loaded == [(Path("mapper-k1.safetensors"), "cpu"), (Path("mapper-k2.safetensors"), "cpu")]
-    metrics = evaluator(2, {"tokens": [10, 11, 12, 13, 14, 15]})
+    sample = {"tokens": [10, 11, 12, 13, 14, 15], "token_hash": "same"}
+    metrics = evaluator(2, sample)
+    evaluator(2, sample)
     payload = metrics.to_dict()
 
     assert payload["next_token_kl"] > 0
@@ -139,6 +198,8 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
     assert payload["common_prefix_token_agreement"] == pytest.approx(1 / 3)
     assert payload["oracle_forced_tokens"] == [1, 1, 1]
     assert payload["oracle_forced"]["checkpoints"][3]["steps_evaluated"] == 3
+    assert payload["mapping_time_s"] == 0.123
+    assert calls == {"prepare": 1, "map": 2}
 
 
 def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeypatch, tmp_path):
@@ -150,7 +211,7 @@ def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeyp
             wikitext_prefix_length=2,
             wikitext_continuation_length=2,
             wikitext=SimpleNamespace(
-                dataset_id="wiki", name="raw", split="validation", revision="rev", text_key="text"
+                dataset_id="wiki", name="raw", split="final", revision="rev", text_key="text"
             ),
         ),
         source=SimpleNamespace(),
@@ -168,6 +229,8 @@ def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeyp
     def fake_chunks(**kwargs):
         assert kwargs["chunk_length"] == 4
         assert kwargs["chunk_offset"] == 7
+        assert kwargs["split"] == de.DEFAULT_DATASET_SPLIT
+        assert kwargs["excluded_ids"] == {"already-used"}
         return [de.DiagnosticChunk(tokens=(1, 2, 3, 4), token_offset=32, token_sha256="h", exact_id="id")]
 
     class FakeEvaluator:
@@ -188,6 +251,7 @@ def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeyp
     monkeypatch.setattr(de, "load_config", lambda path: cfg)
     monkeypatch.setattr(de, "RealKvTransferPipeline", FakePipeline)
     monkeypatch.setattr(de, "load_diagnostic_validation_chunks", fake_chunks)
+    monkeypatch.setattr(de, "load_excluded_sample_ids", lambda run_dir: {"already-used"})
     monkeypatch.setattr(de, "_mapper_paths", lambda run_dir, ks: {int(k): Path(f"m{k}") for k in ks})
     monkeypatch.setattr(de, "DiagnosticReplayEvaluator", FakeEvaluator)
     monkeypatch.setattr(de, "run_replay", fake_run_replay)
@@ -198,7 +262,8 @@ def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeyp
         output=tmp_path / "out.json",
         count=1,
         chunk_offset=7,
-        checkpoints=(2, 4),
+        candidate_ks=(2, 4),
+        oracle_checkpoints=(1, 3),
         rollout_tokens=5,
         baseline_k=4,
     )
@@ -209,3 +274,4 @@ def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeyp
     assert captured["baseline_k"] == 4
     assert captured["samples"][0]["token_offset"] == 32
     assert captured["evaluator_kwargs"]["rollout_tokens"] == 5
+    assert captured["evaluator_kwargs"]["oracle_checkpoints"] == (1, 3)

@@ -26,20 +26,22 @@ from .evaluate import (
     top1_agreement,
 )
 from .execution import (
+    BoundaryVariants,
     _attention_cosines_by_layer,
-    _boundary_variants,
     _clone_legacy,
     _greedy_rollout,
     _score_continuation,
 )
 from .k_replay import ReplayMetrics, run_replay
-from .mapper import load_mapper_artifact
+from .mapper import load_mapper_artifact, map_source_cache_to_target_cache
 from .modeling import QwenRotaryAdapter
-from .pipeline import RealKvTransferPipeline
+from .pipeline import RealKvTransferPipeline, _capture_attention_outputs, _decode_boundary
 from .cache_adapter import create_dynamic_cache, to_legacy_cache
 
 SCHEMA_VERSION = "kv-transfer-diagnostic-execution/v1"
 DIAGNOSTIC_SPLIT = "diagnostic_validation"
+DEFAULT_DATASET_SPLIT = "validation"
+_FORBIDDEN_DATASET_SPLITS = {"test", "final", "final_test", "heldout_test"}
 
 
 def _torch() -> Any:
@@ -52,6 +54,46 @@ def token_hash(tokens: Sequence[int]) -> str:
     return hashlib.sha256(",".join(str(int(token)) for token in tokens).encode("utf-8")).hexdigest()
 
 
+def validate_dataset_split(split: str) -> str:
+    normalized = str(split).strip()
+    if normalized.lower() in _FORBIDDEN_DATASET_SPLITS:
+        raise ValueError("diagnostic replay must not use test/final dataset splits")
+    if not normalized:
+        raise ValueError("dataset split must be non-empty")
+    return normalized
+
+
+def _walk_values(value: Any) -> list[Any]:
+    values = [value]
+    if isinstance(value, Mapping):
+        for item in value.values():
+            values.extend(_walk_values(item))
+    elif isinstance(value, list | tuple):
+        for item in value:
+            values.extend(_walk_values(item))
+    return values
+
+
+def load_excluded_sample_ids(run_dir: Path) -> set[str]:
+    """Load token hashes and exact IDs already used by evaluation artifacts."""
+
+    excluded: set[str] = set()
+    for path in list(run_dir.rglob("evaluation_sample_ids.json")) + list(run_dir.rglob("sample_ids.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        for value in _walk_values(payload):
+            if isinstance(value, Mapping):
+                for key in ("token_hash", "token_sha256", "exact_id", "id"):
+                    item = value.get(key)
+                    if item is not None:
+                        excluded.add(str(item))
+            elif isinstance(value, str):
+                excluded.add(value)
+    return excluded
+
+
 @dataclass(frozen=True, slots=True)
 class DiagnosticChunk:
     tokens: tuple[int, ...]
@@ -59,6 +101,7 @@ class DiagnosticChunk:
     token_sha256: str
     exact_id: str
     split: str = DIAGNOSTIC_SPLIT
+    source_dataset_split: str = DEFAULT_DATASET_SPLIT
 
     def to_sample(self) -> dict[str, Any]:
         return {
@@ -68,6 +111,7 @@ class DiagnosticChunk:
             "token_sha256": self.token_sha256,
             "exact_id": self.exact_id,
             "split": self.split,
+            "source_dataset_split": self.source_dataset_split,
         }
 
 
@@ -77,12 +121,13 @@ def load_diagnostic_validation_chunks(
     dataset_loader: Callable[..., Any] | None = None,
     dataset_id: str = "Salesforce/wikitext",
     name: str | None = "wikitext-103-raw-v1",
-    split: str = "validation",
+    split: str = DEFAULT_DATASET_SPLIT,
     revision: str | None = None,
     text_key: str = "text",
     chunk_length: int,
     count: int,
     chunk_offset: int,
+    excluded_ids: set[str] | None = None,
 ) -> list[DiagnosticChunk]:
     """Load fresh disjoint WikiText chunks after ``chunk_offset``.
 
@@ -94,6 +139,8 @@ def load_diagnostic_validation_chunks(
 
     if chunk_length <= 0 or count < 0 or chunk_offset < 0:
         raise ValueError("chunk_length must be positive and count/chunk_offset non-negative")
+    split = validate_dataset_split(split)
+    excluded_ids = set(excluded_ids or set())
     if dataset_loader is None:
         from datasets import load_dataset as dataset_loader
 
@@ -107,21 +154,28 @@ def load_diagnostic_validation_chunks(
     token_ids = [int(token) for token in tokenizer.encode(text, add_special_tokens=False)]
     chunks: list[DiagnosticChunk] = []
     first_chunk = chunk_offset + 1
-    for sample_index in range(count):
-        chunk_index = first_chunk + sample_index
+    sample_index = 0
+    chunk_index = first_chunk
+    while len(chunks) < count:
         start = chunk_index * chunk_length
         chunk = token_ids[start : start + chunk_length]
         if len(chunk) != chunk_length:
             raise ValueError(f"WikiText diagnostic split supplied only {len(chunks)} complete chunks")
         digest = token_hash(chunk)
+        exact_id = f"wikitext:{split}:chunk-{chunk_index}:offset-{start}:sha256-{digest[:16]}"
+        chunk_index += 1
+        if digest in excluded_ids or exact_id in excluded_ids:
+            continue
         chunks.append(
             DiagnosticChunk(
                 tokens=tuple(chunk),
                 token_offset=start,
                 token_sha256=digest,
-                exact_id=f"wikitext:{split}:chunk-{chunk_index}:offset-{start}:sha256-{digest[:16]}",
+                exact_id=exact_id,
+                source_dataset_split=split,
             )
         )
+        sample_index += 1
     return chunks
 
 
@@ -191,6 +245,85 @@ def _common_prefix(first: Sequence[int], second: Sequence[int]) -> int:
     return min(len(first), len(second))
 
 
+def validate_positive_ints(values: Sequence[int], name: str) -> tuple[int, ...]:
+    result = tuple(int(value) for value in values)
+    if not result or any(value <= 0 for value in result):
+        raise ValueError(f"{name} must contain positive integers")
+    return result
+
+
+@dataclass(slots=True)
+class PreparedSample:
+    prompt_tokens: Any
+    continuation: Any
+    source_cache: Any
+    oracle_logits: Any
+    oracle_cache: Any
+    oracle_attentions: list[Any]
+
+
+def prepare_sample_once(
+    source_model: Any,
+    target_model: Any,
+    tokens: Any,
+) -> PreparedSample:
+    torch = _torch()
+    midpoint = max(2, tokens.shape[1] // 2)
+    prompt_tokens = tokens[:, :midpoint]
+    continuation = tokens[:, midpoint:]
+    prefix = prompt_tokens[:, :-1]
+    with torch.inference_mode():
+        source_output = source_model(input_ids=prefix, use_cache=True)
+    source_cache = to_legacy_cache(source_output.past_key_values)
+    with _capture_attention_outputs(target_model) as captured, torch.inference_mode():
+        oracle_output = target_model(input_ids=prompt_tokens, use_cache=True)
+    oracle_cache = tuple((key.detach(), value.detach()) for key, value in to_legacy_cache(oracle_output.past_key_values))
+    return PreparedSample(
+        prompt_tokens=prompt_tokens,
+        continuation=continuation,
+        source_cache=source_cache,
+        oracle_logits=oracle_output.logits[:, -1, :].detach(),
+        oracle_cache=oracle_cache,
+        oracle_attentions=list(captured),
+    )
+
+
+def mapped_variant_from_prepared(
+    target_model: Any,
+    mapper: Any,
+    prepared: PreparedSample,
+    *,
+    source_rope: Any,
+    target_rope: Any,
+) -> tuple[BoundaryVariants, float]:
+    torch = _torch()
+    positions = torch.arange(prepared.prompt_tokens.shape[1] - 1, device=prepared.prompt_tokens.device)
+    _sync()
+    started = time.perf_counter()
+    mapped = map_source_cache_to_target_cache(
+        prepared.source_cache,
+        mapper,
+        positions=positions,
+        source_rope=source_rope,
+        target_rope=target_rope,
+    )
+    _sync()
+    mapping_time = time.perf_counter() - started
+    mapped_cache = tuple((layer.keys, layer.values) for layer in mapped)
+    boundary = prepared.prompt_tokens[:, -1:]
+    with _capture_attention_outputs(target_model) as captured:
+        output = _decode_boundary(target_model, boundary, mapped_cache)
+    variants = BoundaryVariants(
+        logits={"oracle": prepared.oracle_logits, "mapped": output.logits[:, -1, :].detach()},
+        caches={
+            "oracle": prepared.oracle_cache,
+            "mapped": tuple((key.detach(), value.detach()) for key, value in to_legacy_cache(output.past_key_values)),
+        },
+        attentions={"oracle": prepared.oracle_attentions, "mapped": list(captured)},
+    )
+    return variants, mapping_time
+
+
 class DiagnosticReplayEvaluator:
     """Stateful evaluator that loads each mapper-k artifact once."""
 
@@ -204,9 +337,10 @@ class DiagnosticReplayEvaluator:
         source_rope: Any | None = None,
         target_rope: Any | None = None,
         rollout_tokens: int = 32,
-        checkpoints: Sequence[int] = (1, 8, 32, 128),
+        oracle_checkpoints: Sequence[int] = (1, 8, 32, 128),
         mapper_loader: Callable[..., Any] = load_mapper_artifact,
-        boundary_fn: Callable[..., Any] = _boundary_variants,
+        prepare_fn: Callable[..., PreparedSample] = prepare_sample_once,
+        mapped_variant_fn: Callable[..., tuple[BoundaryVariants, float]] = mapped_variant_from_prepared,
         score_continuation_fn: Callable[..., float] = _score_continuation,
         greedy_rollout_fn: Callable[..., list[int]] = _greedy_rollout,
         oracle_forced_fn: Callable[..., tuple[Any, Any, list[int]]] = oracle_forced_decode_logits,
@@ -218,13 +352,15 @@ class DiagnosticReplayEvaluator:
         self.source_rope = source_rope if source_rope is not None else QwenRotaryAdapter(source_model)
         self.target_rope = target_rope if target_rope is not None else QwenRotaryAdapter(target_model)
         self.rollout_tokens = int(rollout_tokens)
-        self.checkpoints = tuple(int(item) for item in checkpoints)
-        self.boundary_fn = boundary_fn
+        self.oracle_checkpoints = validate_positive_ints(oracle_checkpoints, "oracle_checkpoints")
+        self.prepare_fn = prepare_fn
+        self.mapped_variant_fn = mapped_variant_fn
         self.score_continuation_fn = score_continuation_fn
         self.greedy_rollout_fn = greedy_rollout_fn
         self.oracle_forced_fn = oracle_forced_fn
         self.attention_cosine_fn = attention_cosine_fn
         self.mappers = {int(k): mapper_loader(path, device=device) for k, path in mapper_paths.items()}
+        self._prepared_by_hash: dict[str, PreparedSample] = {}
 
     def __call__(self, k: int, sample: Mapping[str, Any]) -> ReplayMetrics:
         torch = _torch()
@@ -232,21 +368,19 @@ class DiagnosticReplayEvaluator:
         tokens = torch.tensor([list(map(int, sample["tokens"]))], device=self.device, dtype=torch.long)
         if tokens.shape[1] < 3:
             raise ValueError("diagnostic samples need at least prefix, boundary, and continuation tokens")
-        midpoint = max(2, tokens.shape[1] // 2)
-        prompt_tokens = tokens[:, :midpoint]
-        continuation = tokens[:, midpoint:]
-        _sync()
-        started = time.perf_counter()
-        variants = self.boundary_fn(
-            self.source_model,
+        sample_key = str(sample.get("token_hash") or sample.get("token_sha256") or token_hash(sample["tokens"]))
+        prepared = self._prepared_by_hash.get(sample_key)
+        if prepared is None:
+            prepared = self.prepare_fn(self.source_model, self.target_model, tokens)
+            self._prepared_by_hash[sample_key] = prepared
+        continuation = prepared.continuation
+        variants, mapping_time = self.mapped_variant_fn(
             self.target_model,
             mapper,
-            prompt_tokens,
+            prepared,
             source_rope=self.source_rope,
             target_rope=self.target_rope,
         )
-        _sync()
-        mapping_time = time.perf_counter() - started
         oracle_logits = variants.logits["oracle"]
         mapped_logits = variants.logits["mapped"]
         next_kl = kl_divergence_from_logits(oracle_logits, mapped_logits)
@@ -276,7 +410,7 @@ class DiagnosticReplayEvaluator:
         )
         prefix = _common_prefix(oracle_rollout, mapped_rollout)
         agreement = prefix / rollout_steps if rollout_steps else 1.0
-        forced_steps = min(max(self.checkpoints), rollout_steps)
+        forced_steps = max(self.oracle_checkpoints)
         ref, cand, forced_tokens = self.oracle_forced_fn(
             self.target_model,
             oracle_logits,
@@ -285,12 +419,12 @@ class DiagnosticReplayEvaluator:
             variants.caches["mapped"],
             steps=forced_steps,
         )
-        forced = oracle_forced_multistep_fidelity(ref, cand, checkpoints=self.checkpoints)
+        forced = oracle_forced_multistep_fidelity(ref, cand, checkpoints=self.oracle_checkpoints)
         checkpoint_kl = tuple(
             float(forced["checkpoints"][checkpoint]["mean_kl_from_oracle"])
-            for checkpoint in self.checkpoints
+            for checkpoint in self.oracle_checkpoints
         )
-        final_checkpoint = self.checkpoints[-1]
+        final_checkpoint = self.oracle_checkpoints[-1]
         return ReplayMetrics(
             next_token_kl=float(next_kl),
             next_token_top1_agreement=float(next_top1),
@@ -335,39 +469,45 @@ def run_real_replay(
     output: Path,
     count: int,
     chunk_offset: int,
-    checkpoints: Sequence[int] | None = None,
+    candidate_ks: Sequence[int] | None = None,
+    oracle_checkpoints: Sequence[int] = (1, 8, 32, 128),
     rollout_tokens: int = 32,
     baseline_k: int | None = None,
+    dataset_split: str = DEFAULT_DATASET_SPLIT,
 ) -> dict[str, Any]:
     config = load_config(config_path)
+    dataset_split = validate_dataset_split(dataset_split)
     pipeline = RealKvTransferPipeline(config, run_dir, enforce_acceptance_hardware=False)
     source = pipeline.load_model(config.source)
     target = pipeline.load_model(config.target)
-    candidate_ks = tuple(int(k) for k in (checkpoints or config.transfer.k_candidates))
-    baseline = int(baseline_k if baseline_k is not None else candidate_ks[0])
+    resolved_candidate_ks = validate_positive_ints(candidate_ks or config.transfer.k_candidates, "candidate_ks")
+    resolved_oracle_checkpoints = validate_positive_ints(oracle_checkpoints, "oracle_checkpoints")
+    baseline = int(baseline_k if baseline_k is not None else resolved_candidate_ks[0])
     chunk_length = config.data.wikitext_prefix_length + config.data.wikitext_continuation_length
     chunks = load_diagnostic_validation_chunks(
         tokenizer=target.tokenizer,
         dataset_id=config.data.wikitext.dataset_id,
         name=config.data.wikitext.name,
-        split=config.data.wikitext.split,
+        split=dataset_split,
         revision=config.data.wikitext.revision,
         text_key=config.data.wikitext.text_key,
         chunk_length=chunk_length,
         count=count,
         chunk_offset=chunk_offset,
+        excluded_ids=load_excluded_sample_ids(run_dir),
     )
     device = "cuda" if _torch().cuda.is_available() else "cpu"
     evaluator = DiagnosticReplayEvaluator(
         source_model=source.model,
         target_model=target.model,
-        mapper_paths=_mapper_paths(run_dir, candidate_ks),
+        mapper_paths=_mapper_paths(run_dir, resolved_candidate_ks),
         device=device,
         rollout_tokens=rollout_tokens,
+        oracle_checkpoints=resolved_oracle_checkpoints,
     )
     return run_replay(
         [chunk.to_sample() for chunk in chunks],
-        candidate_ks,
+        resolved_candidate_ks,
         baseline,
         output,
         evaluator,
@@ -384,9 +524,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     replay.add_argument("--output", type=Path, required=True)
     replay.add_argument("--count", type=int, required=True)
     replay.add_argument("--chunk-offset", type=int, required=True)
-    replay.add_argument("--checkpoints", type=int, nargs="+", default=None, help="candidate k values")
+    replay.add_argument("--candidate-ks", type=int, nargs="+", default=None, help="candidate k values")
+    replay.add_argument("--checkpoints", type=int, nargs="+", default=None, help="deprecated alias for --candidate-ks")
+    replay.add_argument("--oracle-checkpoints", type=int, nargs="+", default=(1, 8, 32, 128))
     replay.add_argument("--rollout-tokens", type=int, default=32)
     replay.add_argument("--baseline-k", type=int, default=None)
+    replay.add_argument("--dataset-split", default=DEFAULT_DATASET_SPLIT)
     args = parser.parse_args(argv)
     if args.command != "replay":
         parser.print_help()
@@ -397,9 +540,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         output=args.output,
         count=args.count,
         chunk_offset=args.chunk_offset,
-        checkpoints=args.checkpoints,
+        candidate_ks=args.candidate_ks or args.checkpoints,
+        oracle_checkpoints=args.oracle_checkpoints,
         rollout_tokens=args.rollout_tokens,
         baseline_k=args.baseline_k,
+        dataset_split=args.dataset_split,
     )
     print(json.dumps({"schema_version": SCHEMA_VERSION, "output": str(args.output), "selection": result.get("selection")}, indent=2))
 
