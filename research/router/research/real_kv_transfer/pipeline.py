@@ -1194,6 +1194,12 @@ def _normalize_manifest_config(value: object) -> object:
             "standardize": False,
             **transfer,
         }
+    data = value.get("data")
+    if isinstance(data, dict):
+        normalized["data"] = {
+            **data,
+            "wikitext_chunk_offset": data.get("wikitext_chunk_offset", 0),
+        }
     return normalized
 
 

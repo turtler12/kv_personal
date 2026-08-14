@@ -59,6 +59,44 @@ def test_pipeline_accepts_legacy_manifest_with_implicit_float32_solve(
     assert manifest_path.read_bytes() == manifest_before
 
 
+def test_pipeline_accepts_legacy_manifest_with_implicit_zero_wikitext_offset(
+    tmp_path: Path,
+) -> None:
+    config = load_config(Path("configs/kv-transfer/qwen3-0p6b-to-1p7b.yaml"))
+    legacy_config = config.to_dict()
+    legacy_config["data"].pop("wikitext_chunk_offset")
+    run_dir = tmp_path / "legacy-run"
+    manifest_path = run_dir / "run_manifest.json"
+    write_artifact_json(manifest_path, {"config": legacy_config, "environment": {}})
+    manifest_before = manifest_path.read_bytes()
+
+    RealKvTransferPipeline(config, run_dir)
+
+    assert manifest_path.read_bytes() == manifest_before
+
+
+def test_pipeline_rejects_legacy_manifest_with_material_wikitext_offset_change(
+    tmp_path: Path,
+) -> None:
+    config_path = Path("configs/kv-transfer/qwen3-0p6b-to-1p7b.yaml")
+    zero_offset_config = load_config(config_path)
+    legacy_config = zero_offset_config.to_dict()
+    legacy_config["data"].pop("wikitext_chunk_offset")
+    run_dir = tmp_path / "legacy-run"
+    write_artifact_json(run_dir / "run_manifest.json", {"config": legacy_config, "environment": {}})
+    nonzero_path = tmp_path / "nonzero-offset.yaml"
+    nonzero_path.write_text(
+        config_path.read_text(encoding="utf-8").replace(
+            "wikitext_prefix_length: 1024",
+            "wikitext_prefix_length: 1024\n  wikitext_chunk_offset: 1",
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(PipelineError, match="different config"):
+        RealKvTransferPipeline(load_config(nonzero_path), run_dir)
+
+
 def test_pipeline_rejects_legacy_manifest_when_solve_dtype_materially_changes(
     tmp_path: Path,
 ) -> None:
