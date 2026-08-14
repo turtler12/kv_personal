@@ -296,3 +296,30 @@ def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeyp
     ]
     persisted = (tmp_path / "out.json").read_text(encoding="utf-8")
     assert "diagnostic_provenance" in persisted
+
+
+def test_run_real_replay_rejects_missing_mapper_before_model_loading(monkeypatch, tmp_path):
+    cfg = SimpleNamespace(transfer=SimpleNamespace(k_candidates=(2,)))
+    model_loading_started = False
+
+    class UnexpectedPipeline:
+        def __init__(self, *args, **kwargs):
+            nonlocal model_loading_started
+            model_loading_started = True
+
+    monkeypatch.setattr(de, "load_config", lambda path: cfg)
+    monkeypatch.setattr(de, "RealKvTransferPipeline", UnexpectedPipeline)
+
+    with pytest.raises(FileNotFoundError, match="mapper-k2.safetensors"):
+        de.run_real_replay(
+            config_path=tmp_path / "config.yaml",
+            run_dir=tmp_path / "run",
+            output=tmp_path / "out.json",
+            count=1,
+            chunk_offset=0,
+            candidate_ks=(2,),
+            oracle_checkpoints=(1,),
+        )
+
+    assert model_loading_started is False
+    assert not (tmp_path / "out.json").exists()

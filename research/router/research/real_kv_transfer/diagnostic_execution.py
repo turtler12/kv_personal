@@ -521,12 +521,13 @@ def run_real_replay(
 ) -> dict[str, Any]:
     config = load_config(config_path)
     dataset_split = validate_dataset_split(dataset_split)
-    pipeline = RealKvTransferPipeline(config, run_dir, enforce_acceptance_hardware=False)
-    source = pipeline.load_model(config.source)
-    target = pipeline.load_model(config.target)
     resolved_candidate_ks = validate_positive_ints(candidate_ks or config.transfer.k_candidates, "candidate_ks")
     resolved_oracle_checkpoints = validate_positive_ints(oracle_checkpoints, "oracle_checkpoints")
     baseline = int(baseline_k if baseline_k is not None else resolved_candidate_ks[0])
+    mapper_paths = _mapper_paths(run_dir, resolved_candidate_ks)
+    pipeline = RealKvTransferPipeline(config, run_dir, enforce_acceptance_hardware=False)
+    source = pipeline.load_model(config.source)
+    target = pipeline.load_model(config.target)
     chunk_length = config.data.wikitext_prefix_length + config.data.wikitext_continuation_length
     chunks = load_diagnostic_validation_chunks(
         tokenizer=target.tokenizer,
@@ -544,7 +545,7 @@ def run_real_replay(
     evaluator = DiagnosticReplayEvaluator(
         source_model=source.model,
         target_model=target.model,
-        mapper_paths=_mapper_paths(run_dir, resolved_candidate_ks),
+        mapper_paths=mapper_paths,
         device=device,
         rollout_tokens=rollout_tokens,
         oracle_checkpoints=resolved_oracle_checkpoints,

@@ -313,3 +313,35 @@ def test_report_integration_sees_mapped_baseline_and_layer_count():
     assert report["interventions"]["mapped_baseline_spec_id"] == BASELINE_SPEC_ID
     assert report["interventions"]["minimal_80pct_boundary_kl_reduction"]["oracle_replaced_layer_count"] == 1
     assert report["recommended_branch"] == "localized_target_anchor"
+
+
+def test_real_interventions_reject_missing_mapper_before_model_loading(monkeypatch, tmp_path):
+    from router.research.real_kv_transfer import config as config_module
+    from router.research.real_kv_transfer import pipeline as pipeline_module
+
+    model_loading_started = False
+
+    class UnexpectedPipeline:
+        def __init__(self, *args, **kwargs):
+            nonlocal model_loading_started
+            model_loading_started = True
+
+    monkeypatch.setattr(config_module, "load_config", lambda path: object())
+    monkeypatch.setattr(pipeline_module, "RealKvTransferPipeline", UnexpectedPipeline)
+
+    with pytest.raises(FileNotFoundError, match="mapper-k2.safetensors"):
+        run_real_checkpoint_interventions(
+            config=tmp_path / "config.yaml",
+            run_dir=tmp_path / "run",
+            replay=None,
+            output=tmp_path / "out.json",
+            count=1,
+            chunk_offset=0,
+            mapper_k=2,
+            top_specs=1,
+            forced_samples=1,
+            oracle_checkpoints=(1,),
+        )
+
+    assert model_loading_started is False
+    assert not (tmp_path / "out.json").exists()

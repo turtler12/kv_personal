@@ -496,12 +496,17 @@ def run_real_checkpoint_interventions(
     validate_run_options(count=count, oracle_checkpoints=oracle_checkpoints, top_specs=top_specs, forced_samples=forced_samples)
     resolved_k = read_mapper_k(replay, mapper_k)
     cfg = load_config(config)
+    mapper_path = run_dir / "fit" / f"mapper-k{resolved_k}.safetensors"
+    if not mapper_path.is_file():
+        raise FileNotFoundError(
+            f"missing fitted mapper artifact: {mapper_path}; run the prepare/fit phase first"
+        )
     pipeline = RealKvTransferPipeline(cfg, run_dir, enforce_acceptance_hardware=False)
     source = pipeline.load_model(cfg.source)
     target = pipeline.load_model(cfg.target)
     torch = torch_module()
     device = model_device(target.model)
-    mapper = load_mapper_artifact(run_dir / "fit" / f"mapper-k{resolved_k}.safetensors", device=str(device), dtype=runtime_dtype(cfg))
+    mapper = load_mapper_artifact(mapper_path, device=str(device), dtype=runtime_dtype(cfg))
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
     chunk_length = cfg.data.wikitext_prefix_length + cfg.data.wikitext_continuation_length
