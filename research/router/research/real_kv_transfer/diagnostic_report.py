@@ -93,7 +93,21 @@ def _replay_summary(replay: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _spec_layer_count(spec_id: str) -> int | None:
+def _explicit_layer_count(spec: Mapping[str, Any]) -> int | None:
+    for key in ("oracle_replaced_layer_count", "replaced_layer_count", "layer_count"):
+        if spec.get(key) is not None:
+            return int(spec[key])
+    metrics = spec.get("mean_metrics") or spec.get("metrics") or {}
+    if metrics.get("oracle_replaced_layer_count") is not None:
+        return int(metrics["oracle_replaced_layer_count"])
+    return None
+
+
+def _spec_layer_count(spec: Mapping[str, Any]) -> int | None:
+    explicit = _explicit_layer_count(spec)
+    if explicit is not None:
+        return explicit
+    spec_id = str(spec.get("spec_id", ""))
     match = re.search(r"(?:^|:)layer(\d+)(?::|$)", spec_id)
     if match is None:
         return None
@@ -101,7 +115,7 @@ def _spec_layer_count(spec_id: str) -> int | None:
     if spec_id.startswith("bottom_up:"):
         return layer + 1
     if spec_id.startswith("top_down:"):
-        return layer + 1  # conservative without total layer count in the aggregate schema
+        return None
     return 1
 
 
@@ -146,7 +160,7 @@ def _minimal_oracle_count(interventions: Mapping[str, Any], baseline_kl: float |
     for spec in _intervention_specs(interventions):
         spec_id = str(spec.get("spec_id", ""))
         kl = _spec_metric(spec)
-        count = _spec_layer_count(spec_id)
+        count = _spec_layer_count(spec)
         if kl is None or count is None:
             continue
         reduction = (baseline_kl - kl) / baseline_kl
@@ -157,13 +171,23 @@ def _minimal_oracle_count(interventions: Mapping[str, Any], baseline_kl: float |
     return dict(sorted(eligible, key=lambda item: (item["oracle_replaced_layer_count"], item["boundary_kl"], item["spec_id"]))[0], found=True, target_boundary_kl=target_kl)
 
 
+def _selection_fix_supported(replay_summary: Mapping[str, Any]) -> bool:
+    if not replay_summary.get("complete"):
+        return False
+    selected = replay_summary.get("selected_k")
+    baseline = replay_summary.get("baseline_k")
+    delta = replay_summary.get("paired_delta_to_baseline_mean")
+    return selected is not None and baseline is not None and int(selected) != int(baseline) and delta is not None and float(delta) < 0
+
+
 def _recommend_branch(replay_summary: Mapping[str, Any], intervention_summary: Mapping[str, Any] | None) -> str:
     if not replay_summary.get("complete"):
+        return "undetermined"
+    if intervention_summary is None or not intervention_summary.get("complete") or intervention_summary.get("mapped_baseline_boundary_kl") is None:
+        return "intervention_pending"
+    if _selection_fix_supported(replay_summary):
         return "selection_fix"
-    delta = replay_summary.get("paired_delta_to_baseline_mean")
-    if delta is None or float(delta) >= 0:
-        return "selection_fix"
-    minimal = intervention_summary.get("minimal_80pct_boundary_kl_reduction") if intervention_summary else None
+    minimal = intervention_summary.get("minimal_80pct_boundary_kl_reduction")
     if isinstance(minimal, Mapping) and minimal.get("found"):
         return "localized_target_anchor"
     return "diffuse_representation"
@@ -237,7 +261,7 @@ def _replay_decision(summary: Mapping[str, Any]) -> str:
     delta = summary.get("paired_delta_to_baseline_mean")
     if delta is None:
         return "Replay is complete, but paired multistep KL comparison is unavailable; do not claim improvement."
-    return "Selected k improves paired multistep KL over baseline." if float(delta) < 0 else "Selected k does not improve paired multistep KL over baseline."
+    return "Selected k improves paired multistep KL over baseline and differs from baseline, supporting a selection_fix branch." if _selection_fix_supported(summary) else "Replay does not support selection_fix; selected k is unchanged, non-improving, or lacks a paired multistep KL improvement."
 
 
 def _intervention_observation(summary: Mapping[str, Any]) -> str:
@@ -250,9 +274,9 @@ def _intervention_observation(summary: Mapping[str, Any]) -> str:
 
 def _intervention_decision(summary: Mapping[str, Any]) -> str:
     if not summary.get("complete"):
-        return "Treat interventions as incomplete and do not claim localization success."
+        return "Treat interventions as incomplete and route conservatively without localization or diffuse-representation claims."
     if summary.get("mapped_baseline_boundary_kl") is None:
-        return "No explicit mapped baseline was present; report intervention rankings without reduction claims."
+        return "No explicit mapped baseline was present; route conservatively without localization or diffuse-representation claims."
     minimal = summary.get("minimal_80pct_boundary_kl_reduction") or {}
     if minimal.get("found"):
         return f"Localized target anchor candidate: {minimal.get('oracle_replaced_layer_count')} oracle-replaced layer(s) reach at least 80% boundary-KL reduction."
