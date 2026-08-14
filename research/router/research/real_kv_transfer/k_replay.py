@@ -202,6 +202,8 @@ def aggregate_records(
                 for item in by_k[k]
                 if (value := _metric_value(item["metrics"], name)) is not None
             ]
+            if not metric_values:
+                continue
             metrics[name] = {
                 "mean": sum(metric_values) / len(metric_values),
                 "standard_error": standard_error(metric_values),

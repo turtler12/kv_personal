@@ -142,6 +142,33 @@ def test_progress_resume_and_runner_write_durable_json(tmp_path: Path) -> None:
     assert saved["aggregate"]["sample_count"] == 2
 
 
+def test_run_replay_ignores_empty_optional_checkpoint_metric(tmp_path: Path) -> None:
+    samples = [{"exact_id": "validation-0", "token_hash": "hash-0"}]
+
+    def evaluator(k: int, sample: dict[str, Any]) -> ReplayMetrics:
+        return ReplayMetrics(
+            next_token_kl=float(k),
+            next_token_top1_agreement=1.0,
+            oracle_forced_checkpoint_kl=(),
+            multistep_kl=float(k),
+        )
+
+    result = run_replay(
+        samples,
+        (1, 2),
+        2,
+        tmp_path / "replay.json",
+        evaluator,
+        split="diagnostic_validation",
+    )
+
+    assert result["selection"]["selected_k"] == 1
+    assert (
+        "oracle_forced_checkpoint_kl"
+        not in result["aggregate"]["candidates"][0]["metrics"]
+    )
+
+
 def test_complete_resume_is_idempotent_without_evaluator_calls(tmp_path: Path) -> None:
     output = tmp_path / "replay.json"
     samples = [
