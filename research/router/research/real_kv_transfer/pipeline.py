@@ -1047,7 +1047,9 @@ def _attention_cosines(reference: list[Any], candidate: list[Any]) -> list[float
     for ref, cand in zip(reference, candidate, strict=True):
         if ref is None or cand is None:
             raise PipelineError("attention output hook did not fire")
-        measured = float(torch.nn.functional.cosine_similarity(ref, cand, dim=-1).mean())
+        measured = float(
+            torch.nn.functional.cosine_similarity(ref.double(), cand.double(), dim=-1).mean()
+        )
         values.append(clamp_cosine_roundoff(measured))
     return values
 

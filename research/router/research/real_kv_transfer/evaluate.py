@@ -768,7 +768,9 @@ def clamp_cosine_roundoff(value: float, *, tolerance: float = 1e-6) -> float:
 
     _require_finite(value, "cosine")
     if value < -1.0 - tolerance or value > 1.0 + tolerance:
-        raise ValueError("cosine exceeds the allowed numerical tolerance")
+        raise ValueError(
+            f"cosine {value!r} exceeds [-1, 1] by more than tolerance {tolerance!r}"
+        )
     return min(1.0, max(-1.0, float(value)))
 
 

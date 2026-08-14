@@ -844,7 +844,9 @@ def _attention_cosines_by_layer(reference: list[Any], candidate: list[Any]) -> l
     for ref, cand in zip(reference, candidate, strict=True):
         if ref is None or cand is None:
             raise PipelineError("attention capture is incomplete")
-        measured = float(torch.nn.functional.cosine_similarity(ref, cand, dim=-1).mean())
+        measured = float(
+            torch.nn.functional.cosine_similarity(ref.double(), cand.double(), dim=-1).mean()
+        )
         result.append(clamp_cosine_roundoff(measured))
     return result
 

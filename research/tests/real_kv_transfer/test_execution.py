@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 from router.research.real_kv_transfer.cache_adapter import to_legacy_cache
 from router.research.real_kv_transfer.execution import (
+    _attention_cosines_by_layer,
     _boundary_variants,
     _rollout_metrics,
     _rollout_quality,
@@ -17,6 +18,15 @@ from router.research.real_kv_transfer.mapper import CacheLayer
 from router.research.real_kv_transfer.pipeline import _smoke_token_batches
 
 torch = pytest.importorskip("torch")
+
+
+def test_attention_cosine_uses_stable_accumulation_for_wide_vectors() -> None:
+    generator = torch.Generator().manual_seed(270)
+    vector = torch.randn((1, 8192), generator=generator, dtype=torch.float32)
+    raw = float(torch.nn.functional.cosine_similarity(vector, vector, dim=-1).mean())
+
+    assert raw > 1.0 + 1e-6
+    assert _attention_cosines_by_layer([vector], [vector]) == [pytest.approx(1.0)]
 
 
 class _FakeModel(torch.nn.Module):
