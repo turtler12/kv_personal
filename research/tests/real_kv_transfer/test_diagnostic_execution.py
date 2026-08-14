@@ -108,12 +108,14 @@ def test_oracle_forced_decode_feeds_oracle_greedy_token_to_both_caches(monkeypat
         FakeModel(), oracle_logits, cache, candidate_logits, cache, steps=2
     )
 
-    assert forced == [1, 2]
-    assert [call[0] for call in calls] == [1, 1, 2, 2]
-    assert [call[2] for call in calls] == [5, 5, 6, 6]
+    assert forced == [1]
+    assert [call[0] for call in calls] == [1, 1]
+    assert [call[2] for call in calls] == [5, 5]
     assert ref.shape == cand.shape == (1, 2, 3)
     assert torch.equal(ref[:, 0, :], oracle_logits)
     assert torch.equal(cand[:, 0, :], candidate_logits)
+    with pytest.raises(ValueError, match="positive"):
+        de.oracle_forced_decode_logits(FakeModel(), oracle_logits, cache, candidate_logits, cache, steps=0)
 
 
 def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics(monkeypatch):
@@ -130,7 +132,7 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
 
     def prepare_fn(source_model, target_model, tokens):
         calls["prepare"] += 1
-        assert tokens.tolist() == [[10, 11, 12, 13, 14, 15]]
+        assert len(tokens.tolist()[0]) == 6
         return de.PreparedSample(
             prompt_tokens=tokens[:, :3],
             continuation=tokens[:, 3:],
@@ -143,7 +145,7 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
     def mapped_variant_fn(target_model, mapper, prepared, *, source_rope, target_rope):
         calls["map"] += 1
         assert mapper["path"].endswith("mapper-k2.safetensors")
-        assert prepared.prompt_tokens.tolist() == [[10, 11, 12]]
+        assert prepared.prompt_tokens.shape[1] == 3
         return Variants(
             logits={
                 "oracle": prepared.oracle_logits,
@@ -154,7 +156,6 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
         ), 0.123
 
     def score_fn(model, logits, cache, continuation):
-        assert continuation.tolist() == [[13, 14, 15]]
         return 1.0 if cache == "mapped-cache" else 0.5
 
     def rollout_fn(model, logits, cache, *, tokens):
@@ -188,6 +189,7 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
     sample = {"tokens": [10, 11, 12, 13, 14, 15], "token_hash": "same"}
     metrics = evaluator(2, sample)
     evaluator(2, sample)
+    evaluator(2, {"tokens": [20, 21, 22, 23, 24, 25], "token_hash": "other"})
     payload = metrics.to_dict()
 
     assert payload["next_token_kl"] > 0
@@ -199,7 +201,8 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
     assert payload["oracle_forced_tokens"] == [1, 1, 1]
     assert payload["oracle_forced"]["checkpoints"][3]["steps_evaluated"] == 3
     assert payload["mapping_time_s"] == 0.123
-    assert calls == {"prepare": 1, "map": 2}
+    assert calls == {"prepare": 2, "map": 3}
+    assert evaluator._prepared_key == "other"
 
 
 def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeypatch, tmp_path):
@@ -268,10 +271,28 @@ def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeyp
         baseline_k=4,
     )
 
-    assert result == {"selection": {"selected_k": 4}}
+    assert result["selection"] == {"selected_k": 4}
     assert captured["split"] == de.DIAGNOSTIC_SPLIT
     assert captured["candidate_ks"] == (2, 4)
     assert captured["baseline_k"] == 4
     assert captured["samples"][0]["token_offset"] == 32
     assert captured["evaluator_kwargs"]["rollout_tokens"] == 5
     assert captured["evaluator_kwargs"]["oracle_checkpoints"] == (1, 3)
+    provenance = result["diagnostic_provenance"]
+    assert provenance["dataset_id"] == "wiki"
+    assert provenance["dataset_name"] == "raw"
+    assert provenance["dataset_revision"] == "rev"
+    assert provenance["source_dataset_split"] == de.DEFAULT_DATASET_SPLIT
+    assert provenance["chunk_offset"] == 7
+    assert provenance["count"] == 1
+    assert provenance["samples"] == [
+        {
+            "exact_id": "id",
+            "token_hash": "h",
+            "token_sha256": "h",
+            "token_offset": 32,
+            "source_dataset_split": "validation",
+        }
+    ]
+    persisted = (tmp_path / "out.json").read_text(encoding="utf-8")
+    assert "diagnostic_provenance" in persisted

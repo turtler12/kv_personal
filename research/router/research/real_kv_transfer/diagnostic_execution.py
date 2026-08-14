@@ -201,6 +201,8 @@ def oracle_forced_decode_logits(
     paths, plus the oracle tokens used for forcing.
     """
 
+    if steps <= 0:
+        raise ValueError("steps must be positive")
     torch = _torch()
     oracle_dynamic = create_dynamic_cache(_clone_legacy(oracle_cache))
     candidate_dynamic = create_dynamic_cache(_clone_legacy(candidate_cache))
@@ -213,6 +215,8 @@ def oracle_forced_decode_logits(
     for offset in range(steps):
         ref_logits.append(ref_next.detach())
         cand_logits.append(cand_next.detach())
+        if offset == steps - 1:
+            break
         token = torch.argmax(ref_next, dim=-1, keepdim=True)
         forced.append(int(token.item()))
         cache_position = torch.tensor([position + offset], device=token.device, dtype=torch.long)
@@ -360,7 +364,8 @@ class DiagnosticReplayEvaluator:
         self.oracle_forced_fn = oracle_forced_fn
         self.attention_cosine_fn = attention_cosine_fn
         self.mappers = {int(k): mapper_loader(path, device=device) for k, path in mapper_paths.items()}
-        self._prepared_by_hash: dict[str, PreparedSample] = {}
+        self._prepared_key: str | None = None
+        self._prepared_value: PreparedSample | None = None
 
     def __call__(self, k: int, sample: Mapping[str, Any]) -> ReplayMetrics:
         torch = _torch()
@@ -369,10 +374,11 @@ class DiagnosticReplayEvaluator:
         if tokens.shape[1] < 3:
             raise ValueError("diagnostic samples need at least prefix, boundary, and continuation tokens")
         sample_key = str(sample.get("token_hash") or sample.get("token_sha256") or token_hash(sample["tokens"]))
-        prepared = self._prepared_by_hash.get(sample_key)
+        prepared = self._prepared_value if self._prepared_key == sample_key else None
         if prepared is None:
             prepared = self.prepare_fn(self.source_model, self.target_model, tokens)
-            self._prepared_by_hash[sample_key] = prepared
+            self._prepared_key = sample_key
+            self._prepared_value = prepared
         continuation = prepared.continuation
         variants, mapping_time = self.mapped_variant_fn(
             self.target_model,
@@ -462,6 +468,43 @@ def _mapper_paths(run_dir: Path, checkpoints: Sequence[int]) -> dict[int, Path]:
     return result
 
 
+def _attach_diagnostic_provenance(
+    result: dict[str, Any],
+    output: Path,
+    *,
+    dataset_id: str,
+    dataset_name: str | None,
+    dataset_revision: str | None,
+    source_dataset_split: str,
+    chunk_offset: int,
+    count: int,
+    chunks: Sequence[DiagnosticChunk],
+) -> dict[str, Any]:
+    provenance = {
+        "dataset_id": dataset_id,
+        "dataset_name": dataset_name,
+        "dataset_revision": dataset_revision,
+        "source_dataset_split": source_dataset_split,
+        "diagnostic_split": DIAGNOSTIC_SPLIT,
+        "chunk_offset": int(chunk_offset),
+        "count": int(count),
+        "samples": [
+            {
+                "exact_id": chunk.exact_id,
+                "token_hash": chunk.token_sha256,
+                "token_sha256": chunk.token_sha256,
+                "token_offset": chunk.token_offset,
+                "source_dataset_split": chunk.source_dataset_split,
+            }
+            for chunk in chunks
+        ],
+    }
+    result = dict(result)
+    result["diagnostic_provenance"] = provenance
+    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return result
+
+
 def run_real_replay(
     *,
     config_path: Path,
@@ -505,13 +548,24 @@ def run_real_replay(
         rollout_tokens=rollout_tokens,
         oracle_checkpoints=resolved_oracle_checkpoints,
     )
-    return run_replay(
+    result = run_replay(
         [chunk.to_sample() for chunk in chunks],
         resolved_candidate_ks,
         baseline,
         output,
         evaluator,
         split=DIAGNOSTIC_SPLIT,
+    )
+    return _attach_diagnostic_provenance(
+        result,
+        output,
+        dataset_id=config.data.wikitext.dataset_id,
+        dataset_name=config.data.wikitext.name,
+        dataset_revision=config.data.wikitext.revision,
+        source_dataset_split=dataset_split,
+        chunk_offset=chunk_offset,
+        count=count,
+        chunks=chunks,
     )
 
 
