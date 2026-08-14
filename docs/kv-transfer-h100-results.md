@@ -144,6 +144,26 @@ Decision: reject this hidden-anchor method for the 1.7B to 4B pair. Do not run t
 
 Authoritative artifact: `diagnostics/e6-hidden-anchor-audit.json`, SHA-256 `e90a2fa69b41460d29ad354de82d22001a51e52a0c7c0d8fb142738f8e056f51`. The confirmation artifact SHA-256 is `d4ae2659d7e202d449c065c7e1efd75ee9db3aed364bd4738b1e724b99159406`.
 
+An independent post-run recheck recomputed the decision from the raw 288
+confirmation rows, verified every authoritative artifact checksum, confirmed
+the retained `mapper-k24.safetensors` digest, found no overlap with earlier
+measured artifacts, and confirmed that the reserved test split was untouched.
+It also made two representation details explicit:
+
+- The runtime artifact hashes token arrays as compact JSON, while the frozen
+  preflight used comma-separated token IDs. The digest strings therefore differ.
+  Rehashing the stored token arrays with the frozen preflight encoding matched
+  all 16 pilot and all 48 confirmation samples exactly, with zero pilot-to-
+  confirmation overlap.
+- The reported recovery, `-1.5939`, is the mean of the 48 per-sample recovery
+  ratios used by the implementation. Applying the same formula once to the
+  aggregate KL means gives `-1.2401`. Both are negative and fail the frozen
+  `0.80` gate, so this estimand distinction does not change the decision.
+
+Independent recheck artifact:
+`diagnostics/e6-hidden-anchor-independent-recheck.json`, SHA-256
+`0c7d2c3753a8220c096b34be044013279e5e65ef0d5cf408bcc233dc125e48f7`.
+
 ## Root-cause conclusion
 
 The evidence rules out several narrow explanations:
