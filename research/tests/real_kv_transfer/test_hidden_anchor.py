@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 from types import SimpleNamespace
 from typing import Any
 
@@ -90,6 +91,36 @@ def test_hidden_maps_are_moved_once_without_changing_digest() -> None:
     assert moved.digest() == artifact.digest()
     assert moved.maps[0].ridge.coef.device.type == "cpu"
     assert moved.maps[0].ridge.coef.dtype == torch.float64
+
+
+def test_wikitext_chunk_offset_is_exclusive(monkeypatch: pytest.MonkeyPatch) -> None:
+    phase = ha.HiddenAnchorProtocolPhase(
+        dataset_id="dataset",
+        dataset_name="name",
+        split="train",
+        revision="revision",
+        text_key="text",
+        chunk_offset=0,
+        count=2,
+        prefix_tokens=2,
+        continuation_tokens=2,
+        rollout_tokens=2,
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "datasets",
+        SimpleNamespace(load_dataset=lambda **_kwargs: [{"text": "content"}]),
+    )
+    tokenizer = SimpleNamespace(
+        encode=lambda _text, add_special_tokens=False: list(range(12))
+    )
+
+    samples = ha.load_wikitext_samples(
+        phase, tokenizer=tokenizer, prefix_length=2, continuation_length=2
+    )
+
+    assert [sample.token_offset for sample in samples] == [4, 8]
+    assert [sample.token_ids for sample in samples] == [tuple(range(4, 8)), tuple(range(8, 12))]
 
 
 def test_suffix_execution_exact_oracle_equivalence_tiny_decoder() -> None:

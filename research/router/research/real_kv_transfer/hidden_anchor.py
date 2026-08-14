@@ -1600,7 +1600,9 @@ def load_wikitext_samples(
     chunk_length = prefix_length + continuation_length
     samples: list[HiddenAnchorSample] = []
     for index in range(phase.count):
-        chunk_index = phase.chunk_offset + index
+        # Protocol offsets are exclusive, matching the diagnostic replay loader:
+        # offset 0 means begin with chunk 1, never the un-audited chunk 0.
+        chunk_index = phase.chunk_offset + 1 + index
         offset = chunk_index * chunk_length
         chunk = tuple(token_ids[offset : offset + chunk_length])
         if len(chunk) != chunk_length:
