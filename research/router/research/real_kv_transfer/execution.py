@@ -730,7 +730,7 @@ def _wikitext_chunks(
     import hashlib
 
     for index in range(required):
-        start = index * chunk_length
+        start = (pipeline.data.wikitext_chunk_offset + index) * chunk_length
         chunk = token_ids[start : start + chunk_length]
         if len(chunk) != chunk_length:
             raise PipelineError(f"WikiText only supplied {len(chunks)} complete held-out chunks")

@@ -69,6 +69,34 @@ def test_load_config_accepts_pinned_revisions_and_validated_knobs(tmp_path: Path
     assert config.to_dict()["transfer"]["standardize"] is True
 
 
+def test_wikitext_chunk_offset_round_trips_and_rejects_negative_values(tmp_path: Path) -> None:
+    source = (
+        Path(__file__).parents[3]
+        / "configs"
+        / "kv-transfer"
+        / "qwen3-1p7b-to-4b-diagnostics.yaml"
+    ).read_text(encoding="utf-8")
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        source.replace(
+            "  wikitext_continuation_length: 1024",
+            "  wikitext_continuation_length: 1024\n  wikitext_chunk_offset: 100",
+        ),
+        encoding="utf-8",
+    )
+
+    config = load_config(path)
+    assert config.data is not None
+    assert config.data.wikitext_chunk_offset == 100
+    assert config.to_dict()["data"]["wikitext_chunk_offset"] == 100
+
+    path.write_text(
+        path.read_text().replace("wikitext_chunk_offset: 100", "wikitext_chunk_offset: -1")
+    )
+    with pytest.raises(ValueError, match="wikitext_chunk_offset"):
+        load_config(path)
+
+
 @pytest.mark.parametrize(
     ("bad_yaml", "message"),
     [

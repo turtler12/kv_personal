@@ -210,6 +210,7 @@ class ExperimentDataConfig:
     scan_limit: int = 10_000
     wikitext_prefix_length: int = 1024
     wikitext_continuation_length: int = 1024
+    wikitext_chunk_offset: int = 0
     hellaswag_examples: int = 500
     piqa_examples: int = 500
     next_token_prompts: int = 100
@@ -230,6 +231,7 @@ class ExperimentDataConfig:
             "rollout_tokens",
         ):
             _validate_positive_int(getattr(self, name), f"data.{name}")
+        _validate_non_negative_int(self.wikitext_chunk_offset, "data.wikitext_chunk_offset")
 
     @classmethod
     def from_mapping(cls, raw: Mapping[str, Any]) -> ExperimentDataConfig:
@@ -239,6 +241,7 @@ class ExperimentDataConfig:
             "scan_limit",
             "wikitext_prefix_length",
             "wikitext_continuation_length",
+            "wikitext_chunk_offset",
             "hellaswag_examples",
             "piqa_examples",
             "next_token_prompts",
@@ -283,6 +286,7 @@ class ExperimentDataConfig:
             "scan_limit",
             "wikitext_prefix_length",
             "wikitext_continuation_length",
+            "wikitext_chunk_offset",
             "hellaswag_examples",
             "piqa_examples",
             "next_token_prompts",

@@ -3,8 +3,9 @@
 
 from __future__ import annotations
 
+import sys
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from router.research.real_kv_transfer.cache_adapter import to_legacy_cache
@@ -13,11 +14,42 @@ from router.research.real_kv_transfer.execution import (
     _boundary_variants,
     _rollout_metrics,
     _rollout_quality,
+    _wikitext_chunks,
 )
 from router.research.real_kv_transfer.mapper import CacheLayer
 from router.research.real_kv_transfer.pipeline import _smoke_token_batches
 
 torch = pytest.importorskip("torch")
+
+
+def test_wikitext_chunks_start_at_configured_fresh_offset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_datasets = SimpleNamespace(load_dataset=lambda *_args, **_kwargs: [{"text": "tokens"}])
+    monkeypatch.setitem(sys.modules, "datasets", fake_datasets)
+    pipeline = SimpleNamespace(
+        data=SimpleNamespace(
+            wikitext=SimpleNamespace(
+                dataset_id="wikitext",
+                name="raw",
+                split="test",
+                revision="a" * 40,
+                text_key="text",
+            ),
+            wikitext_prefix_length=2,
+            wikitext_continuation_length=2,
+            wikitext_chunk_offset=2,
+            next_token_prompts=2,
+            rollout_prompts=2,
+        ),
+        config=SimpleNamespace(counts=SimpleNamespace(eval_prompts=2)),
+    )
+    tokenizer = SimpleNamespace(encode=lambda *_args, **_kwargs: list(range(20)))
+
+    chunks, identities = _wikitext_chunks(cast(Any, pipeline), tokenizer)
+
+    assert chunks == [[8, 9, 10, 11], [12, 13, 14, 15]]
+    assert [item["token_offset"] for item in identities] == [8, 12]
 
 
 def test_attention_cosine_uses_float64_accumulation(monkeypatch: pytest.MonkeyPatch) -> None:

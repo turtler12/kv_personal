@@ -367,16 +367,13 @@ from both the paper-scale evaluation chunks and every diagnostic chunk. The
 previous retained test set is already consumed (it was the prior phase's
 final set and E1 re-audited it) and cannot serve again.
 
-**Explicit engineering prerequisite:** the standard `evaluate` CLI currently
-has no chunk-offset or fresh-slice option; it always rebuilds the same
-config-defined evaluation split. Copying captures and mappers into a new run
-directory and re-running `evaluate` does **not** create a fresh slice. Before
-8A can execute, a final-evaluation path must be added that (1) takes a new
-frozen chunk range, (2) writes a hash manifest of the chosen chunks, and (3)
-is verified disjoint against all prior sample-ID manifests, all *before* the
-one-shot final evaluation is launched. Land that with CPU tests first.
-
-Once that exists:
+The evaluator now accepts `data.wikitext_chunk_offset`. `_wikitext_chunks`
+applies it before selecting the configured evaluation count, and
+`evaluation_sample_ids.json` records each resulting token offset and SHA-256.
+Freeze the offset and count in a new config, generate the prospective hashes,
+and verify zero overlap with every prior sample-ID manifest *before* launching
+the one-shot final evaluation. The offset path has focused config and execution
+tests; copying a mapper without changing this field still reuses the old slice.
 
 ```bash
 export FINAL_RUN_DIR=$TRUSTROUTER_KV_RUN_ROOT/qwen3-1p7b-to-4b-k<K*>-final-$(date -u +%Y%m%dT%H%M%SZ)
