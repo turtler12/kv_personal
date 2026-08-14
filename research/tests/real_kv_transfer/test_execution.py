@@ -20,13 +20,19 @@ from router.research.real_kv_transfer.pipeline import _smoke_token_batches
 torch = pytest.importorskip("torch")
 
 
-def test_attention_cosine_uses_stable_accumulation_for_wide_vectors() -> None:
-    generator = torch.Generator().manual_seed(270)
-    vector = torch.randn((1, 8192), generator=generator, dtype=torch.float32)
-    raw = float(torch.nn.functional.cosine_similarity(vector, vector, dim=-1).mean())
+def test_attention_cosine_uses_float64_accumulation(monkeypatch: pytest.MonkeyPatch) -> None:
+    observed_dtypes: list[Any] = []
 
-    assert raw > 1.0 + 1e-6
+    def cosine_similarity(reference: Any, candidate: Any, *, dim: int) -> Any:
+        assert dim == -1
+        assert candidate.dtype == reference.dtype
+        observed_dtypes.append(reference.dtype)
+        return torch.ones(reference.shape[:-1], dtype=reference.dtype)
+
+    monkeypatch.setattr(torch.nn.functional, "cosine_similarity", cosine_similarity)
+    vector = torch.ones((1, 8192), dtype=torch.float32)
     assert _attention_cosines_by_layer([vector], [vector]) == [pytest.approx(1.0)]
+    assert observed_dtypes == [torch.float64]
 
 
 class _FakeModel(torch.nn.Module):
