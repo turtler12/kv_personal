@@ -64,6 +64,24 @@ def test_aggregate_records_includes_required_metrics_and_paired_baseline() -> No
     assert by_k[2]["metrics"]["continuation_perplexity"]["n"] == 2
 
 
+def test_aggregate_records_preserves_but_does_not_coerce_structured_metrics() -> None:
+    records = [_record(1, 0, 0.50).to_dict(), _record(2, 0, 0.40).to_dict()]
+    for record in records:
+        record["metrics"]["oracle_forced"] = {
+            "checkpoints": {"1": {"mean_kl_from_oracle": 0.1}}
+        }
+        record["metrics"]["structured_sequence"] = [{"value": 0.1}]
+
+    aggregate = aggregate_records(records, baseline_k=1)
+
+    assert records[0]["metrics"]["oracle_forced"]["checkpoints"]["1"] == {
+        "mean_kl_from_oracle": 0.1
+    }
+    for candidate in aggregate["candidates"]:
+        assert "oracle_forced" not in candidate["metrics"]
+        assert "structured_sequence" not in candidate["metrics"]
+
+
 def test_selects_smallest_k_within_one_se_of_best_subject_to_constraints() -> None:
     aggregate = {
         "schema_version": "kv-transfer-k-replay/v1",

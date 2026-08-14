@@ -143,12 +143,23 @@ def _metric_value(metrics: Mapping[str, Any], metric: str) -> float | None:
     value = metrics.get(metric)
     if value is None:
         return None
+    # Rich evaluators may retain structured evidence such as per-checkpoint
+    # oracle-forced traces.  Those payloads belong in per-sample records, but
+    # they are not scalar metrics and must not be coerced during aggregation.
+    if isinstance(value, Mapping):
+        return None
     if isinstance(value, Sequence) and not isinstance(value, str | bytes | bytearray):
-        numeric = [float(item) for item in value]
+        try:
+            numeric = [float(item) for item in value]
+        except (TypeError, ValueError):
+            return None
         if not numeric:
             return None
         return sum(numeric) / len(numeric)
-    return float(value)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def aggregate_records(
