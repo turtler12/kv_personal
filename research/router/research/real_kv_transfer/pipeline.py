@@ -50,10 +50,24 @@ from .modeling import LoadedCheckpoint, PinnedCheckpoint, QwenRotaryAdapter, loa
 from .ridge import fit_centered_ridge
 
 _LAYER_SCORING_REGULARIZATION = 1e-6
+_QWEN3_LAYER_COUNTS = {
+    "Qwen/Qwen3-0.6B": 28,
+    "Qwen/Qwen3-1.7B": 28,
+    "Qwen/Qwen3-4B": 36,
+}
 
 
 class PipelineError(RuntimeError):
     """Raised when a fail-fast experiment gate does not pass."""
+
+
+def _expected_qwen3_layer_count(model_id: str) -> int:
+    """Return the pinned decoder depth for a supported Qwen3 checkpoint."""
+
+    try:
+        return _QWEN3_LAYER_COUNTS[model_id]
+    except KeyError as exc:
+        raise PipelineError(f"unsupported Qwen3 checkpoint: {model_id}") from exc
 
 
 @dataclass(frozen=True, slots=True)
@@ -875,7 +889,7 @@ class RealKvTransferPipeline:
         spec = PinnedCheckpoint(
             model_id=pin.model_id,
             revision=pin.revision,
-            expected_layers=28,
+            expected_layers=_expected_qwen3_layer_count(pin.model_id),
             expected_kv_heads=8,
             expected_head_dim=128,
             expected_rope_theta=1_000_000.0,

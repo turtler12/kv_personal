@@ -14,6 +14,7 @@ from router.research.real_kv_transfer.pipeline import (
     RealKvTransferPipeline,
     _benchmark_cache_shard_write,
     _decode_boundary,
+    _expected_qwen3_layer_count,
 )
 
 
@@ -32,6 +33,14 @@ def test_smoke_requires_doctor_and_stage0_before_any_download(tmp_path: Path) ->
     )
     with pytest.raises(PipelineError, match=r"stage0.*has not run"):
         pipeline.smoke()
+
+
+def test_supported_qwen3_checkpoints_use_their_real_decoder_depths() -> None:
+    assert _expected_qwen3_layer_count("Qwen/Qwen3-0.6B") == 28
+    assert _expected_qwen3_layer_count("Qwen/Qwen3-1.7B") == 28
+    assert _expected_qwen3_layer_count("Qwen/Qwen3-4B") == 36
+    with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
+        _expected_qwen3_layer_count("Qwen/Qwen3-unknown")
 
 
 def test_pipeline_accepts_legacy_manifest_with_implicit_float32_solve(

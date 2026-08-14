@@ -243,9 +243,9 @@ def compare_compatibility(manifest: CompatibilityManifest) -> tuple[str, ...]:
     # Hidden width, query-head count, and layer count may differ across model
     # sizes. They do not appear in the transferred cache tensor. The mapper
     # explicitly resolves the layer relationship and only requires matched KV
-    # heads and per-head dimensions. The selected Qwen3 pair happens to share
-    # depth and query-head count, but those are recorded rather than treated as
-    # universal compatibility requirements.
+    # heads and per-head dimensions. The 1.7B -> 4B diagnostic pair differs in
+    # depth (28 vs. 36) and query-head count, so those are recorded rather than
+    # treated as universal compatibility requirements.
     compared_fields = (
         "architectures",
         "model_type",
