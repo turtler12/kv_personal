@@ -136,3 +136,5 @@ Latency remains intentionally unmeasured for the rejected mapper because the pub
 ## Final verification authority
 
 `diagnostics/whole-result-acceptance.json` is the authoritative aggregate acceptance record. On deployed commit `0f5d792`, real-checkpoint `doctor`, `stage0`, `smoke`, and `controls` passed; a completed replay resumed without changing its SHA-256; the diagnostic report regenerated as complete; and the repository-wide gate passed 182 tests, Ruff, and Pyright. The earlier `diagnostics/final-research-report.json` remains a scientific snapshot from commit `6a06c60` and its 156-test validation count is superseded by the whole-result record.
+
+An independent read-only audit is preserved at `diagnostics/independent-recheck.json` (SHA-256 `b20dceb708e6c7a4e26efdd844d7076c36122b9304b4ccd8a918e4d9c83ecb1b`). It confirmed the E1 NO-GO and conditional-stop decisions, and classified the historical all-attempts-terminal claim as partial because the two abandoned aliases remain unchanged.
