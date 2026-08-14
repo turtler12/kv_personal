@@ -1,0 +1,43 @@
+{
+  "real_h100_quality": {
+    "top1_agreement_percent": 65.0,
+    "top1_gate_percent": 80.0,
+    "task_retention_percent": 91.23,
+    "task_retention_gate_percent": 80.0,
+    "perplexity_ratio": 1.2384,
+    "perplexity_ratio_max": 1.25,
+    "rollout_token_agreement_percent": 4.945,
+    "mean_exact_prefix_tokens": 2.45,
+    "rollout_length_tokens": 128
+  },
+  "real_h100_localization": {
+    "single_layer_recovery_percent": {
+      "K only": {"median": 0.9, "best": 7.2},
+      "V only": {"median": 1.8, "best": 24.3},
+      "K + V": {"median": 4.2, "best": 24.5}
+    },
+    "layers_needed_for_80_percent_recovery": 24,
+    "target_layers": 36,
+    "frozen_layer_budget": 12
+  },
+  "real_h100_followups": {
+    "FP64 + ridge": {
+      "kl_improvement": 0.00167,
+      "promotion_threshold": 0.05088
+    },
+    "4x document diversity": {
+      "kl_improvement": 0.02844,
+      "promotion_threshold": 0.05207
+    }
+  },
+  "toy_anchor_validation": {
+    "Raw source": 81.67,
+    "Linear map": 92.71,
+    "Recompute to L2": 95.21,
+    "Recompute to L3": 100.0
+  },
+  "sources": [
+    "docs/kv-transfer-h100-results.md",
+    "results/toy_fix_validation/README.md"
+  ]
+}
