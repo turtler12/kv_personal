@@ -153,6 +153,10 @@ The documented command was rerun from the repository root:
 
 ```bash
 uv run --project research/kv-transfer python results/toy_layer_divergence_analysis/generate.py
+
+# Or keep the generated package separate:
+uv run --project research/kv-transfer python results/toy_layer_divergence_analysis/generate.py \
+  --output-dir /path/to/output
 ```
 
 Observed acceptance behavior on the generated public `analysis.json`:

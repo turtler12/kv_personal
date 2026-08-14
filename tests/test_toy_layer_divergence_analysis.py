@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -99,10 +100,19 @@ def test_partial_target_recompute_rejects_invalid_integration_inputs() -> None:
 
 
 def test_public_generator_emits_complete_acceptance_artifacts(tmp_path: Path) -> None:
-    analysis = load_analysis()
-    analysis.OUT = tmp_path
-
-    analysis.main()
+    script = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "toy_layer_divergence_analysis"
+        / "generate.py"
+    )
+    completed = subprocess.run(
+        [sys.executable, str(script), "--output-dir", str(tmp_path)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
 
     expected = {
         "analysis.json",

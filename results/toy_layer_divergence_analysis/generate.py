@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
@@ -165,8 +166,9 @@ def recompute_target_cache_through(
     return tuple(layers)
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+def main(output_dir: Path | None = None) -> None:
+    out = output_dir or OUT
+    out.mkdir(parents=True, exist_ok=True)
     config = ToyConfig()
     source = ToyDecoder.random(config, seed=SEED)
     target = source.perturbed(seed=SEED + 1, scale=PERTURBATION, shared_layers=1)
@@ -372,25 +374,25 @@ def main() -> None:
             }
         )
 
-    with (OUT / "layer_diagnostics.csv").open("w", newline="", encoding="utf-8") as f:
+    with (out / "layer_diagnostics.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    with (OUT / "cache_interventions.csv").open("w", newline="", encoding="utf-8") as f:
+    with (out / "cache_interventions.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(intervention[0]))
         writer.writeheader()
         writer.writerows(intervention)
-    with (OUT / "ridge_sweep.csv").open("w", newline="", encoding="utf-8") as f:
+    with (out / "ridge_sweep.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(ridge_sweep[0]))
         writer.writeheader()
         writer.writerows(ridge_sweep)
-    with (OUT / "suffix_recomputation.csv").open(
+    with (out / "suffix_recomputation.csv").open(
         "w", newline="", encoding="utf-8"
     ) as f:
         writer = csv.DictWriter(f, fieldnames=list(recomputation[0]))
         writer.writeheader()
         writer.writerows(recomputation)
-    (OUT / "analysis.json").write_text(
+    (out / "analysis.json").write_text(
         json.dumps(
             {
                 "layers": rows,
@@ -532,9 +534,9 @@ def main() -> None:
         fontsize=9,
         color="#52616b",
     )
-    fig.savefig(OUT / "layer_divergence_analysis.png", dpi=200, bbox_inches="tight")
+    fig.savefig(out / "layer_divergence_analysis.png", dpi=200, bbox_inches="tight")
     fig.savefig(
-        OUT / "layer_divergence_analysis.svg",
+        out / "layer_divergence_analysis.svg",
         dpi=200,
         bbox_inches="tight",
         metadata={"Date": None},
@@ -542,5 +544,20 @@ def main() -> None:
     plt.close(fig)
 
 
+def cli(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Diagnose toy KV-cache layer divergence and evaluate cache anchors."
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=OUT,
+        help="Directory for JSON, CSV, PNG, and SVG artifacts",
+    )
+    args = parser.parse_args(argv)
+    main(args.output_dir)
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    raise SystemExit(cli())
