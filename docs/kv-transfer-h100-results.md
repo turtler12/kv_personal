@@ -6,7 +6,7 @@
 
 The mapper improves substantially over direct cross-model cache reuse, preserves most multiple-choice task quality, and can be executed end to end. It does not satisfy the primary fidelity gate. The strongest retained Qwen3 1.7B to 4B run reached 65% next-token agreement against an 80% requirement, and free-running generations diverged after 2.45 tokens on average.
 
-The final reserved WikiText test slice was intentionally not consumed. Two corrections were tested prospectively on validation data and neither met its frozen promotion rule.
+The final reserved WikiText test slice was intentionally not consumed. Numerical conditioning, calibration diversity, and hidden-boundary suffix recomputation were tested prospectively on non-final data. None met its frozen promotion rule.
 
 ## Hardware and artifact root
 
@@ -109,6 +109,41 @@ Decision: reject. Do not consume the reserved final test slice.
 
 Artifact: `diagnostics/e4-more-data-audit.json`, SHA-256 `d517dfd4496224f21b87d5c16b3ddf2025a40cc52ecc5112d962dbf61a43f845`.
 
+### 7. Test a learned hidden anchor plus real target suffix recomputation
+
+KV alone cannot initialize target suffix recomputation because the KV projections are lossy. The next experiment therefore retained the mapped lower `k=24` KV, learned a separate FP64 standardized ridge map from a source hidden-state tap to a target boundary input, and executed the real remaining target layers. The frozen pairs were source tap 9 to target layer 12, tap 14 to layer 18, and tap 19 to layer 24, with ridge lambdas 0.01, 0.1, 1.0, and 10.0.
+
+The maps were fit on 112 pinned FineWeb-edu prompts and checked on 16 internal holdout prompts. Hidden-state cosine looked deceptively strong: approximately 0.990 at boundary 12, 0.950 at boundary 18, and 0.936 at boundary 24. The causal experiment showed that this geometric similarity was not sufficient for decoding fidelity.
+
+The authoritative pilot used 16 exact preflight-audited WikiText train chunks, all disjoint from prior measured artifacts. The exact suffix control reproduced both caches and logits with zero maximum absolute error. Operational controls using exact target boundary hidden states recovered the mapped-to-exact KL gap as follows:
+
+| Target boundary | Recomputed target layers | Oracle gap recovery | Theoretical target-layer speedup |
+|---:|---:|---:|---:|
+| 12 | 24 / 36 | 0.8134 | 1.5x |
+| 18 | 18 / 36 | 0.6977 | 2.0x |
+| 24 | 12 / 36 | 0.4924 | 3.0x |
+
+Only boundary 12 crossed the frozen 0.80 oracle-feasibility rule. The protocol therefore froze boundary 12, source tap 9, and lambda 0.01 before confirmation. This was intentionally carried forward even though its pilot candidate metrics were already poor.
+
+The 48-sample confirmation used the exact separately preflight-audited chunks and produced no execution failures:
+
+| Metric | Mapped KV baseline | Exact-boundary oracle | Learned hidden anchor | Gate |
+|---|---:|---:|---:|---:|
+| Forced 32-step KL | 0.5970 | 0.0651 | 1.2566 | diagnostic |
+| KL-gap recovery | 0.0000 | 0.8910 | -1.5939 | at least 0.8000 |
+| Next-token top-1 | 0.6875 | 0.9375 | 0.4792 | at least 0.8000 |
+| Top-1 Wilson 95% lower bound | n/a | n/a | 0.3447 | at least 0.7500 |
+| Continuation PPL ratio | 1.2255 | 1.0407 | 1.2058 | at most 1.2500 |
+| Mean exact rollout prefix, 32 tokens | 2.3542 | 10.5625 | 0.8958 | diagnostic |
+
+The candidate passed only the perplexity-ratio gate. It made multistep KL substantially worse than mapped KV alone, failed both top-1 gates, and could not meet the 2x speed target because boundary 12 has a 1.5x theoretical target-layer ceiling. The instrumented H100 path was also unoptimized and slower than exact target prefill, at 0.165x; this is reported only as an H100 hardware deviation, not an L40S latency acceptance result.
+
+Three implementation defects were found through real H100 feedback rather than hidden: the first partial pilot mixed full-prefill and incremental-decode numerical paths, the second completed pilot applied an exclusive offset as inclusive, and the initial selection code gated the candidate rather than the protocol's oracle boundary. All three artifacts were preserved. The comparator and offset were corrected and the 16-sample pilot rerun; all 16 pilot and all 48 confirmation hashes then matched the frozen preflight. The selection was deterministically recomputed from the already-frozen rule and written before confirmation.
+
+Decision: reject this hidden-anchor method for the 1.7B to 4B pair. Do not run the conditional final evaluation. The reserved WikiText test slice and task evaluations remain untouched.
+
+Authoritative artifact: `diagnostics/e6-hidden-anchor-audit.json`, SHA-256 `e90a2fa69b41460d29ad354de82d22001a51e52a0c7c0d8fb142738f8e056f51`. The confirmation artifact SHA-256 is `d4ae2659d7e202d449c065c7e1efd75ee9db3aed364bd4738b1e724b99159406`.
+
 ## Root-cause conclusion
 
 The evidence rules out several narrow explanations:
@@ -118,6 +153,7 @@ The evidence rules out several narrow explanations:
 3. **Not primarily numerical conditioning.** Standardized FP64 ridge changes KL negligibly.
 4. **Not primarily too few sampled positions.** Holding 128,000 positions fixed and quadrupling document diversity helps modestly, but not beyond the frozen uncertainty threshold.
 5. **Not localized to a small layer set or one cache component.** Recovery requires replacing most of the upper stack.
+6. **Not repaired by a static hidden-state anchor.** Even a boundary-12 map with 0.990 held-out hidden cosine worsens forced-decoding KL; the exact hidden-state oracle succeeds, isolating the learned bridge as the failure.
 
 The current evidence is most consistent with a **model- and context-dependent nonlinear representation mismatch that accumulates across target layers**. A single static per-layer linear KV transform is too weak for faithful free-running transfer between these checkpoints.
 
@@ -125,11 +161,11 @@ The current evidence is most consistent with a **model- and context-dependent no
 
 Run these as new hypotheses, not post-hoc tuning on the exhausted validation slices:
 
-1. **Anchor plus partial target recomputation.** Transfer only the lower portion of the cache, then recompute the upper 24 target layers. This directly follows from the intervention result and offers the clearest quality-latency frontier.
-2. **Context-conditioned mapping.** Replace one static matrix with a small gated or low-rank residual mapper conditioned on source hidden state, token position, or attention statistics. Evaluate against the same reinjection and causal controls.
-3. **Train on rollout-aware objectives.** Fit to target logits or multi-step forced-decoding KL in addition to cache reconstruction. The current least-squares cache objective does not prevent rapid autoregressive divergence.
-4. **Test closer model pairs.** Repeat the protocol for same-size or more structurally aligned checkpoints. The 1.7B to 4B jump changes width, depth, and learned representation enough that static transfer may be intrinsically difficult.
-5. **Use a new dataset slice and freeze rules before each branch.** The current validation range is exhausted through chunk 127. Keep test chunks 100 through 143 reserved until a new method passes a prospective validation gate.
+1. **Construct and test an exact shared-layer checkpoint pair.** This is now the strongest production direction because it avoids learning a cross-model representation bridge. It still needs a real aligned checkpoint pair, not only toy and deterministic-probe evidence.
+2. **Train a context-conditioned bridge end to end.** Replace static least-squares KV and hidden maps with a small gated or low-rank residual mapper conditioned on hidden state, token position, or attention statistics.
+3. **Use rollout-aware objectives.** Train the bridge against target logits and multi-step forced-decoding KL, not only representation reconstruction. High hidden cosine did not predict causal fidelity.
+4. **Test closer model pairs.** Repeat the protocol for same-size or structurally aligned checkpoints. The 1.7B to 4B jump changes both width and depth.
+5. **Freeze new data and rules before another learned branch.** Keep test chunks 100 through 143 reserved until a genuinely new method passes prospective pilot and confirmation gates.
 
 Latency remains intentionally unmeasured for the rejected mapper because the public workflow gates latency on quality. Any later H100 timings should be labeled as hardware deviations from the declared L40S production gate.
 
