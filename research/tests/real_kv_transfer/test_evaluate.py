@@ -49,6 +49,14 @@ def test_nll_perplexity_and_kl_are_stable_for_large_logits() -> None:
     assert kl_divergence_from_logits(logits, logits) == pytest.approx(0.0, abs=1e-14)
 
 
+def test_kl_accepts_real_torch_bfloat16_logits() -> None:
+    import torch
+
+    logits = torch.tensor([[4.0, 2.0, -1.0]], dtype=torch.bfloat16)
+
+    assert kl_divergence_from_logits(logits, logits) == pytest.approx(0.0, abs=1e-14)
+
+
 def test_topk_overlap_top1_agreement_and_cosine() -> None:
     oracle = np.asarray([[4.0, 3.0, 2.0, 1.0], [0.0, 5.0, 4.0, 1.0]])
     candidate = np.asarray([[3.0, 4.0, 2.0, 1.0], [0.0, 4.0, 5.0, 1.0]])

@@ -259,6 +259,13 @@ def as_numpy_float(values: object) -> FloatArray:
     cpu = getattr(value, "cpu", None)
     if callable(cpu):
         value = cpu()
+    # NumPy cannot represent torch.bfloat16.  Convert torch-like values to the
+    # precision this helper promises before crossing the NumPy boundary.  Using
+    # ``double`` rather than ``float`` also avoids silently downcasting an
+    # already-float64 tensor.
+    double = getattr(value, "double", None)
+    if callable(double):
+        value = double()
     numpy = getattr(value, "numpy", None)
     if callable(numpy):
         value = numpy()
