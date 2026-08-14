@@ -99,7 +99,9 @@ def test_validation_split_guard_rejects_final_before_heavy_loading(tmp_path):
 
 def test_resume_shape_and_mapper_k_from_replay(tmp_path):
     replay = tmp_path / "replay.json"
-    replay.write_text(json.dumps({"selection": {"selected_k": 4}}), encoding="utf-8")
+    replay.write_text(
+        json.dumps({"baseline_k": 24, "selection": {"selected_k": 4}}), encoding="utf-8"
+    )
     assert read_mapper_k(replay, None) == 4
     assert read_mapper_k(replay, 2) == 2
 

@@ -188,14 +188,17 @@ def read_mapper_k(replay_path: Path | None, explicit_mapper_k: int | None) -> in
     if replay_path is None:
         raise ValueError("mapper k must be supplied explicitly or via --replay")
     payload = json.loads(replay_path.read_text(encoding="utf-8"))
-    for key in ("selected_k", "mapper_k", "baseline_k"):
-        if key in payload:
-            return int(payload[key])
+    # A complete k-replay artifact has a top-level baseline_k and a nested
+    # selection.selected_k.  The selected candidate must take precedence or
+    # interventions silently run against the old baseline mapper.
     selection = payload.get("selection")
     if isinstance(selection, Mapping):
         for key in ("selected_k", "k", "baseline_k"):
             if key in selection:
                 return int(selection[key])
+    for key in ("selected_k", "mapper_k", "baseline_k"):
+        if key in payload:
+            return int(payload[key])
     raise ValueError("replay JSON does not contain selected mapper k")
 
 
