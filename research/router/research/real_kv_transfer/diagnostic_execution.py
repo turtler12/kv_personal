@@ -329,6 +329,35 @@ def mapped_variant_from_prepared(
     return variants, mapping_time
 
 
+DIRECT_CANDIDATE_ID = 0
+
+
+def direct_variant_from_prepared(
+    target_model: Any,
+    prepared: PreparedSample,
+    *,
+    source_rope: Any,
+    target_rope: Any,
+) -> tuple[BoundaryVariants, float]:
+    del source_rope, target_rope
+    boundary = prepared.prompt_tokens[:, -1:]
+    _sync()
+    started = time.perf_counter()
+    with _capture_attention_outputs(target_model) as captured:
+        output = _decode_boundary(target_model, boundary, prepared.source_cache)
+    _sync()
+    injection_time = time.perf_counter() - started
+    variants = BoundaryVariants(
+        logits={"oracle": prepared.oracle_logits, "mapped": output.logits[:, -1, :].detach()},
+        caches={
+            "oracle": prepared.oracle_cache,
+            "mapped": tuple((key.detach(), value.detach()) for key, value in to_legacy_cache(output.past_key_values)),
+        },
+        attentions={"oracle": prepared.oracle_attentions, "mapped": list(captured)},
+    )
+    return variants, injection_time
+
+
 class DiagnosticReplayEvaluator:
     """Stateful evaluator that loads each mapper-k artifact once."""
 
@@ -346,6 +375,7 @@ class DiagnosticReplayEvaluator:
         mapper_loader: Callable[..., Any] = load_mapper_artifact,
         prepare_fn: Callable[..., PreparedSample] = prepare_sample_once,
         mapped_variant_fn: Callable[..., tuple[BoundaryVariants, float]] = mapped_variant_from_prepared,
+        direct_variant_fn: Callable[..., tuple[BoundaryVariants, float]] = direct_variant_from_prepared,
         score_continuation_fn: Callable[..., float] = _score_continuation,
         greedy_rollout_fn: Callable[..., list[int]] = _greedy_rollout,
         oracle_forced_fn: Callable[..., tuple[Any, Any, list[int]]] = oracle_forced_decode_logits,
@@ -360,6 +390,7 @@ class DiagnosticReplayEvaluator:
         self.oracle_checkpoints = validate_positive_ints(oracle_checkpoints, "oracle_checkpoints")
         self.prepare_fn = prepare_fn
         self.mapped_variant_fn = mapped_variant_fn
+        self.direct_variant_fn = direct_variant_fn
         self.score_continuation_fn = score_continuation_fn
         self.greedy_rollout_fn = greedy_rollout_fn
         self.oracle_forced_fn = oracle_forced_fn
@@ -370,7 +401,8 @@ class DiagnosticReplayEvaluator:
 
     def __call__(self, k: int, sample: Mapping[str, Any]) -> ReplayMetrics:
         torch = _torch()
-        mapper = self.mappers[int(k)]
+        candidate_id = int(k)
+        mapper = None if candidate_id == DIRECT_CANDIDATE_ID else self.mappers[candidate_id]
         tokens = torch.tensor([list(map(int, sample["tokens"]))], device=self.device, dtype=torch.long)
         if tokens.shape[1] < 3:
             raise ValueError("diagnostic samples need at least prefix, boundary, and continuation tokens")
@@ -381,13 +413,23 @@ class DiagnosticReplayEvaluator:
             self._prepared_key = sample_key
             self._prepared_value = prepared
         continuation = prepared.continuation
-        variants, mapping_time = self.mapped_variant_fn(
-            self.target_model,
-            mapper,
-            prepared,
-            source_rope=self.source_rope,
-            target_rope=self.target_rope,
-        )
+        if candidate_id == DIRECT_CANDIDATE_ID:
+            variants, mapping_time = self.direct_variant_fn(
+                self.target_model,
+                prepared,
+                source_rope=self.source_rope,
+                target_rope=self.target_rope,
+            )
+            candidate_label = "direct"
+        else:
+            variants, mapping_time = self.mapped_variant_fn(
+                self.target_model,
+                mapper,
+                prepared,
+                source_rope=self.source_rope,
+                target_rope=self.target_rope,
+            )
+            candidate_label = f"mapped-k{candidate_id}"
         oracle_logits = variants.logits["oracle"]
         mapped_logits = variants.logits["mapped"]
         next_kl = kl_divergence_from_logits(oracle_logits, mapped_logits)
@@ -455,6 +497,7 @@ class DiagnosticReplayEvaluator:
                 "common_prefix_tokens": int(prefix),
                 "oracle_forced_tokens": [int(value) for value in forced_tokens],
                 "oracle_forced": forced,
+                "candidate_label": candidate_label,
             },
         )
 
@@ -462,6 +505,8 @@ class DiagnosticReplayEvaluator:
 def _mapper_paths(run_dir: Path, checkpoints: Sequence[int]) -> dict[int, Path]:
     result = {}
     for k in checkpoints:
+        if int(k) == DIRECT_CANDIDATE_ID:
+            continue
         matches = sorted(run_dir.rglob(f"mapper-k{int(k)}.safetensors"))
         if not matches:
             raise FileNotFoundError(f"could not find mapper-k{int(k)}.safetensors under {run_dir}")
@@ -521,7 +566,14 @@ def run_real_replay(
 ) -> dict[str, Any]:
     config = load_config(config_path)
     dataset_split = validate_dataset_split(dataset_split)
-    resolved_candidate_ks = validate_positive_ints(candidate_ks or config.transfer.k_candidates, "candidate_ks")
+    raw_candidate_ks = tuple(int(k) for k in (candidate_ks or config.transfer.k_candidates))
+    if DIRECT_CANDIDATE_ID in raw_candidate_ks:
+        if raw_candidate_ks.count(DIRECT_CANDIDATE_ID) != 1:
+            raise ValueError("direct candidate id 0 may appear at most once")
+        validate_positive_ints([k for k in raw_candidate_ks if k != DIRECT_CANDIDATE_ID], "candidate_ks")
+        resolved_candidate_ks = raw_candidate_ks
+    else:
+        resolved_candidate_ks = validate_positive_ints(raw_candidate_ks, "candidate_ks")
     resolved_oracle_checkpoints = validate_positive_ints(oracle_checkpoints, "oracle_checkpoints")
     baseline = int(baseline_k if baseline_k is not None else resolved_candidate_ks[0])
     mapper_paths = _mapper_paths(run_dir, resolved_candidate_ks)
@@ -574,6 +626,87 @@ def run_real_replay(
     )
 
 
+def _candidate_by_k(result: Mapping[str, Any], k: int) -> Mapping[str, Any]:
+    for candidate in result.get("aggregate", {}).get("candidates", []):
+        if int(candidate.get("k", -1)) == int(k):
+            return candidate
+    raise ValueError(f"candidate k={k} missing from replay aggregate")
+
+
+def strict_gate_summary(
+    result: Mapping[str, Any], *, mapper_k: int, guard: float = 0.05, recovery_threshold: float = 0.8
+) -> dict[str, Any]:
+    direct = _candidate_by_k(result, DIRECT_CANDIDATE_ID)
+    mapped = _candidate_by_k(result, mapper_k)
+    direct_kl32 = float(direct["primary_mean"])
+    mapped_kl32 = float(mapped["primary_mean"])
+    if direct_kl32 < guard:
+        mode = "absolute_mapped_kl32"
+        gap_recovery = None
+        passed = mapped_kl32 <= guard
+    else:
+        mode = "direct_to_mapped_gap_recovery"
+        gap_recovery = (direct_kl32 - mapped_kl32) / direct_kl32
+        passed = gap_recovery >= recovery_threshold
+    return {
+        "passed": bool(passed),
+        "mode": mode,
+        "guard_kl32": float(guard),
+        "recovery_threshold": float(recovery_threshold),
+        "direct_candidate_id": DIRECT_CANDIDATE_ID,
+        "mapper_k": int(mapper_k),
+        "direct_kl32_mean": direct_kl32,
+        "mapped_kl32_mean": mapped_kl32,
+        "gap_recovery": gap_recovery,
+        "rule": "if mean direct KL32 < guard 0.05, pass iff mapped KL32 <= 0.05; otherwise gap recovery=(direct-mapped)/direct >= 0.8",
+    }
+
+
+def _append_candidate_labels(result: dict[str, Any], mapper_k: int) -> dict[str, Any]:
+    labels = {DIRECT_CANDIDATE_ID: "direct", int(mapper_k): f"mapped-k{int(mapper_k)}"}
+    result["candidate_labels"] = {str(k): value for k, value in labels.items()}
+    for candidate in result.get("aggregate", {}).get("candidates", []):
+        candidate["label"] = labels.get(int(candidate["k"]), f"k{candidate['k']}")
+    for record in result.get("records", []):
+        label = labels.get(int(record["k"]), f"k{record['k']}")
+        record["candidate_label"] = label
+        record.setdefault("metrics", {}).setdefault("candidate_label", label)
+    return result
+
+
+def run_strict_gate(
+    *,
+    config_path: Path,
+    run_dir: Path,
+    output: Path,
+    count: int,
+    chunk_offset: int,
+    mapper_k: int,
+    rollout_tokens: int = 32,
+    dataset_split: str = DEFAULT_DATASET_SPLIT,
+    guard_kl32: float = 0.05,
+    recovery_threshold: float = 0.8,
+) -> dict[str, Any]:
+    result = run_real_replay(
+        config_path=config_path,
+        run_dir=run_dir,
+        output=output,
+        count=count,
+        chunk_offset=chunk_offset,
+        candidate_ks=(DIRECT_CANDIDATE_ID, int(mapper_k)),
+        oracle_checkpoints=(1, 8, 32),
+        rollout_tokens=rollout_tokens,
+        baseline_k=DIRECT_CANDIDATE_ID,
+        dataset_split=dataset_split,
+    )
+    result = _append_candidate_labels(dict(result), mapper_k)
+    result["strict_gate"] = strict_gate_summary(
+        result, mapper_k=mapper_k, guard=guard_kl32, recovery_threshold=recovery_threshold
+    )
+    write_artifact_json(output, result)
+    return result
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Run real-checkpoint KV-transfer diagnostic replay")
     sub = parser.add_subparsers(dest="command")
@@ -589,10 +722,36 @@ def main(argv: Sequence[str] | None = None) -> None:
     replay.add_argument("--rollout-tokens", type=int, default=32)
     replay.add_argument("--baseline-k", type=int, default=None)
     replay.add_argument("--dataset-split", default=DEFAULT_DATASET_SPLIT)
+    strict = sub.add_parser("strict-gate", help="run direct-versus-mapped oracle-forced KL32 gate")
+    strict.add_argument("--config", type=Path, required=True)
+    strict.add_argument("--run-dir", type=Path, required=True)
+    strict.add_argument("--output", type=Path, required=True)
+    strict.add_argument("--count", type=int, required=True)
+    strict.add_argument("--chunk-offset", type=int, required=True)
+    strict.add_argument("--mapper-k", type=int, required=True)
+    strict.add_argument("--rollout-tokens", type=int, default=32)
+    strict.add_argument("--dataset-split", default=DEFAULT_DATASET_SPLIT)
+    strict.add_argument("--guard-kl32", type=float, default=0.05)
+    strict.add_argument("--recovery-threshold", type=float, default=0.8)
     args = parser.parse_args(argv)
-    if args.command != "replay":
+    if args.command not in {"replay", "strict-gate"}:
         parser.print_help()
         raise SystemExit(2)
+    if args.command == "strict-gate":
+        result = run_strict_gate(
+            config_path=args.config,
+            run_dir=args.run_dir,
+            output=args.output,
+            count=args.count,
+            chunk_offset=args.chunk_offset,
+            mapper_k=args.mapper_k,
+            rollout_tokens=args.rollout_tokens,
+            dataset_split=args.dataset_split,
+            guard_kl32=args.guard_kl32,
+            recovery_threshold=args.recovery_threshold,
+        )
+        print(json.dumps({"schema_version": SCHEMA_VERSION, "output": str(args.output), "strict_gate": result["strict_gate"]}, indent=2))
+        return
     result = run_real_replay(
         config_path=args.config,
         run_dir=args.run_dir,

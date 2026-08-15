@@ -202,6 +202,87 @@ def test_diagnostic_replay_evaluator_loads_mappers_once_and_reports_real_metrics
     assert evaluator._prepared_key == "other"
 
 
+def test_diagnostic_replay_evaluator_reserved_zero_uses_direct_variant():
+    calls = {"direct": 0, "mapped": 0, "prepare": 0}
+
+    def prepare_fn(source_model, target_model, tokens):
+        calls["prepare"] += 1
+        return de.PreparedSample(
+            prompt_tokens=tokens[:, :3],
+            continuation=tokens[:, 3:],
+            source_cache="source-cache",
+            oracle_logits=torch.tensor([[0.0, 2.0, 0.0]]),
+            oracle_cache="oracle-cache",
+            oracle_attentions=[],
+        )
+
+    def direct_variant_fn(target_model, prepared, *, source_rope, target_rope):
+        calls["direct"] += 1
+        assert prepared.source_cache == "source-cache"
+        return de.BoundaryVariants(
+            logits={"oracle": prepared.oracle_logits, "mapped": torch.tensor([[0.0, 1.9, 0.0]])},
+            caches={"oracle": "oracle-cache", "mapped": "direct-cache"},
+            attentions={"oracle": [], "mapped": []},
+        ), 0.0
+
+    def mapped_variant_fn(target_model, mapper, prepared, *, source_rope, target_rope):
+        calls["mapped"] += 1
+        return de.BoundaryVariants(
+            logits={"oracle": prepared.oracle_logits, "mapped": torch.tensor([[0.0, 1.0, 0.0]])},
+            caches={"oracle": "oracle-cache", "mapped": "mapped-cache"},
+            attentions={"oracle": [], "mapped": []},
+        ), 0.0
+
+    evaluator = de.DiagnosticReplayEvaluator(
+        source_model=object(),
+        target_model=object(),
+        mapper_paths={4: Path("mapper-k4.safetensors")},
+        device="cpu",
+        source_rope=object(),
+        target_rope=object(),
+        oracle_checkpoints=(1,),
+        mapper_loader=lambda path, *, device: {"path": path},
+        prepare_fn=prepare_fn,
+        mapped_variant_fn=mapped_variant_fn,
+        direct_variant_fn=direct_variant_fn,
+        score_continuation_fn=lambda model, logits, cache, continuation: 1.0,
+        greedy_rollout_fn=lambda model, logits, cache, *, tokens: [1],
+        oracle_forced_fn=lambda model, ol, oc, ml, mc, *, steps: (ol[:, None, :], ml[:, None, :], [1]),
+        attention_cosine_fn=lambda ref, cand: [],
+    )
+
+    direct = evaluator(0, {"tokens": [1, 2, 3, 4], "token_hash": "h"}).to_dict()
+    mapped = evaluator(4, {"tokens": [1, 2, 3, 4], "token_hash": "h"}).to_dict()
+
+    assert direct["candidate_label"] == "direct"
+    assert mapped["candidate_label"] == "mapped-k4"
+    assert calls == {"direct": 1, "mapped": 1, "prepare": 1}
+
+
+def test_strict_gate_summary_rules_and_labels():
+    result = {
+        "aggregate": {
+            "candidates": [
+                {"k": 0, "primary_mean": 0.20},
+                {"k": 4, "primary_mean": 0.03},
+            ]
+        },
+        "records": [{"k": 0, "metrics": {}}, {"k": 4, "metrics": {}}],
+    }
+
+    de._append_candidate_labels(result, 4)
+    summary = de.strict_gate_summary(result, mapper_k=4)
+
+    assert summary["passed"] is True
+    assert summary["gap_recovery"] == pytest.approx(0.85)
+    assert result["candidate_labels"] == {"0": "direct", "4": "mapped-k4"}
+    assert result["aggregate"]["candidates"][0]["label"] == "direct"
+    assert result["records"][1]["metrics"]["candidate_label"] == "mapped-k4"
+
+    low_direct = {"aggregate": {"candidates": [{"k": 0, "primary_mean": 0.01}, {"k": 4, "primary_mean": 0.06}]}}
+    assert de.strict_gate_summary(low_direct, mapper_k=4)["passed"] is False
+
+
 def test_run_real_replay_uses_diagnostic_validation_split_and_run_replay(monkeypatch, tmp_path):
     captured = {}
 
@@ -320,3 +401,37 @@ def test_run_real_replay_rejects_missing_mapper_before_model_loading(monkeypatch
 
     assert model_loading_started is False
     assert not (tmp_path / "out.json").exists()
+
+
+def test_run_strict_gate_uses_direct_and_mapper_with_kl32(monkeypatch, tmp_path):
+    captured = {}
+
+    def fake_run_real_replay(**kwargs):
+        captured.update(kwargs)
+        return {
+            "aggregate": {
+                "candidates": [
+                    {"k": 0, "primary_mean": 0.3},
+                    {"k": 8, "primary_mean": 0.03},
+                ]
+            },
+            "records": [{"k": 0, "metrics": {}}, {"k": 8, "metrics": {}}],
+        }
+
+    monkeypatch.setattr(de, "run_real_replay", fake_run_real_replay)
+
+    result = de.run_strict_gate(
+        config_path=tmp_path / "config.yaml",
+        run_dir=tmp_path / "run",
+        output=tmp_path / "strict.json",
+        count=2,
+        chunk_offset=3,
+        mapper_k=8,
+    )
+
+    assert captured["candidate_ks"] == (0, 8)
+    assert captured["baseline_k"] == 0
+    assert captured["oracle_checkpoints"] == (1, 8, 32)
+    assert result["strict_gate"]["passed"] is True
+    assert result["candidate_labels"] == {"0": "direct", "8": "mapped-k8"}
+    assert "strict_gate" in (tmp_path / "strict.json").read_text(encoding="utf-8")
