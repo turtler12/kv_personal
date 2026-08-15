@@ -229,7 +229,9 @@ def test_real_runner_boundary_four_arms_and_resume(
     assert json.loads(report_path.read_text())["result_count"] == 160
 
 
-def test_real_qwen3_dynamic_cache_end_to_end(tmp_path: Path) -> None:
+def test_real_qwen3_dynamic_cache_end_to_end(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     transformers = pytest.importorskip("transformers")
     config = transformers.Qwen3Config(
         vocab_size=64,
@@ -280,31 +282,64 @@ def test_real_qwen3_dynamic_cache_end_to_end(tmp_path: Path) -> None:
         head_dim=8,
     )
     cases = read_jsonl(CASES_PATH)
-    rows = run_cases(
-        cases=cases,
-        results_path=tmp_path / "real-transformers-results.jsonl",
-        source_model=source,
-        target_model=target,
-        source_tokenizer=_Tokenizer(),
-        target_tokenizer=_Tokenizer(),
-        mapper=mapper,
-        source_rope=QwenRotaryAdapter(source),
-        target_rope=QwenRotaryAdapter(target),
-        source_model_id="tiny-qwen-source",
-        source_revision="a" * 40,
-        target_model_id="tiny-qwen-target",
-        target_revision="b" * 40,
-        mapper_path="in-memory-identity",
-        mapper_sha256=mapper.digest(),
-        runtime_dtype="float32",
-        attention_implementation="sdpa",
-        torch_version=str(torch.__version__),
-        transformers_version=str(transformers.__version__),
-        max_new_tokens=1,
+    results_path = tmp_path / "real-transformers-results.jsonl"
+    report_path = tmp_path / "real-transformers-report.json"
+
+    def run_real_qwen_from_cli(**kwargs: Any) -> list[dict[str, Any]]:
+        assert kwargs["cases_path"] == CASES_PATH
+        assert kwargs["results_path"] == results_path
+        assert kwargs["max_new_tokens"] == 1
+        return run_cases(
+            cases=cases,
+            results_path=kwargs["results_path"],
+            source_model=source,
+            target_model=target,
+            source_tokenizer=_Tokenizer(),
+            target_tokenizer=_Tokenizer(),
+            mapper=mapper,
+            source_rope=QwenRotaryAdapter(source),
+            target_rope=QwenRotaryAdapter(target),
+            source_model_id="tiny-qwen-source",
+            source_revision="a" * 40,
+            target_model_id="tiny-qwen-target",
+            target_revision="b" * 40,
+            mapper_path="in-memory-identity",
+            mapper_sha256=mapper.digest(),
+            runtime_dtype="float32",
+            attention_implementation="sdpa",
+            torch_version=str(torch.__version__),
+            transformers_version=str(transformers.__version__),
+            max_new_tokens=kwargs["max_new_tokens"],
+        )
+
+    monkeypatch.setattr(runner_module, "run_from_pipeline", run_real_qwen_from_cli)
+    assert (
+        runner_module.main(
+            [
+                "--config",
+                str(tmp_path / "tiny-config.yaml"),
+                "--run-dir",
+                str(tmp_path / "run"),
+                "--cases",
+                str(CASES_PATH),
+                "--results",
+                str(results_path),
+                "--report",
+                str(report_path),
+                "--max-new-tokens",
+                "1",
+            ]
+        )
+        == 0
     )
+    public_output = json.loads(capsys.readouterr().out)
+    rows = read_jsonl(results_path)
+    report = json.loads(report_path.read_text())
 
-    report = evaluate(cases, rows)
-
+    assert public_output["complete"] is True
+    assert public_output["case_count"] == 40
+    assert public_output["result_count"] == 160
+    assert len(rows) == 160
     assert report["result_count"] == 160
     assert all(not missing for missing in report["missing_required_results"].values())
     for variant in ("direct", "mapped"):
