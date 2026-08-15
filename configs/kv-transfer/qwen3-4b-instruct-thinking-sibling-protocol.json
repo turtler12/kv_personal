@@ -14,6 +14,13 @@
     "primary_measurement_changed": false,
     "replay_started_before_amendment": false
   },
+  "pre_judge_execution_amendment": {
+    "amended_at_utc": "2026-08-15T06:02:30Z",
+    "reason": "The pinned local Apple snapshot was incomplete. Before any sibling judged-quality comparison, the existing blind deterministic judge was made device-portable and assigned to a released H100 using the same pinned Qwen3-4B judge revision. Prompt, blinding, decoding, comparisons, and aggregation are unchanged.",
+    "judge_measurement_started_before_amendment": false,
+    "corpus_builder": "research/router/research/real_kv_transfer/rollout_corpus.py",
+    "judge_device": "cuda"
+  },
   "status": "frozen",
   "objective": "Isolate fine-tune representation drift by transferring KV caches bidirectionally between exact-architecture Qwen3-4B Instruct and Thinking siblings.",
   "rationale": {
@@ -130,6 +137,8 @@
     "never_replaces_strict_gate": true,
     "judge": "Qwen/Qwen3-4B at revision 1cfa9a7208912126459214e8b04321603b3df60c",
     "prompt_and_decoding": "research/router/research/real_kv_transfer/offline_rollout_judge.py",
+    "corpus_builder": "research/router/research/real_kv_transfer/rollout_corpus.py",
+    "device": "cuda",
     "blind_alternating_order": true,
     "comparisons": ["mapped_vs_oracle", "direct_vs_oracle"],
     "report": [

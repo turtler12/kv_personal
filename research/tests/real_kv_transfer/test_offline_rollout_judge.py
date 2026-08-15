@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gzip
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,6 +13,7 @@ from router.research.real_kv_transfer.offline_rollout_judge import (
     build_prompt,
     load_corpus,
     parse_judgment,
+    resolve_device,
 )
 
 
@@ -86,3 +88,23 @@ def test_aggregate_unblinds_winners_and_scores():
     assert summary["mapped"]["wins"] == {"mapped": 1, "oracle": 0, "tie": 1}
     assert summary["mapped"]["candidate_mean_quality"] == 4.0
     assert summary["direct"]["parse_failures"] == 1
+
+
+def test_resolve_device_prefers_cuda_then_mps() -> None:
+    torch = SimpleNamespace(
+        bfloat16="bf16",
+        float16="fp16",
+        cuda=SimpleNamespace(is_available=lambda: True, is_bf16_supported=lambda: True),
+        backends=SimpleNamespace(mps=SimpleNamespace(is_available=lambda: True)),
+    )
+    assert resolve_device("auto", torch) == ("cuda", "bf16")
+    assert resolve_device("mps", torch) == ("mps", "fp16")
+
+    unavailable = SimpleNamespace(
+        bfloat16="bf16",
+        float16="fp16",
+        cuda=SimpleNamespace(is_available=lambda: False, is_bf16_supported=lambda: False),
+        backends=SimpleNamespace(mps=SimpleNamespace(is_available=lambda: False)),
+    )
+    with pytest.raises(RuntimeError, match="unavailable"):
+        resolve_device("auto", unavailable)

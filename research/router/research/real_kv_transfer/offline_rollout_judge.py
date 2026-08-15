@@ -131,29 +131,47 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
     return summary
 
 
+def resolve_device(requested: str, torch: Any) -> tuple[str, Any]:
+    """Resolve a pinned judge device and the corresponding inference dtype."""
+
+    normalized = requested.strip().lower()
+    if normalized not in {"auto", "cuda", "mps"}:
+        raise ValueError(f"unsupported judge device: {requested!r}")
+    if normalized in {"auto", "cuda"} and torch.cuda.is_available():
+        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        return "cuda", dtype
+    if normalized in {"auto", "mps"} and torch.backends.mps.is_available():
+        return "mps", torch.float16
+    raise RuntimeError(f"requested judge device {requested!r} is unavailable")
+
+
 def run(
-    *, corpus_path: Path, model_path: Path, output_path: Path, max_new_tokens: int = 64
+    *,
+    corpus_path: Path,
+    model_path: Path,
+    output_path: Path,
+    max_new_tokens: int = 64,
+    device: str = "auto",
 ) -> dict[str, Any]:
-    """Run or resume all blind comparisons on the Apple GPU."""
+    """Run or resume all blind comparisons on a local CUDA or Apple GPU."""
 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    if not torch.backends.mps.is_available():
-        raise RuntimeError("Apple MPS is required but unavailable")
+    resolved_device, dtype = resolve_device(device, torch)
     corpus = load_corpus(corpus_path)
     tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True)
     model: Any = AutoModelForCausalLM.from_pretrained(
         model_path,
-        dtype=torch.float16,
+        dtype=dtype,
         local_files_only=True,
         attn_implementation="sdpa",
         low_cpu_mem_usage=True,
     )
-    model.to("mps")
+    model.to(resolved_device)
     model.eval()
 
-    payload = _resume_payload(output_path, corpus, model_path)
+    payload = _resume_payload(output_path, corpus, model_path, resolved_device)
     completed = {(row["case_index"], row["candidate"]) for row in payload["records"]}
     total = len(corpus["cases"]) * len(_COMPARISONS)
     with torch.inference_mode():
@@ -176,7 +194,7 @@ def run(
                     add_generation_prompt=True,
                     enable_thinking=False,
                 )
-                inputs = tokenizer(rendered, return_tensors="pt").to("mps")
+                inputs = tokenizer(rendered, return_tensors="pt").to(resolved_device)
                 started = time.perf_counter()
                 generated = model.generate(
                     **inputs,
@@ -232,7 +250,7 @@ def run(
 
 
 def _resume_payload(
-    output: Path, corpus: dict[str, Any], model_path: Path
+    output: Path, corpus: dict[str, Any], model_path: Path, device: str
 ) -> dict[str, Any]:
     if output.exists():
         payload = json.loads(output.read_text(encoding="utf-8"))
@@ -242,6 +260,8 @@ def _resume_payload(
             "source_progress_sha256"
         ):
             raise ValueError("existing output belongs to a different rollout corpus")
+        if payload.get("device") != device:
+            raise ValueError("existing output belongs to a different judge device")
         return payload
     return {
         "schema_version": SCHEMA_VERSION,
@@ -251,7 +271,7 @@ def _resume_payload(
         "case_count": corpus["case_count"],
         "comparison_count": corpus["case_count"] * len(_COMPARISONS),
         "judge_model_path": str(model_path),
-        "device": "mps",
+        "device": device,
         "records": [],
         "completed_comparisons": 0,
         "summary": {},
@@ -277,12 +297,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-new-tokens", type=int, default=64)
+    parser.add_argument("--device", choices=("auto", "cuda", "mps"), default="auto")
     args = parser.parse_args(argv)
     result = run(
         corpus_path=args.corpus,
         model_path=args.model,
         output_path=args.output,
         max_new_tokens=args.max_new_tokens,
+        device=args.device,
     )
     print(json.dumps(result["summary"], indent=2, sort_keys=True))
     return 0

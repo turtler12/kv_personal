@@ -53,6 +53,8 @@ Each arm evaluates oracle target prefill, exact target-cache reinjection, unmapp
 - HellaSwag and PIQA retention reported alongside trajectory fidelity
 - Latency runs only after the strict trajectory gate passes
 - Blind judged-quality track reported separately and never substituted for the strict gate
+- Judged-quality corpus is reconstructed from hash-verified prompt chunks and retained
+  rollout IDs by `rollout_corpus.py`; the pinned Qwen3-4B judge runs on a released H100
 
 ## Preflight observations
 
