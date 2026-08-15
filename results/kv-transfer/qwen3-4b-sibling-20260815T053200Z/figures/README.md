@@ -5,7 +5,9 @@
 `instruct-to-thinking-overview.{png,svg}` tells one connected story:
 
 1. All 36 target layers rank the exact source layer first, with mean key/value
-   linear R² of 0.910.
+   linear R² of 0.912/0.908. Their R² values have an across-layer correlation
+   of 0.890, so key and value predictability usually rise and fall together,
+   although the value cache degrades more sharply in the middle layers.
 2. The selected static map lowers 32-token oracle-forced KL from 0.0670 to
    0.0438, but recovers only 34.7% of the direct-to-oracle gap against the
    frozen 80% requirement.

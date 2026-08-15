@@ -291,6 +291,7 @@
       }
     ],
     "exact_source_layer_ranked_first_count": 36,
+    "key_value_r2_correlation": 0.8903497383269896,
     "mean_key_r2": 0.9117867648601532,
     "mean_r2": 0.9100349305404557,
     "mean_value_r2": 0.9082830962207582,

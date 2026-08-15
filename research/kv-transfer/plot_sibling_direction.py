@@ -65,6 +65,8 @@ def extract_metrics(run_dir: Path, direction: str) -> dict[str, Any]:
 
     gate = arm["strict_kl32_gate"]
     direct_kl = gate["direct_kl32_mean"]
+    exact_key_r2 = np.asarray([record["key_r2"] for record in exact_layers])
+    exact_value_r2 = np.asarray([record["value_r2"] for record in exact_layers])
     if gate["mode"] == "absolute_mapped_kl32":
         required_mapped_kl = gate["guard_kl32"]
     else:
@@ -96,6 +98,9 @@ def extract_metrics(run_dir: Path, direction: str) -> dict[str, Any]:
             "mean_r2": arm["fit"]["exact_layer_mean_r2"],
             "mean_key_r2": arm["fit"]["exact_layer_key_r2"],
             "mean_value_r2": arm["fit"]["exact_layer_value_r2"],
+            "key_value_r2_correlation": float(
+                np.corrcoef(exact_key_r2, exact_value_r2)[0, 1]
+            ),
             "exact_layers": exact_layers,
         },
         "trajectory": {
@@ -137,8 +142,8 @@ def draw_representation(ax: Axes, data: dict[str, Any]) -> None:
     layers = np.asarray([record["target_layer"] + 1 for record in records])
     key_r2 = np.asarray([record["key_r2"] for record in records])
     value_r2 = np.asarray([record["value_r2"] for record in records])
-    ax.plot(layers, key_r2, color=KEY, linewidth=2, label="Keys")
-    ax.plot(layers, value_r2, color=VALUE, linewidth=2, label="Values")
+    ax.plot(layers, key_r2, color=KEY, linewidth=2, label="Key cache")
+    ax.plot(layers, value_r2, color=VALUE, linewidth=2, label="Value cache")
     ax.scatter(layers, key_r2, color=KEY, s=14)
     ax.scatter(layers, value_r2, color=VALUE, s=14)
     ax.axhline(data["mean_r2"], color=MUTED, linestyle="--", linewidth=1.5)
@@ -152,7 +157,9 @@ def draw_representation(ax: Axes, data: dict[str, Any]) -> None:
         0.98,
         0.04,
         f"Exact layer ranks first: {data['exact_source_layer_ranked_first_count']}/"
-        f"{data['target_layer_count']}\nMean K/V $R^2$: {data['mean_r2']:.3f}",
+        f"{data['target_layer_count']}\n"
+        f"Mean $R^2$: K {data['mean_key_r2']:.3f} · V {data['mean_value_r2']:.3f}\n"
+        f"K/V layer trend: r={data['key_value_r2_correlation']:.2f}",
         transform=ax.transAxes,
         ha="right",
         va="bottom",
