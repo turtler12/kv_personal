@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -95,6 +96,67 @@ def test_wikitext_chunk_offset_round_trips_and_rejects_negative_values(tmp_path:
     )
     with pytest.raises(ValueError, match="wikitext_chunk_offset"):
         load_config(path)
+
+
+def test_raw_token_chat_template_waiver_is_explicit_and_round_trips(tmp_path: Path) -> None:
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        _valid_config_text().replace(
+            "transfer:\n",
+            "runtime:\n"
+            "  device: cuda\n"
+            "  dtype: bfloat16\n"
+            "  attention_implementation: sdpa\n"
+            "  seed: 20260815\n"
+            "  local_files_only: false\n"
+            "  allow_chat_template_mismatch_for_raw_tokens: true\n"
+            "transfer:\n",
+        ),
+        encoding="utf-8",
+    )
+
+    config = load_config(path)
+
+    assert config.runtime is not None
+    assert config.runtime.allow_chat_template_mismatch_for_raw_tokens is True
+    assert config.to_dict()["runtime"]["allow_chat_template_mismatch_for_raw_tokens"] is True
+
+
+def test_sibling_configs_pin_bidirectional_exact_architecture_pair() -> None:
+    root = Path(__file__).parents[3] / "configs" / "kv-transfer"
+    forward = load_config(root / "qwen3-4b-instruct-2507-to-thinking-2507.yaml")
+    reverse = load_config(root / "qwen3-4b-thinking-2507-to-instruct-2507.yaml")
+
+    assert forward.source == reverse.target
+    assert forward.target == reverse.source
+    assert forward.runtime is not None
+    assert reverse.runtime is not None
+    assert forward.runtime.allow_chat_template_mismatch_for_raw_tokens
+    assert reverse.runtime.allow_chat_template_mismatch_for_raw_tokens
+    assert forward.transfer.k_candidates == (1, 2, 4, 8)
+    assert reverse.transfer.k_candidates == (1, 2, 4, 8)
+    assert forward.data is not None
+    assert reverse.data is not None
+    assert forward.data.wikitext.name == "wikitext-103-raw-v1"
+    assert forward.data.wikitext.split == "validation"
+    assert reverse.data.wikitext.split == "validation"
+    assert forward.data.wikitext_chunk_offset == 0
+    assert reverse.data.wikitext_chunk_offset == 0
+
+    freshness = json.loads(
+        (root / "qwen3-4b-instruct-thinking-freshness.json").read_text(encoding="utf-8")
+    )
+    assert freshness["created_before_measurement"] is True
+    assert freshness["dataset"]["split"] == "validation"
+    assert freshness["selection"] == {
+        "chunk_count": 100,
+        "chunk_offset": 0,
+        "chunk_tokens": 2048,
+        "total_split_tokens": 262210,
+    }
+    assert freshness["prior_manifest_check"]["intersection_count"] == 0
+    assert freshness["prior_manifest_check"]["candidate_hashes_unique"] is True
+    assert len(freshness["chunks"]) == 100
 
 
 @pytest.mark.parametrize(

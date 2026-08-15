@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from router.research.real_kv_transfer.artifacts import sha256_file
 from router.research.real_kv_transfer.compatibility import (
+    apply_compatibility_policy,
     CompatibilityManifest,
     assert_compatible,
     build_compatibility_manifest,
@@ -60,6 +61,9 @@ def _snapshot(tmp_path: Path, name: str, text: str) -> Path:
     nested = root / "nested"
     nested.mkdir(parents=True)
     (root / "config.json").write_text(text, encoding="utf-8")
+    (root / "tokenizer.json").write_text("shared-tokenizer", encoding="utf-8")
+    (root / "vocab.json").write_text("shared-vocab", encoding="utf-8")
+    (root / "merges.txt").write_text("shared-merges", encoding="utf-8")
     (nested / "model.safetensors").write_bytes(text.encode("utf-8"))
     return root
 
@@ -94,7 +98,10 @@ def test_manifest_hashes_local_artifacts_and_allows_shape_compatible_pair(tmp_pa
     assert manifest.source.transformer.cache_shape.key == (2, 2, 128, 4)
     assert {artifact.relative_path for artifact in manifest.source.artifacts} == {
         "config.json",
+        "merges.txt",
         "nested/model.safetensors",
+        "tokenizer.json",
+        "vocab.json",
     }
     config_digest = next(
         artifact
@@ -143,6 +150,43 @@ def test_cross_size_hidden_width_and_depth_are_recorded_but_allowed(tmp_path: Pa
     )
 
     assert compare_compatibility(manifest) == ()
+
+
+def test_chat_template_waiver_requires_identical_raw_tokenizer_artifacts(
+    tmp_path: Path,
+) -> None:
+    manifest = _manifest(
+        tmp_path,
+        target_tokenizer=replace(FakeTokenizer(), chat_template="different-template"),
+    )
+
+    strict_reasons = compare_compatibility(manifest)
+    reasons, waivers = apply_compatibility_policy(
+        manifest,
+        allow_chat_template_mismatch_for_raw_tokens=True,
+    )
+
+    assert strict_reasons == ("tokenizer chat template differs",)
+    assert reasons == ()
+    assert len(waivers) == 1
+    assert waivers[0]["scope"] == "already-rendered raw token sequences only"
+
+    target_artifacts = tuple(
+        replace(artifact, sha256="0" * 64)
+        if artifact.relative_path == "tokenizer.json"
+        else artifact
+        for artifact in manifest.target.artifacts
+    )
+    mismatched = replace(
+        manifest,
+        target=replace(manifest.target, artifacts=target_artifacts),
+    )
+    reasons, waivers = apply_compatibility_policy(
+        mismatched,
+        allow_chat_template_mismatch_for_raw_tokens=True,
+    )
+    assert reasons == ("tokenizer chat template differs",)
+    assert waivers == ()
 
 
 def test_explicit_qwen3_head_dimension_can_exceed_hidden_size_per_query_head(

@@ -39,6 +39,8 @@ def test_supported_qwen3_checkpoints_use_their_real_decoder_depths() -> None:
     assert _expected_qwen3_layer_count("Qwen/Qwen3-0.6B") == 28
     assert _expected_qwen3_layer_count("Qwen/Qwen3-1.7B") == 28
     assert _expected_qwen3_layer_count("Qwen/Qwen3-4B") == 36
+    assert _expected_qwen3_layer_count("Qwen/Qwen3-4B-Instruct-2507") == 36
+    assert _expected_qwen3_layer_count("Qwen/Qwen3-4B-Thinking-2507") == 36
     with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
         _expected_qwen3_layer_count("Qwen/Qwen3-unknown")
 

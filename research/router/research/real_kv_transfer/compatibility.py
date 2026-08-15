@@ -21,6 +21,7 @@ DEFAULT_TOKEN_ID_PROBES: Mapping[str, str] = {
     "plain": "KV transfer compatibility probe.",
     "chat": "System: be concise.\nUser: remember alpha=17.",
 }
+CORE_RAW_TOKENIZER_ARTIFACTS = ("tokenizer.json", "vocab.json", "merges.txt")
 
 
 @dataclass(frozen=True, slots=True)
@@ -260,6 +261,67 @@ def compare_compatibility(manifest: CompatibilityManifest) -> tuple[str, ...]:
     if source_transformer.sliding_window_active or target_transformer.sliding_window_active:
         reasons.append("sliding-window attention is not supported")
     return tuple(reasons)
+
+
+def apply_compatibility_policy(
+    manifest: CompatibilityManifest,
+    *,
+    allow_chat_template_mismatch_for_raw_tokens: bool = False,
+) -> tuple[tuple[str, ...], tuple[Mapping[str, Any], ...]]:
+    """Apply explicit, evidence-carrying waivers to strict compatibility reasons.
+
+    A chat template affects how structured messages are rendered, but the real
+    transfer pipeline evaluates already-rendered raw token sequences.  Sibling
+    checkpoints may therefore opt into a narrowly scoped waiver only when the
+    raw tokenizer implementation artifacts, vocabulary, special tokens, and
+    probe encodings remain byte-identical.  Every other compatibility reason
+    remains fatal.
+    """
+
+    reasons = list(compare_compatibility(manifest))
+    waivers: list[Mapping[str, Any]] = []
+    reason = "tokenizer chat template differs"
+    if not allow_chat_template_mismatch_for_raw_tokens or reason not in reasons:
+        return tuple(reasons), tuple(waivers)
+
+    source_artifacts = {
+        artifact.relative_path: artifact.sha256 for artifact in manifest.source.artifacts
+    }
+    target_artifacts = {
+        artifact.relative_path: artifact.sha256 for artifact in manifest.target.artifacts
+    }
+    artifact_hashes = {
+        name: {
+            "source": source_artifacts.get(name),
+            "target": target_artifacts.get(name),
+        }
+        for name in CORE_RAW_TOKENIZER_ARTIFACTS
+    }
+    core_artifacts_match = all(
+        hashes["source"] is not None and hashes["source"] == hashes["target"]
+        for hashes in artifact_hashes.values()
+    )
+    tokenizer = manifest.source.tokenizer
+    target_tokenizer = manifest.target.tokenizer
+    raw_identity_matches = (
+        tokenizer.vocab_sha256 == target_tokenizer.vocab_sha256
+        and tokenizer.special_tokens_sha256 == target_tokenizer.special_tokens_sha256
+        and tokenizer.token_ids_by_probe == target_tokenizer.token_ids_by_probe
+    )
+    if not core_artifacts_match or not raw_identity_matches:
+        return tuple(reasons), tuple(waivers)
+
+    reasons.remove(reason)
+    waivers.append(
+        {
+            "reason": reason,
+            "scope": "already-rendered raw token sequences only",
+            "core_raw_tokenizer_artifacts": artifact_hashes,
+            "source_chat_template_sha256": tokenizer.chat_template_sha256,
+            "target_chat_template_sha256": target_tokenizer.chat_template_sha256,
+        }
+    )
+    return tuple(reasons), tuple(waivers)
 
 
 def assert_compatible(manifest: CompatibilityManifest) -> None:

@@ -29,8 +29,8 @@ from .cache_adapter import (
     to_legacy_cache,
 )
 from .compatibility import (
+    apply_compatibility_policy,
     build_compatibility_manifest,
-    compare_compatibility,
 )
 from .config import ModelPin, RealKvTransferConfig
 from .controls import logits_close, max_abs_error
@@ -54,6 +54,8 @@ _QWEN3_LAYER_COUNTS = {
     "Qwen/Qwen3-0.6B": 28,
     "Qwen/Qwen3-1.7B": 28,
     "Qwen/Qwen3-4B": 36,
+    "Qwen/Qwen3-4B-Instruct-2507": 36,
+    "Qwen/Qwen3-4B-Thinking-2507": 36,
 }
 
 
@@ -162,7 +164,13 @@ class RealKvTransferPipeline:
             target_snapshot_path=target_snapshot,
             sequence_length=128,
         )
-        reasons = list(compare_compatibility(manifest))
+        policy_reasons, compatibility_waivers = apply_compatibility_policy(
+            manifest,
+            allow_chat_template_mismatch_for_raw_tokens=(
+                self.runtime.allow_chat_template_mismatch_for_raw_tokens
+            ),
+        )
+        reasons = list(policy_reasons)
         write_artifact_json(self.run_dir / "compatibility_manifest.json", manifest.to_dict())
 
         token_batches = _smoke_token_batches(source_tokenizer, length=128, count=8)
@@ -247,6 +255,7 @@ class RealKvTransferPipeline:
             "k1_solve_seconds": solve_seconds,
             "projected_pilot_hours": projected_hours,
             "compatibility_reasons": reasons,
+            "compatibility_waivers": list(compatibility_waivers),
         }
         result = StageResult("smoke", not reasons, metrics, tuple(reasons))
         self._record(result)

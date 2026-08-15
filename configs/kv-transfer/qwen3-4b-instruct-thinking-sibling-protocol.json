@@ -1,0 +1,170 @@
+{
+  "schema_version": "kv-transfer-sibling-protocol/v1",
+  "created_before_measurement": true,
+  "created_at_utc": "2026-08-15T04:08:20Z",
+  "pre_measurement_amendment": {
+    "amended_at_utc": "2026-08-15T05:20:00Z",
+    "reason": "The proposed WikiText-103 test offset 512 cannot supply 100 complete 2048-token chunks. Every feasible 100-chunk test window also overlaps retained manifests. Before any model measurement, evaluation was moved to a verified-disjoint WikiText-103 validation window.",
+    "measurement_started_before_amendment": false,
+    "freshness_evidence": "configs/kv-transfer/qwen3-4b-instruct-thinking-freshness.json"
+  },
+  "status": "frozen",
+  "objective": "Isolate fine-tune representation drift by transferring KV caches bidirectionally between exact-architecture Qwen3-4B Instruct and Thinking siblings.",
+  "rationale": {
+    "fundamental_question": "When width, depth, KV heads, head dimension, RoPE, vocabulary, and raw tokenization are identical, does direct cache reuse or a static linear map preserve the target trajectory?",
+    "base_to_instruct_arm_rejected_before_measurement": "Qwen3-4B uses rope_theta=1000000 and max_position_embeddings=40960 while the 2507 siblings use rope_theta=5000000 and max_position_embeddings=262144. The bidirectional exact-sibling design removes this positional confound.",
+    "why_bidirectional": "Directionality separates a general sibling-alignment effect from asymmetric specialization between instruct and thinking checkpoints."
+  },
+  "arms": [
+    {
+      "id": "instruct_to_thinking",
+      "gpu": 0,
+      "config": "configs/kv-transfer/qwen3-4b-instruct-2507-to-thinking-2507.yaml",
+      "source": {
+        "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+        "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+      },
+      "target": {
+        "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+        "revision": "768f209d9ea81521153ed38c47d515654e938aea"
+      }
+    },
+    {
+      "id": "thinking_to_instruct",
+      "gpu": 1,
+      "config": "configs/kv-transfer/qwen3-4b-thinking-2507-to-instruct-2507.yaml",
+      "source": {
+        "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+        "revision": "768f209d9ea81521153ed38c47d515654e938aea"
+      },
+      "target": {
+        "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+        "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+      }
+    }
+  ],
+  "compatibility": {
+    "required_transformer_identity": {
+      "architectures": ["Qwen3ForCausalLM"],
+      "hidden_size": 2560,
+      "num_hidden_layers": 36,
+      "num_attention_heads": 32,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "rope_theta": 5000000,
+      "max_position_embeddings": 262144,
+      "sliding_window": null
+    },
+    "required_identical_raw_tokenizer_artifacts": [
+      "tokenizer.json",
+      "vocab.json",
+      "merges.txt"
+    ],
+    "chat_template_mismatch_waiver": {
+      "allowed": true,
+      "scope": "already-rendered raw token sequences only",
+      "fail_if_raw_artifact_hash_or_probe_token_ids_differ": true,
+      "product_constraint": "A serving implementation must pin canonical history token IDs before switching models."
+    }
+  },
+  "fit": {
+    "calibration_dataset": "HuggingFaceFW/fineweb-edu/sample-10BT",
+    "calibration_revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "train_prompts": 500,
+    "selection_prompts": 100,
+    "sequence_length": 1024,
+    "capture_stride": 4,
+    "solve_dtype": "float64",
+    "standardize": true,
+    "ridge_lambda": 1.0,
+    "k_candidates": [1, 2, 4, 8],
+    "primary_rank_hypothesis": "k=1 exact same-layer alignment",
+    "selection_rule": "lowest held-out prefix NLL, then highest attention-output cosine, then mapping time, then smaller k"
+  },
+  "evaluation": {
+    "dataset_id": "Salesforce/wikitext",
+    "dataset_name": "wikitext-103-raw-v1",
+    "dataset_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "dataset_split": "validation",
+    "chunk_offset": 0,
+    "chunk_count": 100,
+    "chunk_tokens": 2048,
+    "prefix_tokens": 1024,
+    "continuation_tokens": 1024,
+    "rollout_prompts": 100,
+    "rollout_tokens": 128,
+    "forced_replay_prompts": 48,
+    "forced_checkpoints": [1, 8, 32],
+    "freshness_rule": "All 100 token hashes must be unique and have zero intersection with the 700 hashes in retained prior result manifests before evaluation begins.",
+    "reserved_wikitext2_test_chunks_100_143_untouched": true
+  },
+  "controls": {
+    "exact_target_oracle": true,
+    "target_cache_reinjection": true,
+    "unmapped_direct_injection": true,
+    "mapped_transfer": true,
+    "same_model_logit_and_cache_controls": true,
+    "shuffled_map_negative_control": true,
+    "sample_manifest_hashing": true
+  },
+  "strict_trajectory_gate": {
+    "primary": true,
+    "next_token_top1_min": 0.8,
+    "next_token_top1_wilson_95_lower_min": 0.75,
+    "continuation_perplexity_ratio_max": 1.25,
+    "floor_normalized_task_retention_min": 0.8,
+    "forced_kl32_direct_to_mapped_gap_recovery_min": 0.8,
+    "near_zero_direct_kl32_guard": 0.05,
+    "near_zero_guard_rule": "If direct KL32 is below 0.05, require mapped KL32 at or below 0.05 rather than dividing by a near-zero gap.",
+    "rollout_survival_report_required": true,
+    "mapped_must_beat_direct_on_pipeline_quality_metrics": true
+  },
+  "judged_quality_track": {
+    "required": true,
+    "never_replaces_strict_gate": true,
+    "judge": "Qwen/Qwen3-4B at revision 1cfa9a7208912126459214e8b04321603b3df60c",
+    "prompt_and_decoding": "research/router/research/real_kv_transfer/offline_rollout_judge.py",
+    "blind_alternating_order": true,
+    "comparisons": ["mapped_vs_oracle", "direct_vs_oracle"],
+    "report": [
+      "preference_rate_excluding_ties",
+      "candidate_mean_quality",
+      "oracle_mean_quality",
+      "parse_failure_rate"
+    ],
+    "interpretation": "Product-shaped secondary evidence and veto for degeneracy; strict trajectory remains the scientific promotion gate."
+  },
+  "latency_rule": {
+    "run_only_if_strict_trajectory_gate_passes": true,
+    "prefix_lengths": [128, 512, 2048, 8192],
+    "report_sunk_and_non_sunk_accounting": true,
+    "declared_speedup_target": 2.0,
+    "hardware": "NVIDIA H100 80GB; report as a deviation from historical L40S thresholds"
+  },
+  "decision": {
+    "both_directions_pass": "Promote exact-sibling transfer to measured latency and product prototype.",
+    "one_direction_passes": "Exploit directional specialization; productize only the passing switch and inspect layer/value asymmetry before reverse-direction work.",
+    "both_direct_pass_but_mapping_does_not_help": "Use direct cache reuse and remove mapper overhead for this checkpoint family.",
+    "both_fail": "Static linear transfer ceiling is fine-tune divergence, not width/depth mismatch; prioritize context-conditioned rollout-aware bridges.",
+    "no_final_slice_on_failure": true
+  },
+  "intermediate_artifacts": {
+    "required": [
+      "run_manifest.json",
+      "compatibility_manifest.json",
+      "sample_ids.json",
+      "stages/*.json",
+      "fit/layer_scores.json",
+      "fit/layer_diagnostics-k*.json",
+      "fit/selection_details.json",
+      "evaluation/progress.json",
+      "evaluation.json",
+      "diagnostics/k-replay.json",
+      "diagnostics/report.json",
+      "logs/console.log",
+      "logs/stage-ledger.jsonl",
+      "logs/SHA256SUMS.intermediate"
+    ],
+    "resume_or_refuse": "Completed immutable stages are skipped only when their recorded passed artifact is present; config drift requires a new run directory."
+  }
+}

@@ -169,6 +169,7 @@ class RuntimeConfig:
     attention_implementation: str = "sdpa"
     seed: int = 20260809
     local_files_only: bool = False
+    allow_chat_template_mismatch_for_raw_tokens: bool = False
 
     def __post_init__(self) -> None:
         if self.device != "cuda":
@@ -183,7 +184,14 @@ class RuntimeConfig:
     def from_mapping(cls, raw: Mapping[str, Any]) -> RuntimeConfig:
         _reject_unknown(
             raw,
-            {"device", "dtype", "attention_implementation", "seed", "local_files_only"},
+            {
+                "device",
+                "dtype",
+                "attention_implementation",
+                "seed",
+                "local_files_only",
+                "allow_chat_template_mismatch_for_raw_tokens",
+            },
             "runtime",
         )
         return cls(
@@ -194,6 +202,12 @@ class RuntimeConfig:
             ),
             seed=_optional_int(raw, "seed", "runtime", default=20260809),
             local_files_only=_optional_bool(raw, "local_files_only", "runtime", default=False),
+            allow_chat_template_mismatch_for_raw_tokens=_optional_bool(
+                raw,
+                "allow_chat_template_mismatch_for_raw_tokens",
+                "runtime",
+                default=False,
+            ),
         )
 
 
@@ -523,6 +537,9 @@ class RealKvTransferConfig:
                 "attention_implementation": self.runtime.attention_implementation,
                 "seed": self.runtime.seed,
                 "local_files_only": self.runtime.local_files_only,
+                "allow_chat_template_mismatch_for_raw_tokens": (
+                    self.runtime.allow_chat_template_mismatch_for_raw_tokens
+                ),
             }
         if self.data is not None:
             result["data"] = self.data.to_dict()
