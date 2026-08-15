@@ -41,7 +41,7 @@ Fine-tune siblings are far more aligned than either cross-scale pair, but they a
 This changes two earlier beliefs:
 
 1. **Depth warping is not needed for exact-architecture siblings.** The correct correspondence is the diagonal, layer for layer, in every target layer.
-2. **The large key/value asymmetry is not universal.** In this sibling regime K and V have nearly identical linear predictability. The earlier V weakness was largely associated with cross-scale representation change.
+2. **The large key/value asymmetry is not universal.** In this sibling regime K and V have nearly identical linear predictability. The earlier V weakness does not carry into the exact-sibling regime. This run does not isolate which component of cross-scale change caused the earlier asymmetry.
 
 The remaining approximately 9% linear residual is still behaviorally large. Increasing k improves forced KL modestly, but no static rank restores the target trajectory.
 
@@ -63,7 +63,7 @@ All four candidate paths look acceptable under the old one-token, perplexity, an
 | Thinking to Instruct, direct | 0.90 [0.84, 0.96] | 0.0577 | 0.989 | 0.970 | 9.74 / 7 | 4% |
 | Thinking to Instruct, mapped | 0.86 [0.79, 0.92] | 0.0630 | 1.053 | 0.961 | 8.45 / 7 | 2% |
 
-Only one of 400 primary candidate rollouts matched the oracle for all 128 tokens. Exact architecture raises mean survival from the historical cross-scale 2.45 tokens to roughly 7 to 10 tokens, but does not make one-token metrics predictive of multistep stability.
+Only one of 400 primary candidate rollouts matched the oracle for all 128 tokens. The exact-architecture sibling runs sustain roughly 7 to 10 exact tokens on average, compared with the historical cross-scale result of 2.45 tokens, but this comparison is across different checkpoint pairs. One-token metrics remain poor predictors of multistep stability.
 
 Reinjection remained a clean control:
 
@@ -74,15 +74,15 @@ The adapter and cache execution path are therefore not the limiting factor.
 
 ## 4. The predeclared KL32 gate fails both directions
 
-| Arm | Direct KL32 | Mapped k=8 KL32 | Rule | Result |
+| Arm | Direct KL32, SE | Mapped k=8 KL32, SE | Rule | Result |
 |---|---:|---:|---|---|
-| Instruct to Thinking | 0.06701 | **0.04375** | Recover at least 80% of the direct-to-oracle gap | **FAIL**, 34.7% recovery |
-| Thinking to Instruct | **0.04999** | 0.08494 | Direct is below the 0.05 guard, so mapped must remain at or below 0.05 | **FAIL** |
+| Instruct to Thinking | 0.06701, 0.00574 | **0.04375, 0.00330** | Recover at least 80% of the direct-to-oracle gap | **FAIL**, 34.7% recovery |
+| Thinking to Instruct | **0.04999, 0.00516** | 0.08494, 0.00930 | Direct mean is below the 0.05 guard, so mapped must remain at or below 0.05 | **FAIL** |
 
 The directionality is the most actionable result:
 
-- **Instruct to Thinking:** mapping helps. It cuts KL32 by 34.7% and improves most boundary-fidelity metrics, but not enough for promotion.
-- **Thinking to Instruct:** direct reuse is already at the near-zero guard, and mapping makes KL32 about 70% worse. The mapper should be bypassed in this direction.
+- **Instruct to Thinking:** mapping helps. The paired KL32 change is -0.02326 with SE 0.00470. This is 34.7% gap recovery, still short of promotion.
+- **Thinking to Instruct:** the direct mean falls only 0.000013 below the 0.05 guard and has SE 0.00516, so it is not robust evidence of near-zero equivalence. Mapping nevertheless worsens KL32 by a paired +0.03495 with SE 0.00674 and should be bypassed in this direction.
 
 There is no symmetric static transfer method. Any router must select a transfer mechanism by ordered model pair, not merely by architecture family.
 
@@ -106,7 +106,7 @@ This is not evidence that direct Instruct to Thinking reproduces Thinking. It is
 The best cache action differs by direction:
 
 - Instruct to Thinking: a learned map improves fidelity over direct reuse.
-- Thinking to Instruct: direct reuse is the better fidelity path and the static map should be disabled.
+- Thinking to Instruct: direct reuse is the better measured fidelity path on this slice, and the static map should be disabled.
 
 A global rule such as “map all sibling caches” is contradicted by the measurements.
 
