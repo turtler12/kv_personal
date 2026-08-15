@@ -41,6 +41,20 @@ Paired residual-minus-ridge KL32 was `+0.00121 ± 0.00388`, with a normal 95% in
 
 The residual recovers 34.0% of the direct-injection gap, but the strict promotion threshold is 80%. It also fails the proposed requirement to improve gap recovery by at least 0.15 over ridge.
 
+## Independent verification
+
+- The host reported two NVIDIA H100 80GB HBM3 GPUs. The experiment used GPU 1; it did not require both GPUs concurrently.
+- The deployed module SHA-256 matched the module at commit `e1323d8` (`78620c42457ca6f0656983f0911bdb45769db14dab8e63b8d49e29238a9c091f`).
+- Remote and retrieved SHA-256 hashes matched for the selected step-40 checkpoint, final summary, all 28 paired rows, and sample manifest.
+- The selected checkpoint independently loaded at step 40. Recomputing means, standard errors, top-1 rates, gap recovery, and paired statistics from `final_samples.json` reproduced the stored aggregate exactly.
+- Every entry in `SHA256SUMS` passed, all nine PNGs decoded successfully, Ruff passed, and the focused tests passed in the GPU environment (`4 passed`). Local pytest remains blocked by the local Python 3.13 Torch/NumPy runtime abort.
+
+## Caveats
+
+- The 28-sample final window is small. The paired 95% interval includes zero, so this is a failure to demonstrate improvement over ridge, not evidence that the residual is definitively worse.
+- Evaluation is oracle-forced KL32 and token agreement, not a free-generation judged-quality evaluation.
+- FineWeb tokenization emitted a warning because the concatenated corpus stream exceeded the tokenizer's advertised maximum. Model inputs remained explicitly bounded, including 1,024-token final prompts.
+
 ## Interpretation
 
 The experiment validates the training mechanism: gradients propagated through 32-step target decoding, validation KL32 improved monotonically, and rank/capacity mattered. However, a small linear residual around identity does not add reliable value over the existing static ridge map. The next controlled intervention should test nonlinear residual structure or a rollout-trained correction around the ridge output, not spend on latency.

@@ -45,5 +45,5 @@ bd1ef328bc4377c4ac7978c2e4ffca454f66159a2cf420593574aec7e6b81b3c  results/kv-tra
 016e6000e767bffb98d4f83ad38449dccbfa5a91a662168491b4cc725ba65418  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/rank8-lr1e-3/metrics.jsonl
 75f8625a239d6fa8ec998be2f791814f60eec7dcfcc5384e6d49de425401e14c  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/rank8-lr1e-3/progress.json
 5db9aa6396b683d7602afddda63d9e6f4a6480406fdbde962b28daf6e358d109  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/rank8-lr1e-3/sample_manifest.json
-67ee67c23ab941b2ec898613b75d582c1fb8783f42f979ec1ade15ab9de266ae  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/RESULTS.md
+54cdcba7ae7b7c1d6ac2332a58172535c938ec7739c01567c648130f5a704716  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/RESULTS.md
 98ad433e0350fa4f025c90283f6210f1678902af247a3f105309b18fa410ad6b  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/selection.json
