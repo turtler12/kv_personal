@@ -1,0 +1,774 @@
+# pyright: reportMissingImports=false
+"""Rollout-aware low-rank residual training for real KV transfer.
+
+This module is intentionally self-contained around the experiment-specific
+training loop, while reusing pinned config/model/dataset helpers from the
+existing package.  The tensor helpers are small and unit-testable without CUDA or
+Transformers.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+from collections.abc import Iterable, Sequence
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Protocol
+
+from .artifacts import write_json_atomic
+from .cache_adapter import create_dynamic_cache, to_legacy_cache
+from .config import load_config
+from .mapper import (
+    CacheLayer,
+    TransferMapArtifact,
+    load_mapper_artifact,
+    map_source_cache_to_target_cache,
+)
+from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
+
+
+class RopeAdapter(Protocol):
+    def strip_keys(
+        self, keys: Any, positions: Any, layer_index: int | None = None
+    ) -> Any: ...
+    def apply_keys(
+        self, keys: Any, positions: Any, layer_index: int | None = None
+    ) -> Any: ...
+
+
+@dataclass(frozen=True, slots=True)
+class RolloutResidualConfig:
+    config: Path
+    mapper: Path
+    output_dir: Path
+    rank: int = 8
+    train_samples: int = 64
+    val_samples: int = 16
+    steps: int = 200
+    rollout_steps: int = 32
+    lr: float = 1e-3
+    weight_decay: float = 0.0
+    batch_size: int = 1
+    max_seq_len: int = 256
+    eval_every: int = 25
+    save_every: int = 25
+    seed: int = 20260815
+    resume: bool = True
+    device: str | None = None
+    dtype: str | None = None
+    local_files_only: bool | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class EvalSummary:
+    direct_kl32: float
+    ridge_kl32: float
+    residual_kl32: float
+    direct_top1: float
+    ridge_top1: float
+    residual_top1: float
+
+
+class SameLayerLowRankKVResidual:
+    """Per-layer low-rank delta with exact identity at initialization.
+
+    The module returns ``original + delta``.  For keys, ``delta`` is computed in
+    content space and added to original post-RoPE keys by :func:`apply_residual_to_layer`,
+    so all zero parameters reproduce direct/ridge injection exactly.
+    """
+
+    def __init__(
+        self, *, torch: Any, layers: int, heads: int, head_dim: int, rank: int
+    ) -> None:
+        if rank <= 0:
+            raise ValueError("rank must be positive")
+        self.torch = torch
+        self.layers = layers
+        self.heads = heads
+        self.head_dim = head_dim
+        self.rank = rank
+        scale = 1.0 / max(1, head_dim) ** 0.5
+        self.key_a = torch.nn.Parameter(
+            torch.randn(layers, heads, head_dim, rank) * scale
+        )
+        self.key_b = torch.nn.Parameter(torch.zeros(layers, heads, rank, head_dim))
+        self.value_a = torch.nn.Parameter(
+            torch.randn(layers, heads, head_dim, rank) * scale
+        )
+        self.value_b = torch.nn.Parameter(torch.zeros(layers, heads, rank, head_dim))
+
+    def parameters(self) -> Iterable[Any]:
+        return (self.key_a, self.key_b, self.value_a, self.value_b)
+
+    def state_dict(self) -> dict[str, Any]:
+        return {
+            "key_a": self.key_a,
+            "key_b": self.key_b,
+            "value_a": self.value_a,
+            "value_b": self.value_b,
+        }
+
+    def load_state_dict(self, state: dict[str, Any]) -> None:
+        for name, value in state.items():
+            getattr(self, name).data.copy_(value)
+
+    def to(self, device: Any = None, dtype: Any = None) -> "SameLayerLowRankKVResidual":
+        for parameter in self.parameters():
+            parameter.data = parameter.data.to(device=device, dtype=dtype)
+        return self
+
+
+def apply_residual_to_layer(
+    layer: CacheLayer,
+    residual: SameLayerLowRankKVResidual,
+    *,
+    layer_index: int,
+    positions: Any,
+    source_rope: RopeAdapter | None,
+    target_rope: RopeAdapter | None,
+) -> CacheLayer:
+    """Apply a same-layer residual while preserving exact zero-init identity."""
+
+    torch = residual.torch
+    keys = layer.keys
+    values = layer.values
+    key_content = keys.float()
+    if source_rope is not None:
+        key_content = source_rope.strip_keys(key_content, positions, layer_index)
+    key_basis = torch.matmul(key_content, residual.key_a[layer_index].float())
+    key_delta_content = torch.matmul(key_basis, residual.key_b[layer_index].float())
+    if target_rope is not None:
+        # Rotate only the learned delta, then add to the original post-RoPE cache.
+        key_delta = target_rope.apply_keys(key_delta_content, positions, layer_index)
+    else:
+        key_delta = key_delta_content
+    value_float = values.float()
+    value_delta = torch.matmul(
+        torch.matmul(value_float, residual.value_a[layer_index].float()),
+        residual.value_b[layer_index].float(),
+    )
+    return CacheLayer(
+        keys=keys + key_delta.to(keys.dtype),
+        values=values + value_delta.to(values.dtype),
+    )
+
+
+def apply_residual(
+    cache: Sequence[CacheLayer],
+    residual: SameLayerLowRankKVResidual,
+    *,
+    positions: Any,
+    source_rope: RopeAdapter | None,
+    target_rope: RopeAdapter | None,
+) -> tuple[CacheLayer, ...]:
+    return tuple(
+        apply_residual_to_layer(
+            layer,
+            residual,
+            layer_index=index,
+            positions=positions,
+            source_rope=source_rope,
+            target_rope=target_rope,
+        )
+        for index, layer in enumerate(cache)
+    )
+
+
+def oracle_forced_kl32(student_logits: Any, teacher_logits: Any) -> Any:
+    """Mean oracle-forced KL for logits shaped ``[batch, steps, vocab]``."""
+
+    import torch
+
+    log_q = torch.log_softmax(student_logits, dim=-1)
+    log_p = torch.log_softmax(teacher_logits, dim=-1)
+    p = log_p.exp()
+    return (
+        torch.nn.functional.kl_div(log_q, p, reduction="batchmean", log_target=False)
+        / student_logits.shape[1]
+    )
+
+
+def top1_agreement(student_logits: Any, teacher_logits: Any) -> float:
+    return float(
+        (student_logits.argmax(dim=-1) == teacher_logits.argmax(dim=-1))
+        .float()
+        .mean()
+        .item()
+    )
+
+
+def append_jsonl_atomic(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n"
+    fd = os.open(path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o644)
+    try:
+        os.write(fd, line.encode("utf-8"))
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def save_checkpoint(
+    path: Path,
+    *,
+    torch: Any,
+    residual: SameLayerLowRankKVResidual,
+    optimizer: Any,
+    step: int,
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    torch.save(
+        {
+            "format_version": "real-kv-residual-rollout-checkpoint-v1",
+            "step": step,
+            "model": residual.state_dict(),
+            "optimizer": optimizer.state_dict(),
+        },
+        tmp,
+    )
+    os.replace(tmp, path)
+
+
+def load_checkpoint(
+    path: Path, *, torch: Any, residual: SameLayerLowRankKVResidual, optimizer: Any
+) -> int:
+    payload = torch.load(path, map_location="cpu")
+    if payload.get("format_version") not in {
+        None,
+        "real-kv-residual-rollout-checkpoint-v1",
+    }:
+        raise ValueError(
+            f"unsupported checkpoint format: {payload.get('format_version')}"
+        )
+    residual.load_state_dict(payload["model"])
+    optimizer.load_state_dict(payload["optimizer"])
+    return int(payload["step"])
+
+
+def deterministic_plot(output_dir: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    metrics_path = output_dir / "metrics.jsonl"
+    rows = [
+        json.loads(line)
+        for line in metrics_path.read_text().splitlines()
+        if line.strip()
+    ]
+    train = [row for row in rows if row.get("split") == "train"]
+    val = [row for row in rows if row.get("split") == "val"]
+    plt.figure(figsize=(7, 4), dpi=120)
+    if train:
+        plt.plot(
+            [r["step"] for r in train], [r["kl32"] for r in train], label="train KL32"
+        )
+    if val:
+        plt.plot(
+            [r["step"] for r in val], [r["kl32"] for r in val], label="validation KL32"
+        )
+    plt.xlabel("step")
+    plt.ylabel("oracle-forced KL32")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(output_dir / "curves.png")
+    plt.close()
+
+
+def set_determinism(seed: int) -> None:
+    import torch
+
+    random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    torch.use_deterministic_algorithms(False)
+
+
+def _rollout_logits(
+    model: Any, input_ids: Any, past_key_values: Any, rollout_steps: int
+) -> Any:
+    import torch
+
+    logits: list[Any] = []
+    tokens = input_ids[:, -1:]
+    past = past_key_values
+    for _ in range(rollout_steps):
+        out = model(input_ids=tokens, past_key_values=past, use_cache=True)
+        step_logits = out.logits[:, -1, :]
+        logits.append(step_logits)
+        tokens = step_logits.argmax(dim=-1, keepdim=True).detach()
+        past = out.past_key_values
+    return torch.stack(logits, dim=1)
+
+
+def _default_output_dir() -> Path:
+    return Path("results") / "real-kv-residual-rollout"
+
+
+def run(args: RolloutResidualConfig) -> EvalSummary:
+    """Run the real experiment. Heavy dependencies are imported only here."""
+
+    import torch
+
+    set_determinism(args.seed)
+    cfg = load_config(args.config)
+    runtime = cfg.runtime
+    if runtime is None:
+        raise ValueError("config must include runtime for real rollout training")
+    device = args.device or runtime.device
+    dtype_name = args.dtype or runtime.dtype
+    local_files_only = (
+        runtime.local_files_only
+        if args.local_files_only is None
+        else args.local_files_only
+    )
+
+    output_dir = args.output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(
+        output_dir / "progress.json", {"status": "loading", "config": asdict(args)}
+    )
+
+    source = load_pinned_checkpoint(
+        _model_pin(cfg.source),
+        torch_dtype=dtype_name,
+        device_map={"": device},
+        local_files_only=local_files_only,
+    )
+    target = load_pinned_checkpoint(
+        _model_pin(cfg.target),
+        torch_dtype=dtype_name,
+        device_map={"": device},
+        local_files_only=local_files_only,
+    )
+    source.model.eval().requires_grad_(False)
+    target.model.eval().requires_grad_(False)
+    artifact = load_mapper_artifact(args.mapper)
+    source_rope = QwenRotaryAdapter(source.model)
+    target_rope = QwenRotaryAdapter(target.model)
+
+    samples = _load_token_samples(
+        cfg, target.tokenizer, args.train_samples + args.val_samples, args.max_seq_len
+    )
+    train_samples = samples[: args.train_samples]
+    val_samples = samples[args.train_samples : args.train_samples + args.val_samples]
+    first_layer = artifact.layer_maps[0]
+    residual = SameLayerLowRankKVResidual(
+        torch=torch,
+        layers=len(artifact.layer_maps),
+        heads=first_layer.kv_heads,
+        head_dim=artifact.head_dim,
+        rank=args.rank,
+    ).to(device=device, dtype=torch.float32)
+    optimizer = torch.optim.AdamW(
+        residual.parameters(), lr=args.lr, weight_decay=args.weight_decay
+    )
+    checkpoint_path = output_dir / "checkpoint.pt"
+    start_step = 0
+    if args.resume and checkpoint_path.exists():
+        start_step = load_checkpoint(
+            checkpoint_path, torch=torch, residual=residual, optimizer=optimizer
+        )
+
+    for step in range(start_step, args.steps):
+        sample = train_samples[step % len(train_samples)].to(device)
+        optimizer.zero_grad(set_to_none=True)
+        loss, top1 = _loss_for_sample(
+            source.model,
+            target.model,
+            artifact,
+            residual,
+            source_rope,
+            target_rope,
+            sample,
+            args.rollout_steps,
+        )
+        loss.backward()
+        optimizer.step()
+        append_jsonl_atomic(
+            output_dir / "metrics.jsonl",
+            {
+                "split": "train",
+                "step": step + 1,
+                "kl32": float(loss.item()),
+                "top1": top1,
+            },
+        )
+        if (step + 1) % args.eval_every == 0:
+            kl, acc = _evaluate_residual(
+                source.model,
+                target.model,
+                artifact,
+                residual,
+                source_rope,
+                target_rope,
+                val_samples,
+                args.rollout_steps,
+                device,
+            )
+            append_jsonl_atomic(
+                output_dir / "metrics.jsonl",
+                {"split": "val", "step": step + 1, "kl32": kl, "top1": acc},
+            )
+        if (step + 1) % args.save_every == 0:
+            save_checkpoint(
+                checkpoint_path,
+                torch=torch,
+                residual=residual,
+                optimizer=optimizer,
+                step=step + 1,
+            )
+        write_json_atomic(
+            output_dir / "progress.json",
+            {"status": "running", "step": step + 1, "total_steps": args.steps},
+        )
+
+    save_checkpoint(
+        checkpoint_path,
+        torch=torch,
+        residual=residual,
+        optimizer=optimizer,
+        step=args.steps,
+    )
+    summary = _final_eval(
+        source.model,
+        target.model,
+        artifact,
+        residual,
+        source_rope,
+        target_rope,
+        val_samples,
+        args.rollout_steps,
+        device,
+    )
+    write_json_atomic(output_dir / "final_summary.json", asdict(summary))
+    deterministic_plot(output_dir)
+    write_json_atomic(
+        output_dir / "progress.json",
+        {"status": "complete", "step": args.steps, "summary": asdict(summary)},
+    )
+    return summary
+
+
+def _loss_for_sample(
+    source_model: Any,
+    target_model: Any,
+    artifact: TransferMapArtifact,
+    residual: SameLayerLowRankKVResidual,
+    source_rope: RopeAdapter,
+    target_rope: RopeAdapter,
+    input_ids: Any,
+    rollout_steps: int,
+) -> tuple[Any, float]:
+    prefix = input_ids[:, :-1]
+    boundary = input_ids[:, -1:]
+    with residual.torch.no_grad():
+        src = source_model(input_ids=prefix, use_cache=True)
+        oracle_prefill = target_model(input_ids=input_ids, use_cache=True)
+        positions = residual.torch.arange(prefix.shape[1], device=input_ids.device)
+        direct = tuple(
+            CacheLayer(keys=k, values=v)
+            for k, v in to_legacy_cache(src.past_key_values)[: len(artifact.layer_maps)]
+        )
+    candidate_cache = apply_residual(
+        direct,
+        residual,
+        positions=positions,
+        source_rope=source_rope,
+        target_rope=target_rope,
+    )
+    oracle_logits, candidate_logits = _oracle_forced_candidate_logits(
+        target_model,
+        oracle_prefill.logits[:, -1, :],
+        oracle_prefill.past_key_values,
+        candidate_cache,
+        boundary,
+        steps=rollout_steps,
+    )
+    return oracle_forced_kl32(candidate_logits, oracle_logits.detach()), top1_agreement(
+        candidate_logits, oracle_logits
+    )
+
+
+def _oracle_forced_candidate_logits(
+    model: Any,
+    oracle_next: Any,
+    oracle_cache: Any,
+    candidate_cache: Sequence[CacheLayer],
+    boundary: Any,
+    *,
+    steps: int,
+) -> tuple[Any, Any]:
+    torch = __import__("torch")
+    oracle_dynamic = create_dynamic_cache(to_legacy_cache(oracle_cache))
+    candidate_dynamic = create_dynamic_cache(
+        tuple((layer.keys, layer.values) for layer in candidate_cache)
+    )
+    position = int(to_legacy_cache(oracle_cache)[0][0].shape[2]) - 1
+    cache_position = torch.tensor([position], device=boundary.device, dtype=torch.long)
+    candidate_out = model(
+        input_ids=boundary,
+        past_key_values=candidate_dynamic,
+        cache_position=cache_position,
+        position_ids=cache_position.unsqueeze(0),
+        use_cache=True,
+    )
+    ref_next = oracle_next
+    cand_next = candidate_out.logits[:, -1, :]
+    oracle_dynamic = create_dynamic_cache(to_legacy_cache(oracle_cache))
+    candidate_dynamic = candidate_out.past_key_values
+    ref_logits = []
+    cand_logits = []
+    for offset in range(steps):
+        ref_logits.append(ref_next.detach())
+        cand_logits.append(cand_next)
+        if offset == steps - 1:
+            break
+        token = torch.argmax(ref_next, dim=-1, keepdim=True)
+        next_position = position + offset + 1
+        cache_position = torch.tensor(
+            [next_position], device=boundary.device, dtype=torch.long
+        )
+        with torch.no_grad():
+            ref_out = model(
+                input_ids=token,
+                past_key_values=oracle_dynamic,
+                cache_position=cache_position,
+                position_ids=cache_position.unsqueeze(0),
+                use_cache=True,
+            )
+        cand_out = model(
+            input_ids=token,
+            past_key_values=candidate_dynamic,
+            cache_position=cache_position,
+            position_ids=cache_position.unsqueeze(0),
+            use_cache=True,
+        )
+        oracle_dynamic = ref_out.past_key_values
+        candidate_dynamic = cand_out.past_key_values
+        ref_next = ref_out.logits[:, -1, :]
+        cand_next = cand_out.logits[:, -1, :]
+    return torch.stack(ref_logits, dim=1), torch.stack(cand_logits, dim=1)
+
+
+def _evaluate_residual(
+    source_model: Any,
+    target_model: Any,
+    artifact: TransferMapArtifact,
+    residual: SameLayerLowRankKVResidual,
+    source_rope: RopeAdapter,
+    target_rope: RopeAdapter,
+    samples: Sequence[Any],
+    rollout_steps: int,
+    device: str,
+) -> tuple[float, float]:
+    if not samples:
+        raise ValueError("evaluation requires at least one sample")
+    vals = [
+        _loss_for_sample(
+            source_model,
+            target_model,
+            artifact,
+            residual,
+            source_rope,
+            target_rope,
+            sample.to(device),
+            rollout_steps,
+        )
+        for sample in samples
+    ]
+    return sum(float(v[0].item()) for v in vals) / len(vals), sum(
+        v[1] for v in vals
+    ) / len(vals)
+
+
+def _final_eval(
+    source_model: Any,
+    target_model: Any,
+    artifact: TransferMapArtifact,
+    residual: SameLayerLowRankKVResidual,
+    source_rope: RopeAdapter,
+    target_rope: RopeAdapter,
+    samples: Sequence[Any],
+    rollout_steps: int,
+    device: str,
+) -> EvalSummary:
+    # Direct injection copies same-index source KV into target because this experiment
+    # is restricted to frozen Qwen pairs with matching KV head geometry.
+    direct_vals = [
+        _variant_loss(
+            source_model,
+            target_model,
+            artifact,
+            residual,
+            source_rope,
+            target_rope,
+            sample.to(device),
+            rollout_steps,
+            "direct",
+        )
+        for sample in samples
+    ]
+    ridge_vals = [
+        _variant_loss(
+            source_model,
+            target_model,
+            artifact,
+            residual,
+            source_rope,
+            target_rope,
+            sample.to(device),
+            rollout_steps,
+            "ridge",
+        )
+        for sample in samples
+    ]
+    residual_vals = [
+        _variant_loss(
+            source_model,
+            target_model,
+            artifact,
+            residual,
+            source_rope,
+            target_rope,
+            sample.to(device),
+            rollout_steps,
+            "residual",
+        )
+        for sample in samples
+    ]
+    return EvalSummary(
+        direct_kl32=sum(float(v[0].item()) for v in direct_vals) / len(direct_vals),
+        ridge_kl32=sum(float(v[0].item()) for v in ridge_vals) / len(ridge_vals),
+        residual_kl32=sum(float(v[0].item()) for v in residual_vals)
+        / len(residual_vals),
+        direct_top1=sum(v[1] for v in direct_vals) / len(direct_vals),
+        ridge_top1=sum(v[1] for v in ridge_vals) / len(ridge_vals),
+        residual_top1=sum(v[1] for v in residual_vals) / len(residual_vals),
+    )
+
+
+def _variant_loss(
+    source_model: Any,
+    target_model: Any,
+    artifact: TransferMapArtifact,
+    residual: SameLayerLowRankKVResidual,
+    source_rope: RopeAdapter,
+    target_rope: RopeAdapter,
+    input_ids: Any,
+    rollout_steps: int,
+    variant: str,
+) -> tuple[Any, float]:
+    with residual.torch.no_grad():
+        prefix = input_ids[:, :-1]
+        boundary = input_ids[:, -1:]
+        src = source_model(input_ids=prefix, use_cache=True)
+        oracle_prefill = target_model(input_ids=input_ids, use_cache=True)
+        positions = residual.torch.arange(prefix.shape[1], device=input_ids.device)
+        if variant in {"direct", "residual"}:
+            cache = tuple(
+                CacheLayer(keys=k, values=v)
+                for k, v in to_legacy_cache(src.past_key_values)[
+                    : len(artifact.layer_maps)
+                ]
+            )
+        elif variant == "ridge":
+            cache = map_source_cache_to_target_cache(
+                src.past_key_values,
+                artifact,
+                positions=positions,
+                source_rope=source_rope,
+                target_rope=target_rope,
+            )
+        else:
+            raise ValueError(f"unknown variant: {variant}")
+        if variant == "residual":
+            cache = apply_residual(
+                cache,
+                residual,
+                positions=positions,
+                source_rope=source_rope,
+                target_rope=target_rope,
+            )
+        oracle_logits, candidate_logits = _oracle_forced_candidate_logits(
+            target_model,
+            oracle_prefill.logits[:, -1, :],
+            oracle_prefill.past_key_values,
+            cache,
+            boundary,
+            steps=rollout_steps,
+        )
+    return oracle_forced_kl32(candidate_logits, oracle_logits), top1_agreement(
+        candidate_logits, oracle_logits
+    )
+
+
+def _load_token_samples(
+    cfg: Any, tokenizer: Any, count: int, max_seq_len: int
+) -> list[Any]:
+    from datasets import load_dataset
+
+    if cfg.data is None:
+        raise ValueError("config must include data.calibration")
+    pin = cfg.data.calibration
+    ds = load_dataset(pin.dataset_id, pin.name, split=pin.split, revision=pin.revision)
+    samples = []
+    for row in ds:
+        text = str(row[pin.text_key])
+        ids = tokenizer(
+            text, return_tensors="pt", truncation=True, max_length=max_seq_len
+        ).input_ids
+        if ids.shape[1] > 1:
+            samples.append(ids)
+        if len(samples) >= count:
+            break
+    if len(samples) < count:
+        raise ValueError(f"only loaded {len(samples)} usable samples, need {count}")
+    return samples
+
+
+def _model_pin(pin: Any) -> PinnedCheckpoint:
+    return PinnedCheckpoint(
+        model_id=pin.model_id,
+        revision=pin.revision,
+    )
+
+
+def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--mapper", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, default=_default_output_dir())
+    parser.add_argument("--rank", type=int, default=8)
+    parser.add_argument("--train-samples", type=int, default=64)
+    parser.add_argument("--val-samples", type=int, default=16)
+    parser.add_argument("--steps", type=int, default=200)
+    parser.add_argument("--rollout-steps", type=int, default=32)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--weight-decay", type=float, default=0.0)
+    parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--max-seq-len", type=int, default=256)
+    parser.add_argument("--eval-every", type=int, default=25)
+    parser.add_argument("--save-every", type=int, default=25)
+    parser.add_argument("--seed", type=int, default=20260815)
+    parser.add_argument("--no-resume", dest="resume", action="store_false")
+    parser.add_argument("--device")
+    parser.add_argument("--dtype")
+    parser.add_argument("--local-files-only", action="store_true", default=None)
+    ns = parser.parse_args(argv)
+    return RolloutResidualConfig(**vars(ns))
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    summary = run(parse_args(argv))
+    print(json.dumps(asdict(summary), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
