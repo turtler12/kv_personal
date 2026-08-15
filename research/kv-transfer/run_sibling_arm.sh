@@ -56,6 +56,14 @@ raise SystemExit(0 if json.load(open(sys.argv[1], encoding="utf-8")).get("passed
 PY
 }
 
+evaluation_complete() {
+  [[ -f "$RUN_DIR/evaluation.json" && -f "$RUN_DIR/evaluation/progress.json" ]] || return 1
+  "${PY[@]}" - "$RUN_DIR/evaluation/progress.json" <<'PY'
+import json, sys
+raise SystemExit(0 if json.load(open(sys.argv[1], encoding="utf-8")).get("status") == "complete" else 1)
+PY
+}
+
 run_stage() {
   local stage="$1"
   if stage_passed "$stage"; then
@@ -82,13 +90,21 @@ write_checksums() {
     cd "$RUN_DIR"
     find . -type f \
       ! -path './captures/*' \
+      ! -path './logs/console.log' \
+      ! -path './logs/stage-ledger.jsonl' \
+      ! -path './launcher.log' \
+      ! -path './campaign.pid' \
       ! -name 'SHA256SUMS.intermediate' \
       -print0 | sort -z | xargs -0 sha256sum
   ) > "$RUN_DIR/logs/SHA256SUMS.intermediate"
 }
 
 ledger campaign started "gpu=$GPU config=$CONFIG"
-"${PY[@]}" - "$CONFIG" "$RUN_DIR/logs/frozen-inputs.json" "$ROOT/configs/kv-transfer/qwen3-4b-instruct-thinking-sibling-protocol.json" <<'PY'
+FROZEN_INPUTS="$RUN_DIR/logs/frozen-inputs.json"
+if [[ -f "$FROZEN_INPUTS" ]]; then
+  FROZEN_INPUTS="$RUN_DIR/logs/frozen-inputs-resume.json"
+fi
+"${PY[@]}" - "$CONFIG" "$FROZEN_INPUTS" "$ROOT/configs/kv-transfer/qwen3-4b-instruct-thinking-sibling-protocol.json" <<'PY'
 import hashlib, json, pathlib, sys
 config, output, protocol = map(pathlib.Path, sys.argv[1:])
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -107,17 +123,22 @@ for stage in doctor stage0 smoke controls capture fit; do
  done
 
 # A failed quality gate is a scientific result if evaluation.json was completed.
-ledger evaluate started "quality failure is nonfatal when evaluation.json is complete"
-set +e
-"${PY[@]}" -m router.research.real_kv_transfer \
-  --config "$CONFIG" --run-dir "$RUN_DIR" --json evaluate
-evaluation_rc=$?
-set -e
-if [[ -f "$RUN_DIR/evaluation.json" ]]; then
-  ledger evaluate complete "exit_code=$evaluation_rc"
+if evaluation_complete; then
+  evaluation_rc=0
+  ledger evaluate skipped "existing complete evaluation artifacts"
 else
-  ledger evaluate failed "exit_code=$evaluation_rc and no evaluation.json"
-  exit "$evaluation_rc"
+  ledger evaluate started "quality failure is nonfatal when evaluation.json is complete"
+  set +e
+  "${PY[@]}" -m router.research.real_kv_transfer \
+    --config "$CONFIG" --run-dir "$RUN_DIR" --json evaluate
+  evaluation_rc=$?
+  set -e
+  if evaluation_complete; then
+    ledger evaluate complete "exit_code=$evaluation_rc"
+  else
+    ledger evaluate failed "exit_code=$evaluation_rc and evaluation artifacts incomplete"
+    exit "$evaluation_rc"
+  fi
 fi
 write_checksums
 
@@ -131,7 +152,7 @@ ledger forced_replay started "selected_k=$SELECTED_K"
   --config "$CONFIG" \
   --run-dir "$RUN_DIR" \
   --output "$RUN_DIR/diagnostics/k-replay.json" \
-  --count 48 \
+  --count 28 \
   --chunk-offset 0 \
   --dataset-split validation \
   --baseline-k "$SELECTED_K" \

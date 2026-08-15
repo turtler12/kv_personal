@@ -158,6 +158,24 @@ def test_sibling_configs_pin_bidirectional_exact_architecture_pair() -> None:
     assert freshness["prior_manifest_check"]["candidate_hashes_unique"] is True
     assert len(freshness["chunks"]) == 100
 
+    protocol = json.loads(
+        (root / "qwen3-4b-instruct-thinking-sibling-protocol.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    complete_chunks = (
+        freshness["selection"]["total_split_tokens"]
+        // freshness["selection"]["chunk_tokens"]
+    )
+    replay_count = protocol["evaluation"]["forced_replay_prompts"]
+    assert replay_count == complete_chunks - freshness["selection"]["chunk_count"] == 28
+    assert protocol["post_launch_operational_amendment"]["replay_started_before_amendment"] is False
+
+    launcher = (root.parents[1] / "research" / "kv-transfer" / "run_sibling_arm.sh").read_text(
+        encoding="utf-8"
+    )
+    assert "--count 28" in launcher
+
 
 @pytest.mark.parametrize(
     ("bad_yaml", "message"),

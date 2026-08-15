@@ -48,7 +48,8 @@ Each arm evaluates oracle target prefill, exact target-cache reinjection, unmapp
   amendment was necessary because test offset 512 has no complete chunks and every
   feasible 100-chunk test window overlaps retained manifests.
 - 100 next-token/PPL/rollout samples, 128-token free rollouts
-- 48-sample forced replay at steps 1, 8, and 32
+- 28-sample forced replay at steps 1, 8, and 32, using every complete
+  validation chunk left after the 100-sample primary evaluation
 - HellaSwag and PIQA retention reported alongside trajectory fidelity
 - Latency runs only after the strict trajectory gate passes
 - Blind judged-quality track reported separately and never substituted for the strict gate
@@ -62,8 +63,15 @@ Each arm evaluates oracle target prefill, exact target-cache reinjection, unmapp
 | Locked CUDA environment | Python 3.12.13, PyTorch 2.9.1+cu128, Transformers 4.57.3 |
 | Prior remote repository | Preserved and untouched because it has uncommitted hidden-anchor work |
 | Deployment plan | Fresh clone from the frozen local commit |
-| Missing model snapshots | Instruct-2507 and Thinking-2507 require one-time download before `local_files_only` runs |
+| Model snapshots | Prefetched at both pinned revisions before launch; evidence is preserved in `/home/ubuntu/kv-runs/sibling-20260815T052800Z/prefetch.log` |
 | Fresh evaluation slice | WikiText-103 validation offset 0 supplies 100 unique 2,048-token chunks; intersection with 700 retained hashes = 0; aggregate hash `b047071269a29f77…` |
+
+For a fresh host, reproduce the prefetch before either local-only arm:
+
+```bash
+research/kv-transfer/.venv/bin/python research/kv-transfer/prefetch_sibling_models.py \
+  --output /path/to/campaign/prefetch.json
+```
 
 ## Intermediate stage ledger
 
@@ -74,6 +82,10 @@ Each arm evaluates oracle target prefill, exact target-cache reinjection, unmapp
 | Both directions, attempt 1 | doctor + stage0 | passed | H100 environment and deterministic toy controls passed | `/home/ubuntu/kv-runs/sibling-20260815T052800Z/*/stages/` |
 | Both directions, attempt 1 | smoke | stopped before measurement | Loader still pinned every Qwen3 checkpoint to the base model's 40,960-token context and rejected the verified 2507 value 262,144. No model output was measured. | `/home/ubuntu/kv-runs/sibling-20260815T052800Z/*/logs/stage-ledger.jsonl` |
 | Both directions, attempt 2 | preflight | pending | Add checkpoint-specific RoPE/context metadata, revalidate, and deploy a new clean commit/run directory | pending |
+| Both directions, attempt 2 | smoke + controls | passed | Exact sibling geometry accepted; chat-template waiver backed by identical raw tokenizer hashes; negative controls passed | `/home/ubuntu/kv-runs/sibling-20260815T053200Z/*/stages/` |
+| Both directions, attempt 2 | capture + fit | passed | Exact source layer ranked first for all 36 target layers in both directions; selected k=8 in both arms | `/home/ubuntu/kv-runs/sibling-20260815T053200Z/*/fit/` |
+| Both directions, attempt 2 | evaluation | running | 100-sample fresh primary evaluation in progress | `/home/ubuntu/kv-runs/sibling-20260815T053200Z/*/evaluation/progress.json` |
+| Both directions, attempt 2 | forced replay amendment | frozen before replay | Validation contains 128 complete chunks; after primary chunks 0–99, exactly 28 disjoint chunks remain. Replay count corrected from infeasible 48 to 28 without changing primary measurement. | `configs/kv-transfer/qwen3-4b-instruct-thinking-sibling-protocol.json` |
 
 ## Decision interpretation
 

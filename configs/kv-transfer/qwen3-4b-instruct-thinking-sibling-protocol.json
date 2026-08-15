@@ -8,6 +8,12 @@
     "measurement_started_before_amendment": false,
     "freshness_evidence": "configs/kv-transfer/qwen3-4b-instruct-thinking-freshness.json"
   },
+  "post_launch_operational_amendment": {
+    "amended_at_utc": "2026-08-15T05:54:00Z",
+    "reason": "The 262210-token validation split has 128 complete chunks. Primary evaluation consumes chunks 0-99, leaving exactly 28 hash-disjoint complete chunks for replay. Before replay began, its count was reduced from the infeasible 48 to all 28 remaining chunks. Primary evaluation, model fitting, thresholds, and decision rules are unchanged.",
+    "primary_measurement_changed": false,
+    "replay_started_before_amendment": false
+  },
   "status": "frozen",
   "objective": "Isolate fine-tune representation drift by transferring KV caches bidirectionally between exact-architecture Qwen3-4B Instruct and Thinking siblings.",
   "rationale": {
@@ -93,7 +99,7 @@
     "continuation_tokens": 1024,
     "rollout_prompts": 100,
     "rollout_tokens": 128,
-    "forced_replay_prompts": 48,
+    "forced_replay_prompts": 28,
     "forced_checkpoints": [1, 8, 32],
     "freshness_rule": "All 100 token hashes must be unique and have zero intersection with the 700 hashes in retained prior result manifests before evaluation begins.",
     "reserved_wikitext2_test_chunks_100_143_untouched": true
