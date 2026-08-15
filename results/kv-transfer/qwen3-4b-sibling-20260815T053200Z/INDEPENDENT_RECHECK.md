@@ -28,7 +28,7 @@ The generated `run_manifest.json` files contain `environment.git_revision: null`
 - exact frozen configs and protocol are retained under `repro/`;
 - the result commit `d10b303` is an ancestor of the independently audited snapshot commit `768e226`.
 
-Future campaigns should fail the launch or emit an explicit warning when the run manifest cannot resolve a Git revision.
+The follow-through patch now resolves Git from the pipeline module's checkout rather than from the launcher's process working directory, with regression coverage that changes the process directory before capture. This cannot retroactively populate the two original manifests, so their limitation remains disclosed here. Future campaigns will retain the revision whenever the loaded module belongs to a Git checkout.
 
 ## Independent conclusion
 

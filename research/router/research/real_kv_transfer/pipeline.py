@@ -1154,6 +1154,7 @@ def _environment_metadata() -> dict[str, Any]:
             ("git", "rev-parse", "HEAD"),
             check=True,
             capture_output=True,
+            cwd=Path(__file__).resolve().parent,
             text=True,
             timeout=10,
         ).stdout.strip()

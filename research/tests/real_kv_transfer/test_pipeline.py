@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+import router.research.real_kv_transfer.pipeline as pipeline_module
 from router.research.real_kv_transfer.artifacts import write_artifact_json
 from router.research.real_kv_transfer.config import load_config
 from router.research.real_kv_transfer.pipeline import (
@@ -14,6 +15,7 @@ from router.research.real_kv_transfer.pipeline import (
     RealKvTransferPipeline,
     _benchmark_cache_shard_write,
     _decode_boundary,
+    _environment_metadata,
     _expected_qwen3_layer_count,
     _expected_qwen3_positional_config,
 )
@@ -53,6 +55,39 @@ def test_supported_qwen3_checkpoints_pin_real_positional_geometry() -> None:
     assert _expected_qwen3_positional_config("Qwen/Qwen3-4B-Thinking-2507") == expected_2507
     with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
         _expected_qwen3_positional_config("Qwen/Qwen3-unknown")
+
+
+def test_environment_metadata_resolves_git_from_module_checkout(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls: list[tuple[tuple[str, ...], dict[str, object]]] = []
+
+    class CompletedProcess:
+        stdout = "abc123\n"
+
+    def fake_run(command: tuple[str, ...], **kwargs: object) -> CompletedProcess:
+        calls.append((command, kwargs))
+        return CompletedProcess()
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(pipeline_module.subprocess, "run", fake_run)
+
+    metadata = _environment_metadata()
+
+    assert metadata["git_revision"] == "abc123"
+    assert calls == [
+        (
+            ("git", "rev-parse", "HEAD"),
+            {
+                "check": True,
+                "capture_output": True,
+                "cwd": Path(pipeline_module.__file__).resolve().parent,
+                "text": True,
+                "timeout": 10,
+            },
+        )
+    ]
 
 
 def test_pipeline_accepts_legacy_manifest_with_implicit_float32_solve(
