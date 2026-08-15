@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "aggregate_recomputed": true,
+    "missing_required_results": {
+      "direct": [],
+      "mapped": [],
+      "no_context": [],
+      "target_native": []
+    },
+    "result_rows": 160,
+    "rows_per_variant": {
+      "direct": 40,
+      "mapped": 40,
+      "no_context": 40,
+      "target_native": 40
+    },
+    "unique_cases": 40
+  },
+  "observations": {
+    "direct_continuation_token_agreement": 0.03451023438814897,
+    "interpretation": "floor-limited because native Thinking passes 4/40 and truncates 35/40 at 512 tokens",
+    "mapped_continuation_token_agreement": 0.06386497558849673,
+    "native_pass_rate": 0.1,
+    "native_truncation_rate": 0.875
+  },
+  "schema_version": "kv-transfer-functional-independent-check/v1"
+}
