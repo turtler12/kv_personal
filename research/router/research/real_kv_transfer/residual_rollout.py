@@ -513,7 +513,10 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             "schema_version": "kv-transfer-residual-samples/v1",
             "train": [_tensor_sha256(sample) for sample in train_samples],
             "validation": [_tensor_sha256(sample) for sample in val_samples],
-            "final": [sample_id for sample_id, _sample in final_samples],
+            "final": [
+                {"sample_id": sample_id, "sha256": _tensor_sha256(sample)}
+                for sample_id, sample in final_samples
+            ],
             "final_chunk_offset": args.final_chunk_offset,
         },
     )

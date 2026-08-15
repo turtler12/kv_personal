@@ -10,9 +10,10 @@ from router.research.real_kv_transfer.residual_rollout import (
     SameLayerLowRankKVResidual,
     append_jsonl_atomic,
     apply_residual,
-    oracle_forced_kl32,
-    save_checkpoint,
     load_checkpoint,
+    oracle_forced_kl32,
+    parse_args,
+    save_checkpoint,
 )
 
 
@@ -39,10 +40,13 @@ class ScalingRope:
         return keys * 2.0
 
 
-def test_zero_b_initialization_is_exact_identity_and_uses_rope_for_key_delta() -> None:
+@pytest.mark.parametrize("kind", ["linear", "quadratic"])
+def test_zero_output_initialization_is_exact_identity_and_uses_rope_for_key_delta(
+    kind: str,
+) -> None:
     torch.manual_seed(0)
     residual = SameLayerLowRankKVResidual(
-        torch=torch, layers=1, heads=2, head_dim=3, rank=2
+        torch=torch, layers=1, heads=2, head_dim=3, rank=2, kind=kind
     )
     layer = CacheLayer(
         keys=torch.randn(1, 2, 4, 3),
@@ -86,6 +90,61 @@ def test_low_rank_identity_initialization_has_trainable_gradient_path() -> None:
     assert residual.value_b.grad.abs().sum() > 0
 
 
+def test_quadratic_residual_has_pairwise_interaction_and_gradient_path() -> None:
+    residual = SameLayerLowRankKVResidual(
+        torch=torch,
+        layers=1,
+        heads=1,
+        head_dim=2,
+        rank=1,
+        kind="quadratic",
+    )
+    residual.key_a.data.copy_(torch.tensor([[[[1.0], [0.0]]]]))
+    residual.key_b.data.copy_(torch.tensor([[[[0.0], [1.0]]]]))
+    residual.key_out.data.copy_(torch.tensor([[[[1.0, 0.0]]]]))
+
+    one = CacheLayer(
+        keys=torch.tensor([[[[2.0, 3.0]]]]),
+        values=torch.zeros(1, 1, 1, 2),
+    )
+    two = CacheLayer(
+        keys=2 * one.keys,
+        values=one.values,
+    )
+    (out_one,) = apply_residual(
+        (one,),
+        residual,
+        positions=torch.arange(1),
+        source_rope=None,
+        target_rope=None,
+    )
+    (out_two,) = apply_residual(
+        (two,),
+        residual,
+        positions=torch.arange(1),
+        source_rope=None,
+        target_rope=None,
+    )
+
+    delta_one = out_one.keys - one.keys
+    delta_two = out_two.keys - two.keys
+    assert torch.equal(delta_one, torch.tensor([[[[6.0, 0.0]]]]))
+    assert torch.equal(delta_two, 4 * delta_one)
+
+    residual.key_out.data.zero_()
+    residual.value_out.data.zero_()
+    identity_out = apply_residual(
+        (one,),
+        residual,
+        positions=torch.arange(1),
+        source_rope=None,
+        target_rope=None,
+    )[0]
+    (identity_out.keys.sum() + identity_out.values.sum()).backward()
+    assert residual.key_out.grad is not None
+    assert residual.key_out.grad.abs().sum() > 0
+
+
 def test_oracle_forced_kl32_zero_for_identical_logits() -> None:
     logits = torch.randn(2, 32, 11)
     assert oracle_forced_kl32(logits, logits).item() == pytest.approx(0.0, abs=1e-7)
@@ -115,3 +174,52 @@ def test_checkpoint_round_trip_and_jsonl(tmp_path: Path) -> None:
     append_jsonl_atomic(metrics, {"step": 1, "kl32": 0.5})
     append_jsonl_atomic(metrics, {"step": 2, "kl32": 0.25})
     assert metrics.read_text().count("\n") == 2
+
+
+def test_checkpoint_rejects_different_residual_architecture(tmp_path: Path) -> None:
+    linear = SameLayerLowRankKVResidual(
+        torch=torch, layers=1, heads=1, head_dim=2, rank=1, kind="linear"
+    )
+    linear_optimizer = torch.optim.AdamW(linear.parameters(), lr=0.01)
+    checkpoint = tmp_path / "checkpoint.pt"
+    save_checkpoint(
+        checkpoint,
+        torch=torch,
+        residual=linear,
+        optimizer=linear_optimizer,
+        step=1,
+    )
+    quadratic = SameLayerLowRankKVResidual(
+        torch=torch, layers=1, heads=1, head_dim=2, rank=1, kind="quadratic"
+    )
+    quadratic_optimizer = torch.optim.AdamW(quadratic.parameters(), lr=0.01)
+
+    with pytest.raises(ValueError, match="architecture"):
+        load_checkpoint(
+            checkpoint,
+            torch=torch,
+            residual=quadratic,
+            optimizer=quadratic_optimizer,
+        )
+
+
+def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() -> None:
+    defaults = parse_args(["--config", "config.yaml", "--mapper", "mapper.bin"])
+    assert defaults.residual_kind == "linear"
+    assert defaults.final_samples == 28
+    assert defaults.final_chunk_offset == 100
+
+    quadratic = parse_args(
+        [
+            "--config",
+            "config.yaml",
+            "--mapper",
+            "mapper.bin",
+            "--residual-kind",
+            "quadratic",
+            "--final-samples",
+            "0",
+        ]
+    )
+    assert quadratic.residual_kind == "quadratic"
+    assert quadratic.final_samples == 0
