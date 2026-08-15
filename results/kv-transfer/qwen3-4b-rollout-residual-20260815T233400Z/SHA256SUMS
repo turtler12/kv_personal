@@ -1,3 +1,4 @@
+803d43b12547ec79f0a18217dabd19de9b8d5399972a7ffcd15023a342d73b28  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/.gitignore
 52d4ed98dbdcafadcfae9ff5d02088716847c1538d135c3061a0900e07ebf6ec  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/CODE_COMMIT
 b3133c86b843e66e5ab47d93d7094c973d964c9bca6cc0f1b18c6dfafd6b85b9  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/figures/final-kl32-comparison.png
 e0c9fdaa4fc5dc31741332d1526c50e5d5f689ed04c1eb36b626b79f9adf515d  results/kv-transfer/qwen3-4b-rollout-residual-20260815T233400Z/figures/final-paired-ridge-vs-residual.png
