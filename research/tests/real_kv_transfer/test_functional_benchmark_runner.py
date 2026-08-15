@@ -16,7 +16,13 @@ from router.research.real_kv_transfer.functional_benchmark_runner import (
     extract_final_response,
     run_cases,
 )
-from router.research.real_kv_transfer.mapper import CacheLayer, TransferMapArtifact
+from router.research.real_kv_transfer.mapper import (
+    CacheLayer,
+    LinearHeadMap,
+    TargetLayerMap,
+    TransferMapArtifact,
+)
+from router.research.real_kv_transfer.modeling import QwenRotaryAdapter
 
 torch = pytest.importorskip("torch")
 
@@ -221,3 +227,87 @@ def test_real_runner_boundary_four_arms_and_resume(
     assert public_output["complete"] is True
     assert public_output["result_count"] == 160
     assert json.loads(report_path.read_text())["result_count"] == 160
+
+
+def test_real_qwen3_dynamic_cache_end_to_end(tmp_path: Path) -> None:
+    transformers = pytest.importorskip("transformers")
+    config = transformers.Qwen3Config(
+        vocab_size=64,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=1,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        head_dim=8,
+        max_position_embeddings=1024,
+        rope_theta=1_000_000.0,
+        bos_token_id=1,
+        eos_token_id=2,
+        pad_token_id=0,
+    )
+    torch.manual_seed(7)
+    source = transformers.Qwen3ForCausalLM(config).eval()
+    target = transformers.Qwen3ForCausalLM(config).eval()
+    target.load_state_dict(source.state_dict())
+
+    def head_map(head: int, kind: str) -> LinearHeadMap:
+        weights = torch.zeros((16, 8))
+        weights[head * 8 : (head + 1) * 8] = torch.eye(8)
+        return LinearHeadMap(
+            weights=weights,
+            x_mean=torch.zeros(16),
+            y_mean=torch.zeros(8),
+            source_layers=(0,),
+            target_layer=0,
+            target_head=head,
+            kind=cast(Any, kind),
+            ridge_lambda=0.0,
+        )
+
+    layer_map = TargetLayerMap(
+        target_layer=0,
+        source_layers=(0,),
+        key_maps=tuple(head_map(head, "key") for head in range(2)),
+        value_maps=tuple(head_map(head, "value") for head in range(2)),
+    )
+    mapper = TransferMapArtifact(
+        source_model_id="tiny-qwen-source",
+        source_revision="a" * 40,
+        target_model_id="tiny-qwen-target",
+        target_revision="b" * 40,
+        layer_maps=(layer_map,),
+        source_kv_heads=2,
+        head_dim=8,
+    )
+    cases = read_jsonl(CASES_PATH)
+    rows = run_cases(
+        cases=cases,
+        results_path=tmp_path / "real-transformers-results.jsonl",
+        source_model=source,
+        target_model=target,
+        source_tokenizer=_Tokenizer(),
+        target_tokenizer=_Tokenizer(),
+        mapper=mapper,
+        source_rope=QwenRotaryAdapter(source),
+        target_rope=QwenRotaryAdapter(target),
+        source_model_id="tiny-qwen-source",
+        source_revision="a" * 40,
+        target_model_id="tiny-qwen-target",
+        target_revision="b" * 40,
+        mapper_path="in-memory-identity",
+        mapper_sha256=mapper.digest(),
+        runtime_dtype="float32",
+        attention_implementation="sdpa",
+        torch_version=str(torch.__version__),
+        transformers_version=str(transformers.__version__),
+        max_new_tokens=1,
+    )
+
+    report = evaluate(cases, rows)
+
+    assert report["result_count"] == 160
+    assert all(not missing for missing in report["missing_required_results"].values())
+    for variant in ("direct", "mapped"):
+        fidelity = report["native_cache_fidelity"][variant]
+        assert fidelity["native_first_token_agreement"]["rate"] == 1.0
+        assert fidelity["native_continuation_token_agreement_mean"] == 1.0
