@@ -46,6 +46,21 @@ These metrics compare generated behavior, not only whether the final answer pass
 
 The probe-only `no_context` arm scored 0.6% with a 0.0% strict pass rate. A high score here would mean some cases do not actually test cache memory.
 
+## Acceptance verification
+
+Each requested output was exercised through the real public benchmark/report interfaces rather than a mock or copied fixture.
+
+| Requirement | Acceptance check | Observed result |
+|---|---|---|
+| Thinking fully prefills itself | Real H100 runner produced every `target_native` case | 40/40 rows; 11.9% mean score; 10.0% pass; 35/40 truncated |
+| Thinking uses mapped Instruct KV | Real runner loaded the retained k=8 mapper (`d30d77e…`) and produced every `mapped` case | 40/40 rows; 11.9% mean score; 10.0% pass; 34/40 truncated |
+| Thinking directly reuses Instruct KV | Real runner produced every `direct` case without mapping | 40/40 rows; 11.9% mean score; 10.0% pass; 32/40 truncated |
+| Markdown comparison | Public `functional_benchmark_report` CLI regenerated the report from the 160 raw rows | CLI exited successfully; all requested tables and interpretation are present |
+| Graph | The report's relative image link was resolved and decoded, then regenerated through the public CLI | PNG is 2860×1228; regenerated pixels are identical |
+| Integrity and completeness | Recomputed arm counts, task means, pass rates, missing-case sets, and SHA-256 manifest | 40 rows per arm, no missing cases, all checks passed |
+
+**Acceptance observation:** the requested workflow and artifacts are complete, but the experiment does not establish that one cache path is better. The formal scores tie, and the native reference itself is floor-limited. Mapped has higher continuation-token agreement with native than direct (6.4% vs 3.5%), while direct has three fewer truncations than native; neither difference is an end-task-quality win under this benchmark.
+
 ## Failed and truncated cases
 
 | Cache path | Failed | Truncated |

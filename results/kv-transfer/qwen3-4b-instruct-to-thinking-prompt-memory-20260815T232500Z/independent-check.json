@@ -1,4 +1,37 @@
 {
+  "acceptance": {
+    "graph_dimensions": [
+      2860,
+      1228
+    ],
+    "graph_relative_link_resolved": true,
+    "outcome": "Artifacts satisfy the request. No cache path is demonstrably better because native Thinking is floor-limited at 512 tokens.",
+    "public_report_cli": "passed",
+    "regenerated_graph_pixels_identical": true,
+    "requirement_trace": {
+      "direct_prefill": {
+        "observed": "11.9% mean, 10.0% pass, 32 truncations",
+        "rows": 40
+      },
+      "graph": {
+        "decodable": true,
+        "embedded": true,
+        "exists": true
+      },
+      "mapped_prefill": {
+        "observed": "11.9% mean, 10.0% pass, 34 truncations",
+        "rows": 40
+      },
+      "markdown": {
+        "exists": true,
+        "public_cli_regenerated": true
+      },
+      "native_prefill": {
+        "observed": "11.9% mean, 10.0% pass, 35 truncations",
+        "rows": 40
+      }
+    }
+  },
   "checks": {
     "aggregate_recomputed": true,
     "missing_required_results": {
