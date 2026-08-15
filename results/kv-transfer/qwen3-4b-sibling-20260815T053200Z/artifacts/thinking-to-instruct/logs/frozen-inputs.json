@@ -1,0 +1,6 @@
+{
+  "config_path": "/home/ubuntu/kv_cache_sibling_69b1708/configs/kv-transfer/qwen3-4b-thinking-2507-to-instruct-2507.yaml",
+  "config_sha256": "41f8d1d557d1547f3b80e3a5a057df7410caf2f0d054ec797f45d37764edd2c5",
+  "protocol_path": "/home/ubuntu/kv_cache_sibling_69b1708/configs/kv-transfer/qwen3-4b-instruct-thinking-sibling-protocol.json",
+  "protocol_sha256": "9e5d9b9f6a819f4a7172f4ff9bc4fe9f3767ec74a4e44598b8198025387fc010"
+}

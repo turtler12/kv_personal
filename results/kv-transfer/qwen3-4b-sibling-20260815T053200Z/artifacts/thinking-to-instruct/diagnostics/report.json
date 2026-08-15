@@ -1,0 +1,36 @@
+{
+  "interventions": null,
+  "recommended_branch": "intervention_pending",
+  "replay": {
+    "baseline_k": 8,
+    "baseline_multistep_kl_mean": 0.08493628251124594,
+    "complete": true,
+    "paired_delta_to_baseline_mean": 0.0,
+    "primary_metric": "multistep_kl",
+    "sample_count": 28,
+    "selected_k": 8,
+    "selected_multistep_kl_mean": 0.08493628251124594,
+    "status": "complete"
+  },
+  "schema_version": "kv-transfer-diagnostic-report/v1",
+  "stages": [
+    {
+      "decision": "Proceed with completed-measurement claims only.",
+      "hypothesis": "A diagnostic narrative can only make claims backed by completed measured artifacts.",
+      "name": "artifact_readiness",
+      "observation": "Replay status is 'complete'; no intervention artifact was supplied."
+    },
+    {
+      "decision": "Replay does not support selection_fix; selected k is unchanged, non-improving, or lacks a paired multistep KL improvement.",
+      "hypothesis": "Selected k should improve paired multistep KL against the explicit replay baseline.",
+      "name": "k_replay_selection",
+      "observation": "Selected k=8 is compared to baseline k=8 with paired multistep KL aggregate: selected mean=0.08493628251124594, baseline mean=0.08493628251124594, paired delta=0.0."
+    },
+    {
+      "decision": "intervention_pending",
+      "hypothesis": "The next research branch should follow the first unresolved failure mode.",
+      "name": "recommended_branch",
+      "observation": "Replay and intervention summaries route to intervention_pending."
+    }
+  ]
+}

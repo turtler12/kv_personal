@@ -1,0 +1,30 @@
+{"detail": "gpu=1 config=/home/ubuntu/kv_cache_sibling_69b1708/configs/kv-transfer/qwen3-4b-thinking-2507-to-instruct-2507.yaml", "stage": "campaign", "status": "started", "timestamp_utc": "2026-08-15T05:32:16.827408+00:00"}
+{"detail": "", "stage": "doctor", "status": "started", "timestamp_utc": "2026-08-15T05:32:16.877107+00:00"}
+{"detail": "", "stage": "doctor", "status": "passed", "timestamp_utc": "2026-08-15T05:32:18.893147+00:00"}
+{"detail": "", "stage": "stage0", "status": "started", "timestamp_utc": "2026-08-15T05:32:18.920658+00:00"}
+{"detail": "", "stage": "stage0", "status": "passed", "timestamp_utc": "2026-08-15T05:32:19.844996+00:00"}
+{"detail": "", "stage": "smoke", "status": "started", "timestamp_utc": "2026-08-15T05:32:19.872854+00:00"}
+{"detail": "", "stage": "smoke", "status": "passed", "timestamp_utc": "2026-08-15T05:32:43.787612+00:00"}
+{"detail": "", "stage": "controls", "status": "started", "timestamp_utc": "2026-08-15T05:32:43.882136+00:00"}
+{"detail": "", "stage": "controls", "status": "passed", "timestamp_utc": "2026-08-15T05:32:50.553278+00:00"}
+{"detail": "", "stage": "capture", "status": "started", "timestamp_utc": "2026-08-15T05:32:50.714083+00:00"}
+{"detail": "", "stage": "capture", "status": "passed", "timestamp_utc": "2026-08-15T05:36:39.055504+00:00"}
+{"detail": "", "stage": "fit", "status": "started", "timestamp_utc": "2026-08-15T05:36:39.228207+00:00"}
+{"detail": "", "stage": "fit", "status": "passed", "timestamp_utc": "2026-08-15T05:41:10.475591+00:00"}
+{"detail": "quality failure is nonfatal when evaluation.json is complete", "stage": "evaluate", "status": "started", "timestamp_utc": "2026-08-15T05:41:43.192043+00:00"}
+{"detail": "exit_code=1", "stage": "evaluate", "status": "complete", "timestamp_utc": "2026-08-15T06:27:10.938119+00:00"}
+{"detail": "selected_k=8", "stage": "forced_replay", "status": "started", "timestamp_utc": "2026-08-15T06:27:43.519623+00:00"}
+{"detail": "gpu=1 config=/home/ubuntu/kv_cache_sibling_e386d55/configs/kv-transfer/qwen3-4b-thinking-2507-to-instruct-2507.yaml", "stage": "campaign", "status": "started", "timestamp_utc": "2026-08-15T06:28:28.005256+00:00"}
+{"detail": "existing passed artifact", "stage": "doctor", "status": "skipped", "timestamp_utc": "2026-08-15T06:28:28.073920+00:00"}
+{"detail": "gpu=1 config=/home/ubuntu/kv_cache_sibling_e386d55/configs/kv-transfer/qwen3-4b-thinking-2507-to-instruct-2507.yaml", "stage": "campaign", "status": "started", "timestamp_utc": "2026-08-15T06:28:32.011179+00:00"}
+{"detail": "existing passed artifact", "stage": "doctor", "status": "skipped", "timestamp_utc": "2026-08-15T06:28:32.080059+00:00"}
+{"detail": "existing passed artifact", "stage": "stage0", "status": "skipped", "timestamp_utc": "2026-08-15T06:29:00.628584+00:00"}
+{"detail": "existing passed artifact", "stage": "smoke", "status": "skipped", "timestamp_utc": "2026-08-15T06:29:33.290321+00:00"}
+{"detail": "existing passed artifact", "stage": "controls", "status": "skipped", "timestamp_utc": "2026-08-15T06:30:05.908572+00:00"}
+{"detail": "existing passed artifact", "stage": "capture", "status": "skipped", "timestamp_utc": "2026-08-15T06:30:38.547805+00:00"}
+{"detail": "existing passed artifact", "stage": "fit", "status": "skipped", "timestamp_utc": "2026-08-15T06:31:11.122445+00:00"}
+{"detail": "existing complete evaluation artifacts", "stage": "evaluate", "status": "skipped", "timestamp_utc": "2026-08-15T06:31:43.693166+00:00"}
+{"detail": "selected_k=8", "stage": "forced_replay", "status": "started", "timestamp_utc": "2026-08-15T06:32:16.338180+00:00"}
+{"detail": "selected_k=8", "stage": "forced_replay", "status": "complete", "timestamp_utc": "2026-08-15T06:42:31.525929+00:00"}
+{"detail": "", "stage": "diagnostic_report", "status": "complete", "timestamp_utc": "2026-08-15T06:42:31.591214+00:00"}
+{"detail": "evaluation_exit_code=0 selected_k=8", "stage": "campaign", "status": "complete", "timestamp_utc": "2026-08-15T06:43:04.232832+00:00"}
