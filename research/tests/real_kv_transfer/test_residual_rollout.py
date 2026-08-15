@@ -57,7 +57,10 @@ def test_zero_b_initialization_is_exact_identity_and_uses_rope_for_key_delta() -
 
     assert torch.equal(out.keys, layer.keys)
     assert torch.equal(out.values, layer.values)
-    assert rope.calls == [(positions, 0)]
+    assert len(rope.calls) == 1
+    called_positions, called_layer = rope.calls[0]
+    assert torch.equal(called_positions, positions)
+    assert called_layer == 0
 
 
 def test_low_rank_identity_initialization_has_trainable_gradient_path() -> None:

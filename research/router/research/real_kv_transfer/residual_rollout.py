@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import random
 from collections.abc import Iterable, Sequence
@@ -47,6 +48,7 @@ class RolloutResidualConfig:
     rank: int = 8
     train_samples: int = 64
     val_samples: int = 16
+    final_samples: int = 28
     steps: int = 200
     rollout_steps: int = 32
     lr: float = 1e-3
@@ -70,6 +72,11 @@ class EvalSummary:
     direct_top1: float
     ridge_top1: float
     residual_top1: float
+    direct_kl32_se: float = 0.0
+    ridge_kl32_se: float = 0.0
+    residual_kl32_se: float = 0.0
+    ridge_gap_recovery: float | None = None
+    residual_gap_recovery: float | None = None
 
 
 class SameLayerLowRankKVResidual:
@@ -279,6 +286,37 @@ def deterministic_plot(output_dir: Path) -> None:
     plt.savefig(output_dir / "curves.png")
     plt.close()
 
+    summary_path = output_dir / "final_summary.json"
+    if summary_path.is_file():
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        labels = ["Direct", "Ridge", "Rollout residual"]
+        values = [
+            summary["direct_kl32"],
+            summary["ridge_kl32"],
+            summary["residual_kl32"],
+        ]
+        errors = [
+            summary.get("direct_kl32_se", 0.0),
+            summary.get("ridge_kl32_se", 0.0),
+            summary.get("residual_kl32_se", 0.0),
+        ]
+        plt.figure(figsize=(7, 4), dpi=120)
+        bars = plt.bar(labels, values, yerr=errors, capsize=4)
+        plt.axhline(0.05, color="black", linestyle="--", linewidth=1, label="KL32 guard")
+        for bar, value in zip(bars, values, strict=True):
+            plt.text(
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height(),
+                f"{value:.4f}",
+                ha="center",
+                va="bottom",
+            )
+        plt.ylabel("Mean oracle-forced KL32")
+        plt.legend()
+        plt.tight_layout()
+        plt.savefig(output_dir / "final-kl32.png")
+        plt.close()
+
 
 def set_determinism(seed: int) -> None:
     import torch
@@ -349,7 +387,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
     )
     source.model.eval().requires_grad_(False)
     target.model.eval().requires_grad_(False)
-    artifact = load_mapper_artifact(args.mapper)
+    artifact_dtype = torch.bfloat16 if dtype_name in {"bfloat16", "bf16"} else torch.float32
+    artifact = load_mapper_artifact(args.mapper, device=device, dtype=artifact_dtype)
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
 
@@ -358,6 +397,9 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
     )
     train_samples = samples[: args.train_samples]
     val_samples = samples[args.train_samples : args.train_samples + args.val_samples]
+    final_samples = _load_final_wikitext_samples(
+        cfg, target.tokenizer, count=args.final_samples
+    )
     first_layer = artifact.layer_maps[0]
     residual = SameLayerLowRankKVResidual(
         torch=torch,
@@ -390,6 +432,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
             args.rollout_steps,
         )
         loss.backward()
+        torch.nn.utils.clip_grad_norm_(list(residual.parameters()), 1.0)
         optimizer.step()
         append_jsonl_atomic(
             output_dir / "metrics.jsonl",
@@ -424,6 +467,13 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
                 optimizer=optimizer,
                 step=step + 1,
             )
+            save_checkpoint(
+                output_dir / f"checkpoint-step-{step + 1:05d}.pt",
+                torch=torch,
+                residual=residual,
+                optimizer=optimizer,
+                step=step + 1,
+            )
         write_json_atomic(
             output_dir / "progress.json",
             {"status": "running", "step": step + 1, "total_steps": args.steps},
@@ -436,18 +486,19 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
         optimizer=optimizer,
         step=args.steps,
     )
-    summary = _final_eval(
+    summary, final_rows = _final_eval(
         source.model,
         target.model,
         artifact,
         residual,
         source_rope,
         target_rope,
-        val_samples,
+        final_samples,
         args.rollout_steps,
         device,
     )
     write_json_atomic(output_dir / "final_summary.json", asdict(summary))
+    write_json_atomic(output_dir / "final_samples.json", final_rows)
     deterministic_plot(output_dir)
     write_json_atomic(
         output_dir / "progress.json",
@@ -570,21 +621,22 @@ def _evaluate_residual(
 ) -> tuple[float, float]:
     if not samples:
         raise ValueError("evaluation requires at least one sample")
-    vals = [
-        _loss_for_sample(
-            source_model,
-            target_model,
-            artifact,
-            residual,
-            source_rope,
-            target_rope,
-            sample.to(device),
-            rollout_steps,
-        )
-        for sample in samples
-    ]
-    return sum(float(v[0].item()) for v in vals) / len(vals), sum(
-        v[1] for v in vals
+    vals: list[tuple[float, float]] = []
+    with residual.torch.no_grad():
+        for sample in samples:
+            loss, agreement = _loss_for_sample(
+                source_model,
+                target_model,
+                artifact,
+                residual,
+                source_rope,
+                target_rope,
+                sample.to(device),
+                rollout_steps,
+            )
+            vals.append((float(loss.item()), float(agreement)))
+    return sum(value[0] for value in vals) / len(vals), sum(
+        value[1] for value in vals
     ) / len(vals)
 
 
@@ -595,63 +647,65 @@ def _final_eval(
     residual: SameLayerLowRankKVResidual,
     source_rope: RopeAdapter,
     target_rope: RopeAdapter,
-    samples: Sequence[Any],
+    samples: Sequence[tuple[str, Any]],
     rollout_steps: int,
     device: str,
-) -> EvalSummary:
+) -> tuple[EvalSummary, list[dict[str, Any]]]:
     # Direct injection copies same-index source KV into target because this experiment
     # is restricted to frozen Qwen pairs with matching KV head geometry.
-    direct_vals = [
-        _variant_loss(
-            source_model,
-            target_model,
-            artifact,
-            residual,
-            source_rope,
-            target_rope,
-            sample.to(device),
-            rollout_steps,
-            "direct",
-        )
-        for sample in samples
-    ]
-    ridge_vals = [
-        _variant_loss(
-            source_model,
-            target_model,
-            artifact,
-            residual,
-            source_rope,
-            target_rope,
-            sample.to(device),
-            rollout_steps,
-            "ridge",
-        )
-        for sample in samples
-    ]
-    residual_vals = [
-        _variant_loss(
-            source_model,
-            target_model,
-            artifact,
-            residual,
-            source_rope,
-            target_rope,
-            sample.to(device),
-            rollout_steps,
-            "residual",
-        )
-        for sample in samples
-    ]
-    return EvalSummary(
-        direct_kl32=sum(float(v[0].item()) for v in direct_vals) / len(direct_vals),
-        ridge_kl32=sum(float(v[0].item()) for v in ridge_vals) / len(ridge_vals),
-        residual_kl32=sum(float(v[0].item()) for v in residual_vals)
-        / len(residual_vals),
-        direct_top1=sum(v[1] for v in direct_vals) / len(direct_vals),
-        ridge_top1=sum(v[1] for v in ridge_vals) / len(ridge_vals),
-        residual_top1=sum(v[1] for v in residual_vals) / len(residual_vals),
+    if not samples:
+        raise ValueError("final evaluation requires at least one sample")
+    rows: list[dict[str, Any]] = []
+    for sample_id, sample in samples:
+        row: dict[str, Any] = {"sample_id": sample_id}
+        for variant in ("direct", "ridge", "residual"):
+            loss, agreement = _variant_loss(
+                source_model,
+                target_model,
+                artifact,
+                residual,
+                source_rope,
+                target_rope,
+                sample.to(device),
+                rollout_steps,
+                variant,
+            )
+            row[f"{variant}_kl32"] = float(loss.item())
+            row[f"{variant}_top1"] = float(agreement)
+        rows.append(row)
+
+    def mean(name: str) -> float:
+        return sum(float(row[name]) for row in rows) / len(rows)
+
+    def se(name: str) -> float:
+        values = [float(row[name]) for row in rows]
+        if len(values) < 2:
+            return 0.0
+        average = sum(values) / len(values)
+        variance = sum((value - average) ** 2 for value in values) / (len(values) - 1)
+        return math.sqrt(variance / len(values))
+
+    direct_kl = mean("direct_kl32")
+    ridge_kl = mean("ridge_kl32")
+    residual_kl = mean("residual_kl32")
+
+    def recovery(candidate: float) -> float | None:
+        return None if direct_kl <= 0 else (direct_kl - candidate) / direct_kl
+
+    summary = EvalSummary(
+        direct_kl32=direct_kl,
+        ridge_kl32=ridge_kl,
+        residual_kl32=residual_kl,
+        direct_top1=mean("direct_top1"),
+        ridge_top1=mean("ridge_top1"),
+        residual_top1=mean("residual_top1"),
+        direct_kl32_se=se("direct_kl32"),
+        ridge_kl32_se=se("ridge_kl32"),
+        residual_kl32_se=se("residual_kl32"),
+        ridge_gap_recovery=recovery(ridge_kl),
+        residual_gap_recovery=recovery(residual_kl),
     )
+    return summary, rows
 
 
 def _variant_loss(
@@ -733,6 +787,42 @@ def _load_token_samples(
     return samples
 
 
+def _load_final_wikitext_samples(
+    cfg: Any, tokenizer: Any, *, count: int
+) -> list[tuple[str, Any]]:
+    """Load the exact WikiText prompt window used by the sibling strict KL32 gate."""
+
+    import torch
+
+    from .diagnostic_execution import load_diagnostic_validation_chunks
+
+    if cfg.data is None:
+        raise ValueError("config must include data.wikitext")
+    data = cfg.data
+    pin = data.wikitext
+    chunk_length = data.wikitext_prefix_length + data.wikitext_continuation_length
+    chunks = load_diagnostic_validation_chunks(
+        tokenizer=tokenizer,
+        dataset_id=pin.dataset_id,
+        name=pin.name,
+        split=pin.split,
+        revision=pin.revision,
+        text_key=pin.text_key,
+        chunk_length=chunk_length,
+        count=count,
+        chunk_offset=data.wikitext_chunk_offset,
+    )
+    return [
+        (
+            chunk.exact_id,
+            torch.tensor(
+                [chunk.tokens[: data.wikitext_prefix_length]], dtype=torch.long
+            ),
+        )
+        for chunk in chunks
+    ]
+
+
 def _model_pin(pin: Any) -> PinnedCheckpoint:
     return PinnedCheckpoint(
         model_id=pin.model_id,
@@ -748,6 +838,7 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
     parser.add_argument("--rank", type=int, default=8)
     parser.add_argument("--train-samples", type=int, default=64)
     parser.add_argument("--val-samples", type=int, default=16)
+    parser.add_argument("--final-samples", type=int, default=28)
     parser.add_argument("--steps", type=int, default=200)
     parser.add_argument("--rollout-steps", type=int, default=32)
     parser.add_argument("--lr", type=float, default=1e-3)
