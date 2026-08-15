@@ -10,6 +10,7 @@ Transformers.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -17,7 +18,7 @@ import random
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from .artifacts import write_json_atomic
 from .cache_adapter import create_dynamic_cache, to_legacy_cache
@@ -45,10 +46,12 @@ class RolloutResidualConfig:
     config: Path
     mapper: Path
     output_dir: Path
+    residual_kind: Literal["linear", "quadratic"] = "linear"
     rank: int = 8
     train_samples: int = 64
     val_samples: int = 16
     final_samples: int = 28
+    final_chunk_offset: int = 100
     steps: int = 200
     rollout_steps: int = 32
     lr: float = 1e-3
@@ -63,9 +66,25 @@ class RolloutResidualConfig:
     dtype: str | None = None
     local_files_only: bool | None = None
 
+    def __post_init__(self) -> None:
+        if self.residual_kind not in {"linear", "quadratic"}:
+            raise ValueError("residual_kind must be 'linear' or 'quadratic'")
+        if self.rank <= 0:
+            raise ValueError("rank must be positive")
+        if self.train_samples <= 0 or self.val_samples <= 0:
+            raise ValueError("train_samples and val_samples must be positive")
+        if self.final_samples < 0:
+            raise ValueError("final_samples must be non-negative")
+        if self.final_chunk_offset < 0:
+            raise ValueError("final_chunk_offset must be non-negative")
+        if self.steps <= 0 or self.rollout_steps <= 0:
+            raise ValueError("steps and rollout_steps must be positive")
+
 
 @dataclass(frozen=True, slots=True)
 class EvalSummary:
+    residual_kind: str
+    rank: int
     direct_kl32: float
     ridge_kl32: float
     residual_kl32: float
@@ -79,46 +98,91 @@ class EvalSummary:
     residual_gap_recovery: float | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class SelectionSummary:
+    residual_kind: str
+    rank: int
+    step: int
+    validation_kl32: float
+    validation_top1: float
+
+
 class SameLayerLowRankKVResidual:
-    """Per-layer low-rank delta with exact identity at initialization.
+    """Per-layer linear or factorized-quadratic delta with zero-init identity.
 
     The module returns ``original + delta``.  For keys, ``delta`` is computed in
     content space and added to original post-RoPE keys by :func:`apply_residual_to_layer`,
-    so all zero parameters reproduce direct/ridge injection exactly.
+    so zero output factors reproduce direct injection exactly.  ``quadratic`` uses
+    the low-rank factorization ``((x @ A) * (x @ B)) @ C`` and therefore tests
+    pairwise feature interactions without materializing all quadratic features.
     """
 
     def __init__(
-        self, *, torch: Any, layers: int, heads: int, head_dim: int, rank: int
+        self,
+        *,
+        torch: Any,
+        layers: int,
+        heads: int,
+        head_dim: int,
+        rank: int,
+        kind: Literal["linear", "quadratic"] = "linear",
     ) -> None:
         if rank <= 0:
             raise ValueError("rank must be positive")
+        if kind not in {"linear", "quadratic"}:
+            raise ValueError("kind must be 'linear' or 'quadratic'")
         self.torch = torch
         self.layers = layers
         self.heads = heads
         self.head_dim = head_dim
         self.rank = rank
+        self.kind = kind
         scale = 1.0 / max(1, head_dim) ** 0.5
         self.key_a = torch.nn.Parameter(
             torch.randn(layers, heads, head_dim, rank) * scale
         )
-        self.key_b = torch.nn.Parameter(torch.zeros(layers, heads, rank, head_dim))
         self.value_a = torch.nn.Parameter(
             torch.randn(layers, heads, head_dim, rank) * scale
         )
-        self.value_b = torch.nn.Parameter(torch.zeros(layers, heads, rank, head_dim))
+        if kind == "linear":
+            self.key_b = torch.nn.Parameter(torch.zeros(layers, heads, rank, head_dim))
+            self.value_b = torch.nn.Parameter(
+                torch.zeros(layers, heads, rank, head_dim)
+            )
+            self._parameter_names = ("key_a", "key_b", "value_a", "value_b")
+        else:
+            self.key_b = torch.nn.Parameter(
+                torch.randn(layers, heads, head_dim, rank) * scale
+            )
+            self.value_b = torch.nn.Parameter(
+                torch.randn(layers, heads, head_dim, rank) * scale
+            )
+            self.key_out = torch.nn.Parameter(
+                torch.zeros(layers, heads, rank, head_dim)
+            )
+            self.value_out = torch.nn.Parameter(
+                torch.zeros(layers, heads, rank, head_dim)
+            )
+            self._parameter_names = (
+                "key_a",
+                "key_b",
+                "key_out",
+                "value_a",
+                "value_b",
+                "value_out",
+            )
 
     def parameters(self) -> Iterable[Any]:
-        return (self.key_a, self.key_b, self.value_a, self.value_b)
+        return tuple(getattr(self, name) for name in self._parameter_names)
 
     def state_dict(self) -> dict[str, Any]:
-        return {
-            "key_a": self.key_a,
-            "key_b": self.key_b,
-            "value_a": self.value_a,
-            "value_b": self.value_b,
-        }
+        return {name: getattr(self, name) for name in self._parameter_names}
 
     def load_state_dict(self, state: dict[str, Any]) -> None:
+        if set(state) != set(self._parameter_names):
+            raise ValueError(
+                "checkpoint residual parameters do not match configured architecture"
+            )
         for name, value in state.items():
             getattr(self, name).data.copy_(value)
 
@@ -126,6 +190,21 @@ class SameLayerLowRankKVResidual:
         for parameter in self.parameters():
             parameter.data = parameter.data.to(device=device, dtype=dtype)
         return self
+
+    def delta(self, values: Any, *, layer_index: int, cache_kind: str) -> Any:
+        """Return a low-rank linear or genuinely quadratic feature correction."""
+
+        if cache_kind not in {"key", "value"}:
+            raise ValueError("cache_kind must be 'key' or 'value'")
+        a = getattr(self, f"{cache_kind}_a")[layer_index].float()
+        first = self.torch.matmul(values.float(), a)
+        if self.kind == "linear":
+            out = getattr(self, f"{cache_kind}_b")[layer_index].float()
+            return self.torch.matmul(first, out)
+        b = getattr(self, f"{cache_kind}_b")[layer_index].float()
+        out = getattr(self, f"{cache_kind}_out")[layer_index].float()
+        second = self.torch.matmul(values.float(), b)
+        return self.torch.matmul(first * second, out)
 
 
 def apply_residual_to_layer(
@@ -139,24 +218,20 @@ def apply_residual_to_layer(
 ) -> CacheLayer:
     """Apply a same-layer residual while preserving exact zero-init identity."""
 
-    torch = residual.torch
     keys = layer.keys
     values = layer.values
     key_content = keys.float()
     if source_rope is not None:
         key_content = source_rope.strip_keys(key_content, positions, layer_index)
-    key_basis = torch.matmul(key_content, residual.key_a[layer_index].float())
-    key_delta_content = torch.matmul(key_basis, residual.key_b[layer_index].float())
+    key_delta_content = residual.delta(
+        key_content, layer_index=layer_index, cache_kind="key"
+    )
     if target_rope is not None:
         # Rotate only the learned delta, then add to the original post-RoPE cache.
         key_delta = target_rope.apply_keys(key_delta_content, positions, layer_index)
     else:
         key_delta = key_delta_content
-    value_float = values.float()
-    value_delta = torch.matmul(
-        torch.matmul(value_float, residual.value_a[layer_index].float()),
-        residual.value_b[layer_index].float(),
-    )
+    value_delta = residual.delta(values, layer_index=layer_index, cache_kind="value")
     return CacheLayer(
         keys=keys + key_delta.to(keys.dtype),
         values=values + value_delta.to(values.dtype),
@@ -230,8 +305,15 @@ def save_checkpoint(
     tmp = path.with_suffix(path.suffix + ".tmp")
     torch.save(
         {
-            "format_version": "real-kv-residual-rollout-checkpoint-v1",
+            "format_version": "real-kv-residual-rollout-checkpoint-v2",
             "step": step,
+            "architecture": {
+                "kind": residual.kind,
+                "layers": residual.layers,
+                "heads": residual.heads,
+                "head_dim": residual.head_dim,
+                "rank": residual.rank,
+            },
             "model": residual.state_dict(),
             "optimizer": optimizer.state_dict(),
         },
@@ -247,10 +329,24 @@ def load_checkpoint(
     if payload.get("format_version") not in {
         None,
         "real-kv-residual-rollout-checkpoint-v1",
+        "real-kv-residual-rollout-checkpoint-v2",
     }:
         raise ValueError(
             f"unsupported checkpoint format: {payload.get('format_version')}"
         )
+    architecture = payload.get("architecture")
+    if architecture is not None:
+        expected = {
+            "kind": residual.kind,
+            "layers": residual.layers,
+            "heads": residual.heads,
+            "head_dim": residual.head_dim,
+            "rank": residual.rank,
+        }
+        if architecture != expected:
+            raise ValueError(
+                f"checkpoint architecture {architecture!r} does not match {expected!r}"
+            )
     residual.load_state_dict(payload["model"])
     optimizer.load_state_dict(payload["optimizer"])
     return int(payload["step"])
@@ -302,7 +398,9 @@ def deterministic_plot(output_dir: Path) -> None:
         ]
         plt.figure(figsize=(7, 4), dpi=120)
         bars = plt.bar(labels, values, yerr=errors, capsize=4)
-        plt.axhline(0.05, color="black", linestyle="--", linewidth=1, label="KL32 guard")
+        plt.axhline(
+            0.05, color="black", linestyle="--", linewidth=1, label="KL32 guard"
+        )
         for bar, value in zip(bars, values, strict=True):
             plt.text(
                 bar.get_x() + bar.get_width() / 2,
@@ -349,7 +447,7 @@ def _default_output_dir() -> Path:
     return Path("results") / "real-kv-residual-rollout"
 
 
-def run(args: RolloutResidualConfig) -> EvalSummary:
+def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     """Run the real experiment. Heavy dependencies are imported only here."""
 
     import torch
@@ -387,7 +485,9 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
     )
     source.model.eval().requires_grad_(False)
     target.model.eval().requires_grad_(False)
-    artifact_dtype = torch.bfloat16 if dtype_name in {"bfloat16", "bf16"} else torch.float32
+    artifact_dtype = (
+        torch.bfloat16 if dtype_name in {"bfloat16", "bf16"} else torch.float32
+    )
     artifact = load_mapper_artifact(args.mapper, device=device, dtype=artifact_dtype)
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
@@ -397,8 +497,25 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
     )
     train_samples = samples[: args.train_samples]
     val_samples = samples[args.train_samples : args.train_samples + args.val_samples]
-    final_samples = _load_final_wikitext_samples(
-        cfg, target.tokenizer, count=args.final_samples
+    final_samples = (
+        _load_final_wikitext_samples(
+            cfg,
+            target.tokenizer,
+            count=args.final_samples,
+            chunk_offset=args.final_chunk_offset,
+        )
+        if args.final_samples
+        else []
+    )
+    write_json_atomic(
+        output_dir / "sample_manifest.json",
+        {
+            "schema_version": "kv-transfer-residual-samples/v1",
+            "train": [_tensor_sha256(sample) for sample in train_samples],
+            "validation": [_tensor_sha256(sample) for sample in val_samples],
+            "final": [sample_id for sample_id, _sample in final_samples],
+            "final_chunk_offset": args.final_chunk_offset,
+        },
     )
     first_layer = artifact.layer_maps[0]
     residual = SameLayerLowRankKVResidual(
@@ -407,6 +524,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
         heads=first_layer.kv_heads,
         head_dim=artifact.head_dim,
         rank=args.rank,
+        kind=args.residual_kind,
     ).to(device=device, dtype=torch.float32)
     optimizer = torch.optim.AdamW(
         residual.parameters(), lr=args.lr, weight_decay=args.weight_decay
@@ -417,6 +535,11 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
         start_step = load_checkpoint(
             checkpoint_path, torch=torch, residual=residual, optimizer=optimizer
         )
+        # CLI values intentionally override checkpoint hyperparameters so a selected
+        # candidate can be resumed with a lower learning rate for refinement.
+        for parameter_group in optimizer.param_groups:
+            parameter_group["lr"] = args.lr
+            parameter_group["weight_decay"] = args.weight_decay
 
     for step in range(start_step, args.steps):
         sample = train_samples[step % len(train_samples)].to(device)
@@ -486,6 +609,33 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
         optimizer=optimizer,
         step=args.steps,
     )
+    if not final_samples:
+        validation_kl, validation_top1 = _evaluate_residual(
+            source.model,
+            target.model,
+            artifact,
+            residual,
+            source_rope,
+            target_rope,
+            val_samples,
+            args.rollout_steps,
+            device,
+        )
+        selection = SelectionSummary(
+            residual_kind=args.residual_kind,
+            rank=args.rank,
+            step=args.steps,
+            validation_kl32=validation_kl,
+            validation_top1=validation_top1,
+        )
+        write_json_atomic(output_dir / "selection_summary.json", asdict(selection))
+        deterministic_plot(output_dir)
+        write_json_atomic(
+            output_dir / "progress.json",
+            {"status": "complete", "step": args.steps, "summary": asdict(selection)},
+        )
+        return selection
+
     summary, final_rows = _final_eval(
         source.model,
         target.model,
@@ -496,6 +646,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary:
         final_samples,
         args.rollout_steps,
         device,
+        residual_kind=args.residual_kind,
+        rank=args.rank,
     )
     write_json_atomic(output_dir / "final_summary.json", asdict(summary))
     write_json_atomic(output_dir / "final_samples.json", final_rows)
@@ -650,6 +802,9 @@ def _final_eval(
     samples: Sequence[tuple[str, Any]],
     rollout_steps: int,
     device: str,
+    *,
+    residual_kind: str,
+    rank: int,
 ) -> tuple[EvalSummary, list[dict[str, Any]]]:
     # Direct injection copies same-index source KV into target because this experiment
     # is restricted to frozen Qwen pairs with matching KV head geometry.
@@ -693,6 +848,8 @@ def _final_eval(
         return None if direct_kl <= 0 else (direct_kl - candidate) / direct_kl
 
     summary = EvalSummary(
+        residual_kind=residual_kind,
+        rank=rank,
         direct_kl32=direct_kl,
         ridge_kl32=ridge_kl,
         residual_kl32=residual_kl,
@@ -788,9 +945,9 @@ def _load_token_samples(
 
 
 def _load_final_wikitext_samples(
-    cfg: Any, tokenizer: Any, *, count: int
+    cfg: Any, tokenizer: Any, *, count: int, chunk_offset: int
 ) -> list[tuple[str, Any]]:
-    """Load the exact WikiText prompt window used by the sibling strict KL32 gate."""
+    """Load a fixed WikiText prompt window for final strict KL32 evaluation."""
 
     import torch
 
@@ -810,7 +967,7 @@ def _load_final_wikitext_samples(
         text_key=pin.text_key,
         chunk_length=chunk_length,
         count=count,
-        chunk_offset=data.wikitext_chunk_offset,
+        chunk_offset=chunk_offset,
     )
     return [
         (
@@ -821,6 +978,11 @@ def _load_final_wikitext_samples(
         )
         for chunk in chunks
     ]
+
+
+def _tensor_sha256(tensor: Any) -> str:
+    contiguous = tensor.detach().cpu().contiguous()
+    return hashlib.sha256(contiguous.numpy().tobytes()).hexdigest()
 
 
 def _model_pin(pin: Any) -> PinnedCheckpoint:
@@ -835,10 +997,14 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--mapper", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=_default_output_dir())
+    parser.add_argument(
+        "--residual-kind", choices=("linear", "quadratic"), default="linear"
+    )
     parser.add_argument("--rank", type=int, default=8)
     parser.add_argument("--train-samples", type=int, default=64)
     parser.add_argument("--val-samples", type=int, default=16)
     parser.add_argument("--final-samples", type=int, default=28)
+    parser.add_argument("--final-chunk-offset", type=int, default=100)
     parser.add_argument("--steps", type=int, default=200)
     parser.add_argument("--rollout-steps", type=int, default=32)
     parser.add_argument("--lr", type=float, default=1e-3)
