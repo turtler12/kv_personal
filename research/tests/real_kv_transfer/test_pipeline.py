@@ -15,6 +15,7 @@ from router.research.real_kv_transfer.pipeline import (
     _benchmark_cache_shard_write,
     _decode_boundary,
     _expected_qwen3_layer_count,
+    _expected_qwen3_positional_config,
 )
 
 
@@ -43,6 +44,15 @@ def test_supported_qwen3_checkpoints_use_their_real_decoder_depths() -> None:
     assert _expected_qwen3_layer_count("Qwen/Qwen3-4B-Thinking-2507") == 36
     with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
         _expected_qwen3_layer_count("Qwen/Qwen3-unknown")
+
+
+def test_supported_qwen3_checkpoints_pin_real_positional_geometry() -> None:
+    assert _expected_qwen3_positional_config("Qwen/Qwen3-4B") == (1_000_000.0, 40_960)
+    expected_2507 = (5_000_000.0, 262_144)
+    assert _expected_qwen3_positional_config("Qwen/Qwen3-4B-Instruct-2507") == expected_2507
+    assert _expected_qwen3_positional_config("Qwen/Qwen3-4B-Thinking-2507") == expected_2507
+    with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
+        _expected_qwen3_positional_config("Qwen/Qwen3-unknown")
 
 
 def test_pipeline_accepts_legacy_manifest_with_implicit_float32_solve(

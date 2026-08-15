@@ -71,6 +71,9 @@ Each arm evaluates oracle target prefill, exact target-cache reinjection, unmapp
 |---|---|---|---|---|
 | Instruct → Thinking | preflight | passed | Frozen data hash verification complete; awaiting deployment | `configs/kv-transfer/qwen3-4b-instruct-thinking-freshness.json` |
 | Thinking → Instruct | preflight | passed | Same raw-token evaluation manifest shared across both directions | `configs/kv-transfer/qwen3-4b-instruct-thinking-freshness.json` |
+| Both directions, attempt 1 | doctor + stage0 | passed | H100 environment and deterministic toy controls passed | `/home/ubuntu/kv-runs/sibling-20260815T052800Z/*/stages/` |
+| Both directions, attempt 1 | smoke | stopped before measurement | Loader still pinned every Qwen3 checkpoint to the base model's 40,960-token context and rejected the verified 2507 value 262,144. No model output was measured. | `/home/ubuntu/kv-runs/sibling-20260815T052800Z/*/logs/stage-ledger.jsonl` |
+| Both directions, attempt 2 | preflight | pending | Add checkpoint-specific RoPE/context metadata, revalidate, and deploy a new clean commit/run directory | pending |
 
 ## Decision interpretation
 

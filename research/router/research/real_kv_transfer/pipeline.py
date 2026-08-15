@@ -57,6 +57,13 @@ _QWEN3_LAYER_COUNTS = {
     "Qwen/Qwen3-4B-Instruct-2507": 36,
     "Qwen/Qwen3-4B-Thinking-2507": 36,
 }
+_QWEN3_POSITIONAL_CONFIGS = {
+    "Qwen/Qwen3-0.6B": (1_000_000.0, 40_960),
+    "Qwen/Qwen3-1.7B": (1_000_000.0, 40_960),
+    "Qwen/Qwen3-4B": (1_000_000.0, 40_960),
+    "Qwen/Qwen3-4B-Instruct-2507": (5_000_000.0, 262_144),
+    "Qwen/Qwen3-4B-Thinking-2507": (5_000_000.0, 262_144),
+}
 
 
 class PipelineError(RuntimeError):
@@ -68,6 +75,15 @@ def _expected_qwen3_layer_count(model_id: str) -> int:
 
     try:
         return _QWEN3_LAYER_COUNTS[model_id]
+    except KeyError as exc:
+        raise PipelineError(f"unsupported Qwen3 checkpoint: {model_id}") from exc
+
+
+def _expected_qwen3_positional_config(model_id: str) -> tuple[float, int]:
+    """Return pinned RoPE theta and context length for a supported checkpoint."""
+
+    try:
+        return _QWEN3_POSITIONAL_CONFIGS[model_id]
     except KeyError as exc:
         raise PipelineError(f"unsupported Qwen3 checkpoint: {model_id}") from exc
 
@@ -896,14 +912,15 @@ class RealKvTransferPipeline:
         )
 
     def _load_model(self, pin: ModelPin) -> LoadedCheckpoint:
+        rope_theta, max_position_embeddings = _expected_qwen3_positional_config(pin.model_id)
         spec = PinnedCheckpoint(
             model_id=pin.model_id,
             revision=pin.revision,
             expected_layers=_expected_qwen3_layer_count(pin.model_id),
             expected_kv_heads=8,
             expected_head_dim=128,
-            expected_rope_theta=1_000_000.0,
-            expected_max_position_embeddings=40_960,
+            expected_rope_theta=rope_theta,
+            expected_max_position_embeddings=max_position_embeddings,
         )
         return load_pinned_checkpoint(
             spec,
