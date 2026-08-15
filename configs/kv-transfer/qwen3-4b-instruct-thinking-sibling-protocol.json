@@ -21,6 +21,12 @@
     "corpus_builder": "research/router/research/real_kv_transfer/rollout_corpus.py",
     "judge_device": "cuda"
   },
+  "pre_strict_gate_implementation_correction": {
+    "corrected_at_utc": "2026-08-15T06:40:00Z",
+    "reason": "The existing k-replay compares fitted mapper ranks and cannot by itself measure the frozen direct-to-mapped KL32 gate. Before any strict-gate measurement, a dedicated resumable direct-injection versus held-out-selected-mapper replay was added on the same 28 hash-disjoint chunks. Thresholds, checkpoints, models, data, and mapper selection are unchanged.",
+    "strict_gate_measurement_started_before_correction": false,
+    "artifact": "diagnostics/strict-kl32-gate.json"
+  },
   "status": "frozen",
   "objective": "Isolate fine-tune representation drift by transferring KV caches bidirectionally between exact-architecture Qwen3-4B Instruct and Thinking siblings.",
   "rationale": {
@@ -175,6 +181,7 @@
       "evaluation/progress.json",
       "evaluation.json",
       "diagnostics/k-replay.json",
+      "diagnostics/strict-kl32-gate.json",
       "diagnostics/report.json",
       "logs/console.log",
       "logs/stage-ledger.jsonl",

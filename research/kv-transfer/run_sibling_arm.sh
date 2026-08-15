@@ -160,6 +160,20 @@ ledger forced_replay started "selected_k=$SELECTED_K"
   --rollout-tokens 64
 ledger forced_replay complete "selected_k=$SELECTED_K"
 
+ledger strict_kl32_gate started "direct_vs_mapped selected_k=$SELECTED_K"
+"${PY[@]}" -m router.research.real_kv_transfer.diagnostic_execution strict-gate \
+  --config "$CONFIG" \
+  --run-dir "$RUN_DIR" \
+  --output "$RUN_DIR/diagnostics/strict-kl32-gate.json" \
+  --count 28 \
+  --chunk-offset 0 \
+  --dataset-split validation \
+  --mapper-k "$SELECTED_K" \
+  --rollout-tokens 64 \
+  --guard-kl32 0.05 \
+  --recovery-threshold 0.8
+ledger strict_kl32_gate complete "selected_k=$SELECTED_K"
+
 "${PY[@]}" -m router.research.real_kv_transfer.diagnostic_report \
   --replay-json "$RUN_DIR/diagnostics/k-replay.json" \
   --output-json "$RUN_DIR/diagnostics/report.json" \
