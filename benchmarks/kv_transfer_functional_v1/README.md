@@ -22,7 +22,7 @@ Run every case with deterministic decoding in these four arms:
 
 | Variant | Operation |
 |---|---|
-| `target_native` | Target prefills `prefix`, consumes `probe`, then generates. This is the oracle. |
+| `target_native` | Target prefills `prefix`, then consumes `probe` through its native cache and generates. This split-path oracle matches the transfer arms' execution shape. |
 | `direct` | Source prefills `prefix`; inject its unmodified cache into target; target consumes `probe`. |
 | `mapped` | Source prefills `prefix`; map and inject the cache; target consumes `probe`. |
 | `no_context` | Target sees only `probe`. This detects cases answerable without the cache. |
@@ -79,6 +79,25 @@ continuation token.
 
 ## Validate and score
 
+After the real transfer pipeline has completed `fit`, run all four arms from
+the `kv_cache` directory. The runner checkpoints complete cases and safely
+resumes only when checkpoint revisions, mapper path and digest,
+runtime/decoding settings, and token hashes still match:
+
+```bash
+PYTHONPATH=research python -m \
+  router.research.real_kv_transfer.functional_benchmark_runner \
+  --config configs/kv-transfer/qwen3-4b-instruct-2507-to-thinking-2507.yaml \
+  --run-dir /path/to/completed-transfer-run \
+  --cases benchmarks/kv_transfer_functional_v1/cases.jsonl \
+  --results /path/to/functional-results.jsonl \
+  --report /path/to/functional-report.json \
+  --max-new-tokens 512
+```
+
+The optional `--report` path scores the completed JSONL in the same command.
+You can also score or re-score a result file independently:
+
 From `kv_cache/research`:
 
 ```bash
@@ -99,6 +118,7 @@ The report contains:
 - exact final-response agreement with `target_native`
 - first-generated-token agreement with `target_native`
 - mean continuation-token agreement when token IDs are supplied
+- generation truncation rate, which is especially important for Thinking models
 - missing cases for each required arm
 
 The semantic-recall scorer awards fractional credit for required concept groups.

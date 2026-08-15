@@ -161,6 +161,9 @@ def validate_results(
             not isinstance(token_ids, list) or any(not isinstance(token, int) for token in token_ids)
         ):
             raise ValueError(f"result {index}: continuation_token_ids must be integer list")
+        truncated = result.get("generation_truncated")
+        if truncated is not None and not isinstance(truncated, bool):
+            raise ValueError(f"result {index}: generation_truncated must be a boolean")
 
 
 def wilson_interval(successes: int, total: int, *, z: float = 1.959963984540054) -> list[float] | None:
@@ -218,6 +221,7 @@ def evaluate(
                 "variant": result["variant"],
                 "task_score": score,
                 "passed": passed,
+                "generation_truncated": result.get("generation_truncated"),
             }
         )
 
@@ -316,13 +320,27 @@ def evaluate(
 
 def _summarize_rows(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     if not rows:
-        return {"n": 0, "mean_score": None, "pass_rate": None, "pass_rate_wilson_95": None}
+        return {
+            "n": 0,
+            "mean_score": None,
+            "pass_rate": None,
+            "pass_rate_wilson_95": None,
+            "generation_truncation_rate": None,
+        }
     passes = sum(bool(row["passed"]) for row in rows)
+    truncation = [
+        bool(row["generation_truncated"])
+        for row in rows
+        if isinstance(row.get("generation_truncated"), bool)
+    ]
     return {
         "n": len(rows),
         "mean_score": sum(float(row["task_score"]) for row in rows) / len(rows),
         "pass_rate": passes / len(rows),
         "pass_rate_wilson_95": wilson_interval(passes, len(rows)),
+        "generation_truncation_rate": (
+            sum(truncation) / len(truncation) if truncation else None
+        ),
     }
 
 
