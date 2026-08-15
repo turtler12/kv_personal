@@ -7,6 +7,8 @@
     "graph_relative_link_resolved": true,
     "outcome": "Artifacts satisfy the request. No cache path is demonstrably better because native Thinking is floor-limited at 512 tokens.",
     "public_report_cli": "passed",
+    "public_scorer_recomputed": "passed",
+    "recomputed_report_match": "exact except one floating-point ULP in mapped continuation agreement",
     "regenerated_graph_pixels_identical": true,
     "requirement_trace": {
       "direct_prefill": {
@@ -30,7 +32,8 @@
         "observed": "11.9% mean, 10.0% pass, 35 truncations",
         "rows": 40
       }
-    }
+    },
+    "separate_auditor_verdict": "PASS"
   },
   "checks": {
     "aggregate_recomputed": true,
