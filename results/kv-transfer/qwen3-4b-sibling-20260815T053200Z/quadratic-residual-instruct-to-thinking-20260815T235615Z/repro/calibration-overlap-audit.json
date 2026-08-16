@@ -1,0 +1,8 @@
+{
+  "mapper_calibration_count": 100,
+  "method": "SHA-256 of stripped FineWeb text, matching mapper sample_ids.json content_hash",
+  "overlap_count": 0,
+  "overlap_rows": [],
+  "residual_train_validation_count": 80,
+  "schema_version": "kv-transfer-calibration-overlap-audit/v1"
+}

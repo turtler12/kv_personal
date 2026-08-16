@@ -1,0 +1,55 @@
+{
+  "candidates": [
+    {
+      "learning_rate": 0.001,
+      "path": "pilots/rank2-lr1e-3/selection_summary.json",
+      "rank": 2,
+      "validation_kl32": 0.038604736328125,
+      "validation_top1": 0.8984375
+    },
+    {
+      "learning_rate": 0.0003,
+      "path": "pilots/rank8-lr3e-4/selection_summary.json",
+      "rank": 8,
+      "validation_kl32": 0.04644775390625,
+      "validation_top1": 0.890625
+    },
+    {
+      "learning_rate": 0.0003,
+      "path": "pilots/rank2-lr3e-4/selection_summary.json",
+      "rank": 2,
+      "validation_kl32": 0.0487060546875,
+      "validation_top1": 0.875
+    },
+    {
+      "learning_rate": 0.0003,
+      "path": "pilots/rank32-lr3e-4/selection_summary.json",
+      "rank": 32,
+      "validation_kl32": 0.05255126953125,
+      "validation_top1": 0.859375
+    },
+    {
+      "learning_rate": 0.001,
+      "path": "pilots/rank8-lr1e-3/selection_summary.json",
+      "rank": 8,
+      "validation_kl32": 0.054107666015625,
+      "validation_top1": 0.84375
+    },
+    {
+      "learning_rate": 0.001,
+      "path": "pilots/rank32-lr1e-3/selection_summary.json",
+      "rank": 32,
+      "validation_kl32": 0.189453125,
+      "validation_top1": 0.765625
+    }
+  ],
+  "schema_version": "kv-transfer-quadratic-pilot-selection/v1",
+  "selected": {
+    "learning_rate": 0.001,
+    "path": "pilots/rank2-lr1e-3/selection_summary.json",
+    "rank": 2,
+    "validation_kl32": 0.038604736328125,
+    "validation_top1": 0.8984375
+  },
+  "selection_rule": "lowest step-40 validation KL32, then lower rank, then lower learning rate"
+}
