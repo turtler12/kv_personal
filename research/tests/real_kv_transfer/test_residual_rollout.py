@@ -23,6 +23,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     append_jsonl_atomic,
     apply_residual,
     average_checkpoints,
+    checkpoint_with_residual_scale,
     deterministic_plot,
     learning_rate_for_step,
     load_checkpoint,
@@ -311,10 +312,21 @@ def test_average_checkpoints_preserves_compatibility_and_means_weights(
     assert payload["resume_supported"] is False
     assert torch.equal(payload["model"]["key_b"], torch.full_like(residual.key_b, 3.0))
 
+    scaled = tmp_path / "averaged-scaled.pt"
+    scale_metadata = checkpoint_with_residual_scale(
+        output, scaled, scale=0.25, torch=torch
+    )
+    scaled_residual, loaded_metadata = load_residual_for_inference(
+        scaled, torch=torch, device="cpu", dtype=torch.float32
+    )
+    assert scale_metadata["residual_scale"] == pytest.approx(0.25)
+    assert loaded_metadata["residual_scale"] == pytest.approx(0.25)
+    assert scaled_residual.scale == pytest.approx(0.25)
+
 
 def test_load_residual_for_inference_enforces_ridge_mapper(tmp_path: Path) -> None:
     residual = SameLayerLowRankKVResidual(
-        torch=torch, layers=1, heads=1, head_dim=2, rank=1
+        torch=torch, layers=1, heads=1, head_dim=2, rank=1, scale=0.4
     )
     residual.key_b.data.fill_(3.0)
     optimizer = torch.optim.AdamW(residual.parameters(), lr=0.01)
@@ -340,7 +352,8 @@ def test_load_residual_for_inference_enforces_ridge_mapper(tmp_path: Path) -> No
 
     assert metadata["step"] == 80
     assert metadata["base_mode"] == "ridge"
-    assert metadata["residual_scale"] == 1.0
+    assert metadata["residual_scale"] == pytest.approx(0.4)
+    assert loaded.scale == pytest.approx(0.4)
     assert torch.equal(loaded.key_b, torch.full_like(loaded.key_b, 3.0))
     with pytest.raises(ValueError, match="mapper_digest"):
         load_residual_for_inference(
