@@ -1,0 +1,30 @@
+{
+  "schema_version": "kv-transfer-quadratic-residual-protocol-amendment/v1",
+  "amendment_id": "001-final-corpus-exhaustion",
+  "created_at_utc": "2026-08-16T00:06:40Z",
+  "created_before_final_metric_measurement": true,
+  "parent_protocol": "qwen3-4b-instruct-to-thinking-quadratic-residual-protocol.json",
+  "reason": "The preregistered loader preflight found only 27 complete 2048-token WikiText validation chunks at chunk_offset=100, so requesting 28 raised before training or final metric evaluation.",
+  "changes": {
+    "final_evaluation.sample_count": {
+      "from": 28,
+      "to": 27
+    }
+  },
+  "unchanged": {
+    "final_evaluation.chunk_offset": 100,
+    "final_evaluation.rollout_steps": 32,
+    "pilot_selection.selected_rank": 2,
+    "pilot_selection.selected_learning_rate": 0.001,
+    "final_training.steps": 200,
+    "final_training.train_samples": 64,
+    "final_training.validation_samples": 16,
+    "final_training.seed": 20260815,
+    "decision_rules": "unchanged"
+  },
+  "failed_preflight": {
+    "output_root": "/home/ubuntu/kv-runs/quadratic-residual-instruct-to-thinking-20260815T235615Z",
+    "failure": "WikiText diagnostic split supplied only 27 complete chunks",
+    "final_metrics_observed": false
+  }
+}
