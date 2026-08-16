@@ -10,6 +10,13 @@ The raw generations show that all three paths often recall the requested content
 
 ![Three-arm prompt-memory benchmark](figures/prompt-memory-comparison.png)
 
+**Why seven capability groups are at zero:** those are measured 0% strict-pass
+rates, not missing data. Thinking usually recalled the relevant content inside a
+long reasoning trace but did not emit the scorer's required final form before the
+512-token limit. This also affected native Thinking, which truncated 35/40 cases,
+so the zeros primarily expose a benchmark/decoding mismatch rather than proving
+that the caches forgot the prompts.
+
 The benchmark contains 40 cases, five for each of eight capabilities. Only the prefix is cached. Thinking then consumes the probe and generates greedily.
 
 | Cache path | Mean task score | Strict pass rate (95% Wilson CI) | Truncated |

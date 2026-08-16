@@ -67,12 +67,16 @@ def render_plot(report: Mapping[str, Any], output: Path) -> None:
         gridspec_kw={"width_ratios": [0.8, 2.2]},
     )
 
-    x_overall = np.arange(2, dtype=float)
+    x_overall = np.arange(3, dtype=float)
     width = 0.24
     offsets = (-width, 0.0, width)
     for variant, offset in zip(VARIANTS, offsets, strict=True):
         summary = task_quality[variant]["overall"]
-        values = [100.0 * summary["mean_score"], 100.0 * summary["pass_rate"]]
+        values = [
+            100.0 * summary["mean_score"],
+            100.0 * summary["pass_rate"],
+            100.0 * summary["generation_truncation_rate"],
+        ]
         bars = overall_axis.bar(
             x_overall + offset,
             values,
@@ -82,17 +86,22 @@ def render_plot(report: Mapping[str, Any], output: Path) -> None:
         )
         overall_axis.bar_label(bars, fmt="%.1f", fontsize=8, padding=2)
     overall_axis.set_title("Overall performance", fontweight="bold")
-    overall_axis.set_xticks(x_overall, ("Mean task score", "Strict pass rate"))
+    overall_axis.set_xticks(
+        x_overall,
+        ("Mean task score", "Strict pass rate", "Truncated"),
+    )
     overall_axis.set_ylabel("Percent")
     overall_axis.set_ylim(0, 108)
     overall_axis.grid(axis="y", alpha=0.22)
 
     x_category = np.arange(len(CATEGORIES), dtype=float)
+    category_values: dict[str, list[float]] = {}
     for variant, offset in zip(VARIANTS, offsets, strict=True):
         values = [
             100.0 * task_quality[variant]["by_category"][category]["pass_rate"]
             for category in CATEGORIES
         ]
+        category_values[variant] = values
         category_axis.bar(
             x_category + offset,
             values,
@@ -100,7 +109,25 @@ def render_plot(report: Mapping[str, Any], output: Path) -> None:
             label=VARIANT_LABELS[variant],
             color=VARIANT_COLORS[variant],
         )
-    category_axis.set_title("Strict pass rate by capability (5 cases each)", fontweight="bold")
+    for category_index in range(len(CATEGORIES)):
+        values = [category_values[variant][category_index] for variant in VARIANTS]
+        if max(values) - min(values) < 1e-9:
+            value = values[0]
+            category_axis.text(
+                x_category[category_index],
+                max(2.0, value + 1.5),
+                f"all: {value:.0f}%",
+                ha="center",
+                va="bottom",
+                fontsize=8,
+                fontweight="bold",
+                color="#374151",
+            )
+    category_axis.set_title(
+        "Strict pass rate by capability (5 cases each)\n"
+        "Zero-height groups are labeled explicitly",
+        fontweight="bold",
+    )
     category_axis.set_xticks(
         x_category,
         [CATEGORY_LABELS[category] for category in CATEGORIES],
