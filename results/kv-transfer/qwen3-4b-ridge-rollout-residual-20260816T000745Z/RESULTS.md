@@ -27,6 +27,17 @@
 
 Rank 8 at step 80 was selected. It began at LR 3e-4 for 40 steps and continued at LR 1e-4 through step 80.
 
+### Matched-step visualization
+
+[![Matched-step 4B validation trajectories](figures/matched-step-validation.png)](figures/matched-step-validation.svg)
+
+The new figure separates two controlled comparisons rather than treating rank and LR as one axis:
+
+- Rank 8 versus rank 16 at fixed LR 3e-4 and matched steps 10, 20, 30, and 40.
+- LR 1e-3 versus LR 3e-4 at fixed rank 8 and matched steps through 40. Only the selected lower-LR arm continues to step 80, annealing to 1e-4 after step 40.
+
+All arms use the same 32 training and four validation sequences. Validation KL32 need not decrease monotonically because stochastic training optimizes minibatch train loss, not this small held-out estimate. Run `python3 make_matched_step_figure.py` to regenerate the PNG and SVG from raw `metrics.jsonl` files.
+
 ## Final results
 
 Mean ± standard error over 28 paired samples:
