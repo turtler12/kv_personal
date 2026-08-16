@@ -86,7 +86,7 @@ The distinction became important for everything that followed:
 
 Neither metric can safely stand in for the other.
 
-## 3. Training on the failure metric worked, but initialization determined what it learned
+## 3. Training on the failure metric worked, but the base state shaped what it could learn
 
 Static ridge minimizes token-level cache reconstruction error. The failing acceptance metric is multistep behavioral KL. The natural next move was to freeze the target model and backpropagate through 32 oracle-forced decoding steps into a small cache adapter.
 
@@ -131,9 +131,11 @@ The per-sample pattern supported the two-stage interpretation. Residual gain cor
 
 This was a real incremental result, not a full solution. Total gap recovery rose from 35.9% to **42.9%**, still far below the 80% promotion gate.
 
+That positive result opened three branches that overlapped in wall-clock time: test nonlinear correction after ridge on a fresh holdout, test the selected linear adapter in free generation, and replicate the four-way comparison at 30B. The next three sections follow those questions rather than pretending the GPU jobs ran serially.
+
 ## 5. Nonlinearity became useful after linear alignment
 
-The next test repeated the quadratic experiment, but changed its base:
+On the nonlinear branch, the next test repeated the quadratic experiment, but changed its base:
 
 \[
 z=W(x), \qquad \hat{z}=z+Q(z), \qquad Q(z)=((zA)\odot(zB))C.
@@ -162,7 +164,7 @@ Again, this did not solve transfer. The quadratic adapter recovered **48.8%** of
 
 ## 6. Lower forced KL did not automatically produce a better free rollout
 
-The selected ridge + linear residual was then run through the 40-case functional benchmark. Answer evidence rose from **91.9% to 96.2%**, and complete evidence rose from 36/40 to 37/40. Floor-normalized evidence retention rose from 92.0% to 96.7%.
+On the functional branch, the selected ridge + linear residual was run through the 40-case benchmark. Answer evidence rose from **91.9% to 96.2%**, and complete evidence rose from 36/40 to 37/40. Floor-normalized evidence retention rose from 92.0% to 96.7%.
 
 But the uncertainty and behavioral metrics matter:
 
@@ -178,7 +180,7 @@ So an 11.1% KL32 reduction under oracle forcing did not translate into demonstra
 
 ## 7. The 30B replication changed the story again
 
-The same four-way comparison was run on exact-architecture `Qwen3-30B-A3B` Instruct and Thinking siblings. The experiment used 28 frozen 1,024-token WikiText windows and the same 32-step oracle-forced KL objective.
+On the scaling branch, the same four-way comparison was run on exact-architecture `Qwen3-30B-A3B` Instruct and Thinking siblings. Its protocol explicitly asked whether the 4B ridge-plus-rollout-residual result scaled. The experiment used 28 frozen 1,024-token WikiText windows and the same 32-step oracle-forced KL objective.
 
 | 30B variant | KL32 ± SE | Top-1 | Change from its base |
 |---|---:|---:|---:|
