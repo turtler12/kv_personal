@@ -147,7 +147,14 @@ payload = {
 (HERE / "data.json").write_text(json.dumps(payload, indent=2) + "\n")
 
 plt.style.use("seaborn-v0_8-whitegrid")
-plt.rcParams["svg.hashsalt"] = "qwen3-30b-legacy-ridge-residual-scale-summary-v2"
+plt.rcParams["svg.hashsalt"] = "qwen3-30b-legacy-ridge-residual-scale-summary-v3"
+METHOD_COLORS = {
+    "direct": "#64748b",
+    "ridge": "#475569",
+    "rank4": "#60a5fa",
+    "rank8": "#16a34a",
+    "rank16": "#a855f7",
+}
 fig, axes = plt.subplots(2, 2, figsize=(16, 11))
 fig.suptitle(
     "Qwen3-30B-A3B Instruct → Thinking: direct, ridge, and residual NN",
@@ -168,7 +175,7 @@ fig.text(
 ax = axes[0, 0]
 values = np.array([r["kl32"] for r in HISTORICAL_N28])
 ses = np.array([r["se"] for r in HISTORICAL_N28])
-colors = ["#64748b", "#16a34a", "#8b5cf6"]
+colors = [METHOD_COLORS["direct"], METHOD_COLORS["ridge"], METHOD_COLORS["rank8"]]
 bars = ax.bar(
     np.arange(3), values, yerr=ses, capsize=5, color=colors,
     edgecolor="white", linewidth=1.2,
@@ -189,7 +196,12 @@ ax.text(
 ax = axes[0, 1]
 labels = ["Ridge\nonly"] + [r["label"] for r in ROWS]
 values = [RIDGE_SELECTION] + [r["kl32"] for r in ROWS]
-colors = ["#64748b", "#60a5fa", "#16a34a", "#a855f7"]
+colors = [
+    METHOD_COLORS["ridge"],
+    METHOD_COLORS["rank4"],
+    METHOD_COLORS["rank8"],
+    METHOD_COLORS["rank16"],
+]
 bars = ax.bar(range(len(values)), values, color=colors, edgecolor="white", linewidth=1.2)
 ax.set_title("B. Scale-selected validation KL32 (n=32)", fontsize=15, fontweight="bold")
 ax.set_ylabel("Validation KL32 ↓\n(axis truncated to show differences)", fontsize=12)

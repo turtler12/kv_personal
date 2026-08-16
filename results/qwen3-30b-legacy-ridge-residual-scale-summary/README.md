@@ -28,6 +28,8 @@ The scale-selection-set ridge KL32 is `0.01177168`.
 
 **Do not compare absolute KL32 between the n=28 and n=32 tables.** They contain different frozen sample sets. The valid conclusions are within each table: ridge beats direct on n=28, and scale-0.25 rank 8 beats ridge on the n=32 selection set.
 
+The apparent reversal is not evidence that the sample split alone changed whether the NN works. Two factors changed together: panel A evaluates the residual at its raw training scale `α=1`, while panels B-D evaluate a post-hoc selected quarter-strength correction, `α=0.25`; the sample sets also differ. The current evidence is consistent with the raw residual overshooting and shrinkage retaining a useful direction. An unbiased answer requires evaluating the fixed step-70 rank-8 checkpoint at `α=0.25` on the untouched n=28 final set.
+
 ## How the selected legacy rank-8 residual was trained
 
 ### Frozen models and base mapper
