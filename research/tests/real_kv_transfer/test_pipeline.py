@@ -16,6 +16,7 @@ from router.research.real_kv_transfer.pipeline import (
     _benchmark_cache_shard_write,
     _decode_boundary,
     _environment_metadata,
+    _expected_qwen3_kv_head_count,
     _expected_qwen3_layer_count,
     _expected_qwen3_positional_config,
 )
@@ -44,8 +45,19 @@ def test_supported_qwen3_checkpoints_use_their_real_decoder_depths() -> None:
     assert _expected_qwen3_layer_count("Qwen/Qwen3-4B") == 36
     assert _expected_qwen3_layer_count("Qwen/Qwen3-4B-Instruct-2507") == 36
     assert _expected_qwen3_layer_count("Qwen/Qwen3-4B-Thinking-2507") == 36
+    assert _expected_qwen3_layer_count("Qwen/Qwen3-30B-A3B-Instruct-2507") == 48
+    assert _expected_qwen3_layer_count("Qwen/Qwen3-30B-A3B-Thinking-2507") == 48
     with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
         _expected_qwen3_layer_count("Qwen/Qwen3-unknown")
+
+
+def test_supported_qwen3_checkpoints_pin_real_kv_head_counts() -> None:
+    assert _expected_qwen3_kv_head_count("Qwen/Qwen3-0.6B") == 8
+    assert _expected_qwen3_kv_head_count("Qwen/Qwen3-4B-Instruct-2507") == 8
+    assert _expected_qwen3_kv_head_count("Qwen/Qwen3-30B-A3B-Instruct-2507") == 4
+    assert _expected_qwen3_kv_head_count("Qwen/Qwen3-30B-A3B-Thinking-2507") == 4
+    with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
+        _expected_qwen3_kv_head_count("Qwen/Qwen3-unknown")
 
 
 def test_supported_qwen3_checkpoints_pin_real_positional_geometry() -> None:
@@ -53,8 +65,33 @@ def test_supported_qwen3_checkpoints_pin_real_positional_geometry() -> None:
     expected_2507 = (5_000_000.0, 262_144)
     assert _expected_qwen3_positional_config("Qwen/Qwen3-4B-Instruct-2507") == expected_2507
     assert _expected_qwen3_positional_config("Qwen/Qwen3-4B-Thinking-2507") == expected_2507
+    expected_30b_2507 = (10_000_000.0, 262_144)
+    assert _expected_qwen3_positional_config("Qwen/Qwen3-30B-A3B-Instruct-2507") == expected_30b_2507
+    assert _expected_qwen3_positional_config("Qwen/Qwen3-30B-A3B-Thinking-2507") == expected_30b_2507
     with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
         _expected_qwen3_positional_config("Qwen/Qwen3-unknown")
+
+
+def test_qwen3_30b_small_control_config_is_pinned_and_bounded() -> None:
+    config = load_config(
+        Path("configs/kv-transfer/qwen3-30b-a3b-instruct-2507-to-thinking-2507-small.yaml")
+    )
+
+    assert config.source.model_id == "Qwen/Qwen3-30B-A3B-Instruct-2507"
+    assert config.source.revision == "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe"
+    assert config.target.model_id == "Qwen/Qwen3-30B-A3B-Thinking-2507"
+    assert config.target.revision == "144afc2f379b542fdd4e85a1fcd5e1f79112d95d"
+    assert config.counts.train_prompts == 32
+    assert config.data.selection_prompts == 4
+    assert config.data.calibration_sequence_length == 256
+    assert config.transfer.capture_stride == 4
+    assert config.transfer.k_candidates == (1,)
+    assert config.transfer.lambda_ == 1.0
+    assert config.transfer.solve_dtype == "float64"
+    assert config.transfer.standardize is True
+    assert config.runtime.dtype == "bfloat16"
+    assert config.runtime.attention_implementation == "sdpa"
+    assert config.runtime.local_files_only is True
 
 
 def test_environment_metadata_resolves_git_from_module_checkout(
