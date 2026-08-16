@@ -1,0 +1,94 @@
+{
+  "schema_version": "kv-transfer-30b-sibling-residual-protocol/v1",
+  "created_before_measurement": true,
+  "created_at_utc": "2026-08-16T00:39:30Z",
+  "status": "frozen",
+  "objective": "Test whether the Qwen3-4B ridge-plus-rollout-residual result scales to the larger exact-architecture Qwen3-30B-A3B Instruct and Thinking siblings.",
+  "direction": "instruct_to_thinking",
+  "source": {
+    "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "revision": "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe"
+  },
+  "target": {
+    "model_id": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+    "revision": "144afc2f379b542fdd4e85a1fcd5e1f79112d95d"
+  },
+  "required_identity": {
+    "architecture": "Qwen3MoeForCausalLM",
+    "layers": 48,
+    "kv_heads": 4,
+    "head_dim": 128,
+    "rope_theta": 10000000,
+    "max_position_embeddings": 262144,
+    "sliding_window": null,
+    "raw_tokenizer_artifacts_identical": true
+  },
+  "hardware": {
+    "host": "192.222.52.220",
+    "gpus": "2 x NVIDIA H100 80GB",
+    "source_device": "cuda:0",
+    "target_device": "cuda:1",
+    "dtype": "bfloat16"
+  },
+  "ridge": {
+    "dataset": "HuggingFaceFW/fineweb-edu/sample-10BT@87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "train_samples": 32,
+    "selection_samples": 4,
+    "sequence_length": 256,
+    "capture_stride": 4,
+    "k": 1,
+    "ridge_lambda": 1.0,
+    "solve_dtype": "float64",
+    "standardize": true
+  },
+  "residual": {
+    "kind": "linear",
+    "rank": 8,
+    "train_samples": 32,
+    "validation_samples": 4,
+    "max_sequence_length": 256,
+    "rollout_steps": 32,
+    "batch_size": 1,
+    "gradient_clip_norm": 1.0,
+    "direct_base_schedule": [
+      {"through_step": 40, "learning_rate": 0.001}
+    ],
+    "ridge_base_schedule": [
+      {"through_step": 40, "learning_rate": 0.0003},
+      {"through_step": 80, "learning_rate": 0.0001, "conditional": "continue only if step-40 held-out KL32 improves over ridge initialization"}
+    ]
+  },
+  "evaluation": {
+    "dataset": "Salesforce/wikitext/wikitext-103-raw-v1@b08601e04326c79dfdd32d625aee71d232d685c3",
+    "split": "validation",
+    "chunk_offset": 0,
+    "samples": 28,
+    "prompt_tokens": 1024,
+    "rollout_steps": 32,
+    "paired_variants": [
+      "direct",
+      "static_ridge",
+      "direct_plus_rollout_residual",
+      "ridge_plus_rollout_residual"
+    ],
+    "primary_metric": "mean oracle-forced KL32",
+    "secondary_metric": "top-1 agreement",
+    "report_paired_residual_differences": true
+  },
+  "decision": {
+    "ridge_success": "static ridge KL32 is lower than direct KL32",
+    "direct_nn_success": "direct-plus-residual KL32 is lower than direct KL32",
+    "ridge_nn_success": "ridge-plus-residual KL32 is lower than static ridge KL32",
+    "scale_evidence": "report effect sizes and paired 95% intervals; do not claim production readiness from n=28"
+  },
+  "artifact_requirements": [
+    "exact code and model revisions",
+    "token/sample manifests",
+    "ridge mapper and digest",
+    "all residual checkpoints",
+    "raw paired final rows",
+    "optimization and comparison graphs",
+    "SHA256SUMS",
+    "independent recomputation"
+  ]
+}
