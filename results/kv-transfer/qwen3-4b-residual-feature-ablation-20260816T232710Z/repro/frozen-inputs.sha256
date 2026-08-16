@@ -1,0 +1,9 @@
+9e214316c3f7a7ace1178b734614889d85aa335ba4f0582fd62029b2f1ce41b6  /home/ubuntu/kv_cache/configs/kv-transfer/qwen3-4b-instruct-2507-to-thinking-2507.yaml
+bb0719f378d069b8af96cb48b4587760f1bc73e365637e22c2d6fbbf132e17c0  /home/ubuntu/kv_cache/configs/kv-transfer/qwen3-4b-residual-feature-ablation-protocol.json
+f51a2f8998db25034e0390044c8d54d00b00eb7c70ff20838a6c04eb3efdc9d8  /home/ubuntu/kv_cache/configs/kv-transfer/qwen3-4b-residual-feature-ablation-protocol-amendment-001.json
+65c45bb689d2ed837339fd6fbe0e7a65d6afa2f7d698a353f0033939a54bda12  /home/ubuntu/kv_cache/results/kv-transfer/qwen3-4b-ridge-quadratic-residual-20260816T020630Z/repro/calibration-overlap-audit.json
+d30d77e86b3f98891a12847c230d5f59f9486794427ec97c19bf6c1061fe8eb7  /home/ubuntu/kv-runs/sibling-20260815T053200Z/instruct-to-thinking/fit/mapper-k8.safetensors
+9c11a9dc882a3cef63a59fdcfda2bfbd15421d4d63eebe7cbf27544ca1500b26  /home/ubuntu/kv_cache/research/router/research/real_kv_transfer/modeling.py
+7fe4f0af791aca549f0abe731171883bb8d8694e438c1347e72e2d08a502656e  /home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py
+c55bf6da6fbbd2f5dec763317e880b3f4e6b49e1b454446bb468fea51ce7a8de  /home/ubuntu/kv_cache/research/kv-transfer/analyze_residual_feature_ablation.py
+d845b3069b1e03311743b973d3cf22d1097ccdde4f7cdf744eff678e75e7b479  /home/ubuntu/kv_cache/research/kv-transfer/run_residual_feature_ablation.sh
