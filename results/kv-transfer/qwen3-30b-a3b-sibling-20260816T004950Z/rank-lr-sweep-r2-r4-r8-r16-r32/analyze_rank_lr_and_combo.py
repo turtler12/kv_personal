@@ -165,7 +165,7 @@ def main() -> None:
         "final_sample_ids_match_original_28_sample_evaluation": True,
         "final_summary_sha256": sha256(final_dir / "final_summary.json"),
         "final_samples_sha256": sha256(final_dir / "final_samples.json"),
-        "postprocessing_note": "Scientific outputs completed; the remote wrapper failed afterward while plotting because evaluation-only output had no metrics.jsonl. A regression fix is included with these results.",
+        "postprocessing_note": "Scientific outputs completed before an optional plotting failure caused by an evaluation-only output with no metrics.jsonl. The regression fix is included, and the retained remote artifact was subsequently finalized successfully with complete progress metadata and plots; scientific metrics were unchanged.",
     }
     (HERE / "summary.json").write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
     print(json.dumps(payload, indent=2, sort_keys=True))

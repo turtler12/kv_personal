@@ -49,4 +49,4 @@ Therefore, **static ridge remains the best final-set variant**, despite rank 4/L
 - [`best-nn-ridge/final-ridge-combo/final_samples.json`](best-nn-ridge/final-ridge-combo/final_samples.json) contains all 28 paired rows.
 - Final sample IDs exactly match the original 28-sample evaluation.
 
-The remote evaluator completed and wrote all scientific outputs, then failed during optional plotting because an evaluation-only directory had no `metrics.jsonl`. The included regression fix makes plotting skip the absent training curve and still render the final comparison. The raw metrics and reported conclusions are unaffected.
+The remote evaluator completed and wrote all scientific outputs, then initially failed during optional plotting because an evaluation-only directory had no `metrics.jsonl`. The regression fix makes plotting skip an absent training curve. The retained remote artifact was subsequently finalized successfully with complete progress metadata and plots; scientific metrics were unchanged.
