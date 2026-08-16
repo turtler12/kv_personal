@@ -26,7 +26,7 @@ ROWS = [
         "scale": 0.25,
         "kl32": 0.011522769927978516,
         "delta": -0.00024890899658203125,
-        "delta_se": 0.0001837305,
+        "delta_se": 0.00018373049111843222,
         "wins": 20,
         "losses": 12,
         "ties": 0,
@@ -50,7 +50,7 @@ ROWS = [
         "scale": 0.125,
         "kl32": 0.011456012725830078,
         "delta": -0.00031566619873046875,
-        "delta_se": 0.0001451954,
+        "delta_se": 0.0001451954055268021,
         "wins": 22,
         "losses": 9,
         "ties": 1,
@@ -86,6 +86,7 @@ payload = {
 (HERE / "data.json").write_text(json.dumps(payload, indent=2) + "\n")
 
 plt.style.use("seaborn-v0_8-whitegrid")
+plt.rcParams["svg.hashsalt"] = "qwen3-30b-legacy-ridge-residual-scale-summary"
 fig, axes = plt.subplots(1, 3, figsize=(20, 6.5), gridspec_kw={"width_ratios": [1.05, 1.2, 1.2]})
 fig.suptitle(
     "Qwen3-30B-A3B Instruct → Thinking: when does the residual NN help ridge?",
@@ -109,7 +110,7 @@ values = [RIDGE] + [r["kl32"] for r in ROWS]
 colors = ["#64748b", "#60a5fa", "#16a34a", "#a855f7"]
 bars = ax.bar(range(len(values)), values, color=colors, edgecolor="white", linewidth=1.2)
 ax.set_title("A. Best selected KL32", fontsize=16, fontweight="bold")
-ax.set_ylabel("Validation KL32 ↓", fontsize=13)
+ax.set_ylabel("Validation KL32 ↓\n(axis truncated to show differences)", fontsize=13)
 ax.set_xticks(range(len(labels)), labels, fontsize=10)
 ax.set_ylim(0.0108, 0.01205)
 for bar, value in zip(bars, values):
@@ -186,5 +187,9 @@ fig.text(
 )
 fig.tight_layout(rect=[0, 0.045, 1, 0.94])
 fig.savefig(HERE / "legacy-ridge-residual-scale-results.png", dpi=220, bbox_inches="tight")
-fig.savefig(HERE / "legacy-ridge-residual-scale-results.svg", bbox_inches="tight")
+fig.savefig(
+    HERE / "legacy-ridge-residual-scale-results.svg",
+    bbox_inches="tight",
+    metadata={"Date": None},
+)
 print(HERE / "legacy-ridge-residual-scale-results.png")

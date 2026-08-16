@@ -16,7 +16,7 @@ Frozen ridge KL32 is `0.01177168`.
 
 ## Main findings
 
-1. Rank 8 is best, reducing KL32 by 4.79% relative to ridge.
+1. Rank 8 is best, reducing KL32 by 4.79% relative to ridge. Panel A uses a truncated y-axis to make these small absolute differences visible.
 2. Rank 8 and rank 16 have paired 95% intervals entirely below zero. Rank 4's interval crosses zero.
 3. More rank is not automatically better. Rank 8 beats rank 16 despite using half the residual rank.
 4. Every selected correction is strongly shrunk, with `α ≤ 0.25`. The legacy residuals appear directionally useful but overpowered at their native magnitude.
