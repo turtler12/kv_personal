@@ -58,6 +58,7 @@ Answer evidence is also exploratory and post-hoc. It searches the full reasoning
 - Public `functional_benchmark evaluate` regenerated `functional-report.json` exactly from all 200 rows.
 - All variants contain exactly 40 rows with identical case/token hashes.
 - Every row records the selected checkpoint SHA-256 and step 80.
+- Standalone `independent_recheck.py`, which imports no project scorer, reproduced every central metric, the paired intervals and case changes, and exact prior-baseline identity.
 - Remote focused test suite passed: 69 tests; Ruff passed.
 - Remote and retrieved result SHA-256: `c150d5b53eea83188c4c0af71b3c31d28c800594904f640f063986dd628146a7`.
 
@@ -66,6 +67,8 @@ Answer evidence is also exploratory and post-hoc. It searches the full reasoning
 From the repository root:
 
 ```bash
+python \
+  results/kv-transfer/qwen3-4b-ridge-nn-prompt-memory-20260816T014500Z/independent_recheck.py
 PYTHONPATH=research python \
   results/kv-transfer/qwen3-4b-ridge-nn-prompt-memory-20260816T014500Z/make_report.py
 ```
