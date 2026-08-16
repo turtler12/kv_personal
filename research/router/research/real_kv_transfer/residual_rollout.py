@@ -322,10 +322,10 @@ def mapper_provenance(path: Path) -> dict[str, str]:
 
 
 def _direct_cache(source_cache: Any, layer_count: int) -> tuple[CacheLayer, ...]:
-    return tuple(
-        CacheLayer(keys=k, values=v)
-        for k, v in to_legacy_cache(source_cache)[:layer_count]
-    )
+    # Split-device execution normalizes the moved cache into CacheLayer objects.
+    # Use the mapper's common adapter here rather than narrowing back to legacy
+    # tuple/DynamicCache types.
+    return normalise_cache_layers(source_cache)[:layer_count]
 
 
 def _cache_to_device(cache: Any, device: Any) -> tuple[CacheLayer, ...]:

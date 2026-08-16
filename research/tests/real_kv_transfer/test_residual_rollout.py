@@ -13,6 +13,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     _apply_residual_to_base,
     _base_cache,
     _cache_to_device,
+    _direct_cache,
     _source_cache_rope_for_device,
     append_jsonl_atomic,
     apply_residual,
@@ -278,6 +279,17 @@ def test_cache_to_device_preserves_gradient_path() -> None:
     assert moved.values.device.type == "cpu"
     assert keys.grad is not None
     assert values.grad is not None
+
+
+def test_direct_cache_accepts_split_device_normalized_layers() -> None:
+    layers = tuple(
+        CacheLayer(keys=torch.randn(1, 2, 3, 4), values=torch.randn(1, 2, 3, 4))
+        for _ in range(3)
+    )
+
+    selected = _direct_cache(layers, 2)
+
+    assert selected == layers[:2]
 
 
 def test_cross_device_rope_uses_target_rope_for_exact_siblings_and_fails_fast() -> None:
