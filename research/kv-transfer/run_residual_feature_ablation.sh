@@ -52,6 +52,7 @@ sha256sum \
   "${PROTOCOL}" \
   "${OVERLAP_AUDIT}" \
   "${MAPPER}" \
+  "${REPO_ROOT}/research/router/research/real_kv_transfer/modeling.py" \
   "${REPO_ROOT}/research/router/research/real_kv_transfer/residual_rollout.py" \
   "${REPO_ROOT}/research/kv-transfer/analyze_residual_feature_ablation.py" \
   "${REPO_ROOT}/research/kv-transfer/run_residual_feature_ablation.sh" \

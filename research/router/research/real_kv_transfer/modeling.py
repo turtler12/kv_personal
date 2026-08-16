@@ -160,6 +160,23 @@ def load_pinned_checkpoint(
     if not spec.revision:
         raise ValueError("refusing to load an unpinned checkpoint")
 
+    # Passing a Hub repo ID to recent Transformers versions can still trigger a
+    # tokenizer metadata request even with ``local_files_only=True``. Resolve the
+    # immutable snapshot first so every loader sees a real local directory.
+    pretrained_path = spec.model_id
+    if local_files_only and all(
+        factory is None
+        for factory in (model_factory, tokenizer_factory, config_factory)
+    ):
+        from huggingface_hub import snapshot_download
+
+        pretrained_path = snapshot_download(
+            repo_id=spec.model_id,
+            revision=spec.revision,
+            cache_dir=str(cache_dir) if cache_dir is not None else None,
+            local_files_only=True,
+        )
+
     if model_factory is None or tokenizer_factory is None or config_factory is None:
         from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer  # type: ignore
 
@@ -188,8 +205,8 @@ def load_pinned_checkpoint(
     }
     common_kwargs = {key: value for key, value in common_kwargs.items() if value is not None}
 
-    config = config_factory(spec.model_id, **common_kwargs)
-    tokenizer = tokenizer_factory(spec.model_id, **common_kwargs)
+    config = config_factory(pretrained_path, **common_kwargs)
+    tokenizer = tokenizer_factory(pretrained_path, **common_kwargs)
 
     model_kwargs: dict[str, Any] = {
         **common_kwargs,
@@ -199,7 +216,7 @@ def load_pinned_checkpoint(
         model_kwargs["device_map"] = device_map
     if extra_model_kwargs:
         model_kwargs.update(extra_model_kwargs)
-    model = model_factory(spec.model_id, **model_kwargs)
+    model = model_factory(pretrained_path, **model_kwargs)
 
     shape = infer_model_shape(config)
     assert_expected_shape(spec, shape)
