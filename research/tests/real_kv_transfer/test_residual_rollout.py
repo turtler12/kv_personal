@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -14,10 +15,22 @@ from router.research.real_kv_transfer.residual_rollout import (
     append_jsonl_atomic,
     apply_residual,
     load_checkpoint,
+    mapper_provenance,
     oracle_forced_kl32,
     parse_args,
     save_checkpoint,
 )
+
+
+def test_mapper_provenance_hashes_artifact_bytes(tmp_path: Path) -> None:
+    mapper = tmp_path / "mapper.safetensors"
+    payload = b"mapper-bytes-including-arbitrary-dtype-storage"
+    mapper.write_bytes(payload)
+
+    assert mapper_provenance(mapper) == {
+        "mapper_path": str(mapper),
+        "mapper_digest": hashlib.sha256(payload).hexdigest(),
+    }
 
 
 class ScalingRope:

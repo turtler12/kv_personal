@@ -304,8 +304,14 @@ def append_jsonl_atomic(path: Path, payload: dict[str, Any]) -> None:
         os.close(fd)
 
 
-def mapper_provenance(path: Path, artifact: TransferMapArtifact) -> dict[str, str]:
-    return {"mapper_path": str(path), "mapper_digest": artifact.digest()}
+def mapper_provenance(path: Path) -> dict[str, str]:
+    """Record the exact mapper file without materializing BF16 tensors as NumPy."""
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return {"mapper_path": str(path), "mapper_digest": digest.hexdigest()}
 
 
 def _direct_cache(source_cache: Any, layer_count: int) -> tuple[CacheLayer, ...]:
@@ -580,7 +586,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         torch.bfloat16 if dtype_name in {"bfloat16", "bf16"} else torch.float32
     )
     artifact = load_mapper_artifact(args.mapper, device=device, dtype=artifact_dtype)
-    provenance = mapper_provenance(args.mapper, artifact)
+    provenance = mapper_provenance(args.mapper)
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
 
