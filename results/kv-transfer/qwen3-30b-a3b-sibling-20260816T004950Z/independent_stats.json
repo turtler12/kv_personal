@@ -1,0 +1,96 @@
+{
+  "integrity": {
+    "cache_shards_verified_from_remote_sha256": 28,
+    "mapper_provenance_verified": true,
+    "retrieved_lightweight_artifacts_sha256_verified": 3,
+    "rows_match_frozen_manifest_in_order": true,
+    "selected_checkpoint_provenance_verified": 2
+  },
+  "n": 28,
+  "paired_comparisons": {
+    "direct_nn_vs_direct": {
+      "base": "direct",
+      "candidate": "direct_nn",
+      "losses": 8,
+      "mean_improvement": 0.001312255859375,
+      "paired_95ci": [
+        0.00031758100563743013,
+        0.00230693071311257
+      ],
+      "paired_t_pvalue_two_sided": 0.011629686847304971,
+      "pearson_baseline_error_vs_improvement": 0.7210128381108799,
+      "relative_improvement_percent": 6.514094032354055,
+      "ties": 0,
+      "wins": 20
+    },
+    "ridge_nn_vs_direct_nn": {
+      "base": "direct_nn",
+      "candidate": "ridge_nn",
+      "losses": 11,
+      "mean_improvement": 0.0004991803850446429,
+      "paired_95ci": [
+        -0.0022398764496956124,
+        0.0032382372197848983
+      ],
+      "paired_t_pvalue_two_sided": 0.7113719603655466,
+      "pearson_baseline_error_vs_improvement": 0.6845463035086267,
+      "relative_improvement_percent": 2.650616355113143,
+      "ties": 0,
+      "wins": 17
+    },
+    "ridge_nn_vs_ridge": {
+      "base": "static_ridge",
+      "candidate": "ridge_nn",
+      "losses": 17,
+      "mean_improvement": -0.00037711007254464287,
+      "paired_95ci": [
+        -0.0010226283374905666,
+        0.0002684081924012809
+      ],
+      "paired_t_pvalue_two_sided": 0.2410700889953672,
+      "pearson_baseline_error_vs_improvement": 0.1346395528376703,
+      "relative_improvement_percent": -2.1001517450682856,
+      "ties": 0,
+      "wins": 11
+    },
+    "ridge_vs_direct": {
+      "base": "direct",
+      "candidate": "static_ridge",
+      "losses": 9,
+      "mean_improvement": 0.0021885463169642855,
+      "paired_95ci": [
+        -0.0008771195152034502,
+        0.005254212149132021
+      ],
+      "paired_t_pvalue_two_sided": 0.1545290208177833,
+      "pearson_baseline_error_vs_improvement": 0.7956040951117067,
+      "relative_improvement_percent": 10.864037223394469,
+      "ties": 0,
+      "wins": 19
+    }
+  },
+  "unique_input_sha256": 28,
+  "unique_sample_ids": 28,
+  "variants": {
+    "direct": {
+      "kl32_se": 0.003161047274334756,
+      "mean_kl32": 0.020144871303013394,
+      "mean_top1": 0.9308035714285714
+    },
+    "direct_nn": {
+      "kl32_se": 0.002831514354885706,
+      "mean_kl32": 0.018832615443638394,
+      "mean_top1": 0.9341517857142857
+    },
+    "ridge_nn": {
+      "kl32_se": 0.0021504675970862833,
+      "mean_kl32": 0.01833343505859375,
+      "mean_top1": 0.9285714285714286
+    },
+    "static_ridge": {
+      "kl32_se": 0.002170110319694511,
+      "mean_kl32": 0.017956324986049106,
+      "mean_top1": 0.9352678571428571
+    }
+  }
+}

@@ -1,0 +1,2 @@
+{"base_mode":"ridge","kl32":0.03369140625,"split":"train","step":1,"top1":0.90625}
+{"base_mode":"ridge","kl32":0.0246124267578125,"split":"val","step":1,"top1":0.9296875}
