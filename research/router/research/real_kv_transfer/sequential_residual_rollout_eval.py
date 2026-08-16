@@ -325,6 +325,7 @@ def evaluate_from_caches(
         device=device,
         dtype=torch.float32,
         base_mode="direct",
+        feature_mode="base",
         mapper_digest=provenance["mapper_digest"],
     )
     ridge_residual, ridge_meta = load_residual_for_inference(
@@ -333,6 +334,7 @@ def evaluate_from_caches(
         device=device,
         dtype=torch.float32,
         base_mode="ridge",
+        feature_mode="base",
         mapper_digest=provenance["mapper_digest"],
     )
     provenance["direct_residual_metadata"] = direct_meta

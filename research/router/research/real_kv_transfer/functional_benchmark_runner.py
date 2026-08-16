@@ -348,6 +348,7 @@ def run_from_pipeline(
             device=target_device,
             dtype=_runtime_dtype(config),
             base_mode="ridge",
+            feature_mode="base",
             mapper_digest=mapper_sha256,
         )
     return run_cases(

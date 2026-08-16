@@ -19,6 +19,8 @@ from router.research.real_kv_transfer.residual_rollout import (
     _base_cache,
     _cache_to_device,
     _direct_cache,
+    _prefix_cache,
+    _residual_feature_cache,
     _source_cache_rope_for_device,
     append_jsonl_atomic,
     apply_residual,
@@ -147,6 +149,95 @@ def test_residual_scale_shrinks_delta_and_zero_recovers_base() -> None:
     )[0]
     assert torch.equal(identity.keys, layer.keys)
     assert torch.equal(identity.values, layer.values)
+
+
+def test_residual_feature_modes_separate_labels_from_deployable_inputs() -> None:
+    source = (
+        CacheLayer(
+            keys=torch.tensor([[[[2.0, 4.0]]]]),
+            values=torch.tensor([[[[3.0, 5.0]]]]),
+        ),
+    )
+    base = (
+        CacheLayer(
+            keys=torch.tensor([[[[7.0, 11.0]]]]),
+            values=torch.tensor([[[[13.0, 17.0]]]]),
+        ),
+    )
+    target = (
+        CacheLayer(
+            keys=torch.tensor([[[[19.0, 23.0]]]]),
+            values=torch.tensor([[[[29.0, 31.0]]]]),
+        ),
+    )
+    common = {
+        "source_cache": source,
+        "target_cache": target,
+        "positions": torch.arange(1),
+        "base_mode": "ridge",
+        "source_rope": None,
+        "target_rope": None,
+    }
+
+    ridge = _residual_feature_cache(base, feature_mode="base", **common)
+    raw_source = _residual_feature_cache(base, feature_mode="source", **common)
+    disagreement = _residual_feature_cache(
+        base, feature_mode="source_minus_base", **common
+    )
+    combined = _residual_feature_cache(base, feature_mode="source_base", **common)
+    oracle = _residual_feature_cache(
+        base, feature_mode="oracle_residual", **common
+    )
+
+    assert torch.equal(ridge[0].keys, base[0].keys)
+    assert torch.equal(raw_source[0].values, source[0].values)
+    assert torch.equal(disagreement[0].keys, source[0].keys - base[0].keys)
+    assert torch.equal(
+        combined[0].values, torch.cat((source[0].values, base[0].values), dim=-1)
+    )
+    assert torch.equal(oracle[0].keys, target[0].keys - base[0].keys)
+
+    without_target = dict(common)
+    without_target["target_cache"] = None
+    with pytest.raises(ValueError, match="exact target cache"):
+        _residual_feature_cache(
+            base, feature_mode="oracle_residual", **without_target
+        )
+
+
+def test_source_base_features_use_double_width_but_emit_head_width() -> None:
+    residual = SameLayerLowRankKVResidual(
+        torch=torch,
+        layers=1,
+        heads=1,
+        head_dim=2,
+        input_dim=4,
+        rank=1,
+    )
+    residual.key_a.data.fill_(1.0)
+    residual.key_b.data.fill_(1.0)
+    features = torch.ones(1, 1, 1, 4)
+
+    assert residual.delta(features, layer_index=0, cache_kind="key").shape == (
+        1,
+        1,
+        1,
+        2,
+    )
+    with pytest.raises(ValueError, match="feature width"):
+        residual.delta(features[..., :2], layer_index=0, cache_kind="key")
+
+
+def test_prefix_cache_removes_only_boundary_position() -> None:
+    layer = CacheLayer(
+        keys=torch.arange(12).reshape(1, 1, 3, 4),
+        values=torch.arange(12, 24).reshape(1, 1, 3, 4),
+    )
+
+    (prefix,) = _prefix_cache((layer,), 2)
+
+    assert torch.equal(prefix.keys, layer.keys[:, :, :2, :])
+    assert torch.equal(prefix.values, layer.values[:, :, :2, :])
 
 
 def test_learning_rate_schedule_warmup_and_cosine_endpoints() -> None:
@@ -396,6 +487,7 @@ def test_checkpoint_rejects_different_residual_architecture(tmp_path: Path) -> N
 def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() -> None:
     defaults = parse_args(["--config", "config.yaml", "--mapper", "mapper.bin"])
     assert defaults.base_mode == "direct"
+    assert defaults.feature_mode == "base"
     assert defaults.residual_kind == "linear"
     assert defaults.final_samples == 28
     assert defaults.final_chunk_offset == 100
@@ -421,6 +513,31 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
         ["--config", "config.yaml", "--mapper", "mapper.bin", "--base-mode", "ridge"]
     )
     assert ridge.base_mode == "ridge"
+
+    source_features = parse_args(
+        [
+            "--config",
+            "config.yaml",
+            "--mapper",
+            "mapper.bin",
+            "--base-mode",
+            "ridge",
+            "--feature-mode",
+            "source_base",
+        ]
+    )
+    assert source_features.feature_mode == "source_base"
+    with pytest.raises(ValueError, match="require --base-mode=ridge"):
+        parse_args(
+            [
+                "--config",
+                "config.yaml",
+                "--mapper",
+                "mapper.bin",
+                "--feature-mode",
+                "source",
+            ]
+        )
 
     split = parse_args(
         [
