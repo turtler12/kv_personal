@@ -25,9 +25,13 @@ The residual adds 16.337 ms to the mapper median, or 22.2% over ridge alone. In 
 - Source prefill is excluded from transfer timing by the public API.
 - GPU 0 was occupied by an unrelated functional benchmark. Both source and target models for this benchmark were resident on otherwise isolated GPU 1. Source prefill happens before timing. All timed mapping, residual, boundary, and target-prefill work runs on GPU 1.
 - This is H100 evidence. Declared product latency gates target L40S, so these numbers are a hardware deviation and must not be used as L40S gate results.
-- Production worktree HEAD was `d08c0c9a65e36068d242c29fccf440f3e81507d5` with uncommitted files. Exact source and artifact hashes are recorded in `SHA256SUMS`.
+- Production worktree HEAD was `d08c0c9a65e36068d242c29fccf440f3e81507d5` with uncommitted files. Exact remote source and input-artifact hashes are recorded in `PROVENANCE.json`; hashes for the preserved local evidence are in `SHA256SUMS`.
 - The constructor measurement excludes `torch.load` disk I/O. It starts from the CPU checkpoint payload already resident in memory.
 - `latency.json` contains every raw synchronized timing sample.
+
+## Public acceptance boundary
+
+The saved residual latency cell was also passed to the project's public `build_verdict_report` interface with the real sibling-arm evaluation and six passed implementation gates. The official default interface correctly rejected it with `latency result prefix 1023 does not match 8192`, because the declared acceptance path requires an 8,192-token L40S result. As a clearly labeled diagnostic only, applying the same numeric thresholds at 1,023 tokens passed the 250 ms p50 and 400 ms p95 absolute limits but failed both 2x speedup gates: observed speedups were 0.243x p50 and 0.191x p95. `public-verdict.json` preserves those checks and caveats.
 
 ## FLOP context
 
