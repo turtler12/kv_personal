@@ -22,3 +22,17 @@ The floor-limit warning is supported. Native Thinking passes only 4/40 and trunc
 ## Remaining verification boundary
 
 The locally retained evidence verifies the recorded mapper digest, configuration, generations, scoring, and report. The 4.87 GB mapper file itself remains on the H100 host and is not duplicated in this result folder.
+
+## Thinking-aware evidence supplement
+
+A second independent audit recomputed the post-hoc answer-evidence diagnostic:
+native 99.375% mean and 39/40 complete, mapped and direct 91.875% mean and
+36/40 complete, and no-context 5.625% mean and 2/40 complete. Floor-normalized
+retention is 92.0% by mean evidence and 91.9% by complete evidence.
+
+The audit rated this diagnostic **PASS with caveats**. Expected-answer containment
+can false-positive when a probe enumerates the answer or a long trace emits a
+short string by chance. `reasoning_03` is probe-contaminated, and both no-context
+complete-evidence cases are false positives. The metric is therefore an
+upper-bound prompt-memory proxy, not a final-answer or instruction-following
+score. The no-context arm quantifies the observed false-positive floor.

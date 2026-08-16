@@ -2,11 +2,38 @@
 
 ## Bottom line
 
-The three requested paths tied on the benchmark's formal score: **11.9% mean task score and 10.0% strict pass rate** for native Thinking, mapped Instruct→Thinking, and direct Instruct reuse. This does **not** establish equivalence. Native Thinking itself hit the 512-token limit on 35/40 cases and passed only 4/40, so the benchmark is floor-limited for this checkpoint and decoding setup.
+The original 10% strict-pass headline was **not a valid prompt-memory result**.
+It primarily measured whether a Thinking model stopped reasoning and emitted only
+the requested short answer within 512 tokens. Native Thinking itself truncated
+35/40 cases, so that gate was miscalibrated for all three paths.
 
-The raw generations show that all three paths often recall the requested content but continue reasoning instead of emitting the exact short answer. For example, all three reproduce `X7Q-19v-K2` in `exact_recall_01`, yet all fail the exact-output scorer after generating 512 tokens. The defensible result is therefore: **mapped and direct retain visible prompt information, but this run cannot rank them against native prefill on end-task quality.** Mapped is behaviorally somewhat closer to native than direct by continuation-token agreement (6.4% vs 3.5%), while both have 62.5% first-token agreement.
+A transparent post-hoc answer-evidence diagnostic gives the memory result the
+strict scorer obscured. It checks whether the expected answer appears anywhere in
+the reasoning trace; concept cases retain their original coverage scorer.
 
-## Result
+| Cache path | Mean answer evidence | Complete evidence |
+|---|---:|---:|
+| Thinking native prefill | **99.4%** | **97.5% (39/40)** |
+| Instruct mapped to Thinking | **91.9%** | **90.0% (36/40)** |
+| Instruct direct reuse | **91.9%** | **90.0% (36/40)** |
+| Probe only, no cached context | 5.6% | 5.0% (2/40) |
+
+Mapped and direct therefore retain about **92% of native memory above the
+no-context floor** on this exploratory diagnostic. Mapping does not beat direct
+reuse here. This rescoring measures remembered answer evidence, not final-answer
+quality, and is explicitly post-hoc. It is an upper-bound recall proxy because a
+long trace can echo an answer enumerated in the probe or hit a short expected
+string by chance. The 5% no-context complete-evidence rate directly demonstrates
+that false-positive floor; the 92% retention calculation subtracts it.
+
+## Prompt-memory evidence result
+
+![Thinking-aware answer-evidence comparison](figures/prompt-memory-answer-evidence.png)
+
+The benchmark contains 40 cases, five for each of eight capabilities. Only the
+prefix is cached. Thinking then consumes the probe and generates greedily.
+
+## Strict output-compliance diagnostic
 
 ![Three-arm prompt-memory benchmark](figures/prompt-memory-comparison.png)
 
@@ -14,10 +41,8 @@ The raw generations show that all three paths often recall the requested content
 rates, not missing data. Thinking usually recalled the relevant content inside a
 long reasoning trace but did not emit the scorer's required final form before the
 512-token limit. This also affected native Thinking, which truncated 35/40 cases,
-so the zeros primarily expose a benchmark/decoding mismatch rather than proving
-that the caches forgot the prompts.
-
-The benchmark contains 40 cases, five for each of eight capabilities. Only the prefix is cached. Thinking then consumes the probe and generates greedily.
+so the zeros expose a benchmark/decoding mismatch rather than showing that the
+caches forgot the prompts.
 
 | Cache path | Mean task score | Strict pass rate (95% Wilson CI) | Truncated |
 |---|---:|---:|---:|
@@ -51,7 +76,10 @@ These metrics compare generated behavior, not only whether the final answer pass
 
 ## Context-necessity control
 
-The probe-only `no_context` arm scored 0.6% with a 0.0% strict pass rate. A high score here would mean some cases do not actually test cache memory.
+The probe-only `no_context` arm has 5.6% mean answer evidence and complete
+evidence in 2/40 cases, versus 99.4% and 39/40 for native prefill. This large
+separation confirms that the evidence diagnostic primarily depends on cached
+prompt information. Its original strict score was 0.6% with a 0.0% pass rate.
 
 ## Acceptance verification
 
@@ -59,14 +87,17 @@ Each requested output was exercised through the real public benchmark/report int
 
 | Requirement | Acceptance check | Observed result |
 |---|---|---|
-| Thinking fully prefills itself | Real H100 runner produced every `target_native` case | 40/40 rows; 11.9% mean score; 10.0% pass; 35/40 truncated |
-| Thinking uses mapped Instruct KV | Real runner loaded the retained k=8 mapper (`d30d77e…`) and produced every `mapped` case | 40/40 rows; 11.9% mean score; 10.0% pass; 34/40 truncated |
-| Thinking directly reuses Instruct KV | Real runner produced every `direct` case without mapping | 40/40 rows; 11.9% mean score; 10.0% pass; 32/40 truncated |
+| Thinking fully prefills itself | Real H100 runner produced every `target_native` case | 40/40 rows; 99.4% mean evidence; 39/40 complete; 35/40 truncated |
+| Thinking uses mapped Instruct KV | Real runner loaded the retained k=8 mapper (`d30d77e…`) and produced every `mapped` case | 40/40 rows; 91.9% mean evidence; 36/40 complete; 34/40 truncated |
+| Thinking directly reuses Instruct KV | Real runner produced every `direct` case without mapping | 40/40 rows; 91.9% mean evidence; 36/40 complete; 32/40 truncated |
 | Markdown comparison | Public `functional_benchmark_report` CLI regenerated the report from the 160 raw rows | CLI exited successfully; all requested tables and interpretation are present |
 | Graph | The report's relative image link was resolved and decoded, then regenerated through the public CLI | PNG is 2860×1228; regenerated pixels are identical |
 | Integrity and completeness | Recomputed arm counts, task means, pass rates, missing-case sets, and SHA-256 manifest | 40 rows per arm, no missing cases, all checks passed |
 
-**Acceptance observation:** the requested workflow and artifacts are complete, but the experiment does not establish that one cache path is better. The formal scores tie, and the native reference itself is floor-limited. Mapped has higher continuation-token agreement with native than direct (6.4% vs 3.5%), while direct has three fewer truncations than native; neither difference is an end-task-quality win under this benchmark.
+**Acceptance observation:** mapped and direct both preserve about 92% of native
+answer evidence above the no-context floor. Neither transfer path wins on this
+memory diagnostic. The original strict-output result remains inconclusive for
+end-task quality because native Thinking itself was truncated in 35/40 cases.
 
 ## Failed and truncated cases
 

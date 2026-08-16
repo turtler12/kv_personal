@@ -59,5 +59,28 @@
     "native_pass_rate": 0.1,
     "native_truncation_rate": 0.875
   },
-  "schema_version": "kv-transfer-functional-independent-check/v1"
+  "schema_version": "kv-transfer-functional-independent-check/v1",
+  "thinking_aware_evidence": {
+    "caveat": "Containment is an upper-bound recall proxy with probe-echo and short-string chance false positives; no-context estimates the observed floor.",
+    "complete_evidence": {
+      "direct": 0.9,
+      "mapped": 0.9,
+      "no_context": 0.05,
+      "target_native": 0.975
+    },
+    "floor_normalized_retention": {
+      "direct_complete": 0.918918918918919,
+      "direct_mean": 0.92,
+      "mapped_complete": 0.918918918918919,
+      "mapped_mean": 0.92
+    },
+    "independent_audit": "PASS with caveats",
+    "mean_evidence": {
+      "direct": 0.91875,
+      "mapped": 0.91875,
+      "no_context": 0.05625,
+      "target_native": 0.99375
+    },
+    "status": "exploratory_post_hoc"
+  }
 }
