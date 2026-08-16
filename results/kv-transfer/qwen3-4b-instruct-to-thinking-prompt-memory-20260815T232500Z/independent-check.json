@@ -81,6 +81,13 @@
       "no_context": 0.05625,
       "target_native": 0.99375
     },
+    "public_interface_acceptance": {
+      "artifact_wrapper_passed": true,
+      "command": "python -m router.research.real_kv_transfer.thinking_evidence",
+      "graph_pixel_identical": true,
+      "input": "real 160-row H100 result artifact and committed 40-case suite",
+      "json_exact_match": true
+    },
     "status": "exploratory_post_hoc"
   }
 }

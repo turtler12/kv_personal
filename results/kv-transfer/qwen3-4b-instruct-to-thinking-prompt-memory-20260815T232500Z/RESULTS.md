@@ -90,6 +90,7 @@ Each requested output was exercised through the real public benchmark/report int
 | Thinking fully prefills itself | Real H100 runner produced every `target_native` case | 40/40 rows; 99.4% mean evidence; 39/40 complete; 35/40 truncated |
 | Thinking uses mapped Instruct KV | Real runner loaded the retained k=8 mapper (`d30d77e…`) and produced every `mapped` case | 40/40 rows; 91.9% mean evidence; 36/40 complete; 34/40 truncated |
 | Thinking directly reuses Instruct KV | Real runner produced every `direct` case without mapping | 40/40 rows; 91.9% mean evidence; 36/40 complete; 32/40 truncated |
+| Thinking-aware memory analysis | Public `python -m router.research.real_kv_transfer.thinking_evidence` CLI consumed the real 160-row H100 artifact | JSON matched exactly; graph regenerated pixel-identically at 2860×1228 |
 | Markdown comparison | Public `functional_benchmark_report` CLI regenerated the report from the 160 raw rows | CLI exited successfully; all requested tables and interpretation are present |
 | Graph | The report's relative image link was resolved and decoded, then regenerated through the public CLI | PNG is 2860×1228; regenerated pixels are identical |
 | Integrity and completeness | Recomputed arm counts, task means, pass rates, missing-case sets, and SHA-256 manifest | 40 rows per arm, no missing cases, all checks passed |
@@ -98,6 +99,16 @@ Each requested output was exercised through the real public benchmark/report int
 answer evidence above the no-context floor. Neither transfer path wins on this
 memory diagnostic. The original strict-output result remains inconclusive for
 end-task quality because native Thinking itself was truncated in 35/40 cases.
+
+Public reproduction command, from the repository root with `PYTHONPATH=research`:
+
+```bash
+python -m router.research.real_kv_transfer.thinking_evidence \
+  --cases benchmarks/kv_transfer_functional_v1/cases.jsonl \
+  --results results/kv-transfer/qwen3-4b-instruct-to-thinking-prompt-memory-20260815T232500Z/functional-results.jsonl \
+  --output-json answer-evidence-report.json \
+  --output-plot prompt-memory-answer-evidence.png
+```
 
 ## Failed and truncated cases
 
