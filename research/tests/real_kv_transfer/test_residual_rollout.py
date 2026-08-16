@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     _source_cache_rope_for_device,
     append_jsonl_atomic,
     apply_residual,
+    deterministic_plot,
     load_checkpoint,
     load_residual_for_inference,
     mapper_provenance,
@@ -172,6 +174,26 @@ def test_quadratic_residual_has_pairwise_interaction_and_gradient_path() -> None
 def test_oracle_forced_kl32_zero_for_identical_logits() -> None:
     logits = torch.randn(2, 32, 11)
     assert oracle_forced_kl32(logits, logits).item() == pytest.approx(0.0, abs=1e-7)
+
+
+def test_deterministic_plot_supports_evaluation_only_output(tmp_path: Path) -> None:
+    (tmp_path / "final_summary.json").write_text(
+        json.dumps(
+            {
+                "direct_kl32": 0.03,
+                "ridge_kl32": 0.02,
+                "residual_kl32": 0.01,
+                "direct_kl32_se": 0.003,
+                "ridge_kl32_se": 0.002,
+                "residual_kl32_se": 0.001,
+            }
+        )
+    )
+
+    deterministic_plot(tmp_path)
+
+    assert (tmp_path / "final-kl32.png").is_file()
+    assert not (tmp_path / "curves.png").exists()
 
 
 def test_checkpoint_round_trip_and_jsonl(tmp_path: Path) -> None:

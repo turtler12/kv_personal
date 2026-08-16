@@ -583,28 +583,37 @@ def deterministic_plot(output_dir: Path) -> None:
     import matplotlib.pyplot as plt
 
     metrics_path = output_dir / "metrics.jsonl"
-    rows = [
-        json.loads(line)
-        for line in metrics_path.read_text().splitlines()
-        if line.strip()
-    ]
+    rows = (
+        [
+            json.loads(line)
+            for line in metrics_path.read_text().splitlines()
+            if line.strip()
+        ]
+        if metrics_path.is_file()
+        else []
+    )
     train = [row for row in rows if row.get("split") == "train"]
     val = [row for row in rows if row.get("split") == "val"]
-    plt.figure(figsize=(7, 4), dpi=120)
-    if train:
-        plt.plot(
-            [r["step"] for r in train], [r["kl32"] for r in train], label="train KL32"
-        )
-    if val:
-        plt.plot(
-            [r["step"] for r in val], [r["kl32"] for r in val], label="validation KL32"
-        )
-    plt.xlabel("step")
-    plt.ylabel("oracle-forced KL32")
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(output_dir / "curves.png")
-    plt.close()
+    if train or val:
+        plt.figure(figsize=(7, 4), dpi=120)
+        if train:
+            plt.plot(
+                [r["step"] for r in train],
+                [r["kl32"] for r in train],
+                label="train KL32",
+            )
+        if val:
+            plt.plot(
+                [r["step"] for r in val],
+                [r["kl32"] for r in val],
+                label="validation KL32",
+            )
+        plt.xlabel("step")
+        plt.ylabel("oracle-forced KL32")
+        plt.legend()
+        plt.tight_layout()
+        plt.savefig(output_dir / "curves.png")
+        plt.close()
 
     summary_path = output_dir / "final_summary.json"
     if summary_path.is_file():
