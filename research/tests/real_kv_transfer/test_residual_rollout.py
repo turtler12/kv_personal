@@ -12,6 +12,8 @@ from router.research.real_kv_transfer.residual_rollout import (
     SameLayerLowRankKVResidual,
     _apply_residual_to_base,
     _base_cache,
+    _cache_to_device,
+    _source_cache_rope_for_device,
     append_jsonl_atomic,
     apply_residual,
     load_checkpoint,
@@ -245,6 +247,77 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
         ["--config", "config.yaml", "--mapper", "mapper.bin", "--base-mode", "ridge"]
     )
     assert ridge.base_mode == "ridge"
+
+    split = parse_args(
+        [
+            "--config",
+            "config.yaml",
+            "--mapper",
+            "mapper.bin",
+            "--device",
+            "cuda:0",
+            "--source-device",
+            "cuda:0",
+            "--target-device",
+            "cuda:1",
+        ]
+    )
+    assert split.device == "cuda:0"
+    assert split.source_device == "cuda:0"
+    assert split.target_device == "cuda:1"
+
+
+def test_cache_to_device_preserves_gradient_path() -> None:
+    keys = torch.randn(1, 1, 2, 2, requires_grad=True)
+    values = torch.randn(1, 1, 2, 2, requires_grad=True)
+
+    (moved,) = _cache_to_device((CacheLayer(keys=keys, values=values),), "cpu")
+    (moved.keys.sum() + moved.values.sum()).backward()
+
+    assert moved.keys.device.type == "cpu"
+    assert moved.values.device.type == "cpu"
+    assert keys.grad is not None
+    assert values.grad is not None
+
+
+def test_cross_device_rope_uses_target_rope_for_exact_siblings_and_fails_fast() -> None:
+    class Model:
+        def __init__(self, rope_theta: float) -> None:
+            self.config = type(
+                "Config",
+                (),
+                {
+                    "rope_theta": rope_theta,
+                    "rope_scaling": None,
+                    "max_position_embeddings": 16,
+                    "hidden_size": 4,
+                    "num_attention_heads": 1,
+                    "num_key_value_heads": 1,
+                    "head_dim": 4,
+                },
+            )()
+
+    source_rope = ScalingRope()
+    target_rope = ScalingRope()
+    chosen = _source_cache_rope_for_device(
+        source_model=Model(10000.0),
+        target_model=Model(10000.0),
+        source_rope=source_rope,
+        target_rope=target_rope,
+        source_device="cuda:0",
+        target_device="cuda:1",
+    )
+    assert chosen is target_rope
+
+    with pytest.raises(ValueError, match="RoPE configs differ"):
+        _source_cache_rope_for_device(
+            source_model=Model(10000.0),
+            target_model=Model(500000.0),
+            source_rope=source_rope,
+            target_rope=target_rope,
+            source_device="cuda:0",
+            target_device="cuda:1",
+        )
 
 
 def test_ridge_base_zero_residual_reproduces_mapped_cache_without_double_rope() -> None:

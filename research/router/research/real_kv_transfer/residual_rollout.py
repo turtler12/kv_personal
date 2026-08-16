@@ -28,6 +28,7 @@ from .mapper import (
     TransferMapArtifact,
     load_mapper_artifact,
     map_source_cache_to_target_cache,
+    normalise_cache_layers,
 )
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
 
@@ -64,6 +65,8 @@ class RolloutResidualConfig:
     seed: int = 20260815
     resume: bool = True
     device: str | None = None
+    source_device: str | None = None
+    target_device: str | None = None
     dtype: str | None = None
     local_files_only: bool | None = None
 
@@ -104,6 +107,8 @@ class EvalSummary:
     residual_kl32_se: float = 0.0
     ridge_gap_recovery: float | None = None
     residual_gap_recovery: float | None = None
+    source_device: str | None = None
+    target_device: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,6 +121,8 @@ class SelectionSummary:
     step: int
     validation_kl32: float
     validation_top1: float
+    source_device: str | None = None
+    target_device: str | None = None
 
 
 class SameLayerLowRankKVResidual:
@@ -321,6 +328,64 @@ def _direct_cache(source_cache: Any, layer_count: int) -> tuple[CacheLayer, ...]
     )
 
 
+def _cache_to_device(cache: Any, device: Any) -> tuple[CacheLayer, ...]:
+    """Move a complete KV cache to ``device`` without detaching gradients."""
+
+    return tuple(
+        CacheLayer(keys=layer.keys.to(device), values=layer.values.to(device))
+        for layer in normalise_cache_layers(cache)
+    )
+
+
+def _device_payload(source_device: str, target_device: str) -> dict[str, str]:
+    return {"source_device": source_device, "target_device": target_device}
+
+
+def _config_value(config: Any, name: str) -> Any:
+    return getattr(config, name, None) if config is not None else None
+
+
+def _assert_exact_sibling_rope_compatible(source_model: Any, target_model: Any) -> None:
+    """Fail fast before using target RoPE as a safe stand-in for source RoPE."""
+
+    source_config = getattr(source_model, "config", None)
+    target_config = getattr(target_model, "config", None)
+    fields = (
+        "rope_theta",
+        "rope_scaling",
+        "max_position_embeddings",
+        "hidden_size",
+        "num_attention_heads",
+        "num_key_value_heads",
+        "head_dim",
+    )
+    mismatches = [
+        name
+        for name in fields
+        if _config_value(source_config, name) != _config_value(target_config, name)
+    ]
+    if mismatches:
+        raise ValueError(
+            "source and target RoPE configs differ; refusing cross-device cache "
+            f"normalization with target RoPE stand-in: {', '.join(mismatches)}"
+        )
+
+
+def _source_cache_rope_for_device(
+    *,
+    source_model: Any,
+    target_model: Any,
+    source_rope: RopeAdapter,
+    target_rope: RopeAdapter,
+    source_device: str,
+    target_device: str,
+) -> RopeAdapter:
+    if source_device == target_device:
+        return source_rope
+    _assert_exact_sibling_rope_compatible(source_model, target_model)
+    return target_rope
+
+
 def _base_cache(
     source_cache: Any,
     artifact: TransferMapArtifact,
@@ -376,6 +441,8 @@ def save_checkpoint(
     base_mode: Literal["direct", "ridge"] = "direct",
     mapper_path: str | None = None,
     mapper_digest: str | None = None,
+    source_device: str | None = None,
+    target_device: str | None = None,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -386,6 +453,8 @@ def save_checkpoint(
             "base_mode": base_mode,
             "mapper_path": mapper_path,
             "mapper_digest": mapper_digest,
+            "source_device": source_device,
+            "target_device": target_device,
             "architecture": {
                 "kind": residual.kind,
                 "layers": residual.layers,
@@ -555,6 +624,9 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     if runtime is None:
         raise ValueError("config must include runtime for real rollout training")
     device = args.device or runtime.device
+    source_device = args.source_device or device
+    target_device = args.target_device or device
+    devices = _device_payload(source_device, target_device)
     dtype_name = args.dtype or runtime.dtype
     local_files_only = (
         runtime.local_files_only
@@ -565,19 +637,20 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     output_dir = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
     write_json_atomic(
-        output_dir / "progress.json", {"status": "loading", "config": asdict(args)}
+        output_dir / "progress.json",
+        {"status": "loading", "config": asdict(args), **devices},
     )
 
     source = load_pinned_checkpoint(
         _model_pin(cfg.source),
         torch_dtype=dtype_name,
-        device_map={"": device},
+        device_map={"": source_device},
         local_files_only=local_files_only,
     )
     target = load_pinned_checkpoint(
         _model_pin(cfg.target),
         torch_dtype=dtype_name,
-        device_map={"": device},
+        device_map={"": target_device},
         local_files_only=local_files_only,
     )
     source.model.eval().requires_grad_(False)
@@ -585,10 +658,18 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     artifact_dtype = (
         torch.bfloat16 if dtype_name in {"bfloat16", "bf16"} else torch.float32
     )
-    artifact = load_mapper_artifact(args.mapper, device=device, dtype=artifact_dtype)
+    artifact = load_mapper_artifact(args.mapper, device=target_device, dtype=artifact_dtype)
     provenance = mapper_provenance(args.mapper)
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
+    source_cache_rope = _source_cache_rope_for_device(
+        source_model=source.model,
+        target_model=target.model,
+        source_rope=source_rope,
+        target_rope=target_rope,
+        source_device=source_device,
+        target_device=target_device,
+    )
 
     samples = _load_token_samples(
         cfg, target.tokenizer, args.train_samples + args.val_samples, args.max_seq_len
@@ -617,6 +698,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             ],
             "final_chunk_offset": args.final_chunk_offset,
             "base_mode": args.base_mode,
+            **devices,
             **provenance,
         },
     )
@@ -628,7 +710,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         head_dim=artifact.head_dim,
         rank=args.rank,
         kind=args.residual_kind,
-    ).to(device=device, dtype=torch.float32)
+    ).to(device=target_device, dtype=torch.float32)
     optimizer = torch.optim.AdamW(
         residual.parameters(), lr=args.lr, weight_decay=args.weight_decay
     )
@@ -650,17 +732,19 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             parameter_group["weight_decay"] = args.weight_decay
 
     for step in range(start_step, args.steps):
-        sample = train_samples[step % len(train_samples)].to(device)
+        sample = train_samples[step % len(train_samples)]
         optimizer.zero_grad(set_to_none=True)
         loss, top1 = _loss_for_sample(
             source.model,
             target.model,
             artifact,
             residual,
-            source_rope,
+            source_cache_rope,
             target_rope,
             sample,
             args.rollout_steps,
+            source_device=source_device,
+            target_device=target_device,
             base_mode=args.base_mode,
         )
         loss.backward()
@@ -682,11 +766,12 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 target.model,
                 artifact,
                 residual,
-                source_rope,
+                source_cache_rope,
                 target_rope,
                 val_samples,
                 args.rollout_steps,
-                device,
+                source_device=source_device,
+                target_device=target_device,
                 base_mode=args.base_mode,
             )
             append_jsonl_atomic(
@@ -707,6 +792,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 optimizer=optimizer,
                 step=step + 1,
                 base_mode=args.base_mode,
+                **devices,
                 **provenance,
             )
             save_checkpoint(
@@ -716,6 +802,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 optimizer=optimizer,
                 step=step + 1,
                 base_mode=args.base_mode,
+                **devices,
                 **provenance,
             )
         write_json_atomic(
@@ -725,6 +812,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 "step": step + 1,
                 "total_steps": args.steps,
                 "base_mode": args.base_mode,
+                **devices,
                 **provenance,
             },
         )
@@ -736,6 +824,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         optimizer=optimizer,
         step=args.steps,
         base_mode=args.base_mode,
+        **devices,
         **provenance,
     )
     if not final_samples:
@@ -744,11 +833,12 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             target.model,
             artifact,
             residual,
-            source_rope,
+            source_cache_rope,
             target_rope,
             val_samples,
             args.rollout_steps,
-            device,
+            source_device=source_device,
+            target_device=target_device,
             base_mode=args.base_mode,
         )
         selection = SelectionSummary(
@@ -757,6 +847,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             residual_kind=args.residual_kind,
             rank=args.rank,
             step=args.steps,
+            **devices,
             validation_kl32=validation_kl,
             validation_top1=validation_top1,
         )
@@ -764,7 +855,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         deterministic_plot(output_dir)
         write_json_atomic(
             output_dir / "progress.json",
-            {"status": "complete", "step": args.steps, "summary": asdict(selection)},
+            {"status": "complete", "step": args.steps, **devices, "summary": asdict(selection)},
         )
         return selection
 
@@ -773,11 +864,12 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         target.model,
         artifact,
         residual,
-        source_rope,
+        source_cache_rope,
         target_rope,
         final_samples,
         args.rollout_steps,
-        device,
+        source_device=source_device,
+        target_device=target_device,
         residual_kind=args.residual_kind,
         rank=args.rank,
         base_mode=args.base_mode,
@@ -788,7 +880,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     deterministic_plot(output_dir)
     write_json_atomic(
         output_dir / "progress.json",
-        {"status": "complete", "step": args.steps, "summary": asdict(summary)},
+        {"status": "complete", "step": args.steps, **devices, "summary": asdict(summary)},
     )
     return summary
 
@@ -803,16 +895,20 @@ def _loss_for_sample(
     input_ids: Any,
     rollout_steps: int,
     *,
+    source_device: str,
+    target_device: str,
     base_mode: Literal["direct", "ridge"] = "direct",
 ) -> tuple[Any, float]:
-    prefix = input_ids[:, :-1]
-    boundary = input_ids[:, -1:]
+    prefix = input_ids[:, :-1].to(source_device)
+    target_input = input_ids.to(target_device)
+    boundary = target_input[:, -1:]
     with residual.torch.no_grad():
         src = source_model(input_ids=prefix, use_cache=True)
-        oracle_prefill = target_model(input_ids=input_ids, use_cache=True)
-        positions = residual.torch.arange(prefix.shape[1], device=input_ids.device)
+        source_cache = _cache_to_device(src.past_key_values, target_device)
+        oracle_prefill = target_model(input_ids=target_input, use_cache=True)
+        positions = residual.torch.arange(prefix.shape[1], device=target_device)
         base = _base_cache(
-            src.past_key_values,
+            source_cache,
             artifact,
             positions=positions,
             source_rope=source_rope,
@@ -910,8 +1006,9 @@ def _evaluate_residual(
     target_rope: RopeAdapter,
     samples: Sequence[Any],
     rollout_steps: int,
-    device: str,
     *,
+    source_device: str,
+    target_device: str,
     base_mode: Literal["direct", "ridge"] = "direct",
 ) -> tuple[float, float]:
     if not samples:
@@ -926,8 +1023,10 @@ def _evaluate_residual(
                 residual,
                 source_rope,
                 target_rope,
-                sample.to(device),
+                sample,
                 rollout_steps,
+                source_device=source_device,
+                target_device=target_device,
                 base_mode=base_mode,
             )
             vals.append((float(loss.item()), float(agreement)))
@@ -945,8 +1044,9 @@ def _final_eval(
     target_rope: RopeAdapter,
     samples: Sequence[tuple[str, Any]],
     rollout_steps: int,
-    device: str,
     *,
+    source_device: str,
+    target_device: str,
     residual_kind: str,
     rank: int,
     base_mode: Literal["direct", "ridge"],
@@ -968,9 +1068,11 @@ def _final_eval(
                 residual,
                 source_rope,
                 target_rope,
-                sample.to(device),
+                sample,
                 rollout_steps,
                 variant,
+                source_device=source_device,
+                target_device=target_device,
                 base_mode=base_mode,
             )
             row[f"{variant}_kl32"] = float(loss.item())
@@ -1001,6 +1103,8 @@ def _final_eval(
         mapper_digest=mapper_digest,
         residual_kind=residual_kind,
         rank=rank,
+        source_device=source_device,
+        target_device=target_device,
         direct_kl32=direct_kl,
         ridge_kl32=ridge_kl,
         residual_kl32=residual_kl,
@@ -1027,19 +1131,23 @@ def _variant_loss(
     rollout_steps: int,
     variant: str,
     *,
+    source_device: str,
+    target_device: str,
     base_mode: Literal["direct", "ridge"] = "direct",
 ) -> tuple[Any, float]:
     with residual.torch.no_grad():
-        prefix = input_ids[:, :-1]
-        boundary = input_ids[:, -1:]
+        prefix = input_ids[:, :-1].to(source_device)
+        target_input = input_ids.to(target_device)
+        boundary = target_input[:, -1:]
         src = source_model(input_ids=prefix, use_cache=True)
-        oracle_prefill = target_model(input_ids=input_ids, use_cache=True)
-        positions = residual.torch.arange(prefix.shape[1], device=input_ids.device)
+        source_cache = _cache_to_device(src.past_key_values, target_device)
+        oracle_prefill = target_model(input_ids=target_input, use_cache=True)
+        positions = residual.torch.arange(prefix.shape[1], device=target_device)
         if variant == "direct":
-            cache = _direct_cache(src.past_key_values, len(artifact.layer_maps))
+            cache = _direct_cache(source_cache, len(artifact.layer_maps))
         elif variant == "ridge":
             cache = map_source_cache_to_target_cache(
-                src.past_key_values,
+                source_cache,
                 artifact,
                 positions=positions,
                 source_rope=source_rope,
@@ -1047,7 +1155,7 @@ def _variant_loss(
             )
         elif variant == "residual":
             cache = _base_cache(
-                src.past_key_values,
+                source_cache,
                 artifact,
                 positions=positions,
                 source_rope=source_rope,
@@ -1175,6 +1283,8 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
     parser.add_argument("--seed", type=int, default=20260815)
     parser.add_argument("--no-resume", dest="resume", action="store_false")
     parser.add_argument("--device")
+    parser.add_argument("--source-device")
+    parser.add_argument("--target-device")
     parser.add_argument("--dtype")
     parser.add_argument("--local-files-only", action="store_true", default=None)
     ns = parser.parse_args(argv)
