@@ -182,21 +182,23 @@ def main() -> None:
     colors = ["#4c78a8", "#999999", "#f58518", "#54a24b", "#b8b8b8"]
     figure, axes = plt.subplots(1, 3, figsize=(17, 5.5))
     labels = [LABELS[variant] for variant in VARIANTS]
-    axes[0].bar(
+    evidence_bars = axes[0].bar(
         labels,
         [100 * metrics[variant]["evidence_mean"] for variant in VARIANTS],
         color=colors,
     )
+    axes[0].bar_label(evidence_bars, fmt="%.1f%%", padding=3)
     axes[0].set_title("Answer evidence in reasoning trace")
     axes[0].set_ylabel("Mean evidence score (%)")
     axes[0].tick_params(axis="x", rotation=30)
     axes[0].set_ylim(0, 105)
 
-    axes[1].bar(
+    complete_bars = axes[1].bar(
         labels,
         [100 * metrics[variant]["evidence_complete"] for variant in VARIANTS],
         color=colors,
     )
+    axes[1].bar_label(complete_bars, fmt="%.1f%%", padding=3)
     axes[1].set_title("Cases with complete answer evidence")
     axes[1].set_ylabel("Complete evidence (%)")
     axes[1].tick_params(axis="x", rotation=30)
@@ -205,20 +207,22 @@ def main() -> None:
     behavior_variants = ("direct", "mapped", "ridge_nn")
     x = list(range(len(behavior_variants)))
     width = 0.35
-    axes[2].bar(
+    first_token_bars = axes[2].bar(
         [value - width / 2 for value in x],
         [100 * metrics[v]["first_token_native_agreement"] for v in behavior_variants],
         width,
         label="First token",
         color="#4c78a8",
     )
-    axes[2].bar(
+    continuation_bars = axes[2].bar(
         [value + width / 2 for value in x],
         [100 * metrics[v]["continuation_native_agreement"] for v in behavior_variants],
         width,
         label="Continuation",
         color="#f58518",
     )
+    axes[2].bar_label(first_token_bars, fmt="%.1f%%", padding=3)
+    axes[2].bar_label(continuation_bars, fmt="%.1f%%", padding=3)
     axes[2].set_xticks(x, [LABELS[v] for v in behavior_variants], rotation=20)
     axes[2].set_title("Agreement with native Thinking")
     axes[2].set_ylabel("Agreement (%)")
