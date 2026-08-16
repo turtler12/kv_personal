@@ -12,6 +12,10 @@ A low-rank quadratic residual **does add useful nonlinear correction after the f
 
 ![Held-out result](ridge-plus-quadratic-result.png)
 
+Every KL value in the graph is measured against **actually prefilling the Thinking target model on the same prompt**. That exact target-prefill oracle is therefore KL = 0 by definition and is now shown explicitly in the left panel. The “actually mapped cache” bar is the target model decoding from the frozen ridge-mapped cache instead of its native prefill cache.
+
+The plotted quantity is KL between the target model's rollout distributions under the candidate cache and under exact target prefill. It is not a direct elementwise KL between cache tensors.
+
 ## What was tested
 
 The frozen k=8 ridge mapper first produces a target-space cache vector:
@@ -50,9 +54,10 @@ The selected configuration was reinitialized at exact ridge identity, trained fo
 
 | Candidate | Mean KL32 | SE |
 |---|---:|---:|
-| Direct cache reuse | 0.068887 | 0.002743 |
-| Frozen k=8 ridge | 0.039577 | 0.002739 |
-| Ridge + rank-2 quadratic | **0.035304** | 0.002837 |
+| Exact Thinking target prefill (oracle) | **0.000000 by definition** | 0 |
+| Direct Instruct cache reuse | 0.068887 | 0.002743 |
+| Actually mapped cache, frozen k=8 ridge \(W(x)\) | 0.039577 | 0.002739 |
+| Mapped cache + rank-2 quadratic \(W(x)+Q(W(x))\) | **0.035304** | 0.002837 |
 
 Paired quadratic-minus-ridge result on the same 28 chunks:
 

@@ -191,18 +191,28 @@ def main() -> None:
 
     plt.style.use("seaborn-v0_8-whitegrid")
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), gridspec_kw={"width_ratios": [1, 1.35]})
-    colors = ["#5B7894", "#F28E2B", "#3FA58C"]
-    labels = ["Direct reuse", "Frozen ridge\n(k=8)", "Ridge + quadratic\n(rank=2)"]
-    means = [direct, ridge, quadratic]
-    errors = [1.96 * estimates[name][1] for name in ["direct", "ridge", "quadratic"]]
+    colors = ["#888888", "#5B7894", "#F28E2B", "#3FA58C"]
+    labels = [
+        "Target prefill\n(oracle)",
+        "Direct reuse",
+        "Actually mapped W(x)\n(ridge k=8)",
+        "Mapped + Q\n(rank=2)",
+    ]
+    means = [0.0, direct, ridge, quadratic]
+    errors = [0.0, *[1.96 * estimates[name][1] for name in ["direct", "ridge", "quadratic"]]]
     bars = ax1.bar(labels, means, yerr=errors, capsize=6, color=colors, edgecolor="none")
+    ax1.scatter([0], [0], marker="D", s=50, color=colors[0], zorder=4)
     ax1.axhline(strict_required_kl, color="#E15759", linestyle="--", linewidth=2,
                label=f"80% recovery requires ≤ {strict_required_kl:.4f}")
-    for bar, value in zip(bars, means):
-        ax1.text(bar.get_x() + bar.get_width() / 2, value + 0.0043, f"{value:.4f}",
-                 ha="center", va="bottom", fontsize=11)
-    ax1.set_ylabel("32-token oracle-forced KL (lower is better)")
-    ax1.set_title("A. Quadratic residual improves frozen ridge")
+    for index, (bar, value) in enumerate(zip(bars, means)):
+        if index == 0:
+            ax1.text(bar.get_x() + bar.get_width() / 2, 0.0022, "0.0000\n(reference)",
+                     ha="center", va="bottom", fontsize=10)
+        else:
+            ax1.text(bar.get_x() + bar.get_width() / 2, value + 0.0043, f"{value:.4f}",
+                     ha="center", va="bottom", fontsize=11)
+    ax1.set_ylabel("KL32 vs exact target-prefill oracle (lower is better)")
+    ax1.set_title("A. Actually mapped cache improves direct reuse; Q helps further")
     ax1.set_ylim(0, 0.080)
     ax1.legend(loc="upper right", frameon=True)
 
@@ -224,7 +234,7 @@ def main() -> None:
              transform=ax2.transAxes, ha="right", va="top", fontsize=11,
              bbox={"boxstyle": "round,pad=0.45", "facecolor": "white", "alpha": 0.9, "edgecolor": "#BBBBBB"})
 
-    fig.suptitle("W(x) + Q(W(x)): nonlinear residual helps, but does not solve strict KV transfer",
+    fig.suptitle("Target-prefill oracle comparison: mapped cache helps, quadratic correction helps further",
                  fontsize=17, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(ROOT / "ridge-plus-quadratic-result.png", dpi=180, bbox_inches="tight")
