@@ -6,8 +6,11 @@ import pytest
 import torch
 
 from router.research.real_kv_transfer.mapper import CacheLayer
+from router.research.real_kv_transfer.mapper import LinearHeadMap, TargetLayerMap, TransferMapArtifact
 from router.research.real_kv_transfer.residual_rollout import (
     SameLayerLowRankKVResidual,
+    _apply_residual_to_base,
+    _base_cache,
     append_jsonl_atomic,
     apply_residual,
     load_checkpoint,
@@ -205,6 +208,7 @@ def test_checkpoint_rejects_different_residual_architecture(tmp_path: Path) -> N
 
 def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() -> None:
     defaults = parse_args(["--config", "config.yaml", "--mapper", "mapper.bin"])
+    assert defaults.base_mode == "direct"
     assert defaults.residual_kind == "linear"
     assert defaults.final_samples == 28
     assert defaults.final_chunk_offset == 100
@@ -223,3 +227,76 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
     )
     assert quadratic.residual_kind == "quadratic"
     assert quadratic.final_samples == 0
+
+    ridge = parse_args(
+        ["--config", "config.yaml", "--mapper", "mapper.bin", "--base-mode", "ridge"]
+    )
+    assert ridge.base_mode == "ridge"
+
+
+def test_ridge_base_zero_residual_reproduces_mapped_cache_without_double_rope() -> None:
+    artifact = _identity_artifact()
+    source_cache = (
+        CacheLayer(
+            keys=torch.tensor([[[[3.0], [5.0]]]]),
+            values=torch.tensor([[[[7.0], [11.0]]]]),
+        ),
+    )
+    positions = torch.arange(2)
+    residual = SameLayerLowRankKVResidual(
+        torch=torch, layers=1, heads=1, head_dim=1, rank=1
+    )
+    source_rope = ScalingRope()
+    target_rope = ScalingRope()
+
+    ridge = _base_cache(
+        source_cache,
+        artifact,
+        positions=positions,
+        source_rope=source_rope,
+        target_rope=target_rope,
+        base_mode="ridge",
+    )
+    out = _apply_residual_to_base(
+        ridge,
+        residual,
+        positions=positions,
+        base_mode="ridge",
+        source_rope=source_rope,
+        target_rope=target_rope,
+    )
+
+    assert len(source_rope.calls) == 0
+    assert len(target_rope.calls) == 2
+    assert torch.equal(out[0].keys, ridge[0].keys)
+    assert torch.equal(out[0].values, ridge[0].values)
+
+
+def _identity_artifact() -> TransferMapArtifact:
+    def head_map(kind: str) -> LinearHeadMap:
+        return LinearHeadMap(
+            weights=torch.ones(1, 1),
+            x_mean=torch.zeros(1),
+            y_mean=torch.zeros(1),
+            source_layers=(0,),
+            target_layer=0,
+            target_head=0,
+            kind=kind,  # type: ignore[arg-type]
+        )
+
+    return TransferMapArtifact(
+        source_model_id="source",
+        source_revision="source-rev",
+        target_model_id="target",
+        target_revision="target-rev",
+        layer_maps=(
+            TargetLayerMap(
+                target_layer=0,
+                source_layers=(0,),
+                key_maps=(head_map("key"),),
+                value_maps=(head_map("value"),),
+            ),
+        ),
+        source_kv_heads=1,
+        head_dim=1,
+    )

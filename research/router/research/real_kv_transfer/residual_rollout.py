@@ -46,6 +46,7 @@ class RolloutResidualConfig:
     config: Path
     mapper: Path
     output_dir: Path
+    base_mode: Literal["direct", "ridge"] = "direct"
     residual_kind: Literal["linear", "quadratic"] = "linear"
     rank: int = 8
     train_samples: int = 64
@@ -67,6 +68,10 @@ class RolloutResidualConfig:
     local_files_only: bool | None = None
 
     def __post_init__(self) -> None:
+        if self.base_mode not in {"direct", "ridge"}:
+            raise ValueError("base_mode must be 'direct' or 'ridge'")
+        if self.base_mode == "ridge" and self.mapper is None:
+            raise ValueError("--mapper is required when --base-mode=ridge")
         if self.residual_kind not in {"linear", "quadratic"}:
             raise ValueError("residual_kind must be 'linear' or 'quadratic'")
         if self.rank <= 0:
@@ -83,6 +88,9 @@ class RolloutResidualConfig:
 
 @dataclass(frozen=True, slots=True)
 class EvalSummary:
+    base_mode: str
+    mapper_path: str
+    mapper_digest: str
     residual_kind: str
     rank: int
     direct_kl32: float
@@ -100,6 +108,9 @@ class EvalSummary:
 
 @dataclass(frozen=True, slots=True)
 class SelectionSummary:
+    base_mode: str
+    mapper_path: str
+    mapper_digest: str
     residual_kind: str
     rank: int
     step: int
@@ -293,6 +304,62 @@ def append_jsonl_atomic(path: Path, payload: dict[str, Any]) -> None:
         os.close(fd)
 
 
+def mapper_provenance(path: Path, artifact: TransferMapArtifact) -> dict[str, str]:
+    return {"mapper_path": str(path), "mapper_digest": artifact.digest()}
+
+
+def _direct_cache(source_cache: Any, layer_count: int) -> tuple[CacheLayer, ...]:
+    return tuple(
+        CacheLayer(keys=k, values=v)
+        for k, v in to_legacy_cache(source_cache)[:layer_count]
+    )
+
+
+def _base_cache(
+    source_cache: Any,
+    artifact: TransferMapArtifact,
+    *,
+    positions: Any,
+    source_rope: RopeAdapter,
+    target_rope: RopeAdapter,
+    base_mode: Literal["direct", "ridge"],
+) -> tuple[CacheLayer, ...]:
+    if base_mode == "direct":
+        return _direct_cache(source_cache, len(artifact.layer_maps))
+    if base_mode == "ridge":
+        return map_source_cache_to_target_cache(
+            source_cache,
+            artifact,
+            positions=positions,
+            source_rope=source_rope,
+            target_rope=target_rope,
+        )
+    raise ValueError(f"unknown base_mode: {base_mode}")
+
+
+def _apply_residual_to_base(
+    cache: Sequence[CacheLayer],
+    residual: SameLayerLowRankKVResidual,
+    *,
+    positions: Any,
+    base_mode: Literal["direct", "ridge"],
+    source_rope: RopeAdapter,
+    target_rope: RopeAdapter,
+) -> tuple[CacheLayer, ...]:
+    # Direct keys are source-model post-RoPE, so strip with source RoPE and rotate
+    # the learned content-space delta into target RoPE. Ridge keys are already
+    # target-model post-RoPE, so strip and reapply target RoPE. This avoids
+    # double-applying target RoPE to ridge-mapped keys.
+    residual_source_rope = target_rope if base_mode == "ridge" else source_rope
+    return apply_residual(
+        cache,
+        residual,
+        positions=positions,
+        source_rope=residual_source_rope,
+        target_rope=target_rope,
+    )
+
+
 def save_checkpoint(
     path: Path,
     *,
@@ -300,13 +367,19 @@ def save_checkpoint(
     residual: SameLayerLowRankKVResidual,
     optimizer: Any,
     step: int,
+    base_mode: Literal["direct", "ridge"] = "direct",
+    mapper_path: str | None = None,
+    mapper_digest: str | None = None,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     torch.save(
         {
-            "format_version": "real-kv-residual-rollout-checkpoint-v2",
+            "format_version": "real-kv-residual-rollout-checkpoint-v3",
             "step": step,
+            "base_mode": base_mode,
+            "mapper_path": mapper_path,
+            "mapper_digest": mapper_digest,
             "architecture": {
                 "kind": residual.kind,
                 "layers": residual.layers,
@@ -323,13 +396,20 @@ def save_checkpoint(
 
 
 def load_checkpoint(
-    path: Path, *, torch: Any, residual: SameLayerLowRankKVResidual, optimizer: Any
+    path: Path,
+    *,
+    torch: Any,
+    residual: SameLayerLowRankKVResidual,
+    optimizer: Any,
+    base_mode: Literal["direct", "ridge"] | None = None,
+    mapper_digest: str | None = None,
 ) -> int:
     payload = torch.load(path, map_location="cpu")
     if payload.get("format_version") not in {
         None,
         "real-kv-residual-rollout-checkpoint-v1",
         "real-kv-residual-rollout-checkpoint-v2",
+        "real-kv-residual-rollout-checkpoint-v3",
     }:
         raise ValueError(
             f"unsupported checkpoint format: {payload.get('format_version')}"
@@ -347,6 +427,17 @@ def load_checkpoint(
             raise ValueError(
                 f"checkpoint architecture {architecture!r} does not match {expected!r}"
             )
+    if base_mode is not None and payload.get("base_mode", "direct") != base_mode:
+        raise ValueError(
+            f"checkpoint base_mode {payload.get('base_mode', 'direct')!r} "
+            f"does not match {base_mode!r}"
+        )
+    if (
+        mapper_digest is not None
+        and payload.get("mapper_digest") is not None
+        and payload.get("mapper_digest") != mapper_digest
+    ):
+        raise ValueError("checkpoint mapper_digest does not match configured mapper")
     residual.load_state_dict(payload["model"])
     optimizer.load_state_dict(payload["optimizer"])
     return int(payload["step"])
@@ -489,6 +580,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         torch.bfloat16 if dtype_name in {"bfloat16", "bf16"} else torch.float32
     )
     artifact = load_mapper_artifact(args.mapper, device=device, dtype=artifact_dtype)
+    provenance = mapper_provenance(args.mapper, artifact)
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
 
@@ -518,6 +610,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 for sample_id, sample in final_samples
             ],
             "final_chunk_offset": args.final_chunk_offset,
+            "base_mode": args.base_mode,
+            **provenance,
         },
     )
     first_layer = artifact.layer_maps[0]
@@ -536,7 +630,12 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     start_step = 0
     if args.resume and checkpoint_path.exists():
         start_step = load_checkpoint(
-            checkpoint_path, torch=torch, residual=residual, optimizer=optimizer
+            checkpoint_path,
+            torch=torch,
+            residual=residual,
+            optimizer=optimizer,
+            base_mode=args.base_mode,
+            mapper_digest=provenance["mapper_digest"],
         )
         # CLI values intentionally override checkpoint hyperparameters so a selected
         # candidate can be resumed with a lower learning rate for refinement.
@@ -556,6 +655,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             target_rope,
             sample,
             args.rollout_steps,
+            base_mode=args.base_mode,
         )
         loss.backward()
         torch.nn.utils.clip_grad_norm_(list(residual.parameters()), 1.0)
@@ -567,6 +667,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 "step": step + 1,
                 "kl32": float(loss.item()),
                 "top1": top1,
+                "base_mode": args.base_mode,
             },
         )
         if (step + 1) % args.eval_every == 0:
@@ -580,10 +681,17 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 val_samples,
                 args.rollout_steps,
                 device,
+                base_mode=args.base_mode,
             )
             append_jsonl_atomic(
                 output_dir / "metrics.jsonl",
-                {"split": "val", "step": step + 1, "kl32": kl, "top1": acc},
+                {
+                    "split": "val",
+                    "step": step + 1,
+                    "kl32": kl,
+                    "top1": acc,
+                    "base_mode": args.base_mode,
+                },
             )
         if (step + 1) % args.save_every == 0:
             save_checkpoint(
@@ -592,6 +700,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 residual=residual,
                 optimizer=optimizer,
                 step=step + 1,
+                base_mode=args.base_mode,
+                **provenance,
             )
             save_checkpoint(
                 output_dir / f"checkpoint-step-{step + 1:05d}.pt",
@@ -599,10 +709,18 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 residual=residual,
                 optimizer=optimizer,
                 step=step + 1,
+                base_mode=args.base_mode,
+                **provenance,
             )
         write_json_atomic(
             output_dir / "progress.json",
-            {"status": "running", "step": step + 1, "total_steps": args.steps},
+            {
+                "status": "running",
+                "step": step + 1,
+                "total_steps": args.steps,
+                "base_mode": args.base_mode,
+                **provenance,
+            },
         )
 
     save_checkpoint(
@@ -611,6 +729,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         residual=residual,
         optimizer=optimizer,
         step=args.steps,
+        base_mode=args.base_mode,
+        **provenance,
     )
     if not final_samples:
         validation_kl, validation_top1 = _evaluate_residual(
@@ -623,8 +743,11 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             val_samples,
             args.rollout_steps,
             device,
+            base_mode=args.base_mode,
         )
         selection = SelectionSummary(
+            base_mode=args.base_mode,
+            **provenance,
             residual_kind=args.residual_kind,
             rank=args.rank,
             step=args.steps,
@@ -651,6 +774,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         device,
         residual_kind=args.residual_kind,
         rank=args.rank,
+        base_mode=args.base_mode,
+        **provenance,
     )
     write_json_atomic(output_dir / "final_summary.json", asdict(summary))
     write_json_atomic(output_dir / "final_samples.json", final_rows)
@@ -671,6 +796,8 @@ def _loss_for_sample(
     target_rope: RopeAdapter,
     input_ids: Any,
     rollout_steps: int,
+    *,
+    base_mode: Literal["direct", "ridge"] = "direct",
 ) -> tuple[Any, float]:
     prefix = input_ids[:, :-1]
     boundary = input_ids[:, -1:]
@@ -678,14 +805,19 @@ def _loss_for_sample(
         src = source_model(input_ids=prefix, use_cache=True)
         oracle_prefill = target_model(input_ids=input_ids, use_cache=True)
         positions = residual.torch.arange(prefix.shape[1], device=input_ids.device)
-        direct = tuple(
-            CacheLayer(keys=k, values=v)
-            for k, v in to_legacy_cache(src.past_key_values)[: len(artifact.layer_maps)]
+        base = _base_cache(
+            src.past_key_values,
+            artifact,
+            positions=positions,
+            source_rope=source_rope,
+            target_rope=target_rope,
+            base_mode=base_mode,
         )
-    candidate_cache = apply_residual(
-        direct,
+    candidate_cache = _apply_residual_to_base(
+        base,
         residual,
         positions=positions,
+        base_mode=base_mode,
         source_rope=source_rope,
         target_rope=target_rope,
     )
@@ -773,6 +905,8 @@ def _evaluate_residual(
     samples: Sequence[Any],
     rollout_steps: int,
     device: str,
+    *,
+    base_mode: Literal["direct", "ridge"] = "direct",
 ) -> tuple[float, float]:
     if not samples:
         raise ValueError("evaluation requires at least one sample")
@@ -788,6 +922,7 @@ def _evaluate_residual(
                 target_rope,
                 sample.to(device),
                 rollout_steps,
+                base_mode=base_mode,
             )
             vals.append((float(loss.item()), float(agreement)))
     return sum(value[0] for value in vals) / len(vals), sum(
@@ -808,6 +943,9 @@ def _final_eval(
     *,
     residual_kind: str,
     rank: int,
+    base_mode: Literal["direct", "ridge"],
+    mapper_path: str,
+    mapper_digest: str,
 ) -> tuple[EvalSummary, list[dict[str, Any]]]:
     # Direct injection copies same-index source KV into target because this experiment
     # is restricted to frozen Qwen pairs with matching KV head geometry.
@@ -827,6 +965,7 @@ def _final_eval(
                 sample.to(device),
                 rollout_steps,
                 variant,
+                base_mode=base_mode,
             )
             row[f"{variant}_kl32"] = float(loss.item())
             row[f"{variant}_top1"] = float(agreement)
@@ -851,6 +990,9 @@ def _final_eval(
         return None if direct_kl <= 0 else (direct_kl - candidate) / direct_kl
 
     summary = EvalSummary(
+        base_mode=base_mode,
+        mapper_path=mapper_path,
+        mapper_digest=mapper_digest,
         residual_kind=residual_kind,
         rank=rank,
         direct_kl32=direct_kl,
@@ -878,6 +1020,8 @@ def _variant_loss(
     input_ids: Any,
     rollout_steps: int,
     variant: str,
+    *,
+    base_mode: Literal["direct", "ridge"] = "direct",
 ) -> tuple[Any, float]:
     with residual.torch.no_grad():
         prefix = input_ids[:, :-1]
@@ -885,13 +1029,8 @@ def _variant_loss(
         src = source_model(input_ids=prefix, use_cache=True)
         oracle_prefill = target_model(input_ids=input_ids, use_cache=True)
         positions = residual.torch.arange(prefix.shape[1], device=input_ids.device)
-        if variant in {"direct", "residual"}:
-            cache = tuple(
-                CacheLayer(keys=k, values=v)
-                for k, v in to_legacy_cache(src.past_key_values)[
-                    : len(artifact.layer_maps)
-                ]
-            )
+        if variant == "direct":
+            cache = _direct_cache(src.past_key_values, len(artifact.layer_maps))
         elif variant == "ridge":
             cache = map_source_cache_to_target_cache(
                 src.past_key_values,
@@ -900,13 +1039,23 @@ def _variant_loss(
                 source_rope=source_rope,
                 target_rope=target_rope,
             )
+        elif variant == "residual":
+            cache = _base_cache(
+                src.past_key_values,
+                artifact,
+                positions=positions,
+                source_rope=source_rope,
+                target_rope=target_rope,
+                base_mode=base_mode,
+            )
         else:
             raise ValueError(f"unknown variant: {variant}")
         if variant == "residual":
-            cache = apply_residual(
+            cache = _apply_residual_to_base(
                 cache,
                 residual,
                 positions=positions,
+                base_mode=base_mode,
                 source_rope=source_rope,
                 target_rope=target_rope,
             )
@@ -1000,6 +1149,7 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--mapper", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=_default_output_dir())
+    parser.add_argument("--base-mode", choices=("direct", "ridge"), default="direct")
     parser.add_argument(
         "--residual-kind", choices=("linear", "quadratic"), default="linear"
     )
