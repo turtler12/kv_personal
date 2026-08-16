@@ -36,7 +36,15 @@ Lower is better.
 - Validation and checkpoints were recorded every five steps.
 - Selection used the lowest validation KL32, breaking exact ties by earlier step.
 
-The frozen validation set has only four examples. This is a checkpoint-selection result, not a final-set generalization estimate.
+## Audit status and limitations
+
+- **Classification:** real model-execution experiment, not a toy or synthetic benchmark. The reported KL32 values came from the pinned Qwen3-30B-A3B siblings on two H100 GPUs. Synthetic data is used only by the analysis failure-path tests and does not contribute any reported metric.
+- **Source:** `Qwen/Qwen3-30B-A3B-Instruct-2507` at `0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe`.
+- **Target:** `Qwen/Qwen3-30B-A3B-Thinking-2507` at `144afc2f379b542fdd4e85a1fcd5e1f79112d95d`.
+- **Execution:** bfloat16 model execution, seed 20260816, source on `cuda:0`, target on `cuda:1`; all ten rank/base histories and progress records are complete.
+- **Retained remote checkpoints:** eight periodic plus one final checkpoint for each direct rank-4/rank-16 arm; sixteen periodic plus one final checkpoint for each ridge rank-4/rank-16 arm.
+
+The frozen validation set has only four examples and one seed. Selecting the minimum among repeated validation checkpoints adds model-selection optimism. This result identifies the best tested validation configuration; it is not a final-set or multi-seed generalization estimate.
 
 ## Evidence
 
