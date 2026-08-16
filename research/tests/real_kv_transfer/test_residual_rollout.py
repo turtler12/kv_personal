@@ -458,6 +458,10 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
             "8",
             "--residual-scale",
             "0.5",
+            "--residual-scales",
+            "0",
+            "0.5",
+            "1",
         ]
     )
     assert stabilized.lr_schedule == "cosine"
@@ -466,6 +470,7 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
     assert stabilized.kv_warmup_steps == 20
     assert stabilized.batch_size == 8
     assert stabilized.residual_scale == pytest.approx(0.5)
+    assert stabilized.residual_scales == [0.0, 0.5, 1.0]
 
     with pytest.raises(ValueError, match="checkpoint"):
         parse_args(

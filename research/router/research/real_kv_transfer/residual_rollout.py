@@ -64,6 +64,7 @@ class RolloutResidualConfig:
     weight_decay: float = 0.0
     batch_size: int = 1
     residual_scale: float = 1.0
+    residual_scales: tuple[float, ...] | None = None
     max_seq_len: int = 256
     eval_every: int = 25
     save_every: int = 25
@@ -104,6 +105,10 @@ class RolloutResidualConfig:
             raise ValueError("warmup_steps and kv_warmup_steps must be non-negative")
         if self.residual_scale < 0:
             raise ValueError("residual_scale must be non-negative")
+        if self.residual_scales is not None and (
+            not self.residual_scales or any(scale < 0 for scale in self.residual_scales)
+        ):
+            raise ValueError("residual_scales must contain non-negative values")
         if self.eval_only and self.checkpoint is None:
             raise ValueError("--checkpoint is required with --eval-only")
 
@@ -961,7 +966,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             parameter_group["weight_decay"] = args.weight_decay
 
     if args.eval_only:
-        validation_rows = _evaluate_residual_rows(
+        residual.scale = 0.0
+        ridge_rows = _evaluate_residual_rows(
             source.model,
             target.model,
             artifact,
@@ -974,13 +980,14 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             target_device=target_device,
             base_mode=args.base_mode,
         )
-        original_scale = residual.scale
-        if original_scale == 0.0:
-            ridge_rows = validation_rows
-        else:
-            residual.scale = 0.0
-            try:
-                ridge_rows = _evaluate_residual_rows(
+        scales = args.residual_scales or (args.residual_scale,)
+        scale_results = []
+        for scale in scales:
+            residual.scale = float(scale)
+            validation_rows = (
+                ridge_rows
+                if scale == 0.0
+                else _evaluate_residual_rows(
                     source.model,
                     target.model,
                     artifact,
@@ -993,28 +1000,51 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     target_device=target_device,
                     base_mode=args.base_mode,
                 )
-            finally:
-                residual.scale = original_scale
-        deltas = [
-            residual_row[0] - ridge_row[0]
-            for residual_row, ridge_row in zip(validation_rows, ridge_rows, strict=True)
-        ]
-        sample_rows = [
-            {
-                "sample_sha256": _tensor_sha256(sample),
-                "ridge_kl32": ridge_row[0],
-                "residual_kl32": residual_row[0],
-                "delta_kl32": residual_row[0] - ridge_row[0],
-                "ridge_top1": ridge_row[1],
-                "residual_top1": residual_row[1],
-                "residual_scale": args.residual_scale,
-            }
-            for sample, residual_row, ridge_row in zip(
-                val_samples, validation_rows, ridge_rows, strict=True
             )
-        ]
-        write_json_atomic(output_dir / "validation_samples.json", sample_rows)
-        losses = [row[0] for row in validation_rows]
+            deltas = [
+                residual_row[0] - ridge_row[0]
+                for residual_row, ridge_row in zip(
+                    validation_rows, ridge_rows, strict=True
+                )
+            ]
+            sample_rows = [
+                {
+                    "sample_sha256": _tensor_sha256(sample),
+                    "ridge_kl32": ridge_row[0],
+                    "residual_kl32": residual_row[0],
+                    "delta_kl32": residual_row[0] - ridge_row[0],
+                    "ridge_top1": ridge_row[1],
+                    "residual_top1": residual_row[1],
+                    "residual_scale": scale,
+                }
+                for sample, residual_row, ridge_row in zip(
+                    val_samples, validation_rows, ridge_rows, strict=True
+                )
+            ]
+            losses = [row[0] for row in validation_rows]
+            scale_results.append(
+                {
+                    "residual_scale": float(scale),
+                    "validation_kl32": sum(losses) / len(losses),
+                    "validation_kl32_se": _standard_error(losses),
+                    "validation_ridge_kl32": sum(row[0] for row in ridge_rows)
+                    / len(ridge_rows),
+                    "validation_delta_kl32": sum(deltas) / len(deltas),
+                    "validation_delta_kl32_se": _standard_error(deltas),
+                    "validation_top1": sum(row[1] for row in validation_rows)
+                    / len(validation_rows),
+                    "residual_better_samples": sum(delta < 0 for delta in deltas),
+                    "ridge_better_samples": sum(delta > 0 for delta in deltas),
+                    "ties": sum(delta == 0 for delta in deltas),
+                    "samples": sample_rows,
+                }
+            )
+        scale_results.sort(
+            key=lambda row: (row["validation_kl32"], row["residual_scale"])
+        )
+        selected = scale_results[0]
+        write_json_atomic(output_dir / "validation_scale_sweep.json", scale_results)
+        write_json_atomic(output_dir / "validation_samples.json", selected["samples"])
         selection = SelectionSummary(
             base_mode=args.base_mode,
             **provenance,
@@ -1022,17 +1052,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             rank=args.rank,
             step=start_step,
             **devices,
-            residual_scale=args.residual_scale,
-            validation_kl32=sum(losses) / len(losses),
-            validation_kl32_se=_standard_error(losses),
-            validation_ridge_kl32=sum(row[0] for row in ridge_rows) / len(ridge_rows),
-            validation_delta_kl32=sum(deltas) / len(deltas),
-            validation_delta_kl32_se=_standard_error(deltas),
-            residual_better_samples=sum(delta < 0 for delta in deltas),
-            ridge_better_samples=sum(delta > 0 for delta in deltas),
-            ties=sum(delta == 0 for delta in deltas),
-            validation_top1=sum(row[1] for row in validation_rows)
-            / len(validation_rows),
+            **{key: value for key, value in selected.items() if key != "samples"},
         )
         write_json_atomic(output_dir / "selection_summary.json", asdict(selection))
         write_json_atomic(
@@ -1041,6 +1061,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         )
         return selection
 
+    last_validation: tuple[int, float, float] | None = None
     for step in range(start_step, args.steps):
         if args.kv_warmup_steps and step == args.kv_warmup_steps:
             optimizer = torch.optim.AdamW(
@@ -1145,6 +1166,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     "residual_scale": args.residual_scale,
                 },
             )
+            last_validation = (step + 1, kl, acc)
         if (step + 1) % args.save_every == 0:
             save_checkpoint(
                 checkpoint_path,
@@ -1192,19 +1214,22 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         **provenance,
     )
     if not final_samples:
-        validation_kl, validation_top1 = _evaluate_residual(
-            source.model,
-            target.model,
-            artifact,
-            residual,
-            source_cache_rope,
-            target_rope,
-            val_samples,
-            args.rollout_steps,
-            source_device=source_device,
-            target_device=target_device,
-            base_mode=args.base_mode,
-        )
+        if last_validation is not None and last_validation[0] == args.steps:
+            _, validation_kl, validation_top1 = last_validation
+        else:
+            validation_kl, validation_top1 = _evaluate_residual(
+                source.model,
+                target.model,
+                artifact,
+                residual,
+                source_cache_rope,
+                target_rope,
+                val_samples,
+                args.rollout_steps,
+                source_device=source_device,
+                target_device=target_device,
+                base_mode=args.base_mode,
+            )
         selection = SelectionSummary(
             base_mode=args.base_mode,
             **provenance,
@@ -1744,6 +1769,7 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
     parser.add_argument("--weight-decay", type=float, default=0.0)
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--residual-scale", type=float, default=1.0)
+    parser.add_argument("--residual-scales", type=float, nargs="+")
     parser.add_argument("--max-seq-len", type=int, default=256)
     parser.add_argument("--eval-every", type=int, default=25)
     parser.add_argument("--save-every", type=int, default=25)
