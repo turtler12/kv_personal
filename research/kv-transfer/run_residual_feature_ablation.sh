@@ -5,6 +5,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PYTHON_BIN="${KV_TRANSFER_PYTHON:-${REPO_ROOT}/research/kv-transfer/.venv/bin/python}"
 CONFIG="${FEATURE_ABLATION_CONFIG:-${REPO_ROOT}/configs/kv-transfer/qwen3-4b-instruct-2507-to-thinking-2507.yaml}"
 PROTOCOL="${FEATURE_ABLATION_PROTOCOL:-${REPO_ROOT}/configs/kv-transfer/qwen3-4b-residual-feature-ablation-protocol.json}"
+PROTOCOL_AMENDMENT="${FEATURE_ABLATION_PROTOCOL_AMENDMENT:-${REPO_ROOT}/configs/kv-transfer/qwen3-4b-residual-feature-ablation-protocol-amendment-001.json}"
 MAPPER="${FEATURE_ABLATION_MAPPER:-/home/ubuntu/kv-runs/sibling-20260815T053200Z/instruct-to-thinking/fit/mapper-k8.safetensors}"
 OVERLAP_AUDIT="${FEATURE_ABLATION_OVERLAP_AUDIT:-${REPO_ROOT}/results/kv-transfer/qwen3-4b-ridge-quadratic-residual-20260816T020630Z/repro/calibration-overlap-audit.json}"
 OUTPUT_ROOT="${1:?usage: run_residual_feature_ablation.sh OUTPUT_ROOT}"
@@ -21,7 +22,7 @@ cleanup_background_jobs() {
 }
 trap cleanup_background_jobs EXIT
 
-for path in "${PYTHON_BIN}" "${CONFIG}" "${PROTOCOL}" "${MAPPER}" "${OVERLAP_AUDIT}"; do
+for path in "${PYTHON_BIN}" "${CONFIG}" "${PROTOCOL}" "${PROTOCOL_AMENDMENT}" "${MAPPER}" "${OVERLAP_AUDIT}"; do
   if [[ ! -e "${path}" ]]; then
     echo "Missing required input: ${path}" >&2
     exit 2
@@ -50,6 +51,7 @@ CURRENT_INPUTS="${OUTPUT_ROOT}/repro/frozen-inputs.current.sha256"
 sha256sum \
   "${CONFIG}" \
   "${PROTOCOL}" \
+  "${PROTOCOL_AMENDMENT}" \
   "${OVERLAP_AUDIT}" \
   "${MAPPER}" \
   "${REPO_ROOT}/research/router/research/real_kv_transfer/modeling.py" \
@@ -65,6 +67,7 @@ fi
 mv -f "${CURRENT_INPUTS}" "${OUTPUT_ROOT}/repro/frozen-inputs.sha256"
 cp "${CONFIG}" "${OUTPUT_ROOT}/repro/config.yaml"
 cp "${PROTOCOL}" "${OUTPUT_ROOT}/repro/protocol.json"
+cp "${PROTOCOL_AMENDMENT}" "${OUTPUT_ROOT}/repro/protocol-amendment-001.json"
 cp "${OVERLAP_AUDIT}" "${OUTPUT_ROOT}/repro/calibration-overlap-audit.json"
 cp "${REPO_ROOT}/research/kv-transfer/run_residual_feature_ablation.sh" \
   "${OUTPUT_ROOT}/repro/run_residual_feature_ablation.sh"
@@ -150,8 +153,8 @@ run_arm() {
     --lr 1e-4 \
     --train-samples 32 \
     --val-samples 4 \
-    --final-samples 56 \
-    --final-chunk-offset 128 \
+    --final-samples 40 \
+    --final-chunk-offset 56 \
     --steps 80 \
     --rollout-steps 32 \
     --max-seq-len 256 \

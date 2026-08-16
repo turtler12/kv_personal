@@ -60,7 +60,8 @@ ARMS = {
         "primary": False,
     },
 }
-SELECTION_N = 28
+FINAL_N = 40
+SELECTION_N = 20
 BASELINE_ABS_TOL = 5e-6
 LAYERS = 36
 HEADS = 8
@@ -129,8 +130,8 @@ def load_arms(root: Path) -> dict[str, dict[str, Any]]:
         aggregate = json.loads(
             (arm_root / "final_summary.json").read_text(encoding="utf-8")
         )
-        if len(rows) != 56:
-            raise ValueError(f"{arm_id}: expected 56 final rows, found {len(rows)}")
+        if len(rows) != FINAL_N:
+            raise ValueError(f"{arm_id}: expected {FINAL_N} final rows, found {len(rows)}")
         if aggregate.get("feature_mode") is None:
             raise ValueError(f"{arm_id}: final summary lacks feature_mode provenance")
         loaded[arm_id] = {"metadata": metadata, "rows": rows, "aggregate": aggregate}
@@ -244,7 +245,9 @@ def analyze(root: Path) -> dict[str, Any]:
         "selection": {
             "eligible": primary_ids,
             "selected": selected_id,
-            "rule": "lowest first-28 mean KL32 among deployable rank-8 candidates",
+            "rule": (
+                f"lowest first-{SELECTION_N} mean KL32 among deployable rank-8 candidates"
+            ),
         },
         "confirmation": {
             "selected_minus_static_ridge": selected_vs_static,
@@ -272,8 +275,12 @@ def render(root: Path, analysis: dict[str, Any]) -> None:
     )
 
     for axis, split_name, title in (
-        (axes[0, 0], "selection", "A. Frozen selection half (first 28)"),
-        (axes[0, 1], "confirmation", "B. Untouched confirmation half (last 28)"),
+        (axes[0, 0], "selection", f"A. Frozen selection half (first {SELECTION_N})"),
+        (
+            axes[0, 1],
+            "confirmation",
+            f"B. Untouched confirmation half (last {FINAL_N - SELECTION_N})",
+        ),
     ):
         values = [
             float(
