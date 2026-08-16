@@ -7,7 +7,11 @@ import pytest
 import torch
 
 from router.research.real_kv_transfer.mapper import CacheLayer
-from router.research.real_kv_transfer.mapper import LinearHeadMap, TargetLayerMap, TransferMapArtifact
+from router.research.real_kv_transfer.mapper import (
+    LinearHeadMap,
+    TargetLayerMap,
+    TransferMapArtifact,
+)
 from router.research.real_kv_transfer.residual_rollout import (
     SameLayerLowRankKVResidual,
     _apply_residual_to_base,
@@ -332,7 +336,10 @@ def test_cross_device_rope_uses_target_rope_for_exact_siblings_and_fails_fast() 
         )
 
 
-def test_ridge_base_zero_residual_reproduces_mapped_cache_without_double_rope() -> None:
+@pytest.mark.parametrize("kind", ["linear", "quadratic"])
+def test_ridge_base_zero_residual_reproduces_mapped_cache_without_double_rope(
+    kind: str,
+) -> None:
     artifact = _identity_artifact()
     source_cache = (
         CacheLayer(
@@ -342,7 +349,7 @@ def test_ridge_base_zero_residual_reproduces_mapped_cache_without_double_rope() 
     )
     positions = torch.arange(2)
     residual = SameLayerLowRankKVResidual(
-        torch=torch, layers=1, heads=1, head_dim=1, rank=1
+        torch=torch, layers=1, heads=1, head_dim=1, rank=1, kind=kind
     )
     source_rope = ScalingRope()
     target_rope = ScalingRope()
