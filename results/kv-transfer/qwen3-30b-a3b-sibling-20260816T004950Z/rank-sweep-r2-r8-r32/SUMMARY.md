@@ -1,5 +1,7 @@
 # Qwen3-30B rollout-residual rank sweep
 
+> **Superseded:** This sparse rank-2/8/32 result omitted ranks 4 and 16 and did not sweep learning rate. See [`../rank-lr-sweep-r2-r4-r8-r16-r32/SUMMARY.md`](../rank-lr-sweep-r2-r4-r8-r16-r32/SUMMARY.md) for the corrected full result. Rank 4 at LR 1e-3 is the updated winner.
+
 ## Result
 
 The best frozen validation result is **KL32 = 0.016323089599609375** from the **direct-base rank-2** linear rollout residual at **step 5**. This is 7.52% lower than the comparable direct-base rank-8 result.

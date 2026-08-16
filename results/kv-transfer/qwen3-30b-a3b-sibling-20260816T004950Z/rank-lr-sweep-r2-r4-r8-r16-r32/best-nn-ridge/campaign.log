@@ -1,0 +1,3 @@
+[2026-08-16T08:28:25Z] QUEUED waiting_for=/home/ubuntu/kv-runs/qwen3-30b-lr-sweep-20260816T082130Z/COMPLETE
+[2026-08-16T11:30:25Z] START ridge_combo rank=4 lr=0.001
+[2026-08-16T11:47:52Z] START final_eval rank=4 lr=0.001 selected_step=25

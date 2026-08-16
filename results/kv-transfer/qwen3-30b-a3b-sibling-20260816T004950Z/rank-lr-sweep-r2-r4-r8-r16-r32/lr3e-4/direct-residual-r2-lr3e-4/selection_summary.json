@@ -1,0 +1,1 @@
+{"base_mode":"direct","mapper_digest":"4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b","mapper_path":"/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors","rank":2,"residual_kind":"linear","source_device":"cuda:0","step":40,"target_device":"cuda:1","validation_kl32":0.01691436767578125,"validation_top1":0.921875}

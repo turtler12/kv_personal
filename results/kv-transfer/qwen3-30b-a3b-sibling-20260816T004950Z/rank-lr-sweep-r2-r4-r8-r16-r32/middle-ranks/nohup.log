@@ -1,0 +1,11 @@
+[2026-08-16T08:17:45Z] START direct rank=4
+[2026-08-16T08:35:11Z] DONE direct rank=4
+[2026-08-16T08:35:11Z] START direct rank=16
+[2026-08-16T08:52:24Z] DONE direct rank=16
+[2026-08-16T08:52:24Z] START ridge rank=4 phase=1
+[2026-08-16T09:09:46Z] START ridge rank=4 phase=2
+[2026-08-16T09:27:05Z] DONE ridge rank=4
+[2026-08-16T09:27:05Z] START ridge rank=16 phase=1
+[2026-08-16T09:44:34Z] START ridge rank=16 phase=2
+[2026-08-16T10:01:57Z] DONE ridge rank=16
+[2026-08-16T10:01:57Z] CAMPAIGN COMPLETE
