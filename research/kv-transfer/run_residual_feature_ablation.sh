@@ -11,6 +11,16 @@ OUTPUT_ROOT="${1:?usage: run_residual_feature_ablation.sh OUTPUT_ROOT}"
 GPU_A="${FEATURE_ABLATION_GPU_A:-0}"
 GPU_B="${FEATURE_ABLATION_GPU_B:-1}"
 
+cleanup_background_jobs() {
+  local pids
+  pids="$(jobs -pr)"
+  if [[ -n "${pids}" ]]; then
+    kill ${pids} 2>/dev/null || true
+    wait ${pids} 2>/dev/null || true
+  fi
+}
+trap cleanup_background_jobs EXIT
+
 for path in "${PYTHON_BIN}" "${CONFIG}" "${PROTOCOL}" "${MAPPER}" "${OVERLAP_AUDIT}"; do
   if [[ ! -e "${path}" ]]; then
     echo "Missing required input: ${path}" >&2
@@ -156,8 +166,17 @@ run_wave() {
   local first=$!
   run_arm "${GPU_B}" "${arm_b}" "${feature_b}" "${rank_b}" &
   local second=$!
+  local first_status second_status
+  set +e
   wait "${first}"
+  first_status=$?
   wait "${second}"
+  second_status=$?
+  set -e
+  if (( first_status != 0 || second_status != 0 )); then
+    echo "Wave failed: ${arm_a}=${first_status}, ${arm_b}=${second_status}" >&2
+    return 1
+  fi
 }
 
 run_wave ridge-r8 base 8 source-r8 source 8

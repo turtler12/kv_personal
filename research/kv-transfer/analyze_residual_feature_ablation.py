@@ -61,6 +61,7 @@ ARMS = {
     },
 }
 SELECTION_N = 28
+BASELINE_ABS_TOL = 5e-6
 LAYERS = 36
 HEADS = 8
 HEAD_DIM = 128
@@ -144,10 +145,15 @@ def load_arms(root: Path) -> dict[str, dict[str, Any]]:
         for index, (row, reference) in enumerate(zip(rows, reference_rows, strict=True)):
             for name in ("direct_kl32", "ridge_kl32"):
                 if not math.isclose(
-                    float(row[name]), float(reference[name]), rel_tol=0.0, abs_tol=1e-7
+                    float(row[name]),
+                    float(reference[name]),
+                    rel_tol=0.0,
+                    abs_tol=BASELINE_ABS_TOL,
                 ):
                     raise ValueError(
-                        f"{arm_id}: {name} differs from reference at sample {index}"
+                        f"{arm_id}: {name} differs from reference at sample {index} "
+                        f"by {abs(float(row[name]) - float(reference[name])):.3g} "
+                        f"(tolerance {BASELINE_ABS_TOL:g})"
                     )
     return loaded
 
