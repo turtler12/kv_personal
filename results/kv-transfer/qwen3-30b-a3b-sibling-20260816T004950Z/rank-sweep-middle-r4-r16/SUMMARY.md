@@ -40,6 +40,14 @@ The frozen validation set has only four examples. This is a checkpoint-selection
 
 ## Evidence
 
-Run `python3 analyze_full_rank_sweep.py` to regenerate [`full_summary.json`](full_summary.json) from the retained raw metrics and recheck sample identity.
+Run the following from this directory:
+
+```bash
+python3 analyze_full_rank_sweep.py >/dev/null
+python3 test_analyze_complete_rank_sweep.py -v
+shasum -a 256 -c SHA256SUMS
+```
+
+The aggregator regenerates [`full_summary.json`](full_summary.json), verifies sample identity, and fails closed on incomplete or duplicate checkpoint histories, non-finite metrics, invalid top-1 values, incomplete progress markers, malformed JSONL, and manifest drift. `SHA256SUMS` authenticates every retained lightweight artifact in this bundle except itself.
 
 Large rank-4 and rank-16 checkpoints remain on `ubuntu@192.222.52.220` under `/home/ubuntu/kv-runs/qwen3-30b-rank-sweep-middle-20260816T081740Z/`.
