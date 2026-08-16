@@ -48,8 +48,8 @@ Therefore, **static ridge remains the best final-set variant**, despite rank 4/L
 
 The dashboard contains three views sourced from the retained JSON artifacts:
 
-1. Direct-base rank × LR validation sweep. The green star marks rank 4/LR 1e-3, selected on the frozen four-example validation set.
-2. Ridge-base rank comparison under the original staged LR schedule. This is not a constant-LR comparison.
+1. Direct-base hyperparameter selection using each arm's best checkpoint within the same 40-step budget. The green star marks rank 4/LR 1e-3, selected on the frozen four-example validation set.
+2. Ridge-base validation trajectories at matched steps 5, 10, …, 80. Every rank uses the same data, validation set, 80-step budget, and staged LR schedule, with the common LR change marked at step 40.
 3. Frozen 28-sample final evaluation with standard-error bars. The annotation reports the paired 95% CI for selected rank-4 ridge+NN minus static ridge.
 
 Run `python3 plot_results.py` to regenerate both `results-graphs.png` and the scalable `results-graphs.svg`.

@@ -71,42 +71,61 @@ ax.annotate(
     textcoords="offset points",
     fontsize=9,
 )
-ax.set_title("A. Direct NN: rank × learning rate")
+ax.set_title("A. Direct NN selection: best within 40 steps")
 ax.set_xlabel("Residual NN rank")
 ax.set_ylabel("Best validation KL32 ↓")
 ax.set_xticks(SUMMARY["ranks"])
 ax.legend(frameon=True)
 
-# B. Ridge-base rank comparison under the original staged schedule.
+# B. Ridge-base validation trajectories under one shared staged schedule.
+# Every rank is evaluated on the same frozen validation set at the same steps,
+# so vertical slices of this panel are apples-to-apples comparisons.
 ax = axes[1]
-ridge = sorted(SUMMARY["ridge_original_schedule_by_rank"], key=lambda row: row["rank"])
-ranks = [row["rank"] for row in ridge]
-values = [row["validation_kl32"] for row in ridge]
-point_colors = [COLORS["green"] if value == min(values) else COLORS["purple"] for value in values]
-ax.plot(ranks, values, color=COLORS["purple"], alpha=0.35, linewidth=1.8)
-ax.scatter(ranks, values, color=point_colors, s=90, zorder=3)
-for rank, row in zip(ranks, ridge):
-    ax.annotate(
-        f"{row['validation_kl32']:.5f}\nstep {row['step']}",
-        (rank, row["validation_kl32"]),
-        xytext=(0, 11),
-        textcoords="offset points",
-        ha="center",
-        va="bottom",
-        fontsize=8,
-    )
-ax.set_ylim(0.0208, 0.0235)
-ax.set_title("B. Ridge + NN: original staged schedule")
-ax.set_xlabel("Residual NN rank")
-ax.set_ylabel("Best validation KL32 ↓")
-ax.set_xticks(ranks)
-ax.text(
-    0.02,
-    0.02,
-    "Ranks 8 and 32 tie on KL32; rank 32 reaches it earlier.",
-    transform=ax.transAxes,
-    fontsize=8,
+ridge = sorted(
+    SUMMARY["ridge_original_schedule_by_rank"], key=lambda row: row["rank"]
 )
+rank_colors = {
+    2: "#64748b",
+    4: "#2563eb",
+    8: "#16a34a",
+    16: "#9333ea",
+    32: "#ea580c",
+}
+common_steps = None
+for row in ridge:
+    metrics_path = HERE.parent / row["path"] / "metrics.jsonl"
+    metric_rows = [
+        json.loads(line) for line in metrics_path.read_text().splitlines() if line.strip()
+    ]
+    validation = [point for point in metric_rows if point.get("split") == "val"]
+    steps = [point["step"] for point in validation]
+    if common_steps is None:
+        common_steps = steps
+    else:
+        assert steps == common_steps, f"mismatched validation steps for rank {row['rank']}"
+    ax.plot(
+        [point["step"] for point in validation],
+        [point["kl32"] for point in validation],
+        marker="o",
+        markersize=3.5,
+        linewidth=1.7,
+        color=rank_colors[row["rank"]],
+        label=f"rank {row['rank']}",
+    )
+ax.axvline(40, color="black", linestyle="--", linewidth=1, alpha=0.55)
+ax.text(
+    40.8,
+    0.0281,
+    "shared LR change\n3e-4 → 1e-4",
+    fontsize=8,
+    va="top",
+)
+ax.set_ylim(0.0205, 0.0286)
+ax.set_title("B. Ridge NN: matched-step validation curves")
+ax.set_xlabel("Training step (same checkpoints for every rank)")
+ax.set_ylabel("Validation KL32 ↓")
+ax.set_xticks(range(5, 81, 5))
+ax.legend(ncol=2, frameon=True, fontsize=8, loc="upper left")
 
 # C. Frozen 28-sample final evaluation. Include the four original variants plus
 # the newly selected rank-4 ridge combo.
