@@ -21,7 +21,11 @@
     "rope_theta": 10000000,
     "max_position_embeddings": 262144,
     "sliding_window": null,
-    "raw_tokenizer_artifacts_identical": true
+    "tokenizer_vocab_and_added_tokens_identical": true,
+    "vocab_json_and_merges_txt_byte_identical": true,
+    "tokenizer_json_semantically_identical_after_lossless_qwen_merge_normalization": true,
+    "chat_template_identical": false,
+    "raw_token_evaluation_only": true
   },
   "hardware": {
     "host": "192.222.52.220",
@@ -90,5 +94,17 @@
     "optimization and comparison graphs",
     "SHA256SUMS",
     "independent recomputation"
+  ],
+  "pre_measurement_amendments": [
+    {
+      "at_utc": "2026-08-16T00:45:38Z",
+      "reason": "Pinned sibling tokenizer.json files use losslessly equivalent Qwen BPE merge serializations (pair arrays versus strings, explicit versus implicit ignore_merges=false). Vocabularies, added tokens, vocab.json, merges.txt, and raw probe token IDs are identical; chat templates differ and are not used.",
+      "outcome_metrics_observed": false
+    },
+    {
+      "at_utc": "2026-08-16T00:49:13Z",
+      "reason": "On Qwen3-30B-A3B-MoE, full-prefill versus cached SDPA decode has 0.1000 NRMSE with identical top-1. Serialized versus in-memory cache decode is bit-exact and all corruption controls fire. Set the architecture-specific same-model cache NRMSE control to a bounded 0.15 before capture, fitting, training, or evaluation.",
+      "outcome_metrics_observed": false
+    }
   ]
 }
