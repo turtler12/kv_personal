@@ -229,6 +229,77 @@ def test_real_runner_boundary_four_arms_and_resume(
     assert json.loads(report_path.read_text())["result_count"] == 160
 
 
+def test_real_runner_adds_ridge_nn_arm_with_checkpoint_provenance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _FakeModel()
+    target = _FakeModel()
+    tokenizer = _Tokenizer()
+    cases = read_jsonl(CASES_PATH)
+    monkeypatch.setattr(
+        "router.research.real_kv_transfer.functional_benchmark_runner.create_dynamic_cache",
+        lambda cache: cache,
+    )
+    monkeypatch.setattr(
+        "router.research.real_kv_transfer.functional_benchmark_runner."
+        "map_source_cache_to_target_cache",
+        lambda cache, *_args, **_kwargs: tuple(
+            CacheLayer(keys=key, values=value) for key, value in cache
+        ),
+    )
+    residual_calls = 0
+
+    def identity_residual(cache: Any, *_args: Any, **_kwargs: Any) -> Any:
+        nonlocal residual_calls
+        residual_calls += 1
+        return cache
+
+    monkeypatch.setattr(
+        "router.research.real_kv_transfer.functional_benchmark_runner.apply_residual",
+        identity_residual,
+    )
+    results_path = tmp_path / "ridge-nn-results.jsonl"
+    results = run_cases(
+        cases=cases,
+        results_path=results_path,
+        source_model=source,
+        target_model=target,
+        source_tokenizer=tokenizer,
+        target_tokenizer=tokenizer,
+        mapper=cast(TransferMapArtifact, object()),
+        source_rope=object(),
+        target_rope=object(),
+        source_model_id="source",
+        source_revision="a" * 40,
+        target_model_id="target",
+        target_revision="b" * 40,
+        mapper_path="/mapper.safetensors",
+        mapper_sha256="c" * 64,
+        max_new_tokens=3,
+        residual=cast(Any, object()),
+        residual_checkpoint_path="/checkpoint.pt",
+        residual_checkpoint_sha256="d" * 64,
+        residual_checkpoint_step=80,
+    )
+
+    assert len(results) == 200
+    assert {row["variant"] for row in results} == {
+        "target_native",
+        "direct",
+        "mapped",
+        "ridge_nn",
+        "no_context",
+    }
+    assert residual_calls == 40
+    ridge_nn = [row for row in results if row["variant"] == "ridge_nn"]
+    assert len(ridge_nn) == 40
+    assert all(row["residual_checkpoint_step"] == 80 for row in ridge_nn)
+    assert all(row["residual_checkpoint_sha256"] == "d" * 64 for row in ridge_nn)
+    report = evaluate(cases, results)
+    assert report["result_count"] == 200
+    assert report["native_cache_fidelity"]["ridge_nn"]["paired_cases"] == 40
+
+
 def test_real_qwen3_dynamic_cache_end_to_end(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -225,6 +225,64 @@ class SameLayerLowRankKVResidual:
         return self.torch.matmul(first * second, out)
 
 
+def load_residual_for_inference(
+    path: Path,
+    *,
+    torch: Any,
+    device: Any,
+    dtype: Any,
+    base_mode: Literal["direct", "ridge"] | None = None,
+    mapper_digest: str | None = None,
+) -> tuple[SameLayerLowRankKVResidual, dict[str, Any]]:
+    """Load and validate a trained residual without constructing an optimizer."""
+
+    payload = torch.load(path, map_location="cpu")
+    if payload.get("format_version") not in {
+        "real-kv-residual-rollout-checkpoint-v1",
+        "real-kv-residual-rollout-checkpoint-v2",
+        "real-kv-residual-rollout-checkpoint-v3",
+    }:
+        raise ValueError(
+            f"unsupported checkpoint format: {payload.get('format_version')}"
+        )
+    architecture = payload.get("architecture")
+    if not isinstance(architecture, dict):
+        raise ValueError("residual checkpoint is missing architecture metadata")
+    required = {"kind", "layers", "heads", "head_dim", "rank"}
+    if set(architecture) != required:
+        raise ValueError("residual checkpoint architecture metadata is incomplete")
+    checkpoint_base = payload.get("base_mode", "direct")
+    if base_mode is not None and checkpoint_base != base_mode:
+        raise ValueError(
+            f"checkpoint base_mode {checkpoint_base!r} does not match {base_mode!r}"
+        )
+    checkpoint_mapper = payload.get("mapper_digest")
+    if (
+        mapper_digest is not None
+        and checkpoint_mapper is not None
+        and checkpoint_mapper != mapper_digest
+    ):
+        raise ValueError("checkpoint mapper_digest does not match configured mapper")
+    residual = SameLayerLowRankKVResidual(
+        torch=torch,
+        layers=int(architecture["layers"]),
+        heads=int(architecture["heads"]),
+        head_dim=int(architecture["head_dim"]),
+        rank=int(architecture["rank"]),
+        kind=architecture["kind"],
+    )
+    residual.load_state_dict(payload["model"])
+    residual.to(device=device, dtype=dtype)
+    metadata = {
+        "format_version": payload["format_version"],
+        "step": int(payload["step"]),
+        "base_mode": checkpoint_base,
+        "mapper_digest": checkpoint_mapper,
+        "architecture": dict(architecture),
+    }
+    return residual, metadata
+
+
 def apply_residual_to_layer(
     layer: CacheLayer,
     residual: SameLayerLowRankKVResidual,

@@ -29,6 +29,13 @@ from .functional_benchmark import (
 from .mapper import TransferMapArtifact, load_mapper_artifact, map_source_cache_to_target_cache
 from .modeling import QwenRotaryAdapter, infer_model_shape
 from .pipeline import PipelineError, RealKvTransferPipeline, _model_device, _runtime_dtype, _torch
+from .residual_rollout import (
+    SameLayerLowRankKVResidual,
+    apply_residual,
+    load_residual_for_inference,
+)
+
+RIDGE_NN_VARIANT = "ridge_nn"
 
 
 def canonical_token_ids(tokenizer: Any, case: Mapping[str, Any]) -> tuple[list[int], list[int]]:
@@ -99,13 +106,27 @@ def run_cases(
     torch_version: str = "unknown",
     transformers_version: str = "unknown",
     max_new_tokens: int = 512,
+    residual: SameLayerLowRankKVResidual | None = None,
+    residual_checkpoint_path: str | None = None,
+    residual_checkpoint_sha256: str | None = None,
+    residual_checkpoint_step: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Run all four arms, checkpointing complete result rows after every case."""
+    """Run required arms and an optional ridge-plus-residual arm."""
 
     validate_cases(cases)
     if max_new_tokens <= 0:
         raise ValueError("max_new_tokens must be positive")
     _require_exact_architecture(source_model, target_model)
+    if residual is None and any(
+        value is not None
+        for value in (
+            residual_checkpoint_path,
+            residual_checkpoint_sha256,
+            residual_checkpoint_step,
+        )
+    ):
+        raise ValueError("residual checkpoint provenance requires a loaded residual")
+    variants = REQUIRED_VARIANTS + ((RIDGE_NN_VARIANT,) if residual is not None else ())
 
     existing = read_jsonl(results_path) if results_path.exists() else []
     validate_results(existing, cases)
@@ -123,6 +144,9 @@ def run_cases(
         transformers_version=transformers_version,
         max_new_tokens=max_new_tokens,
         decoding="greedy",
+        residual_checkpoint_path=residual_checkpoint_path,
+        residual_checkpoint_sha256=residual_checkpoint_sha256,
+        residual_checkpoint_step=residual_checkpoint_step,
     )
     result_by_key = {
         (str(result["case_id"]), str(result["variant"])): dict(result) for result in existing
@@ -143,7 +167,7 @@ def run_cases(
 
         prefix_hash = token_ids_sha256(target_prefix)
         probe_hash = token_ids_sha256(target_probe)
-        for variant in REQUIRED_VARIANTS:
+        for variant in variants:
             resumed = result_by_key.get((case_id, variant))
             if resumed is not None and (
                 resumed.get("prefix_token_sha256") != prefix_hash
@@ -151,7 +175,7 @@ def run_cases(
             ):
                 raise ValueError(f"cannot resume: {case_id}/{variant} token hashes changed")
         pending = {
-            variant for variant in REQUIRED_VARIANTS if (case_id, variant) not in result_by_key
+            variant for variant in variants if (case_id, variant) not in result_by_key
         }
         if not pending:
             continue
@@ -167,14 +191,15 @@ def run_cases(
 
         source_cache = None
         mapped_cache = None
-        if pending.intersection({"direct", "mapped"}):
+        mapped_layers = None
+        if pending.intersection({"direct", "mapped", RIDGE_NN_VARIANT}):
             source_prefix_tensor = torch.tensor(
                 [source_prefix], device=source_device, dtype=torch.long
             )
             with torch.inference_mode():
                 source_output = source_model(input_ids=source_prefix_tensor, use_cache=True)
             source_cache = to_legacy_cache(source_output.past_key_values)
-        if "mapped" in pending:
+        if pending.intersection({"mapped", RIDGE_NN_VARIANT}):
             positions = torch.arange(len(source_prefix), device=source_device, dtype=torch.long)
             mapped_layers = map_source_cache_to_target_cache(
                 source_cache,
@@ -195,10 +220,27 @@ def run_cases(
             states["direct"] = _consume_probe(target_model, probe, source_cache)
         if "mapped" in pending:
             states["mapped"] = _consume_probe(target_model, probe, mapped_cache)
+        if RIDGE_NN_VARIANT in pending:
+            if residual is None or mapped_layers is None:
+                raise RuntimeError("ridge_nn requires a loaded residual and mapped cache")
+            residual_positions = torch.arange(
+                len(source_prefix), device=target_device, dtype=torch.long
+            )
+            residual_layers = apply_residual(
+                mapped_layers,
+                residual,
+                positions=residual_positions,
+                source_rope=target_rope,
+                target_rope=target_rope,
+            )
+            residual_cache = tuple((layer.keys, layer.values) for layer in residual_layers)
+            states[RIDGE_NN_VARIANT] = _consume_probe(
+                target_model, probe, residual_cache
+            )
         if "no_context" in pending:
             states["no_context"] = _prefill(target_model, no_context)
 
-        for variant in REQUIRED_VARIANTS:
+        for variant in variants:
             if variant not in pending:
                 continue
             logits, cache = states[variant]
@@ -240,11 +282,14 @@ def run_cases(
                 "transformers_version": transformers_version,
                 "max_new_tokens": max_new_tokens,
                 "decoding": "greedy",
+                "residual_checkpoint_path": residual_checkpoint_path,
+                "residual_checkpoint_sha256": residual_checkpoint_sha256,
+                "residual_checkpoint_step": residual_checkpoint_step,
             }
             result_by_key[(case_id, variant)] = row
         _write_results_atomic(results_path, cases, result_by_key)
 
-    ordered = _ordered_results(cases, result_by_key)
+    ordered = _ordered_results(cases, result_by_key, variants=variants)
     validate_results(ordered, cases)
     return ordered
 
@@ -256,6 +301,7 @@ def run_from_pipeline(
     cases_path: Path,
     results_path: Path,
     max_new_tokens: int,
+    residual_checkpoint: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Load a fitted real-transfer pipeline and execute the functional suite."""
 
@@ -288,6 +334,22 @@ def run_from_pipeline(
     )
     torch = _torch()
     torch.manual_seed(config.runtime.seed if config.runtime is not None else 0)
+    mapper_sha256 = file_sha256(mapper_path)
+    residual = None
+    residual_metadata: dict[str, Any] = {}
+    if residual_checkpoint is not None:
+        if not residual_checkpoint.is_file():
+            raise FileNotFoundError(
+                f"residual checkpoint is unavailable at {residual_checkpoint}"
+            )
+        residual, residual_metadata = load_residual_for_inference(
+            residual_checkpoint,
+            torch=torch,
+            device=target_device,
+            dtype=_runtime_dtype(config),
+            base_mode="ridge",
+            mapper_digest=mapper_sha256,
+        )
     return run_cases(
         cases=cases,
         results_path=results_path,
@@ -303,7 +365,7 @@ def run_from_pipeline(
         target_model_id=config.target.model_id,
         target_revision=config.target.revision,
         mapper_path=str(mapper_path.resolve()),
-        mapper_sha256=file_sha256(mapper_path),
+        mapper_sha256=mapper_sha256,
         runtime_dtype=config.runtime.dtype if config.runtime is not None else "unknown",
         attention_implementation=(
             config.runtime.attention_implementation
@@ -313,6 +375,14 @@ def run_from_pipeline(
         torch_version=str(torch.__version__),
         transformers_version=_package_version("transformers"),
         max_new_tokens=max_new_tokens,
+        residual=residual,
+        residual_checkpoint_path=(
+            str(residual_checkpoint.resolve()) if residual_checkpoint is not None else None
+        ),
+        residual_checkpoint_sha256=(
+            file_sha256(residual_checkpoint) if residual_checkpoint is not None else None
+        ),
+        residual_checkpoint_step=residual_metadata.get("step"),
     )
 
 
@@ -413,11 +483,13 @@ def _validate_resume_provenance(
 def _ordered_results(
     cases: Sequence[Mapping[str, Any]],
     result_by_key: Mapping[tuple[str, str], Mapping[str, Any]],
+    *,
+    variants: Sequence[str] = REQUIRED_VARIANTS,
 ) -> list[dict[str, Any]]:
     return [
         dict(result_by_key[(str(case["id"]), variant)])
         for case in cases
-        for variant in REQUIRED_VARIANTS
+        for variant in variants
         if (str(case["id"]), variant) in result_by_key
     ]
 
@@ -428,7 +500,12 @@ def _write_results_atomic(
     result_by_key: Mapping[tuple[str, str], Mapping[str, Any]],
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    rows = _ordered_results(cases, result_by_key)
+    variants = REQUIRED_VARIANTS + (
+        (RIDGE_NN_VARIANT,)
+        if any(key[1] == RIDGE_NN_VARIANT for key in result_by_key)
+        else ()
+    )
+    rows = _ordered_results(cases, result_by_key, variants=variants)
     payload = "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows)
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     temporary.write_text(payload, encoding="utf-8")
@@ -490,6 +567,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--report", type=Path, default=None)
     parser.add_argument("--max-new-tokens", type=int, default=512)
+    parser.add_argument("--residual-checkpoint", type=Path, default=None)
     args = parser.parse_args(argv)
     try:
         results = run_from_pipeline(
@@ -498,6 +576,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             cases_path=args.cases,
             results_path=args.results,
             max_new_tokens=args.max_new_tokens,
+            residual_checkpoint=args.residual_checkpoint,
         )
     except (FileNotFoundError, ImportError, PipelineError, RuntimeError, ValueError) as exc:
         parser.exit(2, f"Functional KV benchmark error: {exc}\n")

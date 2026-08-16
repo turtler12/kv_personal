@@ -22,6 +22,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     append_jsonl_atomic,
     apply_residual,
     load_checkpoint,
+    load_residual_for_inference,
     mapper_provenance,
     oracle_forced_kl32,
     parse_args,
@@ -197,6 +198,46 @@ def test_checkpoint_round_trip_and_jsonl(tmp_path: Path) -> None:
     append_jsonl_atomic(metrics, {"step": 1, "kl32": 0.5})
     append_jsonl_atomic(metrics, {"step": 2, "kl32": 0.25})
     assert metrics.read_text().count("\n") == 2
+
+
+def test_load_residual_for_inference_enforces_ridge_mapper(tmp_path: Path) -> None:
+    residual = SameLayerLowRankKVResidual(
+        torch=torch, layers=1, heads=1, head_dim=2, rank=1
+    )
+    residual.key_b.data.fill_(3.0)
+    optimizer = torch.optim.AdamW(residual.parameters(), lr=0.01)
+    checkpoint = tmp_path / "checkpoint.pt"
+    save_checkpoint(
+        checkpoint,
+        torch=torch,
+        residual=residual,
+        optimizer=optimizer,
+        step=80,
+        base_mode="ridge",
+        mapper_digest="a" * 64,
+    )
+
+    loaded, metadata = load_residual_for_inference(
+        checkpoint,
+        torch=torch,
+        device="cpu",
+        dtype=torch.float32,
+        base_mode="ridge",
+        mapper_digest="a" * 64,
+    )
+
+    assert metadata["step"] == 80
+    assert metadata["base_mode"] == "ridge"
+    assert torch.equal(loaded.key_b, torch.full_like(loaded.key_b, 3.0))
+    with pytest.raises(ValueError, match="mapper_digest"):
+        load_residual_for_inference(
+            checkpoint,
+            torch=torch,
+            device="cpu",
+            dtype=torch.float32,
+            base_mode="ridge",
+            mapper_digest="b" * 64,
+        )
 
 
 def test_checkpoint_rejects_different_residual_architecture(tmp_path: Path) -> None:
