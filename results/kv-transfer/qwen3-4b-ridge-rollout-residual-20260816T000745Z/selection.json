@@ -23,6 +23,13 @@
     }
   ],
   "decision": "GO for replication and a larger held-out evaluation: the ridge-base rollout residual beats ridge on this frozen 28-sample window. NO-GO for production promotion because total gap recovery remains below the 0.8 gate.",
+  "explanation_evidence": {
+    "easiest_ridge_quartile_mean_gain": 0.002589634486607143,
+    "hard_to_easy_gain_ratio": 4.094276094276094,
+    "hardest_ridge_quartile_mean_gain": 0.010602678571428572,
+    "interpretation": "The rollout residual concentrates correction on prediction errors left by the static ridge map; this correlation supports but does not prove causality.",
+    "ridge_error_vs_residual_gain_pearson_r": 0.7244504425986812
+  },
   "final": {
     "base_mode": "ridge",
     "direct_kl32": 0.06683349609375,

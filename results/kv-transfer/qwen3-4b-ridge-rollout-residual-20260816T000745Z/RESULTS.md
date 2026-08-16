@@ -41,6 +41,12 @@ The residual reduced KL32 by **11.1% relative to ridge**. Paired residual-minus-
 
 Compared with the earlier residual around direct transfer (`0.04408`), putting the residual around ridge reached `0.03813`.
 
+## Evidence-supported explanation
+
+The two stages solve different problems. Static ridge aligns source KV states to the target's state space using a closed-form token-level fit. The residual begins from that stronger cache and is trained through 32 target decoding steps, so it can prioritize corrections that matter to downstream predictions rather than re-learning the whole alignment.
+
+The paired data has the signature expected from that explanation: residual improvement correlates with the error left by ridge (`Pearson r=0.72`). The hardest ridge-error quartile gained `0.01060` KL32 on average, versus `0.00259` for the easiest quartile, a `4.1×` difference. This supports the mechanism but does not prove it causally.
+
 ## Verification
 
 - The selected checkpoint independently loaded as step 80 with `base_mode=ridge` and the recorded mapper digest.
@@ -64,4 +70,5 @@ Compared with the earlier residual around direct transfer (`0.04408`), putting t
 - `figures/sweep-validation.png`: optimization trajectories
 - `figures/final-kl32-comparison.png`: direct, ridge, and both residual variants
 - `figures/paired-ridge-vs-residual.png`: paired final comparison
+- `figures/why-ridge-plus-residual-works.png`: explanatory result and mechanism summary
 - `SHA256SUMS`: artifact integrity manifest

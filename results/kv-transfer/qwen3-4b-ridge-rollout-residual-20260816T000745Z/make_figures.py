@@ -154,6 +154,154 @@ plt.tight_layout()
 plt.savefig(FIGURES / "paired-ridge-vs-residual.png", dpi=150)
 plt.close()
 
+gains = [ridge - residual for ridge, residual in zip(ridge_values, residual_values, strict=True)]
+
+
+def pearson(left: list[float], right: list[float]) -> float:
+    left_mean = statistics.fmean(left)
+    right_mean = statistics.fmean(right)
+    numerator = sum(
+        (x - left_mean) * (y - right_mean)
+        for x, y in zip(left, right, strict=True)
+    )
+    denominator = math.sqrt(
+        sum((x - left_mean) ** 2 for x in left)
+        * sum((y - right_mean) ** 2 for y in right)
+    )
+    return numerator / denominator
+
+
+ridge_gain_correlation = pearson(ridge_values, gains)
+by_ridge_difficulty = sorted(zip(ridge_values, gains, strict=True))
+easy_gain = statistics.fmean(gain for _, gain in by_ridge_difficulty[:7])
+hard_gain = statistics.fmean(gain for _, gain in by_ridge_difficulty[-7:])
+gain_ratio = hard_gain / easy_gain
+selection["explanation_evidence"] = {
+    "ridge_error_vs_residual_gain_pearson_r": ridge_gain_correlation,
+    "easiest_ridge_quartile_mean_gain": easy_gain,
+    "hardest_ridge_quartile_mean_gain": hard_gain,
+    "hard_to_easy_gain_ratio": gain_ratio,
+    "interpretation": (
+        "The rollout residual concentrates correction on prediction errors left by "
+        "the static ridge map; this correlation supports but does not prove causality."
+    ),
+}
+(ROOT / "selection.json").write_text(json.dumps(selection, indent=2, sort_keys=True) + "\n")
+
+figure, axes = plt.subplots(1, 3, figsize=(18, 6.5))
+figure.suptitle(
+    "Why ridge + rollout residual works",
+    fontsize=22,
+    fontweight="bold",
+    y=0.98,
+)
+figure.text(
+    0.5,
+    0.92,
+    "Static ridge aligns KV state space; rollout training corrects the remaining "
+    "prediction-relevant errors",
+    ha="center",
+    fontsize=13,
+    color="#444444",
+)
+
+ax = axes[0]
+stage_labels = ["Direct\ntransfer", "Static\nridge", "Ridge +\nrollout residual"]
+stage_values = [final["direct_kl32"], final["ridge_kl32"], final["residual_kl32"]]
+stage_colors = ["#a0a0a0", "#4c78a8", "#54a24b"]
+stage_bars = ax.bar(stage_labels, stage_values, color=stage_colors, width=0.68)
+for bar, value in zip(stage_bars, stage_values, strict=True):
+    ax.text(
+        bar.get_x() + bar.get_width() / 2,
+        value + 0.0015,
+        f"{value:.5f}",
+        ha="center",
+        fontweight="bold",
+    )
+ax.annotate(
+    "ridge removes\n35.9% of error",
+    xy=(1, stage_values[1]),
+    xytext=(0.45, 0.058),
+    arrowprops={"arrowstyle": "->", "color": "#4c78a8"},
+    ha="center",
+    color="#2f5f8f",
+    fontweight="bold",
+)
+ax.annotate(
+    "another 11.1%\nlower than ridge",
+    xy=(2, stage_values[2]),
+    xytext=(1.58, 0.050),
+    arrowprops={"arrowstyle": "->", "color": "#54a24b"},
+    ha="center",
+    color="#387437",
+    fontweight="bold",
+)
+ax.set_ylabel("KL32, lower is better")
+ax.set_title("1  Two complementary corrections", loc="left", fontweight="bold")
+ax.set_ylim(0, 0.075)
+ax.grid(axis="y", alpha=0.2)
+
+ax = axes[1]
+point_colors = ["#54a24b" if gain > 0 else "#e45756" for gain in gains]
+ax.scatter(ridge_values, gains, c=point_colors, s=55, alpha=0.85, edgecolor="white")
+ridge_mean = statistics.fmean(ridge_values)
+gain_mean = statistics.fmean(gains)
+slope = sum(
+    (ridge - ridge_mean) * (gain - gain_mean)
+    for ridge, gain in zip(ridge_values, gains, strict=True)
+) / sum((ridge - ridge_mean) ** 2 for ridge in ridge_values)
+intercept = gain_mean - slope * ridge_mean
+line_x = [min(ridge_values), max(ridge_values)]
+ax.plot(line_x, [intercept + slope * x for x in line_x], color="#222222", linestyle="--")
+ax.axhline(0, color="#999999", linewidth=1)
+ax.text(
+    0.04,
+    0.96,
+    f"Pearson r = {ridge_gain_correlation:.2f}\n"
+    f"hardest quartile gains {gain_ratio:.1f}× more",
+    transform=ax.transAxes,
+    va="top",
+    bbox={"boxstyle": "round,pad=0.4", "facecolor": "white", "alpha": 0.9},
+)
+ax.set_xlabel("Error left after static ridge (KL32)")
+ax.set_ylabel("Improvement from rollout residual")
+ax.set_title("2  It focuses on ridge's hard cases", loc="left", fontweight="bold")
+ax.grid(alpha=0.2)
+
+ax = axes[2]
+ordered_gains = sorted(gains, reverse=True)
+ordered_colors = [
+    "#54a24b" if gain > 0 else "#e45756" if gain < 0 else "#999999"
+    for gain in ordered_gains
+]
+ax.bar(range(1, len(ordered_gains) + 1), ordered_gains, color=ordered_colors, width=0.82)
+ax.axhline(0, color="#222222", linewidth=1)
+ax.text(
+    0.04,
+    0.96,
+    "24 wins  •  3 losses  •  1 tie\n95% CI excludes zero",
+    transform=ax.transAxes,
+    va="top",
+    bbox={"boxstyle": "round,pad=0.4", "facecolor": "white", "alpha": 0.9},
+)
+ax.set_xlabel("Samples, sorted by improvement")
+ax.set_ylabel("Ridge KL32 − residual KL32")
+ax.set_title("3  The gain is broadly consistent", loc="left", fontweight="bold")
+ax.grid(axis="y", alpha=0.2)
+
+figure.text(
+    0.5,
+    0.015,
+    "Mechanistic interpretation is evidence-supported, not causal proof. "
+    "Frozen 28-sample WikiText window.",
+    ha="center",
+    fontsize=10,
+    color="#666666",
+)
+figure.tight_layout(rect=[0, 0.05, 1, 0.89])
+figure.savefig(FIGURES / "why-ridge-plus-residual-works.png", dpi=170)
+plt.close(figure)
+
 report = f"""# Qwen3-4B rollout residual on top of ridge
 
 ## Decision
@@ -197,6 +345,12 @@ The residual reduced KL32 by **{selection['relative_kl_reduction_vs_ridge']:.1%}
 
 Compared with the earlier residual around direct transfer (`{prior['residual_kl32']:.5f}`), putting the residual around ridge reached `{final['residual_kl32']:.5f}`.
 
+## Evidence-supported explanation
+
+The two stages solve different problems. Static ridge aligns source KV states to the target's state space using a closed-form token-level fit. The residual begins from that stronger cache and is trained through 32 target decoding steps, so it can prioritize corrections that matter to downstream predictions rather than re-learning the whole alignment.
+
+The paired data has the signature expected from that explanation: residual improvement correlates with the error left by ridge (`Pearson r={ridge_gain_correlation:.2f}`). The hardest ridge-error quartile gained `{hard_gain:.5f}` KL32 on average, versus `{easy_gain:.5f}` for the easiest quartile, a `{gain_ratio:.1f}×` difference. This supports the mechanism but does not prove it causally.
+
 ## Verification
 
 - The selected checkpoint independently loaded as step 80 with `base_mode=ridge` and the recorded mapper digest.
@@ -220,6 +374,7 @@ Compared with the earlier residual around direct transfer (`{prior['residual_kl3
 - `figures/sweep-validation.png`: optimization trajectories
 - `figures/final-kl32-comparison.png`: direct, ridge, and both residual variants
 - `figures/paired-ridge-vs-residual.png`: paired final comparison
+- `figures/why-ridge-plus-residual-works.png`: explanatory result and mechanism summary
 - `SHA256SUMS`: artifact integrity manifest
 """
 (ROOT / "RESULTS.md").write_text(report)

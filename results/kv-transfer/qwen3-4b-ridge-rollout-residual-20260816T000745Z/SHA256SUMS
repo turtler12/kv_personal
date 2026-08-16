@@ -3,8 +3,9 @@
 51080f1062a3457ddd489badbc47dbfd796254256003a9f6caed0e6c1ea0ac9e  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/figures/final-kl32-comparison.png
 5eb78de4ca0f32c34ebb99872b29319ed70d582832d44bc056743995abd0695b  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/figures/paired-ridge-vs-residual.png
 0f32f7bf6e908511ba72eb48fd361a65af0c5edcd6c03c7484e21e32daf72197  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/figures/sweep-validation.png
+f7e289feb93dabed7cd4657cd07f195a149e910147dc0d626c6ca652362123c9  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/figures/why-ridge-plus-residual-works.png
 f22783511c609d34e352e2666427deca2a4f378040f13ed05439e4125bf2948f  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/HARDWARE
-4020ab0bdc61000ef5dac6f84ab5b60a0a61b38c80c9c9174b5825282ffe9453  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/make_figures.py
+a36641877f35e8d3b1348ad1762d58e0f1f2435ab2b006b796f3da124bf3522d  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/make_figures.py
 8a58bdfb2c41e7fb5a7191ac11e94c7b63b4875fb6085303edc8459ad7658df6  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/rank16-lr3e-4/checkpoint-step-00010.pt
 0b6c7c28edb9404addba626e99f594c0eb31900aa8028362e18cc1d3ae299815  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/rank16-lr3e-4/checkpoint-step-00020.pt
 6ba9048bd3a661786db9955a3e77ea7fe8f6ec4d806bd6f0dfe5752c4650b6df  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/rank16-lr3e-4/checkpoint-step-00030.pt
@@ -42,5 +43,5 @@ e47ccd144a9afce22d6fb52df3e039a1c413fa66a902d9ec0a22e2bff36b79e4  results/kv-tra
 3a627768b127837ea03319dfcfc07580837900fe8b7fa1f19166d9d0273073bf  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/rank8-lr3e-4/progress.json
 d0a5ed2c0dfda207bcfa653b90b4e22cb43430cdbaa84d2d967bb25a0ff06173  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/rank8-lr3e-4/sample_manifest.json
 ad3ffada339206693291996331aab2ff92e5ad8b9b5f5ba18e2179b45c922ca3  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/rank8-lr3e-4/selection_summary.json
-8f13f37f3a125ca92369f17e7a5abc7524aad57ea777f83e81136249132b6900  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/RESULTS.md
-1a023cdd7bff5d9281a2a0f3d87f1235ccfd6d348ca6a58875c5afd957922ab1  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/selection.json
+3416166549c2f8bf3e47a7050abd9aeae7d1a7c5284c5421e96f53defbaa1b9a  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/RESULTS.md
+4ac20420a64d39a8c6c5ba38baf692a8bb77e91d463c60af34e8ec1531b0979e  results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/selection.json
