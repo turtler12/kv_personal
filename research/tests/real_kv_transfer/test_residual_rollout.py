@@ -22,7 +22,9 @@ from router.research.real_kv_transfer.residual_rollout import (
     _source_cache_rope_for_device,
     append_jsonl_atomic,
     apply_residual,
+    average_checkpoints,
     deterministic_plot,
+    learning_rate_for_step,
     load_checkpoint,
     load_residual_for_inference,
     mapper_provenance,
@@ -114,6 +116,62 @@ def test_low_rank_identity_initialization_has_trainable_gradient_path() -> None:
     assert residual.value_b.grad is not None
     assert residual.key_b.grad.abs().sum() > 0
     assert residual.value_b.grad.abs().sum() > 0
+
+
+def test_residual_scale_shrinks_delta_and_zero_recovers_base() -> None:
+    residual = SameLayerLowRankKVResidual(
+        torch=torch, layers=1, heads=1, head_dim=2, rank=1, scale=0.25
+    )
+    residual.key_a.data.fill_(1.0)
+    residual.key_b.data.fill_(1.0)
+    residual.value_a.data.fill_(1.0)
+    residual.value_b.data.fill_(1.0)
+    layer = CacheLayer(keys=torch.ones(1, 1, 1, 2), values=torch.ones(1, 1, 1, 2))
+
+    scaled = apply_residual(
+        (layer,),
+        residual,
+        positions=torch.arange(1),
+        source_rope=None,
+        target_rope=None,
+    )[0]
+    assert torch.equal(scaled.keys - layer.keys, torch.full_like(layer.keys, 0.5))
+    residual.scale = 0.0
+    identity = apply_residual(
+        (layer,),
+        residual,
+        positions=torch.arange(1),
+        source_rope=None,
+        target_rope=None,
+    )[0]
+    assert torch.equal(identity.keys, layer.keys)
+    assert torch.equal(identity.values, layer.values)
+
+
+def test_learning_rate_schedule_warmup_and_cosine_endpoints() -> None:
+    values = [
+        learning_rate_for_step(
+            step=step,
+            total_steps=10,
+            lr=1e-3,
+            min_lr=1e-4,
+            warmup_steps=2,
+            schedule="cosine",
+        )
+        for step in range(1, 11)
+    ]
+    assert values[0] == pytest.approx(5e-4)
+    assert values[1] == pytest.approx(1e-3)
+    assert values[-1] == pytest.approx(1e-4)
+    assert values[2:] == sorted(values[2:], reverse=True)
+    assert learning_rate_for_step(
+        step=7,
+        total_steps=10,
+        lr=1e-3,
+        min_lr=0.0,
+        warmup_steps=0,
+        schedule="constant",
+    ) == pytest.approx(1e-3)
 
 
 def test_quadratic_residual_has_pairwise_interaction_and_gradient_path() -> None:
@@ -222,6 +280,38 @@ def test_checkpoint_round_trip_and_jsonl(tmp_path: Path) -> None:
     assert metrics.read_text().count("\n") == 2
 
 
+def test_average_checkpoints_preserves_compatibility_and_means_weights(
+    tmp_path: Path,
+) -> None:
+    residual = SameLayerLowRankKVResidual(
+        torch=torch, layers=1, heads=1, head_dim=2, rank=1
+    )
+    optimizer = torch.optim.AdamW(residual.parameters(), lr=0.01)
+    paths = []
+    for step, value in ((10, 1.0), (20, 3.0), (30, 5.0)):
+        residual.key_b.data.fill_(value)
+        path = tmp_path / f"checkpoint-{step}.pt"
+        save_checkpoint(
+            path,
+            torch=torch,
+            residual=residual,
+            optimizer=optimizer,
+            step=step,
+            base_mode="ridge",
+            mapper_digest="a" * 64,
+        )
+        paths.append(path)
+
+    output = tmp_path / "averaged.pt"
+    metadata = average_checkpoints(paths, output, torch=torch)
+    payload = torch.load(output, map_location="cpu")
+
+    assert metadata["steps"] == [10, 20, 30]
+    assert metadata["count"] == 3
+    assert payload["resume_supported"] is False
+    assert torch.equal(payload["model"]["key_b"], torch.full_like(residual.key_b, 3.0))
+
+
 def test_load_residual_for_inference_enforces_ridge_mapper(tmp_path: Path) -> None:
     residual = SameLayerLowRankKVResidual(
         torch=torch, layers=1, heads=1, head_dim=2, rank=1
@@ -250,6 +340,7 @@ def test_load_residual_for_inference_enforces_ridge_mapper(tmp_path: Path) -> No
 
     assert metadata["step"] == 80
     assert metadata["base_mode"] == "ridge"
+    assert metadata["residual_scale"] == 1.0
     assert torch.equal(loaded.key_b, torch.full_like(loaded.key_b, 3.0))
     with pytest.raises(ValueError, match="mapper_digest"):
         load_residual_for_inference(
@@ -295,6 +386,8 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
     assert defaults.residual_kind == "linear"
     assert defaults.final_samples == 28
     assert defaults.final_chunk_offset == 100
+    assert defaults.lr_schedule == "constant"
+    assert defaults.residual_scale == 1.0
 
     quadratic = parse_args(
         [
@@ -333,6 +426,44 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
     assert split.device == "cuda:0"
     assert split.source_device == "cuda:0"
     assert split.target_device == "cuda:1"
+
+    stabilized = parse_args(
+        [
+            "--config",
+            "config.yaml",
+            "--mapper",
+            "mapper.bin",
+            "--lr-schedule",
+            "cosine",
+            "--min-lr",
+            "1e-5",
+            "--warmup-steps",
+            "10",
+            "--kv-warmup-steps",
+            "20",
+            "--batch-size",
+            "8",
+            "--residual-scale",
+            "0.5",
+        ]
+    )
+    assert stabilized.lr_schedule == "cosine"
+    assert stabilized.min_lr == pytest.approx(1e-5)
+    assert stabilized.warmup_steps == 10
+    assert stabilized.kv_warmup_steps == 20
+    assert stabilized.batch_size == 8
+    assert stabilized.residual_scale == pytest.approx(0.5)
+
+    with pytest.raises(ValueError, match="checkpoint"):
+        parse_args(
+            [
+                "--config",
+                "config.yaml",
+                "--mapper",
+                "mapper.bin",
+                "--eval-only",
+            ]
+        )
 
 
 def test_cache_to_device_preserves_gradient_path() -> None:

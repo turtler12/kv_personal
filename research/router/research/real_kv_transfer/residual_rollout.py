@@ -57,8 +57,13 @@ class RolloutResidualConfig:
     steps: int = 200
     rollout_steps: int = 32
     lr: float = 1e-3
+    lr_schedule: Literal["constant", "cosine"] = "constant"
+    min_lr: float = 0.0
+    warmup_steps: int = 0
+    kv_warmup_steps: int = 0
     weight_decay: float = 0.0
     batch_size: int = 1
+    residual_scale: float = 1.0
     max_seq_len: int = 256
     eval_every: int = 25
     save_every: int = 25
@@ -69,6 +74,8 @@ class RolloutResidualConfig:
     target_device: str | None = None
     dtype: str | None = None
     local_files_only: bool | None = None
+    eval_only: bool = False
+    checkpoint: Path | None = None
 
     def __post_init__(self) -> None:
         if self.base_mode not in {"direct", "ridge"}:
@@ -87,6 +94,18 @@ class RolloutResidualConfig:
             raise ValueError("final_chunk_offset must be non-negative")
         if self.steps <= 0 or self.rollout_steps <= 0:
             raise ValueError("steps and rollout_steps must be positive")
+        if self.batch_size <= 0:
+            raise ValueError("batch_size must be positive")
+        if self.lr <= 0 or self.min_lr < 0 or self.min_lr > self.lr:
+            raise ValueError("learning rates must satisfy 0 <= min_lr <= lr and lr > 0")
+        if self.lr_schedule not in {"constant", "cosine"}:
+            raise ValueError("lr_schedule must be 'constant' or 'cosine'")
+        if self.warmup_steps < 0 or self.kv_warmup_steps < 0:
+            raise ValueError("warmup_steps and kv_warmup_steps must be non-negative")
+        if self.residual_scale < 0:
+            raise ValueError("residual_scale must be non-negative")
+        if self.eval_only and self.checkpoint is None:
+            raise ValueError("--checkpoint is required with --eval-only")
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +128,7 @@ class EvalSummary:
     residual_gap_recovery: float | None = None
     source_device: str | None = None
     target_device: str | None = None
+    residual_scale: float = 1.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +143,8 @@ class SelectionSummary:
     validation_top1: float
     source_device: str | None = None
     target_device: str | None = None
+    residual_scale: float = 1.0
+    validation_kl32_se: float = 0.0
 
 
 class SameLayerLowRankKVResidual:
@@ -144,17 +166,21 @@ class SameLayerLowRankKVResidual:
         head_dim: int,
         rank: int,
         kind: Literal["linear", "quadratic"] = "linear",
+        scale: float = 1.0,
     ) -> None:
         if rank <= 0:
             raise ValueError("rank must be positive")
         if kind not in {"linear", "quadratic"}:
             raise ValueError("kind must be 'linear' or 'quadratic'")
+        if scale < 0:
+            raise ValueError("scale must be non-negative")
         self.torch = torch
         self.layers = layers
         self.heads = heads
         self.head_dim = head_dim
         self.rank = rank
         self.kind = kind
+        self.scale = float(scale)
         scale = 1.0 / max(1, head_dim) ** 0.5
         self.key_a = torch.nn.Parameter(
             torch.randn(layers, heads, head_dim, rank) * scale
@@ -218,11 +244,11 @@ class SameLayerLowRankKVResidual:
         first = self.torch.matmul(values.float(), a)
         if self.kind == "linear":
             out = getattr(self, f"{cache_kind}_b")[layer_index].float()
-            return self.torch.matmul(first, out)
+            return self.scale * self.torch.matmul(first, out)
         b = getattr(self, f"{cache_kind}_b")[layer_index].float()
         out = getattr(self, f"{cache_kind}_out")[layer_index].float()
         second = self.torch.matmul(values.float(), b)
-        return self.torch.matmul(first * second, out)
+        return self.scale * self.torch.matmul(first * second, out)
 
 
 def load_residual_for_inference(
@@ -233,6 +259,7 @@ def load_residual_for_inference(
     dtype: Any,
     base_mode: Literal["direct", "ridge"] | None = None,
     mapper_digest: str | None = None,
+    residual_scale: float = 1.0,
 ) -> tuple[SameLayerLowRankKVResidual, dict[str, Any]]:
     """Load and validate a trained residual without constructing an optimizer."""
 
@@ -270,6 +297,7 @@ def load_residual_for_inference(
         head_dim=int(architecture["head_dim"]),
         rank=int(architecture["rank"]),
         kind=architecture["kind"],
+        scale=residual_scale,
     )
     residual.load_state_dict(payload["model"])
     residual.to(device=device, dtype=dtype)
@@ -279,6 +307,7 @@ def load_residual_for_inference(
         "base_mode": checkpoint_base,
         "mapper_digest": checkpoint_mapper,
         "architecture": dict(architecture),
+        "residual_scale": residual_scale,
     }
     return residual, metadata
 
@@ -520,6 +549,7 @@ def save_checkpoint(
                 "head_dim": residual.head_dim,
                 "rank": residual.rank,
             },
+            "residual_scale": residual.scale,
             "model": residual.state_dict(),
             "optimizer": optimizer.state_dict(),
         },
@@ -574,6 +604,51 @@ def load_checkpoint(
     residual.load_state_dict(payload["model"])
     optimizer.load_state_dict(payload["optimizer"])
     return int(payload["step"])
+
+
+def average_checkpoints(paths: Sequence[Path], output: Path, *, torch: Any) -> dict[str, Any]:
+    """Average compatible checkpoints from one trajectory for evaluation.
+
+    The optimizer state from the latest checkpoint is retained only so the existing
+    evaluation loader can consume the artifact. Averaged checkpoints are intended for
+    selection or inference, not for resuming optimization.
+    """
+
+    if not paths:
+        raise ValueError("at least one checkpoint is required")
+    payloads = [torch.load(path, map_location="cpu") for path in paths]
+    reference = payloads[0]
+    compatibility_fields = ("architecture", "base_mode", "mapper_digest")
+    for payload in payloads[1:]:
+        for field in compatibility_fields:
+            if payload.get(field) != reference.get(field):
+                raise ValueError(f"checkpoint {field} values do not match")
+        if set(payload["model"]) != set(reference["model"]):
+            raise ValueError("checkpoint model parameter names do not match")
+    averaged_model = {}
+    for name, value in reference["model"].items():
+        values = [payload["model"][name] for payload in payloads]
+        if any(candidate.shape != value.shape for candidate in values[1:]):
+            raise ValueError(f"checkpoint tensor shapes do not match for {name}")
+        averaged_model[name] = torch.stack(
+            [candidate.float() for candidate in values]
+        ).mean(dim=0).to(value.dtype)
+    result = dict(payloads[-1])
+    result["model"] = averaged_model
+    result["averaged_checkpoints"] = [str(path) for path in paths]
+    result["resume_supported"] = False
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = output.with_suffix(output.suffix + ".tmp")
+    torch.save(result, temporary)
+    os.replace(temporary, output)
+    return {
+        "output": str(output),
+        "steps": [int(payload["step"]) for payload in payloads],
+        "count": len(payloads),
+        "architecture": reference.get("architecture"),
+        "base_mode": reference.get("base_mode", "direct"),
+        "mapper_digest": reference.get("mapper_digest"),
+    }
 
 
 def deterministic_plot(output_dir: Path) -> None:
@@ -657,6 +732,35 @@ def set_determinism(seed: int) -> None:
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
     torch.use_deterministic_algorithms(False)
+
+
+def learning_rate_for_step(
+    *,
+    step: int,
+    total_steps: int,
+    lr: float,
+    min_lr: float,
+    warmup_steps: int,
+    schedule: Literal["constant", "cosine"],
+) -> float:
+    """Return the deterministic learning rate for a one-based optimizer step."""
+
+    if step <= 0 or total_steps <= 0:
+        raise ValueError("step and total_steps must be positive")
+    if warmup_steps < 0:
+        raise ValueError("warmup_steps must be non-negative")
+    if lr <= 0 or min_lr < 0 or min_lr > lr:
+        raise ValueError("learning rates must satisfy 0 <= min_lr <= lr and lr > 0")
+    if schedule not in {"constant", "cosine"}:
+        raise ValueError("schedule must be 'constant' or 'cosine'")
+    if warmup_steps and step <= warmup_steps:
+        return lr * step / warmup_steps
+    if schedule == "constant":
+        return lr
+    decay_steps = max(1, total_steps - warmup_steps)
+    progress = min(1.0, max(0.0, (step - warmup_steps) / decay_steps))
+    cosine = 0.5 * (1.0 + math.cos(math.pi * progress))
+    return min_lr + (lr - min_lr) * cosine
 
 
 def _rollout_logits(
@@ -777,13 +881,16 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         head_dim=artifact.head_dim,
         rank=args.rank,
         kind=args.residual_kind,
+        scale=args.residual_scale,
     ).to(device=target_device, dtype=torch.float32)
     optimizer = torch.optim.AdamW(
         residual.parameters(), lr=args.lr, weight_decay=args.weight_decay
     )
-    checkpoint_path = output_dir / "checkpoint.pt"
+    checkpoint_path = args.checkpoint or (output_dir / "checkpoint.pt")
     start_step = 0
-    if args.resume and checkpoint_path.exists():
+    if args.eval_only and not checkpoint_path.is_file():
+        raise ValueError(f"evaluation checkpoint does not exist: {checkpoint_path}")
+    if (args.resume or args.eval_only) and checkpoint_path.exists():
         start_step = load_checkpoint(
             checkpoint_path,
             torch=torch,
@@ -798,23 +905,100 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             parameter_group["lr"] = args.lr
             parameter_group["weight_decay"] = args.weight_decay
 
-    for step in range(start_step, args.steps):
-        sample = train_samples[step % len(train_samples)]
-        optimizer.zero_grad(set_to_none=True)
-        loss, top1 = _loss_for_sample(
+    if args.eval_only:
+        validation_rows = _evaluate_residual_rows(
             source.model,
             target.model,
             artifact,
             residual,
             source_cache_rope,
             target_rope,
-            sample,
+            val_samples,
             args.rollout_steps,
             source_device=source_device,
             target_device=target_device,
             base_mode=args.base_mode,
         )
-        loss.backward()
+        sample_rows = [
+            {
+                "sample_sha256": _tensor_sha256(sample),
+                "kl32": loss,
+                "top1": top1,
+                "residual_scale": args.residual_scale,
+            }
+            for sample, (loss, top1) in zip(val_samples, validation_rows, strict=True)
+        ]
+        write_json_atomic(output_dir / "validation_samples.json", sample_rows)
+        losses = [row[0] for row in validation_rows]
+        selection = SelectionSummary(
+            base_mode=args.base_mode,
+            **provenance,
+            residual_kind=args.residual_kind,
+            rank=args.rank,
+            step=start_step,
+            **devices,
+            residual_scale=args.residual_scale,
+            validation_kl32=sum(losses) / len(losses),
+            validation_kl32_se=_standard_error(losses),
+            validation_top1=sum(row[1] for row in validation_rows)
+            / len(validation_rows),
+        )
+        write_json_atomic(output_dir / "selection_summary.json", asdict(selection))
+        write_json_atomic(
+            output_dir / "progress.json",
+            {"status": "complete", "step": start_step, **devices, "summary": asdict(selection)},
+        )
+        return selection
+
+    for step in range(start_step, args.steps):
+        current_lr = learning_rate_for_step(
+            step=step + 1,
+            total_steps=args.steps,
+            lr=args.lr,
+            min_lr=args.min_lr,
+            warmup_steps=args.warmup_steps,
+            schedule=args.lr_schedule,
+        )
+        for parameter_group in optimizer.param_groups:
+            parameter_group["lr"] = current_lr
+        optimizer.zero_grad(set_to_none=True)
+        losses: list[float] = []
+        agreements: list[float] = []
+        objective = "kv_mse" if step < args.kv_warmup_steps else "rollout_kl32"
+        for micro_step in range(args.batch_size):
+            sample_index = (step * args.batch_size + micro_step) % len(train_samples)
+            sample = train_samples[sample_index]
+            if objective == "kv_mse":
+                loss = _kv_reconstruction_loss_for_sample(
+                    source.model,
+                    target.model,
+                    artifact,
+                    residual,
+                    source_cache_rope,
+                    target_rope,
+                    sample,
+                    source_device=source_device,
+                    target_device=target_device,
+                    base_mode=args.base_mode,
+                )
+                top1 = float("nan")
+            else:
+                loss, top1 = _loss_for_sample(
+                    source.model,
+                    target.model,
+                    artifact,
+                    residual,
+                    source_cache_rope,
+                    target_rope,
+                    sample,
+                    args.rollout_steps,
+                    source_device=source_device,
+                    target_device=target_device,
+                    base_mode=args.base_mode,
+                )
+            (loss / args.batch_size).backward()
+            losses.append(float(loss.item()))
+            agreements.append(float(top1))
         torch.nn.utils.clip_grad_norm_(list(residual.parameters()), 1.0)
         optimizer.step()
         append_jsonl_atomic(
@@ -822,9 +1006,16 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             {
                 "split": "train",
                 "step": step + 1,
-                "kl32": float(loss.item()),
-                "top1": top1,
+                "kl32": sum(losses) / len(losses),
+                "top1": (
+                    sum(agreements) / len(agreements)
+                    if objective == "rollout_kl32"
+                    else None
+                ),
                 "base_mode": args.base_mode,
+                "batch_size": args.batch_size,
+                "lr": current_lr,
+                "objective": objective,
             },
         )
         if (step + 1) % args.eval_every == 0:
@@ -849,6 +1040,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     "kl32": kl,
                     "top1": acc,
                     "base_mode": args.base_mode,
+                    "residual_scale": args.residual_scale,
                 },
             )
         if (step + 1) % args.save_every == 0:
@@ -915,6 +1107,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             rank=args.rank,
             step=args.steps,
             **devices,
+            residual_scale=args.residual_scale,
             validation_kl32=validation_kl,
             validation_top1=validation_top1,
         )
@@ -939,6 +1132,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         target_device=target_device,
         residual_kind=args.residual_kind,
         rank=args.rank,
+        residual_scale=args.residual_scale,
         base_mode=args.base_mode,
         **provenance,
     )
@@ -950,6 +1144,62 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         {"status": "complete", "step": args.steps, **devices, "summary": asdict(summary)},
     )
     return summary
+
+
+def _kv_reconstruction_loss_for_sample(
+    source_model: Any,
+    target_model: Any,
+    artifact: TransferMapArtifact,
+    residual: SameLayerLowRankKVResidual,
+    source_rope: RopeAdapter,
+    target_rope: RopeAdapter,
+    input_ids: Any,
+    *,
+    source_device: str,
+    target_device: str,
+    base_mode: Literal["direct", "ridge"] = "direct",
+) -> Any:
+    """Teacher-forced KV MSE used only to warm-start the rollout residual."""
+
+    prefix = input_ids[:, :-1].to(source_device)
+    target_prefix = prefix.to(target_device)
+    with residual.torch.no_grad():
+        src = source_model(input_ids=prefix, use_cache=True)
+        source_cache = _cache_to_device(src.past_key_values, target_device)
+        target = target_model(input_ids=target_prefix, use_cache=True)
+        target_cache = normalise_cache_layers(target.past_key_values)
+        positions = residual.torch.arange(prefix.shape[1], device=target_device)
+        base = _base_cache(
+            source_cache,
+            artifact,
+            positions=positions,
+            source_rope=source_rope,
+            target_rope=target_rope,
+            base_mode=base_mode,
+        )
+    candidate = _apply_residual_to_base(
+        base,
+        residual,
+        positions=positions,
+        base_mode=base_mode,
+        source_rope=source_rope,
+        target_rope=target_rope,
+    )
+    if len(candidate) != len(target_cache):
+        raise ValueError("candidate and target cache layer counts differ")
+    losses = []
+    for candidate_layer, target_layer in zip(candidate, target_cache, strict=True):
+        losses.extend(
+            (
+                residual.torch.nn.functional.mse_loss(
+                    candidate_layer.keys.float(), target_layer.keys.detach().float()
+                ),
+                residual.torch.nn.functional.mse_loss(
+                    candidate_layer.values.float(), target_layer.values.detach().float()
+                ),
+            )
+        )
+    return residual.torch.stack(losses).mean()
 
 
 def _loss_for_sample(
@@ -1078,6 +1328,38 @@ def _evaluate_residual(
     target_device: str,
     base_mode: Literal["direct", "ridge"] = "direct",
 ) -> tuple[float, float]:
+    rows = _evaluate_residual_rows(
+        source_model,
+        target_model,
+        artifact,
+        residual,
+        source_rope,
+        target_rope,
+        samples,
+        rollout_steps,
+        source_device=source_device,
+        target_device=target_device,
+        base_mode=base_mode,
+    )
+    return sum(row[0] for row in rows) / len(rows), sum(
+        row[1] for row in rows
+    ) / len(rows)
+
+
+def _evaluate_residual_rows(
+    source_model: Any,
+    target_model: Any,
+    artifact: TransferMapArtifact,
+    residual: SameLayerLowRankKVResidual,
+    source_rope: RopeAdapter,
+    target_rope: RopeAdapter,
+    samples: Sequence[Any],
+    rollout_steps: int,
+    *,
+    source_device: str,
+    target_device: str,
+    base_mode: Literal["direct", "ridge"] = "direct",
+) -> list[tuple[float, float]]:
     if not samples:
         raise ValueError("evaluation requires at least one sample")
     vals: list[tuple[float, float]] = []
@@ -1097,9 +1379,15 @@ def _evaluate_residual(
                 base_mode=base_mode,
             )
             vals.append((float(loss.item()), float(agreement)))
-    return sum(value[0] for value in vals) / len(vals), sum(
-        value[1] for value in vals
-    ) / len(vals)
+    return vals
+
+
+def _standard_error(values: Sequence[float]) -> float:
+    if len(values) < 2:
+        return 0.0
+    average = sum(values) / len(values)
+    variance = sum((value - average) ** 2 for value in values) / (len(values) - 1)
+    return math.sqrt(variance / len(values))
 
 
 def _final_eval(
@@ -1116,6 +1404,7 @@ def _final_eval(
     target_device: str,
     residual_kind: str,
     rank: int,
+    residual_scale: float,
     base_mode: Literal["direct", "ridge"],
     mapper_path: str,
     mapper_digest: str,
@@ -1170,6 +1459,7 @@ def _final_eval(
         mapper_digest=mapper_digest,
         residual_kind=residual_kind,
         rank=rank,
+        residual_scale=residual_scale,
         source_device=source_device,
         target_device=target_device,
         direct_kl32=direct_kl,
@@ -1342,8 +1632,13 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
     parser.add_argument("--steps", type=int, default=200)
     parser.add_argument("--rollout-steps", type=int, default=32)
     parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--lr-schedule", choices=("constant", "cosine"), default="constant")
+    parser.add_argument("--min-lr", type=float, default=0.0)
+    parser.add_argument("--warmup-steps", type=int, default=0)
+    parser.add_argument("--kv-warmup-steps", type=int, default=0)
     parser.add_argument("--weight-decay", type=float, default=0.0)
     parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--residual-scale", type=float, default=1.0)
     parser.add_argument("--max-seq-len", type=int, default=256)
     parser.add_argument("--eval-every", type=int, default=25)
     parser.add_argument("--save-every", type=int, default=25)
@@ -1354,6 +1649,8 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
     parser.add_argument("--target-device")
     parser.add_argument("--dtype")
     parser.add_argument("--local-files-only", action="store_true", default=None)
+    parser.add_argument("--eval-only", action="store_true")
+    parser.add_argument("--checkpoint", type=Path)
     ns = parser.parse_args(argv)
     return RolloutResidualConfig(**vars(ns))
 
