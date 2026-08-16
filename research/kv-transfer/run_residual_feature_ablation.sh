@@ -54,6 +54,7 @@ sha256sum \
   "${MAPPER}" \
   "${REPO_ROOT}/research/router/research/real_kv_transfer/residual_rollout.py" \
   "${REPO_ROOT}/research/kv-transfer/analyze_residual_feature_ablation.py" \
+  "${REPO_ROOT}/research/kv-transfer/run_residual_feature_ablation.sh" \
   >"${CURRENT_INPUTS}"
 if [[ -f "${OUTPUT_ROOT}/repro/frozen-inputs.sha256" ]] && \
    ! cmp -s "${CURRENT_INPUTS}" "${OUTPUT_ROOT}/repro/frozen-inputs.sha256"; then
@@ -64,7 +65,11 @@ mv -f "${CURRENT_INPUTS}" "${OUTPUT_ROOT}/repro/frozen-inputs.sha256"
 cp "${CONFIG}" "${OUTPUT_ROOT}/repro/config.yaml"
 cp "${PROTOCOL}" "${OUTPUT_ROOT}/repro/protocol.json"
 cp "${OVERLAP_AUDIT}" "${OUTPUT_ROOT}/repro/calibration-overlap-audit.json"
-if git -C "${REPO_ROOT}" rev-parse HEAD >/dev/null 2>&1; then
+cp "${REPO_ROOT}/research/kv-transfer/run_residual_feature_ablation.sh" \
+  "${OUTPUT_ROOT}/repro/run_residual_feature_ablation.sh"
+if [[ -n "${FEATURE_ABLATION_CODE_COMMIT:-}" ]]; then
+  printf '%s\n' "${FEATURE_ABLATION_CODE_COMMIT}" >"${OUTPUT_ROOT}/repro/code-commit.txt"
+elif git -C "${REPO_ROOT}" rev-parse HEAD >/dev/null 2>&1; then
   git -C "${REPO_ROOT}" rev-parse HEAD >"${OUTPUT_ROOT}/repro/code-commit.txt"
 else
   printf '%s\n' "exported-source-no-git-metadata" >"${OUTPUT_ROOT}/repro/code-commit.txt"
