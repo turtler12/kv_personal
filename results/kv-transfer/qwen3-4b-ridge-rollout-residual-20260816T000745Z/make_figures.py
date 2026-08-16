@@ -197,6 +197,13 @@ The residual reduced KL32 by **{selection['relative_kl_reduction_vs_ridge']:.1%}
 
 Compared with the earlier residual around direct transfer (`{prior['residual_kl32']:.5f}`), putting the residual around ridge reached `{final['residual_kl32']:.5f}`.
 
+## Verification
+
+- The selected checkpoint independently loaded as step 80 with `base_mode=ridge` and the recorded mapper digest.
+- Remote and retrieved SHA-256 hashes matched for the code, selected checkpoint, final rows, summary, and sample manifest.
+- Recomputing all means and paired statistics from the 28 raw rows reproduced the stored summary and selection.
+- All artifact checksums and PNG decodes passed. Ruff passed and the focused tests passed in the GPU environment (`10 passed`).
+
 ## Caveats
 
 - `n=28` is small and the chunks come from one corpus window. Replicate on a larger, more diverse holdout before promotion.
