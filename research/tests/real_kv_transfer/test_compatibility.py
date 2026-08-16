@@ -189,6 +189,46 @@ def test_chat_template_waiver_requires_identical_raw_tokenizer_artifacts(
     assert waivers == ()
 
 
+def test_chat_template_waiver_accepts_lossless_qwen_merge_serialization(
+    tmp_path: Path,
+) -> None:
+    manifest = _manifest(
+        tmp_path,
+        target_tokenizer=replace(FakeTokenizer(), chat_template="different-template"),
+    )
+    source_path = Path(manifest.source.snapshot_path) / "tokenizer.json"
+    target_path = Path(manifest.target.snapshot_path) / "tokenizer.json"
+    source_path.write_text(
+        '{"model":{"type":"BPE","merges":[["a","b"]],"ignore_merges":false}}',
+        encoding="utf-8",
+    )
+    target_path.write_text(
+        '{"model":{"type":"BPE","merges":["a b"]}}',
+        encoding="utf-8",
+    )
+
+    def refreshed_artifacts(model: Any) -> tuple[Any, ...]:
+        return tuple(
+            replace(artifact, sha256=sha256_file(Path(model.snapshot_path) / "tokenizer.json"))
+            if artifact.relative_path == "tokenizer.json"
+            else artifact
+            for artifact in model.artifacts
+        )
+
+    manifest = replace(
+        manifest,
+        source=replace(manifest.source, artifacts=refreshed_artifacts(manifest.source)),
+        target=replace(manifest.target, artifacts=refreshed_artifacts(manifest.target)),
+    )
+    reasons, waivers = apply_compatibility_policy(
+        manifest,
+        allow_chat_template_mismatch_for_raw_tokens=True,
+    )
+
+    assert reasons == ()
+    assert len(waivers) == 1
+
+
 def test_explicit_qwen3_head_dimension_can_exceed_hidden_size_per_query_head(
     tmp_path: Path,
 ) -> None:

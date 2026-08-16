@@ -260,13 +260,32 @@ class RealKvTransferPipeline:
         del source_keys, source_values, target_keys, target_values, key_probe, value_probe
         _empty_cuda()
 
-        cache_shapes_ok = source_stats["cache_shape"] == [1, 8, 128, 128]
-        cache_shapes_ok = cache_shapes_ok and target_stats["cache_shape"] == [1, 8, 128, 128]
+        source_expected_shape = [
+            1,
+            _expected_qwen3_kv_head_count(self.config.source.model_id),
+            128,
+            128,
+        ]
+        target_expected_shape = [
+            1,
+            _expected_qwen3_kv_head_count(self.config.target.model_id),
+            128,
+            128,
+        ]
+        cache_shapes_ok = source_stats["cache_shape"] == source_expected_shape
+        cache_shapes_ok = cache_shapes_ok and target_stats["cache_shape"] == target_expected_shape
         if not cache_shapes_ok:
-            reasons.append("cache tensors are not [batch, 8, sequence, 128]")
+            reasons.append(
+                "cache tensor shapes do not match the pinned source/target architectures"
+            )
         peak_gib = max(source_stats["peak_vram_gib"], target_stats["peak_vram_gib"])
-        if peak_gib >= 36.0:
-            reasons.append(f"smoke peak VRAM {peak_gib:.2f} GiB is not below 36 GiB")
+        total_vram_gib = torch.cuda.get_device_properties(0).total_memory / (1024**3)
+        vram_limit_gib = 0.95 * total_vram_gib
+        if peak_gib >= vram_limit_gib:
+            reasons.append(
+                f"smoke peak VRAM {peak_gib:.2f} GiB is not below the 95% "
+                f"device limit ({vram_limit_gib:.2f} GiB)"
+            )
         if not solve_finite:
             reasons.append("k=1 smoke solve produced non-finite coefficients")
 
@@ -280,7 +299,11 @@ class RealKvTransferPipeline:
         # Layer scoring and three mapper fits dominate. Scale the measured small
         # solve conservatively by all target layers, K/V, and k candidates.
         projected_solve_seconds = (
-            solve_seconds * 28 * 2 * len(self.config.transfer.k_candidates) * 16
+            solve_seconds
+            * _expected_qwen3_layer_count(self.config.target.model_id)
+            * 2
+            * len(self.config.transfer.k_candidates)
+            * 16
         )
         projected_hours = (projected_capture_seconds + projected_solve_seconds) / 3600.0
         if projected_hours >= 12.0:
@@ -292,6 +315,7 @@ class RealKvTransferPipeline:
             "shard_write": shard_write_stats,
             "k1_solve_seconds": solve_seconds,
             "projected_pilot_hours": projected_hours,
+            "smoke_vram_limit_gib": vram_limit_gib,
             "compatibility_reasons": reasons,
             "compatibility_waivers": list(compatibility_waivers),
         }

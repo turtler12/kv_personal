@@ -297,9 +297,27 @@ def apply_compatibility_policy(
         }
         for name in CORE_RAW_TOKENIZER_ARTIFACTS
     }
-    core_artifacts_match = all(
+    byte_identical_artifacts = all(
         hashes["source"] is not None and hashes["source"] == hashes["target"]
         for hashes in artifact_hashes.values()
+    )
+    # Recent Qwen sibling releases serialize the same BPE merge table in two
+    # tokenizer.json schema variants: pairs versus space-delimited strings,
+    # with an explicit versus implicit false ``ignore_merges`` flag.  Preserve
+    # the strict byte check by default, but accept that narrowly normalized
+    # representation when the separately pinned vocab and merges artifacts are
+    # byte-identical.  All other tokenizer.json differences remain fatal.
+    external_bpe_artifacts_match = all(
+        artifact_hashes[name]["source"] is not None
+        and artifact_hashes[name]["source"] == artifact_hashes[name]["target"]
+        for name in ("vocab.json", "merges.txt")
+    )
+    semantic_tokenizer_json_match = _equivalent_tokenizer_json(
+        Path(manifest.source.snapshot_path) / "tokenizer.json",
+        Path(manifest.target.snapshot_path) / "tokenizer.json",
+    )
+    core_artifacts_match = byte_identical_artifacts or (
+        external_bpe_artifacts_match and semantic_tokenizer_json_match
     )
     tokenizer = manifest.source.tokenizer
     target_tokenizer = manifest.target.tokenizer
@@ -322,6 +340,41 @@ def apply_compatibility_policy(
         }
     )
     return tuple(reasons), tuple(waivers)
+
+
+def _equivalent_tokenizer_json(source_path: Path, target_path: Path) -> bool:
+    """Compare tokenizer JSON after only known lossless BPE normalization."""
+
+    try:
+        source = _canonical_tokenizer_json(source_path)
+        target = _canonical_tokenizer_json(target_path)
+    except (OSError, TypeError, ValueError, json.JSONDecodeError):
+        return False
+    return source == target
+
+
+def _canonical_tokenizer_json(path: Path) -> Mapping[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or not isinstance(payload.get("model"), dict):
+        raise ValueError("tokenizer.json must contain a model mapping")
+    model = payload["model"]
+    model.setdefault("ignore_merges", False)
+    merges = model.get("merges")
+    if not isinstance(merges, list):
+        raise ValueError("tokenizer.json model.merges must be a list")
+    normalized_merges: list[list[str]] = []
+    for merge in merges:
+        if isinstance(merge, str):
+            parts = merge.split(" ")
+        elif isinstance(merge, list):
+            parts = merge
+        else:
+            raise TypeError("unsupported tokenizer merge representation")
+        if len(parts) != 2 or not all(isinstance(part, str) for part in parts):
+            raise ValueError("tokenizer merge must contain exactly two strings")
+        normalized_merges.append(parts)
+    model["merges"] = normalized_merges
+    return payload
 
 
 def assert_compatible(manifest: CompatibilityManifest) -> None:
