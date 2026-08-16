@@ -1,0 +1,69 @@
+{
+  "candidates": [
+    {
+      "best_step": 40,
+      "best_validation_kl32": 0.028533935546875,
+      "best_validation_top1": 0.90625,
+      "candidate": "rank8-lr1e-3",
+      "label": "rank 8, LR 1e-3"
+    },
+    {
+      "best_step": 80,
+      "best_validation_kl32": 0.026641845703125,
+      "best_validation_top1": 0.9140625,
+      "candidate": "rank8-lr3e-4",
+      "label": "rank 8, LR 3e-4 then 1e-4"
+    },
+    {
+      "best_step": 40,
+      "best_validation_kl32": 0.027496337890625,
+      "best_validation_top1": 0.90625,
+      "candidate": "rank16-lr3e-4",
+      "label": "rank 16, LR 3e-4"
+    }
+  ],
+  "decision": "GO for replication and a larger held-out evaluation: the ridge-base rollout residual beats ridge on this frozen 28-sample window. NO-GO for production promotion because total gap recovery remains below the 0.8 gate.",
+  "final": {
+    "base_mode": "ridge",
+    "direct_kl32": 0.06683349609375,
+    "direct_kl32_se": 0.004124601365516291,
+    "direct_top1": 0.8816964285714286,
+    "mapper_digest": "d30d77e86b3f98891a12847c230d5f59f9486794427ec97c19bf6c1061fe8eb7",
+    "mapper_path": "/home/ubuntu/kv-runs/sibling-20260815T053200Z/instruct-to-thinking/fit/mapper-k8.safetensors",
+    "rank": 8,
+    "residual_gap_recovery": 0.42948467058056106,
+    "residual_kind": "linear",
+    "residual_kl32": 0.03812953404017857,
+    "residual_kl32_se": 0.0028948807879522814,
+    "residual_top1": 0.9162946428571429,
+    "ridge_gap_recovery": 0.3586105675146771,
+    "ridge_kl32": 0.042866298130580356,
+    "ridge_kl32_se": 0.0036095305212124466,
+    "ridge_top1": 0.9095982142857143
+  },
+  "gap_recovery_gain_over_ridge": 0.07087410306588393,
+  "paired_residual_minus_ridge": {
+    "count": 28,
+    "mean": -0.004736764090401786,
+    "normal_ci95": [
+      -0.006961840131448154,
+      -0.002511688049355418
+    ],
+    "residual_better_samples": 24,
+    "ridge_better_samples": 3,
+    "standard_error": 0.0011352428780848816,
+    "ties": 1
+  },
+  "prior_direct_base_residual_kl32": 0.044078281947544644,
+  "relative_kl_reduction_vs_ridge": 0.11050088990592428,
+  "schema_version": "kv-transfer-ridge-rollout-residual-selection/v1",
+  "selected": {
+    "base_mode": "ridge",
+    "candidate": "rank8-lr3e-4",
+    "continued_lr": 0.0001,
+    "initial_lr": 0.0003,
+    "rank": 8,
+    "step": 80,
+    "validation_kl32": 0.026641845703125
+  }
+}
