@@ -1,55 +1,110 @@
 {
   "experiment": "Qwen3-30B-A3B-Instruct-2507 to Qwen3-30B-A3B-Thinking-2507",
-  "base_mode": "ridge",
-  "validation_samples": 32,
-  "ridge_kl32": 0.011771678924560547,
-  "selection_note": "Residual scale selected and reported on the same frozen validation split; independent final test still required.",
-  "confidence_interval": "delta +/- 1.96 * paired standard error; not multiple-comparison adjusted",
-  "rows": [
-    {
-      "rank": 4,
-      "step": 40,
-      "scale": 0.25,
-      "kl32": 0.011522769927978516,
-      "delta": -0.00024890899658203125,
-      "delta_se": 0.00018373049111843222,
-      "wins": 20,
-      "losses": 12,
-      "ties": 0,
-      "ci95_low": -0.0006090207591741584,
-      "ci95_high": 0.00011120276601009587,
-      "reduction_percent": 2.114473204520598,
-      "significant_95": false
-    },
-    {
+  "historical_final_n28": {
+    "samples": 28,
+    "note": "Matched frozen final set used only in panel A.",
+    "rows": [
+      {
+        "key": "direct",
+        "kl32": 0.020144871303013394,
+        "se": 0.0031610472743347565
+      },
+      {
+        "key": "ridge",
+        "kl32": 0.017956324986049106,
+        "se": 0.0021701103196945116
+      },
+      {
+        "key": "ridge_plus_r8_raw",
+        "kl32": 0.01833343505859375,
+        "se": 0.0021504675970862833
+      }
+    ]
+  },
+  "scale_selection_n32": {
+    "base_mode": "ridge",
+    "validation_samples": 32,
+    "ridge_kl32": 0.011771678924560547,
+    "selection_note": "Residual scale selected and reported on the same frozen validation split; independent final test still required.",
+    "confidence_interval": "delta +/- 1.96 * paired standard error; not multiple-comparison adjusted",
+    "rows": [
+      {
+        "rank": 4,
+        "step": 40,
+        "scale": 0.25,
+        "kl32": 0.011522769927978516,
+        "delta": -0.00024890899658203125,
+        "delta_se": 0.00018373049111843222,
+        "wins": 20,
+        "losses": 12,
+        "ties": 0,
+        "ci95_low": -0.0006090207591741584,
+        "ci95_high": 0.00011120276601009587,
+        "reduction_percent": 2.114473204520598,
+        "significant_95": false
+      },
+      {
+        "rank": 8,
+        "step": 70,
+        "scale": 0.25,
+        "kl32": 0.01120758056640625,
+        "delta": -0.0005640983581542969,
+        "delta_se": 0.00017424048694155767,
+        "wins": 23,
+        "losses": 9,
+        "ties": 0,
+        "ci95_low": -0.0009056097125597498,
+        "ci95_high": -0.00022258700374884385,
+        "reduction_percent": 4.791995787256451,
+        "significant_95": true
+      },
+      {
+        "rank": 16,
+        "step": 40,
+        "scale": 0.125,
+        "kl32": 0.011456012725830078,
+        "delta": -0.00031566619873046875,
+        "delta_se": 0.0001451954055268021,
+        "wins": 22,
+        "losses": 9,
+        "ties": 1,
+        "ci95_low": -0.0006002491935630009,
+        "ci95_high": -3.1083203897936675e-05,
+        "reduction_percent": 2.681573297687042,
+        "significant_95": true
+      }
+    ]
+  },
+  "cross_panel_warning": "Panel A (n=28 final) and panels B-D (n=32 validation) use different frozen samples; do not compare their absolute heights.",
+  "selected_rank8_training": {
+    "architecture": {
+      "kind": "linear low-rank residual",
+      "layers": 48,
+      "kv_heads": 4,
+      "head_dim": 128,
       "rank": 8,
-      "step": 70,
-      "scale": 0.25,
-      "kl32": 0.01120758056640625,
-      "delta": -0.0005640983581542969,
-      "delta_se": 0.00017424048694155767,
-      "wins": 23,
-      "losses": 9,
-      "ties": 0,
-      "ci95_low": -0.0009056097125597498,
-      "ci95_high": -0.00022258700374884385,
-      "reduction_percent": 4.791995787256451,
-      "significant_95": true
+      "trainable_parameters": 786432
     },
-    {
-      "rank": 16,
-      "step": 40,
-      "scale": 0.125,
-      "kl32": 0.011456012725830078,
-      "delta": -0.00031566619873046875,
-      "delta_se": 0.0001451954055268021,
-      "wins": 22,
-      "losses": 9,
-      "ties": 1,
-      "ci95_low": -0.0006002491935630009,
-      "ci95_high": -3.1083203897936675e-05,
-      "reduction_percent": 2.681573297687042,
-      "significant_95": true
-    }
-  ]
+    "base_mode": "frozen ridge k=1",
+    "train_samples": 32,
+    "validation_samples": 4,
+    "sequence_length": 256,
+    "rollout_steps": 32,
+    "optimizer": "AdamW",
+    "batch_size": 1,
+    "weight_decay": 0.0,
+    "steps": 80,
+    "learning_rate": "3e-4 for steps 1-40, then 1e-4 for steps 41-80",
+    "lr_schedule": "manual staged constant",
+    "warmup_steps": 0,
+    "kv_warmup_steps": 0,
+    "eval_every": 5,
+    "save_every": 5,
+    "dtype": "bfloat16 models; float32 residual parameters",
+    "source_device": "cuda:0",
+    "target_device": "cuda:1",
+    "selected_checkpoint_step": 70,
+    "training_residual_scale": 1.0,
+    "posthoc_selected_scale": 0.25
+  }
 }
