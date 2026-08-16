@@ -42,6 +42,18 @@ The selected rank-4 NN does **not** improve ridge on the final set:
 
 Therefore, **static ridge remains the best final-set variant**, despite rank 4/LR 1e-3 being the best direct-base validation NN.
 
+## Graphs
+
+[![30B rank, learning-rate, ridge, and final-set results](results-graphs.png)](results-graphs.svg)
+
+The dashboard contains three views sourced from the retained JSON artifacts:
+
+1. Direct-base rank × LR validation sweep. The green star marks rank 4/LR 1e-3, selected on the frozen four-example validation set.
+2. Ridge-base rank comparison under the original staged LR schedule. This is not a constant-LR comparison.
+3. Frozen 28-sample final evaluation with standard-error bars. The annotation reports the paired 95% CI for selected rank-4 ridge+NN minus static ridge.
+
+Run `python3 plot_results.py` to regenerate both `results-graphs.png` and the scalable `results-graphs.svg`.
+
 ## Integrity and reproduction
 
 - [`summary.json`](summary.json) contains the independently recomputed grid, final means, standard errors, paired comparisons, manifest checks, and artifact hashes.

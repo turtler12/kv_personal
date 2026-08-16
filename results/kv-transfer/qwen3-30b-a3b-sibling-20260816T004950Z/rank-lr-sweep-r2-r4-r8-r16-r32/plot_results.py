@@ -82,20 +82,20 @@ ax = axes[1]
 ridge = sorted(SUMMARY["ridge_original_schedule_by_rank"], key=lambda row: row["rank"])
 ranks = [row["rank"] for row in ridge]
 values = [row["validation_kl32"] for row in ridge]
-bars = ax.bar(ranks, values, color=COLORS["purple"], width=[1.2, 2, 3, 5, 8])
-minimum = min(values)
-for bar, row in zip(bars, ridge):
-    ax.text(
-        bar.get_x() + bar.get_width() / 2,
-        row["validation_kl32"] + 0.00008,
+point_colors = [COLORS["green"] if value == min(values) else COLORS["purple"] for value in values]
+ax.plot(ranks, values, color=COLORS["purple"], alpha=0.35, linewidth=1.8)
+ax.scatter(ranks, values, color=point_colors, s=90, zorder=3)
+for rank, row in zip(ranks, ridge):
+    ax.annotate(
         f"{row['validation_kl32']:.5f}\nstep {row['step']}",
+        (rank, row["validation_kl32"]),
+        xytext=(0, 11),
+        textcoords="offset points",
         ha="center",
         va="bottom",
         fontsize=8,
     )
-    if row["validation_kl32"] == minimum:
-        bar.set_color(COLORS["green"])
-ax.set_ylim(0.0205, 0.0237)
+ax.set_ylim(0.0208, 0.0235)
 ax.set_title("B. Ridge + NN: original staged schedule")
 ax.set_xlabel("Residual NN rank")
 ax.set_ylabel("Best validation KL32 ↓")
@@ -155,14 +155,17 @@ ax.set_xticks(range(len(labels)), labels)
 ax.set_title("C. Frozen final set (n=28)")
 ax.set_ylabel("Mean KL32 ± SE ↓")
 ax.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:.3f}"))
+paired = SUMMARY["ridge_combo_vs_static_ridge"]
 ax.text(
     0.02,
     0.98,
-    "Static ridge is best",
+    "Static ridge is best\n"
+    f"r4 combo − ridge: {paired['mean_candidate_minus_reference']:+.5f}\n"
+    f"paired 95% CI [{paired['ci95'][0]:+.5f}, {paired['ci95'][1]:+.5f}]",
     transform=ax.transAxes,
     ha="left",
     va="top",
-    fontsize=10,
+    fontsize=9,
     fontweight="bold",
     color=COLORS["green"],
 )
