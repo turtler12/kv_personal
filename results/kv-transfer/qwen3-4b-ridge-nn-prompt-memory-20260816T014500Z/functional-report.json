@@ -1,0 +1,2774 @@
+{
+  "case_count": 40,
+  "case_scores": [
+    {
+      "case_id": "exact_recall_01",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "exact_recall_01",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "exact_recall_01",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "exact_recall_01",
+      "category": "exact_recall",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "exact_recall_01",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "exact_recall_02",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "exact_recall_02",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "exact_recall_02",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "exact_recall_02",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "exact_recall_02",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "exact_recall_03",
+      "category": "exact_recall",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "exact_recall_03",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "exact_recall_03",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "exact_recall_03",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "exact_recall_03",
+      "category": "exact_recall",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "exact_recall_04",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "exact_recall_04",
+      "category": "exact_recall",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "exact_recall_04",
+      "category": "exact_recall",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "exact_recall_04",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "exact_recall_04",
+      "category": "exact_recall",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "exact_recall_05",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "exact_recall_05",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "exact_recall_05",
+      "category": "exact_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "exact_recall_05",
+      "category": "exact_recall",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "exact_recall_05",
+      "category": "exact_recall",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "semantic_recall_01",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "semantic_recall_01",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.75,
+      "variant": "direct"
+    },
+    {
+      "case_id": "semantic_recall_01",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "semantic_recall_01",
+      "category": "semantic_recall",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "semantic_recall_01",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.75,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "semantic_recall_02",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "semantic_recall_02",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "semantic_recall_02",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "semantic_recall_02",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.25,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "semantic_recall_02",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "semantic_recall_03",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "semantic_recall_03",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "semantic_recall_03",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.75,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "semantic_recall_03",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "semantic_recall_03",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "semantic_recall_04",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.75,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "semantic_recall_04",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "semantic_recall_04",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "semantic_recall_04",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "semantic_recall_04",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.75,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "semantic_recall_05",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "semantic_recall_05",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "semantic_recall_05",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "semantic_recall_05",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "semantic_recall_05",
+      "category": "semantic_recall",
+      "generation_truncated": true,
+      "passed": true,
+      "task_score": 1.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "needle_retrieval_01",
+      "category": "needle_retrieval",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "needle_retrieval_01",
+      "category": "needle_retrieval",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "needle_retrieval_01",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "needle_retrieval_01",
+      "category": "needle_retrieval",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "needle_retrieval_01",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "needle_retrieval_02",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "needle_retrieval_02",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "needle_retrieval_02",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "needle_retrieval_02",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "needle_retrieval_02",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "needle_retrieval_03",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "needle_retrieval_03",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "needle_retrieval_03",
+      "category": "needle_retrieval",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "needle_retrieval_03",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "needle_retrieval_03",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "needle_retrieval_04",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "needle_retrieval_04",
+      "category": "needle_retrieval",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "needle_retrieval_04",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "needle_retrieval_04",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "needle_retrieval_04",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "needle_retrieval_05",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "needle_retrieval_05",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "needle_retrieval_05",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "needle_retrieval_05",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "needle_retrieval_05",
+      "category": "needle_retrieval",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "instruction_execution_01",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "instruction_execution_01",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "instruction_execution_01",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "instruction_execution_01",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "instruction_execution_01",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "instruction_execution_02",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "instruction_execution_02",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "instruction_execution_02",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "instruction_execution_02",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "instruction_execution_02",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "instruction_execution_03",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "instruction_execution_03",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "instruction_execution_03",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "instruction_execution_03",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "instruction_execution_03",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "instruction_execution_04",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "instruction_execution_04",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "instruction_execution_04",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "instruction_execution_04",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "instruction_execution_04",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "instruction_execution_05",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "instruction_execution_05",
+      "category": "instruction_execution",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "instruction_execution_05",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "instruction_execution_05",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "instruction_execution_05",
+      "category": "instruction_execution",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "reasoning_01",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "reasoning_01",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "reasoning_01",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "reasoning_01",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "reasoning_01",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "reasoning_02",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "reasoning_02",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "reasoning_02",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "reasoning_02",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "reasoning_02",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "reasoning_03",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "reasoning_03",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "reasoning_03",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "reasoning_03",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "reasoning_03",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "reasoning_04",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "reasoning_04",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "reasoning_04",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "reasoning_04",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "reasoning_04",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "reasoning_05",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "reasoning_05",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "reasoning_05",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "reasoning_05",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "reasoning_05",
+      "category": "reasoning",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "distractor_resistance_01",
+      "category": "distractor_resistance",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "distractor_resistance_01",
+      "category": "distractor_resistance",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "distractor_resistance_01",
+      "category": "distractor_resistance",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "distractor_resistance_01",
+      "category": "distractor_resistance",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "distractor_resistance_01",
+      "category": "distractor_resistance",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "distractor_resistance_02",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "distractor_resistance_02",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "distractor_resistance_02",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "distractor_resistance_02",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "distractor_resistance_02",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "distractor_resistance_03",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "distractor_resistance_03",
+      "category": "distractor_resistance",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "distractor_resistance_03",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "distractor_resistance_03",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "distractor_resistance_03",
+      "category": "distractor_resistance",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "distractor_resistance_04",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "distractor_resistance_04",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "distractor_resistance_04",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "distractor_resistance_04",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "distractor_resistance_04",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "distractor_resistance_05",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "distractor_resistance_05",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "distractor_resistance_05",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "distractor_resistance_05",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "distractor_resistance_05",
+      "category": "distractor_resistance",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "native_cache_agreement_01",
+      "category": "native_cache_agreement",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "native_cache_agreement_01",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "native_cache_agreement_01",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "native_cache_agreement_01",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "native_cache_agreement_01",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "native_cache_agreement_02",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "native_cache_agreement_02",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "native_cache_agreement_02",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "native_cache_agreement_02",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "native_cache_agreement_02",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "native_cache_agreement_03",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "native_cache_agreement_03",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "native_cache_agreement_03",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "native_cache_agreement_03",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "native_cache_agreement_03",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "native_cache_agreement_04",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "native_cache_agreement_04",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "native_cache_agreement_04",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "native_cache_agreement_04",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "native_cache_agreement_04",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "native_cache_agreement_05",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "native_cache_agreement_05",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "native_cache_agreement_05",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "native_cache_agreement_05",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "native_cache_agreement_05",
+      "category": "native_cache_agreement",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "end_task_quality_01",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "end_task_quality_01",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "end_task_quality_01",
+      "category": "end_task_quality",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "end_task_quality_01",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "end_task_quality_01",
+      "category": "end_task_quality",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "end_task_quality_02",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "end_task_quality_02",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "end_task_quality_02",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "end_task_quality_02",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "end_task_quality_02",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "end_task_quality_03",
+      "category": "end_task_quality",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "end_task_quality_03",
+      "category": "end_task_quality",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "end_task_quality_03",
+      "category": "end_task_quality",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "end_task_quality_03",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "end_task_quality_03",
+      "category": "end_task_quality",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "end_task_quality_04",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "end_task_quality_04",
+      "category": "end_task_quality",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "end_task_quality_04",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "end_task_quality_04",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "end_task_quality_04",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    },
+    {
+      "case_id": "end_task_quality_05",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "target_native"
+    },
+    {
+      "case_id": "end_task_quality_05",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "direct"
+    },
+    {
+      "case_id": "end_task_quality_05",
+      "category": "end_task_quality",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "mapped"
+    },
+    {
+      "case_id": "end_task_quality_05",
+      "category": "end_task_quality",
+      "generation_truncated": false,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "no_context"
+    },
+    {
+      "case_id": "end_task_quality_05",
+      "category": "end_task_quality",
+      "generation_truncated": true,
+      "passed": false,
+      "task_score": 0.0,
+      "variant": "ridge_nn"
+    }
+  ],
+  "missing_required_results": {
+    "direct": [],
+    "mapped": [],
+    "no_context": [],
+    "target_native": []
+  },
+  "native_cache_fidelity": {
+    "direct": {
+      "native_continuation_token_agreement_mean": 0.03451023438814897,
+      "native_first_token_agreement": {
+        "n": 40,
+        "rate": 0.625,
+        "wilson_95": [
+          0.47032439137301096,
+          0.7577702083276673
+        ]
+      },
+      "native_response_agreement_by_category": {
+        "distractor_resistance": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "end_task_quality": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "exact_recall": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "instruction_execution": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "native_cache_agreement": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "needle_retrieval": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "reasoning": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "semantic_recall": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        }
+      },
+      "native_response_exact_agreement": {
+        "n": 40,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.08762160119728664
+        ]
+      },
+      "paired_cases": 40
+    },
+    "mapped": {
+      "native_continuation_token_agreement_mean": 0.06386497558849673,
+      "native_first_token_agreement": {
+        "n": 40,
+        "rate": 0.625,
+        "wilson_95": [
+          0.47032439137301096,
+          0.7577702083276673
+        ]
+      },
+      "native_response_agreement_by_category": {
+        "distractor_resistance": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "end_task_quality": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "exact_recall": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "instruction_execution": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "native_cache_agreement": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "needle_retrieval": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "reasoning": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "semantic_recall": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        }
+      },
+      "native_response_exact_agreement": {
+        "n": 40,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.08762160119728664
+        ]
+      },
+      "paired_cases": 40
+    },
+    "no_context": {
+      "native_continuation_token_agreement_mean": 0.015021026144609812,
+      "native_first_token_agreement": {
+        "n": 40,
+        "rate": 0.45,
+        "wilson_95": [
+          0.3070530781090492,
+          0.6017090820106794
+        ]
+      },
+      "native_response_agreement_by_category": {
+        "distractor_resistance": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "end_task_quality": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "exact_recall": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "instruction_execution": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "native_cache_agreement": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "needle_retrieval": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "reasoning": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "semantic_recall": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        }
+      },
+      "native_response_exact_agreement": {
+        "n": 40,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.08762160119728664
+        ]
+      },
+      "paired_cases": 40
+    },
+    "ridge_nn": {
+      "native_continuation_token_agreement_mean": 0.06312789702140528,
+      "native_first_token_agreement": {
+        "n": 40,
+        "rate": 0.625,
+        "wilson_95": [
+          0.47032439137301096,
+          0.7577702083276673
+        ]
+      },
+      "native_response_agreement_by_category": {
+        "distractor_resistance": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "end_task_quality": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "exact_recall": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "instruction_execution": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "native_cache_agreement": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "needle_retrieval": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "reasoning": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "semantic_recall": {
+          "n": 5,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        }
+      },
+      "native_response_exact_agreement": {
+        "n": 40,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.08762160119728664
+        ]
+      },
+      "paired_cases": 40
+    }
+  },
+  "native_variant": "target_native",
+  "result_count": 200,
+  "schema_version": "kv-transfer-functional-report/v1",
+  "task_quality": {
+    "direct": {
+      "by_category": {
+        "distractor_resistance": {
+          "generation_truncation_rate": 0.6,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "end_task_quality": {
+          "generation_truncation_rate": 0.6,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "exact_recall": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "instruction_execution": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "native_cache_agreement": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "needle_retrieval": {
+          "generation_truncation_rate": 0.6,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "reasoning": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "semantic_recall": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.95,
+          "n": 5,
+          "pass_rate": 0.8,
+          "pass_rate_wilson_95": [
+            0.37553462976252533,
+            0.9637758913675698
+          ]
+        }
+      },
+      "overall": {
+        "generation_truncation_rate": 0.8,
+        "mean_score": 0.11875,
+        "n": 40,
+        "pass_rate": 0.1,
+        "pass_rate_wilson_95": [
+          0.03957952868260638,
+          0.23051775227522298
+        ]
+      }
+    },
+    "mapped": {
+      "by_category": {
+        "distractor_resistance": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "end_task_quality": {
+          "generation_truncation_rate": 0.4,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "exact_recall": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "instruction_execution": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "native_cache_agreement": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "needle_retrieval": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "reasoning": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "semantic_recall": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.95,
+          "n": 5,
+          "pass_rate": 0.8,
+          "pass_rate_wilson_95": [
+            0.37553462976252533,
+            0.9637758913675698
+          ]
+        }
+      },
+      "overall": {
+        "generation_truncation_rate": 0.85,
+        "mean_score": 0.11875,
+        "n": 40,
+        "pass_rate": 0.1,
+        "pass_rate_wilson_95": [
+          0.03957952868260638,
+          0.23051775227522298
+        ]
+      }
+    },
+    "no_context": {
+      "by_category": {
+        "distractor_resistance": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "end_task_quality": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "exact_recall": {
+          "generation_truncation_rate": 0.6,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "instruction_execution": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "native_cache_agreement": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "needle_retrieval": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "reasoning": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "semantic_recall": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.05,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        }
+      },
+      "overall": {
+        "generation_truncation_rate": 0.85,
+        "mean_score": 0.00625,
+        "n": 40,
+        "pass_rate": 0.0,
+        "pass_rate_wilson_95": [
+          0.0,
+          0.08762160119728664
+        ]
+      }
+    },
+    "ridge_nn": {
+      "by_category": {
+        "distractor_resistance": {
+          "generation_truncation_rate": 0.6,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "end_task_quality": {
+          "generation_truncation_rate": 0.6,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "exact_recall": {
+          "generation_truncation_rate": 0.4,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "instruction_execution": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "native_cache_agreement": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "needle_retrieval": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "reasoning": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "semantic_recall": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.9,
+          "n": 5,
+          "pass_rate": 0.6,
+          "pass_rate_wilson_95": [
+            0.2307242812760128,
+            0.882379225767352
+          ]
+        }
+      },
+      "overall": {
+        "generation_truncation_rate": 0.825,
+        "mean_score": 0.1125,
+        "n": 40,
+        "pass_rate": 0.075,
+        "pass_rate_wilson_95": [
+          0.025836025774588198,
+          0.19864233524310543
+        ]
+      }
+    },
+    "target_native": {
+      "by_category": {
+        "distractor_resistance": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "end_task_quality": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "exact_recall": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "instruction_execution": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "native_cache_agreement": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "needle_retrieval": {
+          "generation_truncation_rate": 0.8,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "reasoning": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.0,
+          "n": 5,
+          "pass_rate": 0.0,
+          "pass_rate_wilson_95": [
+            0.0,
+            0.43448246478317476
+          ]
+        },
+        "semantic_recall": {
+          "generation_truncation_rate": 1.0,
+          "mean_score": 0.95,
+          "n": 5,
+          "pass_rate": 0.8,
+          "pass_rate_wilson_95": [
+            0.37553462976252533,
+            0.9637758913675698
+          ]
+        }
+      },
+      "overall": {
+        "generation_truncation_rate": 0.875,
+        "mean_score": 0.11875,
+        "n": 40,
+        "pass_rate": 0.1,
+        "pass_rate_wilson_95": [
+          0.03957952868260638,
+          0.23051775227522298
+        ]
+      }
+    }
+  },
+  "task_quality_retention": {
+    "direct": {
+      "by_category": {
+        "distractor_resistance": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "end_task_quality": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "exact_recall": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "instruction_execution": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "native_cache_agreement": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "needle_retrieval": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "reasoning": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "semantic_recall": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.95,
+          "floor_normalized_retention": 1.0,
+          "n": 5,
+          "native_mean": 0.95,
+          "native_ratio": 1.0,
+          "no_context_mean": 0.05
+        }
+      },
+      "overall": {
+        "absolute_delta": 0.0,
+        "candidate_mean": 0.11875,
+        "floor_normalized_retention": 1.0,
+        "n": 40,
+        "native_mean": 0.11875,
+        "native_ratio": 1.0,
+        "no_context_mean": 0.00625
+      }
+    },
+    "mapped": {
+      "by_category": {
+        "distractor_resistance": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "end_task_quality": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "exact_recall": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "instruction_execution": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "native_cache_agreement": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "needle_retrieval": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "reasoning": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "semantic_recall": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.95,
+          "floor_normalized_retention": 1.0,
+          "n": 5,
+          "native_mean": 0.95,
+          "native_ratio": 1.0,
+          "no_context_mean": 0.05
+        }
+      },
+      "overall": {
+        "absolute_delta": 0.0,
+        "candidate_mean": 0.11875,
+        "floor_normalized_retention": 1.0,
+        "n": 40,
+        "native_mean": 0.11875,
+        "native_ratio": 1.0,
+        "no_context_mean": 0.00625
+      }
+    },
+    "no_context": {
+      "by_category": {
+        "distractor_resistance": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "end_task_quality": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "exact_recall": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "instruction_execution": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "native_cache_agreement": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "needle_retrieval": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "reasoning": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "semantic_recall": {
+          "absolute_delta": -0.8999999999999999,
+          "candidate_mean": 0.05,
+          "floor_normalized_retention": 0.0,
+          "n": 5,
+          "native_mean": 0.95,
+          "native_ratio": 0.052631578947368425,
+          "no_context_mean": 0.05
+        }
+      },
+      "overall": {
+        "absolute_delta": -0.11249999999999999,
+        "candidate_mean": 0.00625,
+        "floor_normalized_retention": 0.0,
+        "n": 40,
+        "native_mean": 0.11875,
+        "native_ratio": 0.052631578947368425,
+        "no_context_mean": 0.00625
+      }
+    },
+    "ridge_nn": {
+      "by_category": {
+        "distractor_resistance": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "end_task_quality": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "exact_recall": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "instruction_execution": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "native_cache_agreement": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "needle_retrieval": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "reasoning": {
+          "absolute_delta": 0.0,
+          "candidate_mean": 0.0,
+          "floor_normalized_retention": null,
+          "n": 5,
+          "native_mean": 0.0,
+          "native_ratio": null,
+          "no_context_mean": 0.0
+        },
+        "semantic_recall": {
+          "absolute_delta": -0.04999999999999993,
+          "candidate_mean": 0.9,
+          "floor_normalized_retention": 0.9444444444444445,
+          "n": 5,
+          "native_mean": 0.95,
+          "native_ratio": 0.9473684210526316,
+          "no_context_mean": 0.05
+        }
+      },
+      "overall": {
+        "absolute_delta": -0.006249999999999992,
+        "candidate_mean": 0.1125,
+        "floor_normalized_retention": 0.9444444444444445,
+        "n": 40,
+        "native_mean": 0.11875,
+        "native_ratio": 0.9473684210526316,
+        "no_context_mean": 0.00625
+      }
+    }
+  }
+}
