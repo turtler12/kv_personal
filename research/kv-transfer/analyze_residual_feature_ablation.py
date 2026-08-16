@@ -217,14 +217,21 @@ def analyze(root: Path) -> dict[str, Any]:
     ridge_input_vs_static = paired(ridge_input_candidate, static_ridge)
 
     selected_beats_static = float(selected_vs_static["ci95_high"]) < 0.0
+    selected_is_ridge_input = selected_id == "ridge-r8"
     selected_beats_ridge_input = (
-        selected_id == "ridge-r8"
-        or float(selected_vs_ridge_input["ci95_high"]) < 0.0
+        not selected_is_ridge_input
+        and float(selected_vs_ridge_input["ci95_high"]) < 0.0
     )
     ridge_input_beats_static = float(ridge_input_vs_static["ci95_high"]) < 0.0
-    if selected_beats_static and selected_beats_ridge_input:
+    if selected_beats_static and (
+        selected_is_ridge_input or selected_beats_ridge_input
+    ):
         recommendation = selected_id
-        verdict = "confirmed selected input"
+        verdict = (
+            "confirmed ridge input"
+            if selected_is_ridge_input
+            else "confirmed selected input"
+        )
     elif ridge_input_beats_static:
         recommendation = "ridge-r8"
         verdict = "no confirmed new winner; retain simpler ridge input"
@@ -254,6 +261,7 @@ def analyze(root: Path) -> dict[str, Any]:
             "selected_minus_ridge_input_nn": selected_vs_ridge_input,
             "ridge_input_nn_minus_static_ridge": ridge_input_vs_static,
             "selected_beats_static_ridge": selected_beats_static,
+            "selected_is_ridge_input_nn": selected_is_ridge_input,
             "selected_beats_ridge_input_nn": selected_beats_ridge_input,
         },
         "recommendation": recommendation,
