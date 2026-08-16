@@ -79,6 +79,11 @@ run_pilot() {
 
 run_wave() {
   local rank="$1"
+  if [[ "${GPU_A}" == "${GPU_B}" ]]; then
+    run_pilot "${GPU_A}" "${rank}" 3e-4
+    run_pilot "${GPU_B}" "${rank}" 1e-3
+    return
+  fi
   run_pilot "${GPU_A}" "${rank}" 3e-4 &
   local first=$!
   run_pilot "${GPU_B}" "${rank}" 1e-3 &
