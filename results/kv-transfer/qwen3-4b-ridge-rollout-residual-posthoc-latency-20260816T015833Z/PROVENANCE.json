@@ -1,0 +1,20 @@
+{
+  "benchmark_host": "ubuntu@192.222.52.220",
+  "benchmark_timestamp_utc": "2026-08-16T01:58:33Z",
+  "production_worktree_head": "d08c0c9a65e36068d242c29fccf440f3e81507d5",
+  "production_worktree_clean": false,
+  "device_topology": {
+    "source_device": "cuda:1",
+    "target_device": "cuda:1",
+    "timed_device": "NVIDIA H100 80GB HBM3",
+    "other_gpu_activity": "An unrelated functional benchmark ran on GPU 0; GPU 1 had no other compute process."
+  },
+  "sha256": {
+    "remote_benchmark.py": "c85e89c0f292a44477bd7a0fd43eda06b2acdb7d1426c72c3e7df48ff057a22b",
+    "remote_latency.json": "9e0e4a39dbd63afa7048f9e81c162244fdf5baa31ff103c219959d6de97fe588",
+    "production_residual_rollout.py": "41662de3f6ac5cadcbfdefb54507df91020bd6c33b0cda73dcd0e9c56539d0fd",
+    "production_latency.py": "7acbefb7edc3c8df0f1b06d9e837d133fde56932da4e7daae2490bf52518c994",
+    "selected_checkpoint_step_80": "76b13ca0ea521393a685a511a1c7d5c21b59c6268222092c2e607535e85bd128",
+    "ridge_mapper_k8": "d30d77e86b3f98891a12847c230d5f59f9486794427ec97c19bf6c1061fe8eb7"
+  }
+}
