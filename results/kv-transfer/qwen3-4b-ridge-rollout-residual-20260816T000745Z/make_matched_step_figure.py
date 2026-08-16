@@ -48,6 +48,7 @@ assert all(list(curves[name])[:4] == common_steps for name in curves)
 assert list(curves["rank8-lr3e-4"]) == list(range(10, 81, 10))
 
 plt.style.use("seaborn-v0_8-whitegrid")
+plt.rcParams["svg.hashsalt"] = "qwen3-4b-ridge-rollout-matched-step-v1"
 fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.8), constrained_layout=True)
 fig.suptitle(
     "Qwen3-4B Instruct → Thinking: ridge + rollout-NN validation",
@@ -121,8 +122,9 @@ for ax in axes:
 figure_dir = ROOT / "figures"
 figure_dir.mkdir(exist_ok=True)
 for suffix in ("png", "svg"):
-    fig.savefig(
-        figure_dir / f"matched-step-validation.{suffix}",
-        dpi=220 if suffix == "png" else None,
-    )
+    output = figure_dir / f"matched-step-validation.{suffix}"
+    if suffix == "png":
+        fig.savefig(output, dpi=220)
+    else:
+        fig.savefig(output, metadata={"Date": None})
 print(figure_dir / "matched-step-validation.png")
