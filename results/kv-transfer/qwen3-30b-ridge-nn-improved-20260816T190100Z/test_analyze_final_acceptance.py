@@ -6,6 +6,9 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import ModuleType
@@ -32,20 +35,33 @@ def load_analyzer() -> ModuleType:
 ANALYSIS = load_analyzer()
 
 
-def record(path: str, id_prefix: str = "") -> dict:
+def record(path: str, id_prefix: str = "", offset: int = 0) -> dict:
     summary = json.loads((REAL_FINAL / "final_summary.json").read_text())
     samples = json.loads((REAL_FINAL / "final_samples.json").read_text())
+    manifest = json.loads((REAL_FINAL / "sample_manifest.json").read_text())
+    summary["residual_scale"] = 0.25
+    manifest["final_chunk_offset"] = offset
     if id_prefix:
         samples = copy.deepcopy(samples)
+        manifest = copy.deepcopy(manifest)
         for row in samples:
             row["sample_id"] = id_prefix + row["sample_id"]
-    return {"path": path, "summary": summary, "samples": samples}
+        for row in manifest["final"]:
+            row["sample_id"] = id_prefix + row["sample_id"]
+    return {
+        "path": path,
+        "summary": summary,
+        "samples": samples,
+        "sample_manifest": manifest,
+    }
 
 
 def complete_payload() -> dict:
     comparable = record("/run/final-comparable-offset0/final_summary.json")
     replication = record(
-        "/run/final-replication-offset28/final_summary.json", id_prefix="replication:"
+        "/run/final-replication-offset28/final_summary.json",
+        id_prefix="replication:",
+        offset=28,
     )
     legacy = copy.deepcopy(comparable)
     legacy["path"] = "/legacy/final_summary.json"
@@ -55,7 +71,21 @@ def complete_payload() -> dict:
             "campaign": {
                 "complete": True,
                 "failed": False,
-                "selection": {"selected": {"name": "fixture"}},
+                "selection": {
+                    "selected": {
+                        "name": "fixture",
+                        "checkpoint": "/run/selected.pt",
+                        "rank": 8,
+                        "step": 80,
+                        "residual_scale": 0.25,
+                        "mapper_digest": comparable["summary"]["mapper_digest"],
+                    }
+                },
+                "selected_model": {
+                    "source": "/run/selected.pt",
+                    "step": 80,
+                    "residual_scale": 0.25,
+                },
                 "grid": [{"status": "complete"}] * 10,
                 "finals": [comparable, replication],
             },
@@ -80,6 +110,28 @@ def set_residual_deltas(final_record: dict, deltas: list[float]) -> None:
 
 
 class FinalAcceptanceTests(unittest.TestCase):
+    def run_cli(self, payload: dict, *, require_complete: bool = True):
+        temporary = tempfile.TemporaryDirectory()
+        root = Path(temporary.name)
+        input_path = root / "snapshot.json"
+        json_path = root / "verdict.json"
+        markdown_path = root / "verdict.md"
+        input_path.write_text(json.dumps(payload))
+        command = [
+            sys.executable,
+            str(ANALYZER),
+            "--input",
+            str(input_path),
+            "--json-output",
+            str(json_path),
+            "--markdown-output",
+            str(markdown_path),
+        ]
+        if require_complete:
+            command.append("--require-complete")
+        completed = subprocess.run(command, text=True, capture_output=True, check=False)
+        return temporary, completed, json_path, markdown_path
+
     def test_complete_contract_uses_paired_final_evidence(self) -> None:
         result = ANALYSIS.analyze(complete_payload())
         self.assertEqual(result["status"], "complete")
@@ -124,7 +176,7 @@ class FinalAcceptanceTests(unittest.TestCase):
     def test_overlapping_replication_is_invalid(self) -> None:
         payload = complete_payload()
         payload["training_host"]["campaign"]["finals"][1] = record(
-            "/run/final-replication-offset28/final_summary.json"
+            "/run/final-replication-offset28/final_summary.json", offset=28
         )
         result = ANALYSIS.analyze(payload)
         self.assertEqual(result["status"], "invalid")
@@ -180,6 +232,66 @@ class FinalAcceptanceTests(unittest.TestCase):
         result = ANALYSIS.analyze(payload)
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["verdict"], "experiment_failed")
+
+    def test_selected_checkpoint_mismatch_is_invalid(self) -> None:
+        payload = complete_payload()
+        payload["training_host"]["campaign"]["selected_model"]["step"] = 40
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("checkpoint step", result["error"])
+
+    def test_final_rank_mismatch_is_invalid(self) -> None:
+        payload = complete_payload()
+        payload["training_host"]["campaign"]["finals"][1]["summary"]["rank"] = 16
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("does not match selected", result["error"])
+
+    def test_manifest_offset_mismatch_is_invalid(self) -> None:
+        payload = complete_payload()
+        payload["training_host"]["campaign"]["finals"][1]["sample_manifest"][
+            "final_chunk_offset"
+        ] = 0
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("final chunk offset", result["error"])
+
+    def test_manifest_content_mismatch_is_invalid(self) -> None:
+        payload = complete_payload()
+        legacy = payload["training_host"]["queued_final"]["finals"][0]
+        legacy["sample_manifest"]["final"][0]["sha256"] = "0" * 64
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("content hashes differ", result["error"])
+
+    def test_malformed_snapshot_is_invalid_instead_of_crashing(self) -> None:
+        result = ANALYSIS.analyze({})
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("training_host", result["error"])
+
+    def test_public_cli_writes_complete_verdict(self) -> None:
+        temporary, completed, json_path, markdown_path = self.run_cli(complete_payload())
+        with temporary:
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            verdict = json.loads(json_path.read_text())
+            self.assertEqual(verdict["status"], "complete")
+            self.assertIn("## Untouched final results", markdown_path.read_text())
+
+    def test_public_cli_require_complete_rejects_blocked_snapshot(self) -> None:
+        payload = complete_payload()
+        payload["training_host"]["campaign"]["complete"] = False
+        temporary, completed, json_path, markdown_path = self.run_cli(payload)
+        with temporary:
+            self.assertEqual(completed.returncode, 2)
+            self.assertEqual(json.loads(json_path.read_text())["status"], "blocked")
+            self.assertIn("## Blockers", markdown_path.read_text())
+
+    def test_public_cli_require_complete_rejects_malformed_snapshot(self) -> None:
+        temporary, completed, json_path, markdown_path = self.run_cli({})
+        with temporary:
+            self.assertEqual(completed.returncode, 2)
+            self.assertEqual(json.loads(json_path.read_text())["status"], "invalid")
+            self.assertIn("## Error", markdown_path.read_text())
 
 
 if __name__ == "__main__":

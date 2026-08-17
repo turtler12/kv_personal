@@ -119,19 +119,41 @@ def validate_aggregate(summary: dict[str, Any], rows: list[dict[str, Any]], key:
         )
 
 
-def analyze_record(label: str, record: dict[str, Any]) -> dict[str, Any]:
+def analyze_record(
+    label: str, record: dict[str, Any], *, expected_offset: int
+) -> dict[str, Any]:
     summary = record.get("summary")
     rows = record.get("samples")
+    manifest = record.get("sample_manifest")
     if not isinstance(summary, dict):
         raise ValueError(f"{label}: final summary is missing")
     if not isinstance(rows, list):
         raise ValueError(f"{label}: paired final_samples.json is missing")
     if len(rows) != EXPECTED_N:
         raise ValueError(f"{label}: expected {EXPECTED_N} samples, found {len(rows)}")
+    if not isinstance(manifest, dict):
+        raise ValueError(f"{label}: sample_manifest.json is missing")
+    if manifest.get("final_chunk_offset") != expected_offset:
+        raise ValueError(
+            f"{label}: final chunk offset {manifest.get('final_chunk_offset')!r} "
+            f"does not match {expected_offset}"
+        )
+    manifest_rows = manifest.get("final")
+    if not isinstance(manifest_rows, list) or len(manifest_rows) != EXPECTED_N:
+        raise ValueError(f"{label}: sample manifest does not contain {EXPECTED_N} finals")
 
     sample_ids = [str(row.get("sample_id", "")) for row in rows]
     if any(not sample_id for sample_id in sample_ids) or len(set(sample_ids)) != len(sample_ids):
         raise ValueError(f"{label}: sample IDs are missing or duplicated")
+    manifest_ids = [str(row.get("sample_id", "")) for row in manifest_rows]
+    if manifest_ids != sample_ids:
+        raise ValueError(f"{label}: final sample IDs do not match the sample manifest")
+    sample_hashes = {
+        str(row.get("sample_id", "")): str(row.get("sha256", ""))
+        for row in manifest_rows
+    }
+    if any(not digest for digest in sample_hashes.values()):
+        raise ValueError(f"{label}: sample manifest lacks content hashes")
 
     for key in ("direct_kl32", "ridge_kl32", "residual_kl32"):
         validate_aggregate(summary, rows, key)
@@ -154,6 +176,7 @@ def analyze_record(label: str, record: dict[str, Any]) -> dict[str, Any]:
         "label": label,
         "path": record["path"],
         "sample_ids": sample_ids,
+        "sample_hashes": sample_hashes,
         "n": len(rows),
         "direct_kl32": float(summary["direct_kl32"]),
         "ridge_kl32": float(summary["ridge_kl32"]),
@@ -181,6 +204,8 @@ def compare_candidates(
     right_rows = {str(row["sample_id"]): row for row in right["rows"]}
     if set(left_rows) != set(right_rows):
         raise ValueError(f"{label}: sample IDs differ")
+    if left["sample_hashes"] != right["sample_hashes"]:
+        raise ValueError(f"{label}: sample content hashes differ")
     ordered_ids = left["sample_ids"]
     for sample_id in ordered_ids:
         for key in ("direct_kl32", "ridge_kl32"):
@@ -210,13 +235,109 @@ def compare_candidates(
 
 
 def public_record(record: dict[str, Any]) -> dict[str, Any]:
-    return {key: value for key, value in record.items() if key not in ("rows", "sample_ids")}
+    return {
+        key: value
+        for key, value in record.items()
+        if key not in ("rows", "sample_ids", "sample_hashes")
+    }
+
+
+def validate_provenance(
+    selection: dict[str, Any],
+    selected_model: dict[str, Any],
+    comparable: dict[str, Any],
+    replication: dict[str, Any],
+    legacy: dict[str, Any],
+) -> None:
+    selected = selection.get("selected")
+    if not isinstance(selected, dict):
+        raise ValueError("selection.json lacks the selected candidate")
+    for key in ("checkpoint", "rank", "step", "residual_scale", "mapper_digest"):
+        if selected.get(key) is None:
+            raise ValueError(f"selected candidate lacks {key}")
+    if selected_model.get("source") != selected["checkpoint"]:
+        raise ValueError("packaged checkpoint source does not match the selected candidate")
+    if int(selected_model.get("step", -1)) != int(selected["step"]):
+        raise ValueError("packaged checkpoint step does not match the selected candidate")
+    if not math.isclose(
+        float(selected_model.get("residual_scale", -1)),
+        float(selected["residual_scale"]),
+        rel_tol=0.0,
+        abs_tol=1e-12,
+    ):
+        raise ValueError("packaged checkpoint scale does not match the selected candidate")
+
+    expected = {
+        "base_mode": "ridge",
+        "residual_kind": "linear",
+        "rank": int(selected["rank"]),
+        "residual_scale": float(selected["residual_scale"]),
+        "mapper_digest": selected["mapper_digest"],
+    }
+    for label, record in (("improved comparable", comparable), ("improved replication", replication)):
+        summary = record["summary"]
+        for key, value in expected.items():
+            observed = summary.get(key)
+            matches = (
+                math.isclose(float(observed), value, rel_tol=0.0, abs_tol=1e-12)
+                if isinstance(value, float) and observed is not None
+                else observed == value
+            )
+            if not matches:
+                raise ValueError(
+                    f"{label}: {key} {observed!r} does not match selected {value!r}"
+                )
+
+    legacy_expected = {
+        "base_mode": "ridge",
+        "residual_kind": "linear",
+        "rank": 8,
+        "residual_scale": 0.25,
+        "mapper_digest": selected["mapper_digest"],
+    }
+    for key, value in legacy_expected.items():
+        observed = legacy["summary"].get(key)
+        matches = (
+            math.isclose(float(observed), value, rel_tol=0.0, abs_tol=1e-12)
+            if isinstance(value, float) and observed is not None
+            else observed == value
+        )
+        if not matches:
+            raise ValueError(
+                f"legacy comparable: {key} {observed!r} does not match expected {value!r}"
+            )
 
 
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(payload, dict) or not isinstance(payload.get("training_host"), dict):
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "source_snapshot": str(DEFAULT_INPUT),
+            "observed_at_utc": None,
+            "validation_used_for_final_verdict": False,
+            "selection_provenance": None,
+            "missing_requirements": [],
+            "status": "invalid",
+            "verdict": "final_artifact_validation_failed",
+            "error": "snapshot lacks training_host",
+            "recommended_llama_strategy": "ridge_only_until_artifacts_are_repaired",
+        }
     training = payload["training_host"]
-    campaign = training["campaign"]
-    queued = training["queued_final"]
+    campaign = training.get("campaign")
+    queued = training.get("queued_final")
+    if not isinstance(campaign, dict) or not isinstance(queued, dict):
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "source_snapshot": str(DEFAULT_INPUT),
+            "observed_at_utc": payload.get("updated_at_utc"),
+            "validation_used_for_final_verdict": False,
+            "selection_provenance": None,
+            "missing_requirements": [],
+            "status": "invalid",
+            "verdict": "final_artifact_validation_failed",
+            "error": "snapshot lacks campaign or queued_final",
+            "recommended_llama_strategy": "ridge_only_until_artifacts_are_repaired",
+        }
     campaign_records = campaign.get("finals", [])
     queued_records = queued.get("finals", [])
 
@@ -258,6 +379,8 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         missing.append("legacy_final_COMPLETE")
     if campaign.get("selection") is None:
         missing.append("selection.json")
+    if campaign.get("selected_model") is None:
+        missing.append("best-model/checkpoint_metadata.json")
     if comparable_record is None:
         missing.append("final-comparable-offset0/final_summary.json")
     if replication_record is None:
@@ -271,6 +394,8 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
     ):
         if record is not None and not isinstance(record.get("samples"), list):
             missing.append(f"{label}/final_samples.json")
+        if record is not None and not isinstance(record.get("sample_manifest"), dict):
+            missing.append(f"{label}/sample_manifest.json")
 
     base["missing_requirements"] = missing
     if missing:
@@ -300,9 +425,22 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         }
 
     try:
-        comparable = analyze_record("improved comparable offset 0", comparable_record)
-        replication = analyze_record("improved replication offset 28", replication_record)
-        legacy = analyze_record("legacy r8 alpha 0.25 offset 0", legacy_record)
+        validate_provenance(
+            campaign["selection"],
+            campaign["selected_model"],
+            comparable_record,
+            replication_record,
+            legacy_record,
+        )
+        comparable = analyze_record(
+            "improved comparable offset 0", comparable_record, expected_offset=0
+        )
+        replication = analyze_record(
+            "improved replication offset 28", replication_record, expected_offset=28
+        )
+        legacy = analyze_record(
+            "legacy r8 alpha 0.25 offset 0", legacy_record, expected_offset=0
+        )
         if set(comparable["sample_ids"]) & set(replication["sample_ids"]):
             raise ValueError("improved comparable and replication final samples overlap")
         tuned_vs_legacy = compare_candidates(

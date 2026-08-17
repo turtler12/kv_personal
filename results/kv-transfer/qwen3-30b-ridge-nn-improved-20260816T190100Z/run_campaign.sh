@@ -240,7 +240,7 @@ run_final() {
     --steps "$SELECTED_STEP" --rollout-steps 32 --lr 1e-4 --batch-size 1 \
     --residual-scale "$SELECTED_SCALE" --max-seq-len 256 --eval-every 40 --save-every 20 \
     --seed 20260816 --source-device cuda:0 --target-device cuda:1 \
-    --dtype bfloat16 --local-files-only \
+    --dtype bfloat16 --local-files-only --resume \
     >> "$out/console.log" 2>&1
   log "DONE final=$name"
 }

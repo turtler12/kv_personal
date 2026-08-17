@@ -876,6 +876,25 @@ def checkpoint_with_residual_scale(
     }
 
 
+def packaged_checkpoint_step(path: Path, *, torch: Any) -> int | None:
+    """Return the step for an evaluation-only packaged checkpoint, if present.
+
+    Final campaigns copy validation-selected checkpoints into a fresh output
+    directory.  Treating that directory as a fresh training run silently discards
+    the selected weights, so packaged checkpoints must be loaded even when the
+    caller did not request an optimizer resume.
+    """
+
+    if not path.is_file():
+        return None
+    payload = torch.load(path, map_location="cpu")
+    if payload.get("resume_supported") is not False:
+        return None
+    if "step" not in payload:
+        raise ValueError("packaged evaluation checkpoint is missing step metadata")
+    return int(payload["step"])
+
+
 def deterministic_plot(output_dir: Path) -> None:
     import matplotlib
 
@@ -1135,7 +1154,17 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     start_step = 0
     if args.eval_only and not checkpoint_path.is_file():
         raise ValueError(f"evaluation checkpoint does not exist: {checkpoint_path}")
-    if (args.resume or args.eval_only) and checkpoint_path.exists():
+    packaged_step = (
+        packaged_checkpoint_step(checkpoint_path, torch=torch)
+        if args.final_samples and not args.resume and not args.eval_only
+        else None
+    )
+    if packaged_step is not None and packaged_step != args.steps:
+        raise ValueError(
+            "packaged evaluation checkpoint step "
+            f"{packaged_step} does not match --steps {args.steps}"
+        )
+    if (args.resume or args.eval_only or packaged_step is not None) and checkpoint_path.exists():
         start_step = load_checkpoint(
             checkpoint_path,
             torch=torch,

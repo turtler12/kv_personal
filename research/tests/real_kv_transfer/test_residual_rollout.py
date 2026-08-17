@@ -32,6 +32,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     load_residual_for_inference,
     mapper_provenance,
     oracle_forced_kl32,
+    packaged_checkpoint_step,
     parse_args,
     save_checkpoint,
 )
@@ -455,6 +456,21 @@ def test_load_residual_for_inference_enforces_ridge_mapper(tmp_path: Path) -> No
             base_mode="ridge",
             mapper_digest="b" * 64,
         )
+
+
+def test_packaged_checkpoint_is_detected_for_final_evaluation(tmp_path: Path) -> None:
+    checkpoint = tmp_path / "checkpoint.pt"
+    torch.save(
+        {"resume_supported": False, "step": 70, "model": {}, "optimizer": {}},
+        checkpoint,
+    )
+
+    assert packaged_checkpoint_step(checkpoint, torch=torch) == 70
+
+    ordinary = tmp_path / "ordinary.pt"
+    torch.save({"step": 70}, ordinary)
+    assert packaged_checkpoint_step(ordinary, torch=torch) is None
+    assert packaged_checkpoint_step(tmp_path / "missing.pt", torch=torch) is None
 
 
 def test_checkpoint_rejects_different_residual_architecture(tmp_path: Path) -> None:

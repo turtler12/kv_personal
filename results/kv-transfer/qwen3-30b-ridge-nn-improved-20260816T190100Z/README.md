@@ -42,4 +42,6 @@ python3 results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/analyze
   --require-complete
 ```
 
-This returns exit code 2 while required final artifacts are absent. A complete verdict requires two disjoint improved-candidate n=28 finals, the comparable legacy n=28 final, matching per-sample artifacts, and paired 95% intervals. Validation metrics are provenance only and never enter the final verdict.
+This returns exit code 2 while required final artifacts are absent. A complete verdict requires two disjoint improved-candidate n=28 finals, the comparable legacy n=28 final, matching per-sample artifacts and content hashes, the declared holdout offsets, and paired 95% intervals. It also verifies that the packaged model and both improved finals match the validation-selected checkpoint, rank, scale, mapper, and residual type. Validation metrics are provenance only and never enter the final verdict.
+
+The final launcher resumes the packaged validation-selected checkpoint. The runner also detects evaluation-only packaged checkpoints as a safety net, so a copied selected checkpoint cannot be silently discarded and replaced by a fresh training trajectory.

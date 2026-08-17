@@ -81,7 +81,15 @@ def final_records(root):
         payload = read_json(path)
         if payload is not None:
             samples = read_json(path.with_name("final_samples.json"))
-            records.append({"path": str(path), "summary": payload, "samples": samples})
+            manifest = read_json(path.with_name("sample_manifest.json"))
+            records.append(
+                {
+                    "path": str(path),
+                    "summary": payload,
+                    "samples": samples,
+                    "sample_manifest": manifest,
+                }
+            )
             seen.add(path.parent)
     for path in sorted(root.rglob("progress.json")):
         payload = read_json(path)
@@ -155,6 +163,7 @@ print(
                 "grid": grid,
                 "scale_evals": scale_evals,
                 "selection": read_json(campaign / "selection.json"),
+                "selected_model": read_json(campaign / "best-model/checkpoint_metadata.json"),
                 "finals": final_records(campaign),
                 "log_tail": log_tail,
             },
