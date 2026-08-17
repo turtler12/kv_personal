@@ -20,28 +20,28 @@
       "kl32": 0.061669921875,
       "one_minus_kl32": 0.938330078125,
       "latency_p50_ms": 26.967309007886797,
-      "marginal_cost_usd_per_1k": 0.029963676675429776
+      "marginal_cost_usd_per_1m": 29.963676675429774
     },
     {
       "name": "Ridge Regression (NVIDIA's paper)",
       "kl32": 0.0407958984375,
       "one_minus_kl32": 0.9592041015625,
       "latency_p50_ms": 235.92132548219524,
-      "marginal_cost_usd_per_1k": 0.26213480609132805
+      "marginal_cost_usd_per_1m": 262.1348060913281
     },
     {
       "name": "TrustAI prefilling (Ridge + Adaptor)",
       "kl32": 0.036114501953125,
       "one_minus_kl32": 0.963885498046875,
       "latency_p50_ms": 256.6918100055773,
-      "marginal_cost_usd_per_1k": 0.2852131222284192
+      "marginal_cost_usd_per_1m": 285.2131222284192
     },
     {
       "name": "Prefill large model",
       "kl32": 0.0,
       "one_minus_kl32": 1.0,
       "latency_p50_ms": 237.0017965004081,
-      "marginal_cost_usd_per_1k": 0.2633353294448979
+      "marginal_cost_usd_per_1m": 263.33532944489787
     }
   ],
   "trustai_gap_closed_vs_direct_percent": 41.4390340459224,

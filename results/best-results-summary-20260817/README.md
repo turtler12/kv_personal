@@ -2,7 +2,7 @@
 
 ![Best KV-cache transfer result](best-kv-cache-results.png)
 
-The left panel shows quality as `1 - KL32`, making higher values better. The right panel uses separate lines for representative 8K H100 p50 latency and marginal cost at `$4/H100-hour`, with one y-axis for each metric.
+The left panel shows quality as `1 - KL32`, making higher values better. The right panel uses one line for representative 8K H100 p50 latency and reports the corresponding marginal price per million prefills at `$4/H100-hour`.
 
 ## Evidence boundary
 
