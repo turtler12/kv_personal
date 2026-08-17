@@ -135,12 +135,30 @@ def render_validation(live: dict[str, Any]) -> list[Path]:
 
 def ablation_label(row: dict[str, Any]) -> str:
     labels = {
-        "ridge-r8": "Ridge features · r8",
-        "source-ridge-r8": "Source + ridge · r8",
-        "source-r8": "Source features · r8",
-        "source-ridge-r5-param-control": "Source + ridge · r5 control",
-        "source-minus-ridge-r8": "Source − ridge · r8",
-        "oracle-residual-r8": "Oracle residual · r8",
+        "ridge-r8": (
+            "Ridge features · r8\n"
+            r"$\widehat{Z}_{target}=Z_{ridge}+\mathrm{NN}_{r8}(Z_{ridge})$"
+        ),
+        "source-ridge-r8": (
+            "Source + ridge · r8\n"
+            r"$\widehat{Z}_{target}=Z_{ridge}+\mathrm{NN}_{r8}([Z_{source};Z_{ridge}])$"
+        ),
+        "source-r8": (
+            "Source features · r8\n"
+            r"$\widehat{Z}_{target}=Z_{ridge}+\mathrm{NN}_{r8}(Z_{source})$"
+        ),
+        "source-ridge-r5-param-control": (
+            "Source + ridge · r5 control\n"
+            r"$\widehat{Z}_{target}=Z_{ridge}+\mathrm{NN}_{r5}([Z_{source};Z_{ridge}])$"
+        ),
+        "source-minus-ridge-r8": (
+            "Source − ridge · r8\n"
+            r"$\widehat{Z}_{target}=Z_{ridge}+\mathrm{NN}_{r8}(Z_{source}-Z_{ridge})$"
+        ),
+        "oracle-residual-r8": (
+            "Oracle residual · r8 (diagnostic)\n"
+            r"$\widehat{Z}_{target}=Z_{ridge}+\mathrm{NN}_{r8}(Z_{target}-Z_{ridge})$"
+        ),
     }
     return labels.get(row["name"], row["name"])
 
@@ -154,7 +172,7 @@ def render_ablation(ablation: dict[str, Any]) -> list[Path]:
     ridge_kl = float(rows[0]["ridge_kl32"])
 
     fig, (kl_ax, recovery_ax) = plt.subplots(
-        1, 2, figsize=(15.2, 7.2), gridspec_kw={"width_ratios": [1.15, 0.85]}
+        1, 2, figsize=(17.5, 7.8), gridspec_kw={"width_ratios": [1.15, 0.85]}
     )
     for position, row, color in zip(positions, rows, colors):
         value = float(row["residual_kl32"])
@@ -172,7 +190,7 @@ def render_ablation(ablation: dict[str, Any]) -> list[Path]:
         kl_ax.text(value + 0.00045, position - 0.16, f"{value:.5f}", fontsize=9)
     kl_ax.axvline(ridge_kl, color=COLORS["slate"], linestyle="--", linewidth=1.5)
     kl_ax.text(ridge_kl, -0.72, f"ridge baseline\n{ridge_kl:.5f}", ha="center", fontsize=9)
-    kl_ax.set_yticks(positions, labels)
+    kl_ax.set_yticks(positions, labels, fontsize=9.5)
     kl_ax.invert_yaxis()
     kl_ax.set_xlabel("Final KL32 ± SE  (lower is better)")
     kl_ax.set_title("A. Final cache fidelity", loc="left", fontweight="bold")
@@ -214,7 +232,7 @@ def render_ablation(ablation: dict[str, Any]) -> list[Path]:
         color="#475569",
         fontsize=10.5,
     )
-    fig.subplots_adjust(left=0.26, right=0.97, top=0.82, bottom=0.14, wspace=0.17)
+    fig.subplots_adjust(left=0.34, right=0.97, top=0.82, bottom=0.14, wspace=0.17)
     return save_figure(fig, "qwen3-4b-feature-ablation-results")
 
 
