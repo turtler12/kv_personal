@@ -2,13 +2,13 @@
 
 ![Best KV-cache transfer result](best-kv-cache-results.png)
 
-This simple waterfall graph shows the strongest completed result: on an untouched Qwen3-4B confirmation set, the selected ridge-conditioned rank-8 residual reduced 32-step trajectory KL by 41.4% relative to direct cache reuse and by 11.5% beyond static ridge.
+This four-method bar graph presents negative 32-step trajectory KL, making higher values better. On an untouched Qwen3-4B confirmation set, TrustAI prefilling closes 41.4% of the gap between direct cache reuse and exact large-model prefill.
 
 ## Files
 
 - `best-kv-cache-results.png`: 2400 × 1500 raster graph
 - `best-kv-cache-results.svg`: vector graph
-- `CAPTION.md`: separate caption with experimental context
+- `CAPTION.md`: separate caption
 - `data.json`: recomputed values and source hash
 - `generate.py`: deterministic graph source
 

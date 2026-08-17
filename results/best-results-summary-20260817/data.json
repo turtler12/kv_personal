@@ -1,18 +1,35 @@
 {
-  "schema_version": "kv-cache-best-waterfall/v1",
+  "schema_version": "kv-cache-four-method-negative-kl/v1",
   "model_pair": "Qwen3-4B Instruct to Thinking",
-  "metric": "mean oracle-forced KL over 32 target rollout steps",
+  "metric": "negative mean oracle-forced KL over 32 target rollout steps",
+  "direction": "higher_is_better",
   "evaluation": "untouched confirmation windows 77-96",
   "n": 20,
-  "direct_kl32": 0.061669921875,
-  "ridge_kl32": 0.0407958984375,
-  "ridge_rank8_residual_kl32": 0.036114501953125,
-  "ridge_reduction": 0.0208740234375,
-  "residual_reduction": 0.004681396484374996,
-  "total_reduction": 0.025555419921874996,
-  "ridge_reduction_percent": 33.8479809976247,
-  "residual_reduction_percent_vs_ridge": 11.475164572112497,
-  "total_reduction_percent": 41.4390340459224,
+  "methods": [
+    {
+      "name": "Direct reuse",
+      "kl32": 0.061669921875,
+      "negative_kl32": -0.061669921875
+    },
+    {
+      "name": "Ridge Regression (NVIDIA's paper)",
+      "kl32": 0.0407958984375,
+      "negative_kl32": -0.0407958984375
+    },
+    {
+      "name": "TrustAI prefilling (Ridge Regression + Adaptor)",
+      "kl32": 0.036114501953125,
+      "negative_kl32": -0.036114501953125
+    },
+    {
+      "name": "Prefill large model",
+      "kl32": 0.0,
+      "negative_kl32": -0.0
+    }
+  ],
+  "trustai_improvement_vs_direct_percent": 41.4390340459224,
+  "trustai_improvement_vs_ridge_percent": 11.475164572112497,
+  "native_prefill_note": "Exact target-model prefill defines KL32 = 0.",
   "source": "results/kv-transfer/qwen3-4b-residual-feature-ablation-20260816T232710Z/arms/ridge-r8/final_samples.json",
   "source_sha256": "fb144639e7398b88eba826ae33db229506c4329e5cb93f27205aac1209016075"
 }

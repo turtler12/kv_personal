@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a simple waterfall chart of the strongest completed KV-cache result."""
+"""Render the strongest KV-cache result as a simple four-method bar graph."""
 
 from __future__ import annotations
 
@@ -23,27 +23,39 @@ ROWS_PATH = (
     / "arms/ridge-r8/final_samples.json"
 )
 
-OBSERVED = "#263B53"
-RIDGE = "#397DB3"
-RESIDUAL = "#18A875"
-CONNECTOR = "#8A96A6"
+COLORS = ["#F4B183", "#FFE699", "#A9D18E", "#8C8C8C"]
+OUTLINE = "#343434"
 INK = "#172033"
 MUTED = "#5E6878"
 GRID = "#E1E6ED"
+DASH = (0, (4, 3))
+
+LABELS = [
+    "Direct reuse",
+    "Ridge Regression\n(NVIDIA's paper)",
+    "TrustAI prefilling\n(Ridge Regression\n+ Adaptor)",
+    "Prefill large\nmodel",
+]
+LEGEND_LABELS = [
+    "Direct reuse",
+    "Ridge Regression",
+    "TrustAI prefilling",
+    "Native large-model prefill",
+]
 
 plt.rcParams.update(
     {
         "font.family": "DejaVu Sans",
         "font.size": 13,
         "axes.titleweight": "bold",
-        "axes.titlesize": 24,
+        "axes.titlesize": 22,
         "axes.labelsize": 15,
         "axes.labelweight": "bold",
         "axes.edgecolor": "#C7CFDA",
         "axes.labelcolor": INK,
         "xtick.color": INK,
         "ytick.color": MUTED,
-        "svg.hashsalt": "kv-cache-waterfall-20260817",
+        "svg.hashsalt": "kv-cache-four-method-bars-20260817",
     }
 )
 
@@ -52,114 +64,129 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def mean(values: list[float]) -> float:
-    return statistics.fmean(values)
-
-
 def load_summary() -> dict[str, object]:
     rows = json.loads(ROWS_PATH.read_text())
     if len(rows) != 40 or len({row["sample_id"] for row in rows}) != 40:
         raise ValueError("expected 40 unique paired Qwen3-4B rows")
 
-    # The first 20 windows selected the input feature. The last 20 are untouched confirmation.
+    # The first 20 windows selected the feature. The last 20 are untouched confirmation.
     confirmation = rows[20:]
-    direct = mean([float(row["direct_kl32"]) for row in confirmation])
-    ridge = mean([float(row["ridge_kl32"]) for row in confirmation])
-    residual = mean([float(row["residual_kl32"]) for row in confirmation])
+    direct = statistics.fmean(float(row["direct_kl32"]) for row in confirmation)
+    ridge = statistics.fmean(float(row["ridge_kl32"]) for row in confirmation)
+    trustai = statistics.fmean(float(row["residual_kl32"]) for row in confirmation)
+    native = 0.0  # Exact target-model prefill is the KL reference by definition.
 
     summary: dict[str, object] = {
-        "schema_version": "kv-cache-best-waterfall/v1",
+        "schema_version": "kv-cache-four-method-negative-kl/v1",
         "model_pair": "Qwen3-4B Instruct to Thinking",
-        "metric": "mean oracle-forced KL over 32 target rollout steps",
+        "metric": "negative mean oracle-forced KL over 32 target rollout steps",
+        "direction": "higher_is_better",
         "evaluation": "untouched confirmation windows 77-96",
         "n": len(confirmation),
-        "direct_kl32": direct,
-        "ridge_kl32": ridge,
-        "ridge_rank8_residual_kl32": residual,
-        "ridge_reduction": direct - ridge,
-        "residual_reduction": ridge - residual,
-        "total_reduction": direct - residual,
-        "ridge_reduction_percent": 100 * (direct - ridge) / direct,
-        "residual_reduction_percent_vs_ridge": 100 * (ridge - residual) / ridge,
-        "total_reduction_percent": 100 * (direct - residual) / direct,
+        "methods": [
+            {"name": "Direct reuse", "kl32": direct, "negative_kl32": -direct},
+            {
+                "name": "Ridge Regression (NVIDIA's paper)",
+                "kl32": ridge,
+                "negative_kl32": -ridge,
+            },
+            {
+                "name": "TrustAI prefilling (Ridge Regression + Adaptor)",
+                "kl32": trustai,
+                "negative_kl32": -trustai,
+            },
+            {"name": "Prefill large model", "kl32": native, "negative_kl32": -native},
+        ],
+        "trustai_improvement_vs_direct_percent": 100 * (direct - trustai) / direct,
+        "trustai_improvement_vs_ridge_percent": 100 * (ridge - trustai) / ridge,
+        "native_prefill_note": "Exact target-model prefill defines KL32 = 0.",
         "source": str(ROWS_PATH.relative_to(REPO)),
         "source_sha256": sha256(ROWS_PATH),
     }
 
     assert math.isclose(direct, 0.061669921875, abs_tol=1e-15)
     assert math.isclose(ridge, 0.0407958984375, abs_tol=1e-15)
-    assert math.isclose(residual, 0.036114501953125, abs_tol=1e-15)
+    assert math.isclose(trustai, 0.036114501953125, abs_tol=1e-15)
     return summary
 
 
 def render(summary: dict[str, object]) -> None:
-    direct = float(summary["direct_kl32"])
-    ridge = float(summary["ridge_kl32"])
-    residual = float(summary["ridge_rank8_residual_kl32"])
-    ridge_gain = float(summary["ridge_reduction"])
-    residual_gain = float(summary["residual_reduction"])
-    ridge_percent = float(summary["ridge_reduction_percent"])
-    residual_percent = float(summary["residual_reduction_percent_vs_ridge"])
-    total_percent = float(summary["total_reduction_percent"])
+    methods = summary["methods"]
+    assert isinstance(methods, list)
+    values = [float(method["negative_kl32"]) for method in methods]
+    x = list(range(len(values)))
+    width = 0.38
 
-    x = [0, 1, 2, 3]
-    width = 0.68
     fig, ax = plt.subplots(figsize=(12, 7.5), facecolor="white")
+    bars = ax.bar(
+        x,
+        values,
+        width=width,
+        color=COLORS,
+        edgecolor=OUTLINE,
+        linewidth=1.6,
+        linestyle=DASH,
+        zorder=3,
+    )
 
-    ax.bar(x[0], direct, width=width, color=OBSERVED, zorder=3)
-    ax.bar(x[1], ridge_gain, bottom=ridge, width=width, color=RIDGE, zorder=3)
-    ax.bar(x[2], residual_gain, bottom=residual, width=width, color=RESIDUAL, zorder=3)
-    ax.bar(x[3], residual, width=width, color=OBSERVED, zorder=3)
+    # A mathematically exact zero-height bar is shown by its dashed top edge.
+    ax.plot(
+        [x[-1] - width / 2, x[-1] + width / 2],
+        [0, 0],
+        color=OUTLINE,
+        linewidth=2.0,
+        linestyle=DASH,
+        zorder=5,
+    )
 
-    levels = [direct, ridge, residual]
-    for index, level in enumerate(levels):
-        ax.plot(
-            [x[index] + width / 2, x[index + 1] - width / 2],
-            [level, level],
-            color=CONNECTOR,
-            linewidth=1.6,
-            zorder=2,
+    for index, (bar, value) in enumerate(zip(bars, values, strict=True)):
+        label = f"{value:.4f}" if value else "0.0000"
+        y = value + 0.0022 if value < 0 else 0.0013
+        va = "bottom"
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            y,
+            label,
+            ha="center",
+            va=va,
+            fontsize=13,
+            fontweight="bold",
+            color=INK,
+            zorder=6,
         )
 
-    ax.text(x[0], direct + 0.0014, f"{direct:.4f}", ha="center", va="bottom", fontweight="bold", color=INK)
-    ax.text(
-        x[1],
-        ridge + ridge_gain / 2,
-        f"−{ridge_gain:.4f}\n−{ridge_percent:.1f}%",
-        ha="center",
-        va="center",
-        fontweight="bold",
-        color="white",
-        linespacing=1.35,
-    )
-    ax.text(
-        x[2],
-        ridge + 0.0011,
-        f"−{residual_gain:.4f}  (−{residual_percent:.1f}%)",
-        ha="center",
-        va="bottom",
-        fontweight="bold",
-        color=RESIDUAL,
-    )
-    ax.text(x[3], residual + 0.0014, f"{residual:.4f}", ha="center", va="bottom", fontweight="bold", color=INK)
-
-    ax.set_title(f"KV-cache adapter reduces trajectory error by {total_percent:.1f}%", pad=24)
-    ax.set_xlabel("Transfer pipeline", labelpad=18)
-    ax.set_ylabel("Mean 32-step trajectory KL", labelpad=18)
-    ax.set_xticks(x, ["Direct reuse", "Ridge reduction", "Residual reduction", "Final adapter"])
-    ax.set_ylim(0, 0.069)
-    ax.set_yticks([value / 100 for value in range(0, 7)])
+    ax.set_title("TrustAI Prefilling Closes 41% of the Gap to Native Prefilling", pad=28)
+    ax.set_xlabel("Prefilling methods", labelpad=18)
+    ax.set_ylabel("Negative trajectory KL (higher is better)", labelpad=18)
+    ax.set_xticks(x, LABELS)
+    ax.set_ylim(-0.068, 0.0075)
+    ax.set_yticks([-0.06, -0.05, -0.04, -0.03, -0.02, -0.01, 0.0])
+    ax.axhline(0, color="#AAB3BF", linewidth=1.2, zorder=1)
     ax.grid(axis="y", color=GRID, linewidth=1, zorder=0)
     ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.tick_params(axis="x", length=0, pad=12)
+    ax.tick_params(axis="x", length=0, pad=13)
     ax.tick_params(axis="y", length=0)
 
     legend = [
-        Patch(facecolor=OBSERVED, label="Observed trajectory error"),
-        Patch(facecolor=RIDGE, label="Removed by ridge"),
-        Patch(facecolor=RESIDUAL, label="Removed by residual"),
+        Patch(
+            facecolor=color,
+            edgecolor=OUTLINE,
+            linewidth=1.3,
+            linestyle=DASH,
+            label=label,
+        )
+        for color, label in zip(COLORS, LEGEND_LABELS, strict=True)
     ]
-    ax.legend(handles=legend, loc="upper right", frameon=False, ncol=1)
+    ax.legend(
+        handles=legend,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.01),
+        frameon=False,
+        ncol=4,
+        fontsize=10.5,
+        handlelength=1.8,
+        columnspacing=1.5,
+    )
 
     fig.tight_layout(pad=2.2)
     fig.savefig(
