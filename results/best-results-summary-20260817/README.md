@@ -2,7 +2,7 @@
 
 ![Best KV-cache transfer result](best-kv-cache-results.png)
 
-The left panel shows quality as `1 - KL32`, making higher values better. The right panel uses one line for representative 8K H100 p50 latency and reports the corresponding marginal price per million prefills at `$4/H100-hour`.
+The left panel shows quality as `-log10(KL32)`, making higher values better. Native prefill has KL = 0, so its transformed value is infinite and is shown with an upward arrow rather than assigned an arbitrary finite score. The right panel uses one line for representative 8K H100 p50 latency and reports the corresponding marginal price per million prefills at `$4/H100-hour`.
 
 ## Evidence boundary
 

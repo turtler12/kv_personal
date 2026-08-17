@@ -110,7 +110,7 @@ def load_summary() -> dict[str, object]:
             {
                 "name": name,
                 "kl32": kl,
-                "one_minus_kl32": 1.0 - kl,
+                "negative_log10_kl32": -math.log10(kl) if kl > 0 else None,
                 "latency_p50_ms": time_ms,
                 "marginal_cost_usd_per_1m": cost_per_1m(time_ms),
             }
@@ -119,7 +119,7 @@ def load_summary() -> dict[str, object]:
     summary: dict[str, object] = {
         "schema_version": "kv-cache-quality-efficiency/v1",
         "model_pair": "Qwen3-4B Instruct to Thinking",
-        "quality_metric": "1 - mean oracle-forced KL over 32 target rollout steps",
+        "quality_metric": "negative log10 of mean oracle-forced KL over 32 target rollout steps",
         "quality_evaluation": "untouched confirmation windows 77-96",
         "quality_n": len(confirmation),
         "efficiency_context": {
@@ -152,7 +152,12 @@ def load_summary() -> dict[str, object]:
 
 def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
     x = list(range(4))
-    values = [float(method["one_minus_kl32"]) for method in methods]
+    finite_values = [
+        float(method["negative_log10_kl32"])
+        for method in methods[:3]
+    ]
+    native_display_height = 1.58
+    values = finite_values + [native_display_height]
 
     for index, (position, value, fill, edge) in enumerate(
         zip(x, values, FILLS, EDGES, strict=True)
@@ -167,23 +172,41 @@ def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
             linestyle=DASH if index == 3 else "solid",
             zorder=3,
         )
-        ax.text(
-            position,
-            value + 0.014,
-            f"{value:.4f}",
-            ha="center",
-            va="bottom",
-            fontsize=12,
-            fontweight="bold",
-            color=INK,
-        )
+        if index < 3:
+            label = f"{value:.3f}"
+            ax.text(
+                position,
+                value + 0.035,
+                label,
+                ha="center",
+                va="bottom",
+                fontsize=12,
+                fontweight="bold",
+                color=INK,
+            )
+        else:
+            ax.annotate(
+                "∞  (KL = 0)",
+                xy=(position, value),
+                xytext=(position, value + 0.055),
+                ha="center",
+                va="bottom",
+                fontsize=12,
+                fontweight="bold",
+                color=INK,
+                arrowprops={
+                    "arrowstyle": "-|>",
+                    "color": edge,
+                    "linewidth": 1.8,
+                },
+            )
 
     ax.set_title("Quality", pad=12)
     ax.set_xlabel("Prefilling methods", labelpad=17)
-    ax.set_ylabel("1 − trajectory KL (higher is better)", labelpad=14)
+    ax.set_ylabel("−log₁₀ trajectory KL (higher is better)", labelpad=14)
     ax.set_xticks(x, BAR_LABELS)
-    ax.set_ylim(0, 1.065)
-    ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.set_ylim(0, 1.72)
+    ax.set_yticks([0.0, 0.4, 0.8, 1.2, 1.6])
     ax.grid(axis="y", color=GRID, linewidth=1, zorder=0)
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(axis="x", length=0, pad=11, labelsize=10.5)
