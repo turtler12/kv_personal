@@ -280,6 +280,7 @@ def test_real_runner_adds_ridge_nn_arm_with_checkpoint_provenance(
         residual_checkpoint_path="/checkpoint.pt",
         residual_checkpoint_sha256="d" * 64,
         residual_checkpoint_step=80,
+        residual_scale=0.25,
     )
 
     assert len(results) == 200
@@ -295,6 +296,7 @@ def test_real_runner_adds_ridge_nn_arm_with_checkpoint_provenance(
     assert len(ridge_nn) == 40
     assert all(row["residual_checkpoint_step"] == 80 for row in ridge_nn)
     assert all(row["residual_checkpoint_sha256"] == "d" * 64 for row in ridge_nn)
+    assert all(row["residual_scale"] == 0.25 for row in ridge_nn)
     report = evaluate(cases, results)
     assert report["result_count"] == 200
     assert report["native_cache_fidelity"]["ridge_nn"]["paired_cases"] == 40

@@ -110,6 +110,7 @@ def run_cases(
     residual_checkpoint_path: str | None = None,
     residual_checkpoint_sha256: str | None = None,
     residual_checkpoint_step: int | None = None,
+    residual_scale: float | None = None,
 ) -> list[dict[str, Any]]:
     """Run required arms and an optional ridge-plus-residual arm."""
 
@@ -123,6 +124,7 @@ def run_cases(
             residual_checkpoint_path,
             residual_checkpoint_sha256,
             residual_checkpoint_step,
+            residual_scale,
         )
     ):
         raise ValueError("residual checkpoint provenance requires a loaded residual")
@@ -147,6 +149,7 @@ def run_cases(
         residual_checkpoint_path=residual_checkpoint_path,
         residual_checkpoint_sha256=residual_checkpoint_sha256,
         residual_checkpoint_step=residual_checkpoint_step,
+        residual_scale=residual_scale,
     )
     result_by_key = {
         (str(result["case_id"]), str(result["variant"])): dict(result) for result in existing
@@ -285,6 +288,7 @@ def run_cases(
                 "residual_checkpoint_path": residual_checkpoint_path,
                 "residual_checkpoint_sha256": residual_checkpoint_sha256,
                 "residual_checkpoint_step": residual_checkpoint_step,
+                "residual_scale": residual_scale,
             }
             result_by_key[(case_id, variant)] = row
         _write_results_atomic(results_path, cases, result_by_key)
@@ -302,6 +306,7 @@ def run_from_pipeline(
     results_path: Path,
     max_new_tokens: int,
     residual_checkpoint: Path | None = None,
+    residual_scale: float | None = None,
 ) -> list[dict[str, Any]]:
     """Load a fitted real-transfer pipeline and execute the functional suite."""
 
@@ -350,6 +355,7 @@ def run_from_pipeline(
             base_mode="ridge",
             feature_mode="base",
             mapper_digest=mapper_sha256,
+            residual_scale=residual_scale,
         )
     return run_cases(
         cases=cases,
@@ -384,6 +390,7 @@ def run_from_pipeline(
             file_sha256(residual_checkpoint) if residual_checkpoint is not None else None
         ),
         residual_checkpoint_step=residual_metadata.get("step"),
+        residual_scale=float(residual.scale) if residual is not None else None,
     )
 
 
@@ -569,7 +576,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--report", type=Path, default=None)
     parser.add_argument("--max-new-tokens", type=int, default=512)
     parser.add_argument("--residual-checkpoint", type=Path, default=None)
+    parser.add_argument(
+        "--residual-scale",
+        type=float,
+        default=None,
+        help="Override the checkpoint residual scale (requires --residual-checkpoint)",
+    )
     args = parser.parse_args(argv)
+    if args.residual_scale is not None and args.residual_checkpoint is None:
+        parser.error("--residual-scale requires --residual-checkpoint")
     try:
         results = run_from_pipeline(
             config_path=args.config,
@@ -578,6 +593,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             results_path=args.results,
             max_new_tokens=args.max_new_tokens,
             residual_checkpoint=args.residual_checkpoint,
+            residual_scale=args.residual_scale,
         )
     except (FileNotFoundError, ImportError, PipelineError, RuntimeError, ValueError) as exc:
         parser.exit(2, f"Functional KV benchmark error: {exc}\n")
