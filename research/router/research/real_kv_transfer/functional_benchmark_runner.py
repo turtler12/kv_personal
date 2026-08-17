@@ -36,6 +36,8 @@ from .modeling import (
 from .pipeline import PipelineError, RealKvTransferPipeline, _model_device, _runtime_dtype, _torch
 from .residual_rollout import (
     SameLayerLowRankKVResidual,
+    _cache_to_device,
+    _source_cache_rope_for_device,
     apply_residual,
     load_residual_for_inference,
 )
@@ -164,6 +166,14 @@ def run_cases(
     target_model.eval()
     source_device = _model_device(source_model)
     target_device = _model_device(target_model)
+    mapping_source_rope = _source_cache_rope_for_device(
+        source_model=source_model,
+        target_model=target_model,
+        source_rope=source_rope,
+        target_rope=target_rope,
+        source_device=str(source_device),
+        target_device=str(target_device),
+    )
     torch = _torch()
 
     for case in cases:
@@ -208,12 +218,13 @@ def run_cases(
                 source_output = source_model(input_ids=source_prefix_tensor, use_cache=True)
             source_cache = to_legacy_cache(source_output.past_key_values)
         if pending.intersection({"mapped", RIDGE_NN_VARIANT}):
-            positions = torch.arange(len(source_prefix), device=source_device, dtype=torch.long)
+            mapping_source_cache = _cache_to_device(source_cache, target_device)
+            positions = torch.arange(len(source_prefix), device=target_device, dtype=torch.long)
             mapped_layers = map_source_cache_to_target_cache(
-                source_cache,
+                mapping_source_cache,
                 mapper,
                 positions=positions,
-                source_rope=source_rope,
+                source_rope=mapping_source_rope,
                 target_rope=target_rope,
             )
             mapped_cache = tuple((layer.keys, layer.values) for layer in mapped_layers)

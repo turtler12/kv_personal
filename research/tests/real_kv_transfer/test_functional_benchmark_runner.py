@@ -132,7 +132,12 @@ def test_real_runner_boundary_four_arms_and_resume(
     def identity_map(cache: Any, *_args: Any, **_kwargs: Any) -> tuple[CacheLayer, ...]:
         nonlocal mapper_calls
         mapper_calls += 1
-        return tuple(CacheLayer(keys=key, values=value) for key, value in cache)
+        return tuple(
+            layer
+            if isinstance(layer, CacheLayer)
+            else CacheLayer(keys=layer[0], values=layer[1])
+            for layer in cache
+        )
 
     monkeypatch.setattr(
         "router.research.real_kv_transfer.functional_benchmark_runner."
@@ -256,7 +261,10 @@ def test_real_runner_adds_ridge_nn_arm_with_checkpoint_provenance(
         "router.research.real_kv_transfer.functional_benchmark_runner."
         "map_source_cache_to_target_cache",
         lambda cache, *_args, **_kwargs: tuple(
-            CacheLayer(keys=key, values=value) for key, value in cache
+            layer
+            if isinstance(layer, CacheLayer)
+            else CacheLayer(keys=layer[0], values=layer[1])
+            for layer in cache
         ),
     )
     residual_calls = 0
