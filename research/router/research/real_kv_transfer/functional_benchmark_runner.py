@@ -27,7 +27,12 @@ from .functional_benchmark import (
     validate_results,
 )
 from .mapper import TransferMapArtifact, load_mapper_artifact, map_source_cache_to_target_cache
-from .modeling import QwenRotaryAdapter, infer_model_shape
+from .modeling import (
+    PinnedCheckpoint,
+    QwenRotaryAdapter,
+    infer_model_shape,
+    load_pinned_checkpoint,
+)
 from .pipeline import PipelineError, RealKvTransferPipeline, _model_device, _runtime_dtype, _torch
 from .residual_rollout import (
     SameLayerLowRankKVResidual,
@@ -307,6 +312,8 @@ def run_from_pipeline(
     max_new_tokens: int,
     residual_checkpoint: Path | None = None,
     residual_scale: float | None = None,
+    source_device: str | None = None,
+    target_device: str | None = None,
 ) -> list[dict[str, Any]]:
     """Load a fitted real-transfer pipeline and execute the functional suite."""
 
@@ -327,8 +334,39 @@ def run_from_pipeline(
             raise FileNotFoundError(
                 f"selected mapper is unavailable at {mapper_path} or {relocated_mapper}"
             )
-    source_loaded = pipeline.load_model(config.source)
-    target_loaded = pipeline.load_model(config.target)
+    if source_device is None and target_device is None:
+        source_loaded = pipeline.load_model(config.source)
+        target_loaded = pipeline.load_model(config.target)
+    else:
+        if config.runtime is None:
+            raise ValueError("explicit model devices require a runtime configuration")
+        source_device = source_device or config.runtime.device
+        target_device = target_device or config.runtime.device
+        common_load_kwargs = {
+            "cache_dir": os.environ.get("HF_HUB_CACHE"),
+            "token": os.environ.get("HF_TOKEN"),
+            "torch_dtype": config.runtime.dtype,
+            "local_files_only": config.runtime.local_files_only,
+            "extra_model_kwargs": {
+                "attn_implementation": config.runtime.attention_implementation
+            },
+        }
+        source_loaded = load_pinned_checkpoint(
+            PinnedCheckpoint(
+                model_id=config.source.model_id,
+                revision=config.source.revision,
+            ),
+            device_map={"": source_device},
+            **common_load_kwargs,
+        )
+        target_loaded = load_pinned_checkpoint(
+            PinnedCheckpoint(
+                model_id=config.target.model_id,
+                revision=config.target.revision,
+            ),
+            device_map={"": target_device},
+            **common_load_kwargs,
+        )
     source_model = source_loaded.model
     target_model = target_loaded.model
     target_device = _model_device(target_model)
@@ -582,6 +620,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="Override the checkpoint residual scale (requires --residual-checkpoint)",
     )
+    parser.add_argument("--source-device", default=None)
+    parser.add_argument("--target-device", default=None)
     args = parser.parse_args(argv)
     if args.residual_scale is not None and args.residual_checkpoint is None:
         parser.error("--residual-scale requires --residual-checkpoint")
@@ -594,6 +634,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_new_tokens=args.max_new_tokens,
             residual_checkpoint=args.residual_checkpoint,
             residual_scale=args.residual_scale,
+            source_device=args.source_device,
+            target_device=args.target_device,
         )
     except (FileNotFoundError, ImportError, PipelineError, RuntimeError, ValueError) as exc:
         parser.exit(2, f"Functional KV benchmark error: {exc}\n")

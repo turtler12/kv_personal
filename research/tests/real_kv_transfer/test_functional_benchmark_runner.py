@@ -205,7 +205,13 @@ def test_real_runner_boundary_four_arms_and_resume(
         run_cases(**changed_mapper)
 
     report_path = tmp_path / "report.json"
-    monkeypatch.setattr(runner_module, "run_from_pipeline", lambda **_kwargs: results)
+    cli_kwargs: dict[str, Any] = {}
+
+    def fake_run_from_pipeline(**received: Any) -> list[dict[str, Any]]:
+        cli_kwargs.update(received)
+        return results
+
+    monkeypatch.setattr(runner_module, "run_from_pipeline", fake_run_from_pipeline)
     assert (
         runner_module.main(
             [
@@ -219,6 +225,10 @@ def test_real_runner_boundary_four_arms_and_resume(
                 str(results_path),
                 "--report",
                 str(report_path),
+                "--source-device",
+                "cuda:0",
+                "--target-device",
+                "cuda:1",
             ]
         )
         == 0
@@ -226,6 +236,8 @@ def test_real_runner_boundary_four_arms_and_resume(
     public_output = json.loads(capsys.readouterr().out)
     assert public_output["complete"] is True
     assert public_output["result_count"] == 160
+    assert cli_kwargs["source_device"] == "cuda:0"
+    assert cli_kwargs["target_device"] == "cuda:1"
     assert json.loads(report_path.read_text())["result_count"] == 160
 
 
