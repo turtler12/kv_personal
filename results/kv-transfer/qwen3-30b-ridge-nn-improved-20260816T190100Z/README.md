@@ -16,7 +16,7 @@ Each refresh also saves discoverable copies at
 and
 [`graphs/qwen3-30b-ridge-nn-live-performance.svg`](../../../graphs/qwen3-30b-ridge-nn-live-performance.svg).
 
-The validation panel only compares candidates measured on the same frozen 32-sample split. Grid arms use their best recorded validation checkpoint. Scale-evaluated candidates use their selected residual scale. These are selection results, not unbiased final estimates.
+The validation panel only compares candidates measured on the same frozen 32-sample split. Lines show the recorded raw `α=1` checkpoints at steps 40, 80, and 120. Stars show the exact selected-alpha evaluation at the chosen checkpoint. Legacy candidates have point-only markers because they were re-evaluated on this split at only one retained checkpoint. These are selection results, not unbiased final estimates.
 
 While finals are pending, the graph shows validation improvement over the static-ridge baseline. Once all required finals complete, the same graph switches to improvement over ridge on each untouched final set. It never compares absolute KL32 across different sample sets.
 

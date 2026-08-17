@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Fetch and plot live Qwen3-30B ridge-residual campaign results.
 
-Only comparable measurements share a panel. Validation bars use the same frozen
-32-sample validation split. Untouched final results, when available, are shown
-separately and are never compared numerically with validation bars.
+Only comparable measurements share a panel. Validation trajectories use the
+same frozen 32-sample validation split. Untouched final results, when available,
+are shown separately and are never compared numerically with validation curves.
 """
 
 from __future__ import annotations
@@ -128,6 +128,7 @@ if grid_root.is_dir():
                 "total_steps": progress.get("total_steps", 120),
                 "summary": progress.get("summary"),
                 "best_validation": best,
+                "validation_history": validation,
             }
         )
 
@@ -316,18 +317,25 @@ def validation_candidates(payload: dict[str, Any]) -> list[dict[str, Any]]:
         if not summary or progress.get("status") != "complete":
             continue
         name = row["name"]
+        grid_name = None
         if name.startswith("new-") and name.endswith("-raw"):
-            scale_evaluated_grid.add(name[len("new-") : -len("-raw")])
+            grid_name = name[len("new-") : -len("-raw")]
+            scale_evaluated_grid.add(grid_name)
         rank = int(summary["rank"])
         scale = float(summary["residual_scale"])
         step = int(summary["step"])
         prefix = "Legacy NN" if name.startswith("legacy-") else "Tuned scale-selected"
         if name.endswith("-avg"):
             prefix = "Tuned averaged"
+        training_label = ""
+        if grid_name:
+            training_label = f" · lr={readable_lr(grid_name)}"
+            if grid_name.endswith("-no-kv"):
+                training_label += " · no KV warmup"
         candidates.append(
             {
                 "id": f"scale:{name}",
-                "label": f"{prefix} r{rank} · α={scale:g} · step {step}",
+                "label": f"{prefix} r{rank}{training_label} · α={scale:g} · step {step}",
                 "kl32": float(summary["validation_kl32"]),
                 "kind": "legacy" if name.startswith("legacy-") else "new_scaled",
                 "source": "completed scale evaluation",
@@ -370,6 +378,51 @@ def validation_candidates(payload: dict[str, Any]) -> list[dict[str, Any]]:
             RIDGE_VALIDATION_KL32 - row["kl32"]
         ) / RIDGE_VALIDATION_KL32
     return candidates
+
+
+def validation_trajectories(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Attach each displayed candidate to its comparable checkpoint history.
+
+    Training histories were recorded at residual scale 1. Scale sweeps were run
+    only for the validation-selected checkpoint, so a scale-selected candidate
+    has a raw alpha=1 trajectory plus an exact selected-alpha marker. Legacy and
+    averaged candidates have only their exact point on this n=32 split.
+    """
+
+    campaign = payload["training_host"]["campaign"]
+    grid_by_name = {row["name"]: row for row in campaign.get("grid", [])}
+    series = []
+    for candidate in validation_candidates(payload):
+        source_name = None
+        if candidate["kind"] == "new_raw":
+            source_name = candidate["name"]
+        elif (
+            candidate["kind"] == "new_scaled"
+            and candidate["name"].startswith("new-")
+            and candidate["name"].endswith("-raw")
+        ):
+            source_name = candidate["name"][len("new-") : -len("-raw")]
+
+        history = (grid_by_name.get(source_name) or {}).get("validation_history", [])
+        points = [
+            {
+                "step": int(row["step"]),
+                "kl32": float(row["kl32"]),
+                "reduction_vs_ridge_percent": 100.0
+                * (RIDGE_VALIDATION_KL32 - float(row["kl32"]))
+                / RIDGE_VALIDATION_KL32,
+            }
+            for row in sorted(history, key=lambda row: int(row["step"]))
+        ]
+        series.append(
+            {
+                **candidate,
+                "source_grid_name": source_name,
+                "trajectory_scale": 1.0 if points else None,
+                "points": points,
+            }
+        )
+    return series
 
 
 def find_final_summaries(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -451,6 +504,7 @@ def render(payload: dict[str, Any]) -> None:
 
     if complete_finals:
         rows = []
+        trajectories = None
         for record in finals:
             summary = record["summary"]
             ridge = summary.get("ridge_kl32")
@@ -477,53 +531,132 @@ def render(payload: dict[str, Any]) -> None:
         note = "Final set A supports a paired tuned-vs-legacy comparison. Set B independently tests tuned-NN generalization."
     else:
         rows = candidates
-        title = "Qwen3-30B KV-cache transfer: validation performance"
+        trajectories = validation_trajectories(payload)
+        title = "Qwen3-30B KV-cache transfer: validation trajectories"
         subtitle = (
-            f"Improvement over static ridge (KL32={RIDGE_VALIDATION_KL32:.6f}) "
-            "on the same frozen n=32 split · higher is better"
+            f"Training step vs improvement over static ridge (KL32={RIDGE_VALIDATION_KL32:.6f}) "
+            "on the same frozen n=32 split"
         )
         note = (
-            "Validation chooses the checkpoint and residual scale. These bars are not final-set evidence; "
-            "untouched n=28 finals are still pending."
+            "Lines show raw α=1 checkpoint histories. Stars show exact scale-selected points; legacy models "
+            "have point-only n=32 evaluations. Untouched n=28 finals are pending."
         )
 
-    ordered = sorted(rows, key=lambda row: row["reduction_vs_ridge_percent"], reverse=True)
-    height = max(7.0, 3.1 + 0.52 * max(4, len(ordered)))
-    fig, ax = plt.subplots(figsize=(14.5, height))
-    colors = {"legacy": "#8b5cf6", "new_raw": "#60a5fa", "new_scaled": "#16a34a"}
-    y = list(range(len(ordered)))
-    values = [row["reduction_vs_ridge_percent"] for row in ordered]
-    bars = ax.barh(
-        y,
-        values,
-        color=[colors[row["kind"]] for row in ordered],
-        edgecolor="#ffffff",
-        linewidth=1.2,
-        height=0.72,
-    )
-    ax.invert_yaxis()
-    ax.axvline(0, color="#334155", linewidth=1.3)
-    ax.set_yticks(y, [row["label"] for row in ordered], fontsize=10)
-    ax.set_xlabel("Improvement over static ridge (%)  →", fontsize=12, labelpad=10)
-    ax.grid(axis="x", alpha=0.22)
-    ax.set_axisbelow(True)
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    if values:
-        low = min(-0.4, min(values) - 0.5)
-        high = max(8.0, max(values) + 1.1)
-        ax.set_xlim(low, high)
-    for index, (bar, row) in enumerate(zip(bars, ordered, strict=True)):
-        value = row["reduction_vs_ridge_percent"]
-        ax.text(
-            value + (0.12 if value >= 0 else -0.12),
-            bar.get_y() + bar.get_height() / 2,
-            f"{value:+.2f}%" + ("  ★ BEST" if index == 0 else ""),
-            va="center",
-            ha="left" if value >= 0 else "right",
-            fontsize=9.5,
-            fontweight="bold" if index == 0 else "normal",
-            color="#0f172a",
+    if trajectories is not None:
+        fig, ax = plt.subplots(figsize=(15.5, 8.8))
+        rank_colors = {4: "#7c3aed", 8: "#2563eb", 12: "#16a34a", 16: "#ea580c"}
+        line_styles = {"3e-5": ":", "1e-4": "-", "3e-4": "--"}
+        best = min(trajectories, key=lambda row: row["kl32"], default=None)
+        all_steps: set[int] = set()
+        all_values = [0.0]
+        for row in trajectories:
+            color = rank_colors.get(int(row["rank"]), "#64748b")
+            source_name = row.get("source_grid_name") or ""
+            lr = readable_lr(source_name) if source_name else "?"
+            linestyle = "-." if source_name.endswith("-no-kv") else line_styles.get(lr, "-")
+            points = row["points"]
+            label = row["label"]
+            if points and row["kind"] == "new_scaled" and float(row["scale"]) != 1.0:
+                label += " · line α=1"
+            if points:
+                steps = [point["step"] for point in points]
+                values = [point["reduction_vs_ridge_percent"] for point in points]
+                all_steps.update(steps)
+                all_values.extend(values)
+                ax.plot(
+                    steps,
+                    values,
+                    color=color,
+                    linestyle=linestyle,
+                    marker="o",
+                    linewidth=2.0,
+                    markersize=5,
+                    alpha=0.88,
+                    label=label,
+                )
+            selected_step = int(row["step"])
+            selected_value = float(row["reduction_vs_ridge_percent"])
+            all_steps.add(selected_step)
+            all_values.append(selected_value)
+            marker = "*" if row["kind"] == "new_scaled" else ("X" if not points else "o")
+            size = 190 if marker == "*" else (90 if marker == "X" else 65)
+            point_label = label if not points else None
+            ax.scatter(
+                [selected_step],
+                [selected_value],
+                marker=marker,
+                s=size,
+                color="#16a34a" if marker == "*" else color,
+                edgecolor="white",
+                linewidth=1.0,
+                zorder=5,
+                label=point_label,
+            )
+            if row is best:
+                ax.annotate(
+                    f"BEST  {selected_value:+.2f}%\nα={row['scale']:g}, step {selected_step}",
+                    (selected_step, selected_value),
+                    xytext=(10, 10),
+                    textcoords="offset points",
+                    fontsize=9,
+                    fontweight="bold",
+                    color="#166534",
+                )
+
+        ax.axhline(0, color="#334155", linewidth=1.2, label="Static ridge baseline")
+        ax.set_xlabel("Training step", fontsize=12, labelpad=8)
+        ax.set_ylabel("Validation KL32 improvement over static ridge (%)  ↑", fontsize=12, labelpad=8)
+        ax.set_xticks(sorted(all_steps))
+        ax.set_xlim(min(all_steps, default=40) - 8, max(all_steps, default=120) + 8)
+        ax.set_ylim(min(all_values) - 0.7, max(all_values) + 1.0)
+        ax.grid(alpha=0.22)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.legend(
+            loc="center left",
+            bbox_to_anchor=(1.01, 0.5),
+            fontsize=7.8,
+            frameon=False,
+            handlelength=3.0,
         )
+    else:
+        ordered = sorted(rows, key=lambda row: row["reduction_vs_ridge_percent"], reverse=True)
+        height = max(7.0, 3.1 + 0.52 * max(4, len(ordered)))
+        fig, ax = plt.subplots(figsize=(14.5, height))
+        colors = {"legacy": "#8b5cf6", "new_raw": "#60a5fa", "new_scaled": "#16a34a"}
+        y = list(range(len(ordered)))
+        values = [row["reduction_vs_ridge_percent"] for row in ordered]
+        bars = ax.barh(
+            y,
+            values,
+            color=[colors[row["kind"]] for row in ordered],
+            edgecolor="#ffffff",
+            linewidth=1.2,
+            height=0.72,
+        )
+        ax.invert_yaxis()
+        ax.axvline(0, color="#334155", linewidth=1.3)
+        ax.set_yticks(y, [row["label"] for row in ordered], fontsize=10)
+        ax.set_xlabel("Improvement over static ridge (%)  →", fontsize=12, labelpad=10)
+        ax.grid(axis="x", alpha=0.22)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        if values:
+            low = min(-0.4, min(values) - 0.5)
+            high = max(8.0, max(values) + 1.1)
+            ax.set_xlim(low, high)
+        for index, (bar, row) in enumerate(zip(bars, ordered, strict=True)):
+            value = row["reduction_vs_ridge_percent"]
+            ax.text(
+                value + (0.12 if value >= 0 else -0.12),
+                bar.get_y() + bar.get_height() / 2,
+                f"{value:+.2f}%" + ("  ★ BEST" if index == 0 else ""),
+                va="center",
+                ha="left" if value >= 0 else "right",
+                fontsize=9.5,
+                fontweight="bold" if index == 0 else "normal",
+                color="#0f172a",
+            )
 
     grid_done = sum(row.get("status") == "complete" for row in campaign.get("grid", []))
     scale_done = sum(
@@ -548,7 +681,10 @@ def render(payload: dict[str, Any]) -> None:
         bbox={"boxstyle": "round,pad=0.35", "facecolor": "#fff7ed", "edgecolor": "#fed7aa"},
     )
     fig.text(0.5, 0.025, note, ha="center", fontsize=9.5, color="#475569")
-    fig.subplots_adjust(top=0.87, left=0.34, right=0.95, bottom=0.09)
+    if trajectories is not None:
+        fig.subplots_adjust(top=0.86, left=0.10, right=0.69, bottom=0.12)
+    else:
+        fig.subplots_adjust(top=0.87, left=0.34, right=0.95, bottom=0.09)
 
     for path, image_format in ((PNG_PATH, "png"), (SVG_PATH, "svg")):
         temporary = path.with_name(f".{path.name}.tmp")
@@ -566,6 +702,7 @@ def render(payload: dict[str, Any]) -> None:
 def write_data(payload: dict[str, Any]) -> None:
     enriched = dict(payload)
     enriched["validation_candidates"] = validation_candidates(payload)
+    enriched["validation_trajectories"] = validation_trajectories(payload)
     enriched["final_records"] = find_final_summaries(payload)
     temporary = DATA_PATH.with_name(f".{DATA_PATH.name}.tmp")
     temporary.write_text(json.dumps(enriched, indent=2, sort_keys=True) + "\n")

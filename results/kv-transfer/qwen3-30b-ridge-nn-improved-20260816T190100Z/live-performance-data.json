@@ -4,7 +4,7 @@
     "alive": false,
     "complete": false,
     "failed": false,
-    "observed_at_utc": "2026-08-17T18:06:13.471709+00:00",
+    "observed_at_utc": "2026-08-17T22:15:56.363574+00:00",
     "report": {
       "case_count": 40,
       "case_scores": [
@@ -2828,15 +2828,93 @@
             "validation_ridge_kl32": null,
             "validation_top1": 0.9404296875
           },
-          "total_steps": 120
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011244773864746094,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.9384765625
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011101722717285156,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.9443359375
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011258125305175781,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.9404296875
+            }
+          ]
         },
         {
-          "best_validation": null,
+          "best_validation": {
+            "base_mode": "ridge",
+            "kl32": 0.01102447509765625,
+            "residual_scale": 1.0,
+            "split": "val",
+            "step": 80,
+            "top1": 0.9404296875
+          },
           "name": "r12-lr1e-4-no-kv",
-          "status": "running",
-          "step": 19,
-          "summary": null,
-          "total_steps": 120
+          "status": "complete",
+          "step": 120,
+          "summary": {
+            "base_mode": "ridge",
+            "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+            "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+            "rank": 12,
+            "residual_better_samples": null,
+            "residual_kind": "linear",
+            "residual_scale": 1.0,
+            "ridge_better_samples": null,
+            "source_device": "cuda:0",
+            "step": 120,
+            "target_device": "cuda:1",
+            "ties": null,
+            "validation_delta_kl32": null,
+            "validation_delta_kl32_se": null,
+            "validation_kl32": 0.011342525482177734,
+            "validation_kl32_se": 0.0,
+            "validation_ridge_kl32": null,
+            "validation_top1": 0.939453125
+          },
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.01148080825805664,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.9404296875
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.01102447509765625,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.9404296875
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011342525482177734,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.939453125
+            }
+          ]
         },
         {
           "best_validation": {
@@ -2870,7 +2948,33 @@
             "validation_ridge_kl32": null,
             "validation_top1": 0.939453125
           },
-          "total_steps": 120
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011530399322509766,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.9404296875
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011107921600341797,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.9462890625
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.010989189147949219,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.939453125
+            }
+          ]
         },
         {
           "best_validation": {
@@ -2904,7 +3008,33 @@
             "validation_ridge_kl32": null,
             "validation_top1": 0.939453125
           },
-          "total_steps": 120
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011250495910644531,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.9384765625
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.01151132583618164,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.943359375
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011332035064697266,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.939453125
+            }
+          ]
         },
         {
           "best_validation": {
@@ -2938,7 +3068,33 @@
             "validation_ridge_kl32": null,
             "validation_top1": 0.935546875
           },
-          "total_steps": 120
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.01152181625366211,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.9365234375
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011321067810058594,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.9404296875
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011480331420898438,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.935546875
+            }
+          ]
         },
         {
           "best_validation": {
@@ -2972,7 +3128,33 @@
             "validation_ridge_kl32": null,
             "validation_top1": 0.9423828125
           },
-          "total_steps": 120
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.0116729736328125,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.9375
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011532306671142578,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.9375
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.01133584976196289,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.9423828125
+            }
+          ]
         },
         {
           "best_validation": {
@@ -3006,7 +3188,33 @@
             "validation_ridge_kl32": null,
             "validation_top1": 0.9404296875
           },
-          "total_steps": 120
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.01157999038696289,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.94140625
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011341094970703125,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.9375
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011324405670166016,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.9404296875
+            }
+          ]
         },
         {
           "best_validation": {
@@ -3040,7 +3248,33 @@
             "validation_ridge_kl32": null,
             "validation_top1": 0.9375
           },
-          "total_steps": 120
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011609077453613281,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.9384765625
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011301040649414062,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.9375
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011278629302978516,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.9375
+            }
+          ]
         },
         {
           "best_validation": {
@@ -3074,7 +3308,33 @@
             "validation_ridge_kl32": null,
             "validation_top1": 0.9384765625
           },
-          "total_steps": 120
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011361122131347656,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.9443359375
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.010959625244140625,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.9375
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011029720306396484,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.9384765625
+            }
+          ]
         },
         {
           "best_validation": {
@@ -3108,18 +3368,36 @@
             "validation_ridge_kl32": null,
             "validation_top1": 0.9345703125
           },
-          "total_steps": 120
+          "total_steps": 120,
+          "validation_history": [
+            {
+              "base_mode": "ridge",
+              "kl32": 0.01163482666015625,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 40,
+              "top1": 0.939453125
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011590957641601562,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 80,
+              "top1": 0.939453125
+            },
+            {
+              "base_mode": "ridge",
+              "kl32": 0.011785030364990234,
+              "residual_scale": 1.0,
+              "split": "val",
+              "step": 120,
+              "top1": 0.9345703125
+            }
+          ]
         }
       ],
       "log_tail": [
-        "[2026-08-16T20:58:59Z] DONE scale_eval=legacy-r16",
-        "[2026-08-16T20:58:59Z] START train=r8-lr3e-5 rank=8 lr=3e-5 kv_warmup=12",
-        "[2026-08-16T23:18:01Z] DONE train=r8-lr3e-5",
-        "[2026-08-16T23:18:01Z] START train=r8-lr1e-4 rank=8 lr=1e-4 kv_warmup=12",
-        "[2026-08-17T01:37:52Z] DONE train=r8-lr1e-4",
-        "[2026-08-17T01:37:52Z] START train=r8-lr3e-4 rank=8 lr=3e-4 kv_warmup=12",
-        "[2026-08-17T03:55:28Z] DONE train=r8-lr3e-4",
-        "[2026-08-17T03:55:28Z] START train=r12-lr3e-5 rank=12 lr=3e-5 kv_warmup=12",
         "[2026-08-17T06:12:59Z] DONE train=r12-lr3e-5",
         "[2026-08-17T06:12:59Z] START train=r12-lr1e-4 rank=12 lr=1e-4 kv_warmup=12",
         "[2026-08-17T08:30:39Z] DONE train=r12-lr1e-4",
@@ -3131,8 +3409,29 @@
         "[2026-08-17T15:26:34Z] DONE train=r16-lr1e-4",
         "[2026-08-17T15:26:34Z] START train=r16-lr3e-4 rank=16 lr=3e-4 kv_warmup=12",
         "[2026-08-17T17:43:21Z] DONE train=r16-lr3e-4",
-        "[2026-08-17T17:43:21Z] START train=r12-lr1e-4-no-kv rank=12 lr=1e-4 kv_warmup=0"
+        "[2026-08-17T17:43:21Z] START train=r12-lr1e-4-no-kv rank=12 lr=1e-4 kv_warmup=0",
+        "[2026-08-17T20:14:26Z] DONE train=r12-lr1e-4-no-kv",
+        "[2026-08-17T20:14:26Z] START scale_eval=new-r8-lr3e-4-raw rank=8 step=80",
+        "[2026-08-17T20:50:37Z] DONE scale_eval=new-r8-lr3e-4-raw",
+        "[2026-08-17T20:50:37Z] START scale_eval=new-r12-lr3e-4-raw rank=12 step=120",
+        "[2026-08-17T21:26:13Z] DONE scale_eval=new-r12-lr3e-4-raw",
+        "[2026-08-17T21:26:13Z] START scale_eval=new-r12-lr1e-4-no-kv-raw rank=12 step=80",
+        "[2026-08-17T22:01:48Z] DONE scale_eval=new-r12-lr1e-4-no-kv-raw",
+        "[2026-08-17T22:01:50Z] START scale_eval=new-r8-lr3e-4-raw-avg rank=8 step=80"
       ],
+      "protocol_hotfix": {
+        "active_grid_process_unmodified": true,
+        "applied_at_utc": "2026-08-17T18:15:01.389256+00:00",
+        "backup_path": "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py.pre-final-checkpoint-hotfix",
+        "deployed_sha256": "ed2a7a33b6c65e374c85bb33528b7eb106d45bfa3621e7c605c8b9966544e247",
+        "guard": "auto-load checkpoints explicitly packaged with resume_supported=false when final_samples>0",
+        "packaged_checkpoint_smoke_passed": true,
+        "pre_hotfix_sha256": "984010ce288a0600d7633457417aa593c2938f6c54fb4857be7a2ccf64efa796",
+        "py_compile_passed": true,
+        "reason": "The live final launcher copies the validation-selected checkpoint but omitted --resume; without the guard the runner would initialize and train a fresh residual instead of evaluating the selected weights.",
+        "runner_path": "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py",
+        "schema_version": "kv-transfer-live-protocol-hotfix/v1"
+      },
       "root": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z",
       "scale_evals": [
         {
@@ -3296,11 +3595,231 @@
             "validation_ridge_kl32": 0.011771678924560547,
             "validation_top1": 0.9453125
           }
+        },
+        {
+          "candidate_source": {
+            "checkpoint": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/grid/r12-lr1e-4-no-kv/checkpoint-step-00080.pt",
+            "rank": 12,
+            "step": 80
+          },
+          "name": "new-r12-lr1e-4-no-kv-raw",
+          "progress": {
+            "source_device": "cuda:0",
+            "status": "complete",
+            "step": 80,
+            "summary": {
+              "base_mode": "ridge",
+              "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+              "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+              "rank": 12,
+              "residual_better_samples": 24,
+              "residual_kind": "linear",
+              "residual_scale": 1.0,
+              "ridge_better_samples": 8,
+              "source_device": "cuda:0",
+              "step": 80,
+              "target_device": "cuda:1",
+              "ties": 0,
+              "validation_delta_kl32": -0.0007472038269042969,
+              "validation_delta_kl32_se": 0.00024403050882571022,
+              "validation_kl32": 0.01102447509765625,
+              "validation_kl32_se": 0.00082239389051227,
+              "validation_ridge_kl32": 0.011771678924560547,
+              "validation_top1": 0.9404296875
+            },
+            "target_device": "cuda:1"
+          },
+          "selection_summary": {
+            "base_mode": "ridge",
+            "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+            "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+            "rank": 12,
+            "residual_better_samples": 24,
+            "residual_kind": "linear",
+            "residual_scale": 1.0,
+            "ridge_better_samples": 8,
+            "source_device": "cuda:0",
+            "step": 80,
+            "target_device": "cuda:1",
+            "ties": 0,
+            "validation_delta_kl32": -0.0007472038269042969,
+            "validation_delta_kl32_se": 0.00024403050882571022,
+            "validation_kl32": 0.01102447509765625,
+            "validation_kl32_se": 0.00082239389051227,
+            "validation_ridge_kl32": 0.011771678924560547,
+            "validation_top1": 0.9404296875
+          }
+        },
+        {
+          "candidate_source": {
+            "checkpoint": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/grid/r12-lr3e-4/checkpoint-step-00120.pt",
+            "rank": 12,
+            "step": 120
+          },
+          "name": "new-r12-lr3e-4-raw",
+          "progress": {
+            "source_device": "cuda:0",
+            "status": "complete",
+            "step": 120,
+            "summary": {
+              "base_mode": "ridge",
+              "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+              "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+              "rank": 12,
+              "residual_better_samples": 22,
+              "residual_kind": "linear",
+              "residual_scale": 0.75,
+              "ridge_better_samples": 8,
+              "source_device": "cuda:0",
+              "step": 120,
+              "target_device": "cuda:1",
+              "ties": 2,
+              "validation_delta_kl32": -0.0008025169372558594,
+              "validation_delta_kl32_se": 0.00025960640672043886,
+              "validation_kl32": 0.010969161987304688,
+              "validation_kl32_se": 0.0008057010916900922,
+              "validation_ridge_kl32": 0.011771678924560547,
+              "validation_top1": 0.935546875
+            },
+            "target_device": "cuda:1"
+          },
+          "selection_summary": {
+            "base_mode": "ridge",
+            "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+            "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+            "rank": 12,
+            "residual_better_samples": 22,
+            "residual_kind": "linear",
+            "residual_scale": 0.75,
+            "ridge_better_samples": 8,
+            "source_device": "cuda:0",
+            "step": 120,
+            "target_device": "cuda:1",
+            "ties": 2,
+            "validation_delta_kl32": -0.0008025169372558594,
+            "validation_delta_kl32_se": 0.00025960640672043886,
+            "validation_kl32": 0.010969161987304688,
+            "validation_kl32_se": 0.0008057010916900922,
+            "validation_ridge_kl32": 0.011771678924560547,
+            "validation_top1": 0.935546875
+          }
+        },
+        {
+          "candidate_source": {
+            "checkpoint": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/grid/r8-lr3e-4/checkpoint-step-00080.pt",
+            "rank": 8,
+            "step": 80
+          },
+          "name": "new-r8-lr3e-4-raw",
+          "progress": {
+            "source_device": "cuda:0",
+            "status": "complete",
+            "step": 80,
+            "summary": {
+              "base_mode": "ridge",
+              "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+              "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+              "rank": 8,
+              "residual_better_samples": 20,
+              "residual_kind": "linear",
+              "residual_scale": 1.0,
+              "ridge_better_samples": 11,
+              "source_device": "cuda:0",
+              "step": 80,
+              "target_device": "cuda:1",
+              "ties": 1,
+              "validation_delta_kl32": -0.0008120536804199219,
+              "validation_delta_kl32_se": 0.00026203239292398186,
+              "validation_kl32": 0.010959625244140625,
+              "validation_kl32_se": 0.0007759059874833334,
+              "validation_ridge_kl32": 0.011771678924560547,
+              "validation_top1": 0.9375
+            },
+            "target_device": "cuda:1"
+          },
+          "selection_summary": {
+            "base_mode": "ridge",
+            "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+            "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+            "rank": 8,
+            "residual_better_samples": 20,
+            "residual_kind": "linear",
+            "residual_scale": 1.0,
+            "ridge_better_samples": 11,
+            "source_device": "cuda:0",
+            "step": 80,
+            "target_device": "cuda:1",
+            "ties": 1,
+            "validation_delta_kl32": -0.0008120536804199219,
+            "validation_delta_kl32_se": 0.00026203239292398186,
+            "validation_kl32": 0.010959625244140625,
+            "validation_kl32_se": 0.0007759059874833334,
+            "validation_ridge_kl32": 0.011771678924560547,
+            "validation_top1": 0.9375
+          }
+        },
+        {
+          "candidate_source": {
+            "checkpoint": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/averaged/new-r8-lr3e-4-raw/checkpoint.pt",
+            "rank": 8,
+            "step": 80
+          },
+          "name": "new-r8-lr3e-4-raw-avg",
+          "progress": {
+            "config": {
+              "base_mode": "ridge",
+              "batch_size": 1,
+              "checkpoint": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/averaged/new-r8-lr3e-4-raw/checkpoint.pt",
+              "config": "/home/ubuntu/kv_cache/configs/kv-transfer/qwen3-30b-a3b-instruct-2507-to-thinking-2507-small.yaml",
+              "device": null,
+              "dtype": "bfloat16",
+              "eval_every": 40,
+              "eval_only": true,
+              "final_chunk_offset": 100,
+              "final_samples": 0,
+              "kv_warmup_steps": 0,
+              "local_files_only": true,
+              "lr": 0.0001,
+              "lr_schedule": "constant",
+              "mapper": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+              "max_seq_len": 256,
+              "min_lr": 0.0,
+              "output_dir": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/scale-evals/new-r8-lr3e-4-raw-avg",
+              "rank": 8,
+              "residual_kind": "linear",
+              "residual_scale": 1.0,
+              "residual_scales": [
+                0.0,
+                0.0625,
+                0.125,
+                0.25,
+                0.5,
+                0.75,
+                1.0
+              ],
+              "resume": true,
+              "rollout_steps": 32,
+              "save_every": 20,
+              "seed": 20260816,
+              "source_device": "cuda:0",
+              "steps": 80,
+              "target_device": "cuda:1",
+              "train_samples": 128,
+              "val_samples": 32,
+              "warmup_steps": 0,
+              "weight_decay": 0.0
+            },
+            "source_device": "cuda:0",
+            "status": "loading",
+            "target_device": "cuda:1"
+          },
+          "selection_summary": null
         }
       ],
+      "selected_model": null,
       "selection": null
     },
-    "observed_at_utc": "2026-08-17T18:06:12.577322+00:00",
+    "observed_at_utc": "2026-08-17T22:15:55.479377+00:00",
     "queued_final": {
       "alive": true,
       "complete": false,
@@ -3309,37 +3828,49 @@
       "root": "/home/ubuntu/kv-runs/qwen3-30b-legacy-r8-alpha025-final-n28-20260816T222900Z"
     }
   },
-  "updated_at_utc": "2026-08-17T18:06:13.570604+00:00",
+  "updated_at_utc": "2026-08-17T22:15:56.513444+00:00",
   "validation_candidates": [
     {
-      "id": "grid:r8-lr3e-4",
-      "kind": "new_raw",
+      "id": "scale:new-r8-lr3e-4-raw",
+      "kind": "new_scaled",
       "kl32": 0.010959625244140625,
-      "label": "New r8 \u00b7 lr=3e-4 \u00b7 raw \u03b1=1 \u00b7 step 80",
-      "name": "r8-lr3e-4",
+      "label": "Tuned scale-selected r8 \u00b7 lr=3e-4 \u00b7 \u03b1=1 \u00b7 step 80",
+      "name": "new-r8-lr3e-4-raw",
       "rank": 8,
       "reduction_vs_ridge_percent": 6.898367561874671,
       "scale": 1.0,
-      "source": "best checkpoint on frozen validation split",
+      "source": "completed scale evaluation",
       "step": 80
     },
     {
-      "id": "grid:r12-lr3e-4",
-      "kind": "new_raw",
-      "kl32": 0.010989189147949219,
-      "label": "New r12 \u00b7 lr=3e-4 \u00b7 raw \u03b1=1 \u00b7 step 120",
-      "name": "r12-lr3e-4",
+      "id": "scale:new-r12-lr3e-4-raw",
+      "kind": "new_scaled",
+      "kl32": 0.010969161987304688,
+      "label": "Tuned scale-selected r12 \u00b7 lr=3e-4 \u00b7 \u03b1=0.75 \u00b7 step 120",
+      "name": "new-r12-lr3e-4-raw",
       "rank": 12,
-      "reduction_vs_ridge_percent": 6.64722323490096,
-      "scale": 1.0,
-      "source": "best checkpoint on frozen validation split",
+      "reduction_vs_ridge_percent": 6.817353262850893,
+      "scale": 0.75,
+      "source": "completed scale evaluation",
       "step": 120
+    },
+    {
+      "id": "scale:new-r12-lr1e-4-no-kv-raw",
+      "kind": "new_scaled",
+      "kl32": 0.01102447509765625,
+      "label": "Tuned scale-selected r12 \u00b7 lr=1e-4 \u00b7 no KV warmup \u00b7 \u03b1=1 \u00b7 step 80",
+      "name": "new-r12-lr1e-4-no-kv-raw",
+      "rank": 12,
+      "reduction_vs_ridge_percent": 6.3474703285129825,
+      "scale": 1.0,
+      "source": "completed scale evaluation",
+      "step": 80
     },
     {
       "id": "grid:r12-lr1e-4",
       "kind": "new_raw",
       "kl32": 0.011101722717285156,
-      "label": "New r12 \u00b7 lr=1e-4 \u00b7 raw \u03b1=1 \u00b7 step 80",
+      "label": "Tuned raw \u00b7 r12 \u00b7 lr=1e-4 \u00b7 step 80",
       "name": "r12-lr1e-4",
       "rank": 12,
       "reduction_vs_ridge_percent": 5.691254506420383,
@@ -3351,7 +3882,7 @@
       "id": "scale:legacy-r8",
       "kind": "legacy",
       "kl32": 0.01120758056640625,
-      "label": "Legacy r8 \u00b7 \u03b1=0.25 \u00b7 step 70",
+      "label": "Legacy NN r8 \u00b7 \u03b1=0.25 \u00b7 step 70",
       "name": "legacy-r8",
       "rank": 8,
       "reduction_vs_ridge_percent": 4.791995787256451,
@@ -3363,7 +3894,7 @@
       "id": "grid:r12-lr3e-5",
       "kind": "new_raw",
       "kl32": 0.011250495910644531,
-      "label": "New r12 \u00b7 lr=3e-5 \u00b7 raw \u03b1=1 \u00b7 step 40",
+      "label": "Tuned raw \u00b7 r12 \u00b7 lr=3e-5 \u00b7 step 40",
       "name": "r12-lr3e-5",
       "rank": 12,
       "reduction_vs_ridge_percent": 4.427431441649452,
@@ -3375,7 +3906,7 @@
       "id": "grid:r8-lr1e-4",
       "kind": "new_raw",
       "kl32": 0.011278629302978516,
-      "label": "New r8 \u00b7 lr=1e-4 \u00b7 raw \u03b1=1 \u00b7 step 120",
+      "label": "Tuned raw \u00b7 r8 \u00b7 lr=1e-4 \u00b7 step 120",
       "name": "r8-lr1e-4",
       "rank": 8,
       "reduction_vs_ridge_percent": 4.188439259529307,
@@ -3387,7 +3918,7 @@
       "id": "grid:r16-lr1e-4",
       "kind": "new_raw",
       "kl32": 0.011321067810058594,
-      "label": "New r16 \u00b7 lr=1e-4 \u00b7 raw \u03b1=1 \u00b7 step 80",
+      "label": "Tuned raw \u00b7 r16 \u00b7 lr=1e-4 \u00b7 step 80",
       "name": "r16-lr1e-4",
       "rank": 16,
       "reduction_vs_ridge_percent": 3.827925628873496,
@@ -3399,7 +3930,7 @@
       "id": "grid:r16-lr3e-5",
       "kind": "new_raw",
       "kl32": 0.011324405670166016,
-      "label": "New r16 \u00b7 lr=3e-5 \u00b7 raw \u03b1=1 \u00b7 step 120",
+      "label": "Tuned raw \u00b7 r16 \u00b7 lr=3e-5 \u00b7 step 120",
       "name": "r16-lr3e-5",
       "rank": 16,
       "reduction_vs_ridge_percent": 3.799570624215174,
@@ -3411,7 +3942,7 @@
       "id": "grid:r16-lr3e-4",
       "kind": "new_raw",
       "kl32": 0.01133584976196289,
-      "label": "New r16 \u00b7 lr=3e-4 \u00b7 raw \u03b1=1 \u00b7 step 120",
+      "label": "Tuned raw \u00b7 r16 \u00b7 lr=3e-4 \u00b7 step 120",
       "name": "r16-lr3e-4",
       "rank": 16,
       "reduction_vs_ridge_percent": 3.702353465386641,
@@ -3423,7 +3954,7 @@
       "id": "scale:legacy-r16",
       "kind": "legacy",
       "kl32": 0.011456012725830078,
-      "label": "Legacy r16 \u00b7 \u03b1=0.125 \u00b7 step 40",
+      "label": "Legacy NN r16 \u00b7 \u03b1=0.125 \u00b7 step 40",
       "name": "legacy-r16",
       "rank": 16,
       "reduction_vs_ridge_percent": 2.681573297687042,
@@ -3435,7 +3966,7 @@
       "id": "scale:legacy-r4",
       "kind": "legacy",
       "kl32": 0.011522769927978516,
-      "label": "Legacy r4 \u00b7 \u03b1=0.25 \u00b7 step 40",
+      "label": "Legacy NN r4 \u00b7 \u03b1=0.25 \u00b7 step 40",
       "name": "legacy-r4",
       "rank": 4,
       "reduction_vs_ridge_percent": 2.114473204520598,
@@ -3447,13 +3978,370 @@
       "id": "grid:r8-lr3e-5",
       "kind": "new_raw",
       "kl32": 0.011590957641601562,
-      "label": "New r8 \u00b7 lr=3e-5 \u00b7 raw \u03b1=1 \u00b7 step 80",
+      "label": "Tuned raw \u00b7 r8 \u00b7 lr=3e-5 \u00b7 step 80",
       "name": "r8-lr3e-5",
       "rank": 8,
       "reduction_vs_ridge_percent": 1.5352209665005874,
       "scale": 1.0,
       "source": "best checkpoint on frozen validation split",
       "step": 80
+    }
+  ],
+  "validation_trajectories": [
+    {
+      "id": "scale:new-r8-lr3e-4-raw",
+      "kind": "new_scaled",
+      "kl32": 0.010959625244140625,
+      "label": "Tuned scale-selected r8 \u00b7 lr=3e-4 \u00b7 \u03b1=1 \u00b7 step 80",
+      "name": "new-r8-lr3e-4-raw",
+      "points": [
+        {
+          "kl32": 0.011361122131347656,
+          "reduction_vs_ridge_percent": 3.4876655729736297,
+          "step": 40
+        },
+        {
+          "kl32": 0.010959625244140625,
+          "reduction_vs_ridge_percent": 6.898367561874671,
+          "step": 80
+        },
+        {
+          "kl32": 0.011029720306396484,
+          "reduction_vs_ridge_percent": 6.302912464049905,
+          "step": 120
+        }
+      ],
+      "rank": 8,
+      "reduction_vs_ridge_percent": 6.898367561874671,
+      "scale": 1.0,
+      "source": "completed scale evaluation",
+      "source_grid_name": "r8-lr3e-4",
+      "step": 80,
+      "trajectory_scale": 1.0
+    },
+    {
+      "id": "scale:new-r12-lr3e-4-raw",
+      "kind": "new_scaled",
+      "kl32": 0.010969161987304688,
+      "label": "Tuned scale-selected r12 \u00b7 lr=3e-4 \u00b7 \u03b1=0.75 \u00b7 step 120",
+      "name": "new-r12-lr3e-4-raw",
+      "points": [
+        {
+          "kl32": 0.011530399322509766,
+          "reduction_vs_ridge_percent": 2.049661765301576,
+          "step": 40
+        },
+        {
+          "kl32": 0.011107921600341797,
+          "reduction_vs_ridge_percent": 5.638595212054928,
+          "step": 80
+        },
+        {
+          "kl32": 0.010989189147949219,
+          "reduction_vs_ridge_percent": 6.64722323490096,
+          "step": 120
+        }
+      ],
+      "rank": 12,
+      "reduction_vs_ridge_percent": 6.817353262850893,
+      "scale": 0.75,
+      "source": "completed scale evaluation",
+      "source_grid_name": "r12-lr3e-4",
+      "step": 120,
+      "trajectory_scale": 1.0
+    },
+    {
+      "id": "scale:new-r12-lr1e-4-no-kv-raw",
+      "kind": "new_scaled",
+      "kl32": 0.01102447509765625,
+      "label": "Tuned scale-selected r12 \u00b7 lr=1e-4 \u00b7 no KV warmup \u00b7 \u03b1=1 \u00b7 step 80",
+      "name": "new-r12-lr1e-4-no-kv-raw",
+      "points": [
+        {
+          "kl32": 0.01148080825805664,
+          "reduction_vs_ridge_percent": 2.4709361202252196,
+          "step": 40
+        },
+        {
+          "kl32": 0.01102447509765625,
+          "reduction_vs_ridge_percent": 6.3474703285129825,
+          "step": 80
+        },
+        {
+          "kl32": 0.011342525482177734,
+          "reduction_vs_ridge_percent": 3.645643456069996,
+          "step": 120
+        }
+      ],
+      "rank": 12,
+      "reduction_vs_ridge_percent": 6.3474703285129825,
+      "scale": 1.0,
+      "source": "completed scale evaluation",
+      "source_grid_name": "r12-lr1e-4-no-kv",
+      "step": 80,
+      "trajectory_scale": 1.0
+    },
+    {
+      "id": "grid:r12-lr1e-4",
+      "kind": "new_raw",
+      "kl32": 0.011101722717285156,
+      "label": "Tuned raw \u00b7 r12 \u00b7 lr=1e-4 \u00b7 step 80",
+      "name": "r12-lr1e-4",
+      "points": [
+        {
+          "kl32": 0.011244773864746094,
+          "reduction_vs_ridge_percent": 4.476040021063718,
+          "step": 40
+        },
+        {
+          "kl32": 0.011101722717285156,
+          "reduction_vs_ridge_percent": 5.691254506420383,
+          "step": 80
+        },
+        {
+          "kl32": 0.011258125305175781,
+          "reduction_vs_ridge_percent": 4.362620002430429,
+          "step": 120
+        }
+      ],
+      "rank": 12,
+      "reduction_vs_ridge_percent": 5.691254506420383,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "source_grid_name": "r12-lr1e-4",
+      "step": 80,
+      "trajectory_scale": 1.0
+    },
+    {
+      "id": "scale:legacy-r8",
+      "kind": "legacy",
+      "kl32": 0.01120758056640625,
+      "label": "Legacy NN r8 \u00b7 \u03b1=0.25 \u00b7 step 70",
+      "name": "legacy-r8",
+      "points": [],
+      "rank": 8,
+      "reduction_vs_ridge_percent": 4.791995787256451,
+      "scale": 0.25,
+      "source": "completed scale evaluation",
+      "source_grid_name": null,
+      "step": 70,
+      "trajectory_scale": null
+    },
+    {
+      "id": "grid:r12-lr3e-5",
+      "kind": "new_raw",
+      "kl32": 0.011250495910644531,
+      "label": "Tuned raw \u00b7 r12 \u00b7 lr=3e-5 \u00b7 step 40",
+      "name": "r12-lr3e-5",
+      "points": [
+        {
+          "kl32": 0.011250495910644531,
+          "reduction_vs_ridge_percent": 4.427431441649452,
+          "step": 40
+        },
+        {
+          "kl32": 0.01151132583618164,
+          "reduction_vs_ridge_percent": 2.211690363349131,
+          "step": 80
+        },
+        {
+          "kl32": 0.011332035064697266,
+          "reduction_vs_ridge_percent": 3.7347591849961517,
+          "step": 120
+        }
+      ],
+      "rank": 12,
+      "reduction_vs_ridge_percent": 4.427431441649452,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "source_grid_name": "r12-lr3e-5",
+      "step": 40,
+      "trajectory_scale": 1.0
+    },
+    {
+      "id": "grid:r8-lr1e-4",
+      "kind": "new_raw",
+      "kl32": 0.011278629302978516,
+      "label": "Tuned raw \u00b7 r8 \u00b7 lr=1e-4 \u00b7 step 120",
+      "name": "r8-lr1e-4",
+      "points": [
+        {
+          "kl32": 0.011609077453613281,
+          "reduction_vs_ridge_percent": 1.3812937983554097,
+          "step": 40
+        },
+        {
+          "kl32": 0.011301040649414062,
+          "reduction_vs_ridge_percent": 3.9980556568234293,
+          "step": 80
+        },
+        {
+          "kl32": 0.011278629302978516,
+          "reduction_vs_ridge_percent": 4.188439259529307,
+          "step": 120
+        }
+      ],
+      "rank": 8,
+      "reduction_vs_ridge_percent": 4.188439259529307,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "source_grid_name": "r8-lr1e-4",
+      "step": 120,
+      "trajectory_scale": 1.0
+    },
+    {
+      "id": "grid:r16-lr1e-4",
+      "kind": "new_raw",
+      "kl32": 0.011321067810058594,
+      "label": "Tuned raw \u00b7 r16 \u00b7 lr=1e-4 \u00b7 step 80",
+      "name": "r16-lr1e-4",
+      "points": [
+        {
+          "kl32": 0.01152181625366211,
+          "reduction_vs_ridge_percent": 2.1225746344229757,
+          "step": 40
+        },
+        {
+          "kl32": 0.011321067810058594,
+          "reduction_vs_ridge_percent": 3.827925628873496,
+          "step": 80
+        },
+        {
+          "kl32": 0.011480331420898438,
+          "reduction_vs_ridge_percent": 2.474986835176409,
+          "step": 120
+        }
+      ],
+      "rank": 16,
+      "reduction_vs_ridge_percent": 3.827925628873496,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "source_grid_name": "r16-lr1e-4",
+      "step": 80,
+      "trajectory_scale": 1.0
+    },
+    {
+      "id": "grid:r16-lr3e-5",
+      "kind": "new_raw",
+      "kl32": 0.011324405670166016,
+      "label": "Tuned raw \u00b7 r16 \u00b7 lr=3e-5 \u00b7 step 120",
+      "name": "r16-lr3e-5",
+      "points": [
+        {
+          "kl32": 0.01157999038696289,
+          "reduction_vs_ridge_percent": 1.6283874103779317,
+          "step": 40
+        },
+        {
+          "kl32": 0.011341094970703125,
+          "reduction_vs_ridge_percent": 3.657795600923563,
+          "step": 80
+        },
+        {
+          "kl32": 0.011324405670166016,
+          "reduction_vs_ridge_percent": 3.799570624215174,
+          "step": 120
+        }
+      ],
+      "rank": 16,
+      "reduction_vs_ridge_percent": 3.799570624215174,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "source_grid_name": "r16-lr3e-5",
+      "step": 120,
+      "trajectory_scale": 1.0
+    },
+    {
+      "id": "grid:r16-lr3e-4",
+      "kind": "new_raw",
+      "kl32": 0.01133584976196289,
+      "label": "Tuned raw \u00b7 r16 \u00b7 lr=3e-4 \u00b7 step 120",
+      "name": "r16-lr3e-4",
+      "points": [
+        {
+          "kl32": 0.0116729736328125,
+          "reduction_vs_ridge_percent": 0.8384979948960991,
+          "step": 40
+        },
+        {
+          "kl32": 0.011532306671142578,
+          "reduction_vs_ridge_percent": 2.03345890549682,
+          "step": 80
+        },
+        {
+          "kl32": 0.01133584976196289,
+          "reduction_vs_ridge_percent": 3.702353465386641,
+          "step": 120
+        }
+      ],
+      "rank": 16,
+      "reduction_vs_ridge_percent": 3.702353465386641,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "source_grid_name": "r16-lr3e-4",
+      "step": 120,
+      "trajectory_scale": 1.0
+    },
+    {
+      "id": "scale:legacy-r16",
+      "kind": "legacy",
+      "kl32": 0.011456012725830078,
+      "label": "Legacy NN r16 \u00b7 \u03b1=0.125 \u00b7 step 40",
+      "name": "legacy-r16",
+      "points": [],
+      "rank": 16,
+      "reduction_vs_ridge_percent": 2.681573297687042,
+      "scale": 0.125,
+      "source": "completed scale evaluation",
+      "source_grid_name": null,
+      "step": 40,
+      "trajectory_scale": null
+    },
+    {
+      "id": "scale:legacy-r4",
+      "kind": "legacy",
+      "kl32": 0.011522769927978516,
+      "label": "Legacy NN r4 \u00b7 \u03b1=0.25 \u00b7 step 40",
+      "name": "legacy-r4",
+      "points": [],
+      "rank": 4,
+      "reduction_vs_ridge_percent": 2.114473204520598,
+      "scale": 0.25,
+      "source": "completed scale evaluation",
+      "source_grid_name": null,
+      "step": 40,
+      "trajectory_scale": null
+    },
+    {
+      "id": "grid:r8-lr3e-5",
+      "kind": "new_raw",
+      "kl32": 0.011590957641601562,
+      "label": "Tuned raw \u00b7 r8 \u00b7 lr=3e-5 \u00b7 step 80",
+      "name": "r8-lr3e-5",
+      "points": [
+        {
+          "kl32": 0.01163482666015625,
+          "reduction_vs_ridge_percent": 1.16255519099121,
+          "step": 40
+        },
+        {
+          "kl32": 0.011590957641601562,
+          "reduction_vs_ridge_percent": 1.5352209665005874,
+          "step": 80
+        },
+        {
+          "kl32": 0.011785030364990234,
+          "reduction_vs_ridge_percent": -0.11342001863328878,
+          "step": 120
+        }
+      ],
+      "rank": 8,
+      "reduction_vs_ridge_percent": 1.5352209665005874,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "source_grid_name": "r8-lr3e-5",
+      "step": 80,
+      "trajectory_scale": 1.0
     }
   ]
 }
