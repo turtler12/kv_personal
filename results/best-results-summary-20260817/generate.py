@@ -13,6 +13,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -192,40 +193,73 @@ def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
 
 def add_efficiency_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
     x = list(range(4))
+    x_time = [position - 0.045 for position in x]
+    x_cost = [position + 0.045 for position in x]
     latency_ms = [float(method["latency_p50_ms"]) for method in methods]
     costs = [float(method["marginal_cost_usd_per_1k"]) for method in methods]
 
-    ax.plot(x, latency_ms, color="#7B8491", linewidth=2.2, zorder=2)
-    for index, (position, time_ms, cost, fill, edge) in enumerate(
-        zip(x, latency_ms, costs, FILLS, EDGES, strict=True)
+    time_color = "#667085"
+    cost_color = "#9A6745"
+    ax.plot(x_time, latency_ms, color=time_color, linewidth=2.2, zorder=2)
+    cost_axis = ax.twinx()
+    cost_axis.plot(
+        x_cost,
+        costs,
+        color=cost_color,
+        linewidth=2.2,
+        linestyle="--",
+        zorder=2,
+    )
+
+    for index, (time_x, cost_x, time_ms, cost, fill, edge) in enumerate(
+        zip(x_time, x_cost, latency_ms, costs, FILLS, EDGES, strict=True)
     ):
         ax.scatter(
-            position,
+            time_x,
             time_ms,
-            s=175,
+            s=160,
+            marker="o",
             color=fill,
             edgecolor=edge,
             linewidth=2.0,
             zorder=4,
         )
-        vertical = [30, -23, -23, 18][index]
-        va = "top" if vertical < 0 else "bottom"
+        cost_axis.scatter(
+            cost_x,
+            cost,
+            s=145,
+            marker="D",
+            color=fill,
+            edgecolor=edge,
+            linewidth=2.0,
+            zorder=4,
+        )
         ax.text(
-            position,
-            time_ms + vertical,
-            f"{time_ms:.0f} ms\n${cost:.3f}/1K",
+            time_x,
+            time_ms + 15,
+            f"{time_ms:.0f} ms",
             ha="center",
-            va=va,
+            va="bottom",
             fontsize=10.5,
             fontweight="bold",
             color=INK,
-            linespacing=1.35,
+        )
+        cost_axis.text(
+            cost_x,
+            cost - 0.018,
+            f"${cost:.3f}/1K",
+            ha="center",
+            va="top",
+            fontsize=10.5,
+            fontweight="bold",
+            color=INK,
         )
 
     ax.set_title("8K H100 time and marginal cost", pad=12)
     ax.set_xlabel("Prefilling methods", labelpad=17)
     ax.set_ylabel("p50 latency (ms)", labelpad=13)
     ax.set_xticks(x, LINE_LABELS)
+    ax.set_xlim(-0.35, 3.35)
     ax.set_ylim(0, 315)
     ax.set_yticks([0, 50, 100, 150, 200, 250, 300])
     ax.grid(axis="y", color=GRID, linewidth=1, zorder=0)
@@ -233,12 +267,25 @@ def add_efficiency_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None
     ax.tick_params(axis="x", length=0, pad=11)
     ax.tick_params(axis="y", length=0)
 
-    to_cost = lambda milliseconds: milliseconds * GPU_HOURLY_USD / 3600.0
-    to_latency = lambda dollars: dollars * 3600.0 / GPU_HOURLY_USD
-    cost_axis = ax.secondary_yaxis("right", functions=(to_cost, to_latency))
+    cost_axis.set_ylim(0, 0.35)
+    cost_axis.set_yticks([0.00, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35])
     cost_axis.set_ylabel("Cost per 1K prefills ($)", labelpad=13, fontweight="bold", color=INK)
     cost_axis.tick_params(axis="y", length=0, colors=MUTED)
-    cost_axis.spines["right"].set_visible(False)
+    cost_axis.spines[["top", "right", "left"]].set_visible(False)
+
+    metric_legend = [
+        Line2D([0], [0], color=time_color, linewidth=2.2, marker="o", label="Time"),
+        Line2D(
+            [0],
+            [0],
+            color=cost_color,
+            linewidth=2.2,
+            linestyle="--",
+            marker="D",
+            label="Cost",
+        ),
+    ]
+    ax.legend(handles=metric_legend, loc="upper left", frameon=False, fontsize=10.5)
 
 
 def render(summary: dict[str, object]) -> None:

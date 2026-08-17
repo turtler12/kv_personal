@@ -2,7 +2,7 @@
 
 ![Best KV-cache transfer result](best-kv-cache-results.png)
 
-The left panel shows quality as `1 - KL32`, making higher values better. The right panel shows representative 8K H100 p50 latency with a secondary marginal-cost axis at `$4/H100-hour`.
+The left panel shows quality as `1 - KL32`, making higher values better. The right panel uses separate lines for representative 8K H100 p50 latency and marginal cost at `$4/H100-hour`, with one y-axis for each metric.
 
 ## Evidence boundary
 
