@@ -2,15 +2,25 @@
 
 ![Best KV-cache transfer result](best-kv-cache-results.png)
 
-This four-method bar graph presents negative 32-step trajectory KL, making higher values better. On an untouched Qwen3-4B confirmation set, TrustAI prefilling closes 41.4% of the gap between direct cache reuse and exact large-model prefill.
+The left panel shows quality as `1 - KL32`, making higher values better. The right panel shows representative 8K H100 p50 latency with a secondary marginal-cost axis at `$4/H100-hour`.
+
+## Evidence boundary
+
+- Quality uses the untouched 20-window Qwen3-4B feature-ablation confirmation set.
+- Ridge and TrustAI latency use measured integrated transfer timings at an 8,192-token prefix.
+- Native latency uses measured full target-model prefill.
+- Direct latency uses the measured target boundary phase and excludes source-cache movement.
+- Source prefill is treated as sunk work for every transfer method.
+- Cost is marginal one-H100 GPU time, not necessarily a cloud invoice.
+- Timing is post-hoc for the same ridge plus rank-8 residual architecture, not the feature-ablation checkpoint itself.
 
 ## Files
 
-- `best-kv-cache-results.png`: 2400 × 1500 raster graph
-- `best-kv-cache-results.svg`: vector graph
+- `best-kv-cache-results.png`: 3200 × 1700 raster figure
+- `best-kv-cache-results.svg`: vector figure
 - `CAPTION.md`: separate caption
-- `data.json`: recomputed values and source hash
-- `generate.py`: deterministic graph source
+- `data.json`: recomputed values, efficiency assumptions, and source hashes
+- `generate.py`: deterministic figure source
 
 ## Reproduce
 

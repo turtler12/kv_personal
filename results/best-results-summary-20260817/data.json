@@ -1,35 +1,55 @@
 {
-  "schema_version": "kv-cache-four-method-negative-kl/v1",
+  "schema_version": "kv-cache-quality-efficiency/v1",
   "model_pair": "Qwen3-4B Instruct to Thinking",
-  "metric": "negative mean oracle-forced KL over 32 target rollout steps",
-  "direction": "higher_is_better",
-  "evaluation": "untouched confirmation windows 77-96",
-  "n": 20,
+  "quality_metric": "1 - mean oracle-forced KL over 32 target rollout steps",
+  "quality_evaluation": "untouched confirmation windows 77-96",
+  "quality_n": 20,
+  "efficiency_context": {
+    "prefix_tokens": 8192,
+    "hardware": "NVIDIA H100 80GB HBM3",
+    "statistic": "p50",
+    "gpu_hourly_usd_assumption": 4.0,
+    "source_prefill": "excluded as sunk work",
+    "direct_reuse_timing": "measured target boundary phase; cache movement is excluded",
+    "cost_scope": "marginal one-H100 GPU time, not a cloud invoice",
+    "representativeness": "post-hoc timing of the same ridge plus rank-8 residual architecture, not the feature-ablation checkpoint itself"
+  },
   "methods": [
     {
       "name": "Direct reuse",
       "kl32": 0.061669921875,
-      "negative_kl32": -0.061669921875
+      "one_minus_kl32": 0.938330078125,
+      "latency_p50_ms": 26.967309007886797,
+      "marginal_cost_usd_per_1k": 0.029963676675429776
     },
     {
       "name": "Ridge Regression (NVIDIA's paper)",
       "kl32": 0.0407958984375,
-      "negative_kl32": -0.0407958984375
+      "one_minus_kl32": 0.9592041015625,
+      "latency_p50_ms": 235.92132548219524,
+      "marginal_cost_usd_per_1k": 0.26213480609132805
     },
     {
-      "name": "TrustAI prefilling (Ridge Regression + Adaptor)",
+      "name": "TrustAI prefilling (Ridge + Adaptor)",
       "kl32": 0.036114501953125,
-      "negative_kl32": -0.036114501953125
+      "one_minus_kl32": 0.963885498046875,
+      "latency_p50_ms": 256.6918100055773,
+      "marginal_cost_usd_per_1k": 0.2852131222284192
     },
     {
       "name": "Prefill large model",
       "kl32": 0.0,
-      "negative_kl32": -0.0
+      "one_minus_kl32": 1.0,
+      "latency_p50_ms": 237.0017965004081,
+      "marginal_cost_usd_per_1k": 0.2633353294448979
     }
   ],
-  "trustai_improvement_vs_direct_percent": 41.4390340459224,
+  "trustai_gap_closed_vs_direct_percent": 41.4390340459224,
   "trustai_improvement_vs_ridge_percent": 11.475164572112497,
-  "native_prefill_note": "Exact target-model prefill defines KL32 = 0.",
-  "source": "results/kv-transfer/qwen3-4b-residual-feature-ablation-20260816T232710Z/arms/ridge-r8/final_samples.json",
-  "source_sha256": "fb144639e7398b88eba826ae33db229506c4329e5cb93f27205aac1209016075"
+  "sources": {
+    "quality_rows": "results/kv-transfer/qwen3-4b-residual-feature-ablation-20260816T232710Z/arms/ridge-r8/final_samples.json",
+    "quality_rows_sha256": "fb144639e7398b88eba826ae33db229506c4329e5cb93f27205aac1209016075",
+    "latency": "results/kv-transfer/qwen3-4b-ridge-rollout-residual-posthoc-latency-20260816T015833Z/latency-8k.json",
+    "latency_sha256": "e0ec5426161bb28c2190299b2b5b413fa91a77108130947451c87a0584c3f2a0"
+  }
 }
