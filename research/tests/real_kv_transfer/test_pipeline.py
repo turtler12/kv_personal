@@ -47,7 +47,7 @@ def test_supported_qwen3_checkpoints_use_their_real_decoder_depths() -> None:
     assert _expected_qwen3_layer_count("Qwen/Qwen3-4B-Thinking-2507") == 36
     assert _expected_qwen3_layer_count("Qwen/Qwen3-30B-A3B-Instruct-2507") == 48
     assert _expected_qwen3_layer_count("Qwen/Qwen3-30B-A3B-Thinking-2507") == 48
-    with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
+    with pytest.raises(PipelineError, match="unsupported checkpoint"):
         _expected_qwen3_layer_count("Qwen/Qwen3-unknown")
 
 
@@ -56,7 +56,7 @@ def test_supported_qwen3_checkpoints_pin_real_kv_head_counts() -> None:
     assert _expected_qwen3_kv_head_count("Qwen/Qwen3-4B-Instruct-2507") == 8
     assert _expected_qwen3_kv_head_count("Qwen/Qwen3-30B-A3B-Instruct-2507") == 4
     assert _expected_qwen3_kv_head_count("Qwen/Qwen3-30B-A3B-Thinking-2507") == 4
-    with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
+    with pytest.raises(PipelineError, match="unsupported checkpoint"):
         _expected_qwen3_kv_head_count("Qwen/Qwen3-unknown")
 
 
@@ -68,8 +68,52 @@ def test_supported_qwen3_checkpoints_pin_real_positional_geometry() -> None:
     expected_30b_2507 = (10_000_000.0, 262_144)
     assert _expected_qwen3_positional_config("Qwen/Qwen3-30B-A3B-Instruct-2507") == expected_30b_2507
     assert _expected_qwen3_positional_config("Qwen/Qwen3-30B-A3B-Thinking-2507") == expected_30b_2507
-    with pytest.raises(PipelineError, match="unsupported Qwen3 checkpoint"):
+    with pytest.raises(PipelineError, match="unsupported checkpoint"):
         _expected_qwen3_positional_config("Qwen/Qwen3-unknown")
+
+
+def test_supported_llama_minitron_pair_pins_cache_and_rope_geometry() -> None:
+    models = (
+        "NousResearch/Meta-Llama-3.1-8B",
+        "nvidia/Llama-3.1-Minitron-4B-Width-Base",
+    )
+    for model_id in models:
+        assert _expected_qwen3_layer_count(model_id) == 32
+        assert _expected_qwen3_kv_head_count(model_id) == 8
+        assert _expected_qwen3_positional_config(model_id) == (500_000.0, 131_072)
+
+
+@pytest.mark.parametrize(
+    ("config_name", "source_id", "target_id"),
+    (
+        (
+            "llama31-minitron-4b-width-to-llama31-8b.yaml",
+            "nvidia/Llama-3.1-Minitron-4B-Width-Base",
+            "NousResearch/Meta-Llama-3.1-8B",
+        ),
+        (
+            "llama31-8b-to-minitron-4b-width.yaml",
+            "NousResearch/Meta-Llama-3.1-8B",
+            "nvidia/Llama-3.1-Minitron-4B-Width-Base",
+        ),
+    ),
+)
+def test_llama_minitron_configs_are_pinned_and_bounded(
+    config_name: str, source_id: str, target_id: str
+) -> None:
+    config = load_config(Path("configs/kv-transfer") / config_name)
+
+    assert config.source.model_id == source_id
+    assert config.target.model_id == target_id
+    assert len(config.source.revision) == 40
+    assert len(config.target.revision) == 40
+    assert config.transfer.k_candidates == (1, 2, 4)
+    assert config.counts.train_prompts == 64
+    assert config.data is not None
+    assert config.data.selection_prompts == 8
+    assert config.data.calibration_sequence_length == 256
+    assert config.runtime is not None
+    assert config.runtime.local_files_only is True
 
 
 def test_qwen3_30b_small_control_config_is_pinned_and_bounded() -> None:

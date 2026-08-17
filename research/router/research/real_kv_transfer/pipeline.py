@@ -58,6 +58,8 @@ _QWEN3_LAYER_COUNTS = {
     "Qwen/Qwen3-4B-Thinking-2507": 36,
     "Qwen/Qwen3-30B-A3B-Instruct-2507": 48,
     "Qwen/Qwen3-30B-A3B-Thinking-2507": 48,
+    "NousResearch/Meta-Llama-3.1-8B": 32,
+    "nvidia/Llama-3.1-Minitron-4B-Width-Base": 32,
 }
 _QWEN3_KV_HEAD_COUNTS = {
     "Qwen/Qwen3-0.6B": 8,
@@ -67,6 +69,8 @@ _QWEN3_KV_HEAD_COUNTS = {
     "Qwen/Qwen3-4B-Thinking-2507": 8,
     "Qwen/Qwen3-30B-A3B-Instruct-2507": 4,
     "Qwen/Qwen3-30B-A3B-Thinking-2507": 4,
+    "NousResearch/Meta-Llama-3.1-8B": 8,
+    "nvidia/Llama-3.1-Minitron-4B-Width-Base": 8,
 }
 _QWEN3_POSITIONAL_CONFIGS = {
     "Qwen/Qwen3-0.6B": (1_000_000.0, 40_960),
@@ -76,6 +80,8 @@ _QWEN3_POSITIONAL_CONFIGS = {
     "Qwen/Qwen3-4B-Thinking-2507": (5_000_000.0, 262_144),
     "Qwen/Qwen3-30B-A3B-Instruct-2507": (10_000_000.0, 262_144),
     "Qwen/Qwen3-30B-A3B-Thinking-2507": (10_000_000.0, 262_144),
+    "NousResearch/Meta-Llama-3.1-8B": (500_000.0, 131_072),
+    "nvidia/Llama-3.1-Minitron-4B-Width-Base": (500_000.0, 131_072),
 }
 
 
@@ -84,21 +90,21 @@ class PipelineError(RuntimeError):
 
 
 def _expected_qwen3_layer_count(model_id: str) -> int:
-    """Return the pinned decoder depth for a supported Qwen3 checkpoint."""
+    """Return the pinned decoder depth for a supported checkpoint."""
 
     try:
         return _QWEN3_LAYER_COUNTS[model_id]
     except KeyError as exc:
-        raise PipelineError(f"unsupported Qwen3 checkpoint: {model_id}") from exc
+        raise PipelineError(f"unsupported checkpoint: {model_id}") from exc
 
 
 def _expected_qwen3_kv_head_count(model_id: str) -> int:
-    """Return the pinned KV-head count for a supported Qwen3 checkpoint."""
+    """Return the pinned KV-head count for a supported checkpoint."""
 
     try:
         return _QWEN3_KV_HEAD_COUNTS[model_id]
     except KeyError as exc:
-        raise PipelineError(f"unsupported Qwen3 checkpoint: {model_id}") from exc
+        raise PipelineError(f"unsupported checkpoint: {model_id}") from exc
 
 
 def _expected_qwen3_positional_config(model_id: str) -> tuple[float, int]:
@@ -107,7 +113,7 @@ def _expected_qwen3_positional_config(model_id: str) -> tuple[float, int]:
     try:
         return _QWEN3_POSITIONAL_CONFIGS[model_id]
     except KeyError as exc:
-        raise PipelineError(f"unsupported Qwen3 checkpoint: {model_id}") from exc
+        raise PipelineError(f"unsupported checkpoint: {model_id}") from exc
 
 
 @dataclass(frozen=True, slots=True)

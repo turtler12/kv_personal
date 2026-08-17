@@ -1,0 +1,108 @@
+{
+  "schema_version": "llama31-minitron-kv-transfer-protocol/v1",
+  "created_at_utc": "2026-08-17T23:54:00Z",
+  "created_before_measurement": true,
+  "status": "frozen-before-smoke",
+  "objective": "Measure bidirectional KV-cache transfer between the width-pruned and distilled Llama 3.1 Minitron 4B child and its Llama 3.1 8B parent, with Minitron-to-Llama as the primary direction.",
+  "models": {
+    "parent_requested": {
+      "model_id": "meta-llama/Llama-3.1-8B",
+      "revision": "d04e592bb4f6aa9cfee91e2e20afa771667e1d4b",
+      "access": "gated and unavailable to the experiment host"
+    },
+    "parent_executed": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B",
+      "revision": "1f47e50cdbe801ad8a5174156ec3a0655108fb9f",
+      "role": "ungated mirror of the requested base checkpoint",
+      "license": "Llama 3.1 Community License"
+    },
+    "child": {
+      "model_id": "nvidia/Llama-3.1-Minitron-4B-Width-Base",
+      "revision": "5205ef7d36204947e3b973cb8b147a816ccd7e6a",
+      "lineage": "width-pruned from Llama 3.1 8B and continued/distilled on 94B tokens",
+      "license": "NVIDIA Open Model License"
+    }
+  },
+  "directions": [
+    {
+      "id": "minitron-4b-to-llama-8b",
+      "role": "primary",
+      "gpu": 0,
+      "config": "configs/kv-transfer/llama31-minitron-4b-width-to-llama31-8b.yaml"
+    },
+    {
+      "id": "llama-8b-to-minitron-4b",
+      "role": "reverse control",
+      "gpu": 1,
+      "config": "configs/kv-transfer/llama31-8b-to-minitron-4b-width.yaml"
+    }
+  ],
+  "compatibility_gate": {
+    "required": true,
+    "requirements": [
+      "32 decoder layers in both models",
+      "8 KV heads and 128-dimensional KV heads",
+      "identical raw token IDs on fixed probes",
+      "Llama 3 RoPE with theta 500000, factor 8, and 131072 maximum positions",
+      "no active sliding-window attention",
+      "real full-prefill versus incremental target boundary control passes"
+    ],
+    "fail_closed": true
+  },
+  "ridge": {
+    "calibration_dataset": "HuggingFaceFW/fineweb-edu/sample-10BT",
+    "train_prompts": 64,
+    "selection_prompts": 8,
+    "sequence_length": 256,
+    "capture_stride": 4,
+    "standardize": true,
+    "solve_dtype": "float32",
+    "lambda": 1.0,
+    "source_layer_candidates_per_target": [1, 2, 4],
+    "selection_rule": "lowest held-out boundary NLL, then highest attention-output cosine, then mapping time, then smaller k"
+  },
+  "neural_residual": {
+    "equation": "z_hat_target = z_ridge + alpha * NN_rank(z_ridge)",
+    "feature_mode": "base",
+    "kind": "linear low-rank per target layer, KV head, and K/V tensor",
+    "ranks": [4, 8, 16],
+    "steps": 80,
+    "kv_mse_warm_start_steps": 20,
+    "rollout_kl32_steps": 60,
+    "learning_rate": 0.0003,
+    "schedule": "cosine",
+    "minimum_learning_rate": 0.00003,
+    "optimizer_warmup_steps": 5,
+    "train_samples": 32,
+    "validation_samples": 8,
+    "rollout_steps": 32,
+    "checkpoint_steps": [20, 40, 60, 80],
+    "validation_alpha_grid": [0.25, 0.5, 0.75, 1.0]
+  },
+  "selection": {
+    "scope": "separate within each direction",
+    "rule": "lowest frozen-validation KL32 over rank, checkpoint, and alpha",
+    "tie_breakers": ["smaller rank", "earlier checkpoint", "smaller alpha"],
+    "ridge_alpha_zero_is_reported_but cannot be selected as the neural winner": true
+  },
+  "final_evaluation": {
+    "dataset": "Salesforce/wikitext/wikitext-103-raw-v1 validation",
+    "chunk_offset": 256,
+    "sample_count": 28,
+    "prefix_tokens": 256,
+    "rollout_steps": 32,
+    "untouched_until_selection": true,
+    "comparators": ["direct source-cache injection", "selected ridge mapper", "selected ridge plus neural residual"],
+    "metrics": ["KL32 mean and standard error", "top-1 agreement", "direct-to-native gap recovery", "paired per-sample rows"]
+  },
+  "decision_rule": "Call the residual an improvement only if final paired residual-minus-ridge KL32 has a two-sided 95% t interval below zero. Otherwise retain ridge as the simpler result.",
+  "provenance": [
+    "immutable model and dataset revisions",
+    "configuration and protocol hashes",
+    "source-code hashes",
+    "GPU inventory",
+    "sample hashes",
+    "all checkpoints and logs",
+    "COMPLETE or FAILED marker per direction"
+  ]
+}
