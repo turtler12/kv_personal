@@ -31,7 +31,6 @@ GRAPH_MIRRORS = {
     PNG_PATH: GRAPH_DIR / "qwen3-30b-ridge-nn-live-performance.png",
     SVG_PATH: GRAPH_DIR / "qwen3-30b-ridge-nn-live-performance.svg",
 }
-RESULT_GRAPH_SCRIPT = GRAPH_DIR / "generate_result_graphs.py"
 FINAL_ACCEPTANCE_SCRIPT = HERE / "analyze_final_acceptance.py"
 
 DEFAULT_TRAINING_HOST = "ubuntu@192.222.52.220"
@@ -322,9 +321,9 @@ def validation_candidates(payload: dict[str, Any]) -> list[dict[str, Any]]:
         rank = int(summary["rank"])
         scale = float(summary["residual_scale"])
         step = int(summary["step"])
-        prefix = "Legacy" if name.startswith("legacy-") else "New scaled"
+        prefix = "Legacy NN" if name.startswith("legacy-") else "Tuned scale-selected"
         if name.endswith("-avg"):
-            prefix = "Averaged"
+            prefix = "Tuned averaged"
         candidates.append(
             {
                 "id": f"scale:{name}",
@@ -352,7 +351,8 @@ def validation_candidates(payload: dict[str, Any]) -> list[dict[str, Any]]:
             {
                 "id": f"grid:{name}",
                 "label": (
-                    f"New r{rank} · lr={readable_lr(name)} · raw α=1 · step {int(best['step'])}"
+                    f"Tuned raw · r{rank} · lr={readable_lr(name)} · step {int(best['step'])}"
+                    + (" · no KV warmup" if name.endswith("-no-kv") else "")
                 ),
                 "kl32": float(best["kl32"]),
                 "kind": "new_raw",
@@ -445,119 +445,110 @@ def status_text(payload: dict[str, Any]) -> tuple[str, int, int]:
 def render(payload: dict[str, Any]) -> None:
     candidates = validation_candidates(payload)
     finals = find_final_summaries(payload)
-    status, _, _ = status_text(payload)
+    campaign = payload["training_host"]["campaign"]
+    queued = payload["training_host"]["queued_final"]
+    complete_finals = bool(campaign.get("complete") and queued.get("complete") and finals)
 
-    height = max(7.5, 4.2 + 0.48 * max(5, len(candidates)))
-    fig = plt.figure(figsize=(15.5, height))
-    grid = fig.add_gridspec(2, 2, width_ratios=(2.15, 1.0), height_ratios=(1.05, 1.0))
-    ax = fig.add_subplot(grid[:, 0])
-    status_ax = fig.add_subplot(grid[0, 1])
-    final_ax = fig.add_subplot(grid[1, 1])
-
-    colors = {
-        "legacy": "#8b5cf6",
-        "new_raw": "#60a5fa",
-        "new_scaled": "#16a34a",
-    }
-    ordered = sorted(candidates, key=lambda row: row["reduction_vs_ridge_percent"])
-    y = list(range(len(ordered)))
-    values = [row["reduction_vs_ridge_percent"] for row in ordered]
-    bar_colors = [colors[row["kind"]] for row in ordered]
-    bars = ax.barh(y, values, color=bar_colors, edgecolor="white", linewidth=1.0)
-    ax.axvline(0, color="#334155", linewidth=1.4)
-    ax.set_yticks(y, [row["label"] for row in ordered], fontsize=9.5)
-    ax.set_xlabel("KL32 reduction versus static ridge (%)  → better", fontsize=11)
-    ax.set_title(
-        "Frozen n=32 validation: relative performance of completed candidates",
-        fontsize=15,
-        fontweight="bold",
-        pad=14,
-    )
-    ax.grid(axis="x", alpha=0.25)
-    ax.set_axisbelow(True)
-    if values:
-        span = max(1.0, max(abs(value) for value in values))
-        ax.set_xlim(min(-0.8, min(values) - 0.16 * span), max(5.8, max(values) + 0.38 * span))
-    for bar, row in zip(bars, ordered):
-        value = row["reduction_vs_ridge_percent"]
-        x = value + (0.08 if value >= 0 else -0.08)
-        alignment = "left" if value >= 0 else "right"
-        ax.text(
-            x,
-            bar.get_y() + bar.get_height() / 2,
-            f"{value:+.2f}%  ·  KL={row['kl32']:.6f}",
-            va="center",
-            ha=alignment,
-            fontsize=9,
-            fontweight="bold" if row == min(candidates, key=lambda item: item["kl32"]) else "normal",
-        )
-    ax.text(
-        0.01,
-        -0.105,
-        "All bars use the same frozen validation split. Scale and checkpoint selection occur on this split; this is not final-set evidence.",
-        transform=ax.transAxes,
-        fontsize=9,
-        color="#475569",
-    )
-
-    status_ax.axis("off")
-    status_ax.set_title("Live campaign status", loc="left", fontsize=14, fontweight="bold")
-    status_ax.text(
-        0.0,
-        0.92,
-        status,
-        va="top",
-        ha="left",
-        fontsize=10.5,
-        family="monospace",
-        linespacing=1.35,
-        bbox={"boxstyle": "round,pad=0.6", "facecolor": "#f8fafc", "edgecolor": "#cbd5e1"},
-    )
-
-    final_ax.set_title("Untouched final-set evidence", loc="left", fontsize=14, fontweight="bold")
-    if not finals:
-        final_ax.axis("off")
-        final_ax.text(
-            0.0,
-            0.78,
-            "No tuned-candidate final has completed yet.\n\nThe legacy rank-8 α=0.25 n=28 final is queued.\nThe improved campaign will also run two n=28 finals.\n\nValidation and final KL32 are kept in separate panels because their sample sets differ.",
-            va="top",
-            fontsize=10.5,
-            linespacing=1.45,
-            bbox={"boxstyle": "round,pad=0.6", "facecolor": "#fff7ed", "edgecolor": "#fdba74"},
-        )
-    else:
+    if complete_finals:
         rows = []
         for record in finals:
             summary = record["summary"]
-            for key, label, color in (
-                ("direct_kl32", "Direct", "#64748b"),
-                ("ridge_kl32", "Ridge", "#334155"),
-                ("residual_kl32", "Ridge + NN", "#16a34a"),
-            ):
-                if summary.get(key) is not None:
-                    rows.append((f"{record['group']}\n{label}", float(summary[key]), color))
-        if rows:
-            labels, values_final, colors_final = zip(*rows)
-            positions = list(range(len(rows)))
-            final_ax.barh(positions, values_final, color=colors_final)
-            final_ax.set_yticks(positions, labels, fontsize=8.5)
-            final_ax.invert_yaxis()
-            final_ax.set_xlabel("Final KL32 ↓")
-            final_ax.grid(axis="x", alpha=0.25)
-            for position, value in zip(positions, values_final):
-                final_ax.text(value, position, f" {value:.6f}", va="center", fontsize=8.5)
-        else:
-            final_ax.axis("off")
-            final_ax.text(0.0, 0.8, "Final artifacts exist but contain no recognized KL32 fields.")
+            ridge = summary.get("ridge_kl32")
+            residual = summary.get("residual_kl32")
+            if ridge is None or residual is None:
+                continue
+            path = str(record.get("path", ""))
+            if "replication-offset28" in path:
+                label = "Tuned NN · independent final set B · n=28"
+            elif record["group"] == "Improved campaign":
+                label = "Tuned NN · comparable final set A · n=28"
+            else:
+                label = "Legacy NN · comparable final set A · n=28"
+            rows.append(
+                {
+                    "label": label,
+                    "kl32": float(residual),
+                    "reduction_vs_ridge_percent": 100.0 * (float(ridge) - float(residual)) / float(ridge),
+                    "kind": "legacy" if record["group"].startswith("Legacy") else "new_scaled",
+                }
+            )
+        title = "Qwen3-30B KV-cache transfer: untouched final results"
+        subtitle = "Improvement over static ridge on each final set · higher is better"
+        note = "Final set A supports a paired tuned-vs-legacy comparison. Set B independently tests tuned-NN generalization."
+    else:
+        rows = candidates
+        title = "Qwen3-30B KV-cache transfer: validation performance"
+        subtitle = (
+            f"Improvement over static ridge (KL32={RIDGE_VALIDATION_KL32:.6f}) "
+            "on the same frozen n=32 split · higher is better"
+        )
+        note = (
+            "Validation chooses the checkpoint and residual scale. These bars are not final-set evidence; "
+            "untouched n=28 finals are still pending."
+        )
 
-    fig.suptitle(
-        "Qwen3-30B Instruct → Thinking · Ridge + rollout-residual live performance",
-        fontsize=19,
-        fontweight="bold",
-        y=0.995,
+    ordered = sorted(rows, key=lambda row: row["reduction_vs_ridge_percent"], reverse=True)
+    height = max(7.0, 3.1 + 0.52 * max(4, len(ordered)))
+    fig, ax = plt.subplots(figsize=(14.5, height))
+    colors = {"legacy": "#8b5cf6", "new_raw": "#60a5fa", "new_scaled": "#16a34a"}
+    y = list(range(len(ordered)))
+    values = [row["reduction_vs_ridge_percent"] for row in ordered]
+    bars = ax.barh(
+        y,
+        values,
+        color=[colors[row["kind"]] for row in ordered],
+        edgecolor="#ffffff",
+        linewidth=1.2,
+        height=0.72,
     )
-    fig.subplots_adjust(top=0.93, left=0.24, right=0.97, bottom=0.11, wspace=0.28, hspace=0.30)
+    ax.invert_yaxis()
+    ax.axvline(0, color="#334155", linewidth=1.3)
+    ax.set_yticks(y, [row["label"] for row in ordered], fontsize=10)
+    ax.set_xlabel("Improvement over static ridge (%)  →", fontsize=12, labelpad=10)
+    ax.grid(axis="x", alpha=0.22)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    if values:
+        low = min(-0.4, min(values) - 0.5)
+        high = max(8.0, max(values) + 1.1)
+        ax.set_xlim(low, high)
+    for index, (bar, row) in enumerate(zip(bars, ordered, strict=True)):
+        value = row["reduction_vs_ridge_percent"]
+        ax.text(
+            value + (0.12 if value >= 0 else -0.12),
+            bar.get_y() + bar.get_height() / 2,
+            f"{value:+.2f}%" + ("  ★ BEST" if index == 0 else ""),
+            va="center",
+            ha="left" if value >= 0 else "right",
+            fontsize=9.5,
+            fontweight="bold" if index == 0 else "normal",
+            color="#0f172a",
+        )
+
+    grid_done = sum(row.get("status") == "complete" for row in campaign.get("grid", []))
+    scale_done = sum(
+        (row.get("progress") or {}).get("status") == "complete"
+        for row in campaign.get("scale_evals", [])
+    )
+    final_status = "FINAL RESULTS COMPLETE" if complete_finals else "FINAL TESTS PENDING"
+    updated = datetime.fromisoformat(payload["updated_at_utc"].replace("Z", "+00:00")).strftime(
+        "%Y-%m-%d %H:%M UTC"
+    )
+    fig.suptitle(title, fontsize=20, fontweight="bold", y=0.985)
+    fig.text(0.5, 0.947, subtitle, ha="center", fontsize=11.5, color="#334155")
+    fig.text(
+        0.5,
+        0.913,
+        f"{final_status}   •   training arms {grid_done}/{GRID_TOTAL}   •   "
+        f"scale evaluations {scale_done}   •   updated {updated}",
+        ha="center",
+        fontsize=10.5,
+        fontweight="bold",
+        color="#9a3412" if not complete_finals else "#166534",
+        bbox={"boxstyle": "round,pad=0.35", "facecolor": "#fff7ed", "edgecolor": "#fed7aa"},
+    )
+    fig.text(0.5, 0.025, note, ha="center", fontsize=9.5, color="#475569")
+    fig.subplots_adjust(top=0.87, left=0.34, right=0.95, bottom=0.09)
 
     for path, image_format in ((PNG_PATH, "png"), (SVG_PATH, "svg")):
         temporary = path.with_name(f".{path.name}.tmp")
@@ -579,17 +570,6 @@ def write_data(payload: dict[str, Any]) -> None:
     temporary = DATA_PATH.with_name(f".{DATA_PATH.name}.tmp")
     temporary.write_text(json.dumps(enriched, indent=2, sort_keys=True) + "\n")
     os.replace(temporary, DATA_PATH)
-
-
-def render_result_graphs() -> None:
-    if not RESULT_GRAPH_SCRIPT.is_file():
-        return
-    subprocess.run(
-        [sys.executable, str(RESULT_GRAPH_SCRIPT)],
-        cwd=HERE.parents[2],
-        check=True,
-        stdout=subprocess.DEVNULL,
-    )
 
 
 def analyze_final_acceptance() -> None:
@@ -623,7 +603,6 @@ def update_once(args: argparse.Namespace) -> dict[str, Any]:
     write_data(payload)
     analyze_final_acceptance()
     render(payload)
-    render_result_graphs()
     return payload
 
 
@@ -638,7 +617,6 @@ def main() -> int:
         payload = json.loads(DATA_PATH.read_text())
         analyze_final_acceptance()
         render(payload)
-        render_result_graphs()
         print(PNG_PATH)
         return 0
 

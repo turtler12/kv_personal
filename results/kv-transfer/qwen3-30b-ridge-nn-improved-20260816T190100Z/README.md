@@ -1,6 +1,6 @@
 # Qwen3-30B improved ridge-residual live performance
 
-This directory tracks the running `qwen3-30b-ridge-nn-improved-20260816T190100Z` campaign.
+This directory tracks the running `qwen3-30b-ridge-nn-improved-20260816T190100Z` campaign with one continuously updated, clearly labeled performance graph.
 
 - [`live-performance.png`](live-performance.png): current graph.
 - [`live-performance.svg`](live-performance.svg): vector graph.
@@ -18,7 +18,7 @@ and
 
 The validation panel only compares candidates measured on the same frozen 32-sample split. Grid arms use their best recorded validation checkpoint. Scale-evaluated candidates use their selected residual scale. These are selection results, not unbiased final estimates.
 
-Untouched final-set results are shown in a separate panel when they become available. The updater never compares absolute KL32 across different sample sets.
+While finals are pending, the graph shows validation improvement over the static-ridge baseline. Once all required finals complete, the same graph switches to improvement over ridge on each untouched final set. It never compares absolute KL32 across different sample sets.
 
 Refresh once:
 
