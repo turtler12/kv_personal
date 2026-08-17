@@ -4,7 +4,7 @@
     "alive": false,
     "complete": false,
     "failed": false,
-    "observed_at_utc": "2026-08-17T07:18:10.902997+00:00",
+    "observed_at_utc": "2026-08-17T18:06:13.471709+00:00",
     "report": {
       "case_count": 40,
       "case_scores": [
@@ -2799,16 +2799,77 @@
         {
           "best_validation": {
             "base_mode": "ridge",
-            "kl32": 0.011244773864746094,
+            "kl32": 0.011101722717285156,
             "residual_scale": 1.0,
             "split": "val",
-            "step": 40,
-            "top1": 0.9384765625
+            "step": 80,
+            "top1": 0.9443359375
           },
           "name": "r12-lr1e-4",
+          "status": "complete",
+          "step": 120,
+          "summary": {
+            "base_mode": "ridge",
+            "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+            "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+            "rank": 12,
+            "residual_better_samples": null,
+            "residual_kind": "linear",
+            "residual_scale": 1.0,
+            "ridge_better_samples": null,
+            "source_device": "cuda:0",
+            "step": 120,
+            "target_device": "cuda:1",
+            "ties": null,
+            "validation_delta_kl32": null,
+            "validation_delta_kl32_se": null,
+            "validation_kl32": 0.011258125305175781,
+            "validation_kl32_se": 0.0,
+            "validation_ridge_kl32": null,
+            "validation_top1": 0.9404296875
+          },
+          "total_steps": 120
+        },
+        {
+          "best_validation": null,
+          "name": "r12-lr1e-4-no-kv",
           "status": "running",
-          "step": 64,
+          "step": 19,
           "summary": null,
+          "total_steps": 120
+        },
+        {
+          "best_validation": {
+            "base_mode": "ridge",
+            "kl32": 0.010989189147949219,
+            "residual_scale": 1.0,
+            "split": "val",
+            "step": 120,
+            "top1": 0.939453125
+          },
+          "name": "r12-lr3e-4",
+          "status": "complete",
+          "step": 120,
+          "summary": {
+            "base_mode": "ridge",
+            "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+            "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+            "rank": 12,
+            "residual_better_samples": null,
+            "residual_kind": "linear",
+            "residual_scale": 1.0,
+            "ridge_better_samples": null,
+            "source_device": "cuda:0",
+            "step": 120,
+            "target_device": "cuda:1",
+            "ties": null,
+            "validation_delta_kl32": null,
+            "validation_delta_kl32_se": null,
+            "validation_kl32": 0.010989189147949219,
+            "validation_kl32_se": 0.0,
+            "validation_ridge_kl32": null,
+            "validation_top1": 0.939453125
+          },
           "total_steps": 120
         },
         {
@@ -2842,6 +2903,108 @@
             "validation_kl32_se": 0.0,
             "validation_ridge_kl32": null,
             "validation_top1": 0.939453125
+          },
+          "total_steps": 120
+        },
+        {
+          "best_validation": {
+            "base_mode": "ridge",
+            "kl32": 0.011321067810058594,
+            "residual_scale": 1.0,
+            "split": "val",
+            "step": 80,
+            "top1": 0.9404296875
+          },
+          "name": "r16-lr1e-4",
+          "status": "complete",
+          "step": 120,
+          "summary": {
+            "base_mode": "ridge",
+            "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+            "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+            "rank": 16,
+            "residual_better_samples": null,
+            "residual_kind": "linear",
+            "residual_scale": 1.0,
+            "ridge_better_samples": null,
+            "source_device": "cuda:0",
+            "step": 120,
+            "target_device": "cuda:1",
+            "ties": null,
+            "validation_delta_kl32": null,
+            "validation_delta_kl32_se": null,
+            "validation_kl32": 0.011480331420898438,
+            "validation_kl32_se": 0.0,
+            "validation_ridge_kl32": null,
+            "validation_top1": 0.935546875
+          },
+          "total_steps": 120
+        },
+        {
+          "best_validation": {
+            "base_mode": "ridge",
+            "kl32": 0.01133584976196289,
+            "residual_scale": 1.0,
+            "split": "val",
+            "step": 120,
+            "top1": 0.9423828125
+          },
+          "name": "r16-lr3e-4",
+          "status": "complete",
+          "step": 120,
+          "summary": {
+            "base_mode": "ridge",
+            "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+            "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+            "rank": 16,
+            "residual_better_samples": null,
+            "residual_kind": "linear",
+            "residual_scale": 1.0,
+            "ridge_better_samples": null,
+            "source_device": "cuda:0",
+            "step": 120,
+            "target_device": "cuda:1",
+            "ties": null,
+            "validation_delta_kl32": null,
+            "validation_delta_kl32_se": null,
+            "validation_kl32": 0.01133584976196289,
+            "validation_kl32_se": 0.0,
+            "validation_ridge_kl32": null,
+            "validation_top1": 0.9423828125
+          },
+          "total_steps": 120
+        },
+        {
+          "best_validation": {
+            "base_mode": "ridge",
+            "kl32": 0.011324405670166016,
+            "residual_scale": 1.0,
+            "split": "val",
+            "step": 120,
+            "top1": 0.9404296875
+          },
+          "name": "r16-lr3e-5",
+          "status": "complete",
+          "step": 120,
+          "summary": {
+            "base_mode": "ridge",
+            "mapper_digest": "4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b",
+            "mapper_path": "/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors",
+            "rank": 16,
+            "residual_better_samples": null,
+            "residual_kind": "linear",
+            "residual_scale": 1.0,
+            "ridge_better_samples": null,
+            "source_device": "cuda:0",
+            "step": 120,
+            "target_device": "cuda:1",
+            "ties": null,
+            "validation_delta_kl32": null,
+            "validation_delta_kl32_se": null,
+            "validation_kl32": 0.011324405670166016,
+            "validation_kl32_se": 0.0,
+            "validation_ridge_kl32": null,
+            "validation_top1": 0.9404296875
           },
           "total_steps": 120
         },
@@ -2949,11 +3112,6 @@
         }
       ],
       "log_tail": [
-        "[2026-08-16T19:11:57Z] START scale_eval=legacy-r8 rank=8 step=70",
-        "[2026-08-16T19:47:56Z] DONE scale_eval=legacy-r8",
-        "[2026-08-16T19:47:56Z] START scale_eval=legacy-r4 rank=4 step=40",
-        "[2026-08-16T20:23:43Z] DONE scale_eval=legacy-r4",
-        "[2026-08-16T20:23:43Z] START scale_eval=legacy-r16 rank=16 step=40",
         "[2026-08-16T20:58:59Z] DONE scale_eval=legacy-r16",
         "[2026-08-16T20:58:59Z] START train=r8-lr3e-5 rank=8 lr=3e-5 kv_warmup=12",
         "[2026-08-16T23:18:01Z] DONE train=r8-lr3e-5",
@@ -2963,7 +3121,17 @@
         "[2026-08-17T03:55:28Z] DONE train=r8-lr3e-4",
         "[2026-08-17T03:55:28Z] START train=r12-lr3e-5 rank=12 lr=3e-5 kv_warmup=12",
         "[2026-08-17T06:12:59Z] DONE train=r12-lr3e-5",
-        "[2026-08-17T06:12:59Z] START train=r12-lr1e-4 rank=12 lr=1e-4 kv_warmup=12"
+        "[2026-08-17T06:12:59Z] START train=r12-lr1e-4 rank=12 lr=1e-4 kv_warmup=12",
+        "[2026-08-17T08:30:39Z] DONE train=r12-lr1e-4",
+        "[2026-08-17T08:30:39Z] START train=r12-lr3e-4 rank=12 lr=3e-4 kv_warmup=12",
+        "[2026-08-17T10:47:29Z] DONE train=r12-lr3e-4",
+        "[2026-08-17T10:47:29Z] START train=r16-lr3e-5 rank=16 lr=3e-5 kv_warmup=12",
+        "[2026-08-17T13:07:32Z] DONE train=r16-lr3e-5",
+        "[2026-08-17T13:07:32Z] START train=r16-lr1e-4 rank=16 lr=1e-4 kv_warmup=12",
+        "[2026-08-17T15:26:34Z] DONE train=r16-lr1e-4",
+        "[2026-08-17T15:26:34Z] START train=r16-lr3e-4 rank=16 lr=3e-4 kv_warmup=12",
+        "[2026-08-17T17:43:21Z] DONE train=r16-lr3e-4",
+        "[2026-08-17T17:43:21Z] START train=r12-lr1e-4-no-kv rank=12 lr=1e-4 kv_warmup=0"
       ],
       "root": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z",
       "scale_evals": [
@@ -3132,7 +3300,7 @@
       ],
       "selection": null
     },
-    "observed_at_utc": "2026-08-17T07:18:09.960111+00:00",
+    "observed_at_utc": "2026-08-17T18:06:12.577322+00:00",
     "queued_final": {
       "alive": true,
       "complete": false,
@@ -3141,7 +3309,7 @@
       "root": "/home/ubuntu/kv-runs/qwen3-30b-legacy-r8-alpha025-final-n28-20260816T222900Z"
     }
   },
-  "updated_at_utc": "2026-08-17T07:18:11.026241+00:00",
+  "updated_at_utc": "2026-08-17T18:06:13.570604+00:00",
   "validation_candidates": [
     {
       "id": "grid:r8-lr3e-4",
@@ -3151,6 +3319,30 @@
       "name": "r8-lr3e-4",
       "rank": 8,
       "reduction_vs_ridge_percent": 6.898367561874671,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "step": 80
+    },
+    {
+      "id": "grid:r12-lr3e-4",
+      "kind": "new_raw",
+      "kl32": 0.010989189147949219,
+      "label": "New r12 \u00b7 lr=3e-4 \u00b7 raw \u03b1=1 \u00b7 step 120",
+      "name": "r12-lr3e-4",
+      "rank": 12,
+      "reduction_vs_ridge_percent": 6.64722323490096,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "step": 120
+    },
+    {
+      "id": "grid:r12-lr1e-4",
+      "kind": "new_raw",
+      "kl32": 0.011101722717285156,
+      "label": "New r12 \u00b7 lr=1e-4 \u00b7 raw \u03b1=1 \u00b7 step 80",
+      "name": "r12-lr1e-4",
+      "rank": 12,
+      "reduction_vs_ridge_percent": 5.691254506420383,
       "scale": 1.0,
       "source": "best checkpoint on frozen validation split",
       "step": 80
@@ -3187,6 +3379,42 @@
       "name": "r8-lr1e-4",
       "rank": 8,
       "reduction_vs_ridge_percent": 4.188439259529307,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "step": 120
+    },
+    {
+      "id": "grid:r16-lr1e-4",
+      "kind": "new_raw",
+      "kl32": 0.011321067810058594,
+      "label": "New r16 \u00b7 lr=1e-4 \u00b7 raw \u03b1=1 \u00b7 step 80",
+      "name": "r16-lr1e-4",
+      "rank": 16,
+      "reduction_vs_ridge_percent": 3.827925628873496,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "step": 80
+    },
+    {
+      "id": "grid:r16-lr3e-5",
+      "kind": "new_raw",
+      "kl32": 0.011324405670166016,
+      "label": "New r16 \u00b7 lr=3e-5 \u00b7 raw \u03b1=1 \u00b7 step 120",
+      "name": "r16-lr3e-5",
+      "rank": 16,
+      "reduction_vs_ridge_percent": 3.799570624215174,
+      "scale": 1.0,
+      "source": "best checkpoint on frozen validation split",
+      "step": 120
+    },
+    {
+      "id": "grid:r16-lr3e-4",
+      "kind": "new_raw",
+      "kl32": 0.01133584976196289,
+      "label": "New r16 \u00b7 lr=3e-4 \u00b7 raw \u03b1=1 \u00b7 step 120",
+      "name": "r16-lr3e-4",
+      "rank": 16,
+      "reduction_vs_ridge_percent": 3.702353465386641,
       "scale": 1.0,
       "source": "best checkpoint on frozen validation split",
       "step": 120

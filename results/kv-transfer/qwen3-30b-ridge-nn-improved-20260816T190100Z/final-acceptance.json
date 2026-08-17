@@ -1,0 +1,27 @@
+{
+  "missing_requirements": [
+    "improved_campaign_COMPLETE",
+    "legacy_final_COMPLETE",
+    "selection.json",
+    "final-comparable-offset0/final_summary.json",
+    "final-replication-offset28/final_summary.json",
+    "legacy-final/final_summary.json"
+  ],
+  "observed_at_utc": "2026-08-17T18:06:13.570604+00:00",
+  "progress": {
+    "active_grid_arm": {
+      "name": "r12-lr1e-4-no-kv",
+      "step": 19,
+      "total_steps": 120
+    },
+    "completed_grid_arms": 9,
+    "total_grid_arms": 10
+  },
+  "recommended_llama_strategy": "pending_final_evidence",
+  "schema_version": "qwen3-30b-tuned-nn-final-acceptance/v1",
+  "selection_provenance": null,
+  "source_snapshot": "/Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/live-performance-data.json",
+  "status": "blocked",
+  "validation_used_for_final_verdict": false,
+  "verdict": "pending_final_evidence"
+}

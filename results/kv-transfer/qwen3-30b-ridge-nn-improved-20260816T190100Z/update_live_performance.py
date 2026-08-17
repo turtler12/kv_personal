@@ -32,6 +32,7 @@ GRAPH_MIRRORS = {
     SVG_PATH: GRAPH_DIR / "qwen3-30b-ridge-nn-live-performance.svg",
 }
 RESULT_GRAPH_SCRIPT = GRAPH_DIR / "generate_result_graphs.py"
+FINAL_ACCEPTANCE_SCRIPT = HERE / "analyze_final_acceptance.py"
 
 DEFAULT_TRAINING_HOST = "ubuntu@192.222.52.220"
 DEFAULT_FUNCTIONAL_HOST = "ubuntu@192.222.53.114"
@@ -79,7 +80,8 @@ def final_records(root):
     for path in sorted(root.rglob("final_summary.json")):
         payload = read_json(path)
         if payload is not None:
-            records.append({"path": str(path), "summary": payload})
+            samples = read_json(path.with_name("final_samples.json"))
+            records.append({"path": str(path), "summary": payload, "samples": samples})
             seen.add(path.parent)
     for path in sorted(root.rglob("progress.json")):
         payload = read_json(path)
@@ -580,6 +582,17 @@ def render_result_graphs() -> None:
     )
 
 
+def analyze_final_acceptance() -> None:
+    if not FINAL_ACCEPTANCE_SCRIPT.is_file():
+        return
+    subprocess.run(
+        [sys.executable, str(FINAL_ACCEPTANCE_SCRIPT)],
+        cwd=HERE.parents[2],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+
+
 def is_terminal(payload: dict[str, Any]) -> bool:
     campaign = payload["training_host"]["campaign"]
     queued = payload["training_host"]["queued_final"]
@@ -598,6 +611,7 @@ def is_terminal(payload: dict[str, Any]) -> bool:
 def update_once(args: argparse.Namespace) -> dict[str, Any]:
     payload = collect(args)
     write_data(payload)
+    analyze_final_acceptance()
     render(payload)
     render_result_graphs()
     return payload
@@ -612,6 +626,7 @@ def main() -> int:
 
     if args.render_existing:
         payload = json.loads(DATA_PATH.read_text())
+        analyze_final_acceptance()
         render(payload)
         render_result_graphs()
         print(PNG_PATH)

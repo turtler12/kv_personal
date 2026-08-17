@@ -6,6 +6,9 @@ This directory tracks the running `qwen3-30b-ridge-nn-improved-20260816T190100Z`
 - [`live-performance.svg`](live-performance.svg): vector graph.
 - [`live-performance-data.json`](live-performance-data.json): latest machine-readable snapshot.
 - [`update_live_performance.py`](update_live_performance.py): read-only remote collector and renderer.
+- [`final-acceptance.md`](final-acceptance.md): automatic final verdict, or the exact blockers while finals are pending.
+- [`final-acceptance.json`](final-acceptance.json): machine-readable paired final analysis.
+- [`analyze_final_acceptance.py`](analyze_final_acceptance.py): public final-verdict interface.
 - [`run_campaign.sh`](run_campaign.sh): frozen remote campaign launcher.
 
 Each refresh also saves discoverable copies at
@@ -31,3 +34,12 @@ python3 results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/update_
 ```
 
 The updater only reads the two experiment hosts over SSH. It writes canonical and top-level graph files atomically so a viewer never sees a partially rendered artifact.
+
+Require a completed final verdict from the current snapshot:
+
+```bash
+python3 results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/analyze_final_acceptance.py \
+  --require-complete
+```
+
+This returns exit code 2 while required final artifacts are absent. A complete verdict requires two disjoint improved-candidate n=28 finals, the comparable legacy n=28 final, matching per-sample artifacts, and paired 95% intervals. Validation metrics are provenance only and never enter the final verdict.
