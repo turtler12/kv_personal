@@ -108,11 +108,20 @@ if grid_root.is_dir():
     for run in sorted(path for path in grid_root.iterdir() if path.is_dir()):
         progress = read_json(run / "progress.json") or {}
         validation = []
+        training_kv_mse = []
         try:
             for line in (run / "metrics.jsonl").read_text().splitlines():
                 row = json.loads(line)
                 if row.get("split") == "val":
                     validation.append(row)
+                elif row.get("split") == "train" and row.get("kv_mse") is not None:
+                    training_kv_mse.append(
+                        {
+                            "step": int(row["step"]),
+                            "kv_mse": float(row["kv_mse"]),
+                            "lr": row.get("lr"),
+                        }
+                    )
         except (FileNotFoundError, json.JSONDecodeError, OSError):
             pass
         best = min(
@@ -129,6 +138,7 @@ if grid_root.is_dir():
                 "summary": progress.get("summary"),
                 "best_validation": best,
                 "validation_history": validation,
+                "training_kv_mse_history": training_kv_mse,
             }
         )
 
@@ -425,6 +435,40 @@ def validation_trajectories(payload: dict[str, Any]) -> list[dict[str, Any]]:
     return series
 
 
+def training_kv_mse_trajectories(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return per-step KV-MSE warmup histories for each grid arm.
+
+    KV-MSE was logged only while it was the training objective. Most arms used
+    it for steps 1-12, then switched to rollout KL32. The no-KV-warmup ablation
+    therefore has no points and is retained explicitly as unavailable.
+    """
+
+    series = []
+    for row in payload["training_host"]["campaign"].get("grid", []):
+        name = row["name"]
+        rank_match = re.match(r"r(\d+)-", name)
+        rank = int(rank_match.group(1)) if rank_match else int((row.get("summary") or {})["rank"])
+        points = [
+            {"step": int(point["step"]), "kv_mse": float(point["kv_mse"])}
+            for point in sorted(
+                row.get("training_kv_mse_history", []), key=lambda point: int(point["step"])
+            )
+            if point.get("kv_mse") is not None
+        ]
+        series.append(
+            {
+                "name": name,
+                "label": (
+                    f"r{rank} · lr={readable_lr(name)}"
+                    + (" · no KV warmup" if name.endswith("-no-kv") else "")
+                ),
+                "rank": rank,
+                "points": points,
+            }
+        )
+    return series
+
+
 def find_final_summaries(payload: dict[str, Any]) -> list[dict[str, Any]]:
     records = []
     for group, container in (
@@ -532,18 +576,25 @@ def render(payload: dict[str, Any]) -> None:
     else:
         rows = candidates
         trajectories = validation_trajectories(payload)
-        title = "Qwen3-30B KV-cache transfer: validation trajectories"
+        title = "Qwen3-30B KV-cache transfer: training and validation trajectories"
         subtitle = (
             f"Training step vs improvement over static ridge (KL32={RIDGE_VALIDATION_KL32:.6f}) "
             "on the same frozen n=32 split"
         )
         note = (
             "Lines show raw α=1 checkpoint histories. Stars show exact scale-selected points; legacy models "
-            "have point-only n=32 evaluations. Untouched n=28 finals are pending."
+            "have point-only n=32 evaluations.\nKV-MSE exists only for steps 1–12 warmup; the no-KV arm "
+            "has no KV-MSE. Untouched n=28 finals are pending."
         )
 
     if trajectories is not None:
-        fig, ax = plt.subplots(figsize=(15.5, 8.8))
+        kv_mse_series = training_kv_mse_trajectories(payload)
+        has_kv_mse = any(row["points"] for row in kv_mse_series)
+        if has_kv_mse:
+            fig, (ax, kv_ax) = plt.subplots(2, 1, figsize=(15.5, 11.5))
+        else:
+            fig, ax = plt.subplots(figsize=(15.5, 8.8))
+            kv_ax = None
         rank_colors = {4: "#7c3aed", 8: "#2563eb", 12: "#16a34a", 16: "#ea580c"}
         line_styles = {"3e-5": ":", "1e-4": "-", "3e-4": "--"}
         best = min(trajectories, key=lambda row: row["kl32"], default=None)
@@ -612,6 +663,7 @@ def render(payload: dict[str, Any]) -> None:
         ax.grid(alpha=0.22)
         ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False)
+        ax.set_title("A. Validation rollout quality", loc="left", fontsize=11, fontweight="bold")
         ax.legend(
             loc="center left",
             bbox_to_anchor=(1.01, 0.5),
@@ -619,6 +671,50 @@ def render(payload: dict[str, Any]) -> None:
             frameon=False,
             handlelength=3.0,
         )
+
+        if kv_ax is not None:
+            rank_markers = {8: "o", 12: "s", 16: "^"}
+            for row in kv_mse_series:
+                if not row["points"]:
+                    continue
+                name = row["name"]
+                lr = readable_lr(name)
+                linestyle = "-." if name.endswith("-no-kv") else line_styles.get(lr, "-")
+                kv_ax.plot(
+                    [point["step"] for point in row["points"]],
+                    [point["kv_mse"] for point in row["points"]],
+                    color=rank_colors.get(int(row["rank"]), "#64748b"),
+                    linestyle=linestyle,
+                    marker=rank_markers.get(int(row["rank"]), "o"),
+                    markevery=2,
+                    markersize=3.5,
+                    linewidth=1.6,
+                    alpha=0.72,
+                    label=row["label"],
+                )
+            kv_steps = {
+                point["step"] for row in kv_mse_series for point in row["points"]
+            }
+            kv_ax.set_xlabel("Training step", fontsize=12, labelpad=8)
+            kv_ax.set_ylabel("Training KV-MSE  ↓", fontsize=12, labelpad=8)
+            kv_ax.set_xticks(sorted(kv_steps))
+            kv_ax.set_xlim(min(kv_steps) - 0.5, max(kv_steps) + 0.5)
+            kv_ax.grid(alpha=0.22)
+            kv_ax.set_axisbelow(True)
+            kv_ax.spines[["top", "right"]].set_visible(False)
+            kv_ax.set_title(
+                "B. KV-MSE warmup loss (steps 1–12)",
+                loc="left",
+                fontsize=11,
+                fontweight="bold",
+            )
+            kv_ax.legend(
+                loc="center left",
+                bbox_to_anchor=(1.01, 0.5),
+                fontsize=7.8,
+                frameon=False,
+                handlelength=3.0,
+            )
     else:
         ordered = sorted(rows, key=lambda row: row["reduction_vs_ridge_percent"], reverse=True)
         height = max(7.0, 3.1 + 0.52 * max(4, len(ordered)))
@@ -682,7 +778,10 @@ def render(payload: dict[str, Any]) -> None:
     )
     fig.text(0.5, 0.025, note, ha="center", fontsize=9.5, color="#475569")
     if trajectories is not None:
-        fig.subplots_adjust(top=0.86, left=0.10, right=0.69, bottom=0.12)
+        if kv_ax is not None:
+            fig.subplots_adjust(top=0.86, left=0.10, right=0.69, bottom=0.10, hspace=0.38)
+        else:
+            fig.subplots_adjust(top=0.86, left=0.10, right=0.69, bottom=0.12)
     else:
         fig.subplots_adjust(top=0.87, left=0.34, right=0.95, bottom=0.09)
 
@@ -703,6 +802,7 @@ def write_data(payload: dict[str, Any]) -> None:
     enriched = dict(payload)
     enriched["validation_candidates"] = validation_candidates(payload)
     enriched["validation_trajectories"] = validation_trajectories(payload)
+    enriched["training_kv_mse_trajectories"] = training_kv_mse_trajectories(payload)
     enriched["final_records"] = find_final_summaries(payload)
     temporary = DATA_PATH.with_name(f".{DATA_PATH.name}.tmp")
     temporary.write_text(json.dumps(enriched, indent=2, sort_keys=True) + "\n")
