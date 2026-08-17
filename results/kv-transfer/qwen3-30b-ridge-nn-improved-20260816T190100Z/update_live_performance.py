@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -30,6 +31,7 @@ GRAPH_MIRRORS = {
     PNG_PATH: GRAPH_DIR / "qwen3-30b-ridge-nn-live-performance.png",
     SVG_PATH: GRAPH_DIR / "qwen3-30b-ridge-nn-live-performance.svg",
 }
+RESULT_GRAPH_SCRIPT = GRAPH_DIR / "generate_result_graphs.py"
 
 DEFAULT_TRAINING_HOST = "ubuntu@192.222.52.220"
 DEFAULT_FUNCTIONAL_HOST = "ubuntu@192.222.53.114"
@@ -567,6 +569,17 @@ def write_data(payload: dict[str, Any]) -> None:
     os.replace(temporary, DATA_PATH)
 
 
+def render_result_graphs() -> None:
+    if not RESULT_GRAPH_SCRIPT.is_file():
+        return
+    subprocess.run(
+        [sys.executable, str(RESULT_GRAPH_SCRIPT)],
+        cwd=HERE.parents[2],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+
+
 def is_terminal(payload: dict[str, Any]) -> bool:
     campaign = payload["training_host"]["campaign"]
     queued = payload["training_host"]["queued_final"]
@@ -586,6 +599,7 @@ def update_once(args: argparse.Namespace) -> dict[str, Any]:
     payload = collect(args)
     write_data(payload)
     render(payload)
+    render_result_graphs()
     return payload
 
 
@@ -599,6 +613,7 @@ def main() -> int:
     if args.render_existing:
         payload = json.loads(DATA_PATH.read_text())
         render(payload)
+        render_result_graphs()
         print(PNG_PATH)
         return 0
 
