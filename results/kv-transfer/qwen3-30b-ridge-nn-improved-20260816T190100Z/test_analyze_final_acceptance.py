@@ -86,6 +86,14 @@ def complete_payload() -> dict:
                     "step": 80,
                     "residual_scale": 0.25,
                 },
+                "protocol_hotfix": {
+                    "schema_version": "kv-transfer-live-protocol-hotfix/v1",
+                    "pre_hotfix_sha256": "a" * 64,
+                    "deployed_sha256": "b" * 64,
+                    "py_compile_passed": True,
+                    "packaged_checkpoint_smoke_passed": True,
+                    "active_grid_process_unmodified": True,
+                },
                 "grid": [{"status": "complete"}] * 10,
                 "finals": [comparable, replication],
             },
@@ -239,6 +247,15 @@ class FinalAcceptanceTests(unittest.TestCase):
         result = ANALYSIS.analyze(payload)
         self.assertEqual(result["status"], "invalid")
         self.assertIn("checkpoint step", result["error"])
+
+    def test_unverified_live_hotfix_is_invalid(self) -> None:
+        payload = complete_payload()
+        payload["training_host"]["campaign"]["protocol_hotfix"][
+            "packaged_checkpoint_smoke_passed"
+        ] = False
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("did not verify", result["error"])
 
     def test_final_rank_mismatch_is_invalid(self) -> None:
         payload = complete_payload()

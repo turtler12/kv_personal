@@ -164,6 +164,7 @@ print(
                 "scale_evals": scale_evals,
                 "selection": read_json(campaign / "selection.json"),
                 "selected_model": read_json(campaign / "best-model/checkpoint_metadata.json"),
+                "protocol_hotfix": read_json(campaign / "protocol-hotfix.json"),
                 "finals": final_records(campaign),
                 "log_tail": log_tail,
             },

@@ -245,10 +245,25 @@ def public_record(record: dict[str, Any]) -> dict[str, Any]:
 def validate_provenance(
     selection: dict[str, Any],
     selected_model: dict[str, Any],
+    protocol_hotfix: dict[str, Any],
     comparable: dict[str, Any],
     replication: dict[str, Any],
     legacy: dict[str, Any],
 ) -> None:
+    if protocol_hotfix.get("schema_version") != "kv-transfer-live-protocol-hotfix/v1":
+        raise ValueError("live protocol hotfix has an unsupported schema")
+    for key in (
+        "py_compile_passed",
+        "packaged_checkpoint_smoke_passed",
+        "active_grid_process_unmodified",
+    ):
+        if protocol_hotfix.get(key) is not True:
+            raise ValueError(f"live protocol hotfix did not verify {key}")
+    before = protocol_hotfix.get("pre_hotfix_sha256")
+    deployed = protocol_hotfix.get("deployed_sha256")
+    if not isinstance(before, str) or not isinstance(deployed, str) or before == deployed:
+        raise ValueError("live protocol hotfix lacks distinct runner digests")
+
     selected = selection.get("selected")
     if not isinstance(selected, dict):
         raise ValueError("selection.json lacks the selected candidate")
@@ -381,6 +396,8 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         missing.append("selection.json")
     if campaign.get("selected_model") is None:
         missing.append("best-model/checkpoint_metadata.json")
+    if campaign.get("protocol_hotfix") is None:
+        missing.append("protocol-hotfix.json")
     if comparable_record is None:
         missing.append("final-comparable-offset0/final_summary.json")
     if replication_record is None:
@@ -428,6 +445,7 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         validate_provenance(
             campaign["selection"],
             campaign["selected_model"],
+            campaign["protocol_hotfix"],
             comparable_record,
             replication_record,
             legacy_record,
