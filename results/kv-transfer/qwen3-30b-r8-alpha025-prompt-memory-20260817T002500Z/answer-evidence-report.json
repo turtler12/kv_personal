@@ -1,0 +1,429 @@
+{
+  "definition": "Exact expected text may occur anywhere in the generated reasoning trace; concept coverage is scored as in the original benchmark.",
+  "limitations": [
+    "This measures answer evidence in the trace, not instruction-following or final-answer quality.",
+    "It was selected after observing that native Thinking usually exhausted the 512-token budget.",
+    "Containment is an upper-bound recall proxy: probe-enumerated answers, echoed candidates, and short strings may match without prompt memory. The no-context arm estimates this floor."
+  ],
+  "schema_version": "kv-transfer-thinking-answer-evidence/v1",
+  "status": "exploratory_post_hoc",
+  "variants": {
+    "direct": {
+      "by_category": {
+        "distractor_resistance": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "end_task_quality": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "exact_recall": {
+          "complete_evidence_rate": 0.8,
+          "mean_evidence_score": 0.8,
+          "n": 5
+        },
+        "instruction_execution": {
+          "complete_evidence_rate": 0.8,
+          "mean_evidence_score": 0.8,
+          "n": 5
+        },
+        "native_cache_agreement": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "needle_retrieval": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "reasoning": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "semantic_recall": {
+          "complete_evidence_rate": 0.8,
+          "mean_evidence_score": 0.95,
+          "n": 5
+        }
+      },
+      "complete_evidence_rate": 0.925,
+      "incomplete_cases": [
+        {
+          "case_id": "exact_recall_05",
+          "score": 0.0
+        },
+        {
+          "case_id": "semantic_recall_01",
+          "score": 0.75
+        },
+        {
+          "case_id": "instruction_execution_03",
+          "score": 0.0
+        }
+      ],
+      "mean_evidence_score": 0.94375,
+      "n": 40
+    },
+    "mapped": {
+      "by_category": {
+        "distractor_resistance": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "end_task_quality": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "exact_recall": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "instruction_execution": {
+          "complete_evidence_rate": 0.8,
+          "mean_evidence_score": 0.8,
+          "n": 5
+        },
+        "native_cache_agreement": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "needle_retrieval": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "reasoning": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "semantic_recall": {
+          "complete_evidence_rate": 0.8,
+          "mean_evidence_score": 0.95,
+          "n": 5
+        }
+      },
+      "complete_evidence_rate": 0.95,
+      "incomplete_cases": [
+        {
+          "case_id": "semantic_recall_01",
+          "score": 0.75
+        },
+        {
+          "case_id": "instruction_execution_03",
+          "score": 0.0
+        }
+      ],
+      "mean_evidence_score": 0.96875,
+      "n": 40
+    },
+    "no_context": {
+      "by_category": {
+        "distractor_resistance": {
+          "complete_evidence_rate": 0.0,
+          "mean_evidence_score": 0.0,
+          "n": 5
+        },
+        "end_task_quality": {
+          "complete_evidence_rate": 0.0,
+          "mean_evidence_score": 0.0,
+          "n": 5
+        },
+        "exact_recall": {
+          "complete_evidence_rate": 0.0,
+          "mean_evidence_score": 0.0,
+          "n": 5
+        },
+        "instruction_execution": {
+          "complete_evidence_rate": 0.2,
+          "mean_evidence_score": 0.2,
+          "n": 5
+        },
+        "native_cache_agreement": {
+          "complete_evidence_rate": 0.2,
+          "mean_evidence_score": 0.2,
+          "n": 5
+        },
+        "needle_retrieval": {
+          "complete_evidence_rate": 0.2,
+          "mean_evidence_score": 0.2,
+          "n": 5
+        },
+        "reasoning": {
+          "complete_evidence_rate": 0.4,
+          "mean_evidence_score": 0.4,
+          "n": 5
+        },
+        "semantic_recall": {
+          "complete_evidence_rate": 0.0,
+          "mean_evidence_score": 0.05,
+          "n": 5
+        }
+      },
+      "complete_evidence_rate": 0.125,
+      "incomplete_cases": [
+        {
+          "case_id": "exact_recall_01",
+          "score": 0.0
+        },
+        {
+          "case_id": "exact_recall_02",
+          "score": 0.0
+        },
+        {
+          "case_id": "exact_recall_03",
+          "score": 0.0
+        },
+        {
+          "case_id": "exact_recall_04",
+          "score": 0.0
+        },
+        {
+          "case_id": "exact_recall_05",
+          "score": 0.0
+        },
+        {
+          "case_id": "semantic_recall_01",
+          "score": 0.0
+        },
+        {
+          "case_id": "semantic_recall_02",
+          "score": 0.25
+        },
+        {
+          "case_id": "semantic_recall_03",
+          "score": 0.0
+        },
+        {
+          "case_id": "semantic_recall_04",
+          "score": 0.0
+        },
+        {
+          "case_id": "semantic_recall_05",
+          "score": 0.0
+        },
+        {
+          "case_id": "needle_retrieval_01",
+          "score": 0.0
+        },
+        {
+          "case_id": "needle_retrieval_02",
+          "score": 0.0
+        },
+        {
+          "case_id": "needle_retrieval_04",
+          "score": 0.0
+        },
+        {
+          "case_id": "needle_retrieval_05",
+          "score": 0.0
+        },
+        {
+          "case_id": "instruction_execution_01",
+          "score": 0.0
+        },
+        {
+          "case_id": "instruction_execution_02",
+          "score": 0.0
+        },
+        {
+          "case_id": "instruction_execution_03",
+          "score": 0.0
+        },
+        {
+          "case_id": "instruction_execution_05",
+          "score": 0.0
+        },
+        {
+          "case_id": "reasoning_01",
+          "score": 0.0
+        },
+        {
+          "case_id": "reasoning_04",
+          "score": 0.0
+        },
+        {
+          "case_id": "reasoning_05",
+          "score": 0.0
+        },
+        {
+          "case_id": "distractor_resistance_01",
+          "score": 0.0
+        },
+        {
+          "case_id": "distractor_resistance_02",
+          "score": 0.0
+        },
+        {
+          "case_id": "distractor_resistance_03",
+          "score": 0.0
+        },
+        {
+          "case_id": "distractor_resistance_04",
+          "score": 0.0
+        },
+        {
+          "case_id": "distractor_resistance_05",
+          "score": 0.0
+        },
+        {
+          "case_id": "native_cache_agreement_01",
+          "score": 0.0
+        },
+        {
+          "case_id": "native_cache_agreement_02",
+          "score": 0.0
+        },
+        {
+          "case_id": "native_cache_agreement_03",
+          "score": 0.0
+        },
+        {
+          "case_id": "native_cache_agreement_05",
+          "score": 0.0
+        },
+        {
+          "case_id": "end_task_quality_01",
+          "score": 0.0
+        },
+        {
+          "case_id": "end_task_quality_02",
+          "score": 0.0
+        },
+        {
+          "case_id": "end_task_quality_03",
+          "score": 0.0
+        },
+        {
+          "case_id": "end_task_quality_04",
+          "score": 0.0
+        },
+        {
+          "case_id": "end_task_quality_05",
+          "score": 0.0
+        }
+      ],
+      "mean_evidence_score": 0.13125,
+      "n": 40
+    },
+    "ridge_nn": {
+      "by_category": {
+        "distractor_resistance": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "end_task_quality": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "exact_recall": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "instruction_execution": {
+          "complete_evidence_rate": 0.8,
+          "mean_evidence_score": 0.8,
+          "n": 5
+        },
+        "native_cache_agreement": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "needle_retrieval": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "reasoning": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "semantic_recall": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        }
+      },
+      "complete_evidence_rate": 0.975,
+      "incomplete_cases": [
+        {
+          "case_id": "instruction_execution_03",
+          "score": 0.0
+        }
+      ],
+      "mean_evidence_score": 0.975,
+      "n": 40
+    },
+    "target_native": {
+      "by_category": {
+        "distractor_resistance": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "end_task_quality": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "exact_recall": {
+          "complete_evidence_rate": 0.8,
+          "mean_evidence_score": 0.8,
+          "n": 5
+        },
+        "instruction_execution": {
+          "complete_evidence_rate": 0.8,
+          "mean_evidence_score": 0.8,
+          "n": 5
+        },
+        "native_cache_agreement": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "needle_retrieval": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "reasoning": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        },
+        "semantic_recall": {
+          "complete_evidence_rate": 1.0,
+          "mean_evidence_score": 1.0,
+          "n": 5
+        }
+      },
+      "complete_evidence_rate": 0.95,
+      "incomplete_cases": [
+        {
+          "case_id": "exact_recall_05",
+          "score": 0.0
+        },
+        {
+          "case_id": "instruction_execution_03",
+          "score": 0.0
+        }
+      ],
+      "mean_evidence_score": 0.95,
+      "n": 40
+    }
+  }
+}

@@ -203,10 +203,41 @@ def main() -> None:
         assert math.isclose(
             metrics[variant]["evidence_complete_rate"], official["complete_evidence_rate"]
         )
+        for category, values in metrics[variant]["by_category"].items():
+            official_category = official["by_category"][category]
+            assert math.isclose(
+                values["evidence_mean"], official_category["mean_evidence_score"]
+            )
+            assert math.isclose(
+                values["evidence_complete_rate"],
+                official_category["complete_evidence_rate"],
+            )
 
     report = json.loads((ROOT / "functional-report.json").read_text())
     report_recheck = json.loads((ROOT / "functional-report-recheck.json").read_text())
     assert report == report_recheck
+    for variant in VARIANTS:
+        quality = report["task_quality"][variant]["overall"]
+        assert math.isclose(metrics[variant]["strict_mean_score"], quality["mean_score"])
+        assert math.isclose(metrics[variant]["strict_pass_rate"], quality["pass_rate"])
+        assert math.isclose(
+            metrics[variant]["generation_truncation_rate"],
+            quality["generation_truncation_rate"],
+        )
+        if variant != "target_native":
+            fidelity = report["native_cache_fidelity"][variant]
+            assert math.isclose(
+                metrics[variant]["first_token_native_agreement"],
+                fidelity["native_first_token_agreement"]["rate"],
+            )
+            assert math.isclose(
+                metrics[variant]["continuation_native_agreement"],
+                fidelity["native_continuation_token_agreement_mean"],
+            )
+            assert math.isclose(
+                metrics[variant]["exact_response_native_agreement"],
+                fidelity["native_response_exact_agreement"]["rate"],
+            )
 
     output = {
         "schema_version": "kv-transfer-30b-functional-independent-analysis/v1",
@@ -220,7 +251,8 @@ def main() -> None:
             "case_and_token_identity": True,
             "artifact_provenance": True,
             "public_functional_report_exact_recheck": True,
-            "public_answer_evidence_exact_recheck": True,
+            "functional_metrics_recomputed": True,
+            "answer_evidence_metrics_recomputed": True,
         },
         "interpretation_limits": [
             "The suite contains only five cases per category.",
