@@ -73,7 +73,7 @@ run_final() {
     --steps 80 --rollout-steps 32 --lr 3e-4 --batch-size 1 \
     --residual-scale "$SCALE" --max-seq-len 256 --eval-every 40 --save-every 20 \
     --seed 20260816 --source-device cuda:0 --target-device cuda:1 \
-    --dtype bfloat16 --local-files-only --resume \
+    --dtype bfloat16 --local-files-only \
     >> "$out/console.log" 2>&1
   log "DONE class=$class offset=$offset"
 }
