@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import time
 from datetime import UTC, datetime
@@ -24,6 +25,11 @@ HERE = Path(__file__).resolve().parent
 DATA_PATH = HERE / "live-performance-data.json"
 PNG_PATH = HERE / "live-performance.png"
 SVG_PATH = HERE / "live-performance.svg"
+GRAPH_DIR = HERE.parents[2] / "graphs"
+GRAPH_MIRRORS = {
+    PNG_PATH: GRAPH_DIR / "qwen3-30b-ridge-nn-live-performance.png",
+    SVG_PATH: GRAPH_DIR / "qwen3-30b-ridge-nn-live-performance.svg",
+}
 
 DEFAULT_TRAINING_HOST = "ubuntu@192.222.52.220"
 DEFAULT_FUNCTIONAL_HOST = "ubuntu@192.222.53.114"
@@ -544,6 +550,12 @@ def render(payload: dict[str, Any]) -> None:
         fig.savefig(temporary, format=image_format, dpi=180 if image_format == "png" else None)
         os.replace(temporary, path)
     plt.close(fig)
+
+    GRAPH_DIR.mkdir(parents=True, exist_ok=True)
+    for source, destination in GRAPH_MIRRORS.items():
+        temporary = destination.with_name(f".{destination.name}.tmp")
+        shutil.copyfile(source, temporary)
+        os.replace(temporary, destination)
 
 
 def write_data(payload: dict[str, Any]) -> None:

@@ -4,10 +4,10 @@
     "alive": true,
     "complete": false,
     "failed": false,
-    "observed_at_utc": "2026-08-17T02:11:41.585441+00:00",
+    "observed_at_utc": "2026-08-17T02:17:07.858665+00:00",
     "report": null,
     "root": "/home/ubuntu/kv-runs/qwen3-30b-r8-alpha025-prompt-memory-20260817T002500Z",
-    "rows": 155
+    "rows": 165
   },
   "metric": {
     "direction": "lower_is_better",
@@ -58,10 +58,17 @@
           "total_steps": 120
         },
         {
-          "best_validation": null,
+          "best_validation": {
+            "base_mode": "ridge",
+            "kl32": 0.011361122131347656,
+            "residual_scale": 1.0,
+            "split": "val",
+            "step": 40,
+            "top1": 0.9443359375
+          },
           "name": "r8-lr3e-4",
           "status": "running",
-          "step": 39,
+          "step": 40,
           "summary": null,
           "total_steps": 120
         },
@@ -280,7 +287,7 @@
       ],
       "selection": null
     },
-    "observed_at_utc": "2026-08-17T02:11:40.750836+00:00",
+    "observed_at_utc": "2026-08-17T02:17:07.001289+00:00",
     "queued_final": {
       "alive": true,
       "complete": false,
@@ -289,7 +296,7 @@
       "root": "/home/ubuntu/kv-runs/qwen3-30b-legacy-r8-alpha025-final-n28-20260816T222900Z"
     }
   },
-  "updated_at_utc": "2026-08-17T02:11:41.580401+00:00",
+  "updated_at_utc": "2026-08-17T02:17:07.849577+00:00",
   "validation_candidates": [
     {
       "id": "scale:legacy-r8",
