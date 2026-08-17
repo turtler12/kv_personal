@@ -67,6 +67,24 @@ The lower KL therefore identified a cache that preserves prompt-memory evidence 
 - All 200 rows have unique case-arm keys, identical per-case token hashes across arms, and the expected mapper, checkpoint, step, and scale provenance.
 - Analysis script compiled and passed Ruff.
 
+## Acceptance-loop recheck
+
+The original request named "recall and precision," but this suite has no metric called precision. The necessary interpretation was to use expected-answer evidence for recall, and strict output score plus distractor resistance as exactness/precision proxies. Expected-answer evidence is explicitly post-hoc. No claim here treats it as a formal precision measure.
+
+| Requirement | Real-path observation | Conclusion |
+|---|---|---|
+| Compare learned transfer with normal native prefill | The public GPU runner loaded both pinned 30B checkpoints, generated all five arms for all 40 cases, and emitted `complete: true`, `result_count: 200` | Satisfied |
+| Preserve recall | Complete answer evidence was 39/40 for transfer versus 38/40 for native; paired delta `+2.50` points, 95% interval `[-2.40, +7.40]` | Parity signal, not statistically better |
+| Preserve exactness/"precision" proxies | Strict scores tied on every case; distractor-resistance evidence was complete on 5/5 for both | No observed regression, not a formal precision result |
+| Show benefit from the learned residual | Ridge + NN exceeded static ridge by one partial case, `+0.625` points with 95% interval `[-0.60, +1.85]` | Not demonstrated |
+| Behave like native generation | 85% first-token agreement, 17.15% continuation agreement, and 2/40 exact responses | Not satisfied |
+
+The real project acceptance path was exercised again after retrieval: public `functional_benchmark validate` accepted all 40 balanced cases, and public `functional_benchmark evaluate` consumed the 200 production rows and reproduced the committed report byte-for-byte. The public Thinking-evidence CLI also reproduced its report byte-for-byte. This is in addition to the remote runner and finalizer, not a substitute harness.
+
+Edge and integration checks covered duplicate/missing candidate handling, missing continuation tokens, report rendering and missing variants, four-arm resume behavior, residual checkpoint provenance, residual scaling, checkpoint compatibility, split-device cache normalization, cross-device target RoPE, no-double-RoPE behavior, truncation consistency, token identity, and bundle checksums. The focused suite reported `31 passed, 1 skipped`; the skip was a local Transformers-dependent dynamic-cache smoke test because the local environment lacks `transformers`. The completed two-H100 30B runner exercised that real dependency and dynamic cache path directly.
+
+The acceptance loop therefore reports **functional prompt-memory parity, no native-trajectory equivalence, and no demonstrated incremental benefit from the residual NN over ridge**. It does not report that the learned candidate is materially better overall.
+
 ## Reproduce analysis
 
 From the repository root:
