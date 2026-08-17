@@ -7,11 +7,11 @@
     "final-replication-offset28/final_summary.json",
     "legacy-final/final_summary.json"
   ],
-  "observed_at_utc": "2026-08-17T18:06:13.570604+00:00",
+  "observed_at_utc": "2026-08-17T18:06:43.778553+00:00",
   "progress": {
     "active_grid_arm": {
       "name": "r12-lr1e-4-no-kv",
-      "step": 19,
+      "step": 20,
       "total_steps": 120
     },
     "completed_grid_arms": 9,

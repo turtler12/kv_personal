@@ -23,6 +23,7 @@ DEFAULT_JSON = HERE / "final-acceptance.json"
 DEFAULT_MARKDOWN = HERE / "final-acceptance.md"
 SCHEMA_VERSION = "qwen3-30b-tuned-nn-final-acceptance/v1"
 AGGREGATE_ABS_TOL = 1e-9
+BASELINE_ABS_TOL = 5e-6
 EXPECTED_N = 28
 
 
@@ -181,6 +182,20 @@ def compare_candidates(
     if set(left_rows) != set(right_rows):
         raise ValueError(f"{label}: sample IDs differ")
     ordered_ids = left["sample_ids"]
+    for sample_id in ordered_ids:
+        for key in ("direct_kl32", "ridge_kl32"):
+            left_baseline = float(left_rows[sample_id][key])
+            right_baseline = float(right_rows[sample_id][key])
+            if not math.isclose(
+                left_baseline,
+                right_baseline,
+                rel_tol=0.0,
+                abs_tol=BASELINE_ABS_TOL,
+            ):
+                raise ValueError(
+                    f"{label}: {key} differs for {sample_id} by "
+                    f"{abs(left_baseline - right_baseline):.3g}"
+                )
     left_values = [float(left_rows[sample_id]["residual_kl32"]) for sample_id in ordered_ids]
     right_values = [float(right_rows[sample_id]["residual_kl32"]) for sample_id in ordered_ids]
     delta = paired(left_values, right_values)
@@ -205,9 +220,36 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
     campaign_records = campaign.get("finals", [])
     queued_records = queued.get("finals", [])
 
-    comparable_record = find_record(campaign_records, "final-comparable-offset0")
-    replication_record = find_record(campaign_records, "final-replication-offset28")
-    legacy_record = queued_records[0] if len(queued_records) == 1 else None
+    base = {
+        "schema_version": SCHEMA_VERSION,
+        "source_snapshot": str(DEFAULT_INPUT),
+        "observed_at_utc": payload.get("updated_at_utc"),
+        "validation_used_for_final_verdict": False,
+        "selection_provenance": campaign.get("selection"),
+        "missing_requirements": [],
+    }
+    if campaign.get("failed") or queued.get("failed"):
+        return {
+            **base,
+            "status": "failed",
+            "verdict": "experiment_failed",
+            "recommended_llama_strategy": "ridge_only_until_failure_is_resolved",
+        }
+
+    try:
+        comparable_record = find_record(campaign_records, "final-comparable-offset0")
+        replication_record = find_record(campaign_records, "final-replication-offset28")
+        if len(queued_records) > 1:
+            raise ValueError("multiple legacy final records found")
+        legacy_record = queued_records[0] if queued_records else None
+    except ValueError as exc:
+        return {
+            **base,
+            "status": "invalid",
+            "verdict": "final_artifact_validation_failed",
+            "error": str(exc),
+            "recommended_llama_strategy": "ridge_only_until_artifacts_are_repaired",
+        }
 
     missing = []
     if not campaign.get("complete"):
@@ -230,21 +272,7 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         if record is not None and not isinstance(record.get("samples"), list):
             missing.append(f"{label}/final_samples.json")
 
-    base = {
-        "schema_version": SCHEMA_VERSION,
-        "source_snapshot": str(DEFAULT_INPUT),
-        "observed_at_utc": payload.get("updated_at_utc"),
-        "validation_used_for_final_verdict": False,
-        "selection_provenance": campaign.get("selection"),
-        "missing_requirements": missing,
-    }
-    if campaign.get("failed") or queued.get("failed"):
-        return {
-            **base,
-            "status": "failed",
-            "verdict": "experiment_failed",
-            "recommended_llama_strategy": "ridge_only_until_failure_is_resolved",
-        }
+    base["missing_requirements"] = missing
     if missing:
         return {
             **base,

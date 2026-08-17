@@ -16,4 +16,4 @@ Validation selection is kept separate and is never used as final evidence.
 - `legacy-final/final_summary.json`
 
 Grid progress: 9/10
-Active: `r12-lr1e-4-no-kv` step 19/120
+Active: `r12-lr1e-4-no-kv` step 20/120

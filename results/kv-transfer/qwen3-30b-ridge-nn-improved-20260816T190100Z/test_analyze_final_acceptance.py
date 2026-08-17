@@ -68,6 +68,17 @@ def complete_payload() -> dict:
     }
 
 
+def set_residual_deltas(final_record: dict, deltas: list[float]) -> None:
+    rows = final_record["samples"]
+    if len(rows) != len(deltas):
+        raise ValueError("delta count mismatch")
+    for row, delta in zip(rows, deltas, strict=True):
+        row["residual_kl32"] = float(row["ridge_kl32"]) + delta
+    final_record["summary"]["residual_kl32"] = sum(
+        float(row["residual_kl32"]) for row in rows
+    ) / len(rows)
+
+
 class FinalAcceptanceTests(unittest.TestCase):
     def test_complete_contract_uses_paired_final_evidence(self) -> None:
         result = ANALYSIS.analyze(complete_payload())
@@ -78,6 +89,37 @@ class FinalAcceptanceTests(unittest.TestCase):
             result["verdict"], "confirmed_generalization_not_better_than_legacy"
         )
         self.assertFalse(result["validation_used_for_final_verdict"])
+
+    def test_confirmed_and_better_than_legacy_branch(self) -> None:
+        payload = complete_payload()
+        legacy = payload["training_host"]["queued_final"]["finals"][0]
+        set_residual_deltas(legacy, [0.01] * 28)
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(
+            result["verdict"],
+            "confirmed_generalization_and_improvement_over_legacy",
+        )
+        self.assertTrue(result["beats_legacy_residual"])
+
+    def test_directionally_positive_not_confirmed_branch(self) -> None:
+        payload = complete_payload()
+        inconclusive = [-0.001, 0.0009] * 14
+        for final_record in payload["training_host"]["campaign"]["finals"]:
+            set_residual_deltas(final_record, inconclusive)
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["verdict"], "directionally_positive_not_confirmed")
+        self.assertFalse(result["generalizes_vs_static_ridge"])
+
+    def test_does_not_generalize_branch(self) -> None:
+        payload = complete_payload()
+        replication = payload["training_host"]["campaign"]["finals"][1]
+        set_residual_deltas(replication, [0.001] * 28)
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["verdict"], "tuned_residual_does_not_generalize")
+        self.assertEqual(
+            result["recommended_llama_strategy"],
+            "ridge_only",
+        )
 
     def test_overlapping_replication_is_invalid(self) -> None:
         payload = complete_payload()
@@ -96,6 +138,34 @@ class FinalAcceptanceTests(unittest.TestCase):
         result = ANALYSIS.analyze(payload)
         self.assertEqual(result["status"], "invalid")
         self.assertIn("aggregate mismatch", result["error"])
+
+    def test_cross_run_baseline_mismatch_is_invalid(self) -> None:
+        payload = complete_payload()
+        legacy = payload["training_host"]["queued_final"]["finals"][0]
+        legacy["samples"][0]["direct_kl32"] += 0.01
+        legacy["summary"]["direct_kl32"] = sum(
+            float(row["direct_kl32"]) for row in legacy["samples"]
+        ) / len(legacy["samples"])
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("direct_kl32 differs", result["error"])
+
+    def test_duplicate_improved_record_is_invalid(self) -> None:
+        payload = complete_payload()
+        duplicate = copy.deepcopy(payload["training_host"]["campaign"]["finals"][0])
+        payload["training_host"]["campaign"]["finals"].append(duplicate)
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("multiple final records", result["error"])
+
+    def test_duplicate_legacy_record_is_invalid(self) -> None:
+        payload = complete_payload()
+        payload["training_host"]["queued_final"]["finals"].append(
+            copy.deepcopy(payload["training_host"]["queued_final"]["finals"][0])
+        )
+        result = ANALYSIS.analyze(payload)
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("multiple legacy final records", result["error"])
 
     def test_missing_samples_remains_blocked(self) -> None:
         payload = complete_payload()
