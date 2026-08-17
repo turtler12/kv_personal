@@ -47,6 +47,16 @@ to 6.31%. The small functional suite changed on only five of 40 cases. That is
 precisely why the next experiment needs per-item KL and free-running task score
 on the same larger held-out set.
 
+The standard `evaluate` stage already scores deterministic HellaSwag and PIQA
+samples for the oracle, reinjection, direct, and mapped paths, and preserves
+per-item choice NLL, predicted choice, and correctness in its progress artifact.
+It computes per-sample next-token KL on separate WikiText chunks, however, so the
+current artifacts cannot support a within-item KL-versus-correctness analysis.
+The lowest-engineering-cost preliminary check is to record task-boundary KL on
+those existing HellaSwag and PIQA prompts. GSM8K-Platinum remains the recommended
+external free-generation benchmark because it tests compounding trajectory error
+rather than only multiple-choice ranking.
+
 ## What KL means here
 
 The implementation computes
