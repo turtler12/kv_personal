@@ -6,6 +6,7 @@ PY="${KV_TRANSFER_PYTHON:-${REPO_ROOT}/research/kv-transfer/.venv/bin/python}"
 OUTPUT_ROOT="${1:?usage: run_llama31_minitron_campaign.sh OUTPUT_ROOT [STAGE_ROOT]}"
 STAGE_ROOT="${2:-/home/ubuntu/kv-runs/llama31-minitron-stage-20260817T235300Z}"
 PROTOCOL="${REPO_ROOT}/configs/kv-transfer/llama31-minitron-bidirectional-protocol.json"
+PROTOCOL_AMENDMENT="${REPO_ROOT}/configs/kv-transfer/llama31-minitron-bidirectional-protocol-amendment-001.json"
 PRIMARY_CONFIG="${REPO_ROOT}/configs/kv-transfer/llama31-minitron-4b-width-to-llama31-8b.yaml"
 REVERSE_CONFIG="${REPO_ROOT}/configs/kv-transfer/llama31-8b-to-minitron-4b-width.yaml"
 
@@ -17,19 +18,20 @@ export HF_HUB_OFFLINE=1
 export HF_DATASETS_OFFLINE=1
 export TOKENIZERS_PARALLELISM=false
 
-for path in "${PY}" "${PROTOCOL}" "${PRIMARY_CONFIG}" "${REVERSE_CONFIG}"; do
+for path in "${PY}" "${PROTOCOL}" "${PROTOCOL_AMENDMENT}" "${PRIMARY_CONFIG}" "${REVERSE_CONFIG}"; do
   [[ -e "${path}" ]] || { echo "missing required input: ${path}" >&2; exit 2; }
 done
 
 mkdir -p "${OUTPUT_ROOT}/repro"
 sha256sum \
-  "${PROTOCOL}" "${PRIMARY_CONFIG}" "${REVERSE_CONFIG}" \
+  "${PROTOCOL}" "${PROTOCOL_AMENDMENT}" "${PRIMARY_CONFIG}" "${REVERSE_CONFIG}" \
   "${REPO_ROOT}/research/router/research/real_kv_transfer/pipeline.py" \
   "${REPO_ROOT}/research/router/research/real_kv_transfer/modeling.py" \
   "${REPO_ROOT}/research/router/research/real_kv_transfer/residual_rollout.py" \
   "${REPO_ROOT}/research/kv-transfer/run_llama31_minitron_campaign.sh" \
   >"${OUTPUT_ROOT}/repro/frozen-inputs.sha256"
 cp "${PROTOCOL}" "${OUTPUT_ROOT}/repro/protocol.json"
+cp "${PROTOCOL_AMENDMENT}" "${OUTPUT_ROOT}/repro/protocol-amendment-001.json"
 cp "${PRIMARY_CONFIG}" "${OUTPUT_ROOT}/repro/primary-config.yaml"
 cp "${REVERSE_CONFIG}" "${OUTPUT_ROOT}/repro/reverse-config.yaml"
 cp "${REPO_ROOT}/research/kv-transfer/run_llama31_minitron_campaign.sh" \

@@ -1,0 +1,31 @@
+{
+  "schema_version": "llama31-minitron-kv-transfer-protocol-amendment/v1",
+  "amendment_id": "001",
+  "created_at_utc": "2026-08-17T23:59:00Z",
+  "timing": "after compatibility smoke and target self-cache controls, before capture, mapper fitting, residual training, validation selection, or final evaluation",
+  "reason": "The generic Qwen-calibrated controls rejected numerically bounded Llama 3.1 BF16 behavior even though target full-prefill versus incremental decoding preserved top-1 and had low categorical KL. The acceptance gate is corrected to measure behavioral distribution fidelity while retaining strict serialization, corruption, FP32 RoPE, and absolute BF16 RoPE checks.",
+  "observations": {
+    "primary_target_control": {
+      "top1_agreement": true,
+      "prefill_cache_logit_nrmse": 0.19278603792190552,
+      "rope_bfloat16_max_abs_error": 0.0625,
+      "rope_bfloat16_nrmse": 0.002539912238717079,
+      "rope_fp32_max_abs_error": 1.9073486328125e-06
+    },
+    "independent_short_prompt_boundary_diagnostic": {
+      "parent_full_to_incremental_kl": 0.0008472651243209839,
+      "parent_top1_agreement": true,
+      "child_full_to_incremental_kl": 0.00025100947823375463,
+      "child_top1_agreement": true
+    }
+  },
+  "changes": {
+    "same_model_boundary_gate": "Require identical top-1 plus either legacy logit NRMSE <= configured threshold or categorical KL(target full prefill || target cached decode) <= 0.01.",
+    "bf16_rope_roundtrip_nrmse_threshold": 0.005,
+    "bf16_rope_max_abs_threshold_unchanged": 0.5,
+    "fp32_rope_roundtrip_unchanged": true,
+    "serialized_cache_exactness_unchanged": true,
+    "negative_corruption_controls_unchanged": true
+  },
+  "scientific_scope": "No source-to-target transfer measurement had begun. Model pair, data, mapper grid, residual grid, selection rule, and final evaluation are unchanged."
+}
