@@ -951,6 +951,12 @@ class RealKvTransferPipeline:
     def _load_config_tokenizer(self, pin: ModelPin) -> tuple[Any, Any]:
         from transformers import AutoConfig, AutoTokenizer
 
+        pretrained_path: str | Path = pin.model_id
+        if self.runtime.local_files_only:
+            # Recent Transformers tokenizer loading may query Hub model metadata
+            # even with local_files_only=True when given a repository ID. Resolve
+            # the immutable snapshot first so the loader is unambiguously local.
+            pretrained_path = self._snapshot(pin)
         kwargs = {
             "revision": pin.revision,
             "cache_dir": os.environ.get("HF_HUB_CACHE"),
@@ -959,8 +965,8 @@ class RealKvTransferPipeline:
             "trust_remote_code": False,
         }
         return (
-            AutoConfig.from_pretrained(pin.model_id, **kwargs),
-            AutoTokenizer.from_pretrained(pin.model_id, **kwargs),
+            AutoConfig.from_pretrained(pretrained_path, **kwargs),
+            AutoTokenizer.from_pretrained(pretrained_path, **kwargs),
         )
 
     def _load_model(self, pin: ModelPin) -> LoadedCheckpoint:

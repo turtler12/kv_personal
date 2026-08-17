@@ -116,6 +116,37 @@ def test_llama_minitron_configs_are_pinned_and_bounded(
     assert config.runtime.local_files_only is True
 
 
+def test_offline_config_tokenizer_loading_uses_resolved_snapshot(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    transformers = pytest.importorskip("transformers")
+    config = load_config(
+        Path("configs/kv-transfer/llama31-minitron-4b-width-to-llama31-8b.yaml")
+    )
+    pipeline = RealKvTransferPipeline(config, tmp_path / "run")
+    snapshot = tmp_path / "snapshot"
+    snapshot.mkdir()
+    monkeypatch.setattr(pipeline, "_snapshot", lambda pin: snapshot)
+    calls: list[tuple[str, Path, dict[str, object]]] = []
+
+    def fake_config(path: Path, **kwargs: object) -> object:
+        calls.append(("config", path, kwargs))
+        return object()
+
+    def fake_tokenizer(path: Path, **kwargs: object) -> object:
+        calls.append(("tokenizer", path, kwargs))
+        return object()
+
+    monkeypatch.setattr(transformers.AutoConfig, "from_pretrained", fake_config)
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", fake_tokenizer)
+
+    pipeline._load_config_tokenizer(config.source)
+
+    assert [call[0] for call in calls] == ["config", "tokenizer"]
+    assert all(call[1] == snapshot for call in calls)
+    assert all(call[2]["local_files_only"] is True for call in calls)
+
+
 def test_qwen3_30b_small_control_config_is_pinned_and_bounded() -> None:
     config = load_config(
         Path("configs/kv-transfer/qwen3-30b-a3b-instruct-2507-to-thinking-2507-small.yaml")
