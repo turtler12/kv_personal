@@ -38,6 +38,21 @@ normal target prefill.
 
 Do not promote directly from stage 1. The 40-case suite is intentionally small.
 
+The strict stage-2 RULER verdict is available as:
+
+```bash
+PYTHONPATH=research python -m \
+  router.research.real_kv_transfer.ruler_recall_acceptance \
+  --cases /path/to/all-ruler-cases.jsonl \
+  --results /path/to/all-ruler-results.jsonl \
+  --candidate mapped \
+  --output /path/to/ruler-acceptance.json
+```
+
+It uses paired prompt bootstraps both overall and within every task-by-context-
+length cell. Missing same-item KL/top-1/continuation diagnostics invalidate the
+experiment rather than silently weakening the evidence.
+
 ## Metrics to record on the same held-out items
 
 ### Primary outcomes

@@ -43,6 +43,25 @@ python -m research.real_kv_transfer.ruler_recall evaluate \
   --per-example-output scored.jsonl
 ```
 
+After all frozen pilot cells have completed, apply the fail-closed acceptance
+verdict from the repository root:
+
+```bash
+PYTHONPATH=research python -m \
+  router.research.real_kv_transfer.ruler_recall_acceptance \
+  --cases /path/to/all-ruler-cases.jsonl \
+  --results /path/to/all-ruler-results.jsonl \
+  --candidate mapped \
+  --output /path/to/ruler-acceptance.json
+```
+
+Exit code `0` means `pass_ruler_pilot`. The gate rejects incomplete fidelity
+metrics, invalid native/no-context/shuffled controls, excessive truncation,
+aggregate non-inferiority failure, a failing task-by-context-length cell,
+excess answer hallucination, or regression versus direct cache injection.
+Default pilot cell size is 50. Thresholds must be frozen before inspecting the
+candidate results.
+
 Writes are atomic within the destination directory. Validation failures return a
 nonzero process exit.
 
@@ -149,5 +168,6 @@ full confirmation analysis, not this dependency-free CPU scorer.
 The validity block reports missing rows, token-hash mismatches, the 1% generation
 truncation gate, and whether native/no-context scores permit interpreting
 retention. The validator hard-fails before evaluation for missing rows or hash
-mismatches. Promotion still requires the protocol gates, real GPU outputs, and
-at least 200 samples per retained task-length cell.
+mismatches. The acceptance command enforces the pilot protocol gates. A pilot
+pass still requires confirmation with real GPU outputs and at least 200 samples
+per retained task-length cell.
