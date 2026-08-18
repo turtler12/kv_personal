@@ -1,0 +1,7 @@
+checkpoint=/home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge-residual-r8/checkpoint-step-00070.pt
+checkpoint_sha256=132c367c1127f15036bfa68f79e925ee485a9d6351713a7c269f47e4b25a1312
+mapper_sha256=4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b
+protocol=fixed_rank8_step70_alpha0.25_train32_val4_final28_offset0_seed20260816
+resume=default_true_via_cli_no_resume_boolean
+purpose=untouched_n28_confirmation_of_posthoc_scale
+completed_at_utc=2026-08-18T00:19:03Z

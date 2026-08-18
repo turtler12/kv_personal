@@ -2,7 +2,7 @@
   "experiment": "Qwen3-30B-A3B-Instruct-2507 to Qwen3-30B-A3B-Thinking-2507",
   "historical_final_n28": {
     "samples": 28,
-    "note": "Matched frozen final set used only in panel A.",
+    "note": "Matched frozen final set used in panel A and the final rows of panels C-D.",
     "rows": [
       {
         "key": "direct",
@@ -18,14 +18,38 @@
         "key": "ridge_plus_r8_raw",
         "kl32": 0.01833343505859375,
         "se": 0.0021504675970862833
+      },
+      {
+        "key": "ridge_plus_r8_alpha025_final",
+        "kl32": 0.018064226422991072,
+        "se": 0.002184865910157536
       }
-    ]
+    ],
+    "paired_rank8_alpha025": {
+      "label": "rank 8 \u03b1=0.25\nuntouched final (n=28)",
+      "rank": 8,
+      "step": 70,
+      "scale": 0.25,
+      "kl32": 0.018064226422991072,
+      "ridge_kl32": 0.017956324986049106,
+      "delta": 0.00010790143694196428,
+      "delta_se": 0.0002586812241981796,
+      "ci95_low": -0.0003991137624864677,
+      "ci95_high": 0.0006149166363703962,
+      "relative_change_percent": 0.6009104704097117,
+      "wins": 14,
+      "losses": 12,
+      "ties": 2,
+      "paired_t_pvalue_two_sided": 0.6798877439759852,
+      "acceptance_rule_residual_below_ridge": false,
+      "shrinkage_reduced_absolute_harm_percent": 71.38728323699422
+    }
   },
   "scale_selection_n32": {
     "base_mode": "ridge",
     "validation_samples": 32,
     "ridge_kl32": 0.011771678924560547,
-    "selection_note": "Residual scale selected and reported on the same frozen validation split; independent final test still required.",
+    "selection_note": "Residual scale and checkpoint were selected and reported on this same split. The fixed winner subsequently failed to beat ridge on the untouched n=28 final set.",
     "confidence_interval": "delta +/- 1.96 * paired standard error; not multiple-comparison adjusted",
     "rows": [
       {
@@ -75,7 +99,7 @@
       }
     ]
   },
-  "cross_panel_warning": "Panel A (n=28 final) and panels B-D (n=32 validation) use different frozen samples; do not compare their absolute heights.",
+  "cross_panel_warning": "Panel A and the final rows of C-D use n=28; panel B and the selection rows of C-D use n=32. Compare only paired effects within a split, never absolute KL32 across splits.",
   "selected_rank8_training": {
     "architecture": {
       "kind": "linear low-rank residual",

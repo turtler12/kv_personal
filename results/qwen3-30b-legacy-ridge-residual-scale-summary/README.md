@@ -11,8 +11,17 @@ Panel A adds direct cache reuse using the historical frozen 28-sample final set.
 | Direct, no map | 0.02014487 ± 0.00316105 |
 | Static ridge | **0.01795632 ± 0.00217011** |
 | Ridge + rank-8 residual, raw α=1 | 0.01833344 ± 0.00215047 |
+| Ridge + rank-8 residual, α=0.25 | 0.01806423 ± 0.00218487 |
 
-Static ridge is 10.86% below direct. The unscaled rank-8 residual is 2.10% worse than ridge on this set.
+Static ridge is 10.86% below direct. The unscaled rank-8 residual is 2.10% worse than ridge. Shrinking the exact same checkpoint to `α=0.25` reduces that harm by 71.39%, but it remains 0.60% worse than ridge.
+
+The fixed step-70, rank-8, `α=0.25` candidate **failed the untouched-final acceptance gate**:
+
+- Paired residual − ridge ΔKL32: `+0.00010790` where negative is better.
+- Normal paired 95% CI: `[-0.00039911, +0.00061492]`.
+- Paired t-test: `p=0.680`.
+- Sample outcomes: residual better on 14, ridge better on 12, 2 ties.
+- Exact sample IDs and input SHA256s matched the historical n=28 set in order; direct and ridge per-sample values reproduced exactly.
 
 ## Residual-scale selection set
 
@@ -26,9 +35,9 @@ Panels B-D use a separate frozen 32-sample validation split. All residual candid
 
 The scale-selection-set ridge KL32 is `0.01177168`.
 
-**Do not compare absolute KL32 between the n=28 and n=32 tables.** They contain different frozen sample sets. The valid conclusions are within each table: ridge beats direct on n=28, and scale-0.25 rank 8 beats ridge on the n=32 selection set.
+**Do not compare absolute KL32 between the n=28 and n=32 tables.** They contain different frozen sample sets. Compare only paired effects within each set.
 
-The apparent reversal is not evidence that the sample split alone changed whether the NN works. Two factors changed together: panel A evaluates the residual at its raw training scale `α=1`, while panels B-D evaluate a post-hoc selected quarter-strength correction, `α=0.25`; the sample sets also differ. The current evidence is consistent with the raw residual overshooting and shrinkage retaining a useful direction. An unbiased answer requires evaluating the fixed step-70 rank-8 checkpoint at `α=0.25` on the untouched n=28 final set.
+The earlier apparent reversal initially mixed two effects: panel A used the raw training scale `α=1`, while the n=32 result used a post-hoc selected `α=0.25`, and the sample sets differed. The decisive follow-up held checkpoint and scale fixed and evaluated `α=0.25` on untouched n=28. It did **not** reproduce the n=32 gain. The most likely explanation is selection optimism: checkpoint, rank, and scale were chosen using the same small n=32 set on which the 4.79% gain was reported. Sampling variation also remains large, as shown by the final CI crossing zero. Shrinkage clearly controls overshoot, but the available evidence does not establish a generalizable gain over ridge.
 
 ## How the selected legacy rank-8 residual was trained
 
@@ -85,11 +94,11 @@ The checkpoint was trained at residual scale `α=1`. The later 32-sample sweep s
 ## Main findings
 
 1. Direct cache reuse is clearly worse than static ridge on the matched historical final set.
-2. Rank 8 is the strongest scale-selected residual, reducing KL32 by 4.79% relative to ridge and winning 23/32 samples.
-3. Rank 16 also has a paired 95% interval below zero. Rank 4's interval crosses zero.
-4. More rank is not automatically better. Rank 8 beats rank 16 despite using half the rank.
-5. Every selected residual is strongly shrunk, with `α ≤ 0.25`. The legacy residuals were directionally useful but too large at native scale.
-6. Scale was selected on the same 32 validation samples, so an untouched final evaluation is required for an unbiased scaled-model claim.
+2. Rank 8 was the strongest **on the n=32 selection set**, reducing KL32 by 4.79% relative to ridge and winning 23/32 samples.
+3. That selected rank-8 model did not generalize to untouched n=28: it was 0.60% worse than ridge, its paired CI crossed zero, and the acceptance gate failed.
+4. Rank 16 also had a selection-set interval below zero. Rank 4's interval crossed zero. These are exploratory because rank, checkpoint, and scale were selected on that set.
+5. More rank is not automatically better. Rank 8 beat rank 16 on the selection set despite using half the rank.
+6. Every selected residual was strongly shrunk, with `α ≤ 0.25`. Shrinkage reduced overshoot substantially, but static ridge remains the best validated legacy configuration on the untouched final set.
 
 The paired confidence intervals are normal approximations, `delta ± 1.96 × paired SE`, and are not adjusted for selecting among multiple scales or ranks.
 
@@ -97,7 +106,8 @@ The paired confidence intervals are normal approximations, `delta ± 1.96 × pai
 
 - `legacy-ridge-residual-scale-results.png`: high-resolution graph
 - `legacy-ridge-residual-scale-results.svg`: vector graph
-- `historical_final_n28.csv`: direct/ridge/raw-r8 matched final values
+- `historical_final_n28.csv`: direct/ridge/raw-r8/scaled-r8 matched final values
 - `data.csv`: scale-selected rank values
 - `data.json`: both datasets plus the selected rank-8 training parameters
 - `make_graph.py`: reproducible graph generator
+- `unbiased-final-n28-alpha025/`: checksummed raw final-evaluation artifacts, paired samples, and acceptance analysis
