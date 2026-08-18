@@ -120,6 +120,24 @@ The report contains:
 - mean continuation-token agreement when token IDs are supplied
 - generation truncation rate, which is especially important for Thinking models
 - missing cases for each required arm
+- paired bootstrap 95% intervals for task-score and pass-rate deltas versus
+  `target_native`
+
+After scoring, apply the strict smoke gate from the `kv_cache` directory:
+
+```bash
+PYTHONPATH=research python -m \
+  router.research.real_kv_transfer.functional_acceptance \
+  --cases benchmarks/kv_transfer_functional_v1/cases.jsonl \
+  --results /path/to/functional-results.jsonl \
+  --candidate mapped \
+  --output /path/to/functional-acceptance.json
+```
+
+The command exits nonzero for an invalid or rejected experiment. A passing
+result is only a functional smoke pass, not production approval. Continue with
+the staged protocol in
+[`docs/mapped-cache-acceptance-protocol.md`](../../docs/mapped-cache-acceptance-protocol.md).
 
 The semantic-recall scorer awards fractional credit for required concept groups.
 The other cases use conservative normalized exact match. With only five cases per

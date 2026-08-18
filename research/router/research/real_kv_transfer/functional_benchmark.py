@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
@@ -36,7 +37,9 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     """Read non-empty JSON objects from a JSONL file."""
 
     rows: list[dict[str, Any]] = []
-    for line_number, raw_line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for line_number, raw_line in enumerate(
+        path.read_text(encoding="utf-8").splitlines(), 1
+    ):
         line = raw_line.strip()
         if not line or line.startswith("#"):
             continue
@@ -50,7 +53,9 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def validate_cases(cases: Sequence[Mapping[str, Any]], *, require_balanced: bool = True) -> None:
+def validate_cases(
+    cases: Sequence[Mapping[str, Any]], *, require_balanced: bool = True
+) -> None:
     """Validate case IDs, categories, split prompts, and supported scorers."""
 
     seen: set[str] = set()
@@ -76,7 +81,9 @@ def validate_cases(cases: Sequence[Mapping[str, Any]], *, require_balanced: bool
     if require_balanced:
         expected = {category: 5 for category in CATEGORIES}
         if dict(category_counts) != expected:
-            raise ValueError(f"expected five cases per category; got {dict(category_counts)}")
+            raise ValueError(
+                f"expected five cases per category; got {dict(category_counts)}"
+            )
 
 
 def _validate_scorer(case_id: str, scorer: Any) -> None:
@@ -106,7 +113,11 @@ def normalize_text(text: str, *, case_sensitive: bool = False) -> str:
     """Apply deliberately conservative output normalization."""
 
     normalized = re.sub(r"\s+", " ", text.strip())
-    if len(normalized) >= 2 and normalized[0] == normalized[-1] and normalized[0] in "'\"`":
+    if (
+        len(normalized) >= 2
+        and normalized[0] == normalized[-1]
+        and normalized[0] in "'\"`"
+    ):
         normalized = normalized[1:-1].strip()
     return normalized if case_sensitive else normalized.casefold()
 
@@ -124,7 +135,9 @@ def score_response(case: Mapping[str, Any], response: str) -> tuple[float, bool]
         groups = scorer["groups"]
         hits = 0
         for group in groups:
-            terms = [normalize_text(term, case_sensitive=case_sensitive) for term in group]
+            terms = [
+                normalize_text(term, case_sensitive=case_sensitive) for term in group
+            ]
             hits += int(any(term in actual for term in terms))
         score = hits / len(groups)
     threshold = float(scorer.get("pass_threshold", 1.0))
@@ -158,15 +171,20 @@ def validate_results(
             raise ValueError(f"result {index}: first_token_id must be an integer")
         token_ids = result.get("continuation_token_ids")
         if token_ids is not None and (
-            not isinstance(token_ids, list) or any(not isinstance(token, int) for token in token_ids)
+            not isinstance(token_ids, list)
+            or any(not isinstance(token, int) for token in token_ids)
         ):
-            raise ValueError(f"result {index}: continuation_token_ids must be integer list")
+            raise ValueError(
+                f"result {index}: continuation_token_ids must be integer list"
+            )
         truncated = result.get("generation_truncated")
         if truncated is not None and not isinstance(truncated, bool):
             raise ValueError(f"result {index}: generation_truncated must be a boolean")
 
 
-def wilson_interval(successes: int, total: int, *, z: float = 1.959963984540054) -> list[float] | None:
+def wilson_interval(
+    successes: int, total: int, *, z: float = 1.959963984540054
+) -> list[float] | None:
     """Return the 95% Wilson interval for a binary proportion."""
 
     if total == 0:
@@ -174,11 +192,15 @@ def wilson_interval(successes: int, total: int, *, z: float = 1.959963984540054)
     p = successes / total
     denominator = 1.0 + z * z / total
     center = (p + z * z / (2.0 * total)) / denominator
-    margin = z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * total)) / total) / denominator
+    margin = (
+        z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * total)) / total) / denominator
+    )
     return [max(0.0, center - margin), min(1.0, center + margin)]
 
 
-def token_prefix_agreement(reference: Sequence[int], candidate: Sequence[int]) -> float | None:
+def token_prefix_agreement(
+    reference: Sequence[int], candidate: Sequence[int]
+) -> float | None:
     """Measure token identity over the native continuation length.
 
     Missing candidate tokens count as disagreements. Extra tokens are ignored so
@@ -192,6 +214,49 @@ def token_prefix_agreement(reference: Sequence[int], candidate: Sequence[int]) -
         for index, token in enumerate(reference)
     )
     return matches / len(reference)
+
+
+def paired_bootstrap_interval(
+    candidate: Sequence[float],
+    reference: Sequence[float],
+    *,
+    confidence: float = 0.95,
+    n_resamples: int = 10_000,
+    seed: int = 0,
+) -> list[float] | None:
+    """Return a deterministic percentile interval for a paired mean delta.
+
+    Resampling pairs, rather than the two arms independently, preserves the
+    prompt-level experimental design and removes prompt difficulty as a source
+    of avoidable variance.
+    """
+
+    if len(candidate) != len(reference):
+        raise ValueError(
+            "candidate and reference must contain the same number of pairs"
+        )
+    if not candidate:
+        return None
+    if not 0.0 < confidence < 1.0:
+        raise ValueError("confidence must be between 0 and 1")
+    if n_resamples <= 0:
+        raise ValueError("n_resamples must be positive")
+    deltas = [
+        float(left) - float(right)
+        for left, right in zip(candidate, reference, strict=True)
+    ]
+    if any(not math.isfinite(value) for value in deltas):
+        raise ValueError("paired values must be finite")
+    rng = random.Random(seed)
+    size = len(deltas)
+    draws = sorted(
+        sum(deltas[rng.randrange(size)] for _ in range(size)) / size
+        for _ in range(n_resamples)
+    )
+    tail = (1.0 - confidence) / 2.0
+    lower_index = max(0, math.floor(tail * (n_resamples - 1)))
+    upper_index = min(n_resamples - 1, math.ceil((1.0 - tail) * (n_resamples - 1)))
+    return [draws[lower_index], draws[upper_index]]
 
 
 def evaluate(
@@ -257,8 +322,13 @@ def evaluate(
             )
             response_pairs.append(response_same)
             category_pairs[str(case["category"])].append(response_same)
-            if native.get("first_token_id") is not None and candidate.get("first_token_id") is not None:
-                first_pairs.append(native["first_token_id"] == candidate["first_token_id"])
+            if (
+                native.get("first_token_id") is not None
+                and candidate.get("first_token_id") is not None
+            ):
+                first_pairs.append(
+                    native["first_token_id"] == candidate["first_token_id"]
+                )
             native_tokens = native.get("continuation_token_ids")
             candidate_tokens = candidate.get("continuation_token_ids")
             if isinstance(native_tokens, list) and isinstance(candidate_tokens, list):
@@ -269,6 +339,7 @@ def evaluate(
             "paired_cases": len(response_pairs),
             "native_response_exact_agreement": _binary_summary(response_pairs),
             "native_first_token_agreement": _binary_summary(first_pairs),
+            "native_continuation_token_agreement_n": len(token_scores),
             "native_continuation_token_agreement_mean": (
                 sum(token_scores) / len(token_scores) if token_scores else None
             ),
@@ -299,9 +370,7 @@ def evaluate(
 
     missing = {
         variant: sorted(
-            case_id
-            for case_id in case_by_id
-            if (case_id, variant) not in result_by_key
+            case_id for case_id in case_by_id if (case_id, variant) not in result_by_key
         )
         for variant in REQUIRED_VARIANTS
     }
@@ -325,6 +394,7 @@ def _summarize_rows(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "mean_score": None,
             "pass_rate": None,
             "pass_rate_wilson_95": None,
+            "generation_truncation_n": 0,
             "generation_truncation_rate": None,
         }
     passes = sum(bool(row["passed"]) for row in rows)
@@ -338,6 +408,7 @@ def _summarize_rows(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "mean_score": sum(float(row["task_score"]) for row in rows) / len(rows),
         "pass_rate": passes / len(rows),
         "pass_rate_wilson_95": wilson_interval(passes, len(rows)),
+        "generation_truncation_n": len(truncation),
         "generation_truncation_rate": (
             sum(truncation) / len(truncation) if truncation else None
         ),
@@ -363,6 +434,8 @@ def _paired_quality_summary(
 ) -> dict[str, Any]:
     candidate_scores: list[float] = []
     native_scores: list[float] = []
+    candidate_passes: list[float] = []
+    native_passes: list[float] = []
     no_context_scores: list[float] = []
     for case in cases:
         case_id = str(case["id"])
@@ -371,10 +444,18 @@ def _paired_quality_summary(
         no_context = result_by_key.get((case_id, "no_context"))
         if candidate is None or native is None:
             continue
-        candidate_scores.append(score_response(case, str(candidate["response"]))[0])
-        native_scores.append(score_response(case, str(native["response"]))[0])
+        candidate_score, candidate_passed = score_response(
+            case, str(candidate["response"])
+        )
+        native_score, native_passed = score_response(case, str(native["response"]))
+        candidate_scores.append(candidate_score)
+        native_scores.append(native_score)
+        candidate_passes.append(float(candidate_passed))
+        native_passes.append(float(native_passed))
         if no_context is not None:
-            no_context_scores.append(score_response(case, str(no_context["response"]))[0])
+            no_context_scores.append(
+                score_response(case, str(no_context["response"]))[0]
+            )
 
     if not candidate_scores:
         return {
@@ -383,6 +464,9 @@ def _paired_quality_summary(
             "native_mean": None,
             "no_context_mean": None,
             "absolute_delta": None,
+            "absolute_delta_paired_bootstrap_95": None,
+            "pass_rate_delta_paired_bootstrap_95": None,
+            "pair_outcomes": {"better": 0, "same": 0, "worse": 0},
             "native_ratio": None,
             "floor_normalized_retention": None,
         }
@@ -395,13 +479,30 @@ def _paired_quality_summary(
     )
     floor_retention = None
     if no_context_mean is not None and native_mean > no_context_mean:
-        floor_retention = (candidate_mean - no_context_mean) / (native_mean - no_context_mean)
+        floor_retention = (candidate_mean - no_context_mean) / (
+            native_mean - no_context_mean
+        )
+    deltas = [
+        candidate - native
+        for candidate, native in zip(candidate_scores, native_scores, strict=True)
+    ]
     return {
         "n": len(candidate_scores),
         "candidate_mean": candidate_mean,
         "native_mean": native_mean,
         "no_context_mean": no_context_mean,
         "absolute_delta": candidate_mean - native_mean,
+        "absolute_delta_paired_bootstrap_95": paired_bootstrap_interval(
+            candidate_scores, native_scores
+        ),
+        "pass_rate_delta_paired_bootstrap_95": paired_bootstrap_interval(
+            candidate_passes, native_passes
+        ),
+        "pair_outcomes": {
+            "better": sum(delta > 0 for delta in deltas),
+            "same": sum(delta == 0 for delta in deltas),
+            "worse": sum(delta < 0 for delta in deltas),
+        },
         "native_ratio": candidate_mean / native_mean if native_mean > 0 else None,
         "floor_normalized_retention": floor_retention,
     }
@@ -418,7 +519,9 @@ def _write_report(report: Mapping[str, Any], output: str) -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    validate_parser = subparsers.add_parser("validate", help="validate the 40 case suite")
+    validate_parser = subparsers.add_parser(
+        "validate", help="validate the 40 case suite"
+    )
     validate_parser.add_argument("--cases", type=Path, required=True)
     evaluate_parser = subparsers.add_parser("evaluate", help="score model result JSONL")
     evaluate_parser.add_argument("--cases", type=Path, required=True)
@@ -430,7 +533,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     cases = read_jsonl(args.cases)
     validate_cases(cases)
     if args.command == "validate":
-        print(json.dumps({"valid": True, "case_count": len(cases), "categories": CATEGORIES}))
+        print(
+            json.dumps(
+                {"valid": True, "case_count": len(cases), "categories": CATEGORIES}
+            )
+        )
         return 0
     results = read_jsonl(args.results)
     report = evaluate(cases, results, native_variant=args.native_variant)
