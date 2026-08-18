@@ -54,8 +54,8 @@ cfbbd514cd6e2baec53c8674d8a5092a640d7cbf2e76b55efd51bed9971187eb  /Users/medha/D
 872ea61942b1d35630ce220dbd2e228d1f93d2c6ae51e007bc6247d8d76b31d8  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/conservative-scale-followup/development-offset28/sample_manifest.json
 9252aecdcd87133e4a8336a78fed29813867c0dd2977c40c2031afa46dddd350  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/conservative-scale-followup/followup.log
 5dacf1f822d8ee3b5df8757592cb2bdb07820f6b5c9623ca0461d97e351ffe37  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/conservative-scale-followup/protocol.json
-48d6c2541f0c2bfad1a71f74e60dfd8180b7afac53ad32afaa9270f4e22046bc  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/final-acceptance.json
-8613341008544951bd24739f6f62104ddf433dfbbfbfa63f3f33ab4f2349598c  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/final-acceptance.md
+6140218cf9536485359558298c47b394ad029a36d10b22f681bcbefe6b3371b2  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/final-acceptance.json
+035f7c6a81074dd39284622544b7f08fa646977a09f99aecdd5a36f3bd52bc20  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/final-acceptance.md
 a0bdcc0d35e9d2c9966c845b9500fc37f49c26331c2760bccf9726686ea679d8  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/final-comparable-offset0/checkpoint.pt
 8cb705ba212dfd2e2b3914bb387fbdef5a038c6292a7ec340e69ee3f48118857  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/final-comparable-offset0/console.log
 6d1a18869b13b1739f1aeaffa59f134539bd7f828f611cbf63b55877da79a63f  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/final-comparable-offset0/final_samples.json
@@ -201,9 +201,9 @@ ab02b35c62237e020c44f0f5d8ec0fa894a87f22afb17fc23ccc433ef5493c23  /Users/medha/D
 f9c5ed5575f5b75f81b2a6135d279a05cc9af30223b2ee5cc908a52511969b02  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/grid/r8-lr3e-5/progress.json
 298f864571c523f051eafe5c1c63cdd2e490111a841d506b1dd0655c851fd1f3  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/grid/r8-lr3e-5/sample_manifest.json
 2db51e1426acb82851e4f2570c7d14e2c22e88b46bc28f9becf4fd902d3df01f  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/grid/r8-lr3e-5/selection_summary.json
-203951552841327dff5daf92c128e20b94530802d26cc03e289fedffdcb78379  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/live-performance-data.json
-f6faab57975cef6c24c6bb99b8f723f7579196f9734938af6f7795cbf96e4c16  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/live-performance.png
-6a27eb73341426543565103dad0b02c5a5c91ae93eed0512bf6bf442ed4dd264  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/live-performance.svg
+c0c10602904f599be77aa8158acaeddc83cc49c68010e0da02c4c7841bf1e3ef  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/live-performance-data.json
+cdd55c526fb53ae11f85e4351fc5f33ac3f660b67a367173482a4a63f3d1c58d  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/live-performance.png
+84225b754823e3e88513e62361a788f3a7e93c7a6bf288b24f13cb13bbc72a58  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/live-performance.svg
 ea38e226e52e24c019cfa0ef4275bbd4669fcf6e2300907a32ecf21b0a85d133  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/metadata.txt
 2b19236929f94d58fe405a3864fb02655c28a484c6420675708c385f518a3fb5  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/nohup.log
 1eb72dad1dd1a9a3097bae720841c39d92255feb0112f234421eed4a4dbd4d95  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/pid
@@ -266,6 +266,7 @@ c4933e8a00aaf5bf17381198028cc0d298574d2cb4be62852cb02fa954132368  /Users/medha/D
 37ea56fd3372bd12635f9d0ead91593d34cf4a54485817d2583f9aad304e3e2f  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/scale-evals/new-r8-lr3e-4-raw/selection_summary.json
 d7fd06f514fdf3fe8e824ecb3ec22ef003cd645168095daee3a060f868a5f427  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/scale-evals/new-r8-lr3e-4-raw/validation_samples.json
 0c770bb1c1524f73fe1963fed9adc5e72dc823be19907e6935a223eb986b259d  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/scale-evals/new-r8-lr3e-4-raw/validation_scale_sweep.json
+0cf3eafc4441534ae9dd482851e2a1d9de17f371c5af70c8514848aecb85abf7  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/scheduled-acceptance-recheck.md
 d4ab91151a9e58234808f28ac70fbaaa7d90b27e468abcb765d9ea82bfbc510a  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/selection.json
 beb39bbc2add787c739d0624171fbce2d963bb595325bc06edd16f8b204b9749  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/smoke-scale0/progress.json
 d0a6afd84758035d084c4b0fb4fbddb346464f60bf9762d429fe94a18613f482  /Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-30b-ridge-nn-improved-20260816T190100Z/smoke-scale0/sample_manifest.json
