@@ -140,7 +140,7 @@ PY
 
 run_final() {
   local gpu="$1" config="$2" mapper="$3" direction_dir="$4" log="$5"
-  local selected rank step alpha checkpoint out
+  local selected rank step alpha checkpoint packaged out
   selected="$(select_candidate "$direction_dir")"
   read -r rank step alpha checkpoint < <("${PY}" -c 'import json,sys; x=json.loads(sys.argv[1]); print(x["rank"],x["step"],x["alpha"],x["checkpoint"])' "$selected")
   out="${direction_dir}/final"
@@ -149,13 +149,29 @@ run_final() {
     return
   fi
   mkdir -p "$out"
+  packaged="$out/selected-checkpoint.pt"
+  "${PY}" - "$checkpoint" "$packaged" "$alpha" <<'PY'
+import pathlib
+import sys
+
+import torch
+
+from router.research.real_kv_transfer.residual_rollout import checkpoint_with_residual_scale
+
+checkpoint_with_residual_scale(
+    pathlib.Path(sys.argv[1]),
+    pathlib.Path(sys.argv[2]),
+    scale=float(sys.argv[3]),
+    torch=torch,
+)
+PY
   echo "FINAL rank=${rank} step=${step} alpha=${alpha}" | tee -a "$log"
   CUDA_VISIBLE_DEVICES="$gpu" "${PY}" -m router.research.real_kv_transfer.residual_rollout \
     --config "$config" --mapper "$mapper" --output-dir "$out" \
     --base-mode ridge --feature-mode base --residual-kind linear --rank "$rank" \
     --train-samples 32 --val-samples 8 --final-samples 28 --final-chunk-offset 256 \
     --steps "$step" --rollout-steps 32 --max-seq-len 256 --lr 3e-4 \
-    --residual-scale "$alpha" --no-resume --checkpoint "$checkpoint" 2>&1 | tee -a "$log"
+    --residual-scale "$alpha" --checkpoint "$packaged" 2>&1 | tee -a "$log"
 }
 
 run_direction() {
