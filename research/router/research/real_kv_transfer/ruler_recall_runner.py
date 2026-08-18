@@ -61,7 +61,8 @@ from .ruler_recall import (
 
 RIDGE_NN_VARIANT = "ridge_nn"
 ORACLE_KL_TOKENS = 32
-DEFAULT_MAX_NEW_TOKENS = 64
+RULER_TOKENS_TO_GENERATE = 128
+DEFAULT_MAX_NEW_TOKENS = RULER_TOKENS_TO_GENERATE
 
 
 def canonical_token_ids(
@@ -372,6 +373,7 @@ def _result_row(**kwargs: Any) -> dict[str, Any]:
         "continuation_token_ids": generated,
         "generation_truncated": bool(
             len(generated) == max_new_tokens
+            and max_new_tokens < RULER_TOKENS_TO_GENERATE
             and (
                 not generated
                 or generated[-1]

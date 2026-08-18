@@ -376,7 +376,7 @@ def test_run_from_pipeline_requires_fit_and_wires_artifacts(
     assert required_stages == ["fit"]
     assert captured["cases"][0]["id"] == _cases()[0]["id"]
     assert captured["mapper_sha256"] == "c" * 64
-    assert captured["max_new_tokens"] == 64
+    assert captured["max_new_tokens"] == 128
 
 
 def test_tiny_real_qwen_dynamic_cache_end_to_end(tmp_path: Path) -> None:

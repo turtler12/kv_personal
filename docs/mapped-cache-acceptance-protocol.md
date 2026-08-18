@@ -63,6 +63,7 @@ PYTHONPATH=research python -m \
   --cases /path/to/imported-ruler-cases.jsonl \
   --results /path/to/ruler-results.jsonl \
   --report /path/to/ruler-report.json \
+  --max-new-tokens 128 \
   --source-device cuda:0 --target-device cuda:1
 ```
 
@@ -71,6 +72,8 @@ injection, decoding, controls, and report generation. It is an integration
 check only. A promotion claim requires the frozen 600-case, 12-cell campaign
 and the acceptance command above. Runs whose generation-truncation validity
 gate fails are not acceptance evidence even when the expected atom is present.
+The runner defaults to RULER's official 128-token generation budget. A lower
+cap is recorded as truncation when generation exhausts it.
 
 ## Metrics to record on the same held-out items
 
