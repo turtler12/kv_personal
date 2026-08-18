@@ -2,7 +2,7 @@
   "schema_version": "kv-transfer-protocol-amendment/v1",
   "amendment_id": "held_out_final_fixed_seed_confirmation_checkpoint_20260818",
   "status": "frozen",
-  "effective_utc": "2026-08-18T00:00:00Z",
+  "effective_utc": "2026-08-18T01:34:46Z",
   "scope": "Minitron-to-Llama held-out final evaluation protocol",
   "replaces": {
     "plan_id": "final_refit",
