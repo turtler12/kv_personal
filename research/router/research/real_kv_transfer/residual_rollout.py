@@ -60,6 +60,7 @@ class RolloutResidualConfig:
     feature_mode: ResidualFeatureMode = "base"
     residual_kind: Literal["linear", "quadratic"] = "linear"
     rank: int = 8
+    sample_offset: int = 0
     train_samples: int = 64
     val_samples: int = 16
     final_samples: int = 28
@@ -107,6 +108,8 @@ class RolloutResidualConfig:
             raise ValueError("non-base feature modes require --base-mode=ridge")
         if self.rank <= 0:
             raise ValueError("rank must be positive")
+        if self.sample_offset < 0:
+            raise ValueError("sample_offset must be non-negative")
         if self.train_samples <= 0 or self.val_samples <= 0:
             raise ValueError("train_samples and val_samples must be positive")
         if self.final_samples < 0:
@@ -775,7 +778,9 @@ def load_checkpoint(
             "rank": residual.rank,
         }
         normalized_architecture = dict(architecture)
-        normalized_architecture.setdefault("input_dim", normalized_architecture["head_dim"])
+        normalized_architecture.setdefault(
+            "input_dim", normalized_architecture["head_dim"]
+        )
         if normalized_architecture != expected:
             raise ValueError(
                 f"checkpoint architecture {architecture!r} does not match {expected!r}"
@@ -801,7 +806,9 @@ def load_checkpoint(
     return int(payload["step"])
 
 
-def average_checkpoints(paths: Sequence[Path], output: Path, *, torch: Any) -> dict[str, Any]:
+def average_checkpoints(
+    paths: Sequence[Path], output: Path, *, torch: Any
+) -> dict[str, Any]:
     """Average compatible checkpoints from one trajectory for evaluation.
 
     The optimizer state from the latest checkpoint is retained only so the existing
@@ -830,9 +837,11 @@ def average_checkpoints(paths: Sequence[Path], output: Path, *, torch: Any) -> d
         values = [payload["model"][name] for payload in payloads]
         if any(candidate.shape != value.shape for candidate in values[1:]):
             raise ValueError(f"checkpoint tensor shapes do not match for {name}")
-        averaged_model[name] = torch.stack(
-            [candidate.float() for candidate in values]
-        ).mean(dim=0).to(value.dtype)
+        averaged_model[name] = (
+            torch.stack([candidate.float() for candidate in values])
+            .mean(dim=0)
+            .to(value.dtype)
+        )
     result = dict(payloads[-1])
     result["model"] = averaged_model
     result["averaged_checkpoints"] = [str(path) for path in paths]
@@ -1077,7 +1086,9 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     artifact_dtype = (
         torch.bfloat16 if dtype_name in {"bfloat16", "bf16"} else torch.float32
     )
-    artifact = load_mapper_artifact(args.mapper, device=target_device, dtype=artifact_dtype)
+    artifact = load_mapper_artifact(
+        args.mapper, device=target_device, dtype=artifact_dtype
+    )
     provenance = mapper_provenance(args.mapper)
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
@@ -1091,7 +1102,11 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     )
 
     samples = _load_token_samples(
-        cfg, target.tokenizer, args.train_samples + args.val_samples, args.max_seq_len
+        cfg,
+        target.tokenizer,
+        args.train_samples + args.val_samples,
+        args.max_seq_len,
+        sample_offset=args.sample_offset,
     )
     train_samples = samples[: args.train_samples]
     val_samples = samples[args.train_samples : args.train_samples + args.val_samples]
@@ -1111,6 +1126,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             "schema_version": "kv-transfer-residual-samples/v1",
             "train": [_tensor_sha256(sample) for sample in train_samples],
             "validation": [_tensor_sha256(sample) for sample in val_samples],
+            "sample_offset": args.sample_offset,
             "final": [
                 {"sample_id": sample_id, "sha256": _tensor_sha256(sample)}
                 for sample_id, sample in final_samples
@@ -1164,7 +1180,9 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             "packaged evaluation checkpoint step "
             f"{packaged_step} does not match --steps {args.steps}"
         )
-    if (args.resume or args.eval_only or packaged_step is not None) and checkpoint_path.exists():
+    if (
+        args.resume or args.eval_only or packaged_step is not None
+    ) and checkpoint_path.exists():
         start_step = load_checkpoint(
             checkpoint_path,
             torch=torch,
@@ -1276,7 +1294,12 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         write_json_atomic(output_dir / "selection_summary.json", asdict(selection))
         write_json_atomic(
             output_dir / "progress.json",
-            {"status": "complete", "step": start_step, **devices, "summary": asdict(selection)},
+            {
+                "status": "complete",
+                "step": start_step,
+                **devices,
+                "summary": asdict(selection),
+            },
         )
         return selection
 
@@ -1344,9 +1367,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 "split": "train",
                 "step": step + 1,
                 "kl32": (
-                    sum(losses) / len(losses)
-                    if objective == "rollout_kl32"
-                    else None
+                    sum(losses) / len(losses) if objective == "rollout_kl32" else None
                 ),
                 "kv_mse": (
                     sum(losses) / len(losses) if objective == "kv_mse" else None
@@ -1477,7 +1498,12 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         deterministic_plot(output_dir)
         write_json_atomic(
             output_dir / "progress.json",
-            {"status": "complete", "step": args.steps, **devices, "summary": asdict(selection)},
+            {
+                "status": "complete",
+                "step": args.steps,
+                **devices,
+                "summary": asdict(selection),
+            },
         )
         return selection
 
@@ -1505,7 +1531,12 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     deterministic_plot(output_dir)
     write_json_atomic(
         output_dir / "progress.json",
-        {"status": "complete", "step": args.steps, **devices, "summary": asdict(summary)},
+        {
+            "status": "complete",
+            "step": args.steps,
+            **devices,
+            "summary": asdict(summary),
+        },
     )
     return summary
 
@@ -1718,9 +1749,9 @@ def _evaluate_residual(
         base_mode=base_mode,
         feature_mode=feature_mode,
     )
-    return sum(row[0] for row in rows) / len(rows), sum(
-        row[1] for row in rows
-    ) / len(rows)
+    return sum(row[0] for row in rows) / len(rows), sum(row[1] for row in rows) / len(
+        rows
+    )
 
 
 def _evaluate_residual_rows(
@@ -1933,7 +1964,12 @@ def _variant_loss(
 
 
 def _load_token_samples(
-    cfg: Any, tokenizer: Any, count: int, max_seq_len: int
+    cfg: Any,
+    tokenizer: Any,
+    count: int,
+    max_seq_len: int,
+    *,
+    sample_offset: int = 0,
 ) -> list[Any]:
     from datasets import load_dataset
 
@@ -1941,14 +1977,19 @@ def _load_token_samples(
         raise ValueError("config must include data.calibration")
     pin = cfg.data.calibration
     ds = load_dataset(pin.dataset_id, pin.name, split=pin.split, revision=pin.revision)
+    if sample_offset < 0:
+        raise ValueError("sample_offset must be non-negative")
     samples = []
+    usable_index = 0
     for row in ds:
         text = str(cast(Any, row)[pin.text_key])
         ids = tokenizer(
             text, return_tensors="pt", truncation=True, max_length=max_seq_len
         ).input_ids
-        if ids.shape[1] > 1:
+        if ids.shape[1] > 1 and usable_index >= sample_offset:
             samples.append(ids)
+        if ids.shape[1] > 1:
+            usable_index += 1
         if len(samples) >= count:
             break
     if len(samples) < count:
@@ -2029,6 +2070,12 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
         "--residual-kind", choices=("linear", "quadratic"), default="linear"
     )
     parser.add_argument("--rank", type=int, default=8)
+    parser.add_argument(
+        "--sample-offset",
+        type=int,
+        default=0,
+        help="Skip this many usable calibration samples before train/validation selection",
+    )
     parser.add_argument("--train-samples", type=int, default=64)
     parser.add_argument("--val-samples", type=int, default=16)
     parser.add_argument("--final-samples", type=int, default=28)
@@ -2036,7 +2083,9 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
     parser.add_argument("--steps", type=int, default=200)
     parser.add_argument("--rollout-steps", type=int, default=32)
     parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--lr-schedule", choices=("constant", "cosine"), default="constant")
+    parser.add_argument(
+        "--lr-schedule", choices=("constant", "cosine"), default="constant"
+    )
     parser.add_argument("--min-lr", type=float, default=0.0)
     parser.add_argument("--warmup-steps", type=int, default=0)
     parser.add_argument("--kv-warmup-steps", type=int, default=0)

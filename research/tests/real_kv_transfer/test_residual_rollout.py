@@ -19,6 +19,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     _base_cache,
     _cache_to_device,
     _direct_cache,
+    _load_token_samples,
     _prefix_cache,
     _residual_feature_cache,
     _source_cache_rope_for_device,
@@ -47,6 +48,62 @@ def test_mapper_provenance_hashes_artifact_bytes(tmp_path: Path) -> None:
         "mapper_path": str(mapper),
         "mapper_digest": hashlib.sha256(payload).hexdigest(),
     }
+
+
+def test_sample_offset_is_parsed_and_must_be_non_negative() -> None:
+    parsed = parse_args(
+        [
+            "--config",
+            "config.yaml",
+            "--mapper",
+            "mapper.safetensors",
+            "--sample-offset",
+            "2048",
+        ]
+    )
+    assert parsed.sample_offset == 2048
+
+    with pytest.raises(ValueError, match="sample_offset"):
+        parse_args(
+            [
+                "--config",
+                "config.yaml",
+                "--mapper",
+                "mapper.safetensors",
+                "--sample-offset",
+                "-1",
+            ]
+        )
+
+
+def test_token_sample_offset_counts_only_usable_rows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rows = [{"text": text} for text in ("", "one", "two", "three", "four")]
+    monkeypatch.setattr("datasets.load_dataset", lambda *args, **kwargs: rows)
+
+    class Tokenizer:
+        def __call__(self, text: str, **kwargs: object) -> object:
+            del kwargs
+            values = [] if not text else [len(text), len(text) + 1]
+            return type("Tokens", (), {"input_ids": torch.tensor([values])})()
+
+    pin = type(
+        "Pin",
+        (),
+        {
+            "dataset_id": "dataset",
+            "name": None,
+            "split": "train",
+            "revision": "revision",
+            "text_key": "text",
+        },
+    )()
+    cfg = type("Config", (), {"data": type("Data", (), {"calibration": pin})()})()
+
+    samples = _load_token_samples(cfg, Tokenizer(), 2, 32, sample_offset=1)
+
+    assert [int(sample[0, 0]) for sample in samples] == [3, 5]
 
 
 class ScalingRope:
@@ -186,9 +243,7 @@ def test_residual_feature_modes_separate_labels_from_deployable_inputs() -> None
         base, feature_mode="source_minus_base", **common
     )
     combined = _residual_feature_cache(base, feature_mode="source_base", **common)
-    oracle = _residual_feature_cache(
-        base, feature_mode="oracle_residual", **common
-    )
+    oracle = _residual_feature_cache(base, feature_mode="oracle_residual", **common)
 
     assert torch.equal(ridge[0].keys, base[0].keys)
     assert torch.equal(raw_source[0].values, source[0].values)
@@ -201,9 +256,7 @@ def test_residual_feature_modes_separate_labels_from_deployable_inputs() -> None
     without_target = dict(common)
     without_target["target_cache"] = None
     with pytest.raises(ValueError, match="exact target cache"):
-        _residual_feature_cache(
-            base, feature_mode="oracle_residual", **without_target
-        )
+        _residual_feature_cache(base, feature_mode="oracle_residual", **without_target)
 
 
 def test_source_base_features_use_double_width_but_emit_head_width() -> None:
