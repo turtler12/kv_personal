@@ -1,0 +1,101 @@
+{
+  "all_training_objectives": [
+    "kv_mse"
+  ],
+  "baselines": {
+    "prior_hybrid_best_kl32": 0.010959625244140625,
+    "static_ridge_kl32": 0.011771678924560547
+  },
+  "best": {
+    "absolute_gap_to_prior_hybrid": 0.0003809928894042969,
+    "improvement_over_ridge_percent": 3.661846315874752,
+    "kl32": 0.011340618133544922,
+    "relative_gap_to_prior_hybrid_percent": 3.4763313609467454,
+    "step": 80,
+    "top1": 0.9365234375
+  },
+  "held_out_final_reason": "This was a validation-only objective ablation; no held-out final was run after pure KV-MSE failed to beat the prior hybrid objective.",
+  "held_out_final_run": false,
+  "schema_version": "kv-transfer-30b-pure-kv-mse-result/v1",
+  "selection_split": "frozen validation n=32",
+  "status": "complete",
+  "training_epoch_means": [
+    {
+      "count": 32,
+      "end_step": 32,
+      "mean_kv_mse": 0.03555709608190227,
+      "start_step": 1
+    },
+    {
+      "count": 32,
+      "end_step": 64,
+      "mean_kv_mse": 0.03542774215748068,
+      "start_step": 33
+    },
+    {
+      "count": 32,
+      "end_step": 96,
+      "mean_kv_mse": 0.035371829668292776,
+      "start_step": 65
+    },
+    {
+      "count": 24,
+      "end_step": 120,
+      "mean_kv_mse": 0.03487144998507574,
+      "start_step": 97
+    }
+  ],
+  "training_rows": 120,
+  "validation_rows": 6,
+  "validation_trajectory": [
+    {
+      "base_mode": "ridge",
+      "kl32": 0.011800289154052734,
+      "residual_scale": 1.0,
+      "split": "val",
+      "step": 20,
+      "top1": 0.9404296875
+    },
+    {
+      "base_mode": "ridge",
+      "kl32": 0.011691570281982422,
+      "residual_scale": 1.0,
+      "split": "val",
+      "step": 40,
+      "top1": 0.9462890625
+    },
+    {
+      "base_mode": "ridge",
+      "kl32": 0.01162862777709961,
+      "residual_scale": 1.0,
+      "split": "val",
+      "step": 60,
+      "top1": 0.9384765625
+    },
+    {
+      "base_mode": "ridge",
+      "kl32": 0.011340618133544922,
+      "residual_scale": 1.0,
+      "split": "val",
+      "step": 80,
+      "top1": 0.9365234375
+    },
+    {
+      "base_mode": "ridge",
+      "kl32": 0.011454105377197266,
+      "residual_scale": 1.0,
+      "split": "val",
+      "step": 100,
+      "top1": 0.939453125
+    },
+    {
+      "base_mode": "ridge",
+      "kl32": 0.011653423309326172,
+      "residual_scale": 1.0,
+      "split": "val",
+      "step": 120,
+      "top1": 0.9404296875
+    }
+  ],
+  "verdict": "Pure KV-MSE improves on static ridge at its selected checkpoint but underperforms the prior hybrid KV-MSE-warmup plus rollout-KL objective."
+}

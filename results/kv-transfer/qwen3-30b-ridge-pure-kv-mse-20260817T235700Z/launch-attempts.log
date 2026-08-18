@@ -1,0 +1,2 @@
+2026-08-17T23:58:34Z first launch rejected unsupported no-op --feature-mode flag; corrected launcher retains historical implicit base input
+2026-08-17T23:59:13Z second launch hit transformers offline metadata bug; removed offline env while retaining --local-files-only

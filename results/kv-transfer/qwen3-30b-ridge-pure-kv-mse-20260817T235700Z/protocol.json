@@ -1,7 +1,8 @@
 {
   "schema_version": "kv-transfer-30b-pure-kv-mse/v1",
-  "status": "running",
+  "status": "complete",
   "launched_at_utc": "2026-08-17T23:59:14Z",
+  "completed_at_utc": "2026-08-18T00:39:08Z",
   "hypothesis": "A rank-8 residual trained for all 120 steps on the ideal target-minus-ridge cache correction improves frozen validation rollout KL32 over static ridge and the prior 12-step-MSE-plus-rollout training protocol.",
   "objective": {
     "label": "z_target - z_ridge",
