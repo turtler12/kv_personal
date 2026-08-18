@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import types
 
-from router.research.real_kv_transfer.four_way_ttft import _cuda_peak_report
+from router.research.real_kv_transfer.four_way_ttft import (
+    _cuda_peak_report,
+    _legacy_cache,
+)
+from router.research.real_kv_transfer.mapper import CacheLayer
 
 
 class _FakeCuda:
@@ -59,3 +63,9 @@ def test_cuda_peak_report_is_null_for_non_cuda_without_calling_method() -> None:
         "incremental_peak_allocated_bytes": None,
         "baseline_allocated_bytes": 123,
     }
+
+
+def test_legacy_cache_converts_mapper_cache_layers_for_boundary_decode() -> None:
+    key, value = object(), object()
+
+    assert _legacy_cache((CacheLayer(keys=key, values=value),)) == ((key, value),)

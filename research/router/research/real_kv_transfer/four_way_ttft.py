@@ -15,6 +15,7 @@ from .latency import PhaseTimingSummary, synchronized_benchmark, torch_cuda_sync
 from .mapper import (
     load_mapper_artifact,
     map_source_cache_to_target_cache,
+    normalise_cache_layers,
 )
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
 from .pipeline import _decode_boundary
@@ -62,6 +63,14 @@ def _real_tokens(
 
 def _summary_dict(summary: PhaseTimingSummary) -> dict[str, Any]:
     return summary.to_dict(include_samples=True)
+
+
+def _legacy_cache(cache: Any) -> tuple[tuple[Any, Any], ...]:
+    """Convert mapper CacheLayer objects to the tuple form boundary decode accepts."""
+
+    return tuple(
+        (layer.keys, layer.values) for layer in normalise_cache_layers(cache)
+    )
 
 
 def _benchmark(
@@ -213,7 +222,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             )
 
         def boundary_logits(cache: Any) -> Any:
-            return _decode_boundary(target.model, boundary, cache).logits[:, -1, :]
+            return _decode_boundary(target.model, boundary, _legacy_cache(cache)).logits[
+                :, -1, :
+            ]
 
         def direct_online() -> Any:
             return boundary_logits(direct_cache())
