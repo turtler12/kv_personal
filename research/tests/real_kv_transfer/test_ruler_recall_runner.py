@@ -295,6 +295,21 @@ def test_cli_writes_report_with_stubbed_pipeline(
     assert report_path.is_file()
     assert read_jsonl(kwargs["results_path"])
 
+    monkeypatch.setattr(
+        runner_module,
+        "run_self_check",
+        lambda: {
+            "complete": True,
+            "self_check": True,
+            "synthetic": True,
+            "benchmark_claim_eligible": False,
+        },
+    )
+    assert runner_module.main(["--self-check"]) == 0
+    self_check_output = json.loads(capsys.readouterr().out)
+    assert self_check_output["self_check"] is True
+    assert self_check_output["benchmark_claim_eligible"] is False
+
 
 def test_run_from_pipeline_requires_fit_and_wires_artifacts(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch

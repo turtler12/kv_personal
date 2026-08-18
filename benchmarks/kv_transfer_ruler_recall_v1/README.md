@@ -74,6 +74,18 @@ Use `--source-device` and `--target-device` when the two checkpoints must be spl
 across GPUs. An optional `--residual-checkpoint` adds the existing `ridge_nn` arm
 with checkpoint provenance while retaining all five required controls.
 
+To check the installed Torch/Transformers cache integration in a separate process
+without checkpoints, run:
+
+```bash
+PYTHONPATH=research python -m \
+  router.research.real_kv_transfer.ruler_recall_runner --self-check
+```
+
+This uses a tiny randomly initialized Qwen3 model and labels its JSON output with
+`synthetic: true` and `benchmark_claim_eligible: false`. It validates the software
+path only and must never be reported as a benchmark measurement.
+
 ## Imported case contract
 
 Official rows must contain `input`, `outputs`, `answer_prefix`, `length`, and

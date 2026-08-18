@@ -11,10 +11,11 @@ import argparse
 import hashlib
 import json
 import os
+import tempfile
 from collections.abc import Mapping, Sequence
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from .cache_adapter import create_dynamic_cache, to_legacy_cache
 from .functional_benchmark_runner import (
@@ -52,6 +53,7 @@ from .ruler_recall import (
     RESULT_SCHEMA,
     atomic_write_json,
     evaluate,
+    import_ruler_rows,
     read_jsonl,
     validate_cases,
     validate_results,
@@ -778,12 +780,164 @@ def _validate_complete(
     )
 
 
+def run_self_check() -> dict[str, Any]:
+    """Exercise the real Transformers Qwen cache path without external artifacts.
+
+    This is an installation and integration check, not a benchmark result. The
+    tiny model is randomly initialized and the returned payload labels it as such.
+    """
+
+    try:
+        import transformers
+    except ImportError as exc:  # pragma: no cover - handled by the public CLI
+        raise RuntimeError("self-check requires transformers") from exc
+
+    from .mapper import LinearHeadMap, TargetLayerMap
+
+    torch = _torch()
+
+    class _SelfCheckTokenizer:
+        eos_token_id = 2
+
+        @staticmethod
+        def encode(text: str, *, add_special_tokens: bool) -> list[int]:
+            tokens = [10 + ord(character) % 50 for character in text]
+            return ([1] if add_special_tokens else []) + tokens
+
+        @staticmethod
+        def decode(token_ids: Sequence[int], *, skip_special_tokens: bool) -> str:
+            del skip_special_tokens
+            return ":".join(str(int(token)) for token in token_ids)
+
+        @staticmethod
+        def convert_tokens_to_ids(token: str) -> int:
+            return {"<think>": 62, "</think>": 63}.get(token, -1)
+
+        @staticmethod
+        def convert_ids_to_tokens(token_id: int) -> str:
+            return {62: "<think>", 63: "</think>"}.get(token_id, "<unk>")
+
+    config = transformers.Qwen3Config(
+        vocab_size=64,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=1,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        head_dim=8,
+        max_position_embeddings=1024,
+        rope_theta=1_000_000.0,
+        bos_token_id=1,
+        eos_token_id=2,
+        pad_token_id=0,
+    )
+    torch.manual_seed(7)
+    source = transformers.Qwen3ForCausalLM(config).eval()
+    target = transformers.Qwen3ForCausalLM(config).eval()
+    target.load_state_dict(source.state_dict())
+
+    def head_map(head: int, kind: Literal["key", "value"]) -> LinearHeadMap:
+        weights = torch.zeros((16, 8))
+        weights[head * 8 : (head + 1) * 8] = torch.eye(8)
+        return LinearHeadMap(
+            weights=weights,
+            x_mean=torch.zeros(16),
+            y_mean=torch.zeros(8),
+            source_layers=(0,),
+            target_layer=0,
+            target_head=head,
+            kind=kind,
+            ridge_lambda=0.0,
+        )
+
+    mapper = TransferMapArtifact(
+        source_model_id="self-check-source",
+        source_revision="a" * 40,
+        target_model_id="self-check-target",
+        target_revision="b" * 40,
+        layer_maps=(
+            TargetLayerMap(
+                target_layer=0,
+                source_layers=(0,),
+                key_maps=tuple(head_map(head, "key") for head in range(2)),
+                value_maps=tuple(head_map(head, "value") for head in range(2)),
+            ),
+        ),
+        source_kv_heads=2,
+        head_dim=8,
+    )
+    cases = import_ruler_rows(
+        [
+            {
+                "input": "Memorize this number 1234567.\nWhat is the number?",
+                "outputs": ["1234567"],
+                "answer_prefix": " ",
+                "length": 64,
+                "token_position_answer": 4,
+            }
+        ],
+        task="niah_single_2",
+        context_length=64,
+        source="synthetic-public-self-check",
+    )
+    tokenizer = _SelfCheckTokenizer()
+    with tempfile.TemporaryDirectory(prefix="ruler-recall-self-check-") as directory:
+        results = run_cases(
+            cases=cases,
+            results_path=Path(directory) / "results.jsonl",
+            source_model=source,
+            target_model=target,
+            source_tokenizer=tokenizer,
+            target_tokenizer=tokenizer,
+            mapper=mapper,
+            source_rope=QwenRotaryAdapter(source),
+            target_rope=QwenRotaryAdapter(target),
+            source_model_id="self-check-source",
+            source_revision="a" * 40,
+            target_model_id="self-check-target",
+            target_revision="b" * 40,
+            mapper_path="in-memory-identity",
+            mapper_sha256=mapper.digest(),
+            runtime_dtype="float32",
+            attention_implementation="sdpa",
+            torch_version=str(torch.__version__),
+            transformers_version=str(transformers.__version__),
+            max_new_tokens=2,
+        )
+        report = evaluate(cases, results)
+    return {
+        "complete": True,
+        "self_check": True,
+        "synthetic": True,
+        "benchmark_claim_eligible": False,
+        "model_class": "Qwen3ForCausalLM",
+        "case_count": len(cases),
+        "result_count": len(results),
+        "variants": sorted(str(row["variant"]) for row in results),
+        "all_kl32_finite": all(_finite_nonnegative(row.get("kl32")) for row in results),
+        "evaluation_schema": report["schema_version"],
+    }
+
+
+def _finite_nonnegative(value: Any) -> bool:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    return number >= 0 and number != float("inf") and number == number
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--run-dir", type=Path, required=True)
-    parser.add_argument("--cases", type=Path, required=True)
-    parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument(
+        "--self-check",
+        action="store_true",
+        help="run a synthetic real-Qwen integration check; never a benchmark claim",
+    )
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--run-dir", type=Path)
+    parser.add_argument("--cases", type=Path)
+    parser.add_argument("--results", type=Path)
     parser.add_argument("--report", type=Path, default=None)
     parser.add_argument("--max-new-tokens", type=int, default=DEFAULT_MAX_NEW_TOKENS)
     parser.add_argument("--residual-checkpoint", type=Path, default=None)
@@ -792,6 +946,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--target-device", default=None)
     parser.add_argument("--shuffle-seed", type=int, default=0)
     args = parser.parse_args(argv)
+    if args.self_check:
+        try:
+            payload = run_self_check()
+        except (ImportError, RuntimeError, ValueError) as exc:
+            parser.exit(2, f"RULER recall self-check error: {exc}\n")
+        print(json.dumps(payload, sort_keys=True))
+        return 0
+    missing = [
+        flag
+        for flag, value in (
+            ("--config", args.config),
+            ("--run-dir", args.run_dir),
+            ("--cases", args.cases),
+            ("--results", args.results),
+        )
+        if value is None
+    ]
+    if missing:
+        parser.error(f"the following arguments are required: {', '.join(missing)}")
     if args.residual_scale is not None and args.residual_checkpoint is None:
         parser.error("--residual-scale requires --residual-checkpoint")
     try:
