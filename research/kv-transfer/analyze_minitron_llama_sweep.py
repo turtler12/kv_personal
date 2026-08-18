@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import statistics
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -154,16 +156,160 @@ def select_validation(root: Path, *, count: int = 2) -> dict[str, Any]:
     return payload
 
 
+def select_confirmation_steps(root: Path, *, per_arm: int = 2) -> dict[str, Any]:
+    groups: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
+    arm_metadata: dict[str, dict[str, Any]] = {}
+    for arm_path in sorted((root / "confirmation").glob("*/arm.json")):
+        run_dir = arm_path.parent
+        if not (run_dir / "COMPLETE").is_file():
+            continue
+        arm = _read_json(arm_path)
+        arm_id = str(arm["arm_id"])
+        arm_metadata[arm_id] = arm
+        for row in _validation_rows(run_dir / "metrics.jsonl"):
+            groups[(arm_id, int(row["step"]))].append(
+                {
+                    "seed": int(arm["seed"]),
+                    "kl32": float(row["kl32"]),
+                    "top1": float(row["top1"]),
+                    "run_id": run_dir.name,
+                }
+            )
+    aggregates: list[dict[str, Any]] = []
+    for (arm_id, step), rows in groups.items():
+        if len({row["seed"] for row in rows}) != 3:
+            continue
+        aggregates.append(
+            {
+                **arm_metadata[arm_id],
+                "step": step,
+                "seed_count": 3,
+                "mean_validation_kl32": statistics.fmean(row["kl32"] for row in rows),
+                "mean_validation_top1": statistics.fmean(row["top1"] for row in rows),
+                "per_seed": sorted(rows, key=lambda row: row["seed"]),
+            }
+        )
+    by_arm: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in aggregates:
+        by_arm[str(row["arm_id"])].append(row)
+    if len(by_arm) != 2:
+        raise ValueError(f"expected two confirmed arms, found {len(by_arm)}")
+    selected: list[dict[str, Any]] = []
+    for arm_id, rows in sorted(by_arm.items()):
+        rows.sort(
+            key=lambda row: (
+                row["mean_validation_kl32"],
+                -row["mean_validation_top1"],
+                row["step"],
+            )
+        )
+        if len(rows) < per_arm:
+            raise ValueError(
+                f"arm {arm_id} has only {len(rows)} common checkpoint steps"
+            )
+        selected.extend(rows[:per_arm])
+    payload = {
+        "schema_version": "minitron-llama-confirmation-step-selection/v1",
+        "selection_rule": "two lowest mean validation KL32 checkpoint steps per arm across all three fixed seeds",
+        "selected": selected,
+        "candidates": sorted(
+            aggregates,
+            key=lambda row: (row["arm_id"], row["mean_validation_kl32"], row["step"]),
+        ),
+    }
+    (root / "confirmation-step-selection.json").write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return payload
+
+
+def select_confirmation(root: Path) -> dict[str, Any]:
+    groups: dict[tuple[str, int, float], list[dict[str, Any]]] = defaultdict(list)
+    arm_metadata: dict[str, dict[str, Any]] = {}
+    for path in sorted(
+        (root / "confirmation-validation").glob("*-step-*/validation_scale_sweep.json")
+    ):
+        run_id, step_text = path.parent.name.rsplit("-step-", 1)
+        arm = _read_json(root / "confirmation" / run_id / "arm.json")
+        arm_id = str(arm["arm_id"])
+        arm_metadata[arm_id] = arm
+        for row in json.loads(path.read_text(encoding="utf-8")):
+            alpha = float(row["residual_scale"])
+            if alpha <= 0.0:
+                continue
+            groups[(arm_id, int(step_text), alpha)].append(
+                {
+                    "seed": int(arm["seed"]),
+                    "validation_kl32": float(row["validation_kl32"]),
+                    "validation_top1": float(row["validation_top1"]),
+                    "validation_base_kl32": float(row["validation_ridge_kl32"]),
+                    "scale_sweep": str(path),
+                }
+            )
+    candidates: list[dict[str, Any]] = []
+    for (arm_id, step, alpha), rows in groups.items():
+        if len({row["seed"] for row in rows}) != 3:
+            continue
+        candidates.append(
+            {
+                **arm_metadata[arm_id],
+                "selected_step": step,
+                "residual_scale": alpha,
+                "seed_count": 3,
+                "mean_validation_kl32": statistics.fmean(
+                    row["validation_kl32"] for row in rows
+                ),
+                "mean_validation_top1": statistics.fmean(
+                    row["validation_top1"] for row in rows
+                ),
+                "mean_validation_base_kl32": statistics.fmean(
+                    row["validation_base_kl32"] for row in rows
+                ),
+                "per_seed": sorted(rows, key=lambda row: row["seed"]),
+            }
+        )
+    if not candidates:
+        raise ValueError(
+            "no complete three-seed positive-alpha confirmation cells found"
+        )
+    candidates.sort(
+        key=lambda row: (
+            row["mean_validation_kl32"],
+            -row["mean_validation_top1"],
+            row["rank"],
+            row["selected_step"],
+            row["residual_scale"],
+            row["arm_id"],
+        )
+    )
+    payload = {
+        "schema_version": "minitron-llama-confirmation-selection/v1",
+        "selection_rule": "lowest mean validation KL32 across three fixed seeds; positive alpha only",
+        "selected": candidates[0],
+        "candidates": candidates,
+    }
+    (root / "confirmation-selection.json").write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return payload
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("phase", choices=("screen", "validation"))
-    args = parser.parse_args()
-    payload = (
-        select_screen(args.root)
-        if args.phase == "screen"
-        else select_validation(args.root)
+    parser.add_argument(
+        "phase",
+        choices=("screen", "validation", "confirmation-steps", "confirmation"),
     )
+    args = parser.parse_args()
+    if args.phase == "screen":
+        payload = select_screen(args.root)
+    elif args.phase == "validation":
+        payload = select_validation(args.root)
+    elif args.phase == "confirmation-steps":
+        payload = select_confirmation_steps(args.root)
+    else:
+        payload = select_confirmation(args.root)
     print(json.dumps(payload["selected"], indent=2, sort_keys=True))
 
 
