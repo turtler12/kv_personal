@@ -56,6 +56,7 @@ row.update({"phase": "confirmation", "seed": int(sys.argv[3]), "host": socket.ge
 pathlib.Path(sys.argv[1]).write_text(json.dumps(row, indent=2, sort_keys=True) + "\n")
 PY
   echo "CONFIRM run=${run_id}" | tee -a "${worker_log}" "${log}"
+  started="$(date -u +%FT%TZ)"
   set +e
   CUDA_VISIBLE_DEVICES="${GPU}" "${PY}" \
     -m router.research.real_kv_transfer.residual_rollout \
@@ -69,6 +70,15 @@ PY
     --seed "${seed}" 2>&1 | tee -a "${log}"
   status=${PIPESTATUS[0]}
   set -e
+  finished="$(date -u +%FT%TZ)"
+  "${PY}" - "${out}/worker-result.json" "${status}" "${started}" "${finished}" <<'PY'
+import json, pathlib, sys
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "exit_status": int(sys.argv[2]),
+    "started_at_utc": sys.argv[3],
+    "finished_at_utc": sys.argv[4],
+}, indent=2, sort_keys=True) + "\n")
+PY
   if (( status != 0 )); then
     failures=$((failures + 1)); touch "${out}/FAILED"
   else
