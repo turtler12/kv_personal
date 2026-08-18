@@ -1,0 +1,2 @@
+# Keep large binary checkpoints local; SHA256SUMS records their integrity.
+**/*.pt

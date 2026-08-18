@@ -1,0 +1,6 @@
+{
+  "output": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/best-model/checkpoint.pt",
+  "residual_scale": 1.0,
+  "source": "/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/grid/r8-lr3e-4/checkpoint-step-00080.pt",
+  "step": 80
+}

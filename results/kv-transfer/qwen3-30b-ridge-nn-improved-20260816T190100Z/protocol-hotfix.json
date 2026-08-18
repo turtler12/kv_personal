@@ -1,0 +1,13 @@
+{
+  "active_grid_process_unmodified": true,
+  "applied_at_utc": "2026-08-17T18:15:01.389256+00:00",
+  "backup_path": "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py.pre-final-checkpoint-hotfix",
+  "deployed_sha256": "ed2a7a33b6c65e374c85bb33528b7eb106d45bfa3621e7c605c8b9966544e247",
+  "guard": "auto-load checkpoints explicitly packaged with resume_supported=false when final_samples>0",
+  "packaged_checkpoint_smoke_passed": true,
+  "pre_hotfix_sha256": "984010ce288a0600d7633457417aa593c2938f6c54fb4857be7a2ccf64efa796",
+  "py_compile_passed": true,
+  "reason": "The live final launcher copies the validation-selected checkpoint but omitted --resume; without the guard the runner would initialize and train a fresh residual instead of evaluating the selected weights.",
+  "runner_path": "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py",
+  "schema_version": "kv-transfer-live-protocol-hotfix/v1"
+}

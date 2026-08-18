@@ -1,0 +1,13 @@
+{
+  "candidate": "rank8-lr3e-4-step80",
+  "residual_scale": 0.5,
+  "selection_basis": "validation-only conservative rule: among candidates with paired 95% upper bound below zero, prefer greater sample win rate, then lower mean KL32",
+  "validation_ridge_kl32": 0.011771678924560547,
+  "validation_residual_kl32": 0.011017322540283203,
+  "validation_delta_kl32": -0.0007543563842773438,
+  "validation_delta_kl32_se": 0.00020571195775202837,
+  "validation_better_worse_ties": [24, 7, 1],
+  "development_offsets": [0, 28],
+  "fresh_acceptance_offsets": [56, 84],
+  "acceptance_rule": "residual mean KL32 below paired ridge at both fresh offsets; report paired uncertainty without claiming significance unless both 95% upper bounds are below zero"
+}
