@@ -69,12 +69,14 @@ mkdir -p "${OUTPUT_ROOT}/screen" "${OUTPUT_ROOT}/workers" "${OUTPUT_ROOT}/repro"
 worker_id="$(hostname)-gpu${GPU}"
 worker_log="${OUTPUT_ROOT}/workers/${worker_id}.log"
 worker_status="${OUTPUT_ROOT}/workers/${worker_id}.json"
-cp -f "${PROTOCOL}" "${OUTPUT_ROOT}/repro/protocol.json"
-cp -f "${CONFIG}" "${OUTPUT_ROOT}/repro/config.yaml"
+worker_repro="${OUTPUT_ROOT}/repro/${worker_id}"
+mkdir -p "${worker_repro}"
+cp -f "${PROTOCOL}" "${worker_repro}/protocol.json"
+cp -f "${CONFIG}" "${worker_repro}/config.yaml"
 cp -f "${REPO_ROOT}/research/kv-transfer/run_minitron_llama_screen_worker.sh" \
-  "${OUTPUT_ROOT}/repro/run_minitron_llama_screen_worker.sh"
+  "${worker_repro}/run_minitron_llama_screen_worker.sh"
 printf '%s\n' "${MINITRON_LLAMA_CODE_COMMIT:-exported-source-no-git-metadata}" \
-  >"${OUTPUT_ROOT}/repro/code-commit.txt"
+  >"${worker_repro}/code-commit.txt"
 
 failures=0
 for arm_id in "$@"; do
