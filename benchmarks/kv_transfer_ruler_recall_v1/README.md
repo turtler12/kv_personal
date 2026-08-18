@@ -3,10 +3,10 @@
 CPU-only public data workflow for the pinned pilot in
 `configs/kv-transfer/ruler-recall-pilot-protocol.json`.
 
-It imports official NVIDIA RULER NIAH JSONL, validates case/result artifacts, and
-scores real model responses. It does **not** generate model outputs. A GPU runner
-must produce target-native, direct, mapped, no-context, and shuffled-cache rows.
-Synthetic rows are suitable for tests only, never benchmark claims.
+It imports official NVIDIA RULER NIAH JSONL, runs the five required cache arms
+against a fitted real-transfer pipeline, validates case/result artifacts, and
+scores real model responses. Synthetic rows are suitable for tests only, never
+benchmark claims.
 
 ## Why RULER
 
@@ -45,6 +45,34 @@ python -m research.real_kv_transfer.ruler_recall evaluate \
 
 Writes are atomic within the destination directory. Validation failures return a
 nonzero process exit.
+
+## Generate through the real KV-transfer pipeline
+
+After the selected pipeline run has passed `fit`, run all five arms and score them
+in one command from the repository root:
+
+```bash
+PYTHONPATH=research python -m \
+  router.research.real_kv_transfer.ruler_recall_runner \
+  --config configs/kv-transfer/qwen3-4b-instruct-2507-to-thinking-2507.yaml \
+  --run-dir /path/to/completed-transfer-run \
+  --cases /path/to/imported-ruler-cases.jsonl \
+  --results /path/to/ruler-results.jsonl \
+  --report /path/to/ruler-evaluation.json \
+  --max-new-tokens 64 --shuffle-seed 0
+```
+
+The runner fails unless source and target token IDs match and the separately
+tokenized prefix/probe exactly reconstructs the canonical full input. It computes
+the token hashes and every answer atom's normalized token position, checkpoints
+complete cases atomically, and refuses to resume after mapper, checkpoint,
+runtime, decoding, token-boundary, or shuffle changes. `shuffled_cache` permutes
+the target-native prefix cache with a case-specific deterministic seed, isolating
+position destruction from source-model cache mismatch.
+
+Use `--source-device` and `--target-device` when the two checkpoints must be split
+across GPUs. An optional `--residual-checkpoint` adds the existing `ridge_nn` arm
+with checkpoint provenance while retaining all five required controls.
 
 ## Imported case contract
 
