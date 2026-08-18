@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import statistics
+from datetime import datetime, timezone
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -12,6 +13,8 @@ METRICS = HERE / "run" / "metrics.jsonl"
 PROTOCOL = HERE / "protocol.json"
 RESULT = HERE / "result.json"
 RESULTS_MD = HERE / "RESULTS.md"
+METADATA = HERE / "metadata.txt"
+COMPLETE = HERE / "COMPLETE"
 PNG = HERE / "trajectories.png"
 SVG = HERE / "trajectories.svg"
 
@@ -29,6 +32,15 @@ def main() -> None:
     ridge = float(protocol["comparison"]["static_ridge_validation_kl32"])
     hybrid = float(protocol["comparison"]["prior_hybrid_rank8_lr3e4_best_validation_kl32"])
     best = min(validation, key=lambda row: (float(row["kl32"]), int(row["step"])))
+    terminal = validation[-1]
+    started_at = next(
+        line.split("=", 1)[1]
+        for line in METADATA.read_text().splitlines()
+        if line.startswith("started_at_utc=")
+    )
+    started = datetime.fromisoformat(started_at.replace("Z", "+00:00"))
+    completed = datetime.fromtimestamp(COMPLETE.stat().st_mtime, tz=timezone.utc)
+    runtime_seconds = (completed - started).total_seconds()
     epoch_windows = ((1, 32), (33, 64), (65, 96), (97, 120))
     epoch_means = []
     for start, end in epoch_windows:
@@ -41,6 +53,14 @@ def main() -> None:
         "selection_split": "frozen validation n=32",
         "training_rows": len(train),
         "validation_rows": len(validation),
+        "runtime_seconds": runtime_seconds,
+        "search_scope": {
+            "base_modes": ["ridge"],
+            "ranks": [int(protocol["training"]["rank"])],
+            "learning_rates": [float(protocol["training"]["learning_rate"])],
+            "seeds": [int(protocol["training"]["seed"])],
+            "hyperparameter_sweep": False,
+        },
         "all_training_objectives": sorted({row["objective"] for row in train}),
         "validation_trajectory": validation,
         "training_epoch_means": epoch_means,
@@ -53,6 +73,19 @@ def main() -> None:
             "relative_gap_to_prior_hybrid_percent": 100.0 * (float(best["kl32"]) - hybrid) / hybrid,
         },
         "baselines": {"static_ridge_kl32": ridge, "prior_hybrid_best_kl32": hybrid},
+        "mechanism_observations": {
+            "best_to_terminal_kl32_regression": float(terminal["kl32"]) - float(best["kl32"]),
+            "best_to_terminal_kl32_regression_percent": 100.0
+            * (float(terminal["kl32"]) - float(best["kl32"]))
+            / float(best["kl32"]),
+            "interpretation": "Teacher-forced cache MSE learned a useful correction, but continued proxy-objective training after step 80 worsened rollout KL32. Frozen rollout KL should drive early stopping, and rollout-KL optimization remains useful after an MSE warm start.",
+        },
+        "selection_note": "run/selection_summary.json is the terminal step-120 snapshot; protocol selection over validation checkpoints chooses step 80.",
+        "limitations": [
+            "single rank, learning rate, and seed; learning rate was not swept",
+            "validation-only comparison with no held-out final or paired confidence interval",
+            "baseline uncertainty is unavailable in this ablation artifact",
+        ],
         "verdict": "Pure KV-MSE improves on static ridge at its selected checkpoint but underperforms the prior hybrid KV-MSE-warmup plus rollout-KL objective.",
         "held_out_final_run": False,
         "held_out_final_reason": "This was a validation-only objective ablation; no held-out final was run after pure KV-MSE failed to beat the prior hybrid objective.",
@@ -102,6 +135,7 @@ def main() -> None:
         "**Verdict:** improves static ridge, but does not beat the prior hybrid objective.",
         "",
         "The run trained `NN(z_ridge)` for all 120 steps against the ideal correction label `z_target - z_ridge`. All 120 training rows are `objective=kv_mse`; rollout KL32 was used only for frozen validation every 20 steps.",
+        f"The focused run took **{runtime_seconds / 60.0:.1f} minutes** on two H100s because both 30B models were frozen and only the rank-8 residual was optimized.",
         "",
         "| Candidate | Selected validation KL32 | Change vs ridge |",
         "|---|---:|---:|",
@@ -110,6 +144,12 @@ def main() -> None:
         f"| Prior hybrid, step 80 | {hybrid:.6f} | {100.0 * (ridge - hybrid) / ridge:.2f}% better |",
         "",
         f"The selected pure-MSE checkpoint is **{b['relative_gap_to_prior_hybrid_percent']:.2f}% higher KL32** than the prior hybrid best (absolute gap `{b['absolute_gap_to_prior_hybrid']:.6f}`). KV-MSE alone learned useful correction, but behavioral rollout training supplied additional value.",
+        "",
+        "## Mechanism and limitations",
+        "",
+        f"Rollout KL32 bottomed at step {b['step']} and then regressed **{summary['mechanism_observations']['best_to_terminal_kl32_regression_percent']:.2f}%** by step {terminal['step']}, even as the teacher-forced cache objective continued training. This objective mismatch supports MSE warm-start followed by rollout-KL optimization and early stopping on frozen KL32.",
+        "",
+        "This was one ridge-base, rank-8, `lr=3e-4`, seed-20260816 run. **Learning rate was not swept.** The file `run/selection_summary.json` records the terminal step-120 snapshot, while the frozen-validation selection rule correctly chooses step 80.",
         "",
         "No held-out final was run because this validation-only objective ablation did not beat the prior hybrid benchmark.",
         "",

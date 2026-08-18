@@ -16,7 +16,34 @@
   },
   "held_out_final_reason": "This was a validation-only objective ablation; no held-out final was run after pure KV-MSE failed to beat the prior hybrid objective.",
   "held_out_final_run": false,
+  "limitations": [
+    "single rank, learning rate, and seed; learning rate was not swept",
+    "validation-only comparison with no held-out final or paired confidence interval",
+    "baseline uncertainty is unavailable in this ablation artifact"
+  ],
+  "mechanism_observations": {
+    "best_to_terminal_kl32_regression": 0.00031280517578125,
+    "best_to_terminal_kl32_regression_percent": 2.7582727158054072,
+    "interpretation": "Teacher-forced cache MSE learned a useful correction, but continued proxy-objective training after step 80 worsened rollout KL32. Frozen rollout KL should drive early stopping, and rollout-KL optimization remains useful after an MSE warm start."
+  },
+  "runtime_seconds": 2394.0,
   "schema_version": "kv-transfer-30b-pure-kv-mse-result/v1",
+  "search_scope": {
+    "base_modes": [
+      "ridge"
+    ],
+    "hyperparameter_sweep": false,
+    "learning_rates": [
+      0.0003
+    ],
+    "ranks": [
+      8
+    ],
+    "seeds": [
+      20260816
+    ]
+  },
+  "selection_note": "run/selection_summary.json is the terminal step-120 snapshot; protocol selection over validation checkpoints chooses step 80.",
   "selection_split": "frozen validation n=32",
   "status": "complete",
   "training_epoch_means": [
