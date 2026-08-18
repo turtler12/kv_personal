@@ -14,13 +14,6 @@ shift 2
 for path in "${PY}" "${CONFIG}" "${PROTOCOL}"; do
   [[ -e "${path}" ]] || { echo "missing required input: ${path}" >&2; exit 2; }
 done
-for k in 1 2 4; do
-  [[ -e "${MAPPER_ROOT}/mapper-k${k}.safetensors" ]] || {
-    echo "missing mapper k=${k}: ${MAPPER_ROOT}/mapper-k${k}.safetensors" >&2
-    exit 2
-  }
-done
-
 export PYTHONPATH="${REPO_ROOT}/research:${PYTHONPATH:-}"
 export HF_HOME="${HF_HOME:-/home/ubuntu/kv-transfer-local/huggingface}"
 export HF_HUB_CACHE="${HF_HUB_CACHE:-${HF_HOME}/hub}"
@@ -65,6 +58,31 @@ min_lr_for() {
   esac
 }
 
+mapper_sha_for() {
+  case "$1" in
+    1) echo "52a3880f12ea5907493820fa95cfc9cc766d2afa2877cb8069ffa93bcd586c50" ;;
+    2) echo "046d76ebf43f51a55d8b2cb3caa241b73b82b26ee7db1e471fb4fca0c862702f" ;;
+    4) echo "af8cfacd7ee8b6441244998a64fc878ad8bb368fa39f6f18eca131240cad82c9" ;;
+    *) echo "unsupported mapper k: $1" >&2; return 2 ;;
+  esac
+}
+
+wait_for_mapper() {
+  local k="$1" path expected actual
+  path="${MAPPER_ROOT}/mapper-k${k}.safetensors"
+  expected="$(mapper_sha_for "${k}")"
+  while true; do
+    if [[ -f "${path}" ]]; then
+      actual="$(sha256sum "${path}" | cut -d' ' -f1)"
+      if [[ "${actual}" == "${expected}" ]]; then
+        return
+      fi
+    fi
+    echo "WAIT mapper k=${k} expected_sha256=${expected}" | tee -a "${worker_log}"
+    sleep 20
+  done
+}
+
 mkdir -p "${OUTPUT_ROOT}/screen" "${OUTPUT_ROOT}/workers" "${OUTPUT_ROOT}/repro"
 worker_id="$(hostname)-gpu${GPU}"
 worker_log="${OUTPUT_ROOT}/workers/${worker_id}.log"
@@ -82,6 +100,7 @@ failures=0
 for arm_id in "$@"; do
   read -r base_mode k feature_mode residual_kind rank lr kv_warmup \
     < <(describe_arm "${arm_id}")
+  wait_for_mapper "${k}"
   min_lr="$(min_lr_for "${lr}")"
   out="${OUTPUT_ROOT}/screen/${arm_id}"
   log="${out}/console.log"
