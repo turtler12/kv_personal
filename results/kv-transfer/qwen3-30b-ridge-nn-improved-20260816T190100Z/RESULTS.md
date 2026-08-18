@@ -83,6 +83,12 @@ Offsets 0 and 28 became development diagnostics after observing the scale-1 resu
 
 The fresh pooled mean is 0.92% lower than ridge, but the effect is not statistically resolved and the residual missed the predeclared both-offset gate because offset 84 increased by 0.00001962.
 
+## Whole-result acceptance recheck
+
+The final feedback loop was rerun over the entire campaign after all work completed. The verifier reported **57/57 evidence checks passed** for campaign completeness, matched checkpoints, identical frozen splits, validation-only selection, packaged-checkpoint final loading, recomputed per-sample means, train/validation/final disjointness, pairwise offset disjointness, public outputs, and saved graphs. The project public CLI exposed all new controls, focused integration tests passed 23/23, and the full suite passed 233 with 1 skipped.
+
+The requirement-level result was: 6 evidence requirements passed, while `residual_must_improve_both_fresh_offsets` failed. The observed deltas were -0.00040109 at offset 56 and +0.00001962 at offset 84. This independently confirms the production recommendation of static ridge.
+
 ## What changed in the trainer
 
 - True gradient accumulation with deterministic sample indexing
@@ -106,7 +112,9 @@ Validation of the implementation passed Ruff, 19 focused residual tests, and the
 - Initial selection: [`selection.json`](selection.json)
 - Conservative protocol: [`conservative-scale-followup/protocol.json`](conservative-scale-followup/protocol.json)
 - Packaged conservative residual: [`conservative-scale-followup/best-model/checkpoint.pt`](conservative-scale-followup/best-model/checkpoint.pt)
+- Whole-result verification: [`verification-report.json`](verification-report.json)
+- Acceptance verifier: [`verify_results.py`](verify_results.py)
 - Reproducible analyzer: [`analyze_results.py`](analyze_results.py)
 - Complete integrity manifest: [`SHA256SUMS`](SHA256SUMS)
 
-The local folder contains 1.1 GB and 290 files, including every grid checkpoint, metric log, sample manifest, per-sample validation/final record, packaged checkpoint, figure, and console log.
+The local folder contains 1.1 GB and 293 files, including every grid checkpoint, metric log, sample manifest, per-sample validation/final record, packaged checkpoint, figure, and console log.
