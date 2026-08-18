@@ -65,8 +65,23 @@ if [[ ! -f "${learned_out}/final_summary.json" ]]; then
     2>&1 | tee "${learned_out}/console.log"
 fi
 
-dummy="${ridge_out}/zero-residual-checkpoint.pt"
-"${PY}" - "${ridge_mapper}" "${dummy}" <<'PY'
+if [[ "${k}" == "1" ]]; then
+  # The learned final evaluator already measures direct, k=1 ridge, and the
+  # selected residual on each exact held-out sample. Reuse those paired ridge
+  # rows rather than paying for a duplicate held-out pass.
+  cp -f "${learned_out}/final_summary.json" "${ridge_out}/final_summary.json"
+  cp -f "${learned_out}/final_samples.json" "${ridge_out}/final_samples.json"
+  "${PY}" - "${ridge_out}/paired-evaluation-reuse.json" <<'PY'
+import json, pathlib, sys
+pathlib.Path(sys.argv[1]).write_text(json.dumps({
+    "ridge_k": 1,
+    "source": "../learned/final_summary.json and ../learned/final_samples.json",
+    "reason": "selected learned mapper is k=1, so the learned final pass already contains the exact paired k=1 ridge comparator",
+}, indent=2, sort_keys=True) + "\n")
+PY
+else
+  dummy="${ridge_out}/zero-residual-checkpoint.pt"
+  "${PY}" - "${ridge_mapper}" "${dummy}" <<'PY'
 import pathlib, sys, torch
 from router.research.real_kv_transfer.mapper import load_mapper_artifact
 from router.research.real_kv_transfer.residual_rollout import SameLayerLowRankKVResidual, mapper_provenance, save_checkpoint
@@ -78,16 +93,17 @@ residual = SameLayerLowRankKVResidual(torch=torch, layers=len(artifact.layer_map
 optimizer = torch.optim.AdamW(residual.parameters(), lr=1e-4)
 save_checkpoint(out, torch=torch, residual=residual, optimizer=optimizer, step=1, base_mode="ridge", feature_mode="base", **mapper_provenance(mapper_path))
 PY
-if [[ ! -f "${ridge_out}/final_summary.json" ]]; then
-  CUDA_VISIBLE_DEVICES="${GPU}" "${PY}" \
-    -m router.research.real_kv_transfer.residual_rollout \
-    --config "${CONFIG}" --mapper "${ridge_mapper}" --output-dir "${ridge_out}" \
-    --base-mode ridge --feature-mode base --residual-kind linear --rank 1 \
-    --sample-offset 256 --train-samples 64 --val-samples 16 \
-    --final-samples 64 --final-chunk-offset 512 --steps 1 \
-    --rollout-steps 32 --max-seq-len 256 --lr 1e-4 \
-    --residual-scale 0.0 --checkpoint "${dummy}" \
-    2>&1 | tee "${ridge_out}/console.log"
+  if [[ ! -f "${ridge_out}/final_summary.json" ]]; then
+    CUDA_VISIBLE_DEVICES="${GPU}" "${PY}" \
+      -m router.research.real_kv_transfer.residual_rollout \
+      --config "${CONFIG}" --mapper "${ridge_mapper}" --output-dir "${ridge_out}" \
+      --base-mode ridge --feature-mode base --residual-kind linear --rank 1 \
+      --sample-offset 256 --train-samples 64 --val-samples 16 \
+      --final-samples 64 --final-chunk-offset 512 --steps 1 \
+      --rollout-steps 32 --max-seq-len 256 --lr 1e-4 \
+      --residual-scale 0.0 --checkpoint "${dummy}" \
+      2>&1 | tee "${ridge_out}/console.log"
+  fi
 fi
 
 touch "${final_root}/COMPLETE"
