@@ -526,6 +526,41 @@ def _assert_exact_sibling_rope_compatible(source_model: Any, target_model: Any) 
         )
 
 
+@dataclass(frozen=True, slots=True)
+class _DeviceBridgedRopeAdapter:
+    """Evaluate a RoPE adapter on its model device and return to the cache device.
+
+    Width-pruned siblings can have different head dimensions, so the target model's
+    RoPE is not a valid stand-in for the source RoPE.  Cache mapping still happens on
+    the target device; bridge only the key rotation when the models live on separate
+    devices.
+    """
+
+    rope: RopeAdapter
+    rope_device: str
+
+    def strip_keys(
+        self, keys: Any, positions: Any, layer_index: int | None = None
+    ) -> Any:
+        return self._call("strip_keys", keys, positions, layer_index)
+
+    def apply_keys(
+        self, keys: Any, positions: Any, layer_index: int | None = None
+    ) -> Any:
+        return self._call("apply_keys", keys, positions, layer_index)
+
+    def _call(
+        self, method: str, keys: Any, positions: Any, layer_index: int | None
+    ) -> Any:
+        cache_device = keys.device
+        rope_keys = keys.to(self.rope_device)
+        rope_positions = positions.to(self.rope_device)
+        transformed = getattr(self.rope, method)(
+            rope_keys, rope_positions, layer_index=layer_index
+        )
+        return transformed.to(cache_device)
+
+
 def _source_cache_rope_for_device(
     *,
     source_model: Any,
@@ -537,7 +572,10 @@ def _source_cache_rope_for_device(
 ) -> RopeAdapter:
     if source_device == target_device:
         return source_rope
-    _assert_exact_sibling_rope_compatible(source_model, target_model)
+    try:
+        _assert_exact_sibling_rope_compatible(source_model, target_model)
+    except ValueError:
+        return _DeviceBridgedRopeAdapter(source_rope, source_device)
     return target_rope
 
 

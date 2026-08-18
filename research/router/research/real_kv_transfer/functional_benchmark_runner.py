@@ -71,20 +71,22 @@ def extract_final_response(tokenizer: Any, token_ids: Sequence[int]) -> str:
         opening_id = convert("<think>")
         closing_id = convert("</think>")
         convert_back = getattr(tokenizer, "convert_ids_to_tokens", None)
-        is_opening_token = not callable(convert_back) or convert_back(opening_id) == "<think>"
-        is_closing_token = not callable(convert_back) or convert_back(closing_id) == "</think>"
+        valid_opening_id = isinstance(opening_id, int) and opening_id >= 0
+        valid_closing_id = isinstance(closing_id, int) and closing_id >= 0
+        is_opening_token = valid_opening_id and (
+            not callable(convert_back) or convert_back(opening_id) == "<think>"
+        )
+        is_closing_token = valid_closing_id and (
+            not callable(convert_back) or convert_back(closing_id) == "</think>"
+        )
         if (
-            isinstance(closing_id, int)
-            and closing_id >= 0
-            and is_closing_token
+            is_closing_token
             and closing_id in tokens
         ):
             last_close = len(tokens) - 1 - tokens[::-1].index(closing_id)
             tokens = tokens[last_close + 1 :]
         elif (
-            isinstance(opening_id, int)
-            and opening_id >= 0
-            and is_opening_token
+            is_opening_token
             and opening_id in tokens
         ):
             return ""

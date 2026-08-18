@@ -32,8 +32,8 @@ normal target prefill.
 | 0. Runtime controls | Same-checkpoint and destructive controls | Detect cache layout, position, RoPE, serialization, and injection bugs | Reinjection matches native within numeric tolerance and destructive controls fail visibly |
 | 1. Functional smoke | Existing 40-case `kv_transfer_functional_v1` suite | Fast recall, instruction, reasoning, and generation check | The strict smoke gate below passes |
 | 2. Recall stress | Frozen RULER pilot, 600 examples per arm | Long-context retrieval by task, length, and needle position | Candidate retains native F1, does not hallucinate answer atoms, and has no failing context-length slice |
-| 3. Downstream pilot | Frozen 250-item GSM8K-Platinum pilot, optionally 500-item stratified MMLU | Test free-running reasoning and one-token decisions | Paired task-score interval meets the product non-inferiority margin |
-| 4. Confirmation | Full 1,209-item GSM8K-Platinum test and production-shaped prompts | One final unbiased quality estimate | Pre-registered quality and worst-slice gates pass |
+| 3. Output-quality pilot | Balanced, model-context-compatible subset of LongBench v2 | Test realistic long-context QA, reasoning, dialogue, code, and structured-data understanding | Paired accuracy interval meets the product non-inferiority margin |
+| 4. Confirmation | All compatible LongBench v2 items plus production-shaped prompts | One final unbiased quality estimate | Pre-registered quality and worst-slice gates pass |
 | 5. Systems gate | Production hardware and prefix-length distribution | Establish useful economics | End-to-end switch latency and memory beat target prefill, including transfer and mapping overhead |
 
 Do not promote directly from stage 1. The 40-case suite is intentionally small.
@@ -52,6 +52,25 @@ PYTHONPATH=research python -m \
 It uses paired prompt bootstraps both overall and within every task-by-context-
 length cell. Missing same-item KL/top-1/continuation diagnostics invalidate the
 experiment rather than silently weakening the evidence.
+
+Generate result rows with the real GPU runner before invoking that gate:
+
+```bash
+PYTHONPATH=research python -m \
+  router.research.real_kv_transfer.ruler_recall_runner \
+  --config configs/kv-transfer/llama31-minitron-4b-width-to-llama31-8b.yaml \
+  --run-dir /path/to/completed-transfer-run \
+  --cases /path/to/imported-ruler-cases.jsonl \
+  --results /path/to/ruler-results.jsonl \
+  --report /path/to/ruler-report.json \
+  --source-device cuda:0 --target-device cuda:1
+```
+
+A one-case execution proves checkpoint loading, cache conversion, mapping,
+injection, decoding, controls, and report generation. It is an integration
+check only. A promotion claim requires the frozen 600-case, 12-cell campaign
+and the acceptance command above. Runs whose generation-truncation validity
+gate fails are not acceptance evidence even when the expected atom is present.
 
 ## Metrics to record on the same held-out items
 

@@ -114,6 +114,22 @@ def test_canonical_boundary_and_thinking_answer_extraction() -> None:
     assert extract_final_response(tokenizer, [98, 12, 13]) == ""
 
 
+def test_answer_extraction_supports_tokenizer_without_thinking_tokens() -> None:
+    class LlamaLikeTokenizer:
+        def convert_tokens_to_ids(self, _token: str) -> None:
+            return None
+
+        def convert_ids_to_tokens(self, token: int) -> str:
+            assert token is not None
+            return str(token)
+
+        def decode(self, tokens: list[int], *, skip_special_tokens: bool) -> str:
+            assert skip_special_tokens
+            return " ".join(str(token) for token in tokens)
+
+    assert extract_final_response(LlamaLikeTokenizer(), [1, 2, 3]) == "1 2 3"
+
+
 def test_real_runner_boundary_four_arms_and_resume(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

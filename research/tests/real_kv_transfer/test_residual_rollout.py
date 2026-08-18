@@ -694,7 +694,7 @@ def test_direct_cache_accepts_split_device_normalized_layers() -> None:
     assert selected == layers[:2]
 
 
-def test_cross_device_rope_uses_target_rope_for_exact_siblings_and_fails_fast() -> None:
+def test_cross_device_rope_uses_target_for_exact_siblings_and_bridges_width_mismatch() -> None:
     class Model:
         def __init__(self, rope_theta: float) -> None:
             self.config = type(
@@ -723,15 +723,19 @@ def test_cross_device_rope_uses_target_rope_for_exact_siblings_and_fails_fast() 
     )
     assert chosen is target_rope
 
-    with pytest.raises(ValueError, match="RoPE configs differ"):
-        _source_cache_rope_for_device(
-            source_model=Model(10000.0),
-            target_model=Model(500000.0),
-            source_rope=source_rope,
-            target_rope=target_rope,
-            source_device="cuda:0",
-            target_device="cuda:1",
-        )
+    bridged = _source_cache_rope_for_device(
+        source_model=Model(10000.0),
+        target_model=Model(500000.0),
+        source_rope=source_rope,
+        target_rope=target_rope,
+        source_device="cpu",
+        target_device="cpu:0",
+    )
+    keys = torch.ones(1, 1, 2, 2)
+    positions = torch.arange(2)
+    assert torch.equal(bridged.apply_keys(keys, positions), keys * 2.0)
+    assert len(source_rope.calls) == 1
+    assert len(target_rope.calls) == 0
 
 
 @pytest.mark.parametrize("kind", ["linear", "quadratic"])
