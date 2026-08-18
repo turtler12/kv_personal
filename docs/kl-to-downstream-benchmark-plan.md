@@ -29,6 +29,40 @@ A useful minimal suite is therefore:
 | Cheap check | MMLU, subject-stratified | 500 frozen items | One-token answer fidelity |
 | Confirmation | GSM8K-Platinum | all 1,209 | Final paired estimate for promising techniques |
 
+## Recall-focused companion: RULER
+
+If the immediate question is specifically whether a cache modification preserves
+facts from the prefix, run **NVIDIA RULER before GSM8K**. RULER is synthetic and
+therefore less representative of end-task quality, but it is more diagnostic:
+context length, number of keys, number of expected values, and query multiplicity
+are controllable, while outputs remain short and objectively scored.
+
+The frozen pilot is defined in
+[`configs/kv-transfer/ruler-recall-pilot-protocol.json`](../configs/kv-transfer/ruler-recall-pilot-protocol.json).
+It pins upstream RULER revision
+`c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a` and selects four official tasks:
+`niah_single_2`, `niah_multikey_1`, `niah_multivalue`, and `niah_multiquery`.
+The pilot runs 50 examples for each task at 4K, 8K, and 16K tokens, for 600
+examples per variant. This is a screen, not final evidence; retained cells must
+be confirmed with at least 200 examples each.
+
+Keep RULER's official `string_match_all` score for comparability, but do not use
+it alone. It measures how many expected strings occur in the output and does not
+penalize extra answers. Parse the generated numeric answer atoms and additionally
+report exact set match, precision, recall, F1, hallucinated atoms, and missing
+atoms. Slice every result by task, context length, and needle position. Pair these
+scores with first-token KL and oracle-forced KL32 on the same generated example.
+
+The two tracks answer different questions:
+
+- **RULER:** did the transferred cache retain the requested information without
+  inventing extra values?
+- **GSM8K-Platinum:** did distributional fidelity survive multi-token reasoning
+  and produce a correct downstream answer?
+
+Neither replaces the native, no-context, shuffled-cache, latency, or memory
+controls.
+
 ## Evidence behind the choice
 
 The Red Hat AI model card for
