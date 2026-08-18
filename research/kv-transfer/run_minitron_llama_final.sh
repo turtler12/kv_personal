@@ -9,8 +9,10 @@ OUTPUT_ROOT="${1:?usage: run_minitron_llama_final.sh OUTPUT_ROOT GPU}"
 GPU="${2:?usage: run_minitron_llama_final.sh OUTPUT_ROOT GPU}"
 SELECTION="${OUTPUT_ROOT}/confirmation-selection.json"
 PROTOCOL_AMENDMENT="${REPO_ROOT}/research/kv-transfer/frozen_protocol_amendment_20260818.json"
+DATASET_PIN_AMENDMENT="${REPO_ROOT}/research/kv-transfer/frozen_protocol_amendment_002_wikitext_revision.json"
 [[ -f "${SELECTION}" ]] || { echo "missing frozen selection: ${SELECTION}" >&2; exit 2; }
 [[ -f "${PROTOCOL_AMENDMENT}" ]] || { echo "missing protocol amendment: ${PROTOCOL_AMENDMENT}" >&2; exit 2; }
+[[ -f "${DATASET_PIN_AMENDMENT}" ]] || { echo "missing dataset-pin amendment: ${DATASET_PIN_AMENDMENT}" >&2; exit 2; }
 
 export PYTHONPATH="${REPO_ROOT}/research:${PYTHONPATH:-}"
 export HF_HOME="${HF_HOME:-/home/ubuntu/kv-transfer-local/huggingface}"
@@ -41,6 +43,7 @@ ridge_out="${final_root}/ridge-comparator"
 mkdir -p "${learned_out}" "${ridge_out}"
 cp -f "${SELECTION}" "${final_root}/frozen-confirmation-selection.json"
 cp -f "${PROTOCOL_AMENDMENT}" "${final_root}/frozen-protocol-amendment.json"
+cp -f "${DATASET_PIN_AMENDMENT}" "${final_root}/frozen-protocol-amendment-002.json"
 source_checkpoint="${OUTPUT_ROOT}/confirmation/${arm_id}-seed-20260818/checkpoint-step-$(printf '%05d' "${steps}").pt"
 [[ -f "${source_checkpoint}" ]] || {
   echo "missing fixed-seed confirmation checkpoint: ${source_checkpoint}" >&2
