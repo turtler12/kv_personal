@@ -90,6 +90,16 @@ def _add_derived_metrics(cells: list[dict[str, Any]], hourly_price: float) -> No
             data["gpu_seconds_mean"] = _gpu_seconds_metrics(source_mean_ms, target_mean_ms)
             data["total_gpu_seconds_per_request_p50"] = data["gpu_seconds_p50"]["total_gpu_seconds"]
             data["total_gpu_seconds_per_request_mean"] = data["gpu_seconds_mean"]["total_gpu_seconds"]
+            native_gpu_seconds_p50 = cell["methods"]["target_native"].get(
+                "total_gpu_seconds_per_request_p50",
+                float(native) / 1000.0,
+            )
+            native_gpu_seconds_mean = cell["methods"]["target_native"].get(
+                "total_gpu_seconds_per_request_mean",
+                float(cell["methods"]["target_native"]["e2e"].get("mean_ms", native)) / 1000.0,
+            )
+            data["gpu_seconds_saved_vs_target_native_p50"] = native_gpu_seconds_p50 - data["total_gpu_seconds_per_request_p50"]
+            data["gpu_seconds_saved_vs_target_native_mean"] = native_gpu_seconds_mean - data["total_gpu_seconds_per_request_mean"]
             data["dollars_per_1000_requests_p50"] = _dollars_per_1000(data["total_gpu_seconds_per_request_p50"], hourly_price)
             data["dollars_per_1000_requests_mean"] = _dollars_per_1000(data["total_gpu_seconds_per_request_mean"], hourly_price)
             data["dollars_per_1000_requests"] = data["dollars_per_1000_requests_p50"]
@@ -170,7 +180,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     residual = None
     residual_metadata = None
     if args.ridge_nn_checkpoint is not None:
-        residual, residual_metadata = load_residual_for_inference(args.ridge_nn_checkpoint, torch=torch, device=devices[1], dtype=torch.float32, mapper_digest=mapper_provenance(args.ridge_mapper)["mapper_digest"])
+        residual, residual_metadata = load_residual_for_inference(args.ridge_nn_checkpoint, torch=torch, device=devices[1], dtype=dtype, mapper_digest=mapper_provenance(args.ridge_mapper)["mapper_digest"])
         if residual_metadata["feature_mode"] == "oracle_residual":
             raise ValueError("oracle_residual is not deployable and cannot be benchmarked")
     max_len = max(args.prefix_lengths)
@@ -217,9 +227,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         def ridge_map(cache: Any) -> Any:
             return map_source_cache_to_target_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
 
-        def direct_map(cache: Any) -> Any:
-            return _base_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode="direct")
-
         def ridge_nn_map(cache: Any) -> Any:
             assert residual is not None and residual_metadata is not None
             base = _base_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=residual_metadata["base_mode"])
@@ -242,7 +249,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             transferred_bytes = _cache_nbytes(sample_moved)
             sample_ridge = ridge_map(sample_moved)
             ref = target_native()
-            for name, logits in {"direct": e2e(direct_map), "mapped_ridge": inject(sample_ridge), "target_native": ref}.items():
+            for name, logits in {"direct": e2e(None), "mapped": inject(sample_ridge), "target_native": ref}.items():
                 if logits.shape != ref.shape or not bool(torch.isfinite(logits).all().item()):
                     raise ValueError(f"invalid logits for {name}")
 
@@ -253,17 +260,32 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "source_prefill": bench(source_prefill, "source_prefill"),
             "transfer": bench(transfer_only, "transfer"),
             "target_native": bench(target_native, "target_native_e2e"),
-            "direct_e2e": bench(lambda: e2e(direct_map), "direct_e2e"),
-            "mapped_ridge_e2e": bench(lambda: e2e(ridge_map), "mapped_ridge_e2e"),
-            "mapped_ridge_mapping_only": bench(lambda: ridge_map(sample_moved), "mapped_ridge_mapping_only"),
+            "direct_e2e": bench(lambda: e2e(None), "direct_e2e"),
+            "mapped_e2e": bench(lambda: e2e(ridge_map), "mapped_e2e"),
+            "mapped_mapping_only": bench(lambda: ridge_map(sample_moved), "mapped_mapping_only"),
             "injection_target_token": bench(lambda: inject(sample_ridge), "injection_target_token"),
         }
         if residual is not None:
-            timings["ridge_nn_e2e"] = bench(lambda: e2e(ridge_nn_map), "ridge_nn_e2e")
-            timings["ridge_nn_mapping_only"] = bench(lambda: ridge_nn_map(sample_moved), "ridge_nn_mapping_only")
+            timings["optimized_mapped_e2e"] = bench(lambda: e2e(ridge_nn_map), "optimized_mapped_e2e")
+            timings["optimized_mapped_mapping_only"] = bench(lambda: ridge_nn_map(sample_moved), "optimized_mapped_mapping_only")
 
-        peak = {d: int(torch.cuda.max_memory_allocated(d)) for d in devices}
-        def method_metrics(timing_key: str, *, target_native: bool = False) -> dict[str, Any]:
+        def measure_peak(fn: Callable[[], Any]) -> dict[str, int]:
+            _synchronize_devices(torch, devices)
+            for device in devices:
+                torch.cuda.reset_peak_memory_stats(device)
+            fn()
+            _synchronize_devices(torch, devices)
+            return {device: int(torch.cuda.max_memory_allocated(device)) for device in devices}
+
+        method_peaks = {
+            "target_native": measure_peak(target_native),
+            "direct": measure_peak(lambda: e2e(None)),
+            "mapped": measure_peak(lambda: e2e(ridge_map)),
+        }
+        if residual is not None:
+            method_peaks["optimized_mapped"] = measure_peak(lambda: e2e(ridge_nn_map))
+
+        def method_metrics(timing_key: str, name: str, *, target_native: bool = False) -> dict[str, Any]:
             timing = timings[timing_key]
             source_p50 = 0.0 if target_native else timings["source_prefill"].p50_ms
             source_mean = 0.0 if target_native else timings["source_prefill"].mean_ms
@@ -273,21 +295,22 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 "target_gpu_p50_ms": max(0.0, timing.p50_ms - source_p50),
                 "source_gpu_mean_ms": source_mean,
                 "target_gpu_mean_ms": max(0.0, timing.mean_ms - source_mean),
+                "transferred_bytes": 0 if target_native else transferred_bytes,
+                "peak_allocated_gpu_memory_bytes": method_peaks[name],
             }
 
         cell = {
             "prefix_length": prefix_length,
             "transferred_bytes": transferred_bytes,
-            "peak_allocated_gpu_memory_bytes": peak,
             "component_timings": {k: _summary_dict(v) for k, v in timings.items() if not k.endswith("_e2e") and k != "target_native"},
             "methods": {
-                "target_native": method_metrics("target_native", target_native=True),
-                "direct": method_metrics("direct_e2e"),
-                "mapped_ridge": method_metrics("mapped_ridge_e2e"),
+                "target_native": method_metrics("target_native", "target_native", target_native=True),
+                "direct": method_metrics("direct_e2e", "direct"),
+                "mapped": method_metrics("mapped_e2e", "mapped"),
             },
         }
         if residual is not None:
-            cell["methods"]["ridge_nn"] = method_metrics("ridge_nn_e2e")
+            cell["methods"]["optimized_mapped"] = method_metrics("optimized_mapped_e2e", "optimized_mapped")
         rows.append(cell)
         _add_derived_metrics(rows, args.h100_hourly_price)
         write_json_atomic(args.output, {"schema_version": SCHEMA_VERSION, "status": "running", "cells": rows})
@@ -309,7 +332,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "hardware_software": _hardware_metadata(torch, devices),
         "cells": rows,
         "break_even": {m: empirical_break_even(rows, m) for m in rows[0]["methods"] if m != "target_native"},
-        "notes": {"e2e_semantics": "direct/mapped/ridge_nn include source prefill on source GPU, explicit transfer, mapping where applicable, target cache injection and first target token", "mapping_only_is_component_not_e2e": True},
+        "break_even_cost": {m: empirical_break_even(rows, m, metric="gpu_seconds_saved_vs_target_native_mean") for m in rows[0]["methods"] if m != "target_native"},
+        "notes": {"e2e_semantics": "direct/mapped/optimized_mapped include source prefill on source GPU, explicit transfer, mapping where applicable, target cache injection and first target token", "mapping_only_is_component_not_e2e": True, "gpu_time_attribution": "source active time is the separately measured source prefill; target active time is synchronized E2E wall time minus source active time"},
     }
     write_json_atomic(args.output, payload)
     return payload
