@@ -151,6 +151,19 @@ def run_cases(
             row = {"schema_version": RESULT_SCHEMA, "case_id": cid, "variant": variant, "generated_text": answer, "answer": answer, "choice_logits": scores, "truncated": False, "malformed_answer": False, "malformed": 0, "decoding": "constrained_choice_token_logits", "max_new_tokens": 1, "prefix_token_count": len(tprefix), "probe_token_count": len(tprobe), "prefix_token_sha256": token_ids_sha256(tprefix), "probe_token_sha256": token_ids_sha256(tprobe), "source_model_id": source_model_id, "source_revision": source_revision, "target_model_id": target_model_id, "target_revision": target_revision, "mapper_path": mapper_path, "mapper_sha256": mapper_sha256, "runtime_dtype": runtime_dtype, "attention_implementation": attention_implementation, "torch_version": torch_version, "transformers_version": transformers_version, "residual_checkpoint_path": residual_checkpoint_path, "residual_checkpoint_sha256": residual_checkpoint_sha256, "residual_checkpoint_step": residual_checkpoint_step, "residual_scale": residual_scale, "checkpoint_base_mode": residual_base_mode, "checkpoint_feature_mode": residual_feature_mode}
             rows.append(row); result_by_key[(cid, variant)] = row
         atomic_write_jsonl(results_path, rows)
+        # Do not retain a previous long-context case while allocating the next
+        # one. At 64K, every legacy KV cache is several GiB, and Python loop
+        # locals otherwise keep the last case's states alive into the next
+        # prefill even though the result rows contain scalars only.
+        del logits, _cache
+        del states, mapped_cache, mapped_layers
+        del native_logits, native_cache, target_prefix_cache
+        del source_cache_on_target, source_cache, source_output
+        del prefix, probe, positions
+        if residual is not None:
+            del base, opt_layers
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
     return rows
 
 
