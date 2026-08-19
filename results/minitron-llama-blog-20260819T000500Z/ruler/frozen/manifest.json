@@ -1,0 +1,463 @@
+{
+  "cases_path": "/home/ubuntu/kv-runs/minitron-llama-blog-20260819T000500Z/ruler/frozen/cases.jsonl",
+  "cases_sha256": "e1f6bad8e2378db4eec122ad0aa32b11289f3221fb150e640dfd1f22dacbd770",
+  "cell_count": 12,
+  "cells": [
+    {
+      "context_length": 4096,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 37,
+        "late": 44,
+        "middle": 39
+      },
+      "selected_case_ids": [
+        "niah_multikey_1-4096-00000",
+        "niah_multikey_1-4096-00001",
+        "niah_multikey_1-4096-00002",
+        "niah_multikey_1-4096-00003",
+        "niah_multikey_1-4096-00004",
+        "niah_multikey_1-4096-00005",
+        "niah_multikey_1-4096-00006",
+        "niah_multikey_1-4096-00007",
+        "niah_multikey_1-4096-00008",
+        "niah_multikey_1-4096-00009",
+        "niah_multikey_1-4096-00010",
+        "niah_multikey_1-4096-00011",
+        "niah_multikey_1-4096-00012",
+        "niah_multikey_1-4096-00013",
+        "niah_multikey_1-4096-00014",
+        "niah_multikey_1-4096-00017",
+        "niah_multikey_1-4096-00018",
+        "niah_multikey_1-4096-00019",
+        "niah_multikey_1-4096-00020",
+        "niah_multikey_1-4096-00021"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_multikey_1"
+    },
+    {
+      "context_length": 8192,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 31,
+        "late": 43,
+        "middle": 46
+      },
+      "selected_case_ids": [
+        "niah_multikey_1-8192-00000",
+        "niah_multikey_1-8192-00001",
+        "niah_multikey_1-8192-00002",
+        "niah_multikey_1-8192-00003",
+        "niah_multikey_1-8192-00004",
+        "niah_multikey_1-8192-00005",
+        "niah_multikey_1-8192-00006",
+        "niah_multikey_1-8192-00007",
+        "niah_multikey_1-8192-00008",
+        "niah_multikey_1-8192-00009",
+        "niah_multikey_1-8192-00010",
+        "niah_multikey_1-8192-00011",
+        "niah_multikey_1-8192-00012",
+        "niah_multikey_1-8192-00013",
+        "niah_multikey_1-8192-00014",
+        "niah_multikey_1-8192-00015",
+        "niah_multikey_1-8192-00018",
+        "niah_multikey_1-8192-00020",
+        "niah_multikey_1-8192-00021",
+        "niah_multikey_1-8192-00027"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_multikey_1"
+    },
+    {
+      "context_length": 16384,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 38,
+        "late": 43,
+        "middle": 39
+      },
+      "selected_case_ids": [
+        "niah_multikey_1-16384-00000",
+        "niah_multikey_1-16384-00001",
+        "niah_multikey_1-16384-00002",
+        "niah_multikey_1-16384-00003",
+        "niah_multikey_1-16384-00004",
+        "niah_multikey_1-16384-00005",
+        "niah_multikey_1-16384-00006",
+        "niah_multikey_1-16384-00007",
+        "niah_multikey_1-16384-00008",
+        "niah_multikey_1-16384-00009",
+        "niah_multikey_1-16384-00010",
+        "niah_multikey_1-16384-00011",
+        "niah_multikey_1-16384-00012",
+        "niah_multikey_1-16384-00013",
+        "niah_multikey_1-16384-00014",
+        "niah_multikey_1-16384-00017",
+        "niah_multikey_1-16384-00018",
+        "niah_multikey_1-16384-00019",
+        "niah_multikey_1-16384-00020",
+        "niah_multikey_1-16384-00026"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_multikey_1"
+    },
+    {
+      "context_length": 4096,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 13,
+        "late": 21,
+        "middle": 86
+      },
+      "selected_case_ids": [
+        "niah_multiquery-4096-00000",
+        "niah_multiquery-4096-00001",
+        "niah_multiquery-4096-00002",
+        "niah_multiquery-4096-00003",
+        "niah_multiquery-4096-00004",
+        "niah_multiquery-4096-00005",
+        "niah_multiquery-4096-00006",
+        "niah_multiquery-4096-00012",
+        "niah_multiquery-4096-00013",
+        "niah_multiquery-4096-00014",
+        "niah_multiquery-4096-00016",
+        "niah_multiquery-4096-00018",
+        "niah_multiquery-4096-00020",
+        "niah_multiquery-4096-00026",
+        "niah_multiquery-4096-00032",
+        "niah_multiquery-4096-00035",
+        "niah_multiquery-4096-00037",
+        "niah_multiquery-4096-00040",
+        "niah_multiquery-4096-00049",
+        "niah_multiquery-4096-00055"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_multiquery"
+    },
+    {
+      "context_length": 8192,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 10,
+        "late": 17,
+        "middle": 93
+      },
+      "selected_case_ids": [
+        "niah_multiquery-8192-00000",
+        "niah_multiquery-8192-00001",
+        "niah_multiquery-8192-00002",
+        "niah_multiquery-8192-00003",
+        "niah_multiquery-8192-00004",
+        "niah_multiquery-8192-00005",
+        "niah_multiquery-8192-00011",
+        "niah_multiquery-8192-00017",
+        "niah_multiquery-8192-00019",
+        "niah_multiquery-8192-00025",
+        "niah_multiquery-8192-00031",
+        "niah_multiquery-8192-00033",
+        "niah_multiquery-8192-00039",
+        "niah_multiquery-8192-00042",
+        "niah_multiquery-8192-00046",
+        "niah_multiquery-8192-00050",
+        "niah_multiquery-8192-00052",
+        "niah_multiquery-8192-00055",
+        "niah_multiquery-8192-00074",
+        "niah_multiquery-8192-00083"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_multiquery"
+    },
+    {
+      "context_length": 16384,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 12,
+        "late": 15,
+        "middle": 93
+      },
+      "selected_case_ids": [
+        "niah_multiquery-16384-00000",
+        "niah_multiquery-16384-00001",
+        "niah_multiquery-16384-00002",
+        "niah_multiquery-16384-00003",
+        "niah_multiquery-16384-00004",
+        "niah_multiquery-16384-00005",
+        "niah_multiquery-16384-00006",
+        "niah_multiquery-16384-00007",
+        "niah_multiquery-16384-00008",
+        "niah_multiquery-16384-00015",
+        "niah_multiquery-16384-00016",
+        "niah_multiquery-16384-00017",
+        "niah_multiquery-16384-00018",
+        "niah_multiquery-16384-00027",
+        "niah_multiquery-16384-00030",
+        "niah_multiquery-16384-00031",
+        "niah_multiquery-16384-00039",
+        "niah_multiquery-16384-00044",
+        "niah_multiquery-16384-00051",
+        "niah_multiquery-16384-00055"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_multiquery"
+    },
+    {
+      "context_length": 4096,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 14,
+        "late": 15,
+        "middle": 91
+      },
+      "selected_case_ids": [
+        "niah_multivalue-4096-00000",
+        "niah_multivalue-4096-00001",
+        "niah_multivalue-4096-00002",
+        "niah_multivalue-4096-00003",
+        "niah_multivalue-4096-00004",
+        "niah_multivalue-4096-00005",
+        "niah_multivalue-4096-00006",
+        "niah_multivalue-4096-00007",
+        "niah_multivalue-4096-00019",
+        "niah_multivalue-4096-00020",
+        "niah_multivalue-4096-00023",
+        "niah_multivalue-4096-00025",
+        "niah_multivalue-4096-00031",
+        "niah_multivalue-4096-00034",
+        "niah_multivalue-4096-00039",
+        "niah_multivalue-4096-00049",
+        "niah_multivalue-4096-00053",
+        "niah_multivalue-4096-00054",
+        "niah_multivalue-4096-00056",
+        "niah_multivalue-4096-00062"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_multivalue"
+    },
+    {
+      "context_length": 8192,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 14,
+        "late": 18,
+        "middle": 88
+      },
+      "selected_case_ids": [
+        "niah_multivalue-8192-00000",
+        "niah_multivalue-8192-00001",
+        "niah_multivalue-8192-00002",
+        "niah_multivalue-8192-00003",
+        "niah_multivalue-8192-00004",
+        "niah_multivalue-8192-00005",
+        "niah_multivalue-8192-00006",
+        "niah_multivalue-8192-00007",
+        "niah_multivalue-8192-00012",
+        "niah_multivalue-8192-00014",
+        "niah_multivalue-8192-00015",
+        "niah_multivalue-8192-00020",
+        "niah_multivalue-8192-00023",
+        "niah_multivalue-8192-00029",
+        "niah_multivalue-8192-00031",
+        "niah_multivalue-8192-00036",
+        "niah_multivalue-8192-00038",
+        "niah_multivalue-8192-00045",
+        "niah_multivalue-8192-00047",
+        "niah_multivalue-8192-00057"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_multivalue"
+    },
+    {
+      "context_length": 16384,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 19,
+        "late": 12,
+        "middle": 89
+      },
+      "selected_case_ids": [
+        "niah_multivalue-16384-00000",
+        "niah_multivalue-16384-00001",
+        "niah_multivalue-16384-00002",
+        "niah_multivalue-16384-00003",
+        "niah_multivalue-16384-00004",
+        "niah_multivalue-16384-00005",
+        "niah_multivalue-16384-00006",
+        "niah_multivalue-16384-00007",
+        "niah_multivalue-16384-00017",
+        "niah_multivalue-16384-00018",
+        "niah_multivalue-16384-00021",
+        "niah_multivalue-16384-00023",
+        "niah_multivalue-16384-00030",
+        "niah_multivalue-16384-00032",
+        "niah_multivalue-16384-00034",
+        "niah_multivalue-16384-00047",
+        "niah_multivalue-16384-00052",
+        "niah_multivalue-16384-00054",
+        "niah_multivalue-16384-00059",
+        "niah_multivalue-16384-00063"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_multivalue"
+    },
+    {
+      "context_length": 4096,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 36,
+        "late": 32,
+        "middle": 52
+      },
+      "selected_case_ids": [
+        "niah_single_2-4096-00000",
+        "niah_single_2-4096-00001",
+        "niah_single_2-4096-00002",
+        "niah_single_2-4096-00003",
+        "niah_single_2-4096-00004",
+        "niah_single_2-4096-00005",
+        "niah_single_2-4096-00006",
+        "niah_single_2-4096-00007",
+        "niah_single_2-4096-00008",
+        "niah_single_2-4096-00009",
+        "niah_single_2-4096-00010",
+        "niah_single_2-4096-00011",
+        "niah_single_2-4096-00012",
+        "niah_single_2-4096-00013",
+        "niah_single_2-4096-00014",
+        "niah_single_2-4096-00015",
+        "niah_single_2-4096-00016",
+        "niah_single_2-4096-00019",
+        "niah_single_2-4096-00024",
+        "niah_single_2-4096-00026"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_single_2"
+    },
+    {
+      "context_length": 8192,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 32,
+        "late": 32,
+        "middle": 56
+      },
+      "selected_case_ids": [
+        "niah_single_2-8192-00000",
+        "niah_single_2-8192-00001",
+        "niah_single_2-8192-00002",
+        "niah_single_2-8192-00003",
+        "niah_single_2-8192-00004",
+        "niah_single_2-8192-00005",
+        "niah_single_2-8192-00006",
+        "niah_single_2-8192-00007",
+        "niah_single_2-8192-00008",
+        "niah_single_2-8192-00009",
+        "niah_single_2-8192-00010",
+        "niah_single_2-8192-00011",
+        "niah_single_2-8192-00012",
+        "niah_single_2-8192-00013",
+        "niah_single_2-8192-00014",
+        "niah_single_2-8192-00015",
+        "niah_single_2-8192-00017",
+        "niah_single_2-8192-00019",
+        "niah_single_2-8192-00024",
+        "niah_single_2-8192-00026"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_single_2"
+    },
+    {
+      "context_length": 16384,
+      "pool_count": 120,
+      "pool_position_counts": {
+        "early": 41,
+        "late": 31,
+        "middle": 48
+      },
+      "selected_case_ids": [
+        "niah_single_2-16384-00000",
+        "niah_single_2-16384-00001",
+        "niah_single_2-16384-00002",
+        "niah_single_2-16384-00003",
+        "niah_single_2-16384-00004",
+        "niah_single_2-16384-00005",
+        "niah_single_2-16384-00006",
+        "niah_single_2-16384-00007",
+        "niah_single_2-16384-00008",
+        "niah_single_2-16384-00009",
+        "niah_single_2-16384-00010",
+        "niah_single_2-16384-00011",
+        "niah_single_2-16384-00012",
+        "niah_single_2-16384-00013",
+        "niah_single_2-16384-00014",
+        "niah_single_2-16384-00015",
+        "niah_single_2-16384-00016",
+        "niah_single_2-16384-00018",
+        "niah_single_2-16384-00021",
+        "niah_single_2-16384-00023"
+      ],
+      "selected_position_counts": {
+        "early": 7,
+        "late": 7,
+        "middle": 6
+      },
+      "task": "niah_single_2"
+    }
+  ],
+  "outcome_blind": true,
+  "position_bin_rule": "early < 1/3; middle < 2/3; otherwise late",
+  "position_quotas_per_cell": {
+    "early": 7,
+    "late": 7,
+    "middle": 6
+  },
+  "position_source": "official token_position_answer / ruler_length for single-atom tasks; mean frozen answer-atom character offset / prefix length for multi-atom tasks",
+  "samples_per_cell": 20,
+  "schema_version": "kv-transfer-ruler-balanced-selection/v1",
+  "selected_case_count": 240,
+  "stable_order": "sample_index then case id"
+}

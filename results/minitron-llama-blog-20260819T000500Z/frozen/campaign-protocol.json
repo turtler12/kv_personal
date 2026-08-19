@@ -1,0 +1,123 @@
+{
+  "schema_version": "minitron-llama-blog-campaign/v1",
+  "created_at_utc": "2026-08-19T00:08:00Z",
+  "created_before_final_evaluation": true,
+  "run_id": "minitron-llama-blog-20260819T000500Z",
+  "selection_firewall": {
+    "mapper_selection_inputs": [
+      "results/minitron-llama-four-way-20260818T012200Z/screen-selection.json",
+      "results/minitron-llama-four-way-20260818T012200Z/validation-selection.json",
+      "results/minitron-llama-four-way-20260818T012200Z/confirmation-step-selection.json",
+      "results/minitron-llama-four-way-20260818T012200Z/confirmation-selection.json",
+      "/home/ubuntu/kv-runs/llama31-minitron-bidirectional-20260817T235930Z/minitron-4b-to-llama-8b/ridge/fit/selection.json"
+    ],
+    "excluded_from_selection": ["RULER", "LongBench v2", "final blog-test results"],
+    "rule": "Choose hyperparameters by mean held-out confirmation KL32 across three fixed seeds, then the frozen tie breakers. Deploy the protocol-fixed seed 20260818 checkpoint at the selected step and selected scale."
+  },
+  "models": {
+    "source": {
+      "model_id": "nvidia/Llama-3.1-Minitron-4B-Width-Base",
+      "revision": "5205ef7d36204947e3b973cb8b147a816ccd7e6a",
+      "max_position_embeddings": 131072,
+      "original_max_position_embeddings": 8192
+    },
+    "target": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B",
+      "revision": "1f47e50cdbe801ad8a5174156ec3a0655108fb9f",
+      "max_position_embeddings": 131072,
+      "original_max_position_embeddings": 8192,
+      "provenance": "Pinned ungated NousResearch mirror used by the repository"
+    },
+    "tokenizer_vocab_sha256": "eb58f0e94d29822ac1c2055c2f72e0cdb162119e0db3bc23729e6d2bf4174edf",
+    "tokenizer_identity_required": true
+  },
+  "optimized_candidate": {
+    "stable_name": "optimized_mapped",
+    "arm_id": "s03",
+    "base_mode": "direct",
+    "feature_mode": "base",
+    "residual_kind": "linear",
+    "rank": 8,
+    "ridge_k_metadata": 1,
+    "learning_rate": 0.001,
+    "learning_rate_schedule": "cosine",
+    "minimum_learning_rate": 0.0001,
+    "optimizer_warmup_steps": 5,
+    "kv_mse_warmup_steps": 20,
+    "weight_decay": 0.00001,
+    "checkpoint_step": 120,
+    "residual_scale": 0.75,
+    "training_seed": 20260818,
+    "checkpoint_source": "/home/ubuntu/kv-runs/minitron-llama-four-way-20260818T012200Z/confirmation/s03-seed-20260818/checkpoint-step-00120.pt",
+    "checkpoint_source_sha256": "cf48109e20114b028d42df4132441dad7b7be28e8d2926fc4e17d19d148f43ca",
+    "ridge_mapper": "/home/ubuntu/kv-transfer-assets/minitron-to-llama/ridge/mapper-k1.safetensors",
+    "ridge_mapper_sha256": "52a3880f12ea5907493820fa95cfc9cc766d2afa2877cb8069ffa93bcd586c50"
+  },
+  "arms": {
+    "recall": ["target_native", "direct", "mapped", "optimized_mapped", "no_context", "shuffled_cache"],
+    "quality": ["target_native", "direct", "ridge_mapped", "optimized_mapped"],
+    "ttft": ["target_native", "direct", "ridge_mapped", "optimized_mapped"]
+  },
+  "ruler": {
+    "upstream_repository": "https://github.com/NVIDIA/RULER",
+    "upstream_revision": "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a",
+    "tasks": ["niah_single_2", "niah_multikey_1", "niah_multivalue", "niah_multiquery"],
+    "context_lengths": [4096, 8192, 16384],
+    "cases_per_cell": 20,
+    "total_cases": 240,
+    "generation_tokens": 128,
+    "generation": "greedy",
+    "seed": 42,
+    "position_balance": {"early": 7, "middle": 7, "late": 6},
+    "position_selection": "Generate an official held-out pool with the pinned workflow, then select by official first-answer token position before any model inference; preserve original sample indices.",
+    "paired_bootstrap_samples": 1000,
+    "acceptance": {
+      "min_samples_per_task_context_cell": 20,
+      "aggregate_noninferiority_margin": 0.05,
+      "critical_cell_noninferiority_margin": 0.10,
+      "min_native_f1": 0.80,
+      "max_no_context_f1": 0.10,
+      "max_shuffled_cache_f1": 0.20,
+      "min_floor_normalized_retention": 0.90,
+      "min_direct_f1_delta": 0.0,
+      "max_truncation_rate": 0.01,
+      "max_hallucinated_atoms_per_example_delta": 0.01
+    }
+  },
+  "longbench_v2": {
+    "dataset_id": "THUDM/LongBench-v2",
+    "revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9",
+    "split": "train",
+    "selection_seed": 20260819,
+    "categories": ["Single-Document QA", "Multi-Document QA", "Long In-context Learning", "Long-dialogue History Understanding", "Code Repository Understanding", "Long Structured Data Understanding"],
+    "items_per_category": 10,
+    "total_items": 60,
+    "maximum_prompt_tokens": 65536,
+    "truncation_allowed": false,
+    "generation": "greedy",
+    "maximum_new_tokens": 8,
+    "judge": "automatic A-D parser only",
+    "paired_bootstrap_samples": 10000,
+    "label": "60-item pilot, not the full 503-question benchmark"
+  },
+  "ttft": {
+    "source_device": "cuda:0",
+    "target_device": "cuda:1",
+    "prefix_lengths": [128, 512, 2048, 4096, 8192, 16384],
+    "warmups": 10,
+    "measured_repetitions": 30,
+    "cuda_synchronized": true
+  },
+  "cost": {
+    "h100_usd_per_gpu_hour": 3.5,
+    "price_is_configurable": true,
+    "report_active_compute_and_reserved_capacity": true,
+    "reserved_gpu_count": 2
+  },
+  "hardware": {
+    "host": "192.222.53.114",
+    "gpu_count": 2,
+    "gpu_model": "NVIDIA H100 80GB HBM3",
+    "driver": "580.105.08"
+  }
+}
