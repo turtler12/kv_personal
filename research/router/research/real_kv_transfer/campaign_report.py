@@ -189,7 +189,7 @@ def summarize_ruler(eval_payload: Any, acceptance_payload: Any) -> dict[str, Any
 
     return {
         "available": bool(eval_payload or acceptance_payload),
-        "verdict": get_path(acceptance, [("verdict",), ("conclusion",), ("accepted",)]),
+        "verdict": get_path(acceptance, [("outcome",), ("verdict",), ("conclusion",), ("accepted",)]),
         "checks": acceptance.get("checks") if isinstance(acceptance.get("checks"), list) else None,
         "variant": rows_from_mapping(aggregates.get("variant")),
         "by_task": rows_from_mapping(aggregates.get("variant_task")) or aggregate_rows(rows, ["variant", "task"], ["f1", "precision", "recall", "exact_set_match", "hallucinated_count", "missing_count", "exact_match", "score"]),
@@ -409,6 +409,8 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
         "- This report never invents absent values. Sections with missing artifacts or fields are marked as not reported.",
         "- Confidence intervals are descriptive unless the upstream artifact documents preregistered inference.",
         "- Pass/reject/inconclusive is derived only from provided acceptance or audit verdict fields.",
+        "- LongBench results are a frozen 60-item pilot, not the full 503-question benchmark.",
+        "- Timing and cost results apply to the reported split-H100 host and runtime. The H100 hourly price is an explicit configurable assumption, not a measured utilization value.",
         "",
         "## Exact reproduction commands",
         "",

@@ -42,7 +42,7 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
             "validity": {"generation_truncation_gate_passed": True},
         },
     )
-    ruler_acceptance = _write(tmp_path / "ruler-acceptance.json", {"verdict": "pass", "checks": [{"name": "synthetic", "passed": True}]})
+    ruler_acceptance = _write(tmp_path / "ruler-acceptance.json", {"outcome": "pass_ruler_pilot", "passed": True, "checks": [{"name": "synthetic", "passed": True}]})
     longbench = _write(
         tmp_path / "longbench.json",
         {
