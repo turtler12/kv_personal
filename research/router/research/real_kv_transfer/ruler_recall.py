@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -478,6 +479,76 @@ def _position_bin(position: float) -> str:
     return "late"
 
 
+def select_balanced_cases(
+    cases: Sequence[Mapping[str, Any]], *, samples_per_cell: int
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Freeze outcome-blind position-balanced samples in stable upstream order."""
+
+    validate_cases(cases)
+    if not _positive_int(samples_per_cell):
+        raise ValueError("samples_per_cell must be a positive integer")
+    base, remainder = divmod(samples_per_cell, 3)
+    quotas = {"early": base, "middle": base, "late": base}
+    if remainder >= 1:
+        quotas["early"] += 1
+    if remainder >= 2:
+        quotas["late"] += 1
+
+    grouped: dict[tuple[str, int], list[Mapping[str, Any]]] = defaultdict(list)
+    for case in cases:
+        grouped[(str(case["task"]), int(case["context_length"]))].append(case)
+    selected: list[dict[str, Any]] = []
+    cells: list[dict[str, Any]] = []
+    for (task, context_length), pool in sorted(grouped.items()):
+        by_bin: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+        for case in sorted(
+            pool, key=lambda row: (int(row["sample_index"]), str(row["id"]))
+        ):
+            position = int(case["token_position_answer"]) / int(case["ruler_length"])
+            by_bin[_position_bin(position)].append(case)
+        shortages = {
+            name: quotas[name] - len(by_bin[name])
+            for name in quotas
+            if len(by_bin[name]) < quotas[name]
+        }
+        if shortages:
+            raise ValueError(
+                f"{task}/{context_length}: insufficient position-balanced pool: {shortages}"
+            )
+        cell_selected = [
+            dict(case)
+            for name in ("early", "middle", "late")
+            for case in by_bin[name][: quotas[name]]
+        ]
+        cell_selected.sort(key=lambda row: int(row["sample_index"]))
+        selected.extend(cell_selected)
+        cells.append(
+            {
+                "task": task,
+                "context_length": context_length,
+                "pool_count": len(pool),
+                "pool_position_counts": {
+                    name: len(by_bin[name]) for name in ("early", "middle", "late")
+                },
+                "selected_position_counts": dict(quotas),
+                "selected_case_ids": [str(case["id"]) for case in cell_selected],
+            }
+        )
+    validate_cases(selected)
+    return selected, {
+        "schema_version": "kv-transfer-ruler-balanced-selection/v1",
+        "outcome_blind": True,
+        "position_source": "official token_position_answer / ruler_length",
+        "position_bin_rule": "early < 1/3; middle < 2/3; otherwise late",
+        "stable_order": "sample_index then case id",
+        "samples_per_cell": samples_per_cell,
+        "position_quotas_per_cell": quotas,
+        "cell_count": len(cells),
+        "selected_case_count": len(selected),
+        "cells": cells,
+    }
+
+
 def evaluate(
     cases: Sequence[Mapping[str, Any]], results: Sequence[Mapping[str, Any]]
 ) -> dict[str, Any]:
@@ -617,6 +688,18 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_select_balanced(args: argparse.Namespace) -> int:
+    cases = [row for path in args.cases for row in read_jsonl(path)]
+    selected, manifest = select_balanced_cases(
+        cases, samples_per_cell=args.samples_per_cell
+    )
+    atomic_write_jsonl(args.output, selected)
+    manifest["cases_path"] = str(args.output)
+    manifest["cases_sha256"] = hashlib.sha256(args.output.read_bytes()).hexdigest()
+    atomic_write_json(args.manifest, manifest)
+    return 0
+
+
 def _cmd_evaluate(args: argparse.Namespace) -> int:
     payload = evaluate(read_jsonl(args.cases), read_jsonl(args.results))
     atomic_write_json(args.output, payload)
@@ -635,6 +718,12 @@ def build_parser() -> argparse.ArgumentParser:
     importer.add_argument("--context-length", type=int, required=True)
     importer.add_argument("--random-seed", type=int, default=42)
     importer.set_defaults(func=_cmd_import)
+    selector = subcommands.add_parser("select-balanced")
+    selector.add_argument("--cases", type=Path, nargs="+", required=True)
+    selector.add_argument("--output", type=Path, required=True)
+    selector.add_argument("--manifest", type=Path, required=True)
+    selector.add_argument("--samples-per-cell", type=int, default=20)
+    selector.set_defaults(func=_cmd_select_balanced)
     validator = subcommands.add_parser("validate")
     validator.add_argument("--cases", type=Path, required=True)
     validator.add_argument("--results", type=Path)

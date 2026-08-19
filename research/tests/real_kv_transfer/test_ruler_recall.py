@@ -145,6 +145,51 @@ def test_import_enforces_task_answer_cardinality() -> None:
         )
 
 
+def test_select_balanced_cases_is_outcome_blind_and_stable(tmp_path: Path) -> None:
+    positions = [100, 200, 300, 1500, 1600, 1700, 3000, 3100, 3200]
+    rows = [
+        {**_official_row(str(1_234_567 + index)), "token_position_answer": position}
+        for index, position in enumerate(positions)
+    ]
+    cases = ruler_recall.import_ruler_rows(
+        rows,
+        task="niah_single_2",
+        context_length=4096,
+        source="synthetic",
+    )
+    selected, manifest = ruler_recall.select_balanced_cases(
+        list(reversed(cases)), samples_per_cell=6
+    )
+    assert [case["sample_index"] for case in selected] == [0, 1, 3, 4, 6, 7]
+    assert manifest["outcome_blind"] is True
+    assert manifest["position_quotas_per_cell"] == {
+        "early": 2,
+        "middle": 2,
+        "late": 2,
+    }
+
+    pool_path = tmp_path / "pool.jsonl"
+    output_path = tmp_path / "selected.jsonl"
+    manifest_path = tmp_path / "selection.json"
+    _write_jsonl(pool_path, cases)
+    assert ruler_recall.main(
+        [
+            "select-balanced",
+            "--cases",
+            str(pool_path),
+            "--output",
+            str(output_path),
+            "--manifest",
+            str(manifest_path),
+            "--samples-per-cell",
+            "6",
+        ]
+    ) == 0
+    written = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert written["selected_case_count"] == 6
+    assert len(written["cases_sha256"]) == 64
+
+
 def test_validate_rejects_missing_required_variant() -> None:
     cases = ruler_recall.import_ruler_rows(
         [_official_row()],
