@@ -462,7 +462,10 @@ def _ttft_summary(report: Mapping[str, Any], ttft_method: str) -> dict[str, Any]
             }
         else:
             row["mapping_only_ms"] = None
-        for name in ("target_native", "direct", ttft_method):
+        method_names = tuple(
+            dict.fromkeys(("target_native", "direct", "ridge_mapped", ttft_method))
+        )
+        for name in method_names:
             data = methods.get(name)
             if not isinstance(data, Mapping):
                 continue
@@ -502,6 +505,16 @@ def _ttft_summary(report: Mapping[str, Any], ttft_method: str) -> dict[str, Any]
         "cells": cells_out,
         "break_even_latency": break_even.get(ttft_method),
         "break_even_cost": break_even_cost.get(ttft_method),
+        "break_even_latency_by_method": {
+            name: break_even.get(name)
+            for name in ("direct", "ridge_mapped", ttft_method)
+            if name in break_even
+        },
+        "break_even_cost_by_method": {
+            name: break_even_cost.get(name)
+            for name in ("direct", "ridge_mapped", ttft_method)
+            if name in break_even_cost
+        },
     }
 
 
@@ -717,7 +730,8 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
     lines += [
         f"**Conclusion: `{summary.get('conclusion', summary['outcome'])}`.** "
         f"Experiment status: `{summary['outcome']}`. "
-        + " ".join(str(reason) for reason in summary["reasons"]),
+        + ". ".join(str(reason).rstrip(".") for reason in summary["reasons"])
+        + ".",
         "",
         "This document is generated from frozen evidence artifacts only. "
         "No number below was computed outside the pinned inputs listed at the end.",
@@ -739,6 +753,32 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
         lines.append(f"Selected rank: k={mapper['selected_k']}.")
     if mapper.get("sha256"):
         lines.append(f"Mapper artifact SHA-256: `{mapper['sha256']}`.")
+    static_mapper = mapper.get("static")
+    if isinstance(static_mapper, Mapping):
+        lines.append(
+            "- Static mapper: "
+            f"{static_mapper.get('method')}, k={static_mapper.get('selected_k')}, "
+            f"lambda={static_mapper.get('ridge_lambda')}, per-layer/per-KV-head="
+            f"{static_mapper.get('per_layer_per_kv_head')}, SHA-256 "
+            f"`{static_mapper.get('sha256')}`."
+        )
+    residual_mapper = mapper.get("residual")
+    if isinstance(residual_mapper, Mapping):
+        lines.append(
+            "- Learned residual: "
+            f"{residual_mapper.get('method')}, base={residual_mapper.get('base_mode')}, "
+            f"feature={residual_mapper.get('feature_mode')}, rank={residual_mapper.get('rank')}, "
+            f"step={residual_mapper.get('step')}, scale={residual_mapper.get('residual_scale')}, "
+            f"SHA-256 `{residual_mapper.get('sha256')}`."
+        )
+    compatibility = metadata.get("compatibility")
+    if isinstance(compatibility, Mapping):
+        lines.append(
+            "- Compatibility: tokenizer artifacts byte-identical="
+            f"{compatibility.get('tokenizer_artifacts_byte_identical')}; raw token IDs "
+            f"compatible={compatibility.get('raw_token_ids_compatible')}; chat templates "
+            f"identical={compatibility.get('chat_templates_identical')}."
+        )
     lines += ["", "## Audit validity", ""]
     lines.append(str(audit.get("statement", "No audit statement recorded.")))
     for item in audit.get("checks", []) if isinstance(audit.get("checks"), list) else []:
@@ -765,14 +805,19 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
     ruler = summary["ruler"]
     lines += ["", "## RULER recall", "", "### By variant", ""]
     lines += _md_table(
-        ("Variant", "n", "Exact set", "F1", "Hallucinated", "Missing", "Truncation"),
+        (
+            "Variant", "n", "Exact set", "F1", "Precision", "Recall",
+            "Hallucination rate", "Missing", "Truncation",
+        ),
         [
             (
                 str(row.get("variant")),
                 _fmt_int(row.get("count")),
                 _fmt(row.get("exact_set_match")),
                 _fmt(row.get("f1")),
-                _fmt_int(row.get("hallucinated_count")),
+                _fmt(row.get("precision")),
+                _fmt(row.get("recall")),
+                _fmt(row.get("hallucination_rate")),
                 _fmt_int(row.get("missing_count")),
                 _fmt(row.get("generation_truncation_rate")),
             )
@@ -781,39 +826,51 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
     )
     lines += ["", "### By task", ""]
     lines += _md_table(
-        ("Variant", "Task", "n", "F1"),
+        ("Variant", "Task", "n", "Exact set", "F1", "Precision", "Recall", "Hallucination rate"),
         [
             (
                 str(row.get("variant")),
                 str(row.get("task")),
                 _fmt_int(row.get("count")),
+                _fmt(row.get("exact_set_match")),
                 _fmt(row.get("f1")),
+                _fmt(row.get("precision")),
+                _fmt(row.get("recall")),
+                _fmt(row.get("hallucination_rate")),
             )
             for row in ruler["by_variant_task"]
         ],
     )
     lines += ["", "### By context length", ""]
     lines += _md_table(
-        ("Variant", "Context", "n", "F1"),
+        ("Variant", "Context", "n", "Exact set", "F1", "Precision", "Recall", "Hallucination rate"),
         [
             (
                 str(row.get("variant")),
                 _fmt_int(row.get("context_length")),
                 _fmt_int(row.get("count")),
+                _fmt(row.get("exact_set_match")),
                 _fmt(row.get("f1")),
+                _fmt(row.get("precision")),
+                _fmt(row.get("recall")),
+                _fmt(row.get("hallucination_rate")),
             )
             for row in ruler["by_variant_context"]
         ],
     )
     lines += ["", "### By needle position", ""]
     lines += _md_table(
-        ("Variant", "Position", "n", "F1"),
+        ("Variant", "Position", "n", "Exact set", "F1", "Precision", "Recall", "Hallucination rate"),
         [
             (
                 str(row.get("variant")),
                 str(row.get("position_bin")),
                 _fmt_int(row.get("count")),
+                _fmt(row.get("exact_set_match")),
                 _fmt(row.get("f1")),
+                _fmt(row.get("precision")),
+                _fmt(row.get("recall")),
+                _fmt(row.get("hallucination_rate")),
             )
             for row in ruler["by_variant_position"]
         ],
@@ -968,8 +1025,8 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
     )
     lines += [
         "",
-        f"Break-even (latency): `{json.dumps(ttft.get('break_even_latency'), sort_keys=True)}`",
-        f"Break-even (GPU-seconds cost): `{json.dumps(ttft.get('break_even_cost'), sort_keys=True)}`",
+        f"Break-even by method (latency): `{json.dumps(ttft.get('break_even_latency_by_method'), sort_keys=True)}`",
+        f"Break-even by method (GPU-seconds cost): `{json.dumps(ttft.get('break_even_cost_by_method'), sort_keys=True)}`",
     ]
 
     lines += ["", "## Limitations", ""]

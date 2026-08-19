@@ -545,6 +545,7 @@ def test_ttft_summary_contains_required_cost_fields(fixture_paths: dict[str, Pat
         assert mapped[field] is not None
     assert summary["ttft_cost"]["break_even_latency"]["status"] == "crossover"
     assert summary["ttft_cost"]["break_even_cost"]["status"] == "no_crossover"
+    assert summary["ttft_cost"]["break_even_latency_by_method"]["direct"]["status"] == "crossover"
 
 
 def test_optimized_mapped_candidate_uses_optimized_ci(fixture_paths: dict[str, Path]) -> None:
@@ -575,6 +576,9 @@ def test_optimized_mapped_candidate_uses_optimized_ci(fixture_paths: dict[str, P
     assert summary["outcome"] == "pass"
     assert summary["longbench"]["candidate_minus_native_bootstrap_ci"] == [-0.03, 0.02]
     assert summary["ttft_cost"]["candidate_method"] == "optimized_mapped"
+    assert set(summary["ttft_cost"]["cells"][0]["methods"]) == {
+        "target_native", "direct", "ridge_mapped", "optimized_mapped"
+    }
 
 
 def test_build_summary_rejects_unknown_candidate(fixture_paths: dict[str, Path]) -> None:
