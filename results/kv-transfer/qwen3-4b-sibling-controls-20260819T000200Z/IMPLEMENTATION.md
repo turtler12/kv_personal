@@ -14,8 +14,9 @@
 - `448d2f7`, `09b1437`, `0d7f0b3`, `193a610`, `474ac9e`, `2819d8c`, `fa97ca8`: freeze and complete the RULER workflow and acceptance evidence.
 - `774c8aa`, `893fc84`, `46fe4e8`, `2de2279`, `8ebd745`, `025a7a7`, `31ebaa0`: freeze and complete the LongBench workflow, including 64K integration and memory fixes.
 - `0d6ac0a`, `c5e38d3`, `2d85d63`, `f1a5dec`: implement TTFT and cost measurement.
-- `4810209`, `fb820b6`, `fffaca2`: implement and complete the final evidence report.
+- `4810209`, `fb820b6`, `fffaca2`, `a45fdf6`: implement and complete the final evidence report, including exact position-slice semantics.
 - `daa23f2`, `78ca95b`: freeze reproduction instructions and final report metadata before final evaluation.
+- `8be7b46`, `271b448`: commit the complete evidence bundle and its final reporting clarification.
 
 ## Tests and runtime validation
 
