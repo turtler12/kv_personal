@@ -33,8 +33,8 @@ def test_freeze_fails_closed_on_schema_and_length():
     with pytest.raises(ValueError, match="official categories"):
         freeze_sample(bad, source_tokenizer=Tok(), target_tokenizer=Tok())
     too_long = rows(); too_long[0] = {**too_long[0], "question": "x " * 70000}
-    with pytest.raises(ValueError, match="64K"):
-        freeze_sample(too_long, source_tokenizer=Tok(), target_tokenizer=Tok())
+    cases = freeze_sample(too_long, source_tokenizer=Tok(), target_tokenizer=Tok())
+    assert too_long[0]["_id"] not in {c["id"] for c in cases}
 
 
 def test_score_reports_malformed_ci_disagreements_and_slices():

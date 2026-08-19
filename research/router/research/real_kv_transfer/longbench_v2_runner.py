@@ -1,30 +1,56 @@
-"""GPU runner for LongBench v2 exact-architecture Qwen sibling KV transfer.
-
-This intentionally reuses the RULER/functional cache helper functions and only
-changes case schema, prompt, variants, and A/B/C/D answer extraction.
-"""
+"""GPU runner for LongBench v2 exact-architecture Qwen sibling KV transfer."""
 from __future__ import annotations
 
+import json
+import os
 from collections.abc import Mapping, Sequence
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
 from .cache_adapter import to_legacy_cache
 from .functional_benchmark_runner import file_sha256
-from .longbench_v2 import RESULT_SCHEMA, extract_answer, validate_cases
-from .mapper import TransferMapArtifact, map_source_cache_to_target_cache
-from .pipeline import _model_device, _torch
-from .residual_rollout import SameLayerLowRankKVResidual, _cache_to_device, _source_cache_rope_for_device, apply_residual
-from .ruler_recall import atomic_write_jsonl, read_jsonl
-from .ruler_recall_runner import _consume_probe, _greedy_generate, _prefill, _require_exact_architecture, token_ids_sha256
-
-REQUIRED_VARIANTS = ("target_native", "direct", "ridge_mapped")
-OPTIMIZED_VARIANT = "optimized_mapped"
+from .longbench_v2 import RESULT_SCHEMA, VARIANTS, score_results, validate_cases
+from .mapper import TransferMapArtifact, load_mapper_artifact, map_source_cache_to_target_cache
+from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
+from .pipeline import PipelineError, RealKvTransferPipeline, _model_device, _runtime_dtype, _torch
+from .residual_rollout import SameLayerLowRankKVResidual, _apply_residual_to_base, _base_cache, _cache_to_device, _source_cache_rope_for_device, load_residual_for_inference
+from .ruler_recall import atomic_write_json, atomic_write_jsonl, read_jsonl
+from .ruler_recall_runner import _consume_probe, _prefill, _require_exact_architecture, token_ids_sha256
 
 
-def _encode(tokenizer: Any, text: str) -> list[int]:
-    ids = tokenizer.encode(text, add_special_tokens=True)
-    return list(ids) if not isinstance(ids, list) else ids
+def _encode_boundary(tokenizer: Any, prefix_text: str, probe_text: str) -> tuple[list[int], list[int]]:
+    """One-shot boundary tokenization, avoiding duplicate BOS on probe."""
+    full = tokenizer.encode(prefix_text + probe_text, add_special_tokens=True)
+    prefix = tokenizer.encode(prefix_text, add_special_tokens=True)
+    full_ids = list(full) if not isinstance(full, list) else full
+    prefix_ids = list(prefix) if not isinstance(prefix, list) else prefix
+    if full_ids[: len(prefix_ids)] != prefix_ids:
+        raise ValueError("tokenizer boundary is not prefix-stable for LongBench split")
+    return prefix_ids, full_ids[len(prefix_ids) :]
+
+
+def _choice_token_ids(tokenizer: Any) -> dict[str, int]:
+    ids: dict[str, int] = {}
+    for choice in "ABCD":
+        encoded = tokenizer.encode(" " + choice, add_special_tokens=False)
+        encoded = list(encoded) if not isinstance(encoded, list) else encoded
+        if len(encoded) != 1:
+            encoded = tokenizer.encode(choice, add_special_tokens=False)
+            encoded = list(encoded) if not isinstance(encoded, list) else encoded
+        if len(encoded) != 1:
+            raise ValueError(f"choice {choice} is not a single tokenizer token")
+        ids[choice] = int(encoded[0])
+    return ids
+
+
+def _argmax_choice(logits: Any, choice_ids: Mapping[str, int]) -> tuple[str, dict[str, float]]:
+    scores = {c: float(logits[0, tid].detach().float().cpu()) for c, tid in choice_ids.items()}
+    return max(scores, key=scores.__getitem__), scores
+
+
+def _legacy_tuple(layers: Sequence[Any]) -> tuple[Any, ...]:
+    return tuple((layer.keys, layer.values) for layer in layers)
 
 
 def run_cases(
@@ -43,80 +69,105 @@ def run_cases(
     target_model_id: str,
     target_revision: str,
     mapper_path: str,
-    max_new_tokens: int = 8,
+    mapper_sha256: str | None = None,
+    runtime_dtype: str = "unknown",
+    attention_implementation: str = "unknown",
+    torch_version: str = "unknown",
+    transformers_version: str = "unknown",
     residual: SameLayerLowRankKVResidual | None = None,
     residual_checkpoint_path: str | None = None,
+    residual_checkpoint_sha256: str | None = None,
+    residual_checkpoint_step: int | None = None,
+    residual_scale: float | None = None,
+    residual_base_mode: str | None = None,
+    residual_feature_mode: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Run target_native, mapped, direct, and optional ridge_nn arms.
-
-    Rows are atomically rewritten after each completed case and can be resumed.
-    The raw tokenized prefix/probe split must be identical across tokenizers.
-    """
     validate_cases(cases)
-    if max_new_tokens < 1:
-        raise ValueError("max_new_tokens must be positive")
     _require_exact_architecture(source_model, target_model)
-    variants = REQUIRED_VARIANTS + ((OPTIMIZED_VARIANT,) if residual is not None else ())
+    variants = VARIANTS if residual is not None else tuple(v for v in VARIANTS if v != "optimized_mapped")
     existing = read_jsonl(results_path) if results_path.exists() else []
     result_by_key = {(str(r["case_id"]), str(r["variant"])): dict(r) for r in existing}
+    rows = list(existing)
     source_model.eval(); target_model.eval()
     torch = _torch(); source_device = _model_device(source_model); target_device = _model_device(target_model)
+    choice_ids = _choice_token_ids(target_tokenizer)
     mapping_source_rope = _source_cache_rope_for_device(source_model=source_model, target_model=target_model, source_rope=source_rope, target_rope=target_rope, source_device=str(source_device), target_device=str(target_device))
-    mapper_sha256 = file_sha256(Path(mapper_path)) if Path(mapper_path).exists() else "missing"
-    residual_sha256 = file_sha256(Path(residual_checkpoint_path)) if residual_checkpoint_path else None
-    rows = list(existing)
+    mapper_sha256 = mapper_sha256 or (file_sha256(Path(mapper_path)) if Path(mapper_path).exists() else "missing")
     for case in cases:
         cid = str(case["id"])
         pending = [v for v in variants if (cid, v) not in result_by_key]
         if not pending:
             continue
-        sprefix, sprobe = _encode(source_tokenizer, str(case["prefix"])), _encode(source_tokenizer, str(case["probe"]))
-        tprefix, tprobe = _encode(target_tokenizer, str(case["prefix"])), _encode(target_tokenizer, str(case["probe"]))
+        sprefix, sprobe = _encode_boundary(source_tokenizer, str(case["prefix"]), str(case["probe"]))
+        tprefix, tprobe = _encode_boundary(target_tokenizer, str(case["prefix"]), str(case["probe"]))
         if sprefix != tprefix or sprobe != tprobe:
             raise ValueError(f"{cid}: source and target raw token IDs differ for frozen split")
         prefix = torch.tensor([tprefix], device=target_device, dtype=torch.long)
         probe = torch.tensor([tprobe], device=target_device, dtype=torch.long)
+        positions = torch.arange(len(sprefix), device=target_device, dtype=torch.long)
         with torch.inference_mode():
             source_output = source_model(input_ids=torch.tensor([sprefix], device=source_device, dtype=torch.long), use_cache=True)
         source_cache = to_legacy_cache(source_output.past_key_values)
+        source_cache_on_target = _cache_to_device(source_cache, target_device)
         _, target_prefix_cache = _prefill(target_model, prefix)
         native_logits, native_cache = _consume_probe(target_model, probe, target_prefix_cache)
-        mapped_layers = map_source_cache_to_target_cache(_cache_to_device(source_cache, target_device), mapper, positions=torch.arange(len(sprefix), device=target_device), source_rope=mapping_source_rope, target_rope=target_rope)
-        mapped_cache = tuple((layer.keys, layer.values) for layer in mapped_layers)
-        states = {"target_native": (native_logits, native_cache), "direct": _consume_probe(target_model, probe, source_cache), "ridge_mapped": _consume_probe(target_model, probe, mapped_cache)}
+        mapped_layers = map_source_cache_to_target_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
+        mapped_cache = _legacy_tuple(mapped_layers)
+        states = {"target_native": (native_logits, native_cache), "direct": _consume_probe(target_model, probe, source_cache_on_target), "mapped": _consume_probe(target_model, probe, mapped_cache)}
         if residual is not None:
-            residual_layers = apply_residual(mapped_layers, residual, positions=torch.arange(len(sprefix), device=target_device), source_rope=target_rope, target_rope=target_rope)
-            states[OPTIMIZED_VARIANT] = _consume_probe(target_model, probe, tuple((l.keys, l.values) for l in residual_layers))
-        native_generated = None
+            base_mode = residual_base_mode or getattr(residual, "base_mode", "ridge")
+            feature_mode = residual_feature_mode or getattr(residual, "feature_mode", "base")
+            base = _base_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=base_mode)  # type: ignore[arg-type]
+            opt_layers = _apply_residual_to_base(base, residual, positions=positions, base_mode=base_mode, source_rope=mapping_source_rope, target_rope=target_rope, source_cache=source_cache_on_target, target_cache=target_prefix_cache, feature_mode=feature_mode)  # type: ignore[arg-type]
+            states["optimized_mapped"] = _consume_probe(target_model, probe, _legacy_tuple(opt_layers))
         for variant in pending:
-            logits, cache = states[variant]
-            generated = native_generated if variant == "target_native" and native_generated is not None else _greedy_generate(target_model, logits, cache, tokenizer=target_tokenizer, max_new_tokens=max_new_tokens)
-            if variant == "target_native": native_generated = generated
-            text = target_tokenizer.decode(generated, skip_special_tokens=True)
-            row = {"schema_version": RESULT_SCHEMA, "case_id": cid, "variant": variant, "generated_text": text, "answer": extract_answer(text), "malformed_answer": extract_answer(text) is None, "decoding": "greedy", "max_new_tokens": max_new_tokens, "prefix_token_count": len(tprefix), "probe_token_count": len(tprobe), "prefix_token_sha256": token_ids_sha256(tprefix), "probe_token_sha256": token_ids_sha256(tprobe), "source_model_id": source_model_id, "source_revision": source_revision, "target_model_id": target_model_id, "target_revision": target_revision, "mapper_path": mapper_path, "mapper_sha256": mapper_sha256, "residual_checkpoint_path": residual_checkpoint_path, "residual_checkpoint_sha256": residual_sha256, "checkpoint_base_mode": getattr(residual, "base_mode", None) if residual is not None else None, "checkpoint_feature_mode": getattr(residual, "feature_mode", None) if residual is not None else None}
+            logits, _cache = states[variant]
+            answer, scores = _argmax_choice(logits, choice_ids)
+            row = {"schema_version": RESULT_SCHEMA, "case_id": cid, "variant": variant, "generated_text": answer, "answer": answer, "choice_logits": scores, "malformed_answer": False, "malformed": 0, "decoding": "choice_token_logits", "max_new_tokens": 1, "prefix_token_count": len(tprefix), "probe_token_count": len(tprobe), "prefix_token_sha256": token_ids_sha256(tprefix), "probe_token_sha256": token_ids_sha256(tprobe), "source_model_id": source_model_id, "source_revision": source_revision, "target_model_id": target_model_id, "target_revision": target_revision, "mapper_path": mapper_path, "mapper_sha256": mapper_sha256, "runtime_dtype": runtime_dtype, "attention_implementation": attention_implementation, "torch_version": torch_version, "transformers_version": transformers_version, "residual_checkpoint_path": residual_checkpoint_path, "residual_checkpoint_sha256": residual_checkpoint_sha256, "residual_checkpoint_step": residual_checkpoint_step, "residual_scale": residual_scale, "checkpoint_base_mode": residual_base_mode, "checkpoint_feature_mode": residual_feature_mode}
             rows.append(row); result_by_key[(cid, variant)] = row
         atomic_write_jsonl(results_path, rows)
     return rows
 
 
-def run_from_cli_args(args: Any) -> list[dict[str, Any]]:
-    """CLI bridge for the GPU workflow.
+def run_from_pipeline(*, config_path: Path, run_dir: Path, cases_path: Path, results_path: Path, residual_checkpoint: Path | None = None, residual_scale: float | None = None, source_device: str | None = None, target_device: str | None = None) -> list[dict[str, Any]]:
+    from .config import load_config
+    config = load_config(config_path)
+    pipeline = RealKvTransferPipeline(config, run_dir)
+    pipeline._require_passed("fit")
+    cases = read_jsonl(cases_path); validate_cases(cases)
+    mapper_path = pipeline.selected_mapper_path()
+    if not mapper_path.is_file():
+        relocated = pipeline.run_dir / "fit" / mapper_path.name
+        if relocated.is_file(): mapper_path = relocated
+        else: raise FileNotFoundError(f"selected mapper is unavailable at {mapper_path} or {relocated}")
+    if source_device is None and target_device is None:
+        source_loaded = pipeline.load_model(config.source); target_loaded = pipeline.load_model(config.target)
+    else:
+        if config.runtime is None: raise ValueError("explicit model devices require runtime configuration")
+        common = {"cache_dir": os.environ.get("HF_HUB_CACHE"), "token": os.environ.get("HF_TOKEN"), "torch_dtype": config.runtime.dtype, "local_files_only": config.runtime.local_files_only, "extra_model_kwargs": {"attn_implementation": config.runtime.attention_implementation}}
+        source_loaded = load_pinned_checkpoint(PinnedCheckpoint(config.source.model_id, config.source.revision), device_map={"": source_device or config.runtime.device}, **common)
+        target_loaded = load_pinned_checkpoint(PinnedCheckpoint(config.target.model_id, config.target.revision), device_map={"": target_device or config.runtime.device}, **common)
+    target_device_obj = _model_device(target_loaded.model); torch = _torch(); torch.manual_seed(config.runtime.seed if config.runtime is not None else 0)
+    mapper = load_mapper_artifact(mapper_path, device=str(target_device_obj), dtype=_runtime_dtype(config))
+    mapper_digest = file_sha256(mapper_path)
+    residual = None; residual_metadata: dict[str, Any] = {}
+    if residual_checkpoint is not None:
+        residual, residual_metadata = load_residual_for_inference(residual_checkpoint, torch=torch, device=target_device_obj, dtype=_runtime_dtype(config), mapper_digest=mapper_digest, residual_scale=residual_scale)
+    return run_cases(cases=cases, results_path=results_path, source_model=source_loaded.model, target_model=target_loaded.model, source_tokenizer=source_loaded.tokenizer, target_tokenizer=target_loaded.tokenizer, mapper=mapper, source_rope=QwenRotaryAdapter(source_loaded.model), target_rope=QwenRotaryAdapter(target_loaded.model), source_model_id=config.source.model_id, source_revision=config.source.revision, target_model_id=config.target.model_id, target_revision=config.target.revision, mapper_path=str(mapper_path.resolve()), mapper_sha256=mapper_digest, runtime_dtype=config.runtime.dtype if config.runtime is not None else "unknown", attention_implementation=config.runtime.attention_implementation if config.runtime is not None else "unknown", torch_version=str(torch.__version__), transformers_version=_package_version("transformers"), residual=residual, residual_checkpoint_path=str(residual_checkpoint.resolve()) if residual_checkpoint else None, residual_checkpoint_sha256=file_sha256(residual_checkpoint) if residual_checkpoint else None, residual_checkpoint_step=residual_metadata.get("step"), residual_scale=float(residual.scale) if residual is not None else None, residual_base_mode=residual_metadata.get("base_mode"), residual_feature_mode=residual_metadata.get("feature_mode"))
 
-    The low-level runner is intentionally exposed as :func:`run_cases` so launch
-    scripts can construct exact model, tokenizer, mapper, RoPE, and optimized
-    checkpoint objects without hiding GPU placement.  The public argparse layer
-    validates all required provenance paths before importing heavyweight GPU
-    dependencies, then fails closed rather than silently changing placement.
-    """
-    if not Path(args.cases).exists():
-        raise FileNotFoundError(args.cases)
-    if not Path(args.ridge_mapper).exists():
-        raise FileNotFoundError(args.ridge_mapper)
-    if not Path(args.optimized_checkpoint).exists():
-        raise FileNotFoundError(args.optimized_checkpoint)
-    raise RuntimeError(
-        "LongBench v2 GPU execution must call longbench_v2_runner.run_cases with "
-        "explicit split-GPU model/tokenizer/mapper/RoPE objects and a checkpoint "
-        "loaded with its declared base_mode/feature_mode. The freeze and score "
-        "CLI subcommands are fully non-GPU and public."
-    )
+
+def _package_version(package: str) -> str:
+    try: return version(package)
+    except PackageNotFoundError: return "unknown"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    from .longbench_v2 import build_parser
+    args = build_parser().parse_args(argv)
+    if args.cmd != "run": raise SystemExit("longbench_v2_runner only supports run")
+    results = run_from_pipeline(config_path=args.config, run_dir=args.run_dir, cases_path=args.cases, results_path=args.results, source_device=args.source_device, target_device=args.target_device, residual_checkpoint=args.residual_checkpoint, residual_scale=args.residual_scale)
+    print(json.dumps({"complete": True, "result_count": len(results), "results": str(args.results)}, sort_keys=True))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

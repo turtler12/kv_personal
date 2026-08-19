@@ -24,7 +24,7 @@ CASE_SCHEMA = "kv-transfer-longbench-v2-case/v2"
 RESULT_SCHEMA = "kv-transfer-longbench-v2-result/v2"
 REPORT_SCHEMA = "kv-transfer-longbench-v2-report/v2"
 UPSTREAM_DATASET = "THUDM/LongBench-v2"
-DEFAULT_UPSTREAM_REVISION = "a8696f4b2243f9b30fcaaf5a7dab86bff0b9fc24"
+DEFAULT_UPSTREAM_REVISION = "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9"
 MAX_CONTEXT_TOKENS = 65_536
 DEFAULT_SEED = 20260819
 CATEGORIES = (
@@ -43,7 +43,7 @@ CATEGORY_ALIASES = {c.casefold(): c for c in CATEGORIES} | {
     "code_repository_understanding": CATEGORIES[4],
     "long_structured_data_understanding": CATEGORIES[5],
 }
-VARIANTS = ("target_native", "direct", "ridge_mapped", "optimized_mapped")
+VARIANTS = ("target_native", "direct", "mapped", "optimized_mapped")
 CHOICE_RE = re.compile(r"(?:^|[^A-Za-z])([ABCD])(?:[^A-Za-z]|$)", re.I | re.S)
 
 
@@ -59,6 +59,8 @@ def build_prompt(row: Mapping[str, Any]) -> tuple[str, str]:
     q = row.get("question") or row.get("input")
     context = row.get("context") or row.get("evidence") or row.get("passage") or ""
     choices = row.get("choices") or row.get("options")
+    if choices is None and all(f"choice_{k}" in row for k in "ABCD"):
+        choices = {k: row[f"choice_{k}"] for k in "ABCD"}
     if not isinstance(q, str) or not q.strip():
         raise ValueError("row question/input must be a non-empty string")
     if isinstance(choices, Mapping):
@@ -244,15 +246,24 @@ def score_results(cases: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str
         if a not in present_variants or b not in present_variants:
             return None
         return per_variant[a]["accuracy"] - per_variant[b]["accuracy"]
-    diffs: list[float] = []
+    opt_diffs: list[float] = []
+    mapped_diffs: list[float] = []
+    rng = random.Random(bootstrap_seed)
     if "optimized_mapped" in present_variants and "target_native" in present_variants:
         pairs = [(correctness[(cid, "optimized_mapped")], correctness[(cid, "target_native")]) for cid in expected]
-        rng = random.Random(bootstrap_seed)
         for _ in range(bootstrap_samples):
             sample = [pairs[rng.randrange(len(pairs))] for _ in pairs]
-            diffs.append(sum(int(a) - int(b) for a, b in sample) / len(sample))
-    sdiffs = sorted(diffs)
-    ci = [None, None] if not sdiffs else [sdiffs[int(.025 * len(sdiffs))], sdiffs[max(0, int(.975 * len(sdiffs)) - 1)]]
+            opt_diffs.append(sum(int(a) - int(b) for a, b in sample) / len(sample))
+    if "mapped" in present_variants and "target_native" in present_variants:
+        pairs = [(correctness[(cid, "mapped")], correctness[(cid, "target_native")]) for cid in expected]
+        for _ in range(bootstrap_samples):
+            sample = [pairs[rng.randrange(len(pairs))] for _ in pairs]
+            mapped_diffs.append(sum(int(a) - int(b) for a, b in sample) / len(sample))
+    def ci_for(values: list[float]) -> list[float | None]:
+        s = sorted(values)
+        return [None, None] if not s else [s[int(.025 * len(s))], s[max(0, int(.975 * len(s)) - 1)]]
+    ci = ci_for(opt_diffs)
+    mapped_ci = ci_for(mapped_diffs)
     disagreements = [cid for cid in expected if len({(_answer_for(by[(cid, v)]) if (cid, v) in by else None) for v in present_variants}) > 1]
     def slice_acc(field: str) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -260,7 +271,7 @@ def score_results(cases: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str
             ids = [cid for cid, c in expected.items() if str(c[field]) == value]
             out[value] = {v: sum(correctness[(cid, v)] for cid in ids) / len(ids) for v in present_variants}
         return out
-    return {"schema_version": REPORT_SCHEMA, "case_count": len(cases), "variants": per_variant, "optimized_minus_native": delta("optimized_mapped", "target_native"), "optimized_minus_native_bootstrap_ci": ci, "improvement_over_direct": delta("optimized_mapped", "direct"), "improvement_over_ridge": delta("optimized_mapped", "ridge_mapped"), "disagreements": disagreements, "category_slices": slice_acc("category"), "length_slices": slice_acc("length_bucket")}
+    return {"schema_version": REPORT_SCHEMA, "case_count": len(cases), "variants": per_variant, "mapped_minus_native_bootstrap_ci": mapped_ci, "optimized_minus_native": delta("optimized_mapped", "target_native"), "optimized_minus_native_bootstrap_ci": ci, "improvement_over_direct": delta("optimized_mapped", "direct"), "improvement_over_mapped": delta("optimized_mapped", "mapped"), "disagreements": disagreements, "category_slices": slice_acc("category"), "length_slices": slice_acc("length_bucket")}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -281,17 +292,15 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--report", type=Path, required=True)
     sc.add_argument("--bootstrap-seed", type=int, default=DEFAULT_SEED)
     sc.add_argument("--bootstrap-samples", type=int, default=2000)
-    run = sub.add_parser("run", help="run target_native/direct/ridge_mapped/optimized_mapped on split GPUs")
+    run = sub.add_parser("run", help="run target_native/direct/mapped/optimized_mapped on split GPUs")
     run.add_argument("--cases", type=Path, required=True)
     run.add_argument("--results", type=Path, required=True)
-    run.add_argument("--source-model", required=True)
-    run.add_argument("--target-model", required=True)
-    run.add_argument("--source-revision", required=True)
-    run.add_argument("--target-revision", required=True)
-    run.add_argument("--ridge-mapper", type=Path, required=True)
-    run.add_argument("--optimized-checkpoint", type=Path, required=True)
-    run.add_argument("--source-gpu", default="cuda:0")
-    run.add_argument("--target-gpu", default="cuda:1")
+    run.add_argument("--config", type=Path, required=True)
+    run.add_argument("--run-dir", type=Path, required=True)
+    run.add_argument("--residual-checkpoint", type=Path, default=None)
+    run.add_argument("--residual-scale", type=float, default=None)
+    run.add_argument("--source-device", default=None)
+    run.add_argument("--target-device", default=None)
     run.add_argument("--max-new-tokens", type=int, default=8)
     return p
 
@@ -304,8 +313,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         from datasets import load_dataset
         from transformers import AutoTokenizer
         ds = load_dataset(UPSTREAM_DATASET, split="test", revision=args.dataset_revision)
-        source_tok = AutoTokenizer.from_pretrained(args.source_tokenizer, revision=args.source_revision, trust_remote_code=False)
-        target_tok = AutoTokenizer.from_pretrained(args.target_tokenizer, revision=args.target_revision, trust_remote_code=False)
+        source_tok = AutoTokenizer.from_pretrained(args.source_tokenizer, revision=args.source_revision, trust_remote_code=False, use_fast=True)
+        target_tok = AutoTokenizer.from_pretrained(args.target_tokenizer, revision=args.target_revision, trust_remote_code=False, use_fast=True)
         cases = freeze_sample(list(ds), source_tokenizer=source_tok, target_tokenizer=target_tok, seed=args.seed, per_category=10, dataset_revision=args.dataset_revision)
         write_freeze(cases, args.out_dir, seed=args.seed, per_category=10, dataset_revision=args.dataset_revision)
         return 0
@@ -313,8 +322,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         atomic_write_json(args.report, score_results(read_jsonl(args.cases), read_jsonl(args.results), bootstrap_seed=args.bootstrap_seed, bootstrap_samples=args.bootstrap_samples))
         return 0
     if args.cmd == "run":
-        from .longbench_v2_runner import run_from_cli_args
-        run_from_cli_args(args)
+        from .longbench_v2_runner import run_from_pipeline
+        run_from_pipeline(config_path=args.config, run_dir=args.run_dir, cases_path=args.cases, results_path=args.results, source_device=args.source_device, target_device=args.target_device, residual_checkpoint=args.residual_checkpoint, residual_scale=args.residual_scale)
         return 0
     raise AssertionError(args.cmd)
 

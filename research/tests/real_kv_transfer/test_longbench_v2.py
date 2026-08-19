@@ -79,14 +79,14 @@ def test_score_reports_requested_metrics_and_slices():
             ans = c["expected_answer"]
             if variant == "direct":
                 ans = "A"
-            if variant == "ridge_mapped" and idx == 0:
+            if variant == "mapped" and idx == 0:
                 ans = "Z"
             if variant == "optimized_mapped" and idx == 1:
                 ans = "A" if c["expected_answer"] != "A" else "B"
             results.append({"case_id": c["id"], "variant": variant, "generated_text": ans, "answer": ans if ans in "ABCD" else None, "truncated": variant == "direct" and idx == 0})
     report = score_results(cases, results, bootstrap_samples=100)
     assert report["variants"]["target_native"]["accuracy"] == 1.0
-    assert report["variants"]["ridge_mapped"]["malformed"] == 1
+    assert report["variants"]["mapped"]["malformed"] == 1
     assert report["improvement_over_direct"] is not None
     assert report["optimized_minus_native_bootstrap_ci"][0] <= 0
     assert set(report["category_slices"]) == set(CATEGORIES)
