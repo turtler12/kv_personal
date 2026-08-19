@@ -21,10 +21,12 @@ class Tok:
 
     def __init__(self, scale: int = 1, max_len: int | None = None):
         self.scale = scale
+        self.encode_calls: list[tuple[bool, int | None]] = []
         if max_len is not None:
             self.model_max_length = max_len
 
     def encode(self, text: str, add_special_tokens: bool = True, truncation: bool = False, max_length: int | None = None):
+        self.encode_calls.append((truncation, max_length))
         n = max(1, len(text.split()) * self.scale)
         if truncation and max_length is not None:
             n = min(n, max_length)
@@ -63,6 +65,16 @@ def test_freeze_skips_truncating_rows_but_fails_schema():
     bad[0] = {**bad[0], "domain": "not official"}
     with pytest.raises(ValueError, match="official categories"):
         freeze_sample(bad, source_tokenizer=Tok(), target_tokenizer=Tok())
+
+
+def test_freeze_bounds_eligibility_tokenization_at_cap_plus_one():
+    source = Tok()
+    target = Tok()
+    freeze_sample(rows(), source_tokenizer=source, target_tokenizer=target)
+    assert source.encode_calls
+    assert target.encode_calls
+    assert set(source.encode_calls) == {(True, 65_537)}
+    assert set(target.encode_calls) == {(True, 65_537)}
 
 
 def test_freeze_uses_shortest_exact_fit_long_fallback_when_category_is_short():

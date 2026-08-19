@@ -122,9 +122,21 @@ def _category(row: Mapping[str, Any]) -> str:
     raise ValueError(f"row category/domain must map to one of official categories: {CATEGORIES}")
 
 
-def _encode_no_trunc(tokenizer: Any, text: str) -> list[int]:
+def _encode_for_eligibility(tokenizer: Any, text: str) -> list[int]:
+    """Encode at most 64K+1 tokens, enough to prove exact-fit eligibility.
+
+    Retained prompts are not truncated because their returned length is at
+    most ``MAX_CONTEXT_TOKENS``.  Oversized upstream contexts stop at one
+    sentinel token beyond the cap, avoiding model-limit warnings and large
+    temporary token arrays solely to reject the row.
+    """
     try:
-        ids = tokenizer.encode(text, add_special_tokens=True, truncation=False)
+        ids = tokenizer.encode(
+            text,
+            add_special_tokens=True,
+            truncation=True,
+            max_length=MAX_CONTEXT_TOKENS + 1,
+        )
     except TypeError:
         ids = tokenizer.encode(text, add_special_tokens=True)
     return list(ids) if not isinstance(ids, list) else ids
@@ -134,11 +146,7 @@ def _would_truncate(tokenizer: Any, text: str, full_len: int) -> bool:
     max_len = getattr(tokenizer, "model_max_length", None)
     if isinstance(max_len, int) and 0 < max_len < 10**9 and full_len > max_len:
         return True
-    try:
-        truncated = tokenizer.encode(text, add_special_tokens=True, truncation=True, max_length=MAX_CONTEXT_TOKENS)
-    except TypeError:
-        return False
-    return len(truncated) < full_len
+    return False
 
 
 def make_case(row: Mapping[str, Any], *, source_tokenizer: Any, target_tokenizer: Any, dataset_revision: str, seed: int) -> dict[str, Any]:
@@ -146,7 +154,8 @@ def make_case(row: Mapping[str, Any], *, source_tokenizer: Any, target_tokenizer
     cat = _category(row)
     prefix, probe = build_prompt(row)
     full_text = prefix + probe
-    s_ids, t_ids = _encode_no_trunc(source_tokenizer, full_text), _encode_no_trunc(target_tokenizer, full_text)
+    s_ids = _encode_for_eligibility(source_tokenizer, full_text)
+    t_ids = _encode_for_eligibility(target_tokenizer, full_text)
     if len(s_ids) > MAX_CONTEXT_TOKENS or len(t_ids) > MAX_CONTEXT_TOKENS:
         raise ValueError(f"{rid}: tokenized length exceeds 64K")
     if _would_truncate(source_tokenizer, full_text, len(s_ids)) or _would_truncate(target_tokenizer, full_text, len(t_ids)):
