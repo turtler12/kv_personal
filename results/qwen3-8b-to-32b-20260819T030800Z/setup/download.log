@@ -1,0 +1,6 @@
+downloading Qwen/Qwen3-8B b968826d9c46dd6066d109eabc6255188de91218
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Fetching 15 files:  53%|█████▎    | 8/15 [00:00<00:00, 42.00it/s]Fetching 15 files: 100%|██████████| 15/15 [00:12<00:00,  1.17it/s]
+complete Qwen/Qwen3-8B /home/ubuntu/kv-transfer-local/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+downloading Qwen/Qwen3-32B 9216db5781bf21249d130ec9da846c4624c16137
+Fetching 27 files:   0%|          | 0/27 [00:00<?, ?it/s]Fetching 27 files:  30%|██▉       | 8/27 [00:13<00:31,  1.65s/it]Fetching 27 files:  37%|███▋      | 10/27 [00:13<00:22,  1.34s/it]Fetching 27 files:  44%|████▍     | 12/27 [00:14<00:17,  1.18s/it]Fetching 27 files:  56%|█████▌    | 15/27 [00:15<00:12,  1.06s/it]Fetching 27 files:  67%|██████▋   | 18/27 [00:20<00:10,  1.16s/it]Fetching 27 files:  78%|███████▊  | 21/27 [00:21<00:06,  1.01s/it]Fetching 27 files:  89%|████████▉ | 24/27 [00:23<00:02,  1.01it/s]Fetching 27 files: 100%|██████████| 27/27 [00:24<00:00,  1.10it/s]Fetching 27 files: 100%|██████████| 27/27 [00:24<00:00,  1.10it/s]
+complete Qwen/Qwen3-32B /home/ubuntu/kv-transfer-local/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137

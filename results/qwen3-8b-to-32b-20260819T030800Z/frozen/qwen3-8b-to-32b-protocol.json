@@ -1,0 +1,135 @@
+{
+  "schema_version": "qwen3-8b-to-32b-campaign/v1",
+  "campaign_id": "qwen3-8b-to-32b-20260819T030800Z",
+  "frozen_at_utc": "2026-08-19T03:09:00Z",
+  "scope": {
+    "included": [
+      "checkpoint and tokenizer provenance",
+      "held-out teacher-forced target-behavior retention",
+      "ridge mapper selection",
+      "ridge-base learned residual screen",
+      "split-H100 cold end-to-end TTFT",
+      "component latency, GPU memory, transferred bytes, active cost, reserved cost, and break-even"
+    ],
+    "excluded": ["NVIDIA RULER", "LongBench v2", "LLM judging"]
+  },
+  "models": {
+    "source": {
+      "model_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "parameters": 8190735360,
+      "layers": 36,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "rope_theta": 1000000,
+      "supported_context": 40960
+    },
+    "target": {
+      "model_id": "Qwen/Qwen3-32B",
+      "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+      "parameters": 32762123264,
+      "layers": 64,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "rope_theta": 1000000,
+      "supported_context": 40960
+    },
+    "tokenizer_identity_required": true,
+    "license": "Apache-2.0"
+  },
+  "arms": {
+    "target_native": "32B directly prefills the full prefix",
+    "direct_layer_copy": "8B prefills; target layers receive the nearest 8B cache layer at normalized decoder depth; no feature map is fitted",
+    "ridge_mapped": "8B prefills; each 32B target layer uses a selected ridge map over source layers",
+    "ridge_nn": "ridge_mapped plus a learned same-target-layer low-rank residual"
+  },
+  "ridge": {
+    "training_prompts": 32,
+    "selection_prompts": 8,
+    "sequence_length": 256,
+    "capture_stride": 4,
+    "k_candidates": [1, 2, 4],
+    "lambda": 0.01,
+    "solve_dtype": "float32",
+    "selection_rule": "lowest held-out next-token NLL, then highest attention-output cosine, then mapping latency, then smaller k"
+  },
+  "learned_screen": {
+    "base_mode": "ridge",
+    "feature_mode": "base",
+    "residual_kind": "linear",
+    "ranks": [4, 8],
+    "learning_rate": 0.0003,
+    "steps": 40,
+    "kv_warmup_steps": 40,
+    "train_samples": 16,
+    "validation_samples": 8,
+    "max_sequence_length": 128,
+    "rollout_steps_for_validation": 16,
+    "residual_scales": [0.0, 0.25, 0.5, 0.75, 1.0],
+    "selection_rule": "lowest validation KL32; tie-break by higher top-1 agreement, lower rank, and lower residual scale"
+  },
+  "quality": {
+    "dataset": {
+      "id": "Salesforce/wikitext",
+      "name": "wikitext-2-raw-v1",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "split": "test"
+    },
+    "final_chunk_offset": 100,
+    "held_out_samples": 12,
+    "prefix_tokens": 256,
+    "oracle_forced_tokens": 32,
+    "metrics": [
+      "KL32 to target-native logits",
+      "top-1 token agreement",
+      "paired mapper deltas with bootstrap 95% confidence intervals",
+      "greedy continuation token agreement",
+      "target continuation NLL and perplexity ratio",
+      "cache reconstruction NRMSE"
+    ],
+    "preservation_gate": {
+      "mean_kl32_max": 0.2,
+      "top1_agreement_min": 0.75,
+      "perplexity_ratio_max": 1.25,
+      "floor_normalized_retention_min": 0.8
+    },
+    "decision_rule": "pass only if all preservation gates pass and the selected learned arm does not regress ridge on paired held-out KL; otherwise reject or inconclusive"
+  },
+  "timing": {
+    "prefix_lengths": [128, 512, 2048, 4096, 8192, 16384],
+    "warmups": 10,
+    "measured_repetitions": 30,
+    "source_device": "cuda:0",
+    "target_device": "cuda:1",
+    "cold_e2e_includes": [
+      "8B source prefill",
+      "cache transfer",
+      "layer alignment or mapping",
+      "learned residual when applicable",
+      "32B cache injection",
+      "device synchronization",
+      "first 32B token"
+    ]
+  },
+  "cost": {
+    "h100_usd_per_gpu_hour": 3.5,
+    "report_active_compute": true,
+    "report_two_gpu_reserved_capacity": true,
+    "prelaunch_estimate": {
+      "wall_clock_hours_range": [3.0, 8.0],
+      "two_gpu_reserved_cost_usd_range": [21.0, 56.0],
+      "stop_before_exceeding_wall_clock_hours": 8.0
+    }
+  },
+  "validity": {
+    "minimum_requirements": [
+      "exact revisions and tokenizer hashes recorded",
+      "all final arms use identical held-out token IDs",
+      "no quality-test sample used for mapper or residual selection",
+      "target-native reinjection control passes",
+      "all logits finite and cache layer count equals 64",
+      "mapping-only timing is never presented as end-to-end savings",
+      "all configs, checkpoints, samples, and results are SHA-256 hashed"
+    ]
+  }
+}
