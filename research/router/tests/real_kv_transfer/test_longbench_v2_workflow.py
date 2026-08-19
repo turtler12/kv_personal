@@ -3,11 +3,18 @@ from __future__ import annotations
 import pytest
 
 from research.real_kv_transfer.longbench_v2 import CATEGORIES, freeze_sample, score_results, validate_cases
+from research.real_kv_transfer.longbench_v2_runner import _legacy_tuple
+from research.real_kv_transfer.mapper import CacheLayer
 
 
 class Tok:
     def __init__(self, scale: int = 1): self.scale = scale
     def encode(self, text: str, add_special_tokens: bool = True): return list(range(max(1, len(text.split()) * self.scale)))
+
+
+def test_mapper_native_cache_layers_convert_for_direct_consumption():
+    key, value = object(), object()
+    assert _legacy_tuple((CacheLayer(keys=key, values=value),)) == ((key, value),)
 
 
 def rows():

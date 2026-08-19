@@ -139,7 +139,12 @@ def run_cases(
         del native_cache
         mapped_layers = map_source_cache_to_target_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
         mapped_cache = _legacy_tuple(mapped_layers)
-        direct_logits, direct_probe_cache = _consume_probe(target_model, probe, source_cache_on_target)
+        # ``_cache_to_device`` intentionally returns mapper-native CacheLayer
+        # objects.  The target model adapter consumes a legacy KV tuple, just
+        # like the mapped and optimized arms below.
+        direct_logits, direct_probe_cache = _consume_probe(
+            target_model, probe, _legacy_tuple(source_cache_on_target)
+        )
         del direct_probe_cache
         mapped_logits, mapped_probe_cache = _consume_probe(target_model, probe, mapped_cache)
         del mapped_probe_cache
