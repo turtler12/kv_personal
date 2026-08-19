@@ -103,7 +103,7 @@ def run_cases(
     residual_scale: float | None = None,
     residual_base_mode: str | None = None,
     residual_feature_mode: str | None = None,
-    max_new_tokens: int = 8,
+    max_new_tokens: int = 1,
 ) -> list[dict[str, Any]]:
     validate_cases(cases)
     if max_new_tokens != 1:
@@ -154,7 +154,7 @@ def run_cases(
     return rows
 
 
-def run_from_pipeline(*, config_path: Path, run_dir: Path, cases_path: Path, results_path: Path, residual_checkpoint: Path | None = None, residual_scale: float | None = None, source_device: str | None = None, target_device: str | None = None, max_new_tokens: int = 8) -> list[dict[str, Any]]:
+def run_from_pipeline(*, config_path: Path, run_dir: Path, cases_path: Path, results_path: Path, residual_checkpoint: Path | None = None, residual_scale: float | None = None, source_device: str | None = None, target_device: str | None = None, max_new_tokens: int = 1) -> list[dict[str, Any]]:
     from .config import load_config
     config = load_config(config_path)
     pipeline = RealKvTransferPipeline(config, run_dir)
