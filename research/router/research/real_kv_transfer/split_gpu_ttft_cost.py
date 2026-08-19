@@ -275,7 +275,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     raise ValueError(f"invalid logits for {name}")
 
         def transfer_only() -> Any:
-            return transfer_cache(sample_out.past_key_values)
+            return transfer_cache(sample_out.past_key_values)  # noqa: F821
 
         timings = {
             "source_prefill": bench(source_prefill, "source_prefill"),
@@ -283,14 +283,27 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "target_native": bench(target_native, "target_native_e2e"),
             "direct_e2e": bench(lambda: e2e(None), "direct_e2e"),
             "ridge_mapped_e2e": bench(lambda: e2e(ridge_map), "ridge_mapped_e2e"),
-            "ridge_mapping_only": bench(lambda: ridge_map(sample_moved), "ridge_mapping_only"),
-            "injection_target_token": bench(lambda: inject(sample_ridge), "injection_target_token"),
+            "ridge_mapping_only": bench(
+                lambda: ridge_map(sample_moved), "ridge_mapping_only"  # noqa: F821
+            ),
+            "injection_target_token": bench(
+                lambda: inject(sample_ridge), "injection_target_token"  # noqa: F821
+            ),
         }
+        sample_optimized_base = None
         if residual is not None:
             sample_optimized_base = optimized_base(sample_moved)
             timings["optimized_mapped_e2e"] = bench(lambda: e2e(optimized_map), "optimized_mapped_e2e")
-            timings["optimized_mapped_mapping_only"] = bench(lambda: optimized_map(sample_moved), "optimized_mapped_mapping_only")
-            timings["optimized_residual_only"] = bench(lambda: apply_optimized_residual(sample_optimized_base, sample_moved), "optimized_residual_only")
+            timings["optimized_mapped_mapping_only"] = bench(
+                lambda: optimized_map(sample_moved),  # noqa: F821
+                "optimized_mapped_mapping_only",
+            )
+            timings["optimized_residual_only"] = bench(
+                lambda: apply_optimized_residual(
+                    sample_optimized_base, sample_moved  # noqa: F821
+                ),
+                "optimized_residual_only",
+            )
 
         def measure_peak(fn: Callable[[], Any]) -> dict[str, int]:
             _synchronize_devices(torch, devices)
@@ -338,8 +351,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         _add_derived_metrics(rows, args.h100_hourly_price)
         write_json_atomic(args.output, {"schema_version": SCHEMA_VERSION, "status": "running", "cells": rows})
         del sample_out, sample_moved, sample_ridge
-        if residual is not None:
-            del sample_optimized_base
+        sample_optimized_base = None
         torch.cuda.empty_cache()
 
     payload = {

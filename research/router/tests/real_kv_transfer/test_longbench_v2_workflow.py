@@ -36,10 +36,12 @@ def test_freeze_is_balanced_deterministic_and_hashable(tmp_path):
 
 
 def test_freeze_fails_closed_on_schema_and_length():
-    bad = rows(); bad[0] = {**bad[0], "category": "other"}
+    bad = rows()
+    bad[0] = {**bad[0], "category": "other"}
     with pytest.raises(ValueError, match="official categories"):
         freeze_sample(bad, source_tokenizer=Tok(), target_tokenizer=Tok())
-    too_long = rows(); too_long[0] = {**too_long[0], "question": "x " * 70000}
+    too_long = rows()
+    too_long[0] = {**too_long[0], "question": "x " * 70000}
     cases = freeze_sample(too_long, source_tokenizer=Tok(), target_tokenizer=Tok())
     assert too_long[0]["_id"] not in {c["id"] for c in cases}
 
