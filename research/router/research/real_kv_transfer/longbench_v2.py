@@ -285,7 +285,8 @@ def write_freeze(cases: Sequence[Mapping[str, Any]], out_dir: Path, *, seed: int
     out_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_jsonl(out_dir / "cases.jsonl", cases)
     ids = [c["id"] for c in cases]
-    atomic_write_json(out_dir / "manifest.json", {"schema_version": "kv-transfer-longbench-v2-freeze/v2", "dataset": UPSTREAM_DATASET, "dataset_revision": dataset_revision, "seed": seed, "preferred_per_category": per_category, "max_context_tokens": MAX_CONTEXT_TOKENS, "exact_fit_long_fallback_max_characters": MAX_FALLBACK_CHARACTERS, "category_counts": dict(sorted(Counter(c["category"] for c in cases).items())), "case_count": len(cases), "ids": ids, "cases_sha256": stable_json_sha256(list(cases)), "ids_sha256": stable_json_sha256(ids)})
+    counts = Counter(c["category"] for c in cases)
+    atomic_write_json(out_dir / "manifest.json", {"schema_version": "kv-transfer-longbench-v2-freeze/v2", "dataset": UPSTREAM_DATASET, "dataset_revision": dataset_revision, "seed": seed, "preferred_per_category": per_category, "max_context_tokens": MAX_CONTEXT_TOKENS, "exact_fit_long_fallback_max_characters": MAX_FALLBACK_CHARACTERS, "length_bucket_thresholds": {"short_max_tokens": SHORT_CONTEXT_TOKENS, "medium_max_tokens": MAX_CONTEXT_TOKENS}, "category_counts": dict(sorted(counts.items())), "category_exact_fit_shortfalls": {cat: per_category - counts[cat] for cat in CATEGORIES if counts[cat] < per_category}, "case_count": len(cases), "ids": ids, "cases_sha256": stable_json_sha256(list(cases)), "ids_sha256": stable_json_sha256(ids)})
 
 
 def _answer_for(row: Mapping[str, Any]) -> str | None:
