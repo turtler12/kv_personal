@@ -46,6 +46,6 @@ def test_score_reports_malformed_ci_disagreements_and_slices():
     report = score_results(cases, results, bootstrap_samples=100)
     assert report["variants"]["target_native"]["accuracy"] == 1.0
     assert report["variants"]["mapped"]["malformed"] == 1
-    assert cases[0]["id"] in report["disagreements"]
+    assert any(row["case_id"] == cases[0]["id"] for row in report["disagreements"])
     assert set(report["category_slices"]) == set(CATEGORIES)
     assert report["mapped_minus_native_bootstrap_ci"][0] <= 0
