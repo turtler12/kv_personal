@@ -36,7 +36,7 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
                 "variant_task_position": [{"variant": "mapped", "task": "niah_single_2", "position_bin": "late", "f1": 0.8}],
             },
             "per_example": [
-                {"variant": "mapped", "task": "niah_single_2", "context_length": 4096, "position_bins": ["early"], "f1": 1.0, "precision": 1.0, "recall": 1.0, "exact_set_match": True, "hallucinated_count": 0, "missing_count": 0},
+                {"case_id": "case-1", "variant": "optimized_mapped", "task": "niah_single_2", "context_length": 4096, "position_bins": ["early"], "f1": 1.0, "precision": 1.0, "recall": 1.0, "exact_set_match": True, "hallucinated_count": 0, "missing_count": 0},
             ],
             "native_relative": [{"variant": "mapped", "delta_f1": -0.02, "delta_f1_ci": [-0.03, 0.01]}],
             "validity": {"generation_truncation_gate_passed": True},
@@ -62,7 +62,7 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
         {
             "models": {"source": {"id": "source", "revision": "s1"}, "target": {"id": "target", "revision": "t1"}},
             "artifacts": {"ridge_mapper": {"path": "mapper.pt", "sha256": "abc"}},
-            "cells": [{"prefix_length": 4096, "transferred_bytes": 1024, "component_timings": {"source_prefill": {"p50_ms": 3, "p95_ms": 4, "mean_ms": 3.5}}, "methods": {"target_native": {"e2e": {"p50_ms": 20, "p95_ms": 25, "mean_ms": 21}, "active_gpu_seconds_mean": 0.021, "reserved_gpu_seconds_mean": 0.042, "active_compute_cost_usd_mean": 0.00001, "reserved_capacity_cost_usd_mean": 0.00002, "transferred_bytes": 0, "peak_allocated_gpu_memory_bytes": {"cuda:1": 2048}}, "ridge_mapped": {"e2e": {"p50_ms": 12, "p95_ms": 15, "mean_ms": 13}, "saved_ms_vs_target_native_p50": 8, "speedup_vs_target_native_p50": 1.67, "active_gpu_seconds_mean": 0.013, "reserved_gpu_seconds_mean": 0.026, "active_compute_cost_usd_mean": 0.000006, "reserved_capacity_cost_usd_mean": 0.000012, "transferred_bytes": 1024, "peak_allocated_gpu_memory_bytes": {"cuda:0": 1024, "cuda:1": 2048}}}}],
+            "cells": [{"prefix_length": 4096, "transferred_bytes": 1024, "component_timings": {"source_prefill": {"p50_ms": 3, "p95_ms": 4, "mean_ms": 3.5}}, "methods": {"target_native": {"e2e": {"p50_ms": 20, "p95_ms": 25, "mean_ms": 21}, "gpu_seconds_mean": {"source_gpu_seconds": 0.0, "target_gpu_seconds": 0.021, "total_gpu_seconds": 0.021}, "active_compute_cost": {"dollars_per_1000_requests_mean": 0.0204}, "reserved_capacity_cost": {"total_gpu_seconds_mean": 0.042, "dollars_per_1000_requests_mean": 0.0408}, "transferred_bytes": 0, "peak_allocated_gpu_memory_bytes": {"cuda:1": 2048}}, "ridge_mapped": {"e2e": {"p50_ms": 12, "p95_ms": 15, "mean_ms": 13}, "absolute_ms_saved_vs_target_native_p50": 8, "speedup_vs_target_native_p50": 1.67, "gpu_seconds_mean": {"source_gpu_seconds": 0.004, "target_gpu_seconds": 0.009, "total_gpu_seconds": 0.013}, "active_compute_cost": {"dollars_per_1000_requests_mean": 0.0126}, "reserved_capacity_cost": {"total_gpu_seconds_mean": 0.026, "dollars_per_1000_requests_mean": 0.0253}, "transferred_bytes": 1024, "peak_allocated_gpu_memory_bytes": {"cuda:0": 1024, "cuda:1": 2048}}}}],
             "break_even": {"ridge_mapped": {"prefix_length": 2048}},
             "break_even_cost": {"ridge_mapped": {"prefix_length": 2048}},
         },
@@ -95,7 +95,11 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
     assert summary["longbench"]["disagreement_summary"]["n"] == 1
     assert summary["longbench"]["paired_ci_and_improvements"]["improvement_over_direct"] == 0.2
     assert summary["ttft_cost"]["ttft_rows"][1]["speedup_vs_target_native_p50"] == 1.67
+    assert summary["ttft_cost"]["ttft_rows"][1]["saved_ms_vs_target_native_p50"] == 8
     assert summary["ttft_cost"]["cost_rows"][1]["transferred_bytes"] == 1024
+    assert summary["ttft_cost"]["cost_rows"][1]["source_gpu_seconds"] == 0.004
+    assert summary["ttft_cost"]["cost_rows"][1]["active_dollars_per_1000_requests"] == 0.0126
+    assert summary["ruler"]["representative_successes"][0]["case_id"] == "case-1"
     assert len(summary["provenance"]) == 5
     markdown = markdown_out.read_text(encoding="utf-8")
     assert "### Native deltas and CIs" in markdown

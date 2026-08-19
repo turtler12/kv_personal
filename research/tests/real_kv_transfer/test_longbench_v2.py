@@ -131,6 +131,8 @@ def test_score_reports_requested_metrics_and_slices():
     assert set(report["category_slices"]) == set(CATEGORIES)
     assert set(report["length_slices"]) == {"short"}
     assert report["disagreements"]
+    assert report["disagreements"][0]["case_id"]
+    assert set(report["disagreements"][0]["answers"]) == set(VARIANTS)
 
 
 def test_cli_validation_requires_explicit_revision_and_exact_ten():

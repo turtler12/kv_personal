@@ -140,7 +140,7 @@ def summarize_audit(payload: Any) -> dict[str, Any]:
         "available": True,
         "campaign_id": get_path(payload, [("campaign_id",), ("campaign", "id"), ("run_id",)]),
         "protocol": get_path(payload, [("protocol",), ("protocol_path",), ("config",)]),
-        "selected_mapper_parameters": {k: mapper.get(k) for k in sorted(mapper) if isinstance(k, str) and k in {"rank", "alpha", "lambda", "ridge_lambda", "layer", "layers", "k", "seed", "variant", "adapter"}},
+        "selected_mapper_parameters": dict(mapper),
         "selected": selected,
         "ridge_selected": ridge_selected,
         "direct_comparison": direct,
@@ -178,6 +178,15 @@ def summarize_ruler(eval_payload: Any, acceptance_payload: Any) -> dict[str, Any
     rows = [r for r in rows if isinstance(r, Mapping)]
     aggregates = eval_payload.get("aggregates", {}) if isinstance(eval_payload, Mapping) and isinstance(eval_payload.get("aggregates"), Mapping) else {}
     acceptance = acceptance_payload if isinstance(acceptance_payload, Mapping) else {}
+    candidate_rows = [r for r in rows if r.get("variant") == "optimized_mapped"]
+    representative_fields = (
+        "case_id", "task", "context_length", "position_bins", "f1",
+        "precision", "recall", "exact_set_match", "hallucinated_count",
+        "missing_count", "predicted_answer_atoms",
+    )
+    def representative(row: Mapping[str, Any]) -> dict[str, Any]:
+        return {key: row.get(key) for key in representative_fields if key in row}
+
     return {
         "available": bool(eval_payload or acceptance_payload),
         "verdict": get_path(acceptance, [("verdict",), ("conclusion",), ("accepted",)]),
@@ -190,6 +199,8 @@ def summarize_ruler(eval_payload: Any, acceptance_payload: Any) -> dict[str, Any
         "by_task_position": rows_from_mapping(aggregates.get("variant_task_position")),
         "native_relative": eval_payload.get("native_relative") if isinstance(eval_payload, Mapping) else None,
         "validity": eval_payload.get("validity") if isinstance(eval_payload, Mapping) else None,
+        "representative_successes": [representative(r) for r in candidate_rows if r.get("f1") == 1.0][:5],
+        "representative_failures": [representative(r) for r in candidate_rows if maybe_number(r.get("f1")) is not None and float(r["f1"]) < 1.0][:5],
     }
 
 
@@ -233,7 +244,7 @@ def ttft_rows(cells: Any) -> list[dict[str, Any]]:
             continue
         for method, metrics in (cell.get("methods") or {}).items() if isinstance(cell.get("methods"), Mapping) else []:
             e2e = metrics.get("e2e") if isinstance(metrics, Mapping) and isinstance(metrics.get("e2e"), Mapping) else {}
-            out.append({"prefix_length": cell.get("prefix_length"), "method": method, "p50_ms": e2e.get("p50_ms"), "p95_ms": e2e.get("p95_ms"), "mean_ms": e2e.get("mean_ms"), "saved_ms_vs_target_native_p50": metrics.get("saved_ms_vs_target_native_p50") if isinstance(metrics, Mapping) else None, "speedup_vs_target_native_p50": metrics.get("speedup_vs_target_native_p50") if isinstance(metrics, Mapping) else None})
+            out.append({"prefix_length": cell.get("prefix_length"), "method": method, "p50_ms": e2e.get("p50_ms"), "p95_ms": e2e.get("p95_ms"), "mean_ms": e2e.get("mean_ms"), "saved_ms_vs_target_native_p50": metrics.get("absolute_ms_saved_vs_target_native_p50") if isinstance(metrics, Mapping) else None, "speedup_vs_target_native_p50": metrics.get("speedup_vs_target_native_p50") if isinstance(metrics, Mapping) else None})
     return out
 
 
@@ -244,7 +255,10 @@ def cost_rows(cells: Any) -> list[dict[str, Any]]:
             continue
         for method, metrics in (cell.get("methods") or {}).items() if isinstance(cell.get("methods"), Mapping) else []:
             if isinstance(metrics, Mapping):
-                out.append({"prefix_length": cell.get("prefix_length"), "method": method, "active_gpu_seconds": metrics.get("active_gpu_seconds_mean"), "reserved_gpu_seconds": metrics.get("reserved_gpu_seconds_mean"), "active_compute_cost_usd": metrics.get("active_compute_cost_usd_mean"), "reserved_capacity_cost_usd": metrics.get("reserved_capacity_cost_usd_mean"), "transferred_bytes": metrics.get("transferred_bytes"), "peak_allocated_gpu_memory_bytes": metrics.get("peak_allocated_gpu_memory_bytes")})
+                gpu = metrics.get("gpu_seconds_mean") if isinstance(metrics.get("gpu_seconds_mean"), Mapping) else {}
+                active = metrics.get("active_compute_cost") if isinstance(metrics.get("active_compute_cost"), Mapping) else {}
+                reserved = metrics.get("reserved_capacity_cost") if isinstance(metrics.get("reserved_capacity_cost"), Mapping) else {}
+                out.append({"prefix_length": cell.get("prefix_length"), "method": method, "source_gpu_seconds": gpu.get("source_gpu_seconds"), "target_gpu_seconds": gpu.get("target_gpu_seconds"), "total_gpu_seconds": gpu.get("total_gpu_seconds"), "active_dollars_per_1000_requests": active.get("dollars_per_1000_requests_mean"), "reserved_gpu_seconds": reserved.get("total_gpu_seconds_mean"), "reserved_dollars_per_1000_requests": reserved.get("dollars_per_1000_requests_mean"), "transferred_bytes": metrics.get("transferred_bytes"), "peak_allocated_gpu_memory_bytes": metrics.get("peak_allocated_gpu_memory_bytes")})
     return out
 
 
@@ -267,7 +281,7 @@ def conclusion(summary: Mapping[str, Any]) -> str:
     return "inconclusive"
 
 
-def render_table(rows: Sequence[Mapping[str, Any]], max_rows: int = 50) -> str:
+def render_table(rows: Sequence[Mapping[str, Any]], max_rows: int = 200) -> str:
     if not rows:
         return "No reported rows."
     keys = list(dict.fromkeys(k for row in rows[:max_rows] for k in row.keys()))
@@ -349,6 +363,12 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
         "",
         "### Native deltas and CIs",
         render_table(listify(ruler.get("native_relative"))),
+        "",
+        "### Representative optimized successes",
+        render_table(ruler.get("representative_successes") or []),
+        "",
+        "### Representative optimized failures",
+        render_table(ruler.get("representative_failures") or []),
         "",
         "## LongBench pilot",
         "",

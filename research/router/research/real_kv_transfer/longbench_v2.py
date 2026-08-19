@@ -345,7 +345,18 @@ def score_results(cases: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str
         return [None, None] if not s else [s[int(.025 * len(s))], s[max(0, int(.975 * len(s)) - 1)]]
     ci = ci_for(opt_diffs)
     mapped_ci = ci_for(mapped_diffs)
-    disagreements = [cid for cid in expected if len({(_answer_for(by[(cid, v)]) if (cid, v) in by else None) for v in present_variants}) > 1]
+    disagreements = []
+    for cid, case in expected.items():
+        answers = {v: (_answer_for(by[(cid, v)]) if (cid, v) in by else None) for v in present_variants}
+        if len(set(answers.values())) > 1:
+            disagreements.append({
+                "case_id": cid,
+                "category": case.get("category"),
+                "length_bucket": case.get("length_bucket"),
+                "expected_answer": case.get("expected_answer"),
+                "answers": answers,
+                "correct": {v: correctness[(cid, v)] for v in present_variants},
+            })
     def slice_acc(field: str) -> dict[str, Any]:
         out: dict[str, Any] = {}
         for value in sorted({str(c[field]) for c in expected.values()}):
