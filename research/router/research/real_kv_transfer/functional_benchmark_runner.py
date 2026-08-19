@@ -210,6 +210,7 @@ def run_cases(
         no_context = torch.tensor([no_context_ids], device=target_device, dtype=torch.long)
 
         source_cache = None
+        target_source_cache = None
         mapped_cache = None
         mapped_layers = None
         if pending.intersection({"direct", "mapped", RIDGE_NN_VARIANT}):
@@ -219,11 +220,13 @@ def run_cases(
             with torch.inference_mode():
                 source_output = source_model(input_ids=source_prefix_tensor, use_cache=True)
             source_cache = to_legacy_cache(source_output.past_key_values)
+            # The target consumes every injected cache.  Move direct reuse as
+            # well as mapped input across the device boundary for split-GPU runs.
+            target_source_cache = _cache_to_device(source_cache, target_device)
         if pending.intersection({"mapped", RIDGE_NN_VARIANT}):
-            mapping_source_cache = _cache_to_device(source_cache, target_device)
             positions = torch.arange(len(source_prefix), device=target_device, dtype=torch.long)
             mapped_layers = map_source_cache_to_target_cache(
-                mapping_source_cache,
+                target_source_cache,
                 mapper,
                 positions=positions,
                 source_rope=mapping_source_rope,
@@ -238,7 +241,13 @@ def run_cases(
                 target_model, probe, target_prefix_cache
             )
         if "direct" in pending:
-            states["direct"] = _consume_probe(target_model, probe, source_cache)
+            states["direct"] = _consume_probe(
+                target_model,
+                probe,
+                tuple(
+                    (layer.keys, layer.values) for layer in target_source_cache
+                ),
+            )
         if "mapped" in pending:
             states["mapped"] = _consume_probe(target_model, probe, mapped_cache)
         if RIDGE_NN_VARIANT in pending:

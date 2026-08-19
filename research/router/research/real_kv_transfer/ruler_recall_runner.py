@@ -210,6 +210,7 @@ def run_cases(
         )
 
         source_cache = None
+        target_source_cache = None
         mapped_layers = None
         mapped_cache = None
         if pending.intersection({"direct", "mapped", RIDGE_NN_VARIANT}):
@@ -221,13 +222,16 @@ def run_cases(
                     input_ids=source_prefix_tensor, use_cache=True
                 )
             source_cache = to_legacy_cache(source_output.past_key_values)
+            # Cache injection runs in the target model.  This copy is a no-op for
+            # colocated models, but is required when the documented split-GPU
+            # interface places source and target on different devices.
+            target_source_cache = _cache_to_device(source_cache, target_device)
         if pending.intersection({"mapped", RIDGE_NN_VARIANT}):
-            mapping_source_cache = _cache_to_device(source_cache, target_device)
             pos = torch.arange(
                 len(source_prefix), device=target_device, dtype=torch.long
             )
             mapped_layers = map_source_cache_to_target_cache(
-                mapping_source_cache,
+                target_source_cache,
                 mapper,
                 positions=pos,
                 source_rope=mapping_source_rope,
@@ -241,7 +245,13 @@ def run_cases(
         if "target_native" in pending:
             states["target_native"] = native_state
         if "direct" in pending:
-            states["direct"] = _consume_probe(target_model, probe, source_cache)
+            states["direct"] = _consume_probe(
+                target_model,
+                probe,
+                tuple(
+                    (layer.keys, layer.values) for layer in target_source_cache
+                ),
+            )
         if "mapped" in pending:
             states["mapped"] = _consume_probe(target_model, probe, mapped_cache)
         if "shuffled_cache" in pending:

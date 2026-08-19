@@ -194,6 +194,14 @@ def test_run_cases_five_required_variants_metrics_resume_and_rejection(
         )
 
     monkeypatch.setattr(runner_module, "map_source_cache_to_target_cache", identity_map)
+    transfer_calls: list[Any] = []
+    original_cache_to_device = runner_module._cache_to_device
+
+    def observed_cache_to_device(cache: Any, device: Any) -> Any:
+        transfer_calls.append(device)
+        return original_cache_to_device(cache, device)
+
+    monkeypatch.setattr(runner_module, "_cache_to_device", observed_cache_to_device)
     shuffled_cache_first_values: list[float] = []
     original_shuffle = runner_module._shuffle_cache
 
@@ -218,6 +226,7 @@ def test_run_cases_five_required_variants_metrics_resume_and_rejection(
     report = evaluate(kwargs["cases"], results)
     assert len(report["per_example"]) == 5
     assert mapper_calls == 1
+    assert transfer_calls == [torch.device("cpu")]
     assert shuffled_cache_first_values == [0.0]
     positioned_calls = [
         call
