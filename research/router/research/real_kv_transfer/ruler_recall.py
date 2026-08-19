@@ -383,6 +383,14 @@ def _aggregate(
                 )
                 / len(items),
                 "hallucinated_count": sum(int(row["hallucinated_count"]) for row in items),
+                "hallucination_rate": sum(
+                    int(row["hallucinated_count"]) > 0 for row in items
+                )
+                / len(items),
+                "mean_hallucinated_count": sum(
+                    int(row["hallucinated_count"]) for row in items
+                )
+                / len(items),
                 "missing_count": sum(int(row["missing_count"]) for row in items),
                 "generation_truncation_rate": sum(
                     bool(row["generation_truncated"]) for row in items

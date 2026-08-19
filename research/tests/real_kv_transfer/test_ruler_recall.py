@@ -108,6 +108,11 @@ def test_cli_import_validate_evaluate_end_to_end(tmp_path: Path) -> None:
     assert mapped["precision"] == 0.5
     assert mapped["recall"] == 1.0
     assert mapped["hallucinated_count"] == 1
+    mapped_aggregate = next(
+        row for row in payload["aggregates"]["variant"] if row["variant"] == "mapped"
+    )
+    assert mapped_aggregate["hallucination_rate"] == 1.0
+    assert mapped_aggregate["mean_hallucinated_count"] == 1.0
     assert payload["validity"] == {
         "generation_truncation_gate_passed": True,
         "generation_truncation_rate": 0.0,
