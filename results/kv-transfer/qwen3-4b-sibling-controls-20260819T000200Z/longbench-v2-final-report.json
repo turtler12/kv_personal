@@ -1,0 +1,567 @@
+{
+  "case_count": 60,
+  "category_counts": {
+    "Code Repository Understanding": 6,
+    "Long In-context Learning": 13,
+    "Long Structured Data Understanding": 2,
+    "Long-dialogue History Understanding": 13,
+    "Multi-Document QA": 13,
+    "Single-Document QA": 13
+  },
+  "category_slices": {
+    "Code Repository Understanding": {
+      "direct": 0.6666666666666666,
+      "mapped": 0.5,
+      "optimized_mapped": 0.5,
+      "target_native": 0.5
+    },
+    "Long In-context Learning": {
+      "direct": 0.5384615384615384,
+      "mapped": 0.5384615384615384,
+      "optimized_mapped": 0.5384615384615384,
+      "target_native": 0.38461538461538464
+    },
+    "Long Structured Data Understanding": {
+      "direct": 0.0,
+      "mapped": 0.0,
+      "optimized_mapped": 0.0,
+      "target_native": 0.0
+    },
+    "Long-dialogue History Understanding": {
+      "direct": 0.23076923076923078,
+      "mapped": 0.46153846153846156,
+      "optimized_mapped": 0.46153846153846156,
+      "target_native": 0.3076923076923077
+    },
+    "Multi-Document QA": {
+      "direct": 0.38461538461538464,
+      "mapped": 0.15384615384615385,
+      "optimized_mapped": 0.15384615384615385,
+      "target_native": 0.3076923076923077
+    },
+    "Single-Document QA": {
+      "direct": 0.3076923076923077,
+      "mapped": 0.23076923076923078,
+      "optimized_mapped": 0.23076923076923078,
+      "target_native": 0.3076923076923077
+    }
+  },
+  "dataset_revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9",
+  "disagreements": [
+    {
+      "answers": {
+        "direct": "D",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "C"
+      },
+      "case_id": "66ebd9895a08c7b9b35e0c7c",
+      "category": "Single-Document QA",
+      "correct": {
+        "direct": false,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": true
+      },
+      "expected_answer": "C",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "D"
+      },
+      "case_id": "66ec052a5a08c7b9b35e29c7",
+      "category": "Single-Document QA",
+      "correct": {
+        "direct": true,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "C",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "B"
+      },
+      "case_id": "66ed3ae5821e116aacb1f729",
+      "category": "Single-Document QA",
+      "correct": {
+        "direct": true,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "C",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "D"
+      },
+      "case_id": "66f37635821e116aacb2d017",
+      "category": "Single-Document QA",
+      "correct": {
+        "direct": false,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": true
+      },
+      "expected_answer": "D",
+      "length_bucket": "short"
+    },
+    {
+      "answers": {
+        "direct": "D",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "B"
+      },
+      "case_id": "66ec0874821e116aacb194a4",
+      "category": "Multi-Document QA",
+      "correct": {
+        "direct": false,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": true
+      },
+      "expected_answer": "B",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "D",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "B"
+      },
+      "case_id": "66f2a557821e116aacb2a510",
+      "category": "Multi-Document QA",
+      "correct": {
+        "direct": false,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "C",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "D",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "A"
+      },
+      "case_id": "66f3de02821e116aacb2f73b",
+      "category": "Multi-Document QA",
+      "correct": {
+        "direct": true,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": false
+      },
+      "expected_answer": "D",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "A",
+        "mapped": "A",
+        "optimized_mapped": "A",
+        "target_native": "D"
+      },
+      "case_id": "66f41348821e116aacb30c89",
+      "category": "Multi-Document QA",
+      "correct": {
+        "direct": false,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": true
+      },
+      "expected_answer": "D",
+      "length_bucket": "short"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "C"
+      },
+      "case_id": "66f7aa19bb02136c067c327e",
+      "category": "Multi-Document QA",
+      "correct": {
+        "direct": true,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": true
+      },
+      "expected_answer": "C",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "D"
+      },
+      "case_id": "66f8c6b4bb02136c067c4480",
+      "category": "Multi-Document QA",
+      "correct": {
+        "direct": true,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "C",
+      "length_bucket": "short"
+    },
+    {
+      "answers": {
+        "direct": "D",
+        "mapped": "B",
+        "optimized_mapped": "B",
+        "target_native": "B"
+      },
+      "case_id": "66f96115bb02136c067c541c",
+      "category": "Multi-Document QA",
+      "correct": {
+        "direct": true,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "D",
+      "length_bucket": "short"
+    },
+    {
+      "answers": {
+        "direct": "B",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "D"
+      },
+      "case_id": "66f118e1821e116aacb26b79",
+      "category": "Long In-context Learning",
+      "correct": {
+        "direct": false,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "A",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "C",
+        "optimized_mapped": "C",
+        "target_native": "D"
+      },
+      "case_id": "66f2aac2821e116aacb2a9de",
+      "category": "Long In-context Learning",
+      "correct": {
+        "direct": false,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "B",
+      "length_bucket": "short"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "C",
+        "optimized_mapped": "C",
+        "target_native": "D"
+      },
+      "case_id": "66f53f2b821e116aacb3335a",
+      "category": "Long In-context Learning",
+      "correct": {
+        "direct": true,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": false
+      },
+      "expected_answer": "C",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "D",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "B"
+      },
+      "case_id": "66f67c1bbb02136c067c21b9",
+      "category": "Long In-context Learning",
+      "correct": {
+        "direct": true,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": false
+      },
+      "expected_answer": "D",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "D"
+      },
+      "case_id": "66f6909bbb02136c067c2380",
+      "category": "Long In-context Learning",
+      "correct": {
+        "direct": false,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "B",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "D"
+      },
+      "case_id": "671b17d5bb02136c067d4f7d",
+      "category": "Long-dialogue History Understanding",
+      "correct": {
+        "direct": false,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": true
+      },
+      "expected_answer": "D",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "B",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "B"
+      },
+      "case_id": "671b2c67bb02136c067d50f7",
+      "category": "Long-dialogue History Understanding",
+      "correct": {
+        "direct": false,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": false
+      },
+      "expected_answer": "D",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "B",
+        "mapped": "B",
+        "optimized_mapped": "B",
+        "target_native": "D"
+      },
+      "case_id": "671b3cabbb02136c067d5252",
+      "category": "Long-dialogue History Understanding",
+      "correct": {
+        "direct": true,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": false
+      },
+      "expected_answer": "B",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "D"
+      },
+      "case_id": "671b3d9fbb02136c067d52b2",
+      "category": "Long-dialogue History Understanding",
+      "correct": {
+        "direct": false,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": true
+      },
+      "expected_answer": "D",
+      "length_bucket": "short"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "B",
+        "optimized_mapped": "B",
+        "target_native": "C"
+      },
+      "case_id": "66ed3e90821e116aacb1f82f",
+      "category": "Code Repository Understanding",
+      "correct": {
+        "direct": true,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": true
+      },
+      "expected_answer": "C",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "C",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "D"
+      },
+      "case_id": "66f530ce821e116aacb32f09",
+      "category": "Code Repository Understanding",
+      "correct": {
+        "direct": true,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "C",
+      "length_bucket": "medium"
+    },
+    {
+      "answers": {
+        "direct": "D",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "B"
+      },
+      "case_id": "66fcfb5fbb02136c067c93ae",
+      "category": "Code Repository Understanding",
+      "correct": {
+        "direct": true,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": false
+      },
+      "expected_answer": "D",
+      "length_bucket": "short"
+    },
+    {
+      "answers": {
+        "direct": "B",
+        "mapped": "D",
+        "optimized_mapped": "D",
+        "target_native": "D"
+      },
+      "case_id": "6708a096bb02136c067d1789",
+      "category": "Code Repository Understanding",
+      "correct": {
+        "direct": false,
+        "mapped": true,
+        "optimized_mapped": true,
+        "target_native": true
+      },
+      "expected_answer": "D",
+      "length_bucket": "short"
+    },
+    {
+      "answers": {
+        "direct": "A",
+        "mapped": "A",
+        "optimized_mapped": "D",
+        "target_native": "B"
+      },
+      "case_id": "67062a63bb02136c067cf5ac",
+      "category": "Long Structured Data Understanding",
+      "correct": {
+        "direct": false,
+        "mapped": false,
+        "optimized_mapped": false,
+        "target_native": false
+      },
+      "expected_answer": "C",
+      "length_bucket": "medium"
+    }
+  ],
+  "improvement_over_direct": -0.03333333333333338,
+  "improvement_over_mapped": 0.0,
+  "length_counts": {
+    "medium": 34,
+    "short": 26
+  },
+  "length_slices": {
+    "medium": {
+      "direct": 0.35294117647058826,
+      "mapped": 0.2647058823529412,
+      "optimized_mapped": 0.2647058823529412,
+      "target_native": 0.23529411764705882
+    },
+    "short": {
+      "direct": 0.4230769230769231,
+      "mapped": 0.46153846153846156,
+      "optimized_mapped": 0.46153846153846156,
+      "target_native": 0.46153846153846156
+    }
+  },
+  "mapped_minus_native_bootstrap_ci": [
+    -0.08333333333333333,
+    0.13333333333333333
+  ],
+  "optimized_minus_native": 0.016666666666666663,
+  "optimized_minus_native_bootstrap_ci": [
+    -0.1,
+    0.11666666666666667
+  ],
+  "schema_version": "kv-transfer-longbench-v2-report/v2",
+  "selection_seed": 20260819,
+  "variants": {
+    "direct": {
+      "accuracy": 0.38333333333333336,
+      "correct": 23,
+      "malformed": 0,
+      "malformed_rate": 0.0,
+      "total": 60,
+      "truncation_rate": 0.0
+    },
+    "mapped": {
+      "accuracy": 0.35,
+      "correct": 21,
+      "malformed": 0,
+      "malformed_rate": 0.0,
+      "total": 60,
+      "truncation_rate": 0.0
+    },
+    "optimized_mapped": {
+      "accuracy": 0.35,
+      "correct": 21,
+      "malformed": 0,
+      "malformed_rate": 0.0,
+      "total": 60,
+      "truncation_rate": 0.0
+    },
+    "target_native": {
+      "accuracy": 0.3333333333333333,
+      "correct": 20,
+      "malformed": 0,
+      "malformed_rate": 0.0,
+      "total": 60,
+      "truncation_rate": 0.0
+    }
+  }
+}

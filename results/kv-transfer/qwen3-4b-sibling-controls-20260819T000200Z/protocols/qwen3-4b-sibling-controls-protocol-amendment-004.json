@@ -1,0 +1,53 @@
+{
+  "schema_version": "qwen-sibling-controls-protocol-amendment/v1",
+  "protocol": "configs/kv-transfer/qwen3-4b-sibling-controls-protocol-20260819.json",
+  "previous_amendment": "configs/kv-transfer/qwen3-4b-sibling-controls-protocol-amendment-003.json",
+  "amended_at_utc": "2026-08-19T00:35:30Z",
+  "created_before_final_model_evaluation": true,
+  "reason": "Outcome-blind exact-fit screening of the pinned 503-row LongBench v2 revision demonstrated that the requested approximately 10 examples in each category and a short/medium spread cannot both be achieved while retaining 60 examples and enforcing the 64K-token no-truncation rule. Only 6 Code Repository Understanding rows and 2 Long Structured Data Understanding rows fit exactly, and no exact-fit eligible row falls in the configured short bucket. To preserve the requested 60-example pilot without truncating evidence, freeze every eligible row in the two sparse categories and deterministically redistribute the remaining 52 slots equally across the other four categories. This amendment was made from token lengths and category labels only, before any model answer or benchmark outcome was generated.",
+  "changes": {
+    "longbench_category_allocation": {
+      "requested": "approximately 10 examples from each of six categories",
+      "frozen": {
+        "Code Repository Understanding": 6,
+        "Long In-context Learning": 13,
+        "Long Structured Data Understanding": 2,
+        "Long-dialogue History Understanding": 13,
+        "Multi-Document QA": 13,
+        "Single-Document QA": 13
+      },
+      "rule": "retain every exact-fit row from a category with fewer than 10 eligible rows, then deterministically redistribute unfilled slots as evenly as possible across categories with remaining eligible rows"
+    },
+    "longbench_length_allocation": {
+      "requested": "prefer a spread across short and medium lengths",
+      "frozen": {
+        "short": 0,
+        "medium": 60
+      },
+      "reason": "the exact-fit pool contains no row in the configured short bucket",
+      "token_range_inclusive": [10857, 61519]
+    }
+  },
+  "validation": {
+    "dataset": "THUDM/LongBench-v2",
+    "dataset_revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9",
+    "dataset_rows": 503,
+    "final_case_count": 60,
+    "max_context_tokens": 65536,
+    "evidence_truncated": false,
+    "final_cases": "/home/ubuntu/kv-runs/qwen-sibling-controls-20260819T000200Z/longbench-v2-final-v4/cases.jsonl",
+    "final_cases_file_sha256": "7012b95df88e01f04dfe967a2480561022bd4ba9676cf32ef399bde9ca3939a4",
+    "final_cases_content_sha256": "c1aaf9deb3b9abd436aa19a888153fc46d64379881026350b1aa9df2cd65ab9b",
+    "final_manifest_file_sha256": "a14f2260821ce396d72a2496716e25d9b3c7082b79244430d7f54317305272a4",
+    "frozen_ids_sha256": "0ed30acff3ceab133a6ae8b251c10f79b1443286739cdc42bbe5b0f92b3c9779"
+  },
+  "unchanged": [
+    "pinned dataset revision and deterministic seed 20260819",
+    "60 total held-out questions",
+    "64K-token maximum with no benchmark-evidence truncation",
+    "identical tokenized inputs for paired arms",
+    "constrained A/B/C/D automatic scoring with no LLM judge",
+    "all model, mapper, residual checkpoint, prompt, seed, and decoding settings"
+  ],
+  "interpretation_limit": "Category macro-accuracy and category-level sample counts must be reported alongside overall accuracy. The resulting pilot is not category-balanced and contains no short-context examples, so its overall accuracy must not be generalized as a balanced LongBench v2 estimate."
+}
