@@ -666,6 +666,7 @@ class RealKvTransferPipeline:
             cosine_values: list[float] = []
             mapping_ms: list[float] = []
             sample_metrics: list[dict[str, Any]] = []
+            invalid_reason: str | None = None
             for index, sample in enumerate(selection_samples):
                 tokens = torch.tensor([sample["token_ids"]], device=device, dtype=torch.long)
                 if tokens.shape[1] < 3:
@@ -701,7 +702,13 @@ class RealKvTransferPipeline:
                 label = tokens[:, -1]
                 nll = torch.nn.functional.cross_entropy(candidate.logits[:, -1, :], label)
                 nll_value = float(nll.item())
-                layer_cosines = _attention_cosines(oracle_attention, mapped_attention)
+                try:
+                    if not math.isfinite(nll_value):
+                        raise ValueError("next-token NLL must be finite")
+                    layer_cosines = _attention_cosines(oracle_attention, mapped_attention)
+                except ValueError as error:
+                    invalid_reason = f"sample {index}: {error}"
+                    break
                 cosine_value = _mean(layer_cosines)
                 nll_values.append(nll_value)
                 cosine_values.append(cosine_value)
@@ -733,6 +740,20 @@ class RealKvTransferPipeline:
                 )
                 del source_content, prefix_content, mapped_layers, mapped_legacy, candidate, oracle
                 _empty_cuda()
+            if invalid_reason is not None:
+                raw_candidates.append(
+                    {
+                        "k": summary["k"],
+                        "path": summary["path"],
+                        "layer_diagnostics_path": summary["layer_diagnostics_path"],
+                        "valid": False,
+                        "invalid_reason": invalid_reason,
+                        "samples": sample_metrics,
+                    }
+                )
+                del artifact
+                _empty_cuda()
+                continue
             candidate_metrics = {
                 "k": summary["k"],
                 "mean_selection_nll": _mean(nll_values),
@@ -740,11 +761,14 @@ class RealKvTransferPipeline:
                 "mean_mapping_ms": _mean(mapping_ms),
                 "path": summary["path"],
                 "layer_diagnostics_path": summary["layer_diagnostics_path"],
+                "valid": True,
             }
             metrics.append(candidate_metrics)
             raw_candidates.append({**candidate_metrics, "samples": sample_metrics})
             del artifact
             _empty_cuda()
+        if not metrics:
+            raise PipelineError("every mapper candidate failed finite selection metrics")
         selected = min(
             metrics,
             key=lambda item: (
