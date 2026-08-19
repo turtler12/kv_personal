@@ -148,7 +148,7 @@ def make_case(row: Mapping[str, Any], *, source_tokenizer: Any, target_tokenizer
         raise ValueError(f"{rid}: tokenized length exceeds 64K")
     if _would_truncate(source_tokenizer, full_text, len(s_ids)) or _would_truncate(target_tokenizer, full_text, len(t_ids)):
         raise ValueError(f"{rid}: tokenizer would truncate fully formatted evidence")
-    length_bucket = "short" if max(len(s_ids), len(t_ids)) <= 8192 else "medium" if max(len(s_ids), len(t_ids)) <= 32768 else "long"
+    length_bucket = "short" if max(len(s_ids), len(t_ids)) <= 8192 else "medium"
     return {
         "schema_version": CASE_SCHEMA,
         "id": rid,
@@ -167,27 +167,43 @@ def make_case(row: Mapping[str, Any], *, source_tokenizer: Any, target_tokenizer
 
 def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, target_tokenizer: Any, seed: int = DEFAULT_SEED, per_category: int = 10, dataset_revision: str = DEFAULT_UPSTREAM_REVISION) -> list[dict[str, Any]]:
     eligible: list[dict[str, Any]] = []
-    for r in rows:
-        # The pilot is frozen to the upstream short/medium strata. Avoid
-        # tokenizing the extremely large upstream `long` rows only to exclude
-        # them later; every retained row is still tokenized exactly by both
-        # pinned tokenizers and subjected to the 64K/no-truncation gates.
-        if str(r.get("length", "")).strip().casefold() == "long":
-            continue
+    deferred_long: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+
+    def add_if_eligible(r: Mapping[str, Any]) -> bool:
         try:
             eligible.append(make_case(r, source_tokenizer=source_tokenizer, target_tokenizer=target_tokenizer, dataset_revision=dataset_revision, seed=seed))
+            return True
         except ValueError as exc:
             if "64K" in str(exc) or "truncate" in str(exc):
-                continue
+                return False
             raise
+    for r in rows:
+        # Tokenize the upstream short/medium strata first. Extremely large
+        # upstream `long` rows are considered only as a deterministic fallback
+        # for categories that otherwise cannot supply ten exact-fit examples.
+        if str(r.get("length", "")).strip().casefold() == "long":
+            deferred_long[_category(r)].append(r)
+        else:
+            add_if_eligible(r)
     by_cat: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for c in eligible:
         by_cat[c["category"]].append(c)
+    for cat in CATEGORIES:
+        if len(by_cat[cat]) >= per_category:
+            continue
+        fallback = sorted(
+            deferred_long.get(cat, []),
+            key=lambda r: (len(str(r.get("context", r.get("evidence", r.get("passage", ""))))), _row_id(r)),
+        )
+        for r in fallback:
+            if add_if_eligible(r):
+                by_cat[cat].append(eligible[-1])
+            if len(by_cat[cat]) >= per_category:
+                break
     rng = random.Random(seed)
     selected: list[dict[str, Any]] = []
     for cat in CATEGORIES:
-        # Freeze a useful, reproducible short/medium mix. Long examples are
-        # intentionally excluded from this small pilot even when they fit 64K.
+        # Freeze a useful, reproducible exact-token short/medium mix.
         short = sorted((x for x in by_cat.get(cat, []) if x["length_bucket"] == "short"), key=lambda x: x["id"])
         medium = sorted((x for x in by_cat.get(cat, []) if x["length_bucket"] == "medium"), key=lambda x: x["id"])
         rng.shuffle(short)

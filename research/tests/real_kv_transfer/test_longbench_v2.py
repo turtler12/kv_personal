@@ -64,6 +64,18 @@ def test_freeze_skips_truncating_rows_but_fails_schema():
         freeze_sample(bad, source_tokenizer=Tok(), target_tokenizer=Tok())
 
 
+def test_freeze_uses_shortest_exact_fit_long_fallback_when_category_is_short():
+    data = rows()
+    category = CATEGORIES[0]
+    category_rows = [row for row in data if row["domain"] == category]
+    for row in category_rows[:5]:
+        row["length"] = "long"
+    cases = freeze_sample(data, source_tokenizer=Tok(), target_tokenizer=Tok(), seed=3)
+    selected = [case for case in cases if case["category"] == category]
+    assert len(selected) == 10
+    assert sum(case["upstream_length"] == "long" for case in selected) == 3
+
+
 def test_parser_is_greedy_a_to_d_only():
     assert extract_answer("B") == "B"
     assert extract_answer("Answer: c because") == "C"
