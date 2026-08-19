@@ -71,6 +71,36 @@ def canonical_token_ids(
 ) -> tuple[list[int], list[int]]:
     """Return a split that exactly reconstructs the canonical full token sequence."""
 
+    full_text = str(case["input"]) + str(case["answer_prefix"])
+    boundary = len(str(case["prefix"]))
+    tokenize = getattr(tokenizer, "__call__", None)
+    if callable(tokenize):
+        try:
+            encoded = tokenize(
+                full_text,
+                add_special_tokens=True,
+                return_offsets_mapping=True,
+            )
+            full = [int(token) for token in encoded["input_ids"]]
+            offsets = [tuple(int(value) for value in pair) for pair in encoded["offset_mapping"]]
+        except (KeyError, TypeError, ValueError, NotImplementedError):
+            full, offsets = [], []
+        if full and len(full) == len(offsets):
+            split_at = next(
+                (
+                    index
+                    for index, (start, end) in enumerate(offsets)
+                    if end > boundary or start >= boundary > 0
+                ),
+                None,
+            )
+            if split_at is not None and split_at > 0 and split_at < len(full):
+                # A BPE token may straddle the textual prefix/probe boundary.  Put
+                # that whole token in the probe so concatenation remains exactly
+                # the one-shot canonical tokenization while no query token enters
+                # the cached prefix.
+                return full[:split_at], full[split_at:]
+
     prefix = _encode(tokenizer, str(case["prefix"]), add_special_tokens=True)
     probe = _encode(tokenizer, str(case["probe"]), add_special_tokens=False)
     if not prefix:
@@ -79,7 +109,7 @@ def canonical_token_ids(
         raise ValueError(f"{case['id']}: tokenizer produced an empty probe")
     full = _encode(
         tokenizer,
-        str(case["input"]) + str(case["answer_prefix"]),
+        full_text,
         add_special_tokens=True,
     )
     if prefix + probe != full:

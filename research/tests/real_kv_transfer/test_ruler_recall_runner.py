@@ -175,6 +175,25 @@ def test_canonical_boundary_and_needle_positions() -> None:
     with pytest.raises(ValueError, match="do not reconstruct"):
         canonical_token_ids(_BoundaryMergingTokenizer(), case)
 
+    class _OffsetAwareBoundaryTokenizer(_BoundaryMergingTokenizer):
+        @staticmethod
+        def __call__(
+            text: str, *, add_special_tokens: bool, return_offsets_mapping: bool
+        ) -> dict[str, Any]:
+            assert add_special_tokens is True
+            assert return_offsets_mapping is True
+            boundary = len(str(case["prefix"]))
+            return {
+                "input_ids": [1, 2, 3],
+                "offset_mapping": [(0, 0), (0, boundary - 1), (boundary - 1, len(text))],
+            }
+
+    merged_prefix, merged_probe = canonical_token_ids(
+        _OffsetAwareBoundaryTokenizer(), case
+    )
+    assert merged_prefix == [1, 2]
+    assert merged_probe == [3]
+
 
 def test_run_cases_five_required_variants_metrics_resume_and_rejection(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
