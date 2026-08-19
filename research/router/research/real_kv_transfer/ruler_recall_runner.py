@@ -250,6 +250,12 @@ def run_cases(
         target_source_cache = None
         mapped_layers = None
         mapped_cache = None
+        source_output = None
+        source_prefix_tensor = None
+        pos = None
+        shuffled = None
+        residual_base = None
+        residual_layers = None
         if pending.intersection({"direct", "mapped", OPTIMIZED_MAPPED_VARIANT}):
             source_prefix_tensor = torch.tensor(
                 [source_prefix], device=source_device, dtype=torch.long
@@ -399,6 +405,35 @@ def run_cases(
             )
             result_by_key[(case_id, variant)] = row
         _write_results_atomic(results_path, cases, result_by_key, variants=variants)
+
+        # The next case may be longer than the current one.  Explicitly release
+        # all per-case caches before allocating its source/native/mapped arms.
+        # Relying on reassignment keeps the previous six variant caches live
+        # during the next prefill and can exhaust an 80 GB H100 at 16K.
+        states.clear()
+        source_output = None
+        source_prefix_tensor = None
+        source_cache = None
+        target_source_cache = None
+        mapped_layers = None
+        mapped_cache = None
+        target_prefix_cache = None
+        native_state = None
+        native_logits = None
+        native_generated = None
+        shuffled = None
+        residual_base = None
+        residual_layers = None
+        prefix = None
+        probe = None
+        no_context = None
+        logits = None
+        cache = None
+        generated = None
+        row = None
+        pos = None
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     ordered = _ordered_results(cases, result_by_key, variants=variants)
     validate_results(ordered, cases)
