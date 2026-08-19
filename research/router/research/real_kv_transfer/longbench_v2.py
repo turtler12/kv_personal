@@ -168,6 +168,12 @@ def make_case(row: Mapping[str, Any], *, source_tokenizer: Any, target_tokenizer
 def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, target_tokenizer: Any, seed: int = DEFAULT_SEED, per_category: int = 10, dataset_revision: str = DEFAULT_UPSTREAM_REVISION) -> list[dict[str, Any]]:
     eligible: list[dict[str, Any]] = []
     for r in rows:
+        # The pilot is frozen to the upstream short/medium strata. Avoid
+        # tokenizing the extremely large upstream `long` rows only to exclude
+        # them later; every retained row is still tokenized exactly by both
+        # pinned tokenizers and subjected to the 64K/no-truncation gates.
+        if str(r.get("length", "")).strip().casefold() == "long":
+            continue
         try:
             eligible.append(make_case(r, source_tokenizer=source_tokenizer, target_tokenizer=target_tokenizer, dataset_revision=dataset_revision, seed=seed))
         except ValueError as exc:
