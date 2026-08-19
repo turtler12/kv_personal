@@ -26,6 +26,7 @@ REPORT_SCHEMA = "kv-transfer-longbench-v2-report/v2"
 UPSTREAM_DATASET = "THUDM/LongBench-v2"
 DEFAULT_UPSTREAM_REVISION = "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9"
 MAX_CONTEXT_TOKENS = 65_536
+SHORT_CONTEXT_TOKENS = 32_768
 MAX_FALLBACK_CHARACTERS = MAX_CONTEXT_TOKENS * 4
 DEFAULT_SEED = 20260819
 PILOT_CASE_COUNT = 60
@@ -150,7 +151,10 @@ def make_case(row: Mapping[str, Any], *, source_tokenizer: Any, target_tokenizer
         raise ValueError(f"{rid}: tokenized length exceeds 64K")
     if _would_truncate(source_tokenizer, full_text, len(s_ids)) or _would_truncate(target_tokenizer, full_text, len(t_ids)):
         raise ValueError(f"{rid}: tokenizer would truncate fully formatted evidence")
-    length_bucket = "short" if max(len(s_ids), len(t_ids)) <= 8192 else "medium"
+    # This pilot is intentionally restricted to the <=64K subset.  Split that
+    # range at 32K so both strata are meaningful for LongBench v2, whose
+    # nominal "short" examples are still commonly well above 8K tokens.
+    length_bucket = "short" if max(len(s_ids), len(t_ids)) <= SHORT_CONTEXT_TOKENS else "medium"
     return {
         "schema_version": CASE_SCHEMA,
         "id": rid,
