@@ -171,7 +171,16 @@ def run_cases(
             # The selected residual is ridge-based, so reuse the already
             # materialized mapped layers rather than allocating a duplicate.
             base = mapped_layers if base_mode == "ridge" else _base_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=base_mode)  # type: ignore[arg-type]
-            opt_layers = _apply_residual_to_base(base, residual, positions=positions, base_mode=base_mode, source_rope=mapping_source_rope, target_rope=target_rope, source_cache=source_cache_on_target, target_cache=target_prefix_cache, feature_mode=feature_mode)  # type: ignore[arg-type]
+            residual_source_cache = source_cache_on_target
+            if feature_mode == "base":
+                # Base features do not consume source tensors.  Release the
+                # moved source cache before constructing optimized outputs.
+                residual_source_cache = None
+                source_cache_on_target = None
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+            opt_layers = _apply_residual_to_base(base, residual, positions=positions, base_mode=base_mode, source_rope=mapping_source_rope, target_rope=target_rope, source_cache=residual_source_cache, target_cache=target_prefix_cache, feature_mode=feature_mode)  # type: ignore[arg-type]
+            residual_source_cache = None
             # ``opt_layers`` no longer aliases its inputs.  Drop all full-size
             # input caches before DynamicCache conversion temporarily creates
             # another optimized-cache copy.  This keeps 64K execution below an

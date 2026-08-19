@@ -718,6 +718,36 @@ def _apply_residual_to_base(
     # the learned content-space delta into target RoPE. Ridge keys are already
     # target-model post-RoPE, so strip and reapply target RoPE. This avoids
     # double-applying target RoPE to ridge-mapped keys.
+    if feature_mode == "base":
+        # The generic feature builder materializes float32 content tensors for
+        # every layer at once.  At 64K that transient alone is several GiB.
+        # Base features are layer-local, so preserve the exact computation
+        # while releasing each float32 feature as soon as its output is built.
+        base_rope = target_rope if base_mode == "ridge" else source_rope
+        outputs: list[CacheLayer] = []
+        for layer_index, layer in enumerate(cache):
+            feature_keys = layer.keys.float()
+            if base_rope is not None:
+                feature_keys = base_rope.strip_keys(
+                    feature_keys, positions, layer_index
+                )
+            feature_layer = CacheLayer(
+                keys=feature_keys,
+                values=layer.values.float(),
+            )
+            outputs.append(
+                apply_residual_to_layer(
+                    layer,
+                    residual,
+                    layer_index=layer_index,
+                    positions=positions,
+                    source_rope=None,
+                    target_rope=target_rope,
+                    feature_layer=feature_layer,
+                )
+            )
+        return tuple(outputs)
+
     normalized_source = cache if source_cache is None else source_cache
     features = _residual_feature_cache(
         cache,
