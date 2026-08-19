@@ -1,0 +1,87 @@
+counts:
+  calibration_prompts: 16
+  eval_prompts: 28
+  train_prompts: 64
+data:
+  calibration:
+    dataset_id: HuggingFaceFW/fineweb-edu
+    id_key: id
+    name: sample-10BT
+    revision: 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9
+    split: train
+    text_key: text
+  calibration_sequence_length: 256
+  hellaswag:
+    dataset_id: Rowan/hellaswag
+    id_key: ind
+    name: null
+    revision: 218ec52e09a7e7462a5400043bb9a69a41d06b76
+    split: validation
+    text_key: ctx
+  hellaswag_examples: 100
+  next_token_prompts: 28
+  piqa:
+    dataset_id: nthngdy/piqa
+    id_key: null
+    name: null
+    revision: 467437b6dc793b01c07946dd3e800b9bd3199993
+    split: validation
+    text_key: goal
+  piqa_examples: 100
+  rollout_prompts: 28
+  rollout_tokens: 32
+  scan_limit: 20000
+  selection_prompts: 8
+  wikitext:
+    dataset_id: Salesforce/wikitext
+    id_key: null
+    name: wikitext-103-raw-v1
+    revision: b08601e04326c79dfdd32b625aee71d232d685c3
+    split: validation
+    text_key: text
+  wikitext_chunk_offset: 256
+  wikitext_continuation_length: 128
+  wikitext_prefix_length: 256
+runtime:
+  allow_chat_template_mismatch_for_raw_tokens: true
+  attention_implementation: sdpa
+  device: cuda
+  dtype: bfloat16
+  local_files_only: true
+  seed: 20260817
+sequence:
+  lengths:
+  - 128
+  - 256
+  - 1024
+  - 8192
+  max_length: 131072
+source:
+  model_id: nvidia/Llama-3.1-Minitron-4B-Width-Base
+  revision: 5205ef7d36204947e3b973cb8b147a816ccd7e6a
+target:
+  model_id: NousResearch/Meta-Llama-3.1-8B
+  revision: 1f47e50cdbe801ad8a5174156ec3a0655108fb9f
+thresholds:
+  cache_nrmse: 1.0
+  floor_normalized_retention: 0.8
+  kl_divergence: 100.0
+  logit_nrmse: 1.0
+  perplexity_ratio: 1.25
+  same_model_cache_nrmse: 0.05
+  same_model_max_logit_error: 0.25
+  speedup: 2.0
+  top_token_agreement: 0.8
+  transfer_p50_ms: 250.0
+  transfer_p95_ms: 400.0
+transfer:
+  capture_stride: 4
+  k: 1
+  k_candidates:
+  - 1
+  - 2
+  - 4
+  lambda: 1.0
+  shared_layers: 4
+  solve_dtype: float32
+  standardize: true
