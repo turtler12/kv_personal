@@ -1,0 +1,61 @@
+{
+  "schema_version": "qwen-sibling-controls-audit-selection/v1",
+  "campaign_id": "qwen-sibling-controls-20260819T000200Z",
+  "direction": "Qwen3-4B-Instruct-2507 to Qwen3-4B-Thinking-2507",
+  "protocol": "configs/kv-transfer/qwen3-4b-sibling-controls-protocol-20260819.json with amendments 001 through 005",
+  "models": {
+    "source": {
+      "id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "target": {
+      "id": "Qwen/Qwen3-4B-Thinking-2507",
+      "revision": "768f209d9ea81521153ed38c47d515654e938aea"
+    }
+  },
+  "compatibility": {
+    "raw_token_ids_compatible": true,
+    "tokenizer_artifacts_byte_identical": true,
+    "chat_templates_identical": false,
+    "chat_template_waiver": "Only identical already-rendered raw token IDs may be transferred.",
+    "architecture": "Qwen3ForCausalLM, 36 layers, hidden 2560, 32 attention heads, 8 KV heads, head dimension 128, RoPE theta 5000000, max positions 262144"
+  },
+  "selected": {
+    "variant": "optimized_mapped",
+    "report_alias": "ridge_nn",
+    "base_mode": "ridge",
+    "feature_mode": "base",
+    "rank": 8,
+    "step": 80,
+    "initial_learning_rate": 0.0003,
+    "continued_learning_rate": 0.0001,
+    "residual_scale": 1.0,
+    "checkpoint_sha256": "76b13ca0ea521393a685a511a1c7d5c21b59c6268222092c2e607535e85bd128"
+  },
+  "ridge_selected": {
+    "variant": "mapped",
+    "method": "standardized float64 ridge",
+    "k": 8,
+    "ridge_lambda": 1.0,
+    "per_layer": true,
+    "per_kv_head": true,
+    "mapper_sha256": "d30d77e86b3f98891a12847c230d5f59f9486794427ec97c19bf6c1061fe8eb7",
+    "size_bytes": 4870425792,
+    "selection_prefix_nll": 2.6797
+  },
+  "direct_baseline": {
+    "prior_forced_kl32": 0.06701,
+    "selected_ridge_forced_kl32": 0.04375,
+    "strict_gap_recovery": 0.347,
+    "strict_required_gap_recovery": 0.8
+  },
+  "justification": "The static k=8 ridge mapper minimized prefix NLL on 100 held-out calibration prompts among k={1,2,4,8}. The rank-8 residual at step 80 and learning-rate schedule 3e-4 to 1e-4 minimized validation-only KL32, and an outcome-blind feature ablation selected deployable ridge/base inputs. No final RULER, LongBench, TTFT, or cost result was used for selection.",
+  "selection_firewall": "All mapper and residual hyperparameters were frozen from prior calibration/validation artifacts before the final benchmark cases were evaluated.",
+  "prior_work": {
+    "strict_sibling_campaign": "Valid and reusable for mapper selection and strict trajectory evidence. It improved KL but failed the preregistered 80% recovery gate.",
+    "forty_case_functional_run": "Its strict score is invalid final evidence because the Thinking target truncated 35 of 40 generations at 512 tokens and the scorer treated reasoning traces as answer failures. Only explicitly labeled post-hoc answer evidence is exploratory.",
+    "residual_confirmation": "Reusable validation-only evidence: static ridge KL32 0.040796 versus learned residual 0.036115, paired delta -0.004681, 95% CI [-0.006163, -0.003200]."
+  },
+  "reported_conclusion": "inconclusive",
+  "conclusion": "inconclusive"
+}

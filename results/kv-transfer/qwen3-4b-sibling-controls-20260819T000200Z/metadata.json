@@ -1,0 +1,146 @@
+{
+  "schema_version": "kv-transfer-sibling-controls-metadata/v1",
+  "title": "Qwen3-4B Instruct to Thinking sibling controls",
+  "campaign_id": "qwen-sibling-controls-20260819T000200Z",
+  "created_before_longbench_and_ttft_evaluation": true,
+  "models": {
+    "source": {
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "target": {
+      "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+      "revision": "768f209d9ea81521153ed38c47d515654e938aea"
+    }
+  },
+  "compatibility": {
+    "tokenizer_artifacts_byte_identical": true,
+    "raw_token_ids_compatible": true,
+    "chat_templates_identical": false,
+    "waiver": "Cache transfer is valid only for already-rendered canonical histories whose source and target raw token IDs are identical.",
+    "architecture": {
+      "class": "Qwen3ForCausalLM",
+      "layers": 36,
+      "hidden_size": 2560,
+      "attention_heads": 32,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "rope_theta": 5000000,
+      "max_position_embeddings": 262144
+    }
+  },
+  "mapper": {
+    "primary_candidate": "optimized_mapped",
+    "primary_candidate_alias": "ridge_nn",
+    "rationale": "k=8 static ridge minimized held-out prefix NLL among k={1,2,4,8} on 100 calibration prompts. The rank-8 ridge-input residual at step 80 minimized validation-only KL32 under the frozen learning-rate sweep. No final benchmark output was used for selection.",
+    "static": {
+      "method": "standardized float64 ridge",
+      "selected_k": 8,
+      "ridge_lambda": 1.0,
+      "per_layer_per_kv_head": true,
+      "path": "/home/ubuntu/kv-runs/sibling-20260815T053200Z/instruct-to-thinking/fit/mapper-k8.safetensors",
+      "sha256": "d30d77e86b3f98891a12847c230d5f59f9486794427ec97c19bf6c1061fe8eb7",
+      "size_bytes": 4870425792,
+      "selection_prefix_nll": 2.6797
+    },
+    "residual": {
+      "method": "per-layer per-KV-head rank-8 linear residual on ridge output",
+      "base_mode": "ridge",
+      "feature_mode": "base",
+      "rank": 8,
+      "step": 80,
+      "initial_learning_rate": 0.0003,
+      "continued_learning_rate": 0.0001,
+      "residual_scale": 1.0,
+      "path": "/home/ubuntu/kv-runs/ridge-residual-20260816T000745Z/rank8-lr3e-4/checkpoint-step-00080.pt",
+      "sha256": "76b13ca0ea521393a685a511a1c7d5c21b59c6268222092c2e607535e85bd128"
+    }
+  },
+  "audit": {
+    "statement": "Prior sibling-pair artifacts were inventoried and hash-checked. Complete mapper and calibration provenance is reusable. The previous 40-case strict functional score is excluded from final evidence because 35 of 40 Thinking outputs truncated at 512 tokens and its scorer misclassified reasoning traces.",
+    "checks": [
+      "exact model IDs and revisions verified",
+      "tokenizer artifacts and architecture verified",
+      "static mapper and residual checkpoint SHA-256 verified",
+      "mapper selection traced only to calibration and validation data",
+      "prior strict trajectory campaign retained as a NO-GO result at 34.7% versus the 80% recovery gate",
+      "previous 40-case strict functional score excluded"
+    ],
+    "reusable_validation_evidence": "static ridge KL32 0.040796 versus learned residual 0.036115, paired delta -0.004681, 95% CI [-0.006163, -0.003200]"
+  },
+  "protocol": {
+    "summary": "Frozen six-arm RULER evaluation, frozen four-arm constrained-choice LongBench v2 pilot, and split-H100 TTFT/cost benchmark. Final acceptance fails closed on recall controls, truncation, missing rows, malformed quality output, wide confidence intervals, or absent systems wins.",
+    "path": "configs/kv-transfer/qwen3-4b-sibling-controls-protocol-20260819.json",
+    "amendments": [
+      "configs/kv-transfer/qwen3-4b-sibling-controls-protocol-amendment-001.json",
+      "configs/kv-transfer/qwen3-4b-sibling-controls-protocol-amendment-002.json",
+      "configs/kv-transfer/qwen3-4b-sibling-controls-protocol-amendment-003.json",
+      "configs/kv-transfer/qwen3-4b-sibling-controls-protocol-amendment-004.json",
+      "configs/kv-transfer/qwen3-4b-sibling-controls-protocol-amendment-005.json"
+    ],
+    "decision_thresholds": {
+      "ruler_noninferiority_margin": 0.05,
+      "longbench_noninferiority_margin": 0.1,
+      "maximum_ci_width": 0.15,
+      "maximum_malformed_rate": 0.05,
+      "maximum_longbench_truncation_rate": 0.05
+    }
+  },
+  "longbench_sample": {
+    "dataset": "THUDM/LongBench-v2",
+    "revision": "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9",
+    "case_count": 60,
+    "short_32k": 26,
+    "medium_32k_to_64k": 34,
+    "category_counts": {
+      "Code Repository Understanding": 6,
+      "Long In-context Learning": 13,
+      "Long Structured Data Understanding": 2,
+      "Long-dialogue History Understanding": 13,
+      "Multi-Document QA": 13,
+      "Single-Document QA": 13
+    }
+  },
+  "hardware_software": {
+    "gpus": "2 x NVIDIA H100 80GB HBM3",
+    "driver": "580.105.08",
+    "python": "3.12.13",
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.3",
+    "attention_implementation": "sdpa",
+    "dtype": "bfloat16"
+  },
+  "pricing_assumption": {
+    "h100_usd_per_gpu_hour": 3.5,
+    "configurable": true,
+    "measured_values_separate": true
+  },
+  "commands": [
+    "See REPRODUCE.md for the exact frozen-case RULER generation, split-H100 execution, merge, validation, and acceptance commands.",
+    "PYTHONPATH=research python -m router.research.real_kv_transfer.longbench_v2 run --cases $RUN/longbench-v2-final-v5/cases.jsonl --results $RUN/longbench-v2-final-results.jsonl --config configs/kv-transfer/qwen3-4b-instruct-2507-to-thinking-2507.yaml --run-dir /home/ubuntu/kv-runs/sibling-20260815T053200Z/instruct-to-thinking --residual-checkpoint $RESIDUAL --source-device cuda:0 --target-device cuda:1 --max-new-tokens 1",
+    "PYTHONPATH=research python -m router.research.real_kv_transfer.longbench_v2 score --cases $RUN/longbench-v2-final-v5/cases.jsonl --results $RUN/longbench-v2-final-results.jsonl --report $RUN/longbench-v2-final-report.json --bootstrap-seed 20260819 --bootstrap-samples 10000",
+    "PYTHONPATH=research python -m router.research.real_kv_transfer.split_gpu_ttft_cost --config configs/kv-transfer/qwen3-4b-instruct-2507-to-thinking-2507.yaml --ridge-mapper $MAPPER --ridge-nn-checkpoint $RESIDUAL --output $RUN/ttft-cost-final.json --prefix-lengths 128 512 2048 4096 8192 16384 --warmups 10 --repetitions 30 --source-device cuda:0 --target-device cuda:1 --dtype bfloat16 --h100-hourly-price 3.5 --sample-offset 1024"
+  ],
+  "hashes": {
+    "protocol": "50915509090639b3884e1f70dabbf08680048d600575af11698b9612f0d1931a",
+    "amendment_001": "e4c9d6efc95aa7efbadf3a8071e2e5f08554d6c120e477bc3b507d00ad9c6b94",
+    "amendment_002": "9069255a7e0e436757c75841c528186c5a6386633f69df041329e34682f6e0ee",
+    "amendment_003": "6c751acc221c6925bf94e1735c32f75543eab37a64aa2325700162261e9d8ad2",
+    "amendment_004": "e84323ba15f93f198d5b9af28be70a12076ec614e43e7f1932c36718d94673c0",
+    "amendment_005": "d920c272220cf091392d0a80b16445f3e078b1eacf709f95dc19a88e81c53cc5",
+    "config": "9e214316c3f7a7ace1178b734614889d85aa335ba4f0582fd62029b2f1ce41b6",
+    "ruler_cases": "3f15d8922969e7fcd179abd6bc60c6912e4576c4f0837f63a152270d8349c7f8",
+    "ruler_selection_manifest": "318bd73e08d391189450dc2caae4e2c8baa960f4402132cbe494a80cade47326",
+    "longbench_cases": "95323679397dad15de5ee104a213bec936727e10d2c43d65ac9c4c1553d47f12",
+    "longbench_manifest": "9ff11ca267aeba5c01f6906eb399d8b37ffc00bfddb2cc457e2d1211f628f25e",
+    "static_mapper": "d30d77e86b3f98891a12847c230d5f59f9486794427ec97c19bf6c1061fe8eb7",
+    "residual_checkpoint": "76b13ca0ea521393a685a511a1c7d5c21b59c6268222092c2e607535e85bd128"
+  },
+  "limitations": [
+    "RULER retention is uninterpretable if native, no-context, shuffled-cache, or truncation controls fail.",
+    "The 60-item LongBench v2 pilot is category-imbalanced because only 6 Code Repository Understanding and 2 Long Structured Data Understanding questions fit both models under 64K tokens.",
+    "Neither checkpoint exposes a consistent non-thinking chat-template switch, so LongBench uses frozen constrained A/B/C/D next-token scoring rather than free-form reasoning generation.",
+    "TTFT and cost measurements apply to this split-H100 host, software stack, and an illustrative configurable USD 3.50 per H100-hour assumption.",
+    "Prior strict trajectory evidence did not meet the 80% recovery gate even though mapping improved KL."
+  ]
+}
