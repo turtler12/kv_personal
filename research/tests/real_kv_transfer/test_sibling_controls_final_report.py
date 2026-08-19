@@ -334,6 +334,7 @@ def test_validity_failure_never_passes(fixture_paths: dict[str, Path]) -> None:
     _rewrite(fixture_paths, "ruler_report", report)
     summary = _generate(fixture_paths)
     assert summary["outcome"] == "invalid_experiment"
+    assert summary["conclusion"] == "inconclusive"
     assert summary["passed"] is False
     assert any("ruler_token_hashes" in reason for reason in summary["reasons"])
 

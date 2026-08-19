@@ -586,6 +586,7 @@ def build_summary(
         ruler_report, acceptance_candidate, candidate, limits
     ) + _longbench_reject_evidence(longbench, candidate, limits)
     outcome, reasons = decide_outcome(checks, reject_reasons)
+    conclusion = "inconclusive" if outcome == "invalid_experiment" else outcome
 
     inputs = [
         {key: value for key, value in item.items() if key != "payload"}
@@ -603,6 +604,7 @@ def build_summary(
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "candidate_variant": candidate,
         "outcome": outcome,
+        "conclusion": conclusion,
         "passed": outcome == "pass",
         "reasons": reasons,
         "thresholds": asdict(limits),
@@ -713,7 +715,8 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
     title = metadata.get("title") or "Qwen sibling-controls KV-transfer campaign"
     lines += [f"# {title}", ""]
     lines += [
-        f"**Verdict: `{summary['outcome']}`.** "
+        f"**Conclusion: `{summary.get('conclusion', summary['outcome'])}`.** "
+        f"Experiment status: `{summary['outcome']}`. "
         + " ".join(str(reason) for reason in summary["reasons"]),
         "",
         "This document is generated from frozen evidence artifacts only. "
@@ -974,7 +977,8 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
 
     lines += ["", "## Decision", ""]
     lines.append(
-        f"Outcome: **`{summary['outcome']}`**. A pass requires every validity gate, the "
+        f"Conclusion: **`{summary.get('conclusion', summary['outcome'])}`** "
+        f"(experiment status: `{summary['outcome']}`). A pass requires every validity gate, the "
         "frozen RULER acceptance verdict, and both paired confidence intervals to clear "
         "their margins with acceptable width. Validity failures or wide intervals can "
         "never be accepted."
