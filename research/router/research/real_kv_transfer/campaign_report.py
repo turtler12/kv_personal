@@ -210,6 +210,7 @@ def summarize_longbench(payload: Any) -> dict[str, Any]:
     disagreements = [r for r in rows if r.get("target_native_answer") is not None and r.get("mapped_answer") is not None and r.get("target_native_answer") != r.get("mapped_answer")]
     return {
         "available": isinstance(payload, Mapping),
+        "sample_composition": {k: payload.get(k) for k in ("case_count", "selection_seed", "dataset_revision", "category_counts", "length_counts") if isinstance(payload, Mapping) and k in payload},
         "variants": rows_from_mapping(payload.get("variants"), "variant") if isinstance(payload, Mapping) else [],
         "by_category": rows_from_mapping(payload.get("category_slices"), "category") if isinstance(payload, Mapping) else aggregate_rows(rows, ["variant", "category"], ["correct", "score"]),
         "by_length": rows_from_mapping(payload.get("length_slices"), "length") if isinstance(payload, Mapping) else aggregate_rows(rows, ["variant", "length",], ["correct", "score"]),
@@ -371,6 +372,11 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
         render_table(ruler.get("representative_failures") or []),
         "",
         "## LongBench pilot",
+        "",
+        "This is a 60-item no-judge pilot, not the full 503-question benchmark.",
+        "",
+        "### Frozen sample composition",
+        render_table([longbench.get("sample_composition") or {}]),
         "",
         "### Variants",
         render_table(longbench.get("variants") or []),

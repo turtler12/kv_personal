@@ -363,7 +363,7 @@ def score_results(cases: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str
             ids = [cid for cid, c in expected.items() if str(c[field]) == value]
             out[value] = {v: sum(correctness[(cid, v)] for cid in ids) / len(ids) for v in present_variants}
         return out
-    return {"schema_version": REPORT_SCHEMA, "case_count": len(cases), "variants": per_variant, "mapped_minus_native_bootstrap_ci": mapped_ci, "optimized_minus_native": delta("optimized_mapped", "target_native"), "optimized_minus_native_bootstrap_ci": ci, "improvement_over_direct": delta("optimized_mapped", "direct"), "improvement_over_mapped": delta("optimized_mapped", "mapped"), "disagreements": disagreements, "category_slices": slice_acc("category"), "length_slices": slice_acc("length_bucket")}
+    return {"schema_version": REPORT_SCHEMA, "case_count": len(cases), "selection_seed": next(iter(expected.values())).get("provenance", {}).get("seed"), "dataset_revision": next(iter(expected.values())).get("provenance", {}).get("dataset_revision"), "category_counts": dict(sorted(Counter(str(c["category"]) for c in expected.values()).items())), "length_counts": dict(sorted(Counter(str(c["length_bucket"]) for c in expected.values()).items())), "variants": per_variant, "mapped_minus_native_bootstrap_ci": mapped_ci, "optimized_minus_native": delta("optimized_mapped", "target_native"), "optimized_minus_native_bootstrap_ci": ci, "improvement_over_direct": delta("optimized_mapped", "direct"), "improvement_over_mapped": delta("optimized_mapped", "mapped"), "disagreements": disagreements, "category_slices": slice_acc("category"), "length_slices": slice_acc("length_bucket")}
 
 
 def build_parser() -> argparse.ArgumentParser:
