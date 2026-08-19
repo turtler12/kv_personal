@@ -137,6 +137,16 @@ def run_cases(
         _, target_prefix_cache = _prefill(target_model, prefix)
         native_logits, native_cache = _consume_probe(target_model, probe, target_prefix_cache)
         del native_cache
+        residual_feature_mode = residual_feature_mode or (
+            getattr(residual, "feature_mode", "base") if residual is not None else "base"
+        )
+        # Only the deliberately non-deployable oracle feature consumes the
+        # native target prefix.  Release it before materializing transferred
+        # caches for every deployable candidate.
+        if residual_feature_mode != "oracle_residual":
+            target_prefix_cache = None
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
         mapped_layers = map_source_cache_to_target_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
         mapped_cache = _legacy_tuple(mapped_layers)
         # ``_cache_to_device`` intentionally returns mapper-native CacheLayer
@@ -157,11 +167,22 @@ def run_cases(
         }
         if residual is not None:
             base_mode = residual_base_mode or getattr(residual, "base_mode", "ridge")
-            feature_mode = residual_feature_mode or getattr(residual, "feature_mode", "base")
+            feature_mode = residual_feature_mode
             # The selected residual is ridge-based, so reuse the already
             # materialized mapped layers rather than allocating a duplicate.
             base = mapped_layers if base_mode == "ridge" else _base_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=base_mode)  # type: ignore[arg-type]
             opt_layers = _apply_residual_to_base(base, residual, positions=positions, base_mode=base_mode, source_rope=mapping_source_rope, target_rope=target_rope, source_cache=source_cache_on_target, target_cache=target_prefix_cache, feature_mode=feature_mode)  # type: ignore[arg-type]
+            # ``opt_layers`` no longer aliases its inputs.  Drop all full-size
+            # input caches before DynamicCache conversion temporarily creates
+            # another optimized-cache copy.  This keeps 64K execution below an
+            # 80GB H100's usable capacity.
+            base = None
+            mapped_cache = None
+            mapped_layers = None
+            source_cache_on_target = None
+            target_prefix_cache = None
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
             optimized_logits, optimized_probe_cache = _consume_probe(target_model, probe, _legacy_tuple(opt_layers))
             del optimized_probe_cache
             states["optimized_mapped"] = optimized_logits
