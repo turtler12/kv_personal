@@ -875,6 +875,13 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
             for row in ruler["by_variant_position"]
         ],
     )
+    lines += [
+        "",
+        "Position slices use each needle's exact tokenized location. A multi-needle "
+        "case contributes once to every occupied position bin, so slice counts can "
+        "sum above the 240 unique cases. Frozen selection balance used one "
+        "outcome-blind representative position per case.",
+    ]
     lines += ["", "### Paired native-relative intervals", ""]
     native_relative = ruler.get("native_relative")
     lines += _md_table(
