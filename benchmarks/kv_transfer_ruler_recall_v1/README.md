@@ -90,8 +90,11 @@ the target-native prefix cache with a case-specific deterministic seed, isolatin
 position destruction from source-model cache mismatch.
 
 Use `--source-device` and `--target-device` when the two checkpoints must be split
-across GPUs. An optional `--residual-checkpoint` adds the existing `ridge_nn` arm
-with checkpoint provenance while retaining all five required controls.
+across GPUs. An optional `--residual-checkpoint` adds an `optimized_mapped` arm
+with checkpoint provenance while retaining all five required controls. The
+checkpoint-declared `base_mode` selects the residual base cache (`direct` or
+ridge-backed) and `feature_mode` selects the deployed residual features. The
+required `mapped` arm remains the ridge-only baseline.
 
 To check the installed Torch/Transformers cache integration in a separate process
 without checkpoints, run:

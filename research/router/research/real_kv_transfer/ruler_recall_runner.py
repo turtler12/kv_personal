@@ -43,9 +43,10 @@ from .pipeline import (
 )
 from .residual_rollout import (
     SameLayerLowRankKVResidual,
+    _apply_residual_to_base,
+    _base_cache,
     _cache_to_device,
     _source_cache_rope_for_device,
-    apply_residual,
     load_residual_for_inference,
 )
 from .ruler_recall import (
@@ -59,7 +60,7 @@ from .ruler_recall import (
     validate_results,
 )
 
-RIDGE_NN_VARIANT = "ridge_nn"
+OPTIMIZED_MAPPED_VARIANT = "optimized_mapped"
 ORACLE_KL_TOKENS = 32
 RULER_TOKENS_TO_GENERATE = 128
 DEFAULT_MAX_NEW_TOKENS = RULER_TOKENS_TO_GENERATE
@@ -132,6 +133,8 @@ def run_cases(
     residual_checkpoint_sha256: str | None = None,
     residual_checkpoint_step: int | None = None,
     residual_scale: float | None = None,
+    residual_base_mode: Literal["direct", "ridge"] | None = None,
+    residual_feature_mode: str | None = None,
     shuffle_seed: int = 0,
 ) -> list[dict[str, Any]]:
     """Run RULER recall cases against the real KV-transfer arms."""
@@ -140,7 +143,9 @@ def run_cases(
     if max_new_tokens <= 0:
         raise ValueError("max_new_tokens must be positive")
     _require_exact_architecture(source_model, target_model)
-    variants = REQUIRED_VARIANTS + ((RIDGE_NN_VARIANT,) if residual is not None else ())
+    variants = REQUIRED_VARIANTS + (
+        (OPTIMIZED_MAPPED_VARIANT,) if residual is not None else ()
+    )
 
     existing = read_jsonl(results_path) if results_path.exists() else []
     _validate_resume_rows(existing, cases, variants=variants)
@@ -162,6 +167,8 @@ def run_cases(
         residual_checkpoint_sha256=residual_checkpoint_sha256,
         residual_checkpoint_step=residual_checkpoint_step,
         residual_scale=residual_scale,
+        residual_base_mode=residual_base_mode,
+        residual_feature_mode=residual_feature_mode,
         shuffle_seed=shuffle_seed,
     )
     result_by_key = {
@@ -213,7 +220,7 @@ def run_cases(
         target_source_cache = None
         mapped_layers = None
         mapped_cache = None
-        if pending.intersection({"direct", "mapped", RIDGE_NN_VARIANT}):
+        if pending.intersection({"direct", "mapped", OPTIMIZED_MAPPED_VARIANT}):
             source_prefix_tensor = torch.tensor(
                 [source_prefix], device=source_device, dtype=torch.long
             )
@@ -226,7 +233,7 @@ def run_cases(
             # colocated models, but is required when the documented split-GPU
             # interface places source and target on different devices.
             target_source_cache = _cache_to_device(source_cache, target_device)
-        if pending.intersection({"mapped", RIDGE_NN_VARIANT}):
+        if pending.intersection({"mapped", OPTIMIZED_MAPPED_VARIANT}):
             pos = torch.arange(
                 len(source_prefix), device=target_device, dtype=torch.long
             )
@@ -263,22 +270,36 @@ def run_cases(
             states["shuffled_cache"] = _consume_probe(target_model, probe, shuffled)
         if "no_context" in pending:
             states["no_context"] = _prefill(target_model, no_context)
-        if RIDGE_NN_VARIANT in pending:
-            if residual is None or mapped_layers is None:
+        if OPTIMIZED_MAPPED_VARIANT in pending:
+            if residual is None:
                 raise RuntimeError(
-                    "ridge_nn requires a loaded residual and mapped cache"
+                    "optimized_mapped requires a loaded residual checkpoint"
                 )
+            base_mode = residual_base_mode or "direct"
+            feature_mode = residual_feature_mode or "base"
             pos = torch.arange(
                 len(source_prefix), device=target_device, dtype=torch.long
             )
-            residual_layers = apply_residual(
-                mapped_layers,
+            residual_base = _base_cache(
+                target_source_cache,
+                mapper,
+                positions=pos,
+                source_rope=mapping_source_rope,
+                target_rope=target_rope,
+                base_mode=base_mode,
+            )
+            residual_layers = _apply_residual_to_base(
+                residual_base,
                 residual,
                 positions=pos,
-                source_rope=target_rope,
+                base_mode=base_mode,
+                source_rope=mapping_source_rope,
                 target_rope=target_rope,
+                source_cache=target_source_cache,
+                target_cache=target_prefix_cache,
+                feature_mode=feature_mode,
             )
-            states[RIDGE_NN_VARIANT] = _consume_probe(
+            states[OPTIMIZED_MAPPED_VARIANT] = _consume_probe(
                 target_model,
                 probe,
                 tuple((layer.keys, layer.values) for layer in residual_layers),
@@ -341,6 +362,8 @@ def run_cases(
                     "residual_checkpoint_sha256": residual_checkpoint_sha256,
                     "residual_checkpoint_step": residual_checkpoint_step,
                     "residual_scale": residual_scale,
+                    "residual_base_mode": residual_base_mode,
+                    "residual_feature_mode": residual_feature_mode,
                     "shuffle_seed": shuffle_seed,
                 },
             )
@@ -736,8 +759,6 @@ def run_from_pipeline(
             torch=torch,
             device=target_device_obj,
             dtype=_runtime_dtype(config),
-            base_mode="ridge",
-            feature_mode="base",
             mapper_digest=mapper_digest,
             residual_scale=residual_scale,
         )
@@ -773,6 +794,8 @@ def run_from_pipeline(
         else None,
         residual_checkpoint_step=residual_metadata.get("step"),
         residual_scale=float(residual.scale) if residual is not None else None,
+        residual_base_mode=residual_metadata.get("base_mode"),
+        residual_feature_mode=residual_metadata.get("feature_mode"),
         shuffle_seed=shuffle_seed,
     )
 

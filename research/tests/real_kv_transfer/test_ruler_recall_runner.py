@@ -251,6 +251,62 @@ def test_run_cases_five_required_variants_metrics_resume_and_rejection(
         run_cases(**changed)
 
 
+def test_run_cases_adds_optimized_mapped_with_checkpoint_modes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runner_module, "create_dynamic_cache", lambda cache: cache)
+    calls: dict[str, Any] = {}
+
+    def fake_map(cache: Any, *_args: Any, **_kwargs: Any) -> tuple[CacheLayer, ...]:
+        return tuple(
+            layer if isinstance(layer, CacheLayer) else CacheLayer(keys=layer[0], values=layer[1])
+            for layer in cache
+        )
+
+    def fake_base_cache(source_cache: Any, _mapper: Any, **kwargs: Any) -> tuple[CacheLayer, ...]:
+        calls["base_mode"] = kwargs["base_mode"]
+        return fake_map(source_cache)
+
+    def fake_apply(cache: Any, residual: Any, **kwargs: Any) -> Any:
+        calls["residual"] = residual
+        calls["feature_mode"] = kwargs["feature_mode"]
+        calls["source_cache"] = kwargs["source_cache"]
+        calls["target_cache"] = kwargs["target_cache"]
+        return cache
+
+    monkeypatch.setattr(runner_module, "map_source_cache_to_target_cache", fake_map)
+    monkeypatch.setattr(runner_module, "_base_cache", fake_base_cache)
+    monkeypatch.setattr(runner_module, "_apply_residual_to_base", fake_apply)
+    residual = object()
+    kwargs = _kwargs(tmp_path) | {
+        "residual": residual,
+        "residual_checkpoint_path": "/checkpoint.pt",
+        "residual_checkpoint_sha256": "d" * 64,
+        "residual_checkpoint_step": 12,
+        "residual_scale": 0.5,
+        "residual_base_mode": "direct",
+        "residual_feature_mode": "source_base",
+    }
+
+    results = run_cases(**kwargs)
+
+    assert {row["variant"] for row in results} == set(REQUIRED_VARIANTS) | {"optimized_mapped"}
+    optimized = next(row for row in results if row["variant"] == "optimized_mapped")
+    assert optimized["residual_checkpoint_step"] == 12
+    assert optimized["residual_checkpoint_sha256"] == "d" * 64
+    assert optimized["residual_scale"] == 0.5
+    assert optimized["residual_base_mode"] == "direct"
+    assert optimized["residual_feature_mode"] == "source_base"
+    assert calls["base_mode"] == "direct"
+    assert calls["feature_mode"] == "source_base"
+    assert calls["residual"] is residual
+
+    changed = dict(kwargs)
+    changed["residual_feature_mode"] = "base"
+    with pytest.raises(ValueError, match="residual_feature_mode"):
+        run_cases(**changed)
+
+
 def test_cli_writes_report_with_stubbed_pipeline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -386,6 +442,89 @@ def test_run_from_pipeline_requires_fit_and_wires_artifacts(
     assert captured["cases"][0]["id"] == _cases()[0]["id"]
     assert captured["mapper_sha256"] == "c" * 64
     assert captured["max_new_tokens"] == 128
+
+
+def test_run_from_pipeline_uses_checkpoint_declared_residual_modes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cases_path = tmp_path / "cases.jsonl"
+    cases_path.write_text(
+        "".join(json.dumps(case) + "\n" for case in _cases()), encoding="utf-8"
+    )
+    mapper_path = tmp_path / "mapper.safetensors"
+    mapper_path.write_bytes(b"mapper")
+    checkpoint_path = tmp_path / "residual.pt"
+    checkpoint_path.write_bytes(b"checkpoint")
+    source_loaded = SimpleNamespace(model=_FakeModel(), tokenizer=_Tokenizer())
+    target_loaded = SimpleNamespace(model=_FakeModel(), tokenizer=_Tokenizer())
+    source_pin = SimpleNamespace(model_id="source", revision="a" * 40)
+    target_pin = SimpleNamespace(model_id="target", revision="b" * 40)
+    runtime = SimpleNamespace(
+        seed=7,
+        dtype="float32",
+        device="cpu",
+        local_files_only=True,
+        attention_implementation="sdpa",
+    )
+    config = SimpleNamespace(source=source_pin, target=target_pin, runtime=runtime)
+
+    class _Pipeline:
+        def __init__(self, received_config: Any, run_dir: Path) -> None:
+            self.run_dir = run_dir
+            assert received_config is config
+
+        @staticmethod
+        def _require_passed(_stage: str) -> None:
+            return None
+
+        @staticmethod
+        def selected_mapper_path() -> Path:
+            return mapper_path
+
+        @staticmethod
+        def load_model(pin: Any) -> Any:
+            return source_loaded if pin is source_pin else target_loaded
+
+    captured_load: dict[str, Any] = {}
+    captured_cases: dict[str, Any] = {}
+    residual = SimpleNamespace(scale=0.25)
+
+    def fake_load_residual(path: Path, **kwargs: Any) -> tuple[Any, dict[str, Any]]:
+        captured_load.update(kwargs | {"path": path})
+        return residual, {
+            "step": 42,
+            "base_mode": "direct",
+            "feature_mode": "source_minus_base",
+        }
+
+    def fake_run_cases(**kwargs: Any) -> list[dict[str, Any]]:
+        captured_cases.update(kwargs)
+        return []
+
+    monkeypatch.setattr(config_module, "load_config", lambda _path: config)
+    monkeypatch.setattr(runner_module, "RealKvTransferPipeline", _Pipeline)
+    monkeypatch.setattr(runner_module, "load_mapper_artifact", lambda *_args, **_kwargs: object())
+    monkeypatch.setattr(runner_module, "file_sha256", lambda _path: "c" * 64)
+    monkeypatch.setattr(runner_module, "load_residual_for_inference", fake_load_residual)
+    monkeypatch.setattr(runner_module, "run_cases", fake_run_cases)
+
+    assert runner_module.run_from_pipeline(
+        config_path=tmp_path / "config.yaml",
+        run_dir=tmp_path / "run",
+        cases_path=cases_path,
+        results_path=tmp_path / "results.jsonl",
+        residual_checkpoint=checkpoint_path,
+        residual_scale=0.25,
+    ) == []
+
+    assert captured_load["path"] == checkpoint_path
+    assert "base_mode" not in captured_load
+    assert "feature_mode" not in captured_load
+    assert captured_load["residual_scale"] == 0.25
+    assert captured_cases["residual"] is residual
+    assert captured_cases["residual_checkpoint_step"] == 42
+    assert captured_cases["residual_base_mode"] == "direct"
+    assert captured_cases["residual_feature_mode"] == "source_minus_base"
 
 
 def test_tiny_real_qwen_dynamic_cache_end_to_end(tmp_path: Path) -> None:
