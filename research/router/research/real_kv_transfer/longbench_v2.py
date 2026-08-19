@@ -27,6 +27,7 @@ UPSTREAM_DATASET = "THUDM/LongBench-v2"
 DEFAULT_UPSTREAM_REVISION = "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9"
 MAX_CONTEXT_TOKENS = 65_536
 DEFAULT_SEED = 20260819
+PILOT_CASE_COUNT = 60
 CATEGORIES = (
     "Single-Document QA",
     "Multi-Document QA",
@@ -201,6 +202,30 @@ def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, t
             if len(by_cat[cat]) >= per_category:
                 break
     rng = random.Random(seed)
+    # `per_category` is the preferred balanced quota.  The pinned upstream
+    # dataset can contain fewer than ten exact-fit <=64K examples in one
+    # category (notably Code Repository Understanding).  Preserve the frozen
+    # 60-item pilot by redistributing only the unavoidable shortfall, one item
+    # per other category per round, rather than truncating benchmark evidence.
+    quotas = {cat: min(per_category, len(by_cat.get(cat, []))) for cat in CATEGORIES}
+    remaining = per_category * len(CATEGORIES) - sum(quotas.values())
+    while remaining:
+        advanced = False
+        for cat in CATEGORIES:
+            if quotas[cat] >= len(by_cat.get(cat, [])):
+                continue
+            quotas[cat] += 1
+            remaining -= 1
+            advanced = True
+            if not remaining:
+                break
+        if not advanced:
+            available = sum(len(by_cat.get(cat, [])) for cat in CATEGORIES)
+            raise ValueError(
+                f"only {available} exact-fit rows remain after 64K/no-truncation filtering; "
+                f"need {per_category * len(CATEGORIES)}"
+            )
+
     selected: list[dict[str, Any]] = []
     for cat in CATEGORIES:
         # Freeze a useful, reproducible exact-token short/medium mix.
@@ -208,26 +233,27 @@ def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, t
         medium = sorted((x for x in by_cat.get(cat, []) if x["length_bucket"] == "medium"), key=lambda x: x["id"])
         rng.shuffle(short)
         rng.shuffle(medium)
-        short_count = min(5, len(short), per_category)
-        medium_count = min(per_category - short_count, len(medium))
+        quota = quotas[cat]
+        short_count = min(5, len(short), quota)
+        medium_count = min(quota - short_count, len(medium))
         chosen = short[:short_count] + medium[:medium_count]
-        if len(chosen) < per_category:
-            chosen.extend(short[short_count : short_count + per_category - len(chosen)])
-        if len(chosen) < per_category:
+        if len(chosen) < quota:
+            chosen.extend(short[short_count : short_count + quota - len(chosen)])
+        if len(chosen) < quota:
             raise ValueError(
                 f"category {cat!r} has only {len(chosen)} eligible short/medium rows "
-                f"after 64K/no-truncation filtering, need {per_category}"
+                f"after 64K/no-truncation filtering, need {quota}"
             )
         selected.extend(sorted(chosen, key=lambda x: x["id"]))
     return selected
 
 
 def validate_cases(cases: Sequence[Mapping[str, Any]]) -> None:
-    if len(cases) != 60:
-        raise ValueError("LongBench v2 frozen sample must contain exactly 60 cases")
+    if len(cases) != PILOT_CASE_COUNT:
+        raise ValueError(f"LongBench v2 frozen sample must contain exactly {PILOT_CASE_COUNT} cases")
     counts = Counter(c.get("category") for c in cases)
-    if any(counts.get(cat, 0) != 10 for cat in CATEGORIES):
-        raise ValueError("sample must contain exactly 10 cases per official category")
+    if any(counts.get(cat, 0) == 0 for cat in CATEGORIES):
+        raise ValueError("sample must contain every official category")
     seen: set[str] = set()
     for c in cases:
         if c.get("category") not in CATEGORIES:
@@ -249,7 +275,7 @@ def write_freeze(cases: Sequence[Mapping[str, Any]], out_dir: Path, *, seed: int
     out_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_jsonl(out_dir / "cases.jsonl", cases)
     ids = [c["id"] for c in cases]
-    atomic_write_json(out_dir / "manifest.json", {"schema_version": "kv-transfer-longbench-v2-freeze/v2", "dataset": UPSTREAM_DATASET, "dataset_revision": dataset_revision, "seed": seed, "per_category": per_category, "case_count": len(cases), "ids": ids, "cases_sha256": stable_json_sha256(list(cases)), "ids_sha256": stable_json_sha256(ids)})
+    atomic_write_json(out_dir / "manifest.json", {"schema_version": "kv-transfer-longbench-v2-freeze/v2", "dataset": UPSTREAM_DATASET, "dataset_revision": dataset_revision, "seed": seed, "preferred_per_category": per_category, "category_counts": dict(sorted(Counter(c["category"] for c in cases).items())), "case_count": len(cases), "ids": ids, "cases_sha256": stable_json_sha256(list(cases)), "ids_sha256": stable_json_sha256(ids)})
 
 
 def _answer_for(row: Mapping[str, Any]) -> str | None:

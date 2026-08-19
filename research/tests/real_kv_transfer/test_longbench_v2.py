@@ -51,6 +51,7 @@ def test_freeze_exact_balanced_revision_hashes_and_manifest(tmp_path):
     manifest = json.loads((tmp_path / "manifest.json").read_text())
     assert manifest["dataset_revision"] == "rev123"
     assert manifest["case_count"] == 60
+    assert set(manifest["category_counts"].values()) == {10}
 
 
 def test_freeze_skips_truncating_rows_but_fails_schema():
@@ -74,6 +75,20 @@ def test_freeze_uses_shortest_exact_fit_long_fallback_when_category_is_short():
     selected = [case for case in cases if case["category"] == category]
     assert len(selected) == 10
     assert sum(case["upstream_length"] == "long" for case in selected) == 3
+
+
+def test_freeze_redistributes_unavoidable_exact_fit_category_shortfall():
+    data = rows()
+    scarce = CATEGORIES[4]
+    # Leave six exact-fit rows in the scarce category.  The pilot remains 60
+    # items and distributes the four missing slots across categories with
+    # spare eligible rows instead of truncating evidence.
+    data = [row for row in data if row["domain"] != scarce or int(row["_id"].rsplit("-", 1)[1]) < 6]
+    cases = freeze_sample(data, source_tokenizer=Tok(), target_tokenizer=Tok(), seed=3)
+    counts = {cat: sum(case["category"] == cat for case in cases) for cat in CATEGORIES}
+    assert len(cases) == 60
+    assert counts[scarce] == 6
+    assert sorted(counts.values()) == [6, 10, 11, 11, 11, 11]
 
 
 def test_parser_is_greedy_a_to_d_only():
