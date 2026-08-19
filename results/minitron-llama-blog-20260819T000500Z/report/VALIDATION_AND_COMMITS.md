@@ -41,7 +41,7 @@ Tests ran on `ubuntu@192.222.53.114` with `/home/ubuntu/kv_cache/research/kv-tra
 - `9c1315a` final RULER artifacts
 - `372a28a` final LongBench v2 pilot artifacts
 - `573d85b` final TTFT and cost artifacts
-- `fd7b55b` protocol-aware blog report implementation
+- `fd7b55b`, `c51bfc4` protocol-aware blog reporting and reproducible execution notes
 - `0efcec9` final blog report and machine-readable summary
 
 Only campaign-related files were staged in these result commits. Concurrent unrelated experiment artifacts remained uncommitted by this work.

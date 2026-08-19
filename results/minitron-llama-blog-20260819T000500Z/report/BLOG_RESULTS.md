@@ -11,11 +11,23 @@ Conclusion: **inconclusive**
 - `mapped` in RULER and LongBench raw artifacts is the ridge-only baseline. `optimized_mapped` is the stable learned-candidate name.
 - Because a validity control failed, all RULER recall numbers are descriptive and cannot establish mapper acceptance.
 
+**Decision: INCONCLUSIVE. Do not accept the optimized mapper from this campaign. The timing result is positive above roughly 3.1K prefix tokens, but recall validity failed and the 60-item LongBench pilot did not establish quality non-inferiority.**
+
+## Frozen amendments and execution notes
+
+- Before final RULER inference, the outcome-blind position allocation was amended from 7/7/6 to 7 early, 6 middle, and 7 late cases per task-length cell. The public selector assigns both edge bins the extra cases. The final frozen set contains 240 cases and uses exact tokenized answer-atom positions.
+- The shuffled-cache control was corrected before the final run to keep position-encoded keys fixed while independently permuting values. Earlier joint key/value permutation outputs were excluded because that operation is attention-permutation invariant.
+- Before LongBench evaluation, exact-fit scarcity forced an outcome-blind category allocation of 13/13/13/13/6/2 rather than 10 per category. The 60 retained prompts all fit both pinned tokenizers without benchmark-evidence truncation. There are 26 short and 34 medium cases, with 10,685 to 64,788 tokens.
+- The final LongBench protocol superseded the earlier free-form 8-token proposal with constrained one-token greedy A/B/C/D decoding. Therefore malformed-answer and generation-truncation rates are structurally zero and should not be interpreted as an independent robustness result.
+- RULER resumed once after 504 complete rows. Final evaluation used exactly 1,440 unique rows, 240 for each of six arms. Partial invalid attempts were excluded.
+- The TTFT producer retains the historical schema label qwen3-4b-split-gpu-ttft-cost/v1. This is a naming defect only. The artifact embeds the pinned Llama source and target IDs and revisions, and all six measured cells use those checkpoints.
+
 ## Provenance
 
 | Role | Path | SHA256 | Bytes |
 |---|---|---|---:|
 | protocol | `results/minitron-llama-blog-20260819T000500Z/frozen/campaign-protocol.json` | `b7423f8e5b1381116583f6dd7ff558b04cf95b812ebd97916f89f29e89c8163d` | 5347 |
+| notes | `results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json` | `837b682c670069726cdcf29c99d7afeb1cf4499a172018b1ae81af42950f3e3d` | 1922 |
 | audit | `results/minitron-llama-blog-20260819T000500Z/audit/candidate-audit.json` | `eb851833641e2dfaae2d320e9819bc0d45f54fd838a627979d8c89ca486e3df0` | 146681 |
 | ruler_eval | `results/minitron-llama-blog-20260819T000500Z/ruler/final/evaluation.json` | `a900f2e1e68ce747a45c690916d32be5b4d6615dec7232600a6ce0fbee101d0f` | 1140336 |
 | ruler_acceptance | `results/minitron-llama-blog-20260819T000500Z/ruler/final/acceptance.json` | `bb4bcfe8deb35d239d78395bdcbdac710f7b7df7f9c16fbb35146cb567785aa9` | 11209 |
@@ -524,5 +536,5 @@ Dollar estimates assume **$3.5 per H100-hour**. Measured timing, GPU-seconds, tr
 The complete model download, case generation, evaluation, scoring, hashing, and validation commands are in `../REPRODUCE.md`.
 
 ```bash
-python -m research.router.research.real_kv_transfer.campaign_report --protocol-json results/minitron-llama-blog-20260819T000500Z/frozen/campaign-protocol.json --audit-json results/minitron-llama-blog-20260819T000500Z/audit/candidate-audit.json --ruler-eval-json results/minitron-llama-blog-20260819T000500Z/ruler/final/evaluation.json --ruler-acceptance-json results/minitron-llama-blog-20260819T000500Z/ruler/final/acceptance.json --longbench-json results/minitron-llama-blog-20260819T000500Z/longbench/final/report.json --ttft-cost-json results/minitron-llama-blog-20260819T000500Z/ttft/final/ttft-cost.json --summary-out results/minitron-llama-blog-20260819T000500Z/report/campaign-summary.json --markdown-out results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md --manifest-out results/minitron-llama-blog-20260819T000500Z/report/report-manifest.json
+python -m research.router.research.real_kv_transfer.campaign_report --protocol-json results/minitron-llama-blog-20260819T000500Z/frozen/campaign-protocol.json --notes-json results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json --audit-json results/minitron-llama-blog-20260819T000500Z/audit/candidate-audit.json --ruler-eval-json results/minitron-llama-blog-20260819T000500Z/ruler/final/evaluation.json --ruler-acceptance-json results/minitron-llama-blog-20260819T000500Z/ruler/final/acceptance.json --longbench-json results/minitron-llama-blog-20260819T000500Z/longbench/final/report.json --ttft-cost-json results/minitron-llama-blog-20260819T000500Z/ttft/final/ttft-cost.json --summary-out results/minitron-llama-blog-20260819T000500Z/report/campaign-summary.json --markdown-out results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md --manifest-out results/minitron-llama-blog-20260819T000500Z/report/report-manifest.json
 ```

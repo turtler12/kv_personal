@@ -151,7 +151,31 @@
     }
   },
   "conclusion": "inconclusive",
-  "generated_at": "2026-08-19T01:40:29.281560+00:00",
+  "decision": {
+    "confidence": "high",
+    "mapper_accepted": false,
+    "outcome": "inconclusive",
+    "positive_findings": [
+      "Descriptive optimized RULER exact-set F1 is 0.929119 versus 0.860893 native, with paired delta 0.068226 and 95% CI [0.034648, 0.106098].",
+      "Optimized p50 TTFT is faster than native at 4K, 8K, and 16K, with 11.129, 49.846, and 124.478 milliseconds saved.",
+      "Optimized active-compute cost crosses below native at an interpolated 3109.19 prefix tokens under the $3.50/H100-hour assumption."
+    ],
+    "prohibited_claims": [
+      "Do not claim recall acceptance from descriptive RULER F1.",
+      "Do not claim LongBench quality non-inferiority from this pilot.",
+      "Do not present mapping-only or residual-only latency as end-to-end savings."
+    ],
+    "reasons": [
+      "RULER acceptance is invalid_experiment because native and candidate generation truncation exceeded the frozen 1% gate.",
+      "Two critical RULER task-context confidence intervals crossed the frozen -0.10 non-inferiority margin.",
+      "The 60-item LongBench v2 pilot optimized-minus-native accuracy delta is -0.083333 with 95% CI [-0.216667, 0.066667]."
+    ]
+  },
+  "final_validation": {
+    "path": "report/FINAL_VALIDATION.json",
+    "status": "validated"
+  },
+  "generated_at": "2026-08-19T01:42:48.012326+00:00",
   "longbench": {
     "available": true,
     "by_category": [
@@ -468,6 +492,18 @@
       }
     ]
   },
+  "notes": {
+    "decision": "Decision: INCONCLUSIVE. Do not accept the optimized mapper from this campaign. The timing result is positive above roughly 3.1K prefix tokens, but recall validity failed and the 60-item LongBench pilot did not establish quality non-inferiority.",
+    "items": [
+      "Before final RULER inference, the outcome-blind position allocation was amended from 7/7/6 to 7 early, 6 middle, and 7 late cases per task-length cell. The public selector assigns both edge bins the extra cases. The final frozen set contains 240 cases and uses exact tokenized answer-atom positions.",
+      "The shuffled-cache control was corrected before the final run to keep position-encoded keys fixed while independently permuting values. Earlier joint key/value permutation outputs were excluded because that operation is attention-permutation invariant.",
+      "Before LongBench evaluation, exact-fit scarcity forced an outcome-blind category allocation of 13/13/13/13/6/2 rather than 10 per category. The 60 retained prompts all fit both pinned tokenizers without benchmark-evidence truncation. There are 26 short and 34 medium cases, with 10,685 to 64,788 tokens.",
+      "The final LongBench protocol superseded the earlier free-form 8-token proposal with constrained one-token greedy A/B/C/D decoding. Therefore malformed-answer and generation-truncation rates are structurally zero and should not be interpreted as an independent robustness result.",
+      "RULER resumed once after 504 complete rows. Final evaluation used exactly 1,440 unique rows, 240 for each of six arms. Partial invalid attempts were excluded.",
+      "The TTFT producer retains the historical schema label qwen3-4b-split-gpu-ttft-cost/v1. This is a naming defect only. The artifact embeds the pinned Llama source and target IDs and revisions, and all six measured cells use those checkpoints."
+    ],
+    "schema_version": "minitron-llama-blog-execution-notes/v1"
+  },
   "protocol": {
     "available": true,
     "cost": {
@@ -578,12 +614,28 @@
       "warmups": 10
     }
   },
+  "protocol_amendments": [
+    {
+      "path": "frozen/campaign-protocol-amendment-001.json",
+      "sha256": "24fd220c1ab37da055d1acece27302ee2e3b85b2f14a62817c5f3a36a1d53d84"
+    },
+    {
+      "path": "frozen/campaign-protocol-amendment-002.json",
+      "sha256": "6c328599c32f9b6c188946483fee826855b9553fd9554a8df72c1b90f38add3c"
+    }
+  ],
   "provenance": [
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/frozen/campaign-protocol.json",
       "role": "protocol",
       "sha256": "b7423f8e5b1381116583f6dd7ff558b04cf95b812ebd97916f89f29e89c8163d",
       "size_bytes": 5347
+    },
+    {
+      "path": "results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json",
+      "role": "notes",
+      "sha256": "837b682c670069726cdcf29c99d7afeb1cf4499a172018b1ae81af42950f3e3d",
+      "size_bytes": 1922
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/audit/candidate-audit.json",
@@ -617,7 +669,7 @@
     }
   ],
   "reproduction_commands": [
-    "python -m research.router.research.real_kv_transfer.campaign_report --protocol-json results/minitron-llama-blog-20260819T000500Z/frozen/campaign-protocol.json --audit-json results/minitron-llama-blog-20260819T000500Z/audit/candidate-audit.json --ruler-eval-json results/minitron-llama-blog-20260819T000500Z/ruler/final/evaluation.json --ruler-acceptance-json results/minitron-llama-blog-20260819T000500Z/ruler/final/acceptance.json --longbench-json results/minitron-llama-blog-20260819T000500Z/longbench/final/report.json --ttft-cost-json results/minitron-llama-blog-20260819T000500Z/ttft/final/ttft-cost.json --summary-out results/minitron-llama-blog-20260819T000500Z/report/campaign-summary.json --markdown-out results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md --manifest-out results/minitron-llama-blog-20260819T000500Z/report/report-manifest.json"
+    "python -m research.router.research.real_kv_transfer.campaign_report --protocol-json results/minitron-llama-blog-20260819T000500Z/frozen/campaign-protocol.json --notes-json results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json --audit-json results/minitron-llama-blog-20260819T000500Z/audit/candidate-audit.json --ruler-eval-json results/minitron-llama-blog-20260819T000500Z/ruler/final/evaluation.json --ruler-acceptance-json results/minitron-llama-blog-20260819T000500Z/ruler/final/acceptance.json --longbench-json results/minitron-llama-blog-20260819T000500Z/longbench/final/report.json --ttft-cost-json results/minitron-llama-blog-20260819T000500Z/ttft/final/ttft-cost.json --summary-out results/minitron-llama-blog-20260819T000500Z/report/campaign-summary.json --markdown-out results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md --manifest-out results/minitron-llama-blog-20260819T000500Z/report/report-manifest.json"
   ],
   "ruler": {
     "available": true,

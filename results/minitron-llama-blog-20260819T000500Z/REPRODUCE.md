@@ -5,7 +5,8 @@ These commands reproduce the frozen Llama 4B to 8B blog campaign on the two-H100
 ```bash
 set -euo pipefail
 export REPO=/home/ubuntu/kv_cache
-export ROOT=/home/ubuntu/kv-runs/minitron-llama-blog-20260819T000500Z
+export INPUT_ROOT=/home/ubuntu/kv-runs/minitron-llama-blog-20260819T000500Z
+export ROOT=/home/ubuntu/kv-runs/minitron-llama-blog-repro-$(date -u +%Y%m%dT%H%M%SZ)
 export PY=/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python
 export PYTHONPATH=$REPO/research:$REPO/research/router
 export HF_HOME=/home/ubuntu/kv-transfer-local/huggingface
@@ -13,10 +14,12 @@ export HF_HUB_CACHE=$HF_HOME/hub
 export TOKENIZERS_PARALLELISM=false
 cd "$REPO"
 
-CONFIG=$ROOT/frozen/fitted-pipeline-config.yaml
+mkdir -p "$ROOT"/{ruler/{official-pool-120,imported-120,frozen,final},longbench/{frozen,final},ttft/final,report}
+
+CONFIG=$INPUT_ROOT/frozen/fitted-pipeline-config.yaml
 PIPELINE_RUN=/home/ubuntu/kv-runs/llama31-minitron-bidirectional-20260817T235930Z/minitron-4b-to-llama-8b/ridge
 RIDGE_MAPPER=$PIPELINE_RUN/fit/mapper-k1.safetensors
-OPTIMIZED=$ROOT/frozen/optimized_mapped-checkpoint-step-00120-scale-0.75.pt
+OPTIMIZED=$INPUT_ROOT/frozen/optimized_mapped-checkpoint-step-00120-scale-0.75.pt
 ```
 
 ## Verify frozen provenance
@@ -26,9 +29,9 @@ sha256sum \
   "$REPO/configs/kv-transfer/llama31-minitron-4b-width-to-llama31-8b.yaml" \
   "$REPO/configs/kv-transfer/minitron-4b-to-llama-8b-four-way-sweep-protocol.json" \
   "$CONFIG" "$RIDGE_MAPPER" "$OPTIMIZED" \
-  "$ROOT/frozen/campaign-protocol.json" \
-  "$ROOT/frozen/campaign-protocol-amendment-001.json" \
-  "$ROOT/frozen/campaign-protocol-amendment-002.json"
+  "$INPUT_ROOT/frozen/campaign-protocol.json" \
+  "$INPUT_ROOT/frozen/campaign-protocol-amendment-001.json" \
+  "$INPUT_ROOT/frozen/campaign-protocol-amendment-002.json"
 # Expected key hashes:
 # fitted config: b8ad36fdd5d61d63d02e622b715425e857d0994b07abfec5193bbb2cab504bf0
 # ridge mapper: 52a3880f12ea5907493820fa95cfc9cc766d2afa2877cb8069ffa93bcd586c50
@@ -161,8 +164,9 @@ sha256sum "$ROOT/ttft/final/ttft-cost.json"
 
 ```bash
 "$PY" -m research.real_kv_transfer.campaign_report \
-  --protocol-json "$ROOT/frozen/campaign-protocol.json" \
-  --audit-json "$ROOT/audit/candidate-audit.json" \
+  --protocol-json "$INPUT_ROOT/frozen/campaign-protocol.json" \
+  --notes-json "$INPUT_ROOT/report/execution-notes.json" \
+  --audit-json "$INPUT_ROOT/audit/candidate-audit.json" \
   --ruler-eval-json "$ROOT/ruler/final/evaluation.json" \
   --ruler-acceptance-json "$ROOT/ruler/final/acceptance.json" \
   --longbench-json "$ROOT/longbench/final/report.json" \
@@ -170,7 +174,11 @@ sha256sum "$ROOT/ttft/final/ttft-cost.json"
   --summary-out "$ROOT/report/campaign-summary.json" \
   --markdown-out "$ROOT/report/BLOG_RESULTS.md" \
   --manifest-out "$ROOT/report/report-manifest.json"
-find "$ROOT" -type f -print0 | sort -z | xargs -0 sha256sum > "$ROOT/SHA256SUMS"
+(
+  cd "$ROOT"
+  find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.tmp
+  mv SHA256SUMS.tmp SHA256SUMS
+)
 ```
 
 ## Validation commands

@@ -1,0 +1,118 @@
+{
+  "artifact_sha256": {
+    "audit/candidate-audit.json": "eb851833641e2dfaae2d320e9819bc0d45f54fd838a627979d8c89ca486e3df0",
+    "frozen/campaign-protocol-amendment-001.json": "24fd220c1ab37da055d1acece27302ee2e3b85b2f14a62817c5f3a36a1d53d84",
+    "frozen/campaign-protocol-amendment-002.json": "6c328599c32f9b6c188946483fee826855b9553fd9554a8df72c1b90f38add3c",
+    "frozen/campaign-protocol.json": "b7423f8e5b1381116583f6dd7ff558b04cf95b812ebd97916f89f29e89c8163d",
+    "frozen/fitted-pipeline-config.yaml": "b8ad36fdd5d61d63d02e622b715425e857d0994b07abfec5193bbb2cab504bf0",
+    "longbench/final/report.json": "6ce21280ea723cb93bfa90f52bdb8f83d53d138127ad9fc8d661230d8726e2a9",
+    "longbench/final/results.jsonl": "0c1b5be211f22a766ddd30451ce60dbdf08fabd82940939f60093615357251c4",
+    "longbench/frozen/cases.jsonl": "b9c3b32bd2d6d3c00f00daa2f37e6c131d065e13757c379f3fbef466fe72641c",
+    "ruler/final/acceptance.json": "bb4bcfe8deb35d239d78395bdcbdac710f7b7df7f9c16fbb35146cb567785aa9",
+    "ruler/final/evaluation.json": "a900f2e1e68ce747a45c690916d32be5b4d6615dec7232600a6ce0fbee101d0f",
+    "ruler/final/results.jsonl": "4d8c096adfafa97bd4fa0fd12e7be5551c0efe227810bc0ae4c86eb866c48b3c",
+    "ruler/frozen/cases.jsonl": "e1f6bad8e2378db4eec122ad0aa32b11289f3221fb150e640dfd1f22dacbd770",
+    "ttft/final/ttft-cost.json": "2a466145535e96b0c469e028d5f633b04d07cccc3700daaf8995fffe023ec845"
+  },
+  "checks": {
+    "longbench_arm_counts_60_each": true,
+    "longbench_case_count_60": true,
+    "longbench_malformed_zero": true,
+    "longbench_no_retained_evidence_truncation": true,
+    "longbench_result_count_240": true,
+    "longbench_result_truncation_zero": true,
+    "longbench_rows_unique": true,
+    "optimized_checkpoint_mode_direct_base_scale_075": true,
+    "ruler_acceptance_invalid_not_passed": true,
+    "ruler_arm_counts_240_each": true,
+    "ruler_case_count_240": true,
+    "ruler_complete_required_rows": true,
+    "ruler_result_count_1440": true,
+    "ruler_rows_unique": true,
+    "ruler_token_hash_mismatches_zero": true,
+    "selection_firewall_excludes_final_benchmarks": true,
+    "source_revision_pinned": true,
+    "target_revision_pinned": true,
+    "tokenizer_identity_hash_recorded": true,
+    "ttft_30_repetitions_after_10_warmups": true,
+    "ttft_four_required_methods": true,
+    "ttft_six_required_lengths": true,
+    "ttft_status_complete": true
+  },
+  "counts": {
+    "longbench_by_arm": {
+      "direct": 60,
+      "mapped": 60,
+      "optimized_mapped": 60,
+      "target_native": 60
+    },
+    "longbench_cases": 60,
+    "longbench_results": 240,
+    "longbench_unique_case_arm_pairs": 240,
+    "ruler_by_arm": {
+      "direct": 240,
+      "mapped": 240,
+      "no_context": 240,
+      "optimized_mapped": 240,
+      "shuffled_cache": 240,
+      "target_native": 240
+    },
+    "ruler_cases": 240,
+    "ruler_results": 1440,
+    "ruler_unique_case_arm_pairs": 1440,
+    "ttft_cells": 6
+  },
+  "decision": {
+    "confidence": "high",
+    "mapper_accepted": false,
+    "outcome": "inconclusive",
+    "positive_findings": [
+      "Descriptive optimized RULER exact-set F1 is 0.929119 versus 0.860893 native, with paired delta 0.068226 and 95% CI [0.034648, 0.106098].",
+      "Optimized p50 TTFT is faster than native at 4K, 8K, and 16K, with 11.129, 49.846, and 124.478 milliseconds saved.",
+      "Optimized active-compute cost crosses below native at an interpolated 3109.19 prefix tokens under the $3.50/H100-hour assumption."
+    ],
+    "prohibited_claims": [
+      "Do not claim recall acceptance from descriptive RULER F1.",
+      "Do not claim LongBench quality non-inferiority from this pilot.",
+      "Do not present mapping-only or residual-only latency as end-to-end savings."
+    ],
+    "reasons": [
+      "RULER acceptance is invalid_experiment because native and candidate generation truncation exceeded the frozen 1% gate.",
+      "Two critical RULER task-context confidence intervals crossed the frozen -0.10 non-inferiority margin.",
+      "The 60-item LongBench v2 pilot optimized-minus-native accuracy delta is -0.083333 with 95% CI [-0.216667, 0.066667]."
+    ]
+  },
+  "external_checkpoint_sha256": {
+    "optimized_mapped_packaged_checkpoint": "08823ce07f75815d1b628eebc3a78fea910ffefb3201506938e2458de6b3e32f",
+    "optimized_mapped_source_checkpoint": "cf48109e20114b028d42df4132441dad7b7be28e8d2926fc4e17d19d148f43ca",
+    "optimized_mapped_weights": "f96b7206a72167d12df6c4fe77c382d2243af061949aabcbb637c8ebd4289430",
+    "ridge_mapper_k1": "52a3880f12ea5907493820fa95cfc9cc766d2afa2877cb8069ffa93bcd586c50"
+  },
+  "generated_at_utc": "2026-08-19T01:41:47.441920+00:00",
+  "known_execution_notes": [
+    "RULER resumed once after 504 complete rows. Final artifacts contain exactly 1440 unique case-arm rows.",
+    "LongBench final decoding is constrained single-token A/B/C/D, so malformed and truncation rates are structurally zero.",
+    "The TTFT artifact schema label contains qwen3-4b for historical reasons, while embedded model provenance pins the requested Llama checkpoints."
+  ],
+  "run_id": "minitron-llama-blog-20260819T000500Z",
+  "schema_version": "minitron-llama-blog-final-validation/v1",
+  "status": "validated",
+  "validation_commands": [
+    {
+      "command": "python -m ruff check [campaign report, LongBench runner, TTFT runner, and relevant tests]",
+      "result": "passed"
+    },
+    {
+      "command": "python -m pyright [campaign report, LongBench runner, and TTFT runner]",
+      "result": "0 errors, 0 warnings"
+    },
+    {
+      "command": "pytest -q tests/test_campaign_report.py",
+      "result": "2 passed in 0.02s"
+    },
+    {
+      "command": "pytest -q research/tests/real_kv_transfer research/router/tests/real_kv_transfer",
+      "result": "316 passed in 19.05s"
+    }
+  ]
+}
