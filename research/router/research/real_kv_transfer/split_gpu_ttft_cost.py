@@ -24,7 +24,7 @@ from .latency import PhaseTimingSummary, synchronized_benchmark
 from .mapper import load_mapper_artifact, map_source_cache_to_target_cache, normalise_cache_layers
 from .modeling import QwenRotaryAdapter, load_pinned_checkpoint
 from .pipeline import _decode_boundary
-from .residual_rollout import _apply_residual_to_base, _base_cache, _cache_to_device, load_residual_for_inference, mapper_provenance
+from .residual_rollout import _apply_residual_to_base, _base_cache, _cache_to_device, _source_cache_rope_for_device, load_residual_for_inference, mapper_provenance
 
 DEFAULT_PREFIX_LENGTHS = (128, 512, 2048, 4096, 8192, 16384)
 SCHEMA_VERSION = "qwen3-4b-split-gpu-ttft-cost/v1"
@@ -54,14 +54,22 @@ def _cache_nbytes(cache: Any) -> int:
     return total
 
 
-def _summary(samples_ms: list[float], phase: str, warmups: int) -> dict[str, Any]:
-    return PhaseTimingSummary.from_samples(phase, samples_ms, warmups=warmups).to_dict(include_samples=True)
 
-
-def _dollars_per_1000(gpu_seconds_per_request: float, hourly_price: float, gpu_count: int) -> float:
+def _dollars_per_1000(gpu_seconds_per_request: float, hourly_price: float, gpu_count: int | None = None) -> float:
+    del gpu_count  # Backward-compatible ignored parameter. total GPU-seconds are already summed.
     if hourly_price < 0:
         raise ValueError("hourly price must be non-negative")
-    return gpu_seconds_per_request * float(hourly_price) * int(gpu_count) / 3600.0 * 1000.0
+    return gpu_seconds_per_request * float(hourly_price) / 3600.0 * 1000.0
+
+
+def _gpu_seconds_metrics(source_ms: float, target_ms: float) -> dict[str, float]:
+    source_seconds = max(0.0, float(source_ms)) / 1000.0
+    target_seconds = max(0.0, float(target_ms)) / 1000.0
+    return {
+        "source_gpu_seconds": source_seconds,
+        "target_gpu_seconds": target_seconds,
+        "total_gpu_seconds": source_seconds + target_seconds,
+    }
 
 
 def _add_derived_metrics(cells: list[dict[str, Any]], hourly_price: float) -> None:
@@ -74,9 +82,17 @@ def _add_derived_metrics(cells: list[dict[str, Any]], hourly_price: float) -> No
             p50 = e2e["p50_ms"]
             data["absolute_ms_saved_vs_target_native_p50"] = native - p50
             data["speedup_vs_target_native_p50"] = native / p50 if p50 > 0 else None
-            gpu_seconds = (data.get("source_gpu_ms", 0.0) + data.get("target_gpu_ms", 0.0)) / 1000.0
-            data["total_gpu_seconds_per_request_p50"] = gpu_seconds
-            data["dollars_per_1000_requests"] = _dollars_per_1000(gpu_seconds, hourly_price, 2)
+            source_p50_ms = data.get("source_gpu_p50_ms", data.get("source_gpu_ms", 0.0))
+            target_p50_ms = data.get("target_gpu_p50_ms", data.get("target_gpu_ms", 0.0))
+            source_mean_ms = data.get("source_gpu_mean_ms", source_p50_ms)
+            target_mean_ms = data.get("target_gpu_mean_ms", target_p50_ms)
+            data["gpu_seconds_p50"] = _gpu_seconds_metrics(source_p50_ms, target_p50_ms)
+            data["gpu_seconds_mean"] = _gpu_seconds_metrics(source_mean_ms, target_mean_ms)
+            data["total_gpu_seconds_per_request_p50"] = data["gpu_seconds_p50"]["total_gpu_seconds"]
+            data["total_gpu_seconds_per_request_mean"] = data["gpu_seconds_mean"]["total_gpu_seconds"]
+            data["dollars_per_1000_requests_p50"] = _dollars_per_1000(data["total_gpu_seconds_per_request_p50"], hourly_price)
+            data["dollars_per_1000_requests_mean"] = _dollars_per_1000(data["total_gpu_seconds_per_request_mean"], hourly_price)
+            data["dollars_per_1000_requests"] = data["dollars_per_1000_requests_p50"]
 
 
 def empirical_break_even(cells: list[dict[str, Any]], method: str, metric: str = "absolute_ms_saved_vs_target_native_p50") -> dict[str, Any]:
@@ -163,6 +179,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     target_tokens = torch.tensor([token_ids], device=devices[1], dtype=torch.long)
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
+    mapping_source_rope = _source_cache_rope_for_device(
+        source_model=source.model,
+        target_model=target.model,
+        source_rope=source_rope,
+        target_rope=target_rope,
+        source_device=devices[0],
+        target_device=devices[1],
+    )
     rows: list[dict[str, Any]] = []
 
     def bench(fn: Callable[[], Any], phase: str) -> PhaseTimingSummary:
@@ -173,6 +197,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         tgt_full = target_tokens[:, :prefix_length]
         boundary = target_tokens[:, prefix_length - 1 : prefix_length]
         positions = torch.arange(prefix_length - 1, device=devices[1])
+
+        if torch.cuda.is_available():
+            _synchronize_devices(torch, devices)
+            for device in devices:
+                torch.cuda.reset_peak_memory_stats(device)
 
         def source_prefill() -> Any:
             with torch.inference_mode():
@@ -186,15 +215,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             return _cache_to_device(cache, devices[1])
 
         def ridge_map(cache: Any) -> Any:
-            return map_source_cache_to_target_cache(cache, ridge_mapper, positions=positions, source_rope=source_rope, target_rope=target_rope)
+            return map_source_cache_to_target_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
 
         def direct_map(cache: Any) -> Any:
-            return _base_cache(cache, ridge_mapper, positions=positions, source_rope=source_rope, target_rope=target_rope, base_mode="direct")
+            return _base_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode="direct")
 
         def ridge_nn_map(cache: Any) -> Any:
             assert residual is not None and residual_metadata is not None
-            base = _base_cache(cache, ridge_mapper, positions=positions, source_rope=source_rope, target_rope=target_rope, base_mode=residual_metadata["base_mode"])
-            return _apply_residual_to_base(base, residual, positions=positions, base_mode=residual_metadata["base_mode"], source_rope=source_rope, target_rope=target_rope, source_cache=cache, target_cache=None, feature_mode=residual_metadata["feature_mode"])
+            base = _base_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=residual_metadata["base_mode"])
+            return _apply_residual_to_base(base, residual, positions=positions, base_mode=residual_metadata["base_mode"], source_rope=mapping_source_rope, target_rope=target_rope, source_cache=cache, target_cache=None, feature_mode=residual_metadata["feature_mode"])
 
         def inject(cache: Any) -> Any:
             return _decode_boundary(target.model, boundary, _legacy_cache(cache)).logits[:, -1, :]
@@ -234,19 +263,31 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             timings["ridge_nn_mapping_only"] = bench(lambda: ridge_nn_map(sample_moved), "ridge_nn_mapping_only")
 
         peak = {d: int(torch.cuda.max_memory_allocated(d)) for d in devices}
+        def method_metrics(timing_key: str, *, target_native: bool = False) -> dict[str, Any]:
+            timing = timings[timing_key]
+            source_p50 = 0.0 if target_native else timings["source_prefill"].p50_ms
+            source_mean = 0.0 if target_native else timings["source_prefill"].mean_ms
+            return {
+                "e2e": _summary_dict(timing),
+                "source_gpu_p50_ms": source_p50,
+                "target_gpu_p50_ms": max(0.0, timing.p50_ms - source_p50),
+                "source_gpu_mean_ms": source_mean,
+                "target_gpu_mean_ms": max(0.0, timing.mean_ms - source_mean),
+            }
+
         cell = {
             "prefix_length": prefix_length,
             "transferred_bytes": transferred_bytes,
             "peak_allocated_gpu_memory_bytes": peak,
             "component_timings": {k: _summary_dict(v) for k, v in timings.items() if not k.endswith("_e2e") and k != "target_native"},
             "methods": {
-                "target_native": {"e2e": _summary_dict(timings["target_native"]), "source_gpu_ms": 0.0, "target_gpu_ms": timings["target_native"].p50_ms},
-                "direct": {"e2e": _summary_dict(timings["direct_e2e"]), "source_gpu_ms": timings["source_prefill"].p50_ms, "target_gpu_ms": timings["direct_e2e"].p50_ms - timings["source_prefill"].p50_ms},
-                "mapped_ridge": {"e2e": _summary_dict(timings["mapped_ridge_e2e"]), "source_gpu_ms": timings["source_prefill"].p50_ms, "target_gpu_ms": timings["mapped_ridge_e2e"].p50_ms - timings["source_prefill"].p50_ms},
+                "target_native": method_metrics("target_native", target_native=True),
+                "direct": method_metrics("direct_e2e"),
+                "mapped_ridge": method_metrics("mapped_ridge_e2e"),
             },
         }
         if residual is not None:
-            cell["methods"]["ridge_nn"] = {"e2e": _summary_dict(timings["ridge_nn_e2e"]), "source_gpu_ms": timings["source_prefill"].p50_ms, "target_gpu_ms": timings["ridge_nn_e2e"].p50_ms - timings["source_prefill"].p50_ms}
+            cell["methods"]["ridge_nn"] = method_metrics("ridge_nn_e2e")
         rows.append(cell)
         _add_derived_metrics(rows, args.h100_hourly_price)
         write_json_atomic(args.output, {"schema_version": SCHEMA_VERSION, "status": "running", "cells": rows})
@@ -260,7 +301,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "dtype": dtype_name,
         "warmups": args.warmups,
         "repetitions": args.repetitions,
-        "h100_hourly_price_usd": args.h100_hourly_price,
+        "pricing_assumptions": {"gpu_hourly_price_usd": args.h100_hourly_price, "price_applies_to": "summed GPU-seconds, not multiplied by GPU count", "gpu_count": 2},
         "source_device": devices[0],
         "target_device": devices[1],
         "models": {"source": {"id": cfg.source.model_id, "revision": cfg.source.revision}, "target": {"id": cfg.target.model_id, "revision": cfg.target.revision}},

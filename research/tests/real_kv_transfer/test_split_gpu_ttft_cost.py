@@ -19,8 +19,20 @@ def _cell(prefix: int, native: float, mapped: float) -> dict:
     return {
         "prefix_length": prefix,
         "methods": {
-            "target_native": {"e2e": {"p50_ms": native}, "source_gpu_ms": 0.0, "target_gpu_ms": native},
-            "mapped_ridge": {"e2e": {"p50_ms": mapped}, "source_gpu_ms": 10.0, "target_gpu_ms": mapped - 10.0},
+            "target_native": {
+                "e2e": {"p50_ms": native},
+                "source_gpu_p50_ms": 0.0,
+                "target_gpu_p50_ms": native,
+                "source_gpu_mean_ms": 0.0,
+                "target_gpu_mean_ms": native + 10.0,
+            },
+            "mapped_ridge": {
+                "e2e": {"p50_ms": mapped},
+                "source_gpu_p50_ms": 10.0,
+                "target_gpu_p50_ms": mapped - 10.0,
+                "source_gpu_mean_ms": 12.0,
+                "target_gpu_mean_ms": mapped - 7.0,
+            },
         },
     }
 
@@ -36,7 +48,19 @@ def test_derived_cost_and_speedup_are_separate_from_timings() -> None:
     assert mapped["absolute_ms_saved_vs_target_native_p50"] == 20.0
     assert mapped["speedup_vs_target_native_p50"] == pytest.approx(1.25)
     assert mapped["total_gpu_seconds_per_request_p50"] == pytest.approx(0.08)
-    assert mapped["dollars_per_1000_requests"] == pytest.approx(_dollars_per_1000(0.08, 3.0, 2))
+    assert mapped["gpu_seconds_p50"] == {
+        "source_gpu_seconds": pytest.approx(0.01),
+        "target_gpu_seconds": pytest.approx(0.07),
+        "total_gpu_seconds": pytest.approx(0.08),
+    }
+    assert mapped["total_gpu_seconds_per_request_mean"] == pytest.approx(0.085)
+    assert mapped["dollars_per_1000_requests"] == pytest.approx(_dollars_per_1000(0.08, 3.0))
+    assert mapped["dollars_per_1000_requests_mean"] == pytest.approx(_dollars_per_1000(0.085, 3.0))
+
+
+def test_cost_does_not_double_count_already_summed_gpu_seconds() -> None:
+    assert _dollars_per_1000(1.0, 3.6) == pytest.approx(1.0)
+    assert _dollars_per_1000(1.0, 3.6, 2) == pytest.approx(1.0)
 
 
 def test_empirical_break_even_interpolates_first_crossover() -> None:
