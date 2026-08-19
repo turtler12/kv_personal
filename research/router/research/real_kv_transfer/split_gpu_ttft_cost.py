@@ -103,6 +103,21 @@ def _add_derived_metrics(cells: list[dict[str, Any]], hourly_price: float) -> No
             data["dollars_per_1000_requests_p50"] = _dollars_per_1000(data["total_gpu_seconds_per_request_p50"], hourly_price)
             data["dollars_per_1000_requests_mean"] = _dollars_per_1000(data["total_gpu_seconds_per_request_mean"], hourly_price)
             data["dollars_per_1000_requests"] = data["dollars_per_1000_requests_p50"]
+            reserved_p50 = 2.0 * float(e2e["p50_ms"]) / 1000.0
+            reserved_mean = 2.0 * float(e2e.get("mean_ms", e2e["p50_ms"])) / 1000.0
+            data["active_compute_cost"] = {
+                "total_gpu_seconds_p50": data["total_gpu_seconds_per_request_p50"],
+                "total_gpu_seconds_mean": data["total_gpu_seconds_per_request_mean"],
+                "dollars_per_1000_requests_p50": data["dollars_per_1000_requests_p50"],
+                "dollars_per_1000_requests_mean": data["dollars_per_1000_requests_mean"],
+            }
+            data["reserved_capacity_cost"] = {
+                "reserved_gpu_count": 2,
+                "total_gpu_seconds_p50": reserved_p50,
+                "total_gpu_seconds_mean": reserved_mean,
+                "dollars_per_1000_requests_p50": _dollars_per_1000(reserved_p50, hourly_price),
+                "dollars_per_1000_requests_mean": _dollars_per_1000(reserved_mean, hourly_price),
+            }
 
 
 def empirical_break_even(cells: list[dict[str, Any]], method: str, metric: str = "absolute_ms_saved_vs_target_native_p50") -> dict[str, Any]:
@@ -227,10 +242,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         def ridge_map(cache: Any) -> Any:
             return map_source_cache_to_target_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
 
-        def ridge_nn_map(cache: Any) -> Any:
+        def optimized_base(cache: Any) -> Any:
             assert residual is not None and residual_metadata is not None
-            base = _base_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=residual_metadata["base_mode"])
+            return _base_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=residual_metadata["base_mode"])
+
+        def apply_optimized_residual(base: Any, cache: Any) -> Any:
+            assert residual is not None and residual_metadata is not None
             return _apply_residual_to_base(base, residual, positions=positions, base_mode=residual_metadata["base_mode"], source_rope=mapping_source_rope, target_rope=target_rope, source_cache=cache, target_cache=None, feature_mode=residual_metadata["feature_mode"])
+
+        def optimized_map(cache: Any) -> Any:
+            return apply_optimized_residual(optimized_base(cache), cache)
 
         def inject(cache: Any) -> Any:
             return _decode_boundary(target.model, boundary, _legacy_cache(cache)).logits[:, -1, :]
@@ -249,7 +270,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             transferred_bytes = _cache_nbytes(sample_moved)
             sample_ridge = ridge_map(sample_moved)
             ref = target_native()
-            for name, logits in {"direct": e2e(None), "mapped": inject(sample_ridge), "target_native": ref}.items():
+            for name, logits in {"direct": e2e(None), "ridge_mapped": inject(sample_ridge), "target_native": ref}.items():
                 if logits.shape != ref.shape or not bool(torch.isfinite(logits).all().item()):
                     raise ValueError(f"invalid logits for {name}")
 
@@ -261,13 +282,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "transfer": bench(transfer_only, "transfer"),
             "target_native": bench(target_native, "target_native_e2e"),
             "direct_e2e": bench(lambda: e2e(None), "direct_e2e"),
-            "mapped_e2e": bench(lambda: e2e(ridge_map), "mapped_e2e"),
-            "mapped_mapping_only": bench(lambda: ridge_map(sample_moved), "mapped_mapping_only"),
+            "ridge_mapped_e2e": bench(lambda: e2e(ridge_map), "ridge_mapped_e2e"),
+            "ridge_mapping_only": bench(lambda: ridge_map(sample_moved), "ridge_mapping_only"),
             "injection_target_token": bench(lambda: inject(sample_ridge), "injection_target_token"),
         }
         if residual is not None:
-            timings["optimized_mapped_e2e"] = bench(lambda: e2e(ridge_nn_map), "optimized_mapped_e2e")
-            timings["optimized_mapped_mapping_only"] = bench(lambda: ridge_nn_map(sample_moved), "optimized_mapped_mapping_only")
+            sample_optimized_base = optimized_base(sample_moved)
+            timings["optimized_mapped_e2e"] = bench(lambda: e2e(optimized_map), "optimized_mapped_e2e")
+            timings["optimized_mapped_mapping_only"] = bench(lambda: optimized_map(sample_moved), "optimized_mapped_mapping_only")
+            timings["optimized_residual_only"] = bench(lambda: apply_optimized_residual(sample_optimized_base, sample_moved), "optimized_residual_only")
 
         def measure_peak(fn: Callable[[], Any]) -> dict[str, int]:
             _synchronize_devices(torch, devices)
@@ -280,10 +303,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         method_peaks = {
             "target_native": measure_peak(target_native),
             "direct": measure_peak(lambda: e2e(None)),
-            "mapped": measure_peak(lambda: e2e(ridge_map)),
+            "ridge_mapped": measure_peak(lambda: e2e(ridge_map)),
         }
         if residual is not None:
-            method_peaks["optimized_mapped"] = measure_peak(lambda: e2e(ridge_nn_map))
+            method_peaks["optimized_mapped"] = measure_peak(lambda: e2e(optimized_map))
 
         def method_metrics(timing_key: str, name: str, *, target_native: bool = False) -> dict[str, Any]:
             timing = timings[timing_key]
@@ -306,7 +329,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "methods": {
                 "target_native": method_metrics("target_native", "target_native", target_native=True),
                 "direct": method_metrics("direct_e2e", "direct"),
-                "mapped": method_metrics("mapped_e2e", "mapped"),
+                "ridge_mapped": method_metrics("ridge_mapped_e2e", "ridge_mapped"),
             },
         }
         if residual is not None:
@@ -315,6 +338,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         _add_derived_metrics(rows, args.h100_hourly_price)
         write_json_atomic(args.output, {"schema_version": SCHEMA_VERSION, "status": "running", "cells": rows})
         del sample_out, sample_moved, sample_ridge
+        if residual is not None:
+            del sample_optimized_base
         torch.cuda.empty_cache()
 
     payload = {
@@ -333,7 +358,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "cells": rows,
         "break_even": {m: empirical_break_even(rows, m) for m in rows[0]["methods"] if m != "target_native"},
         "break_even_cost": {m: empirical_break_even(rows, m, metric="gpu_seconds_saved_vs_target_native_mean") for m in rows[0]["methods"] if m != "target_native"},
-        "notes": {"e2e_semantics": "direct/mapped/optimized_mapped include source prefill on source GPU, explicit transfer, mapping where applicable, target cache injection and first target token", "mapping_only_is_component_not_e2e": True, "gpu_time_attribution": "source active time is the separately measured source prefill; target active time is synchronized E2E wall time minus source active time"},
+        "notes": {"e2e_semantics": "direct/ridge_mapped/optimized_mapped include source prefill on source GPU, explicit transfer, mapping where applicable, target cache injection and first target token", "mapping_only_is_component_not_e2e": True, "residual_only_is_component_not_e2e": True, "gpu_time_attribution": "source active time is the separately measured source prefill; target active time is synchronized E2E wall time minus source active time", "cost_views": "active_compute_cost sums attributed active GPU-seconds; reserved_capacity_cost charges both reserved GPUs for E2E wall time"},
     }
     write_json_atomic(args.output, payload)
     return payload

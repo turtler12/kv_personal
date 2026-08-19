@@ -56,6 +56,11 @@ def test_derived_cost_and_speedup_are_separate_from_timings() -> None:
     assert mapped["total_gpu_seconds_per_request_mean"] == pytest.approx(0.085)
     assert mapped["dollars_per_1000_requests"] == pytest.approx(_dollars_per_1000(0.08, 3.0))
     assert mapped["dollars_per_1000_requests_mean"] == pytest.approx(_dollars_per_1000(0.085, 3.0))
+    assert mapped["active_compute_cost"]["total_gpu_seconds_p50"] == pytest.approx(0.08)
+    assert mapped["reserved_capacity_cost"]["total_gpu_seconds_p50"] == pytest.approx(0.16)
+    assert mapped["reserved_capacity_cost"]["dollars_per_1000_requests_p50"] == pytest.approx(
+        _dollars_per_1000(0.16, 3.0)
+    )
 
 
 def test_cost_does_not_double_count_already_summed_gpu_seconds() -> None:
