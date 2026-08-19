@@ -105,6 +105,16 @@ def test_ruler_acceptance_passes_native_equivalent_candidate() -> None:
     assert all(check["passed"] for check in verdict["checks"])
 
 
+def test_ruler_acceptance_reports_direct_baseline() -> None:
+    verdict = build_ruler_acceptance_report(
+        _evaluated(), candidate_variant="direct", thresholds=_thresholds()
+    )
+
+    assert verdict["candidate_variant"] == "direct"
+    assert verdict["outcome"] == "reject"
+    assert verdict["passed"] is False
+
+
 def test_ruler_acceptance_rejects_paired_recall_regression() -> None:
     verdict = build_ruler_acceptance_report(
         _evaluated(degraded_candidate_cases=2), thresholds=_thresholds()

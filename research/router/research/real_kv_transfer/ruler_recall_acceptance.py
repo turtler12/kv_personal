@@ -196,11 +196,10 @@ def build_ruler_acceptance_report(
 
     if not candidate_variant or candidate_variant in {
         "target_native",
-        "direct",
         "no_context",
         "shuffled_cache",
     }:
-        raise ValueError("candidate_variant must name a distinct candidate arm")
+        raise ValueError("candidate_variant must name a non-native evaluated arm")
     limits = thresholds or RulerAcceptanceThresholds()
     variants = _rows_by_variant(report)
     relative = _native_relative_by_variant(report)
