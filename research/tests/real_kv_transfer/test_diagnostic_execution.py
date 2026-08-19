@@ -58,6 +58,17 @@ def test_diagnostic_chunks_reject_final_split_and_skip_excluded_ids():
             split="test",
         )
 
+    final_chunks = de.load_diagnostic_validation_chunks(
+        tokenizer=TinyTokenizer(),
+        dataset_loader=lambda **kwargs: rows,
+        chunk_length=4,
+        count=1,
+        chunk_offset=0,
+        split="test",
+        allow_final_split=True,
+    )
+    assert final_chunks[0].source_dataset_split == "test"
+
     excluded_tokens = tuple(range(4, 8))
     chunks = de.load_diagnostic_validation_chunks(
         tokenizer=TinyTokenizer(),

@@ -129,6 +129,7 @@ def load_diagnostic_validation_chunks(
     count: int,
     chunk_offset: int,
     excluded_ids: set[str] | None = None,
+    allow_final_split: bool = False,
 ) -> list[DiagnosticChunk]:
     """Load fresh disjoint WikiText chunks after ``chunk_offset``.
 
@@ -140,7 +141,12 @@ def load_diagnostic_validation_chunks(
 
     if chunk_length <= 0 or count < 0 or chunk_offset < 0:
         raise ValueError("chunk_length must be positive and count/chunk_offset non-negative")
-    split = validate_dataset_split(split)
+    if allow_final_split:
+        split = str(split).strip()
+        if not split:
+            raise ValueError("dataset split must be non-empty")
+    else:
+        split = validate_dataset_split(split)
     excluded_ids = set(excluded_ids or set())
     if dataset_loader is None:
         from datasets import load_dataset as dataset_loader

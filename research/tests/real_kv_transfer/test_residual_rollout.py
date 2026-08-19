@@ -691,7 +691,8 @@ def test_direct_cache_accepts_split_device_normalized_layers() -> None:
 
     selected = _direct_cache(layers, 2)
 
-    assert selected == layers[:2]
+    assert selected[0] is layers[0]
+    assert selected[1] is layers[2]
 
 
 def test_cross_device_rope_uses_target_for_exact_siblings_and_bridges_width_mismatch() -> None:

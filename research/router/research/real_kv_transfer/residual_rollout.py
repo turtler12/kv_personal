@@ -2090,6 +2090,7 @@ def _load_final_wikitext_samples(
         chunk_length=chunk_length,
         count=count,
         chunk_offset=chunk_offset,
+        allow_final_split=True,
     )
     return [
         (
