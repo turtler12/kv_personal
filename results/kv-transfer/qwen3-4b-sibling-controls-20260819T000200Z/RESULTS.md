@@ -150,6 +150,8 @@ PYTHONPATH=research python -m router.research.real_kv_transfer.split_gpu_ttft_co
 | target_native | late | 121 | 0.7273 | 0.8964 | 0.8884 | 0.9711 | 0.1570 |
 | target_native | middle | 130 | 0.8077 | 0.9472 | 0.9564 | 0.9673 | 0.0615 |
 
+Position slices use each needle's exact tokenized location. A multi-needle case contributes once to every occupied position bin, so slice counts can sum above the 240 unique cases. Frozen selection balance used one outcome-blind representative position per case.
+
 ### Paired native-relative intervals
 
 | Variant | F1 delta | Paired 95% CI | Floor-normalized retention |
@@ -327,9 +329,9 @@ Failed checks:
 
 | Role | Path | SHA-256 |
 |---|---|---|
-| metadata | `/Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/metadata.json` | `b4437dd89cc661744a0193d4b5d364fb12549c6583ddcc31e089d6f2b6bb6087` |
-| ruler_report | `/Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/ruler-report-final.json` | `9da2c818cd557a0cb0ea3f941709aeabb91f961ad4f09c5600f99e14633a3154` |
-| ruler_acceptance_candidate | `/Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/ruler-acceptance-optimized-final.json` | `321ead81d19c662fa7c0acdcff64f45910dd60a199a00c4091850ad9a2f3f2a0` |
-| ruler_acceptance_direct | `/Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/ruler-acceptance-direct-final.json` | `c1b4896c60360841116194a60141ed2caf3ab7f4594251e9b9180e7ea6e71144` |
-| longbench_report | `/Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/longbench-v2-final-report.json` | `bc7a0461167a12308045f500128f158f0b5aca2cd365377e100ead50ce9c00f9` |
-| ttft_cost | `/Users/medha/Desktop/yc/kv_cache/results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/ttft-cost-final.json` | `c185e0ed39c7978ad4e384aeb8ee6070595216e9f88ecc2e3d3eeb01c7106549` |
+| metadata | `results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/metadata.json` | `b4437dd89cc661744a0193d4b5d364fb12549c6583ddcc31e089d6f2b6bb6087` |
+| ruler_report | `results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/ruler-report-final.json` | `9da2c818cd557a0cb0ea3f941709aeabb91f961ad4f09c5600f99e14633a3154` |
+| ruler_acceptance_candidate | `results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/ruler-acceptance-optimized-final.json` | `321ead81d19c662fa7c0acdcff64f45910dd60a199a00c4091850ad9a2f3f2a0` |
+| ruler_acceptance_direct | `results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/ruler-acceptance-direct-final.json` | `c1b4896c60360841116194a60141ed2caf3ab7f4594251e9b9180e7ea6e71144` |
+| longbench_report | `results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/longbench-v2-final-report.json` | `bc7a0461167a12308045f500128f158f0b5aca2cd365377e100ead50ce9c00f9` |
+| ttft_cost | `results/kv-transfer/qwen3-4b-sibling-controls-20260819T000200Z/ttft-cost-final.json` | `c185e0ed39c7978ad4e384aeb8ee6070595216e9f88ecc2e3d3eeb01c7106549` |

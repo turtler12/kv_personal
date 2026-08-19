@@ -22,7 +22,7 @@ cd9339858b54d08474da7e30b2b3bcd324844102f085aba1031bb56697d8cc2b  ./protocols/pr
 e84323ba15f93f198d5b9af28be70a12076ec614e43e7f1932c36718d94673c0  ./protocols/qwen3-4b-sibling-controls-protocol-amendment-004.json
 d920c272220cf091392d0a80b16445f3e078b1eacf709f95dc19a88e81c53cc5  ./protocols/qwen3-4b-sibling-controls-protocol-amendment-005.json
 a83a416f7d0d0d1828977381fc68e88c8a3a0236f9e4ab4e1ac90fbfcd69d437  ./REPRODUCE.md
-1a4fc4819b73f11774955ed8bcd5fc1267d39b8589165e590fbcf86407114172  ./RESULTS.md
+1236ea1f7ef1d92b7444b170725d3fb627cbf225691c4463accc540ab158b236  ./RESULTS.md
 c1b4896c60360841116194a60141ed2caf3ab7f4594251e9b9180e7ea6e71144  ./ruler-acceptance-direct-final.json
 73c96d0e98dbd5e0d435cb9ece6ffb4bca53a137b4f611245146472fc64e5242  ./ruler-acceptance-mapped-final.json
 321ead81d19c662fa7c0acdcff64f45910dd60a199a00c4091850ad9a2f3f2a0  ./ruler-acceptance-optimized-final.json
@@ -32,5 +32,5 @@ d15729e0134a375885a89819dcdce086a4ee1c21716e5ce3bf36d89f4399f49b  ./ruler-case-h
 d9617ac4991cebd410274d52653528b0904451fda1ea5dafccc622aefb3692dd  ./ruler-results-final.jsonl
 e99110364c1cb33a94fbcf46bc30d3d1e649bce036baca3a0fd3f623b50e6d41  ./ruler-scored-final.jsonl
 318bd73e08d391189450dc2caae4e2c8baa960f4402132cbe494a80cade47326  ./ruler-selection-balanced-atoms-v2.json
-e898cb1e303744384a75ae71029a7e94545d4e1096379ff1f7107d87b8198fa7  ./summary.json
+a638f96a568a9543e5895de006956ebba76b4627eed12507efd6eb8c047632ee  ./summary.json
 c185e0ed39c7978ad4e384aeb8ee6070595216e9f88ecc2e3d3eeb01c7106549  ./ttft-cost-final.json
