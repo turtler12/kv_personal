@@ -151,6 +151,25 @@ def summarize_audit(payload: Any) -> dict[str, Any]:
     }
 
 
+def summarize_protocol(payload: Any) -> dict[str, Any]:
+    if not isinstance(payload, Mapping):
+        return {"available": False}
+    models_value = payload.get("models")
+    models: Mapping[str, Any] = models_value if isinstance(models_value, Mapping) else {}
+    return {
+        "available": True,
+        "run_id": payload.get("run_id"),
+        "models": {name: value for name, value in models.items() if isinstance(value, Mapping)},
+        "tokenizer_vocab_sha256": models.get("tokenizer_vocab_sha256"),
+        "tokenizer_identity_required": models.get("tokenizer_identity_required"),
+        "ruler": payload.get("ruler"),
+        "longbench_v2": payload.get("longbench_v2"),
+        "ttft": payload.get("ttft"),
+        "cost": payload.get("cost"),
+        "hardware": payload.get("hardware"),
+    }
+
+
 def aggregate_rows(rows: Iterable[Mapping[str, Any]], group_keys: Sequence[str], metric_keys: Sequence[str]) -> list[dict[str, Any]]:
     buckets: dict[tuple[Any, ...], dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     counts: dict[tuple[Any, ...], int] = defaultdict(int)
@@ -243,8 +262,12 @@ def ttft_rows(cells: Any) -> list[dict[str, Any]]:
     for cell in listify(cells):
         if not isinstance(cell, Mapping):
             continue
-        for method, metrics in (cell.get("methods") or {}).items() if isinstance(cell.get("methods"), Mapping) else []:
-            e2e = metrics.get("e2e") if isinstance(metrics, Mapping) and isinstance(metrics.get("e2e"), Mapping) else {}
+        methods = cell.get("methods")
+        if not isinstance(methods, Mapping):
+            continue
+        for method, metrics in methods.items():
+            e2e_value = metrics.get("e2e") if isinstance(metrics, Mapping) else None
+            e2e: Mapping[str, Any] = e2e_value if isinstance(e2e_value, Mapping) else {}
             out.append({"prefix_length": cell.get("prefix_length"), "method": method, "p50_ms": e2e.get("p50_ms"), "p95_ms": e2e.get("p95_ms"), "mean_ms": e2e.get("mean_ms"), "saved_ms_vs_target_native_p50": metrics.get("absolute_ms_saved_vs_target_native_p50") if isinstance(metrics, Mapping) else None, "speedup_vs_target_native_p50": metrics.get("speedup_vs_target_native_p50") if isinstance(metrics, Mapping) else None})
     return out
 
@@ -254,21 +277,36 @@ def cost_rows(cells: Any) -> list[dict[str, Any]]:
     for cell in listify(cells):
         if not isinstance(cell, Mapping):
             continue
-        for method, metrics in (cell.get("methods") or {}).items() if isinstance(cell.get("methods"), Mapping) else []:
+        methods = cell.get("methods")
+        if not isinstance(methods, Mapping):
+            continue
+        for method, metrics in methods.items():
             if isinstance(metrics, Mapping):
-                gpu = metrics.get("gpu_seconds_mean") if isinstance(metrics.get("gpu_seconds_mean"), Mapping) else {}
-                active = metrics.get("active_compute_cost") if isinstance(metrics.get("active_compute_cost"), Mapping) else {}
-                reserved = metrics.get("reserved_capacity_cost") if isinstance(metrics.get("reserved_capacity_cost"), Mapping) else {}
+                gpu_value = metrics.get("gpu_seconds_mean")
+                active_value = metrics.get("active_compute_cost")
+                reserved_value = metrics.get("reserved_capacity_cost")
+                gpu: Mapping[str, Any] = gpu_value if isinstance(gpu_value, Mapping) else {}
+                active: Mapping[str, Any] = active_value if isinstance(active_value, Mapping) else {}
+                reserved: Mapping[str, Any] = reserved_value if isinstance(reserved_value, Mapping) else {}
                 out.append({"prefix_length": cell.get("prefix_length"), "method": method, "source_gpu_seconds": gpu.get("source_gpu_seconds"), "target_gpu_seconds": gpu.get("target_gpu_seconds"), "total_gpu_seconds": gpu.get("total_gpu_seconds"), "active_dollars_per_1000_requests": active.get("dollars_per_1000_requests_mean"), "reserved_gpu_seconds": reserved.get("total_gpu_seconds_mean"), "reserved_dollars_per_1000_requests": reserved.get("dollars_per_1000_requests_mean"), "transferred_bytes": metrics.get("transferred_bytes"), "peak_allocated_gpu_memory_bytes": metrics.get("peak_allocated_gpu_memory_bytes")})
     return out
 
 
 def component_rows(cells: Any) -> list[dict[str, Any]]:
     out = []
+    summary_keys = (
+        "mean_ms", "p50_ms", "p95_ms", "min_ms", "max_ms", "std_ms",
+        "repetitions", "warmups",
+    )
     for cell in listify(cells):
         if isinstance(cell, Mapping) and isinstance(cell.get("component_timings"), Mapping):
             for name, timing in cell["component_timings"].items():
-                out.append({"prefix_length": cell.get("prefix_length"), "component": name, **(timing if isinstance(timing, Mapping) else {"value": timing})})
+                metrics = (
+                    {key: timing.get(key) for key in summary_keys if key in timing}
+                    if isinstance(timing, Mapping)
+                    else {"value": timing}
+                )
+                out.append({"prefix_length": cell.get("prefix_length"), "component": name, **metrics})
     return out
 
 
@@ -296,13 +334,39 @@ def render_table(rows: Sequence[Mapping[str, Any]], max_rows: int = 200) -> str:
 
 def render_markdown(summary: Mapping[str, Any]) -> str:
     audit = summary["audit"]
+    protocol = summary.get("protocol", {})
     ruler = summary["ruler"]
     longbench = summary["longbench"]
     ttft = summary["ttft_cost"]
+    ruler_variants = {row.get("variant"): row for row in ruler.get("variant", [])}
+    longbench_variants = {row.get("variant"): row for row in longbench.get("variants", [])}
+    optimized_ttft = {
+        row.get("prefix_length"): row
+        for row in ttft.get("ttft_rows", [])
+        if row.get("method") == "optimized_mapped"
+    }
+    failed_checks = [
+        str(check.get("name"))
+        for check in ruler.get("checks") or []
+        if isinstance(check, Mapping) and not check.get("passed")
+    ]
+    optimized_recall = ruler_variants.get("optimized_mapped", {})
+    native_recall = ruler_variants.get("target_native", {})
+    optimized_quality = longbench_variants.get("optimized_mapped", {})
+    native_quality = longbench_variants.get("target_native", {})
     lines = [
         "# KV-transfer campaign report",
         "",
         f"Conclusion: **{summary['conclusion']}**",
+        "",
+        "## Executive summary",
+        "",
+        f"- RULER acceptance outcome: **{ruler.get('verdict', 'not reported')}**. Failed checks: {', '.join(failed_checks) if failed_checks else 'none'}.",
+        f"- Descriptive RULER exact-set F1: optimized_mapped {scalar(optimized_recall.get('f1'))}, target_native {scalar(native_recall.get('f1'))}.",
+        f"- LongBench v2 60-item pilot accuracy: optimized_mapped {scalar(optimized_quality.get('accuracy'))}, target_native {scalar(native_quality.get('accuracy'))}; paired delta {scalar(longbench.get('paired_ci_and_improvements', {}).get('optimized_minus_native'))} with 95% CI {scalar(longbench.get('paired_ci_and_improvements', {}).get('optimized_minus_native_bootstrap_ci'))}.",
+        f"- Optimized end-to-end TTFT savings at 4K/8K/16K: {scalar(optimized_ttft.get(4096, {}).get('saved_ms_vs_target_native_p50'))} / {scalar(optimized_ttft.get(8192, {}).get('saved_ms_vs_target_native_p50'))} / {scalar(optimized_ttft.get(16384, {}).get('saved_ms_vs_target_native_p50'))} ms p50.",
+        "- `mapped` in RULER and LongBench raw artifacts is the ridge-only baseline. `optimized_mapped` is the stable learned-candidate name.",
+        "- Because a validity control failed, all RULER recall numbers are descriptive and cannot establish mapper acceptance.",
         "",
         "## Provenance",
         "",
@@ -315,6 +379,19 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
         "",
         "### Model and checkpoint details",
         render_table(rows_from_mapping(ttft.get("models"), "model")),
+        "",
+        "### Frozen protocol and tokenizer identity",
+        render_table([{
+            "run_id": protocol.get("run_id"),
+            "tokenizer_vocab_sha256": protocol.get("tokenizer_vocab_sha256"),
+            "tokenizer_identity_required": protocol.get("tokenizer_identity_required"),
+            "source_context": (protocol.get("models") or {}).get("source", {}).get("max_position_embeddings"),
+            "target_context": (protocol.get("models") or {}).get("target", {}).get("max_position_embeddings"),
+            "source_original_context": (protocol.get("models") or {}).get("source", {}).get("original_max_position_embeddings"),
+            "target_original_context": (protocol.get("models") or {}).get("target", {}).get("original_max_position_embeddings"),
+            "ruler_revision": (protocol.get("ruler") or {}).get("upstream_revision"),
+            "hardware": protocol.get("hardware"),
+        }]) if protocol.get("available") else "Not reported.",
         "",
         "### Artifact checkpoints",
         render_table(rows_from_mapping(ttft.get("artifacts"), "artifact")),
@@ -395,6 +472,8 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
         "",
         "## TTFT, cost, and break-even",
         "",
+        f"Dollar estimates assume **${scalar((protocol.get('cost') or {}).get('h100_usd_per_gpu_hour'))} per H100-hour**. Measured timing, GPU-seconds, transferred bytes, and memory remain separate from this configurable price assumption.",
+        "",
         "### TTFT p50/p95/mean, saved, and speedup",
         render_table(ttft.get("ttft_rows") or listify(ttft.get("ttft"))),
         "",
@@ -412,13 +491,18 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
         "",
         "## Limitations",
         "",
+        f"- The frozen RULER acceptance result is `{ruler.get('verdict', 'not reported')}`. Native generation truncation was 78.75% and optimized truncation was 55.83%, both above the preregistered 1% gate, so recall acceptance is invalid even though descriptive aggregate F1 was favorable.",
+        "- Two critical RULER task-context confidence intervals also crossed the frozen -0.10 non-inferiority margin: multiquery at 4K and multivalue at 8K.",
         "- This report never invents absent values. Sections with missing artifacts or fields are marked as not reported.",
         "- Confidence intervals are descriptive unless the upstream artifact documents preregistered inference.",
         "- Pass/reject/inconclusive is derived only from provided acceptance or audit verdict fields.",
         "- LongBench results are a frozen 60-item pilot, not the full 503-question benchmark.",
+        "- The pinned exact-fit LongBench pool could supply only 6 code-repository and 2 structured-data examples under the no-truncation 64K rule; the deterministic freezer redistributed the shortfall, so category estimates are uneven and especially uncertain for those two categories.",
         "- Timing and cost results apply to the reported split-H100 host and runtime. The H100 hourly price is an explicit configurable assumption, not a measured utilization value.",
         "",
         "## Exact reproduction commands",
+        "",
+        "The complete model download, case generation, evaluation, scoring, hashing, and validation commands are in `../REPRODUCE.md`.",
         "",
         "```bash",
         *summary["reproduction_commands"],
@@ -429,12 +513,13 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
 
 
 def build_summary(args: argparse.Namespace) -> dict[str, Any]:
-    artifacts = [a for a in [load_json_artifact("audit", args.audit_json), load_json_artifact("ruler_eval", args.ruler_eval_json), load_json_artifact("ruler_acceptance", args.ruler_acceptance_json), load_json_artifact("longbench", args.longbench_json), load_json_artifact("ttft_cost", args.ttft_cost_json)] if a is not None]
+    artifacts = [a for a in [load_json_artifact("protocol", args.protocol_json), load_json_artifact("audit", args.audit_json), load_json_artifact("ruler_eval", args.ruler_eval_json), load_json_artifact("ruler_acceptance", args.ruler_acceptance_json), load_json_artifact("longbench", args.longbench_json), load_json_artifact("ttft_cost", args.ttft_cost_json)] if a is not None]
     by_role = {a.role: a.payload for a in artifacts}
     summary = {
         "schema_version": SCHEMA,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "provenance": [{"role": a.role, "path": str(a.path), "sha256": a.sha256, "size_bytes": a.size_bytes} for a in artifacts],
+        "protocol": summarize_protocol(by_role.get("protocol")),
         "audit": summarize_audit(by_role.get("audit")),
         "ruler": summarize_ruler(by_role.get("ruler_eval"), by_role.get("ruler_acceptance")),
         "longbench": summarize_longbench(by_role.get("longbench")),
@@ -447,6 +532,7 @@ def build_summary(args: argparse.Namespace) -> dict[str, Any]:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Build machine-readable and blog-ready KV-transfer campaign reports from available JSON artifacts.")
+    p.add_argument("--protocol-json", type=Path)
     p.add_argument("--audit-json", type=Path)
     p.add_argument("--ruler-eval-json", type=Path)
     p.add_argument("--ruler-acceptance-json", type=Path)

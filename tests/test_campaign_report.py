@@ -62,7 +62,7 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
         {
             "models": {"source": {"id": "source", "revision": "s1"}, "target": {"id": "target", "revision": "t1"}},
             "artifacts": {"ridge_mapper": {"path": "mapper.pt", "sha256": "abc"}},
-            "cells": [{"prefix_length": 4096, "transferred_bytes": 1024, "component_timings": {"source_prefill": {"p50_ms": 3, "p95_ms": 4, "mean_ms": 3.5}}, "methods": {"target_native": {"e2e": {"p50_ms": 20, "p95_ms": 25, "mean_ms": 21}, "gpu_seconds_mean": {"source_gpu_seconds": 0.0, "target_gpu_seconds": 0.021, "total_gpu_seconds": 0.021}, "active_compute_cost": {"dollars_per_1000_requests_mean": 0.0204}, "reserved_capacity_cost": {"total_gpu_seconds_mean": 0.042, "dollars_per_1000_requests_mean": 0.0408}, "transferred_bytes": 0, "peak_allocated_gpu_memory_bytes": {"cuda:1": 2048}}, "ridge_mapped": {"e2e": {"p50_ms": 12, "p95_ms": 15, "mean_ms": 13}, "absolute_ms_saved_vs_target_native_p50": 8, "speedup_vs_target_native_p50": 1.67, "gpu_seconds_mean": {"source_gpu_seconds": 0.004, "target_gpu_seconds": 0.009, "total_gpu_seconds": 0.013}, "active_compute_cost": {"dollars_per_1000_requests_mean": 0.0126}, "reserved_capacity_cost": {"total_gpu_seconds_mean": 0.026, "dollars_per_1000_requests_mean": 0.0253}, "transferred_bytes": 1024, "peak_allocated_gpu_memory_bytes": {"cuda:0": 1024, "cuda:1": 2048}}}}],
+            "cells": [{"prefix_length": 4096, "transferred_bytes": 1024, "component_timings": {"source_prefill": {"p50_ms": 3, "p95_ms": 4, "mean_ms": 3.5, "samples_ms": [3.0, 4.0]}}, "methods": {"target_native": {"e2e": {"p50_ms": 20, "p95_ms": 25, "mean_ms": 21}, "gpu_seconds_mean": {"source_gpu_seconds": 0.0, "target_gpu_seconds": 0.021, "total_gpu_seconds": 0.021}, "active_compute_cost": {"dollars_per_1000_requests_mean": 0.0204}, "reserved_capacity_cost": {"total_gpu_seconds_mean": 0.042, "dollars_per_1000_requests_mean": 0.0408}, "transferred_bytes": 0, "peak_allocated_gpu_memory_bytes": {"cuda:1": 2048}}, "ridge_mapped": {"e2e": {"p50_ms": 12, "p95_ms": 15, "mean_ms": 13}, "absolute_ms_saved_vs_target_native_p50": 8, "speedup_vs_target_native_p50": 1.67, "gpu_seconds_mean": {"source_gpu_seconds": 0.004, "target_gpu_seconds": 0.009, "total_gpu_seconds": 0.013}, "active_compute_cost": {"dollars_per_1000_requests_mean": 0.0126}, "reserved_capacity_cost": {"total_gpu_seconds_mean": 0.026, "dollars_per_1000_requests_mean": 0.0253}, "transferred_bytes": 1024, "peak_allocated_gpu_memory_bytes": {"cuda:0": 1024, "cuda:1": 2048}}}}],
             "break_even": {"ridge_mapped": {"prefix_length": 2048}},
             "break_even_cost": {"ridge_mapped": {"prefix_length": 2048}},
         },
@@ -99,6 +99,7 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
     assert summary["ttft_cost"]["cost_rows"][1]["transferred_bytes"] == 1024
     assert summary["ttft_cost"]["cost_rows"][1]["source_gpu_seconds"] == 0.004
     assert summary["ttft_cost"]["cost_rows"][1]["active_dollars_per_1000_requests"] == 0.0126
+    assert "samples_ms" not in summary["ttft_cost"]["component_timings"][0]
     assert summary["ruler"]["representative_successes"][0]["case_id"] == "case-1"
     assert len(summary["provenance"]) == 5
     markdown = markdown_out.read_text(encoding="utf-8")
