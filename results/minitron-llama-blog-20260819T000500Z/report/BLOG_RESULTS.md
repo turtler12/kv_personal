@@ -21,13 +21,14 @@ Conclusion: **inconclusive**
 - The final LongBench protocol superseded the earlier free-form 8-token proposal with constrained one-token greedy A/B/C/D decoding. Therefore malformed-answer and generation-truncation rates are structurally zero and should not be interpreted as an independent robustness result.
 - RULER resumed once after 504 complete rows. Final evaluation used exactly 1,440 unique rows, 240 for each of six arms. Partial invalid attempts were excluded.
 - The TTFT producer retains the historical schema label qwen3-4b-split-gpu-ttft-cost/v1. This is a naming defect only. The artifact embeds the pinned Llama source and target IDs and revisions, and all six measured cells use those checkpoints.
+- The active-compute cost view uses synchronized per-stage timing to attribute GPU-seconds, not sampled SM-utilization or power telemetry. The reserved-capacity view separately charges both GPUs for the full end-to-end request interval.
 
 ## Provenance
 
 | Role | Path | SHA256 | Bytes |
 |---|---|---|---:|
 | protocol | `results/minitron-llama-blog-20260819T000500Z/frozen/campaign-protocol.json` | `b7423f8e5b1381116583f6dd7ff558b04cf95b812ebd97916f89f29e89c8163d` | 5347 |
-| notes | `results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json` | `837b682c670069726cdcf29c99d7afeb1cf4499a172018b1ae81af42950f3e3d` | 1922 |
+| notes | `results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json` | `f55e9c3ce6a42260dd38358f8f88083eaab6b9340a339481f78f3f5cd8813d58` | 2164 |
 | audit | `results/minitron-llama-blog-20260819T000500Z/audit/candidate-audit.json` | `eb851833641e2dfaae2d320e9819bc0d45f54fd838a627979d8c89ca486e3df0` | 146681 |
 | ruler_eval | `results/minitron-llama-blog-20260819T000500Z/ruler/final/evaluation.json` | `a900f2e1e68ce747a45c690916d32be5b4d6615dec7232600a6ce0fbee101d0f` | 1140336 |
 | ruler_acceptance | `results/minitron-llama-blog-20260819T000500Z/ruler/final/acceptance.json` | `bb4bcfe8deb35d239d78395bdcbdac710f7b7df7f9c16fbb35146cb567785aa9` | 11209 |

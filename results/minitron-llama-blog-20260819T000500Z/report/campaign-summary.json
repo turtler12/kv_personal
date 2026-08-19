@@ -175,7 +175,7 @@
     "path": "report/FINAL_VALIDATION.json",
     "status": "validated"
   },
-  "generated_at": "2026-08-19T01:42:48.012326+00:00",
+  "generated_at": "2026-08-19T01:45:37.406910+00:00",
   "longbench": {
     "available": true,
     "by_category": [
@@ -500,7 +500,8 @@
       "Before LongBench evaluation, exact-fit scarcity forced an outcome-blind category allocation of 13/13/13/13/6/2 rather than 10 per category. The 60 retained prompts all fit both pinned tokenizers without benchmark-evidence truncation. There are 26 short and 34 medium cases, with 10,685 to 64,788 tokens.",
       "The final LongBench protocol superseded the earlier free-form 8-token proposal with constrained one-token greedy A/B/C/D decoding. Therefore malformed-answer and generation-truncation rates are structurally zero and should not be interpreted as an independent robustness result.",
       "RULER resumed once after 504 complete rows. Final evaluation used exactly 1,440 unique rows, 240 for each of six arms. Partial invalid attempts were excluded.",
-      "The TTFT producer retains the historical schema label qwen3-4b-split-gpu-ttft-cost/v1. This is a naming defect only. The artifact embeds the pinned Llama source and target IDs and revisions, and all six measured cells use those checkpoints."
+      "The TTFT producer retains the historical schema label qwen3-4b-split-gpu-ttft-cost/v1. This is a naming defect only. The artifact embeds the pinned Llama source and target IDs and revisions, and all six measured cells use those checkpoints.",
+      "The active-compute cost view uses synchronized per-stage timing to attribute GPU-seconds, not sampled SM-utilization or power telemetry. The reserved-capacity view separately charges both GPUs for the full end-to-end request interval."
     ],
     "schema_version": "minitron-llama-blog-execution-notes/v1"
   },
@@ -634,8 +635,8 @@
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json",
       "role": "notes",
-      "sha256": "837b682c670069726cdcf29c99d7afeb1cf4499a172018b1ae81af42950f3e3d",
-      "size_bytes": 1922
+      "sha256": "f55e9c3ce6a42260dd38358f8f88083eaab6b9340a339481f78f3f5cd8813d58",
+      "size_bytes": 2164
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/audit/candidate-audit.json",

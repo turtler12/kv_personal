@@ -3,13 +3,13 @@
   "entries": [
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/campaign-summary.json",
-      "sha256": "a3d410fa6db849d25b288a0bbc67dc13f4ce4568cdc18089a312886d2b946ef2",
-      "size_bytes": 522462
+      "sha256": "a1ab35d8f006263a6dcaa91df8e6f4e8625e4ff62102655931625c68047a61a2",
+      "size_bytes": 522706
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md",
-      "sha256": "e84e411cc260d858f8fd51221c9ffb95cf3384de18edecb70d5104d7e4c6c26b",
-      "size_bytes": 67011
+      "sha256": "793849774cd0cebccd9c75c7fe172180b33fef6dcd546464bc61c3b887a29c09",
+      "size_bytes": 67248
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/FINAL_VALIDATION.json",
@@ -18,8 +18,13 @@
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json",
-      "sha256": "837b682c670069726cdcf29c99d7afeb1cf4499a172018b1ae81af42950f3e3d",
-      "size_bytes": 1922
+      "sha256": "f55e9c3ce6a42260dd38358f8f88083eaab6b9340a339481f78f3f5cd8813d58",
+      "size_bytes": 2164
+    },
+    {
+      "path": "results/minitron-llama-blog-20260819T000500Z/report/VALIDATION_AND_COMMITS.md",
+      "sha256": "d0eee6713a98e393d37e72a78251af228ca125b4601f33e1f98963ddbfab4ad4",
+      "size_bytes": 4377
     }
   ]
 }

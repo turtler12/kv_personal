@@ -1,18 +1,27 @@
 # Validation and commit summary
 
+## Requested deliverable index
+
+1. Prior-experiment audit: `../audit/CANDIDATE_AUDIT.md` and `../audit/candidate-audit.json`.
+2. Optimized-parameter justification and checkpoint hashes: the audit artifacts above, plus the frozen protocol and amendments under `../frozen/`.
+3. Raw results, manifests, hashes, and acceptance: `../ruler/`, `../longbench/`, `../ttft/`, `FINAL_VALIDATION.json`, `report-manifest.json`, and the campaign-level `../SHA256SUMS`.
+4. Blog-ready report: `BLOG_RESULTS.md` with provenance, audit, baselines, RULER, LongBench, TTFT, cost, confidence intervals, examples, limitations, and the inconclusive decision.
+5. Exact reproduction commands: `../REPRODUCE.md`, mirrored at `../reproduction/REPRODUCE.md`, using a fresh timestamped output directory.
+6. Code changes, commits, and tests: the sections below.
+
 ## Final artifact validation
 
 - RULER: 1,440 unique `(case_id, variant)` rows, covering 240 frozen cases and six arms with 240 rows per arm. The strict acceptance workflow returned `invalid_experiment`, as recorded rather than overridden.
 - LongBench v2: 240 unique `(case_id, variant)` rows, covering 60 frozen questions and four arms with 60 rows per arm. Malformed-answer and truncation counts were both zero.
 - TTFT and cost: six required prefix-length cells, four arms per cell, 10 warmups and 30 measured repetitions per cell. Output status is `complete`.
-- Hashes: the portable top-level `SHA256SUMS` covers every campaign file other than nested/top-level hash manifests and verifies cleanly.
+- Hashes: the portable top-level `SHA256SUMS` has 49 entries covering every other campaign file, including nested hash manifests, and verifies with zero mismatches. It excludes only itself to avoid a recursive digest.
 
 ## Final test evidence
 
-Tests ran on `ubuntu@192.222.53.114` with `/home/ubuntu/kv_cache/research/kv-transfer/.venv` (Python 3.12.13, torch 2.9.1+cu128, transformers 4.57.3):
+Tests ran on `ubuntu@192.222.53.114` with `/home/ubuntu/kv_cache/research/kv-transfer/.venv` (Python 3.12.14, torch 2.9.1+cu128, transformers 4.57.3):
 
 - Ruff on changed report code and tests: passed.
-- Pyright on `campaign_report.py`: 0 errors, 0 warnings.
+- Pyright on `campaign_report.py`, `longbench_v2_runner.py`, and `split_gpu_ttft_cost.py`: 0 errors, 0 warnings.
 - `tests/test_campaign_report.py`: 2 passed.
 - Complete real-KV-transfer suite plus LongBench workflow regression: 316 passed.
 - Focused RULER acceptance regression: 8 passed.
@@ -43,5 +52,8 @@ Tests ran on `ubuntu@192.222.53.114` with `/home/ubuntu/kv_cache/research/kv-tra
 - `573d85b` final TTFT and cost artifacts
 - `fd7b55b`, `c51bfc4` protocol-aware blog reporting and reproducible execution notes
 - `0efcec9` final blog report and machine-readable summary
+- `f0ab302`, `ee1f3b6` validation/commit summary and finalized deliverable package
+- `6e22551` statically safe long-context cleanup plus final reporting validation
+- `8565b24` final machine-readable verification and refreshed manifests
 
 Only campaign-related files were staged in these result commits. Concurrent unrelated experiment artifacts remained uncommitted by this work.
