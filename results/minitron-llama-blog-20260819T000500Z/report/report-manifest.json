@@ -1,0 +1,15 @@
+{
+  "algorithm": "sha256",
+  "entries": [
+    {
+      "path": "results/minitron-llama-blog-20260819T000500Z/report/campaign-summary.json",
+      "sha256": "8344daf933b45f41098361463907b5faada6a2fad10e554db3dd24aa00bdd25b",
+      "size_bytes": 518547
+    },
+    {
+      "path": "results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md",
+      "sha256": "4a79099bcbf645bf3ac2e29baf6770bce572a9fbc8dd777ae5d1740172ff0f41",
+      "size_bytes": 64921
+    }
+  ]
+}

@@ -161,6 +161,7 @@ sha256sum "$ROOT/ttft/final/ttft-cost.json"
 
 ```bash
 "$PY" -m research.real_kv_transfer.campaign_report \
+  --protocol-json "$ROOT/frozen/campaign-protocol.json" \
   --audit-json "$ROOT/audit/candidate-audit.json" \
   --ruler-eval-json "$ROOT/ruler/final/evaluation.json" \
   --ruler-acceptance-json "$ROOT/ruler/final/acceptance.json" \
