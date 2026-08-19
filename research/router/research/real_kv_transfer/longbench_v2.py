@@ -26,6 +26,7 @@ REPORT_SCHEMA = "kv-transfer-longbench-v2-report/v2"
 UPSTREAM_DATASET = "THUDM/LongBench-v2"
 DEFAULT_UPSTREAM_REVISION = "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9"
 MAX_CONTEXT_TOKENS = 65_536
+MAX_FALLBACK_CHARACTERS = MAX_CONTEXT_TOKENS * 4
 DEFAULT_SEED = 20260819
 PILOT_CASE_COUNT = 60
 CATEGORIES = (
@@ -193,7 +194,12 @@ def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, t
         if len(by_cat[cat]) >= per_category:
             continue
         fallback = sorted(
-            deferred_long.get(cat, []),
+            (
+                row
+                for row in deferred_long.get(cat, [])
+                if len(str(row.get("context", row.get("evidence", row.get("passage", "")))))
+                <= MAX_FALLBACK_CHARACTERS
+            ),
             key=lambda r: (len(str(r.get("context", r.get("evidence", r.get("passage", ""))))), _row_id(r)),
         )
         for r in fallback:
@@ -275,7 +281,7 @@ def write_freeze(cases: Sequence[Mapping[str, Any]], out_dir: Path, *, seed: int
     out_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_jsonl(out_dir / "cases.jsonl", cases)
     ids = [c["id"] for c in cases]
-    atomic_write_json(out_dir / "manifest.json", {"schema_version": "kv-transfer-longbench-v2-freeze/v2", "dataset": UPSTREAM_DATASET, "dataset_revision": dataset_revision, "seed": seed, "preferred_per_category": per_category, "category_counts": dict(sorted(Counter(c["category"] for c in cases).items())), "case_count": len(cases), "ids": ids, "cases_sha256": stable_json_sha256(list(cases)), "ids_sha256": stable_json_sha256(ids)})
+    atomic_write_json(out_dir / "manifest.json", {"schema_version": "kv-transfer-longbench-v2-freeze/v2", "dataset": UPSTREAM_DATASET, "dataset_revision": dataset_revision, "seed": seed, "preferred_per_category": per_category, "max_context_tokens": MAX_CONTEXT_TOKENS, "exact_fit_long_fallback_max_characters": MAX_FALLBACK_CHARACTERS, "category_counts": dict(sorted(Counter(c["category"] for c in cases).items())), "case_count": len(cases), "ids": ids, "cases_sha256": stable_json_sha256(list(cases)), "ids_sha256": stable_json_sha256(ids)})
 
 
 def _answer_for(row: Mapping[str, Any]) -> str | None:
