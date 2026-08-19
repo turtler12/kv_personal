@@ -436,7 +436,6 @@ def _result_row(**kwargs: Any) -> dict[str, Any]:
         "continuation_token_ids": generated,
         "generation_truncated": bool(
             len(generated) == max_new_tokens
-            and max_new_tokens < RULER_TOKENS_TO_GENERATE
             and (
                 not generated
                 or generated[-1]

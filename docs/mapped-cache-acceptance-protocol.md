@@ -72,8 +72,8 @@ injection, decoding, controls, and report generation. It is an integration
 check only. A promotion claim requires the frozen 600-case, 12-cell campaign
 and the acceptance command above. Runs whose generation-truncation validity
 gate fails are not acceptance evidence even when the expected atom is present.
-The runner defaults to RULER's official 128-token generation budget. A lower
-cap is recorded as truncation when generation exhausts it.
+The runner defaults to RULER's official 128-token generation budget. Exhausting
+the configured cap without EOS is recorded as truncation, including at 128.
 
 ## Metrics to record on the same held-out items
 
