@@ -120,7 +120,7 @@ def test_boundary_oracle_is_full_prefill_not_target_cache_reinjection(
     variants = _boundary_variants(
         source,
         target,
-        mapper=object(),  # type: ignore[arg-type]
+        mapper=SimpleNamespace(layer_maps=[object()]),  # type: ignore[arg-type]
         prompt_tokens=prompt,
         source_rope=object(),  # type: ignore[arg-type]
         target_rope=object(),  # type: ignore[arg-type]
