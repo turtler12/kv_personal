@@ -18,8 +18,8 @@ from .residual_rollout import SameLayerLowRankKVResidual, _cache_to_device, _sou
 from .ruler_recall import atomic_write_jsonl, read_jsonl
 from .ruler_recall_runner import _consume_probe, _greedy_generate, _prefill, _require_exact_architecture, token_ids_sha256
 
-REQUIRED_VARIANTS = ("target_native", "mapped", "direct")
-RIDGE_NN_VARIANT = "ridge_nn"
+REQUIRED_VARIANTS = ("target_native", "direct", "ridge_mapped")
+OPTIMIZED_VARIANT = "optimized_mapped"
 
 
 def _encode(tokenizer: Any, text: str) -> list[int]:
@@ -56,7 +56,7 @@ def run_cases(
     if max_new_tokens < 1:
         raise ValueError("max_new_tokens must be positive")
     _require_exact_architecture(source_model, target_model)
-    variants = REQUIRED_VARIANTS + ((RIDGE_NN_VARIANT,) if residual is not None else ())
+    variants = REQUIRED_VARIANTS + ((OPTIMIZED_VARIANT,) if residual is not None else ())
     existing = read_jsonl(results_path) if results_path.exists() else []
     result_by_key = {(str(r["case_id"]), str(r["variant"])): dict(r) for r in existing}
     source_model.eval(); target_model.eval()
@@ -83,17 +83,40 @@ def run_cases(
         native_logits, native_cache = _consume_probe(target_model, probe, target_prefix_cache)
         mapped_layers = map_source_cache_to_target_cache(_cache_to_device(source_cache, target_device), mapper, positions=torch.arange(len(sprefix), device=target_device), source_rope=mapping_source_rope, target_rope=target_rope)
         mapped_cache = tuple((layer.keys, layer.values) for layer in mapped_layers)
-        states = {"target_native": (native_logits, native_cache), "direct": _consume_probe(target_model, probe, source_cache), "mapped": _consume_probe(target_model, probe, mapped_cache)}
+        states = {"target_native": (native_logits, native_cache), "direct": _consume_probe(target_model, probe, source_cache), "ridge_mapped": _consume_probe(target_model, probe, mapped_cache)}
         if residual is not None:
             residual_layers = apply_residual(mapped_layers, residual, positions=torch.arange(len(sprefix), device=target_device), source_rope=target_rope, target_rope=target_rope)
-            states[RIDGE_NN_VARIANT] = _consume_probe(target_model, probe, tuple((l.keys, l.values) for l in residual_layers))
+            states[OPTIMIZED_VARIANT] = _consume_probe(target_model, probe, tuple((l.keys, l.values) for l in residual_layers))
         native_generated = None
         for variant in pending:
             logits, cache = states[variant]
             generated = native_generated if variant == "target_native" and native_generated is not None else _greedy_generate(target_model, logits, cache, tokenizer=target_tokenizer, max_new_tokens=max_new_tokens)
             if variant == "target_native": native_generated = generated
             text = target_tokenizer.decode(generated, skip_special_tokens=True)
-            row = {"schema_version": RESULT_SCHEMA, "case_id": cid, "variant": variant, "generated_text": text, "answer": extract_answer(text), "malformed_answer": extract_answer(text) is None, "decoding": "greedy", "max_new_tokens": max_new_tokens, "prefix_token_count": len(tprefix), "probe_token_count": len(tprobe), "prefix_token_sha256": token_ids_sha256(tprefix), "probe_token_sha256": token_ids_sha256(tprobe), "source_model_id": source_model_id, "source_revision": source_revision, "target_model_id": target_model_id, "target_revision": target_revision, "mapper_path": mapper_path, "mapper_sha256": mapper_sha256, "residual_checkpoint_path": residual_checkpoint_path, "residual_checkpoint_sha256": residual_sha256}
+            row = {"schema_version": RESULT_SCHEMA, "case_id": cid, "variant": variant, "generated_text": text, "answer": extract_answer(text), "malformed_answer": extract_answer(text) is None, "decoding": "greedy", "max_new_tokens": max_new_tokens, "prefix_token_count": len(tprefix), "probe_token_count": len(tprobe), "prefix_token_sha256": token_ids_sha256(tprefix), "probe_token_sha256": token_ids_sha256(tprobe), "source_model_id": source_model_id, "source_revision": source_revision, "target_model_id": target_model_id, "target_revision": target_revision, "mapper_path": mapper_path, "mapper_sha256": mapper_sha256, "residual_checkpoint_path": residual_checkpoint_path, "residual_checkpoint_sha256": residual_sha256, "checkpoint_base_mode": getattr(residual, "base_mode", None) if residual is not None else None, "checkpoint_feature_mode": getattr(residual, "feature_mode", None) if residual is not None else None}
             rows.append(row); result_by_key[(cid, variant)] = row
         atomic_write_jsonl(results_path, rows)
     return rows
+
+
+def run_from_cli_args(args: Any) -> list[dict[str, Any]]:
+    """CLI bridge for the GPU workflow.
+
+    The low-level runner is intentionally exposed as :func:`run_cases` so launch
+    scripts can construct exact model, tokenizer, mapper, RoPE, and optimized
+    checkpoint objects without hiding GPU placement.  The public argparse layer
+    validates all required provenance paths before importing heavyweight GPU
+    dependencies, then fails closed rather than silently changing placement.
+    """
+    if not Path(args.cases).exists():
+        raise FileNotFoundError(args.cases)
+    if not Path(args.ridge_mapper).exists():
+        raise FileNotFoundError(args.ridge_mapper)
+    if not Path(args.optimized_checkpoint).exists():
+        raise FileNotFoundError(args.optimized_checkpoint)
+    raise RuntimeError(
+        "LongBench v2 GPU execution must call longbench_v2_runner.run_cases with "
+        "explicit split-GPU model/tokenizer/mapper/RoPE objects and a checkpoint "
+        "loaded with its declared base_mode/feature_mode. The freeze and score "
+        "CLI subcommands are fully non-GPU and public."
+    )
