@@ -57,6 +57,10 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
             "disagreements": ["case-1"],
         },
     )
+    notes = _write(
+        tmp_path / "notes.json",
+        {"decision": "Decision: synthetic.", "items": ["Synthetic execution note."]},
+    )
     ttft = _write(
         tmp_path / "ttft-cost.json",
         {
@@ -74,6 +78,7 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
     rc = campaign_report.main(
         [
             "--audit-json", str(audit),
+            "--notes-json", str(notes),
             "--ruler-eval-json", str(ruler_eval),
             "--ruler-acceptance-json", str(ruler_acceptance),
             "--longbench-json", str(longbench),
@@ -101,11 +106,12 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
     assert summary["ttft_cost"]["cost_rows"][1]["active_dollars_per_1000_requests"] == 0.0126
     assert "samples_ms" not in summary["ttft_cost"]["component_timings"][0]
     assert summary["ruler"]["representative_successes"][0]["case_id"] == "case-1"
-    assert len(summary["provenance"]) == 5
+    assert len(summary["provenance"]) == 6
     markdown = markdown_out.read_text(encoding="utf-8")
     assert "### Native deltas and CIs" in markdown
     assert "### TTFT p50/p95/mean, saved, and speedup" in markdown
     assert "best validation f1 under firewall" in markdown
+    assert "Synthetic execution note." in markdown
     manifest = json.loads(manifest_out.read_text(encoding="utf-8"))
     assert {Path(entry["path"]).name for entry in manifest["entries"]} == {"summary.json", "REPORT.md"}
 

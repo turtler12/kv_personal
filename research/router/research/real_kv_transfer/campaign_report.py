@@ -354,6 +354,7 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
     native_recall = ruler_variants.get("target_native", {})
     optimized_quality = longbench_variants.get("optimized_mapped", {})
     native_quality = longbench_variants.get("target_native", {})
+    notes = summary.get("notes", {})
     lines = [
         "# KV-transfer campaign report",
         "",
@@ -368,6 +369,17 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
         "- `mapped` in RULER and LongBench raw artifacts is the ridge-only baseline. `optimized_mapped` is the stable learned-candidate name.",
         "- Because a validity control failed, all RULER recall numbers are descriptive and cannot establish mapper acceptance.",
         "",
+    ]
+    if isinstance(notes, Mapping) and isinstance(notes.get("items"), list):
+        lines += [
+            f"**{notes.get('decision', 'Decision: see conclusion above.')}**",
+            "",
+            "## Frozen amendments and execution notes",
+            "",
+            *(f"- {item}" for item in notes["items"]),
+            "",
+        ]
+    lines += [
         "## Provenance",
         "",
         "| Role | Path | SHA256 | Bytes |",
@@ -513,13 +525,14 @@ def render_markdown(summary: Mapping[str, Any]) -> str:
 
 
 def build_summary(args: argparse.Namespace) -> dict[str, Any]:
-    artifacts = [a for a in [load_json_artifact("protocol", args.protocol_json), load_json_artifact("audit", args.audit_json), load_json_artifact("ruler_eval", args.ruler_eval_json), load_json_artifact("ruler_acceptance", args.ruler_acceptance_json), load_json_artifact("longbench", args.longbench_json), load_json_artifact("ttft_cost", args.ttft_cost_json)] if a is not None]
+    artifacts = [a for a in [load_json_artifact("protocol", args.protocol_json), load_json_artifact("notes", args.notes_json), load_json_artifact("audit", args.audit_json), load_json_artifact("ruler_eval", args.ruler_eval_json), load_json_artifact("ruler_acceptance", args.ruler_acceptance_json), load_json_artifact("longbench", args.longbench_json), load_json_artifact("ttft_cost", args.ttft_cost_json)] if a is not None]
     by_role = {a.role: a.payload for a in artifacts}
     summary = {
         "schema_version": SCHEMA,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "provenance": [{"role": a.role, "path": str(a.path), "sha256": a.sha256, "size_bytes": a.size_bytes} for a in artifacts],
         "protocol": summarize_protocol(by_role.get("protocol")),
+        "notes": by_role.get("notes") if isinstance(by_role.get("notes"), Mapping) else {},
         "audit": summarize_audit(by_role.get("audit")),
         "ruler": summarize_ruler(by_role.get("ruler_eval"), by_role.get("ruler_acceptance")),
         "longbench": summarize_longbench(by_role.get("longbench")),
@@ -533,6 +546,7 @@ def build_summary(args: argparse.Namespace) -> dict[str, Any]:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Build machine-readable and blog-ready KV-transfer campaign reports from available JSON artifacts.")
     p.add_argument("--protocol-json", type=Path)
+    p.add_argument("--notes-json", type=Path)
     p.add_argument("--audit-json", type=Path)
     p.add_argument("--ruler-eval-json", type=Path)
     p.add_argument("--ruler-acceptance-json", type=Path)
