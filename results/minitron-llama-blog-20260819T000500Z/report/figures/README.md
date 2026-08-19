@@ -2,6 +2,13 @@
 
 These publication-ready figures visualize the final Llama 4B → 8B KV-transfer campaign across recall, output quality, prefill time, and prefill cost.
 
+## Arm labels
+
+- **Target** directly prefills the full prefix with the final 8B model.
+- **Direct** prefills with the 4B source model and copies its compatible KV cache into the 8B target.
+- **Ridge** prefills with the 4B source model and maps its cache through the fitted ridge transformation.
+- **Source + NN** is the selected learned arm in this campaign: direct 4B cache plus a learned rank-8 residual. A learned arm with a ridge base would instead be labeled **Ridge + NN**.
+
 ## Combined dashboard
 
 ![Four-domain dashboard](four-domain-dashboard.png)
@@ -14,7 +21,7 @@ SVG: [`four-domain-dashboard.svg`](four-domain-dashboard.svg)
 
 SVG: [`01-recall-ruler.svg`](01-recall-ruler.svg)
 
-The optimized candidate had descriptive exact-set F1 of **0.9291**, compared with **0.8609** for target-native, **0.8569** for direct, and **0.8566** for ridge. Optimized-minus-native was **+0.0682**, with paired bootstrap 95% CI **[+0.0346, +0.1061]**. This result is descriptive only because the frozen RULER validity gate failed due to generation truncation.
+The **Source + NN** arm had descriptive exact-set F1 of **0.9291**, compared with **0.8609** for Target, **0.8569** for Direct, and **0.8566** for Ridge. Source + NN minus Target was **+0.0682**, with paired bootstrap 95% CI **[+0.0346, +0.1061]**. This result is descriptive only because the frozen RULER validity gate failed due to generation truncation.
 
 ## 2. Output quality
 
@@ -22,7 +29,7 @@ The optimized candidate had descriptive exact-set F1 of **0.9291**, compared wit
 
 SVG: [`02-output-quality-longbench.svg`](02-output-quality-longbench.svg)
 
-In the 60-item LongBench v2 pilot, target-native scored **25.0%**, direct and optimized scored **16.7%**, and ridge scored **15.0%**. Optimized-minus-native was **−8.33 percentage points**, with paired bootstrap 95% CI **[−21.67, +6.67]**. This pilot did not establish non-inferiority.
+In the 60-item LongBench v2 pilot, Target scored **25.0%**, Direct and Source + NN scored **16.7%**, and Ridge scored **15.0%**. Source + NN minus Target was **−8.33 percentage points**, with paired bootstrap 95% CI **[−21.67, +6.67]**. This pilot did not establish non-inferiority.
 
 ## 3. Prefill time
 
@@ -30,7 +37,7 @@ In the 60-item LongBench v2 pilot, target-native scored **25.0%**, direct and op
 
 SVG: [`03-prefill-time-ttft.svg`](03-prefill-time-ttft.svg)
 
-Optimized end-to-end p50 TTFT saved **11.1 ms at 4K**, **49.8 ms at 8K**, and **124.5 ms at 16K** versus target-native. The interpolated optimized latency break-even was approximately **3,085 prefix tokens**.
+Source + NN end-to-end p50 TTFT saved **11.1 ms at 4K**, **49.8 ms at 8K**, and **124.5 ms at 16K** versus Target. The interpolated Source + NN latency break-even was approximately **3,085 prefix tokens**.
 
 ## 4. Prefill cost
 
@@ -38,7 +45,7 @@ Optimized end-to-end p50 TTFT saved **11.1 ms at 4K**, **49.8 ms at 8K**, and **
 
 SVG: [`04-prefill-cost.svg`](04-prefill-cost.svg)
 
-At the configurable **$3.50 per H100-hour** assumption, optimized active-compute cost was **$0.125 / $0.246 / $0.560 per 1,000 requests** at 4K / 8K / 16K, versus **$0.136 / $0.294 / $0.681** for target-native. The interpolated optimized active-cost break-even was approximately **3,109 prefix tokens**. The second panel separately reports two-GPU reserved-capacity cost.
+At the configurable **$3.50 per H100-hour** assumption, Source + NN active-compute cost was **$0.125 / $0.246 / $0.560 per 1,000 requests** at 4K / 8K / 16K, versus **$0.136 / $0.294 / $0.681** for Target. The interpolated Source + NN active-cost break-even was approximately **3,109 prefix tokens**. The second panel separately reports two-GPU reserved-capacity cost.
 
 ## Sources and reproduction
 

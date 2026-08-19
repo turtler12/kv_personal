@@ -4,6 +4,15 @@
     "Two critical RULER task-context confidence intervals crossed the frozen -0.10 non-inferiority margin.",
     "The 60-item LongBench v2 pilot optimized-minus-native accuracy delta is -0.083333 with 95% CI [-0.216667, 0.066667]."
   ],
+  "display_labels": {
+    "direct": "Direct (copy 4B cache)",
+    "mapped": "Ridge (map 4B cache)",
+    "no_context": "No context control",
+    "optimized_mapped": "Source + NN",
+    "ridge_mapped": "Ridge (map 4B cache)",
+    "shuffled_cache": "Shuffled cache control",
+    "target_native": "Target (8B prefill)"
+  },
   "output_quality": {
     "by_category": [
       {
