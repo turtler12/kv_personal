@@ -74,6 +74,28 @@ def scalar(value: Any) -> str:
     return "`" + json.dumps(value, sort_keys=True) + "`"
 
 
+def listify(value: Any) -> list[Any]:
+    if isinstance(value, list):
+        return value
+    if isinstance(value, Mapping):
+        return [value]
+    return []
+
+
+def rows_from_mapping(mapping: Any, key_name: str = "slice") -> list[dict[str, Any]]:
+    if isinstance(mapping, list):
+        return [dict(r) for r in mapping if isinstance(r, Mapping)]
+    if not isinstance(mapping, Mapping):
+        return []
+    out: list[dict[str, Any]] = []
+    for key, value in mapping.items():
+        if isinstance(value, Mapping):
+            out.append({key_name: key, **value})
+        else:
+            out.append({key_name: key, "value": value})
+    return out
+
+
 def get_path(obj: Any, candidates: Sequence[Sequence[str]]) -> Any:
     for path in candidates:
         cur = obj
@@ -108,18 +130,23 @@ def find_first_mapping(obj: Any, keys: set[str]) -> Mapping[str, Any] | None:
 def summarize_audit(payload: Any) -> dict[str, Any]:
     if not isinstance(payload, Mapping):
         return {"available": False}
-    selected = payload.get("selected") if isinstance(payload.get("selected"), Mapping) else None
-    mapper = selected or find_first_mapping(payload, {"rank", "alpha", "lambda", "ridge_lambda", "layer", "k"}) or {}
-    direct = find_first_mapping(payload, {"direct", "direct_score", "direct_loss"}) or {}
-    ridge = find_first_mapping(payload, {"ridge", "ridge_score", "ridge_loss", "ridge_lambda"}) or {}
+    selected = payload.get("selected") if isinstance(payload.get("selected"), Mapping) else {}
+    ridge_selected = payload.get("ridge_selected") if isinstance(payload.get("ridge_selected"), Mapping) else {}
+    mapper = selected or ridge_selected or find_first_mapping(payload, {"rank", "alpha", "lambda", "ridge_lambda", "layer", "k"}) or {}
+    direct = payload.get("direct_baseline") if isinstance(payload.get("direct_baseline"), Mapping) else find_first_mapping(payload, {"direct", "direct_score", "direct_loss"}) or {}
+    ridge = ridge_selected or find_first_mapping(payload, {"ridge", "ridge_score", "ridge_loss", "ridge_lambda"}) or {}
     conclusion = get_path(payload, [("conclusion",), ("verdict",), ("acceptance", "verdict")])
     return {
         "available": True,
         "campaign_id": get_path(payload, [("campaign_id",), ("campaign", "id"), ("run_id",)]),
         "protocol": get_path(payload, [("protocol",), ("protocol_path",), ("config",)]),
         "selected_mapper_parameters": {k: mapper.get(k) for k in sorted(mapper) if isinstance(k, str) and k in {"rank", "alpha", "lambda", "ridge_lambda", "layer", "layers", "k", "seed", "variant", "adapter"}},
+        "selected": selected,
+        "ridge_selected": ridge_selected,
         "direct_comparison": direct,
         "ridge_comparison": ridge,
+        "justification": payload.get("justification"),
+        "selection_firewall": payload.get("selection_firewall"),
         "reported_conclusion": conclusion,
     }
 
@@ -149,15 +176,20 @@ def aggregate_rows(rows: Iterable[Mapping[str, Any]], group_keys: Sequence[str],
 def summarize_ruler(eval_payload: Any, acceptance_payload: Any) -> dict[str, Any]:
     rows = eval_payload.get("per_example", []) if isinstance(eval_payload, Mapping) else []
     rows = [r for r in rows if isinstance(r, Mapping)]
+    aggregates = eval_payload.get("aggregates", {}) if isinstance(eval_payload, Mapping) and isinstance(eval_payload.get("aggregates"), Mapping) else {}
     acceptance = acceptance_payload if isinstance(acceptance_payload, Mapping) else {}
     return {
         "available": bool(eval_payload or acceptance_payload),
         "verdict": get_path(acceptance, [("verdict",), ("conclusion",), ("accepted",)]),
         "checks": acceptance.get("checks") if isinstance(acceptance.get("checks"), list) else None,
-        "by_task": aggregate_rows(rows, ["variant", "task"], ["f1", "exact_match", "score"]),
-        "by_length": aggregate_rows(rows, ["variant", "context_length"], ["f1", "exact_match", "score"]),
-        "by_position": aggregate_rows(rows, ["variant", "position"], ["f1", "exact_match", "score"]),
+        "variant": rows_from_mapping(aggregates.get("variant")),
+        "by_task": rows_from_mapping(aggregates.get("variant_task")) or aggregate_rows(rows, ["variant", "task"], ["f1", "precision", "recall", "exact_set_match", "hallucinated_count", "missing_count", "exact_match", "score"]),
+        "by_length": rows_from_mapping(aggregates.get("variant_context")) or aggregate_rows(rows, ["variant", "context_length"], ["f1", "precision", "recall", "exact_set_match", "hallucinated_count", "missing_count", "exact_match", "score"]),
+        "by_task_length": rows_from_mapping(aggregates.get("variant_task_context")),
+        "by_position": rows_from_mapping(aggregates.get("variant_position")) or aggregate_rows(rows, ["variant", "position", "position_bin"], ["f1", "precision", "recall", "exact_set_match", "hallucinated_count", "missing_count", "exact_match", "score"]),
+        "by_task_position": rows_from_mapping(aggregates.get("variant_task_position")),
         "native_relative": eval_payload.get("native_relative") if isinstance(eval_payload, Mapping) else None,
+        "validity": eval_payload.get("validity") if isinstance(eval_payload, Mapping) else None,
     }
 
 
@@ -167,10 +199,11 @@ def summarize_longbench(payload: Any) -> dict[str, Any]:
     disagreements = [r for r in rows if r.get("target_native_answer") is not None and r.get("mapped_answer") is not None and r.get("target_native_answer") != r.get("mapped_answer")]
     return {
         "available": isinstance(payload, Mapping),
-        "overall": payload.get("overall") if isinstance(payload, Mapping) else None,
-        "by_category": aggregate_rows(rows, ["variant", "category"], ["correct", "score"]),
-        "by_length": aggregate_rows(rows, ["variant", "length",], ["correct", "score"]),
-        "disagreement_summary": {"n": len(disagreements), "examples": disagreements[:10]},
+        "variants": rows_from_mapping(payload.get("variants"), "variant") if isinstance(payload, Mapping) else [],
+        "by_category": rows_from_mapping(payload.get("category_slices"), "category") if isinstance(payload, Mapping) else aggregate_rows(rows, ["variant", "category"], ["correct", "score"]),
+        "by_length": rows_from_mapping(payload.get("length_slices"), "length") if isinstance(payload, Mapping) else aggregate_rows(rows, ["variant", "length",], ["correct", "score"]),
+        "paired_ci_and_improvements": {k: payload.get(k) for k in ("mapped_minus_native_bootstrap_ci", "optimized_minus_native", "optimized_minus_native_bootstrap_ci", "improvement_over_direct", "improvement_over_mapped") if isinstance(payload, Mapping) and k in payload},
+        "disagreement_summary": {"n": len(payload.get("disagreements", [])) if isinstance(payload, Mapping) and isinstance(payload.get("disagreements"), list) else len(disagreements), "examples": listify(payload.get("disagreements"))[:10] if isinstance(payload, Mapping) and "disagreements" in payload else disagreements[:10]},
     }
 
 
@@ -179,11 +212,49 @@ def summarize_ttft_cost(payload: Any) -> dict[str, Any]:
         return {"available": False}
     return {
         "available": True,
+        "models": payload.get("models"),
+        "artifacts": payload.get("artifacts"),
+        "cells": payload.get("cells") if isinstance(payload.get("cells"), list) else [],
+        "ttft_rows": ttft_rows(payload.get("cells")),
+        "cost_rows": cost_rows(payload.get("cells")),
+        "component_timings": component_rows(payload.get("cells")),
         "ttft": get_path(payload, [("ttft",), ("time_to_first_token",), ("latency",)]),
-        "cost": get_path(payload, [("cost",), ("costs",), ("economics",)]),
+        "cost": get_path(payload, [("cost",), ("costs",), ("economics",), ("pricing_assumptions",)]),
         "break_even": get_path(payload, [("break_even",), ("breakeven",), ("economics", "break_even")]),
+        "break_even_cost": payload.get("break_even_cost"),
         "raw_summary": {k: v for k, v in payload.items() if isinstance(v, (int, float, str, bool, dict, list))},
     }
+
+
+def ttft_rows(cells: Any) -> list[dict[str, Any]]:
+    out = []
+    for cell in listify(cells):
+        if not isinstance(cell, Mapping):
+            continue
+        for method, metrics in (cell.get("methods") or {}).items() if isinstance(cell.get("methods"), Mapping) else []:
+            e2e = metrics.get("e2e") if isinstance(metrics, Mapping) and isinstance(metrics.get("e2e"), Mapping) else {}
+            out.append({"prefix_length": cell.get("prefix_length"), "method": method, "p50_ms": e2e.get("p50_ms"), "p95_ms": e2e.get("p95_ms"), "mean_ms": e2e.get("mean_ms"), "saved_ms_vs_target_native_p50": metrics.get("saved_ms_vs_target_native_p50") if isinstance(metrics, Mapping) else None, "speedup_vs_target_native_p50": metrics.get("speedup_vs_target_native_p50") if isinstance(metrics, Mapping) else None})
+    return out
+
+
+def cost_rows(cells: Any) -> list[dict[str, Any]]:
+    out = []
+    for cell in listify(cells):
+        if not isinstance(cell, Mapping):
+            continue
+        for method, metrics in (cell.get("methods") or {}).items() if isinstance(cell.get("methods"), Mapping) else []:
+            if isinstance(metrics, Mapping):
+                out.append({"prefix_length": cell.get("prefix_length"), "method": method, "active_gpu_seconds": metrics.get("active_gpu_seconds_mean"), "reserved_gpu_seconds": metrics.get("reserved_gpu_seconds_mean"), "active_compute_cost_usd": metrics.get("active_compute_cost_usd_mean"), "reserved_capacity_cost_usd": metrics.get("reserved_capacity_cost_usd_mean"), "transferred_bytes": metrics.get("transferred_bytes"), "peak_allocated_gpu_memory_bytes": metrics.get("peak_allocated_gpu_memory_bytes")})
+    return out
+
+
+def component_rows(cells: Any) -> list[dict[str, Any]]:
+    out = []
+    for cell in listify(cells):
+        if isinstance(cell, Mapping) and isinstance(cell.get("component_timings"), Mapping):
+            for name, timing in cell["component_timings"].items():
+                out.append({"prefix_length": cell.get("prefix_length"), "component": name, **(timing if isinstance(timing, Mapping) else {"value": timing})})
+    return out
 
 
 def conclusion(summary: Mapping[str, Any]) -> str:
@@ -209,10 +280,123 @@ def render_table(rows: Sequence[Mapping[str, Any]], max_rows: int = 50) -> str:
 
 
 def render_markdown(summary: Mapping[str, Any]) -> str:
-    lines = [f"# KV-transfer campaign report", "", f"Conclusion: **{summary['conclusion']}**", "", "## Provenance", "", "| Role | Path | SHA256 | Bytes |", "|---|---|---|---:|"]
+    audit = summary["audit"]
+    ruler = summary["ruler"]
+    longbench = summary["longbench"]
+    ttft = summary["ttft_cost"]
+    lines = [
+        "# KV-transfer campaign report",
+        "",
+        f"Conclusion: **{summary['conclusion']}**",
+        "",
+        "## Provenance",
+        "",
+        "| Role | Path | SHA256 | Bytes |",
+        "|---|---|---|---:|",
+    ]
     for item in summary["provenance"]:
         lines.append(f"| {item['role']} | `{item['path']}` | `{item['sha256']}` | {item['size_bytes']} |")
-    lines += ["", "## Selected mapper parameters", "", render_table([summary["audit"].get("selected_mapper_parameters", {})]), "", "## Direct and ridge comparisons", "", "### Direct", render_table([summary["audit"].get("direct_comparison", {})]), "", "### Ridge", render_table([summary["audit"].get("ridge_comparison", {})]), "", "## RULER", "", f"Acceptance verdict: {scalar(summary['ruler'].get('verdict'))}", "", "### By task", render_table(summary["ruler"].get("by_task") or []), "", "### By length", render_table(summary["ruler"].get("by_length") or []), "", "### By position", render_table(summary["ruler"].get("by_position") or []), "", "## LongBench", "", "### By category", render_table(summary["longbench"].get("by_category") or []), "", "### By length", render_table(summary["longbench"].get("by_length") or []), "", "### Disagreements", "", render_table([summary["longbench"].get("disagreement_summary", {})]), "", "## TTFT, cost, and break-even", "", "### TTFT", render_table([summary["ttft_cost"].get("ttft") or {}]), "", "### Cost", render_table([summary["ttft_cost"].get("cost") or {}]), "", "### Break-even", render_table([summary["ttft_cost"].get("break_even") or {}]), "", "## Confidence intervals", "", "Normal 95% confidence intervals are reported only where at least two numeric synthetic or evaluation observations exist. Missing intervals mean the input artifacts did not report enough numeric observations.", "", "## Limitations", "", "- This report never invents absent values. Sections with missing artifacts or fields are marked as not reported.", "- Confidence intervals are descriptive unless the upstream artifact documents preregistered inference.", "- Pass/reject is derived only from provided acceptance or audit verdict fields.", "", "## Exact reproduction commands", "", "```bash", *summary["reproduction_commands"], "```", ""]
+    lines += [
+        "",
+        "### Model and checkpoint details",
+        render_table(rows_from_mapping(ttft.get("models"), "model")),
+        "",
+        "### Artifact checkpoints",
+        render_table(rows_from_mapping(ttft.get("artifacts"), "artifact")),
+        "",
+        "## Audit selection",
+        "",
+        "### Optimized parameters",
+        render_table([audit.get("selected_mapper_parameters") or audit.get("selected") or audit.get("ridge_selected") or {}]),
+        "",
+        "### Direct baseline",
+        render_table([audit.get("direct_comparison") or {}]),
+        "",
+        "### Ridge selected baseline",
+        render_table([audit.get("ridge_comparison") or {}]),
+        "",
+        f"Justification: {scalar(audit.get('justification'))}",
+        "",
+        f"Selection firewall: {scalar(audit.get('selection_firewall'))}",
+        "",
+        "## RULER evaluation",
+        "",
+        f"Acceptance verdict: {scalar(ruler.get('verdict'))}",
+        "",
+        "### Acceptance checks",
+        render_table(listify(ruler.get("checks"))),
+        "",
+        "### Validity",
+        render_table([ruler.get("validity") or {}]),
+        "",
+        "### Aggregate by variant",
+        render_table(ruler.get("variant") or []),
+        "",
+        "### By task",
+        render_table(ruler.get("by_task") or []),
+        "",
+        "### By length",
+        render_table(ruler.get("by_length") or []),
+        "",
+        "### By task and length",
+        render_table(ruler.get("by_task_length") or []),
+        "",
+        "### By position",
+        render_table(ruler.get("by_position") or []),
+        "",
+        "### By task and position",
+        render_table(ruler.get("by_task_position") or []),
+        "",
+        "### Native deltas and CIs",
+        render_table(listify(ruler.get("native_relative"))),
+        "",
+        "## LongBench pilot",
+        "",
+        "### Variants",
+        render_table(longbench.get("variants") or []),
+        "",
+        "### Category slices",
+        render_table(longbench.get("by_category") or []),
+        "",
+        "### Length slices",
+        render_table(longbench.get("by_length") or []),
+        "",
+        "### Paired CIs and improvements",
+        render_table([longbench.get("paired_ci_and_improvements") or {}]),
+        "",
+        "### Disagreements",
+        render_table([longbench.get("disagreement_summary") or {}]),
+        "",
+        "## TTFT, cost, and break-even",
+        "",
+        "### TTFT p50/p95/mean, saved, and speedup",
+        render_table(ttft.get("ttft_rows") or listify(ttft.get("ttft"))),
+        "",
+        "### Component timings",
+        render_table(ttft.get("component_timings") or []),
+        "",
+        "### Active/reserved cost, memory, and bytes",
+        render_table(ttft.get("cost_rows") or listify(ttft.get("cost"))),
+        "",
+        "### Break-even latency",
+        render_table(rows_from_mapping(ttft.get("break_even"), "method")),
+        "",
+        "### Break-even cost",
+        render_table(rows_from_mapping(ttft.get("break_even_cost"), "method")),
+        "",
+        "## Limitations",
+        "",
+        "- This report never invents absent values. Sections with missing artifacts or fields are marked as not reported.",
+        "- Confidence intervals are descriptive unless the upstream artifact documents preregistered inference.",
+        "- Pass/reject/inconclusive is derived only from provided acceptance or audit verdict fields.",
+        "",
+        "## Exact reproduction commands",
+        "",
+        "```bash",
+        *summary["reproduction_commands"],
+        "```",
+        "",
+    ]
     return "\n".join(lines)
 
 

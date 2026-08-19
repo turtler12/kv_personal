@@ -17,33 +17,56 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
         {
             "campaign_id": "synthetic-campaign",
             "selected": {"rank": 8, "ridge_lambda": 0.01, "seed": 7, "variant": "mapped"},
-            "direct_score": 0.20,
-            "ridge_score": 0.45,
+            "ridge_selected": {"rank": 8, "alpha": 0.5, "checkpoint": "ckpt.pt"},
+            "direct_baseline": {"variant": "direct", "f1": 0.20},
+            "justification": "best validation f1 under firewall",
+            "selection_firewall": {"final_test_seen": False},
             "verdict": "pass",
         },
     )
     ruler_eval = _write(
         tmp_path / "ruler-eval.json",
         {
+            "aggregates": {
+                "variant": [{"variant": "mapped", "f1": 0.9}],
+                "variant_task": [{"variant": "mapped", "task": "niah_single_2", "f1": 0.9, "precision": 1.0, "recall": 0.8}],
+                "variant_context": [{"variant": "mapped", "context_length": 4096, "f1": 0.9}],
+                "variant_task_context": [{"variant": "mapped", "task": "niah_single_2", "context_length": 4096, "f1": 0.9}],
+                "variant_position": [{"variant": "mapped", "position_bin": "late", "f1": 0.8}],
+                "variant_task_position": [{"variant": "mapped", "task": "niah_single_2", "position_bin": "late", "f1": 0.8}],
+            },
             "per_example": [
-                {"variant": "mapped", "task": "niah_single_2", "context_length": 4096, "position": "early", "f1": 1.0},
-                {"variant": "mapped", "task": "niah_single_2", "context_length": 4096, "position": "late", "f1": 0.8},
-                {"variant": "direct", "task": "niah_single_2", "context_length": 4096, "position": "early", "f1": 0.2},
+                {"variant": "mapped", "task": "niah_single_2", "context_length": 4096, "position_bins": ["early"], "f1": 1.0, "precision": 1.0, "recall": 1.0, "exact_set_match": True, "hallucinated_count": 0, "missing_count": 0},
             ],
-            "native_relative": [{"variant": "mapped", "delta_f1": -0.02}],
+            "native_relative": [{"variant": "mapped", "delta_f1": -0.02, "delta_f1_ci": [-0.03, 0.01]}],
+            "validity": {"generation_truncation_gate_passed": True},
         },
     )
     ruler_acceptance = _write(tmp_path / "ruler-acceptance.json", {"verdict": "pass", "checks": [{"name": "synthetic", "passed": True}]})
     longbench = _write(
         tmp_path / "longbench.json",
         {
-            "per_example": [
-                {"variant": "mapped", "category": "reasoning", "length": "8k", "correct": 1, "target_native_answer": "A", "mapped_answer": "B"},
-                {"variant": "mapped", "category": "reasoning", "length": "8k", "correct": 0},
-            ]
+            "variants": {"optimized_mapped": {"accuracy": 0.8, "n": 2}, "target_native": {"accuracy": 0.85, "n": 2}},
+            "category_slices": {"reasoning": {"optimized_mapped": 0.8, "target_native": 0.85}},
+            "length_slices": {"8k": {"optimized_mapped": 0.8, "target_native": 0.85}},
+            "mapped_minus_native_bootstrap_ci": [-0.1, 0.0],
+            "optimized_minus_native": -0.05,
+            "optimized_minus_native_bootstrap_ci": [-0.12, 0.02],
+            "improvement_over_direct": 0.2,
+            "improvement_over_mapped": 0.1,
+            "disagreements": ["case-1"],
         },
     )
-    ttft = _write(tmp_path / "ttft-cost.json", {"ttft": {"mapped_ms": 12.5}, "cost": {"gpu_seconds": 3.0}, "break_even": {"requests": 10}})
+    ttft = _write(
+        tmp_path / "ttft-cost.json",
+        {
+            "models": {"source": {"id": "source", "revision": "s1"}, "target": {"id": "target", "revision": "t1"}},
+            "artifacts": {"ridge_mapper": {"path": "mapper.pt", "sha256": "abc"}},
+            "cells": [{"prefix_length": 4096, "transferred_bytes": 1024, "component_timings": {"source_prefill": {"p50_ms": 3, "p95_ms": 4, "mean_ms": 3.5}}, "methods": {"target_native": {"e2e": {"p50_ms": 20, "p95_ms": 25, "mean_ms": 21}, "active_gpu_seconds_mean": 0.021, "reserved_gpu_seconds_mean": 0.042, "active_compute_cost_usd_mean": 0.00001, "reserved_capacity_cost_usd_mean": 0.00002, "transferred_bytes": 0, "peak_allocated_gpu_memory_bytes": {"cuda:1": 2048}}, "ridge_mapped": {"e2e": {"p50_ms": 12, "p95_ms": 15, "mean_ms": 13}, "saved_ms_vs_target_native_p50": 8, "speedup_vs_target_native_p50": 1.67, "active_gpu_seconds_mean": 0.013, "reserved_gpu_seconds_mean": 0.026, "active_compute_cost_usd_mean": 0.000006, "reserved_capacity_cost_usd_mean": 0.000012, "transferred_bytes": 1024, "peak_allocated_gpu_memory_bytes": {"cuda:0": 1024, "cuda:1": 2048}}}}],
+            "break_even": {"ridge_mapped": {"prefix_length": 2048}},
+            "break_even_cost": {"ridge_mapped": {"prefix_length": 2048}},
+        },
+    )
 
     summary_out = tmp_path / "summary.json"
     markdown_out = tmp_path / "REPORT.md"
@@ -66,10 +89,18 @@ def test_campaign_report_full_synthetic_fixtures(tmp_path: Path) -> None:
     assert summary["schema_version"] == campaign_report.SCHEMA
     assert summary["conclusion"] == "pass"
     assert summary["audit"]["selected_mapper_parameters"]["rank"] == 8
-    assert summary["ruler"]["by_task"][1]["mean_f1"] == 0.9
+    assert summary["audit"]["direct_comparison"]["variant"] == "direct"
+    assert summary["ruler"]["by_task"][0]["precision"] == 1.0
+    assert summary["ruler"]["by_task_length"][0]["context_length"] == 4096
     assert summary["longbench"]["disagreement_summary"]["n"] == 1
+    assert summary["longbench"]["paired_ci_and_improvements"]["improvement_over_direct"] == 0.2
+    assert summary["ttft_cost"]["ttft_rows"][1]["speedup_vs_target_native_p50"] == 1.67
+    assert summary["ttft_cost"]["cost_rows"][1]["transferred_bytes"] == 1024
     assert len(summary["provenance"]) == 5
-    assert "## Limitations" in markdown_out.read_text(encoding="utf-8")
+    markdown = markdown_out.read_text(encoding="utf-8")
+    assert "### Native deltas and CIs" in markdown
+    assert "### TTFT p50/p95/mean, saved, and speedup" in markdown
+    assert "best validation f1 under firewall" in markdown
     manifest = json.loads(manifest_out.read_text(encoding="utf-8"))
     assert {Path(entry["path"]).name for entry in manifest["entries"]} == {"summary.json", "REPORT.md"}
 
