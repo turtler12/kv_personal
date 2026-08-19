@@ -5458,6 +5458,10 @@
     "verdict": "invalid_experiment"
   },
   "schema_version": "kv-transfer-campaign-summary/v1",
+  "setup_validation": {
+    "path": "report/SETUP_VALIDATION.json",
+    "status": "validated"
+  },
   "ttft_cost": {
     "artifacts": {
       "ridge_mapper": {
@@ -14081,5 +14085,13 @@
         "speedup_vs_target_native_p50": 1.0
       }
     ]
+  },
+  "whole_result_traceability": {
+    "failed": 0,
+    "limitations": 1,
+    "passed": 36,
+    "path": "report/REQUIREMENTS_TRACEABILITY.json",
+    "status": "validated_with_limitations",
+    "total": 37
   }
 }

@@ -96,6 +96,10 @@
   ],
   "run_id": "minitron-llama-blog-20260819T000500Z",
   "schema_version": "minitron-llama-blog-final-validation/v1",
+  "setup_validation": {
+    "path": "report/SETUP_VALIDATION.json",
+    "status": "validated"
+  },
   "status": "validated",
   "validation_commands": [
     {
@@ -114,5 +118,13 @@
       "command": "PYTHONPATH=/home/ubuntu/kv_cache/research/router pytest -q research/tests/real_kv_transfer research/router/tests/real_kv_transfer",
       "result": "316 passed in 18.65s"
     }
-  ]
+  ],
+  "whole_result_traceability": {
+    "failed": 0,
+    "limitations": 1,
+    "passed": 36,
+    "path": "report/REQUIREMENTS_TRACEABILITY.json",
+    "status": "validated_with_limitations",
+    "total": 37
+  }
 }

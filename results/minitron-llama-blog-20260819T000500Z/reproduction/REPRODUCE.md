@@ -189,4 +189,9 @@ PYTHONPATH=research:research/router "$PY" -m pytest -q research/tests/real_kv_tr
 PYTHONPATH=. "$PY" -m pytest -q tests/test_campaign_report.py
 "$PY" -m ruff check research/router/research/real_kv_transfer \
   research/tests/real_kv_transfer tests/test_campaign_report.py
+
+"$PY" "$INPUT_ROOT/reproduction/validate_requirements.py" \
+  --root "$INPUT_ROOT" \
+  --output-json "$ROOT/report/REQUIREMENTS_TRACEABILITY.json" \
+  --output-md "$ROOT/report/REQUIREMENTS_TRACEABILITY.md"
 ```

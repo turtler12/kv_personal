@@ -3,8 +3,8 @@
   "entries": [
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/campaign-summary.json",
-      "sha256": "a1ab35d8f006263a6dcaa91df8e6f4e8625e4ff62102655931625c68047a61a2",
-      "size_bytes": 522706
+      "sha256": "c408e5ab1b54255b2b77ebc4967640df6dc9e53e6640a1e3eee9a96baf637652",
+      "size_bytes": 523013
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md",
@@ -13,8 +13,8 @@
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/FINAL_VALIDATION.json",
-      "sha256": "6e082191e259c05334face36869bdd6c96a20df1dd77b7aac49133dbcd0aa6b3",
-      "size_bytes": 6162
+      "sha256": "50ba9ef8977df0343d63cb52fab453380285c65890c48e33b420b0ebbf7c12f7",
+      "size_bytes": 6469
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json",
@@ -23,8 +23,23 @@
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/VALIDATION_AND_COMMITS.md",
-      "sha256": "d0eee6713a98e393d37e72a78251af228ca125b4601f33e1f98963ddbfab4ad4",
-      "size_bytes": 4377
+      "sha256": "d15f791223b8311338e0d27c75665b796e1f2dcbc3e01119888f9d88f43c3720",
+      "size_bytes": 6377
+    },
+    {
+      "path": "results/minitron-llama-blog-20260819T000500Z/report/SETUP_VALIDATION.json",
+      "sha256": "17e1eaa26c071768971d0a8a59d3fb7d7d44067d1a9b005fe3d39c7ffafc0909",
+      "size_bytes": 3292
+    },
+    {
+      "path": "results/minitron-llama-blog-20260819T000500Z/report/REQUIREMENTS_TRACEABILITY.json",
+      "sha256": "baae3aeb30cb23612144bd3be2cb0062ce0482a9adab10f888af8126281ec8fa",
+      "size_bytes": 24871
+    },
+    {
+      "path": "results/minitron-llama-blog-20260819T000500Z/report/REQUIREMENTS_TRACEABILITY.md",
+      "sha256": "121d55fd647108767a763738da29595ba825a9fdbfef1ca5459fbcce6f491ad0",
+      "size_bytes": 14463
     }
   ]
 }

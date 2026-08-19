@@ -1,0 +1,809 @@
+{
+  "checks": [
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "audit/candidate-audit.json",
+        "audit/*-selection.json"
+      ],
+      "group": "Audit",
+      "id": "AUDIT-01",
+      "observed": {
+        "confirmation_step_candidates": 12,
+        "confirmation_step_scale_candidates": 20,
+        "learned_screen_configurations": 20,
+        "learned_validation_step_scale_candidates": 120,
+        "ridge": 3
+      },
+      "requirement": "Enumerate every ridge and learned candidate across all selection phases.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "audit/ridge-selection.json"
+      ],
+      "group": "Audit",
+      "id": "AUDIT-02",
+      "observed": {
+        "highest_cosine_k": 1,
+        "lowest_nll_k": 1,
+        "selected_k": 1
+      },
+      "requirement": "Select ridge k using frozen calibration NLL, cosine, and mapping-time tie breaks.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "audit/screen-selection.json"
+      ],
+      "group": "Audit",
+      "id": "AUDIT-03",
+      "observed": {
+        "best": "s03",
+        "best_kl32": 0.1173095703125,
+        "selected_base_modes": [
+          "direct",
+          "ridge"
+        ]
+      },
+      "requirement": "Screen learned candidates without dropping the ridge-base baseline.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "audit/validation-selection.json"
+      ],
+      "group": "Audit",
+      "id": "AUDIT-04",
+      "observed": {
+        "s03": 0.1173095703125,
+        "s04": 0.121185302734375
+      },
+      "requirement": "Choose the two best distinct screened configurations on disjoint validation.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "audit/confirmation-step-selection.json"
+      ],
+      "group": "Audit",
+      "id": "AUDIT-05",
+      "observed": {
+        "candidate_steps": 12,
+        "selected_steps": [
+          [
+            "s03",
+            100
+          ],
+          [
+            "s03",
+            120
+          ],
+          [
+            "s04",
+            100
+          ],
+          [
+            "s04",
+            120
+          ]
+        ]
+      },
+      "requirement": "Compare confirmation checkpoints across all three fixed seeds.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "audit/confirmation-selection.json"
+      ],
+      "group": "Audit",
+      "id": "AUDIT-06",
+      "observed": {
+        "arm": "s03",
+        "mean_kl32": 0.07000223795572917,
+        "per_seed_kl32_improvements": [
+          0.011993408203125,
+          0.0109100341796875,
+          0.012359619140625
+        ],
+        "scale": 0.75,
+        "step": 120
+      },
+      "requirement": "Select the globally best positive residual scale and require consistent held-out seed improvements.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "audit/candidate-audit.json",
+        "frozen/campaign-protocol.json"
+      ],
+      "group": "Audit",
+      "id": "AUDIT-07",
+      "observed": {
+        "base_mode": "direct",
+        "checkpoint_step": 120,
+        "feature_mode": "base",
+        "rank": 8,
+        "residual_scale": 0.75,
+        "stable_name": "optimized_mapped"
+      },
+      "requirement": "Freeze exact optimized parameters and checkpoint hashes under the stable optimized_mapped name.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "audit/candidate-audit.json"
+      ],
+      "group": "Audit",
+      "id": "AUDIT-08",
+      "observed": {
+        "selection_excluded": [
+          "RULER",
+          "LongBench v2",
+          "final held-out blog tests"
+        ],
+        "selection_used": [
+          "ridge calibration selection",
+          "screen validation",
+          "disjoint validation scale sweep",
+          "three-seed confirmation validation"
+        ]
+      },
+      "requirement": "Exclude RULER, LongBench v2, and final blog tests from mapper selection.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/SETUP_VALIDATION.json",
+        "frozen/campaign-protocol.json"
+      ],
+      "group": "Setup",
+      "id": "SETUP-01",
+      "observed": {
+        "source": {
+          "head_dim": 128,
+          "max_position_embeddings": 131072,
+          "num_attention_heads": 32,
+          "num_hidden_layers": 32,
+          "num_key_value_heads": 8,
+          "rope_theta": 500000.0,
+          "vocab_size": 128256
+        },
+        "target": {
+          "head_dim": 128,
+          "max_position_embeddings": 131072,
+          "num_attention_heads": 32,
+          "num_hidden_layers": 32,
+          "num_key_value_heads": 8,
+          "rope_theta": 500000.0,
+          "vocab_size": 128256
+        }
+      },
+      "requirement": "Load the exact pinned source and target revisions and verify Llama cache architecture compatibility.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/SETUP_VALIDATION.json"
+      ],
+      "group": "Setup",
+      "id": "SETUP-02",
+      "observed": {
+        "canonical_vocab_json_sha256_source": "41269371fe1a9d6238dd6ee95f384b1f228e32b3c3d26e2b72c3a97ad07f46ce",
+        "canonical_vocab_json_sha256_target": "41269371fe1a9d6238dd6ee95f384b1f228e32b3c3d26e2b72c3a97ad07f46ce",
+        "identical": true,
+        "source_class": "PreTrainedTokenizerFast",
+        "source_length": 128256,
+        "source_model_max_length": 131072,
+        "target_class": "PreTrainedTokenizerFast",
+        "target_length": 128256,
+        "target_model_max_length": 131072
+      },
+      "requirement": "Verify tokenizer identity and supported context length independently on both pinned revisions.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/SETUP_VALIDATION.json",
+        "ttft/final/ttft-cost.json"
+      ],
+      "group": "Setup",
+      "id": "SETUP-03",
+      "observed": {
+        "cuda": "12.8",
+        "devices": [
+          "NVIDIA H100 80GB HBM3",
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "driver": "580.105.08",
+        "python": "3.12.14",
+        "torch": "2.9.1+cu128",
+        "transformers": "4.57.3"
+      },
+      "requirement": "Run on two H100s with the recorded CUDA, PyTorch, Transformers, and Python runtime.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/SETUP_VALIDATION.json",
+        "REPRODUCE.md"
+      ],
+      "group": "Setup",
+      "id": "SETUP-04",
+      "observed": {
+        "edge_observation": {
+          "observation": "Using only research/router on PYTHONPATH fails the RULER runner import because a compatibility import requires the research package root.",
+          "reproduction_document_is_correct": true,
+          "resolution": "The committed reproduction environment includes both research and research/router, and all six public entrypoints then pass --help."
+        },
+        "entrypoints": [
+          "research.real_kv_transfer.ruler_recall",
+          "research.real_kv_transfer.ruler_recall_runner",
+          "research.real_kv_transfer.ruler_recall_acceptance",
+          "research.real_kv_transfer.longbench_v2",
+          "research.real_kv_transfer.split_gpu_ttft_cost",
+          "research.real_kv_transfer.campaign_report"
+        ]
+      },
+      "requirement": "Exercise all public CLIs through the documented package paths.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ruler/frozen/cases.jsonl",
+        "ruler/frozen/manifest.json"
+      ],
+      "group": "Campaign",
+      "id": "RULER-01",
+      "observed": {
+        "case_count": 240,
+        "cell_counts": {
+          "('niah_multikey_1', 16384)": 20,
+          "('niah_multikey_1', 4096)": 20,
+          "('niah_multikey_1', 8192)": 20,
+          "('niah_multiquery', 16384)": 20,
+          "('niah_multiquery', 4096)": 20,
+          "('niah_multiquery', 8192)": 20,
+          "('niah_multivalue', 16384)": 20,
+          "('niah_multivalue', 4096)": 20,
+          "('niah_multivalue', 8192)": 20,
+          "('niah_single_2', 16384)": 20,
+          "('niah_single_2', 4096)": 20,
+          "('niah_single_2', 8192)": 20
+        }
+      },
+      "requirement": "Freeze 240 official RULER cases across four tasks, three lengths, and 20 cases per cell.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ruler/frozen/manifest.json",
+        "frozen/campaign-protocol-amendment-001.json"
+      ],
+      "group": "Campaign",
+      "id": "RULER-02",
+      "observed": {
+        "cells": 12,
+        "per_cell": {
+          "early": 7,
+          "late": 7,
+          "middle": 6
+        }
+      },
+      "requirement": "Balance hidden-detail position in every task-length cell before inference.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ruler/final/results.jsonl"
+      ],
+      "group": "Campaign",
+      "id": "RULER-03",
+      "observed": {
+        "by_arm": {
+          "direct": 240,
+          "mapped": 240,
+          "no_context": 240,
+          "optimized_mapped": 240,
+          "shuffled_cache": 240,
+          "target_native": 240
+        },
+        "rows": 1440,
+        "unique": 1440
+      },
+      "requirement": "Run all six required arms on complete identical cases with the official 128-token budget.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ruler/final/evaluation.json",
+        "ruler/final/results.jsonl"
+      ],
+      "group": "Campaign",
+      "id": "RULER-04",
+      "observed": {
+        "generation_truncation_gate_passed": false,
+        "generation_truncation_rate": 0.8,
+        "generation_truncation_rate_max": 0.01,
+        "missing_required_rows": [],
+        "retention_interpretable": true,
+        "token_hash_mismatches": 0
+      },
+      "requirement": "Verify canonical token hashes, completeness, and identical primary-arm inputs.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ruler/final/evaluation.json",
+        "report/BLOG_RESULTS.md"
+      ],
+      "group": "Campaign",
+      "id": "RULER-05",
+      "observed": {
+        "variant": 6,
+        "variant_context": 18,
+        "variant_position": 18,
+        "variant_task": 24,
+        "variant_task_context": 72,
+        "variant_task_position": 72
+      },
+      "requirement": "Report recall metrics by variant, task, context length, task-length, and position.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ruler/final/acceptance.json",
+        "report/BLOG_RESULTS.md"
+      ],
+      "group": "Campaign",
+      "id": "RULER-06",
+      "observed": {
+        "failed": [
+          "candidate_truncation_rate",
+          "critical_task_context_noninferiority",
+          "native_truncation_rate"
+        ],
+        "outcome": "invalid_experiment"
+      },
+      "requirement": "Run target-native, negative-control, truncation, non-inferiority, retention, and baseline acceptance gates before interpretation.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ruler/final/evaluation.json",
+        "ruler/final/acceptance.json"
+      ],
+      "group": "Campaign",
+      "id": "RULER-07",
+      "observed": {
+        "floor_normalized_retention": 1.07925044829679,
+        "native_delta": 0.06822614486407585,
+        "native_ratio": 1.07925044829679,
+        "paired_f1_delta_bootstrap_95ci": [
+          0.034648102536033565,
+          0.1060978835978836
+        ],
+        "variant": "optimized_mapped"
+      },
+      "requirement": "Report paired native deltas, bootstrap CIs, floor retention, and improvements over direct and ridge.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "longbench/frozen/cases.jsonl",
+        "longbench/frozen/manifest.json",
+        "frozen/campaign-protocol-amendment-002.json"
+      ],
+      "group": "Campaign",
+      "id": "LONGBENCH-01",
+      "observed": {
+        "case_count": 60,
+        "category_counts": {
+          "Code Repository Understanding": 6,
+          "Long In-context Learning": 13,
+          "Long Structured Data Understanding": 2,
+          "Long-dialogue History Understanding": 13,
+          "Multi-Document QA": 13,
+          "Single-Document QA": 13
+        },
+        "selection_seed": 20260819
+      },
+      "requirement": "Freeze an outcome-blind 60-item six-category LongBench v2 pilot with exact IDs and seed.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "longbench/frozen/cases.jsonl",
+        "longbench/final/report.json"
+      ],
+      "group": "Campaign",
+      "id": "LONGBENCH-02",
+      "observed": {
+        "length_counts": {
+          "medium": 34,
+          "short": 26
+        },
+        "maximum_tokens": 64788
+      },
+      "requirement": "Retain only no-truncation prompts up to 64K with a useful short/medium mix.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "longbench/final/results.jsonl",
+        "frozen/campaign-protocol-amendment-002.json"
+      ],
+      "group": "Campaign",
+      "id": "LONGBENCH-03",
+      "observed": {
+        "by_arm": {
+          "direct": 60,
+          "mapped": 60,
+          "optimized_mapped": 60,
+          "target_native": 60
+        },
+        "rows": 240,
+        "unique": 240
+      },
+      "requirement": "Run four arms on identical tokenized inputs with constrained one-token greedy A-D decoding.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "longbench/final/report.json",
+        "report/BLOG_RESULTS.md"
+      ],
+      "group": "Campaign",
+      "id": "LONGBENCH-04",
+      "observed": {
+        "accuracy": {
+          "direct": 0.16666666666666666,
+          "mapped": 0.15,
+          "optimized_mapped": 0.16666666666666666,
+          "target_native": 0.25
+        },
+        "ci95": [
+          -0.21666666666666667,
+          0.06666666666666667
+        ],
+        "disagreements": 45,
+        "optimized_minus_native": -0.08333333333333334
+      },
+      "requirement": "Automatically report accuracy, paired CI, baseline improvements, slices, disagreements, malformed rate, and truncation rate.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "longbench/final/results.jsonl"
+      ],
+      "group": "Campaign",
+      "id": "LONGBENCH-05",
+      "observed": {
+        "base_mode": "direct",
+        "feature_mode": "base",
+        "scale": 0.75
+      },
+      "requirement": "Faithfully reproduce direct-base/base-feature optimized checkpoint metadata.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ttft/final/ttft-cost.json"
+      ],
+      "group": "Campaign",
+      "id": "TTFT-01",
+      "observed": {
+        "lengths": [
+          128,
+          512,
+          2048,
+          4096,
+          8192,
+          16384
+        ],
+        "repetitions": 30,
+        "status": "complete",
+        "warmups": 10
+      },
+      "requirement": "Measure all four arms at six prefix lengths with 10 warmups and 30 synchronized repetitions.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ttft/final/ttft-cost.json",
+        "report/BLOG_RESULTS.md"
+      ],
+      "group": "Campaign",
+      "id": "TTFT-02",
+      "observed": {
+        "components": [
+          "injection_target_token",
+          "optimized_mapped_mapping_only",
+          "optimized_residual_only",
+          "ridge_mapping_only",
+          "source_prefill",
+          "transfer"
+        ],
+        "e2e_fields": [
+          "mean_ms",
+          "p50_ms",
+          "p95_ms",
+          "repetitions",
+          "samples_ms",
+          "warmups"
+        ]
+      },
+      "requirement": "Include synchronized end-to-end first-token time and separately label mapping/residual components.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ttft/final/ttft-cost.json",
+        "report/BLOG_RESULTS.md"
+      ],
+      "group": "Campaign",
+      "id": "COST-01",
+      "observed": {
+        "arms_per_cell": 4,
+        "cells": 6
+      },
+      "requirement": "Report source, target, and total GPU-seconds, bytes, memory, active cost, and reserved cost per arm and length.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ttft/final/ttft-cost.json"
+      ],
+      "group": "Campaign",
+      "id": "COST-02",
+      "observed": {
+        "cost_break_even": {
+          "interpolated_prefix_length": 3109.1874232845657,
+          "prefix_length": 4096,
+          "status": "crossover"
+        },
+        "latency_break_even": {
+          "interpolated_prefix_length": 3085.2997499263784,
+          "prefix_length": 4096,
+          "status": "crossover"
+        },
+        "price": {
+          "gpu_count": 2,
+          "gpu_hourly_price_usd": 3.5,
+          "price_applies_to": "summed GPU-seconds, not multiplied by GPU count"
+        }
+      },
+      "requirement": "Keep the configurable H100 price separate and compute latency and active-cost break-even.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "ttft/final/ttft-cost.json",
+        "report/execution-notes.json"
+      ],
+      "group": "Campaign",
+      "id": "COST-03",
+      "observed": {
+        "independent_sm_or_power_telemetry": false,
+        "reserved_capacity_view": true,
+        "timing_attribution": "source active time is the separately measured source prefill; target active time is synchronized E2E wall time minus source active time"
+      },
+      "requirement": "Derive active occupancy from synchronized execution rather than mapper-only latency.",
+      "status": "limitation"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "REPRODUCE.md",
+        "reproduction/REPRODUCE.md"
+      ],
+      "group": "Deliverables",
+      "id": "DELIVERY-01",
+      "observed": {
+        "frozen_input_root": true,
+        "isolated_output": true
+      },
+      "requirement": "Use isolated timestamped reproduction outputs and preserve frozen inputs.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "SHA256SUMS",
+        "report/report-manifest.json"
+      ],
+      "group": "Deliverables",
+      "id": "DELIVERY-02",
+      "observed": {
+        "campaign_hash_entries": 53,
+        "mismatches": [],
+        "report_manifest_entries": 8
+      },
+      "requirement": "Hash every campaign artifact and every public report output.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/BLOG_RESULTS.md"
+      ],
+      "group": "Deliverables",
+      "id": "DELIVERY-03",
+      "observed": {
+        "decision": "inconclusive",
+        "sections": [
+          "## Provenance",
+          "## Audit selection",
+          "## RULER evaluation",
+          "## LongBench pilot",
+          "## TTFT, cost, and break-even",
+          "## Limitations",
+          "### Representative optimized successes",
+          "### Representative optimized failures"
+        ]
+      },
+      "requirement": "Produce one blog report with every required section and a clear pass/reject/inconclusive conclusion.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/FINAL_VALIDATION.json",
+        "ruler/final/evaluation.json",
+        "longbench/final/report.json"
+      ],
+      "group": "Deliverables",
+      "id": "DELIVERY-04",
+      "observed": {
+        "all_passed": true,
+        "final_validation_checks": 23
+      },
+      "requirement": "Provide machine-readable results, validation, manifests, and requirement traceability.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/SETUP_VALIDATION.json",
+        "ruler/final/acceptance.json",
+        "longbench/final/report.json"
+      ],
+      "group": "Deliverables",
+      "id": "DELIVERY-05",
+      "observed": {
+        "campaign_report_tests": "2 passed in 0.01s",
+        "focused_edge_and_integration_tests": "27 passed in 0.35s",
+        "help_entrypoints_passed": [
+          "research.real_kv_transfer.ruler_recall",
+          "research.real_kv_transfer.ruler_recall_runner",
+          "research.real_kv_transfer.ruler_recall_acceptance",
+          "research.real_kv_transfer.longbench_v2",
+          "research.real_kv_transfer.split_gpu_ttft_cost",
+          "research.real_kv_transfer.campaign_report"
+        ],
+        "longbench_score_replay": {
+          "byte_identical_to_final": true,
+          "exit_code": 0,
+          "sha256": "6ce21280ea723cb93bfa90f52bdb8f83d53d138127ad9fc8d661230d8726e2a9"
+        },
+        "required_pythonpath": "/home/ubuntu/kv_cache/research:/home/ubuntu/kv_cache/research/router",
+        "ruler_acceptance_replay": {
+          "byte_identical_to_final": true,
+          "exit_code": 1,
+          "expected_fail_closed_exit": true,
+          "sha256": "bb4bcfe8deb35d239d78395bdcbdac710f7b7df7f9c16fbb35146cb567785aa9"
+        },
+        "ruler_case_validation": "passed"
+      },
+      "requirement": "Replay public scoring and fail-closed acceptance through public CLIs.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/SETUP_VALIDATION.json",
+        "report/FINAL_VALIDATION.json"
+      ],
+      "group": "Deliverables",
+      "id": "DELIVERY-06",
+      "observed": {
+        "focused_tests": "27 passed in 0.35s",
+        "full_suite": "316 passed in 18.65s",
+        "report_tests": "2 passed in 0.01s"
+      },
+      "requirement": "Exercise unit, edge, packaging, integration, public-workflow, and report tests.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/VALIDATION_AND_COMMITS.md"
+      ],
+      "group": "Deliverables",
+      "id": "DELIVERY-07",
+      "observed": {
+        "indexed_deliverables": 6
+      },
+      "requirement": "Summarize code changes, commits, tests, and all six requested deliverables.",
+      "status": "passed"
+    },
+    {
+      "assertion_passed": true,
+      "evidence": [
+        "report/FINAL_VALIDATION.json",
+        "ruler/final/acceptance.json",
+        "longbench/final/report.json"
+      ],
+      "group": "Deliverables",
+      "id": "DELIVERY-08",
+      "observed": {
+        "decision": "inconclusive",
+        "longbench_ci95": [
+          -0.21666666666666667,
+          0.06666666666666667
+        ],
+        "mapper_accepted": false,
+        "ruler_outcome": "invalid_experiment"
+      },
+      "requirement": "Do not overclaim acceptance when validity controls or quality confidence intervals fail.",
+      "status": "passed"
+    }
+  ],
+  "decision": {
+    "confidence": "high",
+    "mapper_accepted": false,
+    "outcome": "inconclusive",
+    "positive_findings": [
+      "Descriptive optimized RULER exact-set F1 is 0.929119 versus 0.860893 native, with paired delta 0.068226 and 95% CI [0.034648, 0.106098].",
+      "Optimized p50 TTFT is faster than native at 4K, 8K, and 16K, with 11.129, 49.846, and 124.478 milliseconds saved.",
+      "Optimized active-compute cost crosses below native at an interpolated 3109.19 prefix tokens under the $3.50/H100-hour assumption."
+    ],
+    "prohibited_claims": [
+      "Do not claim recall acceptance from descriptive RULER F1.",
+      "Do not claim LongBench quality non-inferiority from this pilot.",
+      "Do not present mapping-only or residual-only latency as end-to-end savings."
+    ],
+    "reasons": [
+      "RULER acceptance is invalid_experiment because native and candidate generation truncation exceeded the frozen 1% gate.",
+      "Two critical RULER task-context confidence intervals crossed the frozen -0.10 non-inferiority margin.",
+      "The 60-item LongBench v2 pilot optimized-minus-native accuracy delta is -0.083333 with 95% CI [-0.216667, 0.066667]."
+    ]
+  },
+  "run_id": "minitron-llama-blog-20260819T000500Z",
+  "schema_version": "minitron-llama-requirements-traceability/v1",
+  "status": "validated_with_limitations",
+  "summary": {
+    "failed": 0,
+    "limitations": 1,
+    "passed": 36,
+    "total": 37
+  }
+}
