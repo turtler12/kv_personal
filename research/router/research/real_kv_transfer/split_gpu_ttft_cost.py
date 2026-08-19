@@ -21,7 +21,12 @@ from .artifacts import write_json_atomic
 from .config import load_config
 from .four_way_ttft import _legacy_cache, _model_pin, _real_tokens, _summary_dict
 from .latency import PhaseTimingSummary, synchronized_benchmark
-from .mapper import load_mapper_artifact, map_source_cache_to_target_cache, normalise_cache_layers
+from .mapper import (
+    load_mapper_artifact,
+    map_source_cache_to_target_cache,
+    nearest_layer_copy,
+    normalise_cache_layers,
+)
 from .modeling import QwenRotaryAdapter, load_pinned_checkpoint
 from .pipeline import _decode_boundary
 from .residual_rollout import _apply_residual_to_base, _base_cache, _cache_to_device, _source_cache_rope_for_device, load_residual_for_inference, mapper_provenance
@@ -242,6 +247,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         def ridge_map(cache: Any) -> Any:
             return map_source_cache_to_target_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
 
+        def direct_map(cache: Any) -> Any:
+            return nearest_layer_copy(cache, len(ridge_mapper.layer_maps))
+
         def optimized_base(cache: Any) -> Any:
             assert residual is not None and residual_metadata is not None
             return _base_cache(cache, ridge_mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=residual_metadata["base_mode"])
@@ -270,7 +278,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             transferred_bytes = _cache_nbytes(sample_moved)
             sample_ridge = ridge_map(sample_moved)
             ref = target_native()
-            for name, logits in {"direct": e2e(None), "ridge_mapped": inject(sample_ridge), "target_native": ref}.items():
+            for name, logits in {"direct": e2e(direct_map), "ridge_mapped": inject(sample_ridge), "target_native": ref}.items():
                 if logits.shape != ref.shape or not bool(torch.isfinite(logits).all().item()):
                     raise ValueError(f"invalid logits for {name}")
 
@@ -281,7 +289,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "source_prefill": bench(source_prefill, "source_prefill"),
             "transfer": bench(transfer_only, "transfer"),
             "target_native": bench(target_native, "target_native_e2e"),
-            "direct_e2e": bench(lambda: e2e(None), "direct_e2e"),
+            "direct_e2e": bench(lambda: e2e(direct_map), "direct_e2e"),
             "ridge_mapped_e2e": bench(lambda: e2e(ridge_map), "ridge_mapped_e2e"),
             "ridge_mapping_only": bench(
                 lambda: ridge_map(sample_moved), "ridge_mapping_only"  # noqa: F821

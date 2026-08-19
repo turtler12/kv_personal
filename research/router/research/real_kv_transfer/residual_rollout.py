@@ -28,6 +28,7 @@ from .mapper import (
     TransferMapArtifact,
     load_mapper_artifact,
     map_source_cache_to_target_cache,
+    nearest_layer_copy,
     normalise_cache_layers,
 )
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
@@ -480,7 +481,7 @@ def _direct_cache(source_cache: Any, layer_count: int) -> tuple[CacheLayer, ...]
     # Split-device execution normalizes the moved cache into CacheLayer objects.
     # Use the mapper's common adapter here rather than narrowing back to legacy
     # tuple/DynamicCache types.
-    return normalise_cache_layers(source_cache)[:layer_count]
+    return nearest_layer_copy(source_cache, layer_count)
 
 
 def _cache_to_device(cache: Any, device: Any) -> tuple[CacheLayer, ...]:

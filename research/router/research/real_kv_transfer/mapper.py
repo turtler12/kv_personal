@@ -200,6 +200,28 @@ def normalise_cache_layers(cache: Any) -> tuple[CacheLayer, ...]:
     return tuple(layers)
 
 
+def nearest_layer_copy(source_cache: Any, target_layer_count: int) -> tuple[CacheLayer, ...]:
+    """Copy a cache into a different decoder depth by normalized layer position.
+
+    This is the deterministic no-fit baseline for unequal-depth siblings. It does
+    not transform head features. When depths match it is exactly the ordinary
+    direct cache copy. When they differ, each target layer receives the nearest
+    source layer at the same normalized depth, with endpoints preserved.
+    """
+
+    layers = normalise_cache_layers(source_cache)
+    if not layers:
+        raise ValueError("source_cache must contain at least one layer")
+    if target_layer_count <= 0:
+        raise ValueError("target_layer_count must be positive")
+    if len(layers) == target_layer_count:
+        return layers
+    if target_layer_count == 1:
+        return (layers[0],)
+    scale = (len(layers) - 1) / (target_layer_count - 1)
+    return tuple(layers[round(index * scale)] for index in range(target_layer_count))
+
+
 def apply_negative_control(
     cache: Sequence[CacheLayer], control: NegativeControl
 ) -> tuple[CacheLayer, ...]:

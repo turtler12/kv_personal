@@ -41,6 +41,7 @@ from .mapper import (
     TransferMapArtifact,
     load_mapper_artifact,
     map_source_cache_to_target_cache,
+    nearest_layer_copy,
 )
 from .modeling import QwenRotaryAdapter
 from .pipeline import (
@@ -606,7 +607,10 @@ def _boundary_variants(
     mapped_cache = tuple((layer.keys, layer.values) for layer in mapped)
     cache_inputs = {
         "reinjection": target_cache,
-        "direct": source_cache,
+        "direct": tuple(
+            (layer.keys, layer.values)
+            for layer in nearest_layer_copy(source_cache, len(mapper.layer_maps))
+        ),
         "mapped": mapped_cache,
     }
     logits: dict[str, Any] = {}

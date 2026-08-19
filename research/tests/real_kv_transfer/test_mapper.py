@@ -19,6 +19,7 @@ from router.research.real_kv_transfer.mapper import (
     fit_transfer_map,
     load_mapper_artifact,
     map_source_cache_to_target_cache,
+    nearest_layer_copy,
     save_mapper_artifact,
 )
 
@@ -94,6 +95,25 @@ def test_mapper_rejects_shape_mismatch() -> None:
 
     with pytest.raises(ValueError, match="cache tensor shape mismatch"):
         map_source_cache_to_target_cache(bad_cache, _artifact())
+
+
+def test_nearest_layer_copy_preserves_endpoints_and_normalized_depth() -> None:
+    source = tuple(
+        CacheLayer(keys=np.array([index]), values=np.array([-index])) for index in range(4)
+    )
+
+    copied = nearest_layer_copy(source, 7)
+
+    assert [int(layer.keys[0]) for layer in copied] == [0, 0, 1, 2, 2, 2, 3]
+    assert copied[0] is source[0]
+    assert copied[-1] is source[-1]
+    assert nearest_layer_copy(source, 4) == source
+
+
+@pytest.mark.parametrize("target_layers", [0, -1])
+def test_nearest_layer_copy_rejects_nonpositive_target_depth(target_layers: int) -> None:
+    with pytest.raises(ValueError, match="target_layer_count must be positive"):
+        nearest_layer_copy(_source_cache(), target_layers)
 
 
 def test_fit_and_serialization_recover_cross_layer_mapping(tmp_path: object) -> None:
