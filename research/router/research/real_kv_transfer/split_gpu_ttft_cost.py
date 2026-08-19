@@ -235,11 +235,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
         def source_prefill() -> Any:
             with torch.inference_mode():
-                return source.model(input_ids=src_prefix, use_cache=True)
+                return source.model(
+                    input_ids=src_prefix, use_cache=True, logits_to_keep=1
+                )
 
         def target_native() -> Any:
             with torch.inference_mode():
-                return target.model(input_ids=tgt_full, use_cache=True).logits[:, -1, :]
+                return target.model(
+                    input_ids=tgt_full, use_cache=True, logits_to_keep=1
+                ).logits[:, -1, :]
 
         def transfer_cache(cache: Any) -> Any:
             return _cache_to_device(cache, devices[1])
@@ -298,20 +302,23 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 lambda: inject(sample_ridge), "injection_target_token"  # noqa: F821
             ),
         }
-        sample_optimized_base = None
+        del sample_out, sample_ridge
+        torch.cuda.empty_cache()
         if residual is not None:
-            sample_optimized_base = optimized_base(sample_moved)
             timings["optimized_mapped_e2e"] = bench(lambda: e2e(optimized_map), "optimized_mapped_e2e")
             timings["optimized_mapped_mapping_only"] = bench(
                 lambda: optimized_map(sample_moved),  # noqa: F821
                 "optimized_mapped_mapping_only",
             )
+            sample_optimized_base = optimized_base(sample_moved)
             timings["optimized_residual_only"] = bench(
                 lambda: apply_optimized_residual(
                     sample_optimized_base, sample_moved  # noqa: F821
                 ),
                 "optimized_residual_only",
             )
+            del sample_optimized_base
+            torch.cuda.empty_cache()
 
         def measure_peak(fn: Callable[[], Any]) -> dict[str, int]:
             _synchronize_devices(torch, devices)
@@ -358,8 +365,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         rows.append(cell)
         _add_derived_metrics(rows, args.h100_hourly_price)
         write_json_atomic(args.output, {"schema_version": SCHEMA_VERSION, "status": "running", "cells": rows})
-        del sample_out, sample_moved, sample_ridge
-        sample_optimized_base = None
+        del sample_moved
         torch.cuda.empty_cache()
 
     payload = {
