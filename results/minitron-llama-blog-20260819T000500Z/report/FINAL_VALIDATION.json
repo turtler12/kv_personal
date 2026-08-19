@@ -99,20 +99,20 @@
   "status": "validated",
   "validation_commands": [
     {
-      "command": "python -m ruff check [campaign report, LongBench runner, TTFT runner, and relevant tests]",
+      "command": "python -m ruff check research/router/research/real_kv_transfer/{campaign_report,longbench_v2_runner,split_gpu_ttft_cost}.py tests/test_campaign_report.py research/tests/real_kv_transfer/test_split_gpu_ttft_cost.py research/router/tests/real_kv_transfer/test_longbench_v2_workflow.py research/tests/real_kv_transfer/test_longbench_v2.py",
       "result": "passed"
     },
     {
-      "command": "python -m pyright [campaign report, LongBench runner, and TTFT runner]",
+      "command": "python -m pyright research/router/research/real_kv_transfer/{campaign_report,longbench_v2_runner,split_gpu_ttft_cost}.py",
       "result": "0 errors, 0 warnings"
     },
     {
-      "command": "pytest -q tests/test_campaign_report.py",
+      "command": "PYTHONPATH=/home/ubuntu/kv_cache pytest -q tests/test_campaign_report.py",
       "result": "2 passed in 0.02s"
     },
     {
-      "command": "pytest -q research/tests/real_kv_transfer research/router/tests/real_kv_transfer",
-      "result": "316 passed in 19.05s"
+      "command": "PYTHONPATH=/home/ubuntu/kv_cache/research/router pytest -q research/tests/real_kv_transfer research/router/tests/real_kv_transfer",
+      "result": "316 passed in 18.65s"
     }
   ]
 }

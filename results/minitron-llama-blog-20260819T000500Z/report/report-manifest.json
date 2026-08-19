@@ -13,8 +13,8 @@
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/FINAL_VALIDATION.json",
-      "sha256": "1398acfb427185a65a7c9c6f491b9f696d23115916901f315bf5a5c2a7ec028a",
-      "size_bytes": 5784
+      "sha256": "6e082191e259c05334face36869bdd6c96a20df1dd77b7aac49133dbcd0aa6b3",
+      "size_bytes": 6162
     },
     {
       "path": "results/minitron-llama-blog-20260819T000500Z/report/execution-notes.json",
