@@ -270,6 +270,20 @@ def test_run_cases_five_required_variants_metrics_resume_and_rejection(
         run_cases(**changed)
 
 
+def test_shuffled_cache_breaks_key_value_binding_not_joint_order() -> None:
+    key = torch.arange(16, dtype=torch.float32).reshape(1, 1, 16, 1)
+    value = (100 + torch.arange(16, dtype=torch.float32)).reshape(1, 1, 16, 1)
+
+    first = runner_module._shuffle_cache(((key, value),), seed=20260819, device=torch.device("cpu"))
+    second = runner_module._shuffle_cache(((key, value),), seed=20260819, device=torch.device("cpu"))
+
+    shuffled_key, shuffled_value = first[0]
+    assert torch.equal(shuffled_key, key)
+    assert not torch.equal(shuffled_value, value)
+    assert torch.equal(torch.sort(shuffled_value.flatten()).values, torch.sort(value.flatten()).values)
+    assert torch.equal(second[0][1], shuffled_value)
+
+
 def test_run_cases_adds_optimized_mapped_with_checkpoint_modes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

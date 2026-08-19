@@ -590,17 +590,25 @@ def _kl_divergence(native_logits: Any, candidate_logits: Any) -> float:
 def _shuffle_cache(
     cache: Any, *, seed: int, device: Any
 ) -> tuple[tuple[Any, Any], ...]:
+    """Break key/value binding while preserving each cache marginal.
+
+    Permuting keys and values together is not a negative control: attention over
+    a fully visible prefix is invariant to a joint sequence permutation.  Keep
+    the position-encoded keys fixed and independently permute values instead.
+    This preserves tensor shapes and the key/value marginals but destroys which
+    cached content is retrieved by each attention score.
+    """
     torch = _torch()
     result = []
-    for key, value in to_legacy_cache(cache):
+    for layer_index, (key, value) in enumerate(to_legacy_cache(cache)):
         length = int(key.shape[2])
-        generator = torch.Generator(device="cpu").manual_seed(seed)
+        generator = torch.Generator(device="cpu").manual_seed(seed + layer_index)
         perm = torch.randperm(length, generator=generator, device="cpu").to(
-            device=key.device
+            device=value.device
         )
         result.append(
             (
-                key.index_select(2, perm).to(device=device),
+                key.to(device=device),
                 value.index_select(2, perm).to(device=device),
             )
         )
