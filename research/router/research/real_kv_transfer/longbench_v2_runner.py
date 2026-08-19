@@ -10,13 +10,13 @@ from typing import Any
 
 from .cache_adapter import to_legacy_cache
 from .functional_benchmark_runner import file_sha256
-from .longbench_v2 import RESULT_SCHEMA, VARIANTS, validate_cases
+from .longbench_v2 import RESULT_SCHEMA, VARIANTS, extract_answer, validate_cases
 from .mapper import TransferMapArtifact, load_mapper_artifact, map_source_cache_to_target_cache
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
 from .pipeline import PipelineError, RealKvTransferPipeline, _model_device, _runtime_dtype, _torch
 from .residual_rollout import SameLayerLowRankKVResidual, _apply_residual_to_base, _base_cache, _cache_to_device, _source_cache_rope_for_device, load_residual_for_inference
 from .ruler_recall import atomic_write_json, atomic_write_jsonl, read_jsonl
-from .ruler_recall_runner import _consume_probe, _prefill, _require_exact_architecture, token_ids_sha256
+from .ruler_recall_runner import _consume_probe, _greedy_generate, _prefill, _require_exact_architecture, token_ids_sha256
 
 
 def _encode_boundary(tokenizer: Any, prefix_text: str, probe_text: str) -> tuple[list[int], list[int]]:
@@ -106,8 +106,8 @@ def run_cases(
     max_new_tokens: int = 8,
 ) -> list[dict[str, Any]]:
     validate_cases(cases)
-    if max_new_tokens != 1:
-        raise ValueError("LongBench v2 constrained-choice decoding requires max_new_tokens=1")
+    if max_new_tokens < 1:
+        raise ValueError("LongBench v2 greedy decoding requires max_new_tokens >= 1")
     _require_exact_architecture(source_model, target_model)
     variants = VARIANTS if residual is not None else tuple(v for v in VARIANTS if v != "optimized_mapped")
     existing = read_jsonl(results_path) if results_path.exists() else []
@@ -115,7 +115,6 @@ def run_cases(
     rows = list(existing)
     source_model.eval(); target_model.eval()
     torch = _torch(); source_device = _model_device(source_model); target_device = _model_device(target_model)
-    choice_ids = _choice_token_ids(target_tokenizer)
     mapping_source_rope = _source_cache_rope_for_device(source_model=source_model, target_model=target_model, source_rope=source_rope, target_rope=target_rope, source_device=str(source_device), target_device=str(target_device))
     mapper_sha256 = mapper_sha256 or (file_sha256(Path(mapper_path)) if Path(mapper_path).exists() else "missing")
     for case in cases:
@@ -138,7 +137,7 @@ def run_cases(
         native_logits, native_cache = _consume_probe(target_model, probe, target_prefix_cache)
         mapped_layers = map_source_cache_to_target_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
         mapped_cache = _legacy_tuple(mapped_layers)
-        states = {"target_native": (native_logits, native_cache), "direct": _consume_probe(target_model, probe, source_cache_on_target), "mapped": _consume_probe(target_model, probe, mapped_cache)}
+        states = {"target_native": (native_logits, native_cache), "direct": _consume_probe(target_model, probe, source_cache_on_target), "ridge_mapped": _consume_probe(target_model, probe, mapped_cache)}
         if residual is not None:
             base_mode = residual_base_mode or getattr(residual, "base_mode", "ridge")
             feature_mode = residual_feature_mode or getattr(residual, "feature_mode", "base")
@@ -146,9 +145,11 @@ def run_cases(
             opt_layers = _apply_residual_to_base(base, residual, positions=positions, base_mode=base_mode, source_rope=mapping_source_rope, target_rope=target_rope, source_cache=source_cache_on_target, target_cache=target_prefix_cache, feature_mode=feature_mode)  # type: ignore[arg-type]
             states["optimized_mapped"] = _consume_probe(target_model, probe, _legacy_tuple(opt_layers))
         for variant in pending:
-            logits, _cache = states[variant]
-            answer, scores = _argmax_choice(logits, choice_ids)
-            row = {"schema_version": RESULT_SCHEMA, "case_id": cid, "variant": variant, "generated_text": answer, "answer": answer, "choice_logits": scores, "truncated": False, "malformed_answer": False, "malformed": 0, "decoding": "constrained_choice_token_logits", "max_new_tokens": 1, "prefix_token_count": len(tprefix), "probe_token_count": len(tprobe), "prefix_token_sha256": token_ids_sha256(tprefix), "probe_token_sha256": token_ids_sha256(tprobe), "source_model_id": source_model_id, "source_revision": source_revision, "target_model_id": target_model_id, "target_revision": target_revision, "mapper_path": mapper_path, "mapper_sha256": mapper_sha256, "runtime_dtype": runtime_dtype, "attention_implementation": attention_implementation, "torch_version": torch_version, "transformers_version": transformers_version, "residual_checkpoint_path": residual_checkpoint_path, "residual_checkpoint_sha256": residual_checkpoint_sha256, "residual_checkpoint_step": residual_checkpoint_step, "residual_scale": residual_scale, "checkpoint_base_mode": residual_base_mode, "checkpoint_feature_mode": residual_feature_mode}
+            logits, cache = states[variant]
+            generated = _greedy_generate(target_model, logits, cache, tokenizer=target_tokenizer, max_new_tokens=max_new_tokens)
+            generated_text = str(target_tokenizer.decode(generated, skip_special_tokens=True)).strip()
+            answer = extract_answer(generated_text)
+            row = {"schema_version": RESULT_SCHEMA, "case_id": cid, "variant": variant, "generated_text": generated_text, "generated_token_ids": generated, "answer": answer, "truncated": len(generated) == max_new_tokens, "malformed_answer": answer is None, "malformed": int(answer is None), "decoding": "greedy", "max_new_tokens": max_new_tokens, "prefix_token_count": len(tprefix), "probe_token_count": len(tprobe), "prefix_token_sha256": token_ids_sha256(tprefix), "probe_token_sha256": token_ids_sha256(tprobe), "source_model_id": source_model_id, "source_revision": source_revision, "target_model_id": target_model_id, "target_revision": target_revision, "mapper_path": mapper_path, "mapper_sha256": mapper_sha256, "runtime_dtype": runtime_dtype, "attention_implementation": attention_implementation, "torch_version": torch_version, "transformers_version": transformers_version, "residual_checkpoint_path": residual_checkpoint_path, "residual_checkpoint_sha256": residual_checkpoint_sha256, "residual_checkpoint_step": residual_checkpoint_step, "residual_scale": residual_scale, "checkpoint_base_mode": residual_base_mode, "checkpoint_feature_mode": residual_feature_mode}
             rows.append(row); result_by_key[(cid, variant)] = row
         atomic_write_jsonl(results_path, rows)
     return rows

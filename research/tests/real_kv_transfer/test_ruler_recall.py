@@ -190,6 +190,23 @@ def test_select_balanced_cases_is_outcome_blind_and_stable(tmp_path: Path) -> No
     assert len(written["cases_sha256"]) == 64
 
 
+def test_multi_atom_selection_position_uses_all_hidden_details() -> None:
+    case = {
+        "prefix": "x" * 900,
+        "token_position_answer": 900,
+        "ruler_length": 1000,
+        "atom_character_offsets": [
+            {"start": 90},
+            {"start": 270},
+            {"start": 450},
+            {"start": 630},
+        ],
+    }
+    # The official field records the final needle and is late. The center of all
+    # hidden details is middle, which is the outcome-blind balancing proxy.
+    assert ruler_recall._position_bin(ruler_recall._selection_position(case)) == "middle"
+
+
 def test_validate_rejects_missing_required_variant() -> None:
     cases = ruler_recall.import_ruler_rows(
         [_official_row()],

@@ -479,6 +479,23 @@ def _position_bin(position: float) -> str:
     return "late"
 
 
+def _selection_position(case: Mapping[str, Any]) -> float:
+    """Return an outcome-blind representative position for case balancing.
+
+    Official RULER's ``token_position_answer`` is the final inserted needle for
+    multi-value and multi-query tasks, so it is systematically late and cannot
+    represent all hidden details. For those tasks, use the mean of the already
+    frozen answer-atom character offsets. The final report still uses exact
+    tokenized per-atom positions from the runner.
+    """
+
+    offsets = case.get("atom_character_offsets")
+    if isinstance(offsets, list) and len(offsets) > 1:
+        prefix_length = max(1, len(str(case.get("prefix", ""))))
+        return sum(float(offset["start"]) / prefix_length for offset in offsets) / len(offsets)
+    return int(case["token_position_answer"]) / int(case["ruler_length"])
+
+
 def select_balanced_cases(
     cases: Sequence[Mapping[str, Any]], *, samples_per_cell: int
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -504,7 +521,7 @@ def select_balanced_cases(
         for case in sorted(
             pool, key=lambda row: (int(row["sample_index"]), str(row["id"]))
         ):
-            position = int(case["token_position_answer"]) / int(case["ruler_length"])
+            position = _selection_position(case)
             by_bin[_position_bin(position)].append(case)
         shortages = {
             name: quotas[name] - len(by_bin[name])
@@ -538,7 +555,10 @@ def select_balanced_cases(
     return selected, {
         "schema_version": "kv-transfer-ruler-balanced-selection/v1",
         "outcome_blind": True,
-        "position_source": "official token_position_answer / ruler_length",
+        "position_source": (
+            "official token_position_answer / ruler_length for single-atom tasks; "
+            "mean frozen answer-atom character offset / prefix length for multi-atom tasks"
+        ),
         "position_bin_rule": "early < 1/3; middle < 2/3; otherwise late",
         "stable_order": "sample_index then case id",
         "samples_per_cell": samples_per_cell,
