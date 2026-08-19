@@ -421,6 +421,8 @@ This is a 60-item no-judge pilot, not the full 503-question benchmark.
 
 Dollar estimates assume **$3.5 per H100-hour**. Measured timing, GPU-seconds, transferred bytes, and memory remain separate from this configurable price assumption.
 
+The transfer-arm TTFT values below are **cold end to end**. They include 4B source prefill, explicit cache transfer, mapping where applicable, target cache injection, device synchronization, and the first 8B token. They are not the cache-ready timings from the earlier four-way sweep, which precomputed and moved the source cache outside the timer. At 16K, the measured 4B source prefill alone was **506.2 ms**, compared with **700.5 ms** for Target. Direct was **526.0 ms**, Source + NN was **576.0 ms**, and Ridge was **588.2 ms** after handoff overhead.
+
 ### TTFT p50/p95/mean, saved, and speedup
 | mean_ms | arm | p50_ms | p95_ms | prefix_length | saved_ms_vs_target_p50 | speedup_vs_target_p50 |
 |---|---|---|---|---|---|---|

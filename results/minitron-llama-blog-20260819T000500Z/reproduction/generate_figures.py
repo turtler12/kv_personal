@@ -21,6 +21,7 @@ COLORS = {
     "mapped": "#E69F00",
     "ridge_mapped": "#E69F00",
     "optimized_mapped": "#009E73",
+    "source_prefill": "#7B61A8",
     "no_context": "#C8C8C8",
     "shuffled_cache": "#9E9E9E",
     "danger": "#C43C39",
@@ -261,9 +262,26 @@ def draw_ttft(ax: Axes, summary: dict[str, Any]) -> None:
         summary,
         grouped,
         "p50_ms",
-        "End-to-end TTFT (ms, p50)",
-        "3. Prefill time",
+        "Cold end-to-end TTFT (ms, p50)",
+        "3. Cold end-to-end prefill time",
     )
+    cells = sorted(
+        summary["ttft_cost"]["cells"], key=lambda row: row["prefix_length"]
+    )
+    source_prefill = [
+        row["component_timings"]["source_prefill"]["p50_ms"] for row in cells
+    ]
+    ax.plot(
+        np.arange(len(cells)),
+        source_prefill,
+        color=COLORS["source_prefill"],
+        marker="x",
+        markersize=6,
+        linewidth=1.8,
+        linestyle="--",
+        label="4B source prefill only",
+    )
+    ax.legend(ncol=2, loc="upper left")
     crossover = summary["ttft_cost"]["break_even"]["optimized_mapped"][
         "interpolated_prefix_length"
     ]
@@ -467,12 +485,14 @@ def make_ttft_figure(summary: dict[str, Any], output: Path) -> None:
             fontweight="bold",
         )
     fig.suptitle(
-        "Prefill time: split-H100 end-to-end TTFT", fontsize=17, fontweight="bold"
+        "Prefill time: split-H100 cold end-to-end TTFT",
+        fontsize=17,
+        fontweight="bold",
     )
     fig.text(
         0.5,
         0.04,
-        "10 warmups + 30 synchronized repetitions per cell; includes source prefill, transfer, mapping, injection, and first target token.",
+        "Cold E2E includes 4B source prefill, transfer, mapping, injection, and first 8B token. The dashed line isolates source prefill.",
         ha="center",
         color="#555555",
     )
@@ -538,6 +558,21 @@ def write_figure_data(
         },
         "prefill_time": {
             "rows": summary["ttft_cost"]["ttft_rows"],
+            "source_prefill_p50_ms": [
+                {
+                    "prefix_length": row["prefix_length"],
+                    "p50_ms": row["component_timings"]["source_prefill"]["p50_ms"],
+                }
+                for row in sorted(
+                    summary["ttft_cost"]["cells"],
+                    key=lambda item: item["prefix_length"],
+                )
+            ],
+            "timing_boundary": (
+                "cold end-to-end transfer includes source prefill, explicit cache "
+                "transfer, mapping where applicable, target cache injection, and "
+                "the first target token"
+            ),
             "break_even": summary["ttft_cost"]["break_even"],
         },
         "prefill_cost": {

@@ -749,7 +749,34 @@
         "saved_ms_vs_target_native_p50": 0.0,
         "speedup_vs_target_native_p50": 1.0
       }
-    ]
+    ],
+    "source_prefill_p50_ms": [
+      {
+        "p50_ms": 13.14574400021229,
+        "prefix_length": 128
+      },
+      {
+        "p50_ms": 14.56095049798023,
+        "prefix_length": 512
+      },
+      {
+        "p50_ms": 44.67730349279009,
+        "prefix_length": 2048
+      },
+      {
+        "p50_ms": 93.29695749329403,
+        "prefix_length": 4096
+      },
+      {
+        "p50_ms": 205.7283765025204,
+        "prefix_length": 8192
+      },
+      {
+        "p50_ms": 506.2233799981186,
+        "prefix_length": 16384
+      }
+    ],
+    "timing_boundary": "cold end-to-end transfer includes source prefill, explicit cache transfer, mapping where applicable, target cache injection, and the first target token"
   },
   "recall": {
     "by_length": [

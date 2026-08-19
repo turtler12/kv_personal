@@ -31,13 +31,15 @@ SVG: [`02-output-quality-longbench.svg`](02-output-quality-longbench.svg)
 
 In the 60-item LongBench v2 pilot, Target scored **25.0%**, Direct and Source + NN scored **16.7%**, and Ridge scored **15.0%**. Source + NN minus Target was **−8.33 percentage points**, with paired bootstrap 95% CI **[−21.67, +6.67]**. This pilot did not establish non-inferiority.
 
-## 3. Prefill time
+## 3. Cold end-to-end prefill time
 
 ![Prefill TTFT](03-prefill-time-ttft.png)
 
 SVG: [`03-prefill-time-ttft.svg`](03-prefill-time-ttft.svg)
 
-Source + NN end-to-end p50 TTFT saved **11.1 ms at 4K**, **49.8 ms at 8K**, and **124.5 ms at 16K** versus Target. The interpolated Source + NN latency break-even was approximately **3,085 prefix tokens**.
+Every transfer-arm line is **cold end to end**: it includes 4B source prefill, cache transfer, mapping where applicable, cache injection, and the first 8B token. The dashed **4B source prefill only** line exposes the dominant shared component. It is not an additional benchmark arm and excludes the handoff stages.
+
+At 16K, Target took **700.5 ms**, while source prefill alone took **506.2 ms**. Direct added about **19.8 ms** of end-to-end handoff work for **526.0 ms** total; Source + NN took **576.0 ms**, and Ridge took **588.2 ms**. Source + NN saved **11.1 ms at 4K**, **49.8 ms at 8K**, and **124.5 ms at 16K** versus Target. Its interpolated latency break-even was approximately **3,085 prefix tokens**.
 
 ## 4. Prefill cost
 
