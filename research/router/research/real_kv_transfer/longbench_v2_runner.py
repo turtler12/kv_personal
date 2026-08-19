@@ -136,17 +136,32 @@ def run_cases(
         source_cache_on_target = _cache_to_device(source_cache, target_device)
         _, target_prefix_cache = _prefill(target_model, prefix)
         native_logits, native_cache = _consume_probe(target_model, probe, target_prefix_cache)
+        del native_cache
         mapped_layers = map_source_cache_to_target_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
         mapped_cache = _legacy_tuple(mapped_layers)
-        states = {"target_native": (native_logits, native_cache), "direct": _consume_probe(target_model, probe, source_cache_on_target), "mapped": _consume_probe(target_model, probe, mapped_cache)}
+        direct_logits, direct_probe_cache = _consume_probe(target_model, probe, source_cache_on_target)
+        del direct_probe_cache
+        mapped_logits, mapped_probe_cache = _consume_probe(target_model, probe, mapped_cache)
+        del mapped_probe_cache
+        # Only the one-token logits are scored. Retaining each returned
+        # prefix-plus-probe cache would add several GiB per arm at 64K.
+        states = {
+            "target_native": native_logits,
+            "direct": direct_logits,
+            "mapped": mapped_logits,
+        }
         if residual is not None:
             base_mode = residual_base_mode or getattr(residual, "base_mode", "ridge")
             feature_mode = residual_feature_mode or getattr(residual, "feature_mode", "base")
-            base = _base_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=base_mode)  # type: ignore[arg-type]
+            # The selected residual is ridge-based, so reuse the already
+            # materialized mapped layers rather than allocating a duplicate.
+            base = mapped_layers if base_mode == "ridge" else _base_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope, base_mode=base_mode)  # type: ignore[arg-type]
             opt_layers = _apply_residual_to_base(base, residual, positions=positions, base_mode=base_mode, source_rope=mapping_source_rope, target_rope=target_rope, source_cache=source_cache_on_target, target_cache=target_prefix_cache, feature_mode=feature_mode)  # type: ignore[arg-type]
-            states["optimized_mapped"] = _consume_probe(target_model, probe, _legacy_tuple(opt_layers))
+            optimized_logits, optimized_probe_cache = _consume_probe(target_model, probe, _legacy_tuple(opt_layers))
+            del optimized_probe_cache
+            states["optimized_mapped"] = optimized_logits
         for variant in pending:
-            logits, _cache = states[variant]
+            logits = states[variant]
             answer, scores = _argmax_choice(logits, choice_ids)
             row = {"schema_version": RESULT_SCHEMA, "case_id": cid, "variant": variant, "generated_text": answer, "answer": answer, "choice_logits": scores, "truncated": False, "malformed_answer": False, "malformed": 0, "decoding": "constrained_choice_token_logits", "max_new_tokens": 1, "prefix_token_count": len(tprefix), "probe_token_count": len(tprobe), "prefix_token_sha256": token_ids_sha256(tprefix), "probe_token_sha256": token_ids_sha256(tprobe), "source_model_id": source_model_id, "source_revision": source_revision, "target_model_id": target_model_id, "target_revision": target_revision, "mapper_path": mapper_path, "mapper_sha256": mapper_sha256, "runtime_dtype": runtime_dtype, "attention_implementation": attention_implementation, "torch_version": torch_version, "transformers_version": transformers_version, "residual_checkpoint_path": residual_checkpoint_path, "residual_checkpoint_sha256": residual_checkpoint_sha256, "residual_checkpoint_step": residual_checkpoint_step, "residual_scale": residual_scale, "checkpoint_base_mode": residual_base_mode, "checkpoint_feature_mode": residual_feature_mode}
             rows.append(row); result_by_key[(cid, variant)] = row
@@ -155,13 +170,13 @@ def run_cases(
         # one. At 64K, every legacy KV cache is several GiB, and Python loop
         # locals otherwise keep the last case's states alive into the next
         # prefill even though the result rows contain scalars only.
-        del logits, _cache
+        del logits
         del states, mapped_cache, mapped_layers
-        del native_logits, native_cache, target_prefix_cache
+        del native_logits, direct_logits, mapped_logits, target_prefix_cache
         del source_cache_on_target, source_cache, source_output
         del prefix, probe, positions
         if residual is not None:
-            del base, opt_layers
+            del base, opt_layers, optimized_logits
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
     return rows
