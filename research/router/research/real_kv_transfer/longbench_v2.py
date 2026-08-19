@@ -43,7 +43,7 @@ CATEGORY_ALIASES = {c.casefold(): c for c in CATEGORIES} | {
     "code_repository_understanding": CATEGORIES[4],
     "long_structured_data_understanding": CATEGORIES[5],
 }
-VARIANTS = ("target_native", "direct", "ridge_mapped", "optimized_mapped")
+VARIANTS = ("target_native", "direct", "mapped", "optimized_mapped")
 CHOICE_RE = re.compile(r"(?:^|[^A-Za-z])([ABCD])(?:[^A-Za-z]|$)", re.I | re.S)
 
 
@@ -239,10 +239,7 @@ def score_results(cases: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str
     validate_cases(cases)
     expected = {str(c["id"]): c for c in cases}
     by = {(str(r.get("case_id")), str(r.get("variant"))): r for r in rows}
-    # Accept legacy `mapped` result files while emitting the requested public
-    # name `ridge_mapped` for newly generated artifacts.
-    allowed_variants = VARIANTS + (("mapped",) if any(k[1] == "mapped" for k in by) else ())
-    present_variants = [v for v in allowed_variants if any(k[1] == v for k in by)]
+    present_variants = [v for v in VARIANTS if any(k[1] == v for k in by)]
     per_variant: dict[str, Any] = {}
     correctness: dict[tuple[str, str], bool] = {}
     for v in present_variants:
@@ -263,7 +260,6 @@ def score_results(cases: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str
             return None
         return per_variant[a]["accuracy"] - per_variant[b]["accuracy"]
     opt_diffs: list[float] = []
-    ridge_name = "ridge_mapped" if "ridge_mapped" in present_variants else "mapped"
     mapped_diffs: list[float] = []
     rng = random.Random(bootstrap_seed)
     if "optimized_mapped" in present_variants and "target_native" in present_variants:
@@ -271,8 +267,8 @@ def score_results(cases: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str
         for _ in range(bootstrap_samples):
             sample = [pairs[rng.randrange(len(pairs))] for _ in pairs]
             opt_diffs.append(sum(int(a) - int(b) for a, b in sample) / len(sample))
-    if ridge_name in present_variants and "target_native" in present_variants:
-        pairs = [(correctness[(cid, ridge_name)], correctness[(cid, "target_native")]) for cid in expected]
+    if "mapped" in present_variants and "target_native" in present_variants:
+        pairs = [(correctness[(cid, "mapped")], correctness[(cid, "target_native")]) for cid in expected]
         for _ in range(bootstrap_samples):
             sample = [pairs[rng.randrange(len(pairs))] for _ in pairs]
             mapped_diffs.append(sum(int(a) - int(b) for a, b in sample) / len(sample))
@@ -288,7 +284,7 @@ def score_results(cases: Sequence[Mapping[str, Any]], rows: Sequence[Mapping[str
             ids = [cid for cid, c in expected.items() if str(c[field]) == value]
             out[value] = {v: sum(correctness[(cid, v)] for cid in ids) / len(ids) for v in present_variants}
         return out
-    return {"schema_version": REPORT_SCHEMA, "case_count": len(cases), "variants": per_variant, "ridge_minus_native_bootstrap_ci": mapped_ci, "mapped_minus_native_bootstrap_ci": mapped_ci, "optimized_minus_native": delta("optimized_mapped", "target_native"), "optimized_minus_native_bootstrap_ci": ci, "improvement_over_direct": delta("optimized_mapped", "direct"), "improvement_over_ridge": delta("optimized_mapped", ridge_name), "improvement_over_mapped": delta("optimized_mapped", ridge_name), "disagreements": disagreements, "category_slices": slice_acc("category"), "length_slices": slice_acc("length_bucket")}
+    return {"schema_version": REPORT_SCHEMA, "case_count": len(cases), "variants": per_variant, "mapped_minus_native_bootstrap_ci": mapped_ci, "optimized_minus_native": delta("optimized_mapped", "target_native"), "optimized_minus_native_bootstrap_ci": ci, "improvement_over_direct": delta("optimized_mapped", "direct"), "improvement_over_mapped": delta("optimized_mapped", "mapped"), "disagreements": disagreements, "category_slices": slice_acc("category"), "length_slices": slice_acc("length_bucket")}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -309,7 +305,7 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--report", type=Path, required=True)
     sc.add_argument("--bootstrap-seed", type=int, default=DEFAULT_SEED)
     sc.add_argument("--bootstrap-samples", type=int, default=2000)
-    run = sub.add_parser("run", help="run target_native/direct/ridge_mapped/optimized_mapped on split GPUs")
+    run = sub.add_parser("run", help="run target_native/direct/mapped/optimized_mapped on split GPUs")
     run.add_argument("--cases", type=Path, required=True)
     run.add_argument("--results", type=Path, required=True)
     run.add_argument("--config", type=Path, required=True)
@@ -318,7 +314,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--residual-scale", type=float, default=None)
     run.add_argument("--source-device", default=None)
     run.add_argument("--target-device", default=None)
-    run.add_argument("--max-new-tokens", type=int, default=8)
+    run.add_argument("--max-new-tokens", type=int, default=1)
     return p
 
 
