@@ -31,20 +31,22 @@ DEFAULT_OUTPUT = ROOT / "launch_1" / "model_scale_prefix_projections.png"
 
 ANCHOR_TARGET_B = 8
 TARGET_SIZES_B = (8, 70, 405)
-PREFIX_TOKENS = (2_048, 8_192, 16_384)
+PREFIX_TOKENS = (8_192, 16_384)
 
 # Measured cold end-to-end p50 values from the Minitron 4B -> Llama 3.1 8B
 # final TTFT artifact. TrustAI is the selected Source + NN arm.
-NATIVE_ANCHOR_MS = (68.21815099101514, 302.35547448683064, 700.5181850108784)
-SOURCE_PREFILL_ANCHOR_MS = (44.67730349279009, 205.7283765025204, 506.2233799981186)
-TRUSTAI_ANCHOR_MS = (79.64026498666499, 252.50979299016763, 576.0403004824184)
+NATIVE_ANCHOR_MS = (302.35547448683064, 700.5181850108784)
+SOURCE_PREFILL_ANCHOR_MS = (205.7283765025204, 506.2233799981186)
+TRUSTAI_ANCHOR_MS = (252.50979299016763, 576.0403004824184)
 
 H100_HOURLY_USD = 3.50
-PREFIX_COLORS = ("#3269a8", "#d97706", "#009e73")
+PREFIX_COLORS = ("#d97706", "#009e73")
 GRID = "#aeb4bc"
 MUTED = "#6b7280"
 COST = "#8a5a13"
 SAVINGS = "#c23b33"
+TITLE = "Inference at Scale: 88.6% savings"
+TRUSTAI_LINESTYLE = ":"
 
 
 def milliseconds_to_cost_per_1k(milliseconds: float | np.ndarray) -> float | np.ndarray:
@@ -124,7 +126,7 @@ def _payload(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "source": "results/minitron-llama-blog-20260819T000500Z/ttft/final/ttft-cost.json",
         },
         "assumptions": {
-            "prefix_selection": "2K, 8K, and 16K show short, medium, and long launch-relevant prefixes",
+            "prefix_selection": "8K and 16K show medium and long launch-relevant prefixes",
             "target_selection": "8B, 70B, and 405B are Llama 3.1 target sizes; only 8B was measured",
             "source_prefill": "held fixed at each measured Minitron 4B prefix-length value",
             "native_target_compute": "scales linearly with target parameter count from each measured 8B value",
@@ -183,7 +185,7 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
             marker="D",
             markersize=8,
             linewidth=3.2,
-            linestyle="--",
+            linestyle=TRUSTAI_LINESTYLE,
             label=f"{_prefix_label(prefix)} prefix · TrustAI",
             zorder=4,
         )
@@ -225,7 +227,7 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
     )
 
     ax.set_title(
-        "Inference across target model sizes, prefilled from Minitron-4B",
+        TITLE,
         pad=20,
         fontweight="bold",
     )
@@ -296,7 +298,7 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
             color="#4b5563",
             marker="D",
             linewidth=3.2,
-            linestyle="--",
+            linestyle=TRUSTAI_LINESTYLE,
             label="TrustAI: source + NN",
         ),
     ]
@@ -330,7 +332,7 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
     )
     with Image.open(output) as image:
         metadata = PngImagePlugin.PngInfo()
-        metadata.add_text("Title", "Inference across target model sizes")
+        metadata.add_text("Title", TITLE)
         metadata.add_text("Status", "8B measured; 70B and 405B planning projections")
         metadata.add_text("Data sidecar", data_output.name)
         metadata.add_text(

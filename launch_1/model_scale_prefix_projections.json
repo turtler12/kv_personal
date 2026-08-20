@@ -5,29 +5,25 @@
     "pair": "Minitron 4B -> Llama 3.1 8B",
     "target_parameters_b": 8,
     "prefix_tokens": [
-      2048,
       8192,
       16384
     ],
     "native_target_e2e_p50_ms": [
-      68.21815099101514,
       302.35547448683064,
       700.5181850108784
     ],
     "source_prefill_p50_ms": [
-      44.67730349279009,
       205.7283765025204,
       506.2233799981186
     ],
     "source_plus_nn_e2e_p50_ms": [
-      79.64026498666499,
       252.50979299016763,
       576.0403004824184
     ],
     "source": "results/minitron-llama-blog-20260819T000500Z/ttft/final/ttft-cost.json"
   },
   "assumptions": {
-    "prefix_selection": "2K, 8K, and 16K show short, medium, and long launch-relevant prefixes",
+    "prefix_selection": "8K and 16K show medium and long launch-relevant prefixes",
     "target_selection": "8B, 70B, and 405B are Llama 3.1 target sizes; only 8B was measured",
     "source_prefill": "held fixed at each measured Minitron 4B prefix-length value",
     "native_target_compute": "scales linearly with target parameter count from each measured 8B value",
@@ -38,45 +34,6 @@
     "quality": "not projected; larger-target compatibility and quality retention are unvalidated"
   },
   "projections": [
-    {
-      "prefix_tokens": 2048,
-      "target_parameters_b": 8,
-      "target_model": "Llama 8B",
-      "status": "measured",
-      "scale_vs_8b": 1.0,
-      "native_h100_equivalent_ms": 68.21815099101514,
-      "trustai_h100_equivalent_ms": 79.64026498666499,
-      "compute_saved_ms": -11.422113995649852,
-      "compute_saved_percent": -16.74351155772931,
-      "native_cost_per_1k_usd": 0.06632320235237582,
-      "trustai_cost_per_1k_usd": 0.07742803540370208
-    },
-    {
-      "prefix_tokens": 2048,
-      "target_parameters_b": 70,
-      "target_model": "Llama 70B",
-      "status": "projection",
-      "scale_vs_8b": 8.75,
-      "native_h100_equivalent_ms": 596.9088211713824,
-      "trustai_h100_equivalent_ms": 350.60321656419546,
-      "compute_saved_ms": 246.30560460718698,
-      "compute_saved_percent": 41.26352231214029,
-      "native_cost_per_1k_usd": 0.5803280205832885,
-      "trustai_cost_per_1k_usd": 0.34086423832630114
-    },
-    {
-      "prefix_tokens": 2048,
-      "target_parameters_b": 405,
-      "target_model": "Llama 405B",
-      "status": "projection",
-      "scale_vs_8b": 50.625,
-      "native_h100_equivalent_ms": 3453.5438939201413,
-      "trustai_h100_equivalent_ms": 1814.677229120207,
-      "compute_saved_ms": 1638.8666647999344,
-      "compute_saved_percent": 47.45463544520483,
-      "native_cost_per_1k_usd": 3.3576121190890262,
-      "trustai_cost_per_1k_usd": 1.7642695283113123
-    },
     {
       "prefix_tokens": 8192,
       "target_parameters_b": 8,

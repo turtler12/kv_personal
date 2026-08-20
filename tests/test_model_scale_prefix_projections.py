@@ -31,6 +31,8 @@ def test_matrix_preserves_each_measured_prefix_and_scales_target_compute() -> No
     module = load_generator()
     rows = module.build_projection_matrix()
 
+    assert module.TITLE == "Inference at Scale: 88.6% savings"
+    assert module.TRUSTAI_LINESTYLE == ":"
     assert len(rows) == len(module.PREFIX_TOKENS) * len(module.TARGET_SIZES_B)
     for index, prefix in enumerate(module.PREFIX_TOKENS):
         selected = [row for row in rows if row["prefix_tokens"] == prefix]
@@ -101,13 +103,13 @@ def test_render_writes_launch_png_and_traceable_sidecar(tmp_path: Path) -> None:
     with Image.open(png) as image:
         assert image.width >= 2_000
         assert image.height >= 1_200
-        assert image.info["Title"] == "Inference across target model sizes"
+        assert image.info["Title"] == "Inference at Scale: 88.6% savings"
         assert image.info["Status"] == "8B measured; 70B and 405B planning projections"
 
     payload = json.loads(sidecar.read_text(encoding="utf-8"))
     assert payload["schema_version"] == "trustai.model-scale-prefix-projection.v1"
-    assert payload["measured_anchor"]["prefix_tokens"] == [2_048, 8_192, 16_384]
-    assert len(payload["projections"]) == 9
+    assert payload["measured_anchor"]["prefix_tokens"] == [8_192, 16_384]
+    assert len(payload["projections"]) == 6
     assert {row["target_parameters_b"] for row in payload["projections"]} == {
         8,
         70,
@@ -117,7 +119,7 @@ def test_render_writes_launch_png_and_traceable_sidecar(tmp_path: Path) -> None:
     assert payload["assumptions"]["compatibility"].startswith("hypothetical")
 
 
-def test_rendered_graph_has_white_background_and_three_visible_prefix_colors(
+def test_rendered_graph_has_white_background_and_two_visible_prefix_colors(
     tmp_path: Path,
 ) -> None:
     module = load_generator()
@@ -127,7 +129,6 @@ def test_rendered_graph_has_white_background_and_three_visible_prefix_colors(
         pixels = np.asarray(image.convert("RGB"))
     red, green, blue = (pixels[..., index] for index in range(3))
     color_masks = {
-        "2k_blue": (blue > 100) & (red < 100) & (green > 70) & (green < 160),
         "8k_orange": (red > 170) & (green > 70) & (green < 160) & (blue < 70),
         "16k_green": (green > 100) & (red < 50) & (blue < 160),
         "savings_red": (red > 140) & (green < 110) & (blue < 100),
