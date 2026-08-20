@@ -68,7 +68,7 @@ def render(output: Path) -> None:
         marker="D",
         ms=10,
         lw=3.8,
-        label="Ridge + NN",
+        label="TrustAI inference: 8B->32B",
         zorder=4,
     )
 
@@ -142,11 +142,14 @@ def render(output: Path) -> None:
         metadata={
             "Title": "Inference for Qwen 32B, prefilled from Qwen-8B",
             "Description": (
-                "Solid Ridge + NN projection at 16K is 1020 ms, "
+                "Solid TrustAI inference projection at 16K is 1020 ms, "
                 "1.84 s faster than prefill."
             ),
-            "Series": "Prefill 32B model; Directly copy 8B cache; Ridge + NN",
-            "Projection": "Ridge + NN 16K = 1020 ms",
+            "Series": (
+                "Prefill 32B model; Directly copy 8B cache; "
+                "TrustAI inference: 8B->32B"
+            ),
+            "Projection": "TrustAI inference: 8B->32B at 16K = 1020 ms",
             "Time difference": f"{saved_ms:.1f} ms",
             "Arrow x": "16K",
         },
