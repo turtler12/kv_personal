@@ -12,16 +12,16 @@ from PIL import Image, PngImagePlugin
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "launch_1" / "qwen32b_projection_summary.png"
 
-# 16K Qwen 32B native p50 plus the repository's Qwen 8B -> 32B TrustAI
-# planning value. Cost is the corresponding H100-equivalent compute at
-# $3.50/H100-hour. Quality is the user-selected projection scenario.
-H100_HOURLY_USD = 3.50
+# User-selected Qwen 32B projection scenario. The open source baseline keeps
+# the repository's 16K p50 and rounded active-compute cost.
 TARGET_TTFT_MS = 2864.4
-TRUSTAI_TTFT_MS = 1020.0
-TARGET_COST_PER_MILLION = TARGET_TTFT_MS * H100_HOURLY_USD / 3_600 * 1_000
-TRUSTAI_COST_PER_MILLION = TRUSTAI_TTFT_MS * H100_HOURLY_USD / 3_600 * 1_000
+TRUSTAI_TTFT_SHARE = 0.822
+TRUSTAI_TTFT_MS = TARGET_TTFT_MS * TRUSTAI_TTFT_SHARE
+TARGET_COST_PER_MILLION = 2785.0
+COST_SAVED_SHARE = 0.23
+TRUSTAI_COST_PER_MILLION = TARGET_COST_PER_MILLION * (1 - COST_SAVED_SHARE)
 TARGET_QUALITY_PCT = 100.0
-TRUSTAI_QUALITY_PCT = 77.0
+TRUSTAI_QUALITY_PCT = 82.5
 
 TIME_SAVED_PCT = (TARGET_TTFT_MS - TRUSTAI_TTFT_MS) / TARGET_TTFT_MS * 100
 COST_SAVED_PER_MILLION = TARGET_COST_PER_MILLION - TRUSTAI_COST_PER_MILLION
@@ -215,11 +215,11 @@ def main():
     )
     metadata.add_text(
         "Quality",
-        "User-selected projection scenario: TrustAI 77%; open source inference 100%",
+        "User-selected projection scenario: TrustAI 82.5%; open source inference 100%",
     )
     metadata.add_text(
         "Scope",
-        "Planning projection for launch illustration; 77% quality is a scenario input, not a measured result",
+        "Planning projection for launch illustration; savings and quality are scenario inputs, not measured results",
     )
     image.save(OUTPUT, pnginfo=metadata)
     print(OUTPUT)
