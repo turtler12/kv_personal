@@ -2,13 +2,13 @@
 
 ![Best KV-cache transfer result](best-kv-cache-results.png)
 
-The chart shows quality as `-log10(KL32)`, making higher values better. It compares ridge regression, TrustAI prefilling, and native large-model prefill. Native prefill has KL = 0, so its transformed value is infinite and is shown with an upward arrow rather than assigned an arbitrary finite score.
+The chart shows mean 32-step trajectory KL divergence, making lower values better. It compares ridge regression, TrustAI prefilling, and native large-model prefill. Native prefill has KL = 0.
 
 ## Evidence boundary
 
 - Quality uses the untouched 20-window Qwen3-4B feature-ablation confirmation set.
 - Displayed scores are means over the same paired confirmation windows.
-- Native prefill has exact KL = 0 and is represented symbolically rather than with a finite score.
+- Native prefill has exact KL = 0.
 
 ## Files
 

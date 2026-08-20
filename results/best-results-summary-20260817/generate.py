@@ -149,12 +149,7 @@ def load_summary() -> dict[str, object]:
 
 def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
     x = list(range(3))
-    finite_values = [
-        float(method["negative_log10_kl32"])
-        for method in methods[:2]
-    ]
-    native_display_height = 1.58
-    values = finite_values + [native_display_height]
+    values = [float(method["kl32"]) for method in methods]
 
     for index, (position, value, fill, edge) in enumerate(
         zip(x, values, FILLS[1:], EDGES[1:], strict=True)
@@ -169,41 +164,23 @@ def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
             linestyle=DASH if index == 2 else "solid",
             zorder=3,
         )
-        if index < 2:
-            label = f"{value:.3f}"
-            ax.text(
-                position,
-                value + 0.035,
-                label,
-                ha="center",
-                va="bottom",
-                fontsize=12,
-                fontweight="bold",
-                color=INK,
-            )
-        else:
-            ax.annotate(
-                "∞  (KL = 0)",
-                xy=(position, value),
-                xytext=(position, value + 0.055),
-                ha="center",
-                va="bottom",
-                fontsize=12,
-                fontweight="bold",
-                color=INK,
-                arrowprops={
-                    "arrowstyle": "-|>",
-                    "color": edge,
-                    "linewidth": 1.8,
-                },
-            )
+        ax.text(
+            position,
+            value + 0.0012,
+            f"{value:.4f}",
+            ha="center",
+            va="bottom",
+            fontsize=12,
+            fontweight="bold",
+            color=INK,
+        )
 
     ax.set_title("Quality", pad=12)
     ax.set_xlabel("Prefilling methods", labelpad=17)
-    ax.set_ylabel("−log₁₀ trajectory KL (higher is better)", labelpad=14)
+    ax.set_ylabel("KL divergence (lower is better)", labelpad=14)
     ax.set_xticks(x, BAR_LABELS)
-    ax.set_ylim(0, 1.72)
-    ax.set_yticks([0.0, 0.4, 0.8, 1.2, 1.6])
+    ax.set_ylim(0, 0.05)
+    ax.set_yticks([0.00, 0.01, 0.02, 0.03, 0.04, 0.05])
     ax.grid(axis="y", color=GRID, linewidth=1, zorder=0)
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(axis="x", length=0, pad=11, labelsize=10.5)
