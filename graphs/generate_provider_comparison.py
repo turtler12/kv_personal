@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Generate a sourced comparison of TrustAI KV transfer and provider prompt caching."""
+"""Generate a plain research-style provider comparison for KV-transfer results."""
 
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import Circle, FancyBboxPatch
 from PIL import Image, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,285 +17,233 @@ TRUSTAI_MINITRON = {"cost": 17.8, "time": 17.8, "quality": 82.52}
 # Provider-published prompt-cache claims, not head-to-head measurements.
 ANTHROPIC = {"cost": 90.0, "time": 85.0, "qualifier": "up to"}
 FIREWORKS = {"cost": 50.0, "time": 80.0, "qualifier": "up to / default"}
-DEEPSEEK = {"cost": 90.0, "time": (13.0 - 0.5) / 13.0 * 100, "qualifier": "128K example / up to"}
-OPENAI_COST = 50.0  # Current official source quantifies cost, but not latency percentage.
+DEEPSEEK = {
+    "cost": 90.0,
+    "time": (13.0 - 0.5) / 13.0 * 100,
+    "qualifier": "128K example / up to",
+}
+OPENAI_COST = 50.0  # Launch discount; current official docs give no latency percentage.
 
-BG = "#07080b"
-PANEL = "#111319"
-PANEL_2 = "#171a22"
-WHITE = "#f7f8fb"
-SOFT = "#c4c7d0"
-MUTED = "#777c89"
-GRID = "#2a2e38"
-QWEN = "#27b7f5"
-MINI = "#45dc82"
-CACHE = "#ff9b42"
-PURPLE = "#9a7cff"
-RED = "#ff6b63"
+BLUE = "#0072B2"
+GREEN = "#009E73"
+ORANGE = "#D55E00"
+TEXT = "#202124"
+MUTED = "#5F6368"
+GRID = "#D9DDE3"
 
 plt.rcParams.update(
     {
-        "font.family": ["Avenir Next", "DejaVu Sans"],
-        "text.color": WHITE,
-        "axes.labelcolor": SOFT,
-        "xtick.color": MUTED,
-        "ytick.color": MUTED,
-        "axes.edgecolor": GRID,
+        "font.family": ["Arial", "DejaVu Sans"],
+        "font.size": 12,
+        "text.color": TEXT,
+        "axes.labelcolor": TEXT,
+        "xtick.color": TEXT,
+        "ytick.color": TEXT,
+        "axes.edgecolor": "#9AA0A6",
     }
 )
 
 
-def rounded(ax, x, y, w, h, color=PANEL, edge=GRID, radius=0.025, lw=1.2):
-    patch = FancyBboxPatch(
-        (x, y),
-        w,
-        h,
-        boxstyle=f"round,pad=0.008,rounding_size={radius}",
-        facecolor=color,
-        edgecolor=edge,
-        linewidth=lw,
-    )
-    ax.add_patch(patch)
-    return patch
-
-
-def label(ax, x, y, value, size, color=WHITE, weight="normal", ha="left", va="center", **kwargs):
-    return ax.text(
-        x,
-        y,
-        value,
-        fontsize=size,
-        color=color,
-        fontweight=weight,
-        ha=ha,
-        va=va,
-        **kwargs,
-    )
-
-
 def main():
-    fig = plt.figure(figsize=(16, 9), dpi=100, facecolor=BG)
-    canvas = fig.add_axes([0, 0, 1, 1])
-    canvas.set_xlim(0, 1)
-    canvas.set_ylim(0, 1)
-    canvas.axis("off")
+    fig = plt.figure(figsize=(16, 9), dpi=100, facecolor="white")
+    ax = fig.add_axes([0.09, 0.23, 0.82, 0.61])
+    ax.set_facecolor("white")
 
-    # Subtle brand glow.
-    for radius, alpha in [(0.34, 0.022), (0.23, 0.032), (0.14, 0.045)]:
-        canvas.add_patch(Circle((0.02, 0.98), radius, color=QWEN, alpha=alpha, lw=0))
-        canvas.add_patch(Circle((0.98, 0.02), radius, color=MINI, alpha=alpha, lw=0))
-
-    label(canvas, 0.05, 0.955, "TRUSTAI · INFERENCE ECONOMICS", 14, PURPLE, "demibold")
-    label(canvas, 0.05, 0.885, "Same goal. A fundamentally different shortcut.", 37, WHITE, "demibold")
-    label(
-        canvas,
-        0.05,
-        0.825,
-        "Time and cost avoided by skipping large-model prefill work",
-        18,
-        SOFT,
-    )
-
-    # Scatter plot.
-    ax = fig.add_axes([0.075, 0.17, 0.57, 0.56])
-    ax.set_facecolor("none")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.spines[["left", "bottom"]].set_color(GRID)
-    ax.grid(color=GRID, linewidth=1.05, alpha=0.85)
-    ax.set_axisbelow(True)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
-    ax.set_xticks([0, 20, 40, 60, 80, 100], ["0%", "20%", "40%", "60%", "80%", "100%"])
-    ax.set_yticks([0, 20, 40, 60, 80, 100], ["0%", "20%", "40%", "60%", "80%", "100%"])
-    ax.tick_params(length=0, labelsize=11.5)
-    ax.set_xlabel("COST SAVED", fontsize=13, fontweight="demibold", labelpad=13)
-    ax.set_ylabel("TIME / TTFT SAVED", fontsize=13, fontweight="demibold", labelpad=13)
-    ax.text(98, 3, "MORE COST SAVED", color=MUTED, fontsize=10.5, ha="right", va="bottom")
-    ax.text(2, 98, "MORE TIME SAVED", color=MUTED, fontsize=10.5, ha="left", va="top", rotation=90)
+    ticks = [0, 20, 40, 60, 80, 100]
+    ax.set_xticks(ticks, [f"{value}%" for value in ticks])
+    ax.set_yticks(ticks, [f"{value}%" for value in ticks])
+    ax.tick_params(length=4, width=1, labelsize=12)
+    ax.grid(True, color=GRID, linewidth=0.9)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["left", "bottom"]].set_color("#9AA0A6")
 
-    # Provider prompt-caching claims: hollow markers.
+    ax.set_xlabel("Cost saved", fontsize=15, fontweight="bold", labelpad=11)
+    ax.set_ylabel("Time to first token saved", fontsize=15, fontweight="bold", labelpad=11)
+
+    # Provider prompt-cache claims use open square markers.
+    provider_x = [FIREWORKS["cost"], ANTHROPIC["cost"], DEEPSEEK["cost"]]
+    provider_y = [FIREWORKS["time"], ANTHROPIC["time"], DEEPSEEK["time"]]
     ax.scatter(
-        [ANTHROPIC["cost"]],
-        [ANTHROPIC["time"]],
-        s=560,
-        facecolor=BG,
-        edgecolor=CACHE,
-        linewidth=3,
-        zorder=5,
-    )
-    ax.scatter(
-        [FIREWORKS["cost"]],
-        [FIREWORKS["time"]],
-        s=560,
-        facecolor=BG,
-        edgecolor=CACHE,
-        linewidth=3,
-        zorder=5,
+        provider_x,
+        provider_y,
+        s=190,
+        marker="s",
+        facecolors="white",
+        edgecolors=ORANGE,
+        linewidths=2.3,
+        zorder=4,
     )
 
-    ax.scatter(
-        [DEEPSEEK["cost"]],
-        [DEEPSEEK["time"]],
-        s=560,
-        facecolor=BG,
-        edgecolor=CACHE,
-        linewidth=3,
-        zorder=5,
-    )
-
-    # TrustAI measured points: filled markers.
+    # TrustAI measured operating points use filled circles.
     ax.scatter(
         [TRUSTAI_QWEN["cost"]],
         [TRUSTAI_QWEN["time"]],
-        s=700,
-        facecolor=QWEN,
-        edgecolor=WHITE,
-        linewidth=2.2,
-        zorder=6,
+        s=230,
+        marker="o",
+        facecolors=BLUE,
+        edgecolors="white",
+        linewidths=1.7,
+        zorder=5,
     )
     ax.scatter(
         [TRUSTAI_MINITRON["cost"]],
         [TRUSTAI_MINITRON["time"]],
-        s=700,
-        facecolor=MINI,
-        edgecolor=WHITE,
-        linewidth=2.2,
-        zorder=6,
+        s=230,
+        marker="o",
+        facecolors=GREEN,
+        edgecolors="white",
+        linewidths=1.7,
+        zorder=5,
     )
 
-    # Point labels and restrained leader lines.
+    annotation = {"fontsize": 12.5, "fontweight": "bold", "arrowprops": {"arrowstyle": "-", "lw": 1.2}}
     ax.annotate(
-        "DeepSeek disk cache · 128K example\n96.2% TTFT · up to 90% cost",
+        "DeepSeek disk cache\n96.2% TTFT (128K example)\nup to 90% cost",
         (DEEPSEEK["cost"], DEEPSEEK["time"]),
-        xytext=(55, 96),
-        color=CACHE,
-        fontsize=12.5,
-        fontweight="demibold",
+        xytext=(67, 96),
         ha="left",
-        va="center",
-        arrowprops={"arrowstyle": "-", "color": CACHE, "lw": 1.5},
+        va="top",
+        color=ORANGE,
+        **{**annotation, "arrowprops": {"arrowstyle": "-", "lw": 1.2, "color": ORANGE}},
     )
     ax.annotate(
-        "Anthropic cache\nup to 85% time · 90% cost",
-        (90, 85),
-        xytext=(67, 83),
-        color=CACHE,
-        fontsize=13.5,
-        fontweight="demibold",
+        "Anthropic prompt cache\nup to 85% latency, 90% cost",
+        (ANTHROPIC["cost"], ANTHROPIC["time"]),
+        xytext=(68, 81),
         ha="left",
-        va="center",
-        arrowprops={"arrowstyle": "-", "color": CACHE, "lw": 1.5},
+        va="top",
+        color=ORANGE,
+        **{**annotation, "arrowprops": {"arrowstyle": "-", "lw": 1.2, "color": ORANGE}},
     )
     ax.annotate(
-        "Fireworks cache\nup to 80% TTFT · 50% default discount",
-        (50, 80),
-        xytext=(24, 72),
-        color=CACHE,
-        fontsize=13.5,
-        fontweight="demibold",
+        "Fireworks prompt cache\nup to 80% TTFT\n50% default cached-token discount",
+        (FIREWORKS["cost"], FIREWORKS["time"]),
+        xytext=(27, 72),
         ha="left",
-        va="center",
-        arrowprops={"arrowstyle": "-", "color": CACHE, "lw": 1.5},
+        va="top",
+        color=ORANGE,
+        **{**annotation, "arrowprops": {"arrowstyle": "-", "lw": 1.2, "color": ORANGE}},
     )
     ax.annotate(
-        "TrustAI Qwen 8B to 32B\n72.6% time · 72.5% cost",
-        (72.5, 72.6),
-        xytext=(56, 60),
-        color=QWEN,
-        fontsize=14,
-        fontweight="demibold",
+        "TrustAI: Qwen 8B to 32B\n72.6% TTFT, 72.5% active cost\n41.7% held-out top-1",
+        (TRUSTAI_QWEN["cost"], TRUSTAI_QWEN["time"]),
+        xytext=(55, 61),
         ha="left",
-        va="center",
-        arrowprops={"arrowstyle": "-", "color": QWEN, "lw": 1.7},
+        va="top",
+        color=BLUE,
+        **{**annotation, "arrowprops": {"arrowstyle": "-", "lw": 1.2, "color": BLUE}},
     )
     ax.annotate(
-        "TrustAI Minitron 4B to 8B\n17.8% time · 17.8% cost",
-        (17.8, 17.8),
-        xytext=(27, 9),
-        color=MINI,
-        fontsize=14,
-        fontweight="demibold",
+        "TrustAI: Minitron 4B to Llama 8B\n17.8% TTFT and active cost\n82.5% held-out top-1",
+        (TRUSTAI_MINITRON["cost"], TRUSTAI_MINITRON["time"]),
+        xytext=(27, 13),
         ha="left",
-        va="center",
-        arrowprops={"arrowstyle": "-", "color": MINI, "lw": 1.7},
+        va="top",
+        color=GREEN,
+        **{**annotation, "arrowprops": {"arrowstyle": "-", "lw": 1.2, "color": GREEN}},
     )
 
-    legend = [
-        Line2D([0], [0], marker="o", color="none", markerfacecolor=QWEN, markeredgecolor=WHITE, markersize=12, label="TrustAI measured at 16K"),
-        Line2D([0], [0], marker="o", color="none", markerfacecolor=BG, markeredgecolor=CACHE, markeredgewidth=2, markersize=12, label="Provider-published cache claim"),
+    handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            linestyle="none",
+            markerfacecolor=BLUE,
+            markeredgecolor="white",
+            markersize=11,
+            label="TrustAI measured at 16K",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="s",
+            linestyle="none",
+            markerfacecolor="white",
+            markeredgecolor=ORANGE,
+            markeredgewidth=2,
+            markersize=10,
+            label="Provider-published prompt-cache figure",
+        ),
     ]
-    ax.legend(
-        handles=legend,
-        loc="upper left",
-        frameon=False,
-        fontsize=11.5,
-        labelcolor=SOFT,
-        handletextpad=0.7,
+    ax.legend(handles=handles, loc="lower right", frameon=True, edgecolor=GRID, fontsize=11.5)
+    ax.text(99, 2.5, "Higher is better", ha="right", va="bottom", color=MUTED, fontsize=11)
+
+    fig.text(
+        0.09,
+        0.945,
+        "Latency and cost savings from avoiding large-model prefill",
+        fontsize=26,
+        fontweight="bold",
+        ha="left",
+        va="top",
+        color=TEXT,
     )
-
-    # Mechanism and interpretation panel.
-    rounded(canvas, 0.69, 0.18, 0.265, 0.545, PANEL, GRID, 0.026)
-    label(canvas, 0.72, 0.68, "WHAT'S ACTUALLY DIFFERENT", 12, PURPLE, "demibold")
-
-    rounded(canvas, 0.72, 0.545, 0.205, 0.10, PANEL_2, QWEN, 0.018)
-    label(canvas, 0.74, 0.615, "TrustAI KV transfer", 17, WHITE, "demibold")
-    label(canvas, 0.74, 0.578, "Fresh small-model prefill into a larger model", 10.5, QWEN, "medium")
-    label(canvas, 0.74, 0.552, "No prior identical request required", 11.5, SOFT)
-
-    rounded(canvas, 0.72, 0.40, 0.205, 0.10, PANEL_2, CACHE, 0.018)
-    label(canvas, 0.74, 0.47, "Provider prompt cache", 17, WHITE, "demibold")
-    label(canvas, 0.74, 0.433, "Same-model exact/shared prefix reuse", 11.5, CACHE, "medium")
-    label(canvas, 0.74, 0.407, "Savings require a cache hit", 11.5, SOFT)
-
-    label(canvas, 0.72, 0.355, "QUALITY CONTEXT", 11, MUTED, "demibold")
-    label(canvas, 0.72, 0.322, "Prompt cache: same-model behavior", 11.5, SOFT)
-    label(canvas, 0.72, 0.292, "TrustAI Qwen: 41.7% scoped top-1", 11.5, QWEN)
-    label(canvas, 0.72, 0.263, "TrustAI Minitron: 82.5% scoped top-1", 11.5, MINI)
-
-    rounded(canvas, 0.72, 0.198, 0.205, 0.046, PANEL_2, GRID, 0.012)
-    label(canvas, 0.735, 0.229, "OpenAI launch: 50% cached-input discount", 9, MUTED)
-    label(canvas, 0.735, 0.210, "Current docs do not publish a latency %", 8.5, MUTED)
-
-    label(
-        canvas,
-        0.05,
-        0.095,
-        "Not a head-to-head benchmark",
-        13,
-        RED,
-        "demibold",
+    fig.text(
+        0.09,
+        0.895,
+        "Cross-model KV transfer (TrustAI) compared with repeated-prefix prompt caching",
+        fontsize=15,
+        ha="left",
+        va="top",
+        color=MUTED,
     )
-    label(
-        canvas,
-        0.05,
-        0.06,
-        "TrustAI = measured 16K H100 results. Provider points = published up-to/default prompt-cache claims.",
-        11.3,
-        MUTED,
+    fig.text(
+        0.09,
+        0.165,
+        "Mechanisms differ: TrustAI performs a fresh prefill on a smaller model and transfers KV state to a larger model; "
+        "provider caching reuses a prefix previously processed by the same model.",
+        fontsize=10.5,
+        ha="left",
+        va="top",
+        color=TEXT,
     )
-    label(
-        canvas,
-        0.95,
-        0.06,
-        "Sources: Anthropic · Fireworks · DeepSeek · OpenAI prompt/context caching",
-        10.5,
-        MUTED,
+    fig.text(
+        0.09,
+        0.125,
+        "TrustAI values are measured cold p50 TTFT and active H100 cost at a 16K prefix. Provider values are published "
+        "up-to/default claims; DeepSeek latency is a 128K example. This is not a head-to-head benchmark.",
+        fontsize=10.5,
+        ha="left",
+        va="top",
+        color=MUTED,
+    )
+    fig.text(
+        0.09,
+        0.076,
+        "Prompt caching requires a cache hit and preserves same-model behavior. OpenAI is omitted from the plot because "
+        "its current public docs quantify cost discounts but not one latency-reduction percentage.",
+        fontsize=10.5,
+        ha="left",
+        va="top",
+        color=MUTED,
+    )
+    fig.text(
+        0.91,
+        0.035,
+        "Sources: Anthropic, Fireworks, DeepSeek, OpenAI official documentation",
+        fontsize=9.5,
         ha="right",
+        va="bottom",
+        color=MUTED,
     )
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUTPUT, facecolor=BG, dpi=100)
+    fig.savefig(OUTPUT, facecolor="white", dpi=100)
     plt.close(fig)
 
     image = Image.open(OUTPUT)
     metadata = PngImagePlugin.PngInfo()
-    metadata.add_text("Comparison", "TrustAI measured KV-transfer savings versus provider-published prompt-cache claims")
+    metadata.add_text("Comparison", "TrustAI measured KV-transfer savings versus provider-published prompt-cache figures")
     metadata.add_text("TrustAI Qwen", "72.6% p50 TTFT saved; 72.5% active H100 cost saved; 41.7% held-out top-1")
     metadata.add_text("TrustAI Minitron", "17.8% p50 TTFT saved; 17.8% active H100 cost saved; 82.52% held-out top-1")
     metadata.add_text("Anthropic", "Published up to 85% latency and up to 90% cost reduction for long prompts")
     metadata.add_text("Fireworks", "Published up to 80% TTFT reduction and default 50% cached-token discount, model-dependent")
     metadata.add_text("DeepSeek", "Published 128K example: 13s to 500ms TTFT = 96.2% reduction; up to 90% cost savings")
-    metadata.add_text("OpenAI", "Launch announcement published a 50% cached-input discount and faster prompt processing; current guide has model-varying rates and no numeric latency percentage plotted")
+    metadata.add_text("OpenAI", "Launch announcement published a 50% cached-input discount; no current numeric latency percentage plotted")
     metadata.add_text("Anthropic source", "https://www.anthropic.com/news/prompt-caching")
     metadata.add_text("Fireworks source", "https://docs.fireworks.ai/guides/prompt-caching")
     metadata.add_text("DeepSeek source", "https://api-docs.deepseek.com/news/news0802")
