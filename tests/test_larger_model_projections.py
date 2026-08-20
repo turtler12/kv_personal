@@ -130,6 +130,32 @@ def test_rendered_graph_has_three_visible_launch_style_panels(tmp_path: Path) ->
     assert np.count_nonzero(color_masks[1]["cyan"]) == 0
     assert np.count_nonzero(color_masks[2]["cyan"]) == 0
 
+    # Validate the final visible labels rather than relying on source strings:
+    # TrustAI and Open source inference must occupy separate pixel regions.
+    for index, (left, right) in enumerate(((0, 800), (800, 1_600), (1_600, 2_400))):
+        label_band = pixels[1_125:1_210, left:right]
+        red, green, blue = (label_band[..., channel] for channel in range(3))
+        accent = (
+            ((blue > 150) & (green > 100) & (red < 100))
+            if index == 0
+            else (
+                ((red > 200) & (green > 60) & (green < 180) & (blue < 100))
+                if index == 1
+                else ((green > 150) & (red < 120) & (blue < 160))
+            )
+        )
+        gray = (
+            (red > 70)
+            & (red < 160)
+            & (np.abs(red.astype(int) - green.astype(int)) < 8)
+            & (np.abs(red.astype(int) - blue.astype(int)) < 8)
+        )
+        accent_x = np.where(accent)[1]
+        gray_x = np.where(gray)[1]
+        assert accent_x.size > 2_000
+        assert gray_x.size > 3_000
+        assert gray_x.min() - accent_x.max() > 80
+
 
 def test_cli_runs_outside_repo_and_reports_both_artifacts(tmp_path: Path) -> None:
     script = (
