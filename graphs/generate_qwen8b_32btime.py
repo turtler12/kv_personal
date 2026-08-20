@@ -124,7 +124,7 @@ def render(output: Path) -> None:
     ax.tick_params(axis="both", width=1.3, length=6, color="#4b5563")
     ax.legend(
         loc="upper left",
-        ncol=2,
+        ncol=1,
         frameon=True,
         fancybox=True,
         framealpha=0.96,
