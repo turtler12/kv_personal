@@ -13,7 +13,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.path import Path as MplPath  # noqa: E402
+from matplotlib.patches import PathPatch  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -29,37 +30,29 @@ LATENCY_PATH = (
 )
 LOGO_PATH = HERE / "trustai-logo.png"
 
-FILLS = ["#F4B183", "#FFE699", "#A9D18E", "#8C8C8C"]
-EDGES = ["#B85F24", "#B88700", "#4F833F", "#3E3E3E"]
-INK = "#172033"
-MUTED = "#5E6878"
-GRID = "#E1E6ED"
+INK = "#151515"
+TEAL = "#2F817D"
+PALE_TEAL = "#B9CCCA"
+LIGHT_GRAY = "#DDE5E4"
+MUTED = "#7F8B8A"
 GPU_HOURLY_USD = 4.0
-BAR_WIDTH = 0.24
-DASH = (0, (4, 3))
+BAR_WIDTH = 0.36
 
 BAR_LABELS = [
-    "Ridge Regression\n(NVIDIA's paper)",
-    "TrustAI prefilling\n(Ridge + Adaptor)",
-    "Prefill large\nmodel",
-]
-LEGEND_LABELS = [
-    "Ridge Regression",
-    "TrustAI prefilling",
-    "Native large-model prefill",
+    "RIDGE REGRESSION\n(NVIDIA'S PAPER)",
+    "TRUSTAI PREFILLING\n(RIDGE + ADAPTOR)",
+    "NATIVE LARGE-MODEL\nPREFILL",
 ]
 
 plt.rcParams.update(
     {
-        "font.family": "DejaVu Sans",
+        "font.family": "DejaVu Sans Mono",
         "font.size": 8,
-        "axes.titleweight": "bold",
-        "axes.titlesize": 11,
-        "axes.labelsize": 9.5,
+        "axes.labelsize": 8,
         "axes.labelweight": "bold",
-        "axes.edgecolor": "#C7CFDA",
-        "axes.labelcolor": INK,
-        "xtick.color": INK,
+        "axes.edgecolor": INK,
+        "axes.labelcolor": MUTED,
+        "xtick.color": MUTED,
         "ytick.color": MUTED,
         "svg.hashsalt": "kv-cache-quality-efficiency-20260817",
     }
@@ -117,7 +110,7 @@ def load_summary() -> dict[str, object]:
     summary: dict[str, object] = {
         "schema_version": "kv-cache-quality-efficiency/v1",
         "model_pair": "Qwen3-4B Instruct to Thinking",
-        "quality_metric": "negative log10 of mean oracle-forced KL over 32 target rollout steps",
+        "quality_metric": "mean oracle-forced KL over 32 target rollout steps",
         "quality_evaluation": "untouched confirmation windows 77-96",
         "quality_n": len(confirmation),
         "efficiency_context": {
@@ -148,88 +141,151 @@ def load_summary() -> dict[str, object]:
     return summary
 
 
+def add_rounded_bar(
+    ax: plt.Axes,
+    position: float,
+    height: float,
+    color: str,
+) -> None:
+    """Draw a bar with subtly rounded top corners and a square baseline."""
+    left = position - BAR_WIDTH / 2
+    right = position + BAR_WIDTH / 2
+    radius_x = 0.045
+    radius_y = min(0.0012, height / 3)
+    vertices = [
+        (left, 0),
+        (right, 0),
+        (right, height - radius_y),
+        (right, height),
+        (right - radius_x, height),
+        (left + radius_x, height),
+        (left, height),
+        (left, height - radius_y),
+        (left, 0),
+        (left, 0),
+    ]
+    codes = [
+        MplPath.MOVETO,
+        MplPath.LINETO,
+        MplPath.LINETO,
+        MplPath.CURVE3,
+        MplPath.CURVE3,
+        MplPath.LINETO,
+        MplPath.CURVE3,
+        MplPath.CURVE3,
+        MplPath.LINETO,
+        MplPath.CLOSEPOLY,
+    ]
+    ax.add_patch(
+        PathPatch(
+            MplPath(vertices, codes),
+            facecolor=color,
+            edgecolor="none",
+            zorder=3,
+        )
+    )
+
+
 def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
     x = list(range(3))
     values = [float(method["kl32"]) for method in methods]
+    fills = [PALE_TEAL, TEAL, LIGHT_GRAY]
+    text_colors = [MUTED, TEAL, MUTED]
 
-    for index, (position, value, fill, edge) in enumerate(
-        zip(x, values, FILLS[1:], EDGES[1:], strict=True)
+    for position, value, fill, text_color in zip(
+        x, values, fills, text_colors, strict=True
     ):
-        ax.bar(
-            position,
-            value,
-            width=BAR_WIDTH,
-            color=fill,
-            edgecolor=edge,
-            linewidth=1.2,
-            linestyle=DASH if index == 2 else "solid",
-            zorder=3,
-        )
+        if value > 0:
+            add_rounded_bar(ax, position, value, fill)
+        else:
+            ax.plot(
+                [position - BAR_WIDTH / 2, position + BAR_WIDTH / 2],
+                [0, 0],
+                color=fill,
+                linewidth=5,
+                solid_capstyle="round",
+                zorder=4,
+            )
         ax.text(
             position,
-            value + 0.0012,
+            value + 0.0014,
             f"{value:.4f}",
             ha="center",
             va="bottom",
-            fontsize=8,
+            fontsize=10,
             fontweight="bold",
-            color=INK,
+            color=text_color,
         )
 
-    ax.set_title("Quality", pad=7)
-    ax.set_xlabel("Prefilling methods", labelpad=9)
-    ax.set_ylabel("KL divergence (lower is better)", labelpad=8)
+    ax.set_ylabel("KL DIVERGENCE\n(LOWER IS BETTER)", labelpad=26)
     ax.set_xticks(x, BAR_LABELS)
+    for tick, color in zip(ax.get_xticklabels(), text_colors, strict=True):
+        tick.set_color(color)
+        tick.set_fontweight("bold")
     ax.set_ylim(0, 0.05)
-    ax.set_yticks([0.00, 0.01, 0.02, 0.03, 0.04, 0.05])
-    ax.grid(axis="y", color=GRID, linewidth=0.7, zorder=0)
+    ax.set_xlim(-0.55, 2.55)
+    ax.set_yticks([])
     ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.tick_params(axis="x", length=0, pad=6, labelsize=7.5)
-    ax.tick_params(axis="y", length=0)
+    ax.spines["bottom"].set_color(INK)
+    ax.spines["bottom"].set_linewidth(1.1)
+    ax.tick_params(axis="x", length=0, pad=10, labelsize=8)
 
 def render(summary: dict[str, object]) -> None:
     methods = summary["methods"]
     assert isinstance(methods, list)
     plotted_methods = methods[1:]
 
-    fig, ax = plt.subplots(figsize=(8, 4.8), facecolor="white")
-    fig.subplots_adjust(left=0.14, right=0.96, top=0.72, bottom=0.22)
-    fig.suptitle(
-        "TrustAI's cache transfer vs KL",
-        fontsize=16,
+    fig = plt.figure(figsize=(8, 4.5), facecolor="white")
+    ax = fig.add_axes([0.11, 0.18, 0.85, 0.43])
+    fig.text(
+        0.5,
+        0.935,
+        "TRUSTAI'S CACHE TRANSFER VS KL",
+        fontsize=17,
         fontweight="bold",
         color=INK,
-        y=0.945,
+        ha="center",
+        va="center",
     )
 
-    logo_ax = fig.add_axes([0.025, 0.855, 0.16, 0.075])
+    logo_ax = fig.add_axes([0.025, 0.885, 0.15, 0.065])
     logo_ax.imshow(plt.imread(LOGO_PATH))
     logo_ax.axis("off")
 
-    legend = [
-        Patch(
-            facecolor=fill,
-            edgecolor=edge,
-            linewidth=1.2,
-            linestyle=DASH if index == 3 else "solid",
-            label=label,
-        )
-        for index, (fill, edge, label) in enumerate(
-            zip(FILLS[1:], EDGES[1:], LEGEND_LABELS, strict=True)
-        )
-    ]
-    fig.legend(
-        handles=legend,
-        loc="upper center",
-        bbox_to_anchor=(0.5, 0.855),
-        frameon=False,
-        ncol=3,
-        fontsize=8,
-        handlelength=1.4,
-        columnspacing=1.1,
+    improvement = float(summary["trustai_improvement_vs_ridge_percent"])
+    fig.text(
+        0.075,
+        0.79,
+        f"{improvement:.1f}% LOWER",
+        color=TEAL,
+        fontsize=22,
+        fontweight="bold",
+        ha="left",
+        va="center",
+    )
+    fig.text(
+        0.075,
+        0.735,
+        "KL DIVERGENCE VS RIDGE",
+        color=MUTED,
+        fontsize=10,
+        fontweight="bold",
+        ha="left",
+        va="center",
     )
 
     add_bar_panel(ax, plotted_methods)
+
+    fig.text(
+        0.5,
+        0.045,
+        "MEAN 32-STEP TRAJECTORY KL  ·  20-WINDOW CONFIRMATION SET  ·  LOWER IS BETTER",
+        color=MUTED,
+        fontsize=7.5,
+        fontweight="bold",
+        ha="center",
+        va="center",
+    )
 
     fig.savefig(
         HERE / "best-kv-cache-results.png",

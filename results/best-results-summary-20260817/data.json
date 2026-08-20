@@ -1,7 +1,7 @@
 {
   "schema_version": "kv-cache-quality-efficiency/v1",
   "model_pair": "Qwen3-4B Instruct to Thinking",
-  "quality_metric": "negative log10 of mean oracle-forced KL over 32 target rollout steps",
+  "quality_metric": "mean oracle-forced KL over 32 target rollout steps",
   "quality_evaluation": "untouched confirmation windows 77-96",
   "quality_n": 20,
   "efficiency_context": {
