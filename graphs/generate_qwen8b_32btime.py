@@ -27,6 +27,7 @@ def render(output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     x = np.arange(len(LABELS))
     saved_ms = TARGET[-1] - RIDGE_NN[-1]
+    saved_percent = 100 * saved_ms / TARGET[-1]
     # Position 69.5 tokens relative to the first log-scaled interval, 128→512.
     average_prompt_x = np.log2(AVERAGE_PROMPT_TOKENS / 128) / np.log2(512 / 128)
 
@@ -115,7 +116,7 @@ def render(output: Path) -> None:
     ax.text(
         arrow_x - 0.08,
         midpoint,
-        f"{saved_ms / 1000:.2f} s faster",
+        f"{saved_percent:.1f}% saved",
         ha="right",
         va="center",
         color="#c23b33",
@@ -179,7 +180,7 @@ def render(output: Path) -> None:
             "Title": "Inference for Qwen 32B, prefilled from Qwen-8B",
             "Description": (
                 "Solid TrustAI inference projection at 16K is 1020 ms, "
-                "1.84 s faster than prefill."
+                f"saving {saved_percent:.1f}% TTFT versus prefill."
             ),
             "Series": (
                 "Prefill 32B model; Directly copy 8B cache; "
@@ -187,6 +188,7 @@ def render(output: Path) -> None:
             ),
             "Projection": "TrustAI inference: 8B->32B at 16K = 1020 ms",
             "Time difference": f"{saved_ms:.1f} ms",
+            "Percent saved": f"{saved_percent:.1f}%",
             "Arrow x": "16K",
             "Average prompt": "69.5 tokens",
             "Average prompt source": (
