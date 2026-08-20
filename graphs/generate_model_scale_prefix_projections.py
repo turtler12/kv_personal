@@ -46,6 +46,7 @@ MUTED = "#6b7280"
 COST = "#8a5a13"
 SAVINGS = "#c23b33"
 TITLE = "Inference at Scale: 88.6% savings"
+Y_AXIS_LABEL = "Time (TTFT) ms"
 TRUSTAI_LINESTYLE = ":"
 
 
@@ -107,9 +108,7 @@ def _prefix_label(tokens: int) -> str:
 
 
 def _time_formatter(value: float, _position: int | None = None) -> str:
-    if value >= 1_000:
-        return f"{value / 1_000:g}s"
-    return f"{value:g}ms"
+    return f"{value:,.0f}"
 
 
 def _payload(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -231,18 +230,8 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
         pad=20,
         fontweight="bold",
     )
-    ax.text(
-        0.995,
-        0.02,
-        "8B measured · 70B and 405B parameter-linear planning projections",
-        transform=ax.transAxes,
-        ha="right",
-        va="bottom",
-        color=MUTED,
-        fontsize=11,
-    )
     ax.set_xlabel("Target model parameters", labelpad=12)
-    ax.set_ylabel("Cold TTFT p50 · H100-equivalent compute", labelpad=12)
+    ax.set_ylabel(Y_AXIS_LABEL, labelpad=12)
     ax.set_yscale("log")
     ax.set_xlim(-12, 430)
     ax.set_ylim(40, 60_000)

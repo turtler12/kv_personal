@@ -32,6 +32,9 @@ def test_matrix_preserves_each_measured_prefix_and_scales_target_compute() -> No
     rows = module.build_projection_matrix()
 
     assert module.TITLE == "Inference at Scale: 88.6% savings"
+    assert module.Y_AXIS_LABEL == "Time (TTFT) ms"
+    assert module._time_formatter(50) == "50"
+    assert module._time_formatter(5_000) == "5,000"
     assert module.TRUSTAI_LINESTYLE == ":"
     assert len(rows) == len(module.PREFIX_TOKENS) * len(module.TARGET_SIZES_B)
     for index, prefix in enumerate(module.PREFIX_TOKENS):
