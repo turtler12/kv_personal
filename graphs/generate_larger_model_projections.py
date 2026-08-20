@@ -140,17 +140,20 @@ def configure_panel(ax: plt.Axes) -> None:
     ax.spines["bottom"].set_linewidth(1.3)
 
 
-def add_category(ax: plt.Axes, x: float, label: str, color: str) -> None:
+def add_category(
+    ax: plt.Axes, x: float, label: str, color: str, *, fontsize: float = 20
+) -> None:
     ax.text(
         x,
         -0.055,
         label,
         transform=ax.get_xaxis_transform(),
         color=color,
-        fontsize=20,
+        fontsize=fontsize,
         fontweight="bold",
         ha="center",
         va="top",
+        linespacing=0.95,
         clip_on=False,
     )
 
@@ -242,7 +245,7 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
             va="bottom",
         )
         add_category(ax, 0, "TrustAI", color)
-        add_category(ax, 1, "Native", MUTED)
+        add_category(ax, 1, "Open source\ninference", MUTED, fontsize=14)
 
     fig.text(
         0.5,
