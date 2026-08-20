@@ -117,14 +117,14 @@ def add_value(ax, x, y, label):
     )
 
 
-def add_category(ax, x, label, color):
+def add_category(ax, x, label, color, fontsize=21):
     ax.text(
         x,
         -0.055,
         label,
         transform=ax.get_xaxis_transform(),
         color=color,
-        fontsize=21,
+        fontsize=fontsize,
         fontweight="bold",
         ha="center",
         va="top",
@@ -148,7 +148,7 @@ def main():
     add_value(ax, 0, TRUSTAI_TTFT_MS + 110, f"{TRUSTAI_TTFT_MS:,.0f} ms")
     add_value(ax, 1, TARGET_TTFT_MS + 110, f"{TARGET_TTFT_MS:,.1f} ms")
     add_category(ax, 0, "TrustAI", CYAN)
-    add_category(ax, 1, "Native", MUTED)
+    add_category(ax, 1, "Open Source\nInference", MUTED, fontsize=14)
 
     # Cost panel.
     ax = axes[1]
@@ -161,7 +161,7 @@ def main():
     )
     add_value(ax, 1, TARGET_COST_PER_MILLION + 105, f"${TARGET_COST_PER_MILLION:,.0f}")
     add_category(ax, 0, "TrustAI", ORANGE)
-    add_category(ax, 1, "Native", MUTED)
+    add_category(ax, 1, "Open Source\nInference", MUTED, fontsize=14)
 
     # Quality panel.
     ax = axes[2]
@@ -172,12 +172,12 @@ def main():
     add_value(ax, 0, TRUSTAI_QUALITY_PCT + 4, f"{TRUSTAI_QUALITY_PCT:.1f}%")
     add_value(ax, 1, TARGET_QUALITY_PCT + 4, "100%")
     add_category(ax, 0, "TrustAI", GREEN)
-    add_category(ax, 1, "Native", MUTED)
+    add_category(ax, 1, "Open Source\nInference", MUTED, fontsize=14)
 
     fig.text(
         0.5,
         0.93,
-        "Faster Qwen 32B inference, prefilled from Qwen 8B",
+        "Qwen 32B",
         color=WHITE,
         fontsize=28,
         fontfamily="Avenir Next",
@@ -201,19 +201,21 @@ def main():
     # Add traceable metadata without changing the rendered design.
     image = Image.open(OUTPUT)
     metadata = PngImagePlugin.PngInfo()
+    metadata.add_text("Title", "Qwen 32B")
     metadata.add_text(
         "Experiment", "Projected Qwen 8B to Qwen 32B KV transfer scenario"
     )
     metadata.add_text(
         "Time",
-        f"16K projected p50: TrustAI {TRUSTAI_TTFT_MS:.1f} ms; native {TARGET_TTFT_MS:.1f} ms; {TIME_SAVED_PCT:.1f}% saved",
+        f"16K projected p50: TrustAI {TRUSTAI_TTFT_MS:.1f} ms; open source inference {TARGET_TTFT_MS:.1f} ms; {TIME_SAVED_PCT:.1f}% saved",
     )
     metadata.add_text(
         "Cost",
-        f"16K projected active H100 cost: TrustAI ${TRUSTAI_COST_PER_MILLION:.0f}/M; native ${TARGET_COST_PER_MILLION:.0f}/M; ${COST_SAVED_PER_MILLION:.0f}/M saved",
+        f"16K projected active H100 cost: TrustAI ${TRUSTAI_COST_PER_MILLION:.0f}/M; open source inference ${TARGET_COST_PER_MILLION:.0f}/M; ${COST_SAVED_PER_MILLION:.0f}/M saved",
     )
     metadata.add_text(
-        "Quality", "User-selected projection scenario: TrustAI 77%; native 100%"
+        "Quality",
+        "User-selected projection scenario: TrustAI 77%; open source inference 100%",
     )
     metadata.add_text(
         "Scope",

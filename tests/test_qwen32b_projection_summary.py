@@ -49,14 +49,15 @@ def test_main_renders_launch_graph_with_traceable_projection_metadata(
     assert output.exists()
     with Image.open(output) as image:
         assert image.size == (2372, 1327)
+        assert image.info["Title"] == "Qwen 32B"
         assert image.info["Experiment"] == (
             "Projected Qwen 8B to Qwen 32B KV transfer scenario"
         )
         assert "TrustAI 1020.0 ms" in image.info["Time"]
-        assert "native 2864.4 ms" in image.info["Time"]
+        assert "open source inference 2864.4 ms" in image.info["Time"]
         assert "$1793/M saved" in image.info["Cost"]
         assert image.info["Quality"] == (
-            "User-selected projection scenario: TrustAI 77%; native 100%"
+            "User-selected projection scenario: TrustAI 77%; open source inference 100%"
         )
         assert "not a measured result" in image.info["Scope"]
         pixels = np.asarray(image.convert("RGB"))
