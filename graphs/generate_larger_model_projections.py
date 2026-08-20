@@ -248,42 +248,14 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
     fig.text(
         0.5,
         0.935,
-        "Projected prefill savings grow with larger Llama targets",
+        "Time (TTFT) and cost saved at scale",
         color=WHITE,
         fontsize=28,
         fontweight="bold",
         ha="center",
         va="center",
     )
-    fig.text(
-        0.5,
-        0.875,
-        "Scaling the measured Minitron 4B → Llama 8B result to hypothetical 70B and 405B targets",
-        color="#a7a8ad",
-        fontsize=14,
-        ha="center",
-        va="center",
-    )
-    fig.text(
-        0.5,
-        0.075,
-        "16K prefix · bars show H100-equivalent active prefill compute · H100 priced at $3.50/hr",
-        color="#929399",
-        fontsize=12,
-        ha="center",
-        va="center",
-    )
-    fig.text(
-        0.5,
-        0.043,
-        "Planning only: fixed 4B prefill; native and handoff compute scale linearly with target size. Compatibility, quality, and wall-clock are unvalidated.",
-        color="#77787d",
-        fontsize=9.7,
-        ha="center",
-        va="center",
-    )
-
-    fig.savefig(output, facecolor=BG, bbox_inches="tight", pad_inches=0.35)
+    fig.savefig(output, facecolor=BG)
     plt.close(fig)
 
     payload = {
@@ -315,7 +287,7 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
 
     with Image.open(output) as image:
         metadata = PngImagePlugin.PngInfo()
-        metadata.add_text("Title", "Projected prefill savings grow with larger Llama targets")
+        metadata.add_text("Title", "Time (TTFT) and cost saved at scale")
         metadata.add_text("Status", "8B measured; 70B and 405B planning projections")
         metadata.add_text(
             "Data", json.dumps(projections, separators=(",", ":"), allow_nan=False)

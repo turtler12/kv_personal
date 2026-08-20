@@ -92,7 +92,7 @@ def test_rendered_graph_has_three_visible_launch_style_panels(tmp_path: Path) ->
     with Image.open(png) as image:
         pixels = np.asarray(image.convert("RGB"))
     height, width, channels = pixels.shape
-    assert (height, width, channels) == (1_347, 2_325, 3)
+    assert (height, width, channels) == (1_350, 2_400, 3)
     assert np.mean(np.all(pixels < 8, axis=2)) > 0.80
 
     panels = [
@@ -156,8 +156,8 @@ def test_cli_runs_outside_repo_and_reports_both_artifacts(tmp_path: Path) -> Non
     assert output.exists()
     assert sidecar.exists()
     with Image.open(output) as image:
-        assert image.size == (2325, 1347)
-        assert image.info["Title"] == "Projected prefill savings grow with larger Llama targets"
+        assert image.size == (2400, 1350)
+        assert image.info["Title"] == "Time (TTFT) and cost saved at scale"
     payload = json.loads(sidecar.read_text(encoding="utf-8"))
     assert payload["schema_version"] == "trustai.larger-model-prefill-projection.v1"
     assert payload["measured_anchor"]["prefix_tokens"] == 16_384
