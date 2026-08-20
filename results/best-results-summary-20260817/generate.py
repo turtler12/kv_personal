@@ -34,7 +34,7 @@ INK = "#172033"
 MUTED = "#5E6878"
 GRID = "#E1E6ED"
 GPU_HOURLY_USD = 4.0
-BAR_WIDTH = 0.43
+BAR_WIDTH = 0.30
 DASH = (0, (4, 3))
 
 BAR_LABELS = [
@@ -51,10 +51,10 @@ LEGEND_LABELS = [
 plt.rcParams.update(
     {
         "font.family": "DejaVu Sans",
-        "font.size": 12,
+        "font.size": 9,
         "axes.titleweight": "bold",
-        "axes.titlesize": 17,
-        "axes.labelsize": 14,
+        "axes.titlesize": 13,
+        "axes.labelsize": 11,
         "axes.labelweight": "bold",
         "axes.edgecolor": "#C7CFDA",
         "axes.labelcolor": INK,
@@ -160,7 +160,7 @@ def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
             width=BAR_WIDTH,
             color=fill,
             edgecolor=edge,
-            linewidth=2.0,
+            linewidth=1.4,
             linestyle=DASH if index == 2 else "solid",
             zorder=3,
         )
@@ -170,20 +170,20 @@ def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
             f"{value:.4f}",
             ha="center",
             va="bottom",
-            fontsize=12,
+            fontsize=9,
             fontweight="bold",
             color=INK,
         )
 
-    ax.set_title("Quality", pad=12)
-    ax.set_xlabel("Prefilling methods", labelpad=17)
-    ax.set_ylabel("KL divergence (lower is better)", labelpad=14)
+    ax.set_title("Quality", pad=9)
+    ax.set_xlabel("Prefilling methods", labelpad=12)
+    ax.set_ylabel("KL divergence (lower is better)", labelpad=10)
     ax.set_xticks(x, BAR_LABELS)
     ax.set_ylim(0, 0.05)
     ax.set_yticks([0.00, 0.01, 0.02, 0.03, 0.04, 0.05])
-    ax.grid(axis="y", color=GRID, linewidth=1, zorder=0)
+    ax.grid(axis="y", color=GRID, linewidth=0.7, zorder=0)
     ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.tick_params(axis="x", length=0, pad=11, labelsize=10.5)
+    ax.tick_params(axis="x", length=0, pad=8, labelsize=8.5)
     ax.tick_params(axis="y", length=0)
 
 def render(summary: dict[str, object]) -> None:
@@ -191,21 +191,21 @@ def render(summary: dict[str, object]) -> None:
     assert isinstance(methods, list)
     plotted_methods = methods[1:]
 
-    fig, ax = plt.subplots(figsize=(16, 8.5), facecolor="white")
-    fig.subplots_adjust(left=0.11, right=0.96, top=0.77, bottom=0.18)
+    fig, ax = plt.subplots(figsize=(10, 5.8), facecolor="white")
+    fig.subplots_adjust(left=0.13, right=0.96, top=0.73, bottom=0.21)
     fig.suptitle(
-        "TrustAI Prefilling Closes 41% of the Quality Gap to Native Prefilling",
-        fontsize=25,
+        "TrustAI's cache transfer vs KL",
+        fontsize=18,
         fontweight="bold",
         color=INK,
-        y=0.965,
+        y=0.95,
     )
 
     legend = [
         Patch(
             facecolor=fill,
             edgecolor=edge,
-            linewidth=1.8,
+            linewidth=1.4,
             linestyle=DASH if index == 3 else "solid",
             label=label,
         )
@@ -216,12 +216,12 @@ def render(summary: dict[str, object]) -> None:
     fig.legend(
         handles=legend,
         loc="upper center",
-        bbox_to_anchor=(0.5, 0.89),
+        bbox_to_anchor=(0.5, 0.86),
         frameon=False,
         ncol=3,
-        fontsize=11,
-        handlelength=1.8,
-        columnspacing=1.6,
+        fontsize=9,
+        handlelength=1.6,
+        columnspacing=1.3,
     )
 
     add_bar_panel(ax, plotted_methods)

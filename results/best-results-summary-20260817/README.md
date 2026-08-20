@@ -12,7 +12,7 @@ The chart shows mean 32-step trajectory KL divergence, making lower values bette
 
 ## Files
 
-- `best-kv-cache-results.png`: 3200 × 1700 raster figure
+- `best-kv-cache-results.png`: 2000 × 1160 raster figure
 - `best-kv-cache-results.svg`: vector figure
 - `CAPTION.md`: separate caption
 - `data.json`: recomputed values, efficiency assumptions, and source hashes
