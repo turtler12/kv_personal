@@ -9,6 +9,13 @@
   written to `launch_1/larger_model_projections.*`. The figure explicitly uses
   H100-equivalent active compute and does not project quality or wall-clock
   latency.
+- `generate_model_scale_prefix_projections.py`: transposes the scaling view so
+  target parameter count is the x-axis and 2K, 8K, and 16K prefixes are
+  separate color series. Native prefill and TrustAI Source + NN appear together
+  on one white-background graph and share the same logarithmic compute scale.
+  The 8B points are measured, while 70B and 405B are parameter-linear planning
+  projections. Outputs are written to
+  `launch_1/model_scale_prefix_projections.*`.
 
 Generate the larger-model projection from any working directory:
 
