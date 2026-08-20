@@ -51,7 +51,7 @@ def test_main_renders_launch_graph_with_traceable_projection_metadata(
     assert output.exists()
     with Image.open(output) as image:
         assert image.size == (2372, 1327)
-        assert image.info["Title"] == "Qwen 32B"
+        assert image.info["Title"] == "Inference on Qwen 32B Model"
         assert image.info["Experiment"] == (
             "Projected Qwen 8B to Qwen 32B KV transfer scenario"
         )

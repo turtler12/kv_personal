@@ -177,7 +177,7 @@ def main():
     fig.text(
         0.5,
         0.93,
-        "Qwen 32B",
+        "Inference on Qwen 32B Model",
         color=WHITE,
         fontsize=28,
         fontfamily="Avenir Next",
@@ -201,7 +201,7 @@ def main():
     # Add traceable metadata without changing the rendered design.
     image = Image.open(OUTPUT)
     metadata = PngImagePlugin.PngInfo()
-    metadata.add_text("Title", "Qwen 32B")
+    metadata.add_text("Title", "Inference on Qwen 32B Model")
     metadata.add_text(
         "Experiment", "Projected Qwen 8B to Qwen 32B KV transfer scenario"
     )
