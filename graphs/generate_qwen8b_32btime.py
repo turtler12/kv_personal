@@ -18,6 +18,8 @@ LABELS = ["128", "512", "2K", "4K", "8K", "16K"]
 TARGET = np.array([41.4, 74.5, 275.2, 566.9, 1235.5, 2864.4])
 DIRECT = np.array([54.2, 60.4, 111.2, 189.1, 361.8, 786.0])
 RIDGE_NN = np.array([132.7, 138.2, 188.0, 265.7, 472.5, 1020.0])
+AVERAGE_PROMPT_TOKENS = 69.5
+AVERAGE_PROMPT_SOURCE = "LMSYS-Chat-1M, Table 1 (Llama-2 tokenizer)"
 
 
 def render(output: Path) -> None:
@@ -25,6 +27,8 @@ def render(output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     x = np.arange(len(LABELS))
     saved_ms = TARGET[-1] - RIDGE_NN[-1]
+    # Position 69.5 tokens relative to the first log-scaled interval, 128→512.
+    average_prompt_x = np.log2(AVERAGE_PROMPT_TOKENS / 128) / np.log2(512 / 128)
 
     plt.rcParams.update(
         {
@@ -72,6 +76,27 @@ def render(output: Path) -> None:
         zorder=4,
     )
 
+    ax.axvline(
+        average_prompt_x,
+        color="#7c3aed",
+        linestyle=(0, (5, 4)),
+        lw=2.2,
+        alpha=0.85,
+        zorder=1,
+    )
+    ax.text(
+        average_prompt_x + 0.04,
+        760,
+        "Real-user avg.\n≈70 tokens",
+        ha="left",
+        va="center",
+        color="#6d28d9",
+        fontsize=13,
+        fontweight="bold",
+        bbox={"boxstyle": "round,pad=0.25", "fc": "white", "ec": "#7c3aed", "alpha": 0.94},
+        zorder=6,
+    )
+
     arrow_x = x[-1]
     midpoint = (TARGET[-1] + RIDGE_NN[-1]) / 2
     ax.annotate(
@@ -114,7 +139,7 @@ def render(output: Path) -> None:
     ax.set_ylabel("TTFT (p50 ms)", labelpad=12)
     ax.set_xticks(x, LABELS)
     ax.set_ylim(0, 3100)
-    ax.set_xlim(-0.25, 5.25)
+    ax.set_xlim(-0.65, 5.25)
     ax.yaxis.set_major_locator(mticker.MultipleLocator(500))
     ax.yaxis.set_major_formatter(mticker.StrMethodFormatter("{x:,.0f}"))
     ax.grid(True, color="#aeb4bc", alpha=0.30, linewidth=1.2)
@@ -131,6 +156,17 @@ def render(output: Path) -> None:
         edgecolor="#d1d5db",
         handlelength=2.5,
         columnspacing=1.8,
+    )
+    ax.text(
+        0.99,
+        0.02,
+        f"Avg. prompt source: {AVERAGE_PROMPT_SOURCE}",
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        color="#4b5563",
+        fontsize=9.5,
+        fontstyle="italic",
     )
 
     fig.tight_layout()
@@ -152,6 +188,11 @@ def render(output: Path) -> None:
             "Projection": "TrustAI inference: 8B->32B at 16K = 1020 ms",
             "Time difference": f"{saved_ms:.1f} ms",
             "Arrow x": "16K",
+            "Average prompt": "69.5 tokens",
+            "Average prompt source": (
+                "LMSYS-Chat-1M, Table 1; Llama-2 tokenizer; "
+                "arXiv:2309.11998v4"
+            ),
         },
     )
     plt.close(fig)
