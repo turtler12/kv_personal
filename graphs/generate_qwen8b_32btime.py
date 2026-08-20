@@ -125,10 +125,9 @@ def render(output: Path) -> None:
     ax.set_xlabel("Prefix tokens", labelpad=12)
     ax.set_ylabel("TTFT (p50 ms)", labelpad=12)
     cost_axis = ax.secondary_yaxis(
-        "left",
+        "right",
         functions=(milliseconds_to_cost_per_1k, cost_per_1k_to_milliseconds),
     )
-    cost_axis.spines["left"].set_position(("outward", 118))
     cost_axis.set_ylabel(
         "H100 cost at $3.50/hr ($/1K requests)",
         color="#8a5a13",
@@ -141,7 +140,7 @@ def render(output: Path) -> None:
     cost_axis.tick_params(
         axis="y", colors="#8a5a13", labelsize=14, width=1.3, length=6
     )
-    cost_axis.spines["left"].set_color("#8a5a13")
+    cost_axis.spines["right"].set_color("#8a5a13")
     ax.set_xticks(x, LABELS)
     ax.set_ylim(0, 3100)
     ax.set_xlim(-0.25, 5.25)
