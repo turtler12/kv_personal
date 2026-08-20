@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 VARIANTS = ("target_native", "mapped", "direct")
+PLOT_VARIANTS = ("target_native", "mapped")
 LABELS = {
     "target_native": "Thinking native prefill",
     "mapped": "Instruct mapped to Thinking",
@@ -114,10 +115,10 @@ def render_plot(analysis: dict[str, Any], output: Path) -> None:
     figure, (overall_axis, category_axis) = plt.subplots(
         1, 2, figsize=(16, 6.8), gridspec_kw={"width_ratios": [0.8, 2.2]}
     )
-    width = 0.24
-    offsets = (-width, 0.0, width)
+    width = 0.3
+    offsets = (-width / 2, width / 2)
     x_overall = np.arange(2, dtype=float)
-    for variant, offset in zip(VARIANTS, offsets, strict=True):
+    for variant, offset in zip(PLOT_VARIANTS, offsets, strict=True):
         summary = analysis["variants"][variant]
         values = [
             100 * summary["mean_evidence_score"],
@@ -135,7 +136,7 @@ def render_plot(analysis: dict[str, Any], output: Path) -> None:
 
     categories = list(CATEGORY_LABELS)
     x_category = np.arange(len(categories), dtype=float)
-    for variant, offset in zip(VARIANTS, offsets, strict=True):
+    for variant, offset in zip(PLOT_VARIANTS, offsets, strict=True):
         values = [
             100 * analysis["variants"][variant]["by_category"][category]["complete_evidence_rate"]
             for category in categories
@@ -153,7 +154,7 @@ def render_plot(analysis: dict[str, Any], output: Path) -> None:
     category_axis.set_ylim(0, 108)
     category_axis.set_ylabel("Cases with complete evidence (%)")
     category_axis.grid(axis="y", alpha=0.22)
-    category_axis.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=3, frameon=False)
+    category_axis.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=2, frameon=False)
 
     no_context = analysis["variants"]["no_context"]
     figure.suptitle(
