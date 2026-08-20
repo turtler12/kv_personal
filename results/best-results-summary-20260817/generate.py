@@ -38,14 +38,11 @@ BAR_WIDTH = 0.43
 DASH = (0, (4, 3))
 
 BAR_LABELS = [
-    "Direct\nreuse",
     "Ridge Regression\n(NVIDIA's paper)",
     "TrustAI prefilling\n(Ridge + Adaptor)",
     "Prefill large\nmodel",
 ]
-LINE_LABELS = ["Direct", "Ridge", "TrustAI", "Native"]
 LEGEND_LABELS = [
-    "Direct reuse",
     "Ridge Regression",
     "TrustAI prefilling",
     "Native large-model prefill",
@@ -151,16 +148,16 @@ def load_summary() -> dict[str, object]:
 
 
 def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
-    x = list(range(4))
+    x = list(range(3))
     finite_values = [
         float(method["negative_log10_kl32"])
-        for method in methods[:3]
+        for method in methods[:2]
     ]
     native_display_height = 1.58
     values = finite_values + [native_display_height]
 
     for index, (position, value, fill, edge) in enumerate(
-        zip(x, values, FILLS, EDGES, strict=True)
+        zip(x, values, FILLS[1:], EDGES[1:], strict=True)
     ):
         ax.bar(
             position,
@@ -169,10 +166,10 @@ def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
             color=fill,
             edgecolor=edge,
             linewidth=2.0,
-            linestyle=DASH if index == 3 else "solid",
+            linestyle=DASH if index == 2 else "solid",
             zorder=3,
         )
-        if index < 3:
+        if index < 2:
             label = f"{value:.3f}"
             ax.text(
                 position,
@@ -212,73 +209,13 @@ def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
     ax.tick_params(axis="x", length=0, pad=11, labelsize=10.5)
     ax.tick_params(axis="y", length=0)
 
-
-def add_efficiency_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
-    x = list(range(4))
-    latency_ms = [float(method["latency_p50_ms"]) for method in methods]
-    costs = [float(method["marginal_cost_usd_per_1m"]) for method in methods]
-
-    line_color = "#667085"
-    ax.plot(x, latency_ms, color=line_color, linewidth=2.2, zorder=2)
-    for position, time_ms, cost, fill, edge in zip(
-        x, latency_ms, costs, FILLS, EDGES, strict=True
-    ):
-        ax.scatter(
-            position,
-            time_ms,
-            s=175,
-            marker="o",
-            color=fill,
-            edgecolor=edge,
-            linewidth=2.0,
-            zorder=4,
-        )
-        vertical = 18 if time_ms < 50 else -22
-        va = "bottom" if vertical > 0 else "top"
-        ax.text(
-            position,
-            time_ms + vertical,
-            f"{time_ms:.0f} ms\n${cost:.0f}/M",
-            ha="center",
-            va=va,
-            fontsize=10.5,
-            fontweight="bold",
-            color=INK,
-            linespacing=1.35,
-        )
-
-    ax.set_title("8K H100 time and marginal cost", pad=12)
-    ax.set_xlabel("Prefilling methods", labelpad=17)
-    ax.set_ylabel("p50 latency (ms)", labelpad=13)
-    ax.set_xticks(x, LINE_LABELS)
-    ax.set_xlim(-0.35, 3.35)
-    ax.set_ylim(0, 315)
-    ax.set_yticks([0, 50, 100, 150, 200, 250, 300])
-    ax.grid(axis="y", color=GRID, linewidth=1, zorder=0)
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.tick_params(axis="x", length=0, pad=11)
-    ax.tick_params(axis="y", length=0)
-
-    to_cost = lambda milliseconds: milliseconds * GPU_HOURLY_USD * 1000.0 / 3600.0
-    to_latency = lambda dollars: dollars * 3600.0 / (GPU_HOURLY_USD * 1000.0)
-    cost_axis = ax.secondary_yaxis("right", functions=(to_cost, to_latency))
-    cost_axis.set_ylabel("Cost per 1M prefills ($)", labelpad=13, fontweight="bold", color=INK)
-    cost_axis.tick_params(axis="y", length=0, colors=MUTED)
-    cost_axis.spines["right"].set_visible(False)
-
-
 def render(summary: dict[str, object]) -> None:
     methods = summary["methods"]
     assert isinstance(methods, list)
+    plotted_methods = methods[1:]
 
-    fig, axes = plt.subplots(
-        1,
-        2,
-        figsize=(16, 8.5),
-        gridspec_kw={"width_ratios": [1.25, 0.9]},
-        facecolor="white",
-    )
-    fig.subplots_adjust(left=0.065, right=0.93, top=0.77, bottom=0.18, wspace=0.25)
+    fig, ax = plt.subplots(figsize=(16, 8.5), facecolor="white")
+    fig.subplots_adjust(left=0.11, right=0.96, top=0.77, bottom=0.18)
     fig.suptitle(
         "TrustAI Prefilling Closes 41% of the Quality Gap to Native Prefilling",
         fontsize=25,
@@ -296,7 +233,7 @@ def render(summary: dict[str, object]) -> None:
             label=label,
         )
         for index, (fill, edge, label) in enumerate(
-            zip(FILLS, EDGES, LEGEND_LABELS, strict=True)
+            zip(FILLS[1:], EDGES[1:], LEGEND_LABELS, strict=True)
         )
     ]
     fig.legend(
@@ -304,14 +241,13 @@ def render(summary: dict[str, object]) -> None:
         loc="upper center",
         bbox_to_anchor=(0.5, 0.89),
         frameon=False,
-        ncol=4,
+        ncol=3,
         fontsize=11,
         handlelength=1.8,
         columnspacing=1.6,
     )
 
-    add_bar_panel(axes[0], methods)
-    add_efficiency_panel(axes[1], methods)
+    add_bar_panel(ax, plotted_methods)
 
     fig.savefig(
         HERE / "best-kv-cache-results.png",
