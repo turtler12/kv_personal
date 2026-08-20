@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from PIL import Image
 
@@ -112,6 +115,87 @@ def test_render_writes_launch_png_and_traceable_sidecar(tmp_path: Path) -> None:
     }
     assert payload["assumptions"]["metric"].startswith("H100-equivalent active compute")
     assert payload["assumptions"]["compatibility"].startswith("hypothetical")
+
+
+def test_rendered_graph_has_white_background_and_three_visible_prefix_colors(
+    tmp_path: Path,
+) -> None:
+    module = load_generator()
+    png, _ = module.render(tmp_path / "visual-acceptance.png")
+
+    with Image.open(png) as image:
+        pixels = np.asarray(image.convert("RGB"))
+    red, green, blue = (pixels[..., index] for index in range(3))
+    color_masks = {
+        "2k_blue": (blue > 100) & (red < 100) & (green > 70) & (green < 160),
+        "8k_orange": (red > 170) & (green > 70) & (green < 160) & (blue < 70),
+        "16k_green": (green > 100) & (red < 50) & (blue < 160),
+        "savings_red": (red > 140) & (green < 110) & (blue < 100),
+    }
+
+    assert np.mean(np.all(pixels >= 245, axis=2)) > 0.85
+    assert all(np.count_nonzero(mask) > 5_000 for mask in color_masks.values())
+
+
+def test_cli_runs_outside_repo_and_is_deterministic(tmp_path: Path) -> None:
+    script = (
+        Path(__file__).resolve().parents[1]
+        / "graphs"
+        / "generate_model_scale_prefix_projections.py"
+    )
+    first = tmp_path / "first" / "model-scale.png"
+    second = tmp_path / "second" / "model-scale.png"
+
+    help_result = subprocess.run(
+        [sys.executable, str(script), "--help"],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "--output" in help_result.stdout
+
+    for output in (first, second):
+        result = subprocess.run(
+            [sys.executable, str(script), "--output", str(output)],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        assert result.stdout.splitlines() == [
+            str(output),
+            str(output.with_suffix(".json")),
+        ]
+        assert output.exists()
+        assert output.with_suffix(".json").exists()
+
+    assert first.read_bytes() == second.read_bytes()
+    assert (
+        first.with_suffix(".json").read_bytes()
+        == second.with_suffix(".json").read_bytes()
+    )
+
+
+def test_cli_rejects_non_png_without_partial_artifacts(tmp_path: Path) -> None:
+    script = (
+        Path(__file__).resolve().parents[1]
+        / "graphs"
+        / "generate_model_scale_prefix_projections.py"
+    )
+    output = tmp_path / "invalid.svg"
+    result = subprocess.run(
+        [sys.executable, str(script), "--output", str(output)],
+        cwd=tmp_path,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 2
+    assert "output must use a .png extension" in result.stderr
+    assert not output.exists()
+    assert not output.with_suffix(".json").exists()
 
 
 @pytest.mark.parametrize("suffix", ["", ".svg", ".jpg", ".json"])

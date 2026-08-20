@@ -17,6 +17,16 @@
   projections. Outputs are written to
   `launch_1/model_scale_prefix_projections.*`.
 
+Generate the single-panel model-scale graph from any working directory:
+
+```bash
+python /path/to/kv_cache/graphs/generate_model_scale_prefix_projections.py \
+  --output /path/to/model_scale_prefix_projections.png
+```
+
+The command prints the PNG and JSON sidecar paths. It creates missing parent
+directories and rejects non-PNG output paths without leaving partial artifacts.
+
 Generate the larger-model projection from any working directory:
 
 ```bash
