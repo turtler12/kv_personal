@@ -175,9 +175,9 @@ def main():
         0.93,
         "Faster Llama 8B inference, prefilled from Minitron 4B",
         color=WHITE,
-        fontsize=27,
-        fontfamily="Arial",
-        fontweight="normal",
+        fontsize=28,
+        fontfamily="Avenir Next",
+        fontweight="medium",
         ha="center",
         va="center",
     )
