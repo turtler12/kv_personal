@@ -27,6 +27,7 @@ LATENCY_PATH = (
     / "results/kv-transfer/qwen3-4b-ridge-rollout-residual-posthoc-latency-20260816T015833Z"
     / "latency-8k.json"
 )
+LOGO_PATH = HERE / "trustai-logo.png"
 
 FILLS = ["#F4B183", "#FFE699", "#A9D18E", "#8C8C8C"]
 EDGES = ["#B85F24", "#B88700", "#4F833F", "#3E3E3E"]
@@ -34,7 +35,7 @@ INK = "#172033"
 MUTED = "#5E6878"
 GRID = "#E1E6ED"
 GPU_HOURLY_USD = 4.0
-BAR_WIDTH = 0.30
+BAR_WIDTH = 0.24
 DASH = (0, (4, 3))
 
 BAR_LABELS = [
@@ -51,10 +52,10 @@ LEGEND_LABELS = [
 plt.rcParams.update(
     {
         "font.family": "DejaVu Sans",
-        "font.size": 9,
+        "font.size": 8,
         "axes.titleweight": "bold",
-        "axes.titlesize": 13,
-        "axes.labelsize": 11,
+        "axes.titlesize": 11,
+        "axes.labelsize": 9.5,
         "axes.labelweight": "bold",
         "axes.edgecolor": "#C7CFDA",
         "axes.labelcolor": INK,
@@ -160,7 +161,7 @@ def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
             width=BAR_WIDTH,
             color=fill,
             edgecolor=edge,
-            linewidth=1.4,
+            linewidth=1.2,
             linestyle=DASH if index == 2 else "solid",
             zorder=3,
         )
@@ -170,20 +171,20 @@ def add_bar_panel(ax: plt.Axes, methods: list[dict[str, object]]) -> None:
             f"{value:.4f}",
             ha="center",
             va="bottom",
-            fontsize=9,
+            fontsize=8,
             fontweight="bold",
             color=INK,
         )
 
-    ax.set_title("Quality", pad=9)
-    ax.set_xlabel("Prefilling methods", labelpad=12)
-    ax.set_ylabel("KL divergence (lower is better)", labelpad=10)
+    ax.set_title("Quality", pad=7)
+    ax.set_xlabel("Prefilling methods", labelpad=9)
+    ax.set_ylabel("KL divergence (lower is better)", labelpad=8)
     ax.set_xticks(x, BAR_LABELS)
     ax.set_ylim(0, 0.05)
     ax.set_yticks([0.00, 0.01, 0.02, 0.03, 0.04, 0.05])
     ax.grid(axis="y", color=GRID, linewidth=0.7, zorder=0)
     ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.tick_params(axis="x", length=0, pad=8, labelsize=8.5)
+    ax.tick_params(axis="x", length=0, pad=6, labelsize=7.5)
     ax.tick_params(axis="y", length=0)
 
 def render(summary: dict[str, object]) -> None:
@@ -191,21 +192,25 @@ def render(summary: dict[str, object]) -> None:
     assert isinstance(methods, list)
     plotted_methods = methods[1:]
 
-    fig, ax = plt.subplots(figsize=(10, 5.8), facecolor="white")
-    fig.subplots_adjust(left=0.13, right=0.96, top=0.73, bottom=0.21)
+    fig, ax = plt.subplots(figsize=(8, 4.8), facecolor="white")
+    fig.subplots_adjust(left=0.14, right=0.96, top=0.72, bottom=0.22)
     fig.suptitle(
         "TrustAI's cache transfer vs KL",
-        fontsize=18,
+        fontsize=16,
         fontweight="bold",
         color=INK,
-        y=0.95,
+        y=0.945,
     )
+
+    logo_ax = fig.add_axes([0.025, 0.855, 0.16, 0.075])
+    logo_ax.imshow(plt.imread(LOGO_PATH))
+    logo_ax.axis("off")
 
     legend = [
         Patch(
             facecolor=fill,
             edgecolor=edge,
-            linewidth=1.4,
+            linewidth=1.2,
             linestyle=DASH if index == 3 else "solid",
             label=label,
         )
@@ -216,12 +221,12 @@ def render(summary: dict[str, object]) -> None:
     fig.legend(
         handles=legend,
         loc="upper center",
-        bbox_to_anchor=(0.5, 0.86),
+        bbox_to_anchor=(0.5, 0.855),
         frameon=False,
         ncol=3,
-        fontsize=9,
-        handlelength=1.6,
-        columnspacing=1.3,
+        fontsize=8,
+        handlelength=1.4,
+        columnspacing=1.1,
     )
 
     add_bar_panel(ax, plotted_methods)
