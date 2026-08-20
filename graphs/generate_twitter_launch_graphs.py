@@ -9,7 +9,7 @@ from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch
 from PIL import Image, PngImagePlugin
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT_DIR = ROOT / "launch_1" / "twitter_graphs"
+OUTPUT_DIR = ROOT / "launch_1"
 
 # Measured 16K results.
 QWEN_NATIVE_TIME_MS = 2864.4
