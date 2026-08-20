@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from PIL import Image
 
 
 def load_generator(monkeypatch: pytest.MonkeyPatch) -> Any:
@@ -43,6 +44,11 @@ def test_motion_curve_and_progressive_line_are_continuous(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     module = load_generator(monkeypatch)
+
+    assert module.time_source.TARGET_LABEL == (
+        "Current Inference Providers: prefill 32B model"
+    )
+    assert module.time_source.DIRECT_LABEL == "Use small model: copy 8B's cache"
 
     samples = [module.cubic_bezier_ease(value / 20) for value in range(21)]
     assert samples[0] == 0.0
@@ -113,6 +119,51 @@ def test_cli_renders_both_h264_video_workflows(tmp_path: Path) -> None:
             "avg_frame_rate": "2/1",
             "nb_frames": "2",
         }
+
+    first_frame = tmp_path / "line-first.png"
+    final_frame = tmp_path / "line-final.png"
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(outputs[0]),
+            "-vf",
+            "select=eq(n\\,0)",
+            "-frames:v",
+            "1",
+            str(first_frame),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(outputs[0]),
+            "-vf",
+            "select=eq(n\\,1)",
+            "-frames:v",
+            "1",
+            str(final_frame),
+        ],
+        check=True,
+    )
+    first_pixels = np.asarray(Image.open(first_frame).convert("RGB"))
+    final_pixels = np.asarray(Image.open(final_frame).convert("RGB"))
+
+    def red_callout_pixels(pixels: np.ndarray) -> int:
+        plot_area = pixels[:, : int(pixels.shape[1] * 0.89)]
+        red, green, blue = (plot_area[..., channel] for channel in range(3))
+        return int(np.count_nonzero((red > 150) & (green < 130) & (blue < 130)))
+
+    assert red_callout_pixels(first_pixels) == 0
+    assert red_callout_pixels(final_pixels) > 20
 
 
 @pytest.mark.parametrize(

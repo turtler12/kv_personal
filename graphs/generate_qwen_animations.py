@@ -121,6 +121,15 @@ def _set_annotation_alpha(annotation, alpha: float) -> None:
         annotation.arrow_patch.set_alpha(alpha)
 
 
+def _set_textbox_alpha(text, alpha: float) -> None:
+    """Fade a text artist and its bbox together, hiding both at zero."""
+    text.set_visible(alpha > 0)
+    text.set_alpha(alpha)
+    bbox = text.get_bbox_patch()
+    if bbox is not None:
+        bbox.set_alpha(0.96 * alpha)
+
+
 def render_line_animation(
     output: Path,
     *,
@@ -156,9 +165,9 @@ def render_line_animation(
     fig.subplots_adjust(left=0.085, right=0.88, bottom=0.13, top=0.88)
 
     series_specs = [
-        (time_source.TARGET, "#3269a8", "o", "Prefill 32B model", 3),
-        (time_source.DIRECT, "#7a7d80", "s", "Directly copy 8B cache", 3),
-        (time_source.RIDGE_NN, "#009e73", "D", "TrustAI inference: 8B->32B", 4),
+        (time_source.TARGET, "#3269a8", "o", time_source.TARGET_LABEL, 3),
+        (time_source.DIRECT, "#7a7d80", "s", time_source.DIRECT_LABEL, 3),
+        (time_source.RIDGE_NN, "#009e73", "D", time_source.TRUSTAI_LABEL, 4),
     ]
     lines = []
     for _, color, marker, label, zorder in series_specs:
@@ -207,7 +216,7 @@ def render_line_animation(
         zorder=6,
     )
     _set_annotation_alpha(savings_arrow, 0.0)
-    savings_text.set_alpha(0.0)
+    _set_textbox_alpha(savings_text, 0.0)
 
     ax.set_title(
         "Inference for Qwen 32B, prefilled from Qwen-8B",
@@ -263,7 +272,7 @@ def render_line_animation(
             line.set_data(visible_x, visible_y)
         caption_alpha = phase(progress, 0.62, 0.75)
         _set_annotation_alpha(savings_arrow, caption_alpha)
-        savings_text.set_alpha(caption_alpha)
+        _set_textbox_alpha(savings_text, caption_alpha)
 
     frame_count = max(2, int(round(fps * duration)))
     writer = _writer(fps, bitrate, "Qwen 8B to 32B TTFT line animation")

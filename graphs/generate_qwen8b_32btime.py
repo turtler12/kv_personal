@@ -19,6 +19,9 @@ TARGET = np.array([41.4, 74.5, 275.2, 566.9, 1235.5, 2864.4])
 DIRECT = np.array([54.2, 60.4, 111.2, 189.1, 361.8, 786.0])
 RIDGE_NN = np.array([132.7, 138.2, 188.0, 265.7, 472.5, 1020.0])
 H100_HOURLY_USD = 3.50
+TARGET_LABEL = "Current Inference Providers: prefill 32B model"
+DIRECT_LABEL = "Use small model: copy 8B's cache"
+TRUSTAI_LABEL = "TrustAI inference: 8B->32B"
 
 
 def milliseconds_to_cost_per_1k(milliseconds: float | np.ndarray) -> float | np.ndarray:
@@ -60,7 +63,7 @@ def render(output: Path) -> None:
         marker="o",
         ms=10,
         lw=3.8,
-        label="Prefill 32B model",
+        label=TARGET_LABEL,
         zorder=3,
     )
     ax.plot(
@@ -70,7 +73,7 @@ def render(output: Path) -> None:
         marker="s",
         ms=10,
         lw=3.8,
-        label="Directly copy 8B cache",
+        label=DIRECT_LABEL,
         zorder=3,
     )
     ax.plot(
@@ -80,7 +83,7 @@ def render(output: Path) -> None:
         marker="D",
         ms=10,
         lw=3.8,
-        label="TrustAI inference: 8B->32B",
+        label=TRUSTAI_LABEL,
         zorder=4,
     )
 
@@ -137,9 +140,7 @@ def render(output: Path) -> None:
     cost_ticks = milliseconds_to_cost_per_1k(np.arange(0, 3001, 500))
     cost_axis.set_yticks(cost_ticks)
     cost_axis.yaxis.set_major_formatter(mticker.StrMethodFormatter("${x:.2f}"))
-    cost_axis.tick_params(
-        axis="y", colors="#8a5a13", labelsize=14, width=1.3, length=6
-    )
+    cost_axis.tick_params(axis="y", colors="#8a5a13", labelsize=14, width=1.3, length=6)
     cost_axis.spines["right"].set_color("#8a5a13")
     ax.set_xticks(x, LABELS)
     ax.set_ylim(0, 3100)
@@ -173,21 +174,14 @@ def render(output: Path) -> None:
                 "Solid TrustAI inference projection at 16K is 1020 ms, "
                 f"saving {saved_percent:.1f}% TTFT versus prefill."
             ),
-            "Series": (
-                "Prefill 32B model; Directly copy 8B cache; "
-                "TrustAI inference: 8B->32B"
-            ),
+            "Series": f"{TARGET_LABEL}; {DIRECT_LABEL}; {TRUSTAI_LABEL}",
             "Projection": "TrustAI inference: 8B->32B at 16K = 1020 ms",
             "Time difference": f"{saved_ms:.1f} ms",
             "Percent saved": f"{saved_percent:.1f}%",
             "Arrow x": "16K",
             "H100 hourly price": "$3.50",
-            "Cost axis": (
-                "p50 TTFT-equivalent H100 cost in USD per 1K requests"
-            ),
-            "Cost source": (
-                "Qwen report configurable rate: $3.50 per H100-hour"
-            ),
+            "Cost axis": ("p50 TTFT-equivalent H100 cost in USD per 1K requests"),
+            "Cost source": ("Qwen report configurable rate: $3.50 per H100-hour"),
         },
     )
     plt.close(fig)
