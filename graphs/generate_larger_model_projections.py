@@ -182,14 +182,13 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
     ):
         configure_panel(ax)
         trustai_pct = row["trustai_h100_equivalent_ms"] / row["native_h100_equivalent_ms"] * 100
-        status = row["status"].upper()
         ax.text(
             0,
             1.38,
-            f"{row['target_model'].upper()}  ·  {status}",
+            row["target_model"].upper(),
             transform=ax.transAxes,
             color=MUTED,
-            fontsize=13,
+            fontsize=17,
             fontweight="bold",
             ha="left",
             va="bottom",

@@ -24,10 +24,11 @@ created automatically. The output path must end in `.png`.
 
 | Requirement | Public evidence | Automated check | Observed result |
 |---|---|---|---|
+| Use the requested title and remove the identified subtitle/footer copy | PNG title plus blank subtitle and footer bands | Exact embedded-title assertion and pixel checks over the former text regions | Title is `Time (TTFT) and cost saved at scale`; both removed regions contain zero non-black pixels |
 | Match the supplied dark, three-panel launch style | `launch_1/larger_model_projections.png` | Image dimensions, black-background coverage, three distinct accent regions, and three native-gray bars | 2,400×1,350 PNG; >80% black; cyan, orange, green, and all three native bars detected |
 | Preserve the measured 8B result | PNG first panel and JSON `measured_anchor` | Exact 576.04/700.518 ms anchor and 17.769% savings assertions | 576 ms vs 701 ms and 17.8% rendered; source values round-trip through strict JSON |
 | Add larger-model projections | Visible 70B and 405B panels plus JSON rows | Target ordering, projection status, scaling equations, savings, and cost identities | 70B: 81.8% and $4,873/M; 405B: 88.6% and $30,550/M |
-| Do not present estimates as measurements | Visible `PROJECTION` panel labels; embedded metadata and JSON assumptions | Status and assumption assertions across PNG metadata and JSON | 8B status is `measured`; 70B/405B statuses are `projection`; compatibility and quality are unvalidated in the sidecar |
+| Preserve evidence status outside the simplified panel labels | Embedded PNG metadata and JSON assumptions | Status and assumption assertions across PNG metadata and JSON | 8B status is `measured`; 70B/405B statuses are `projection`; compatibility and quality are unvalidated in the sidecar |
 | Be reproducible from `kv_cache` or elsewhere | Documented CLI | Subprocess test from an unrelated working directory with nested output | Repeated isolated runs produced byte-identical PNG and JSON and printed both paths |
 | Integrate with the repository runtime | Locked `research/kv-transfer` environment | New suite plus adjacent graph suite under `uv run --locked` | 10 projection tests, 25 top-level tests, and 331 research tests passed |
 | Fail safely on unsupported output formats | CLI error with no partial files | Parameterized Python API test and subprocess `.svg` rejection test | CLI exited 2 with a clear `.png` error and created no partial SVG or JSON |

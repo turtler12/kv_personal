@@ -94,6 +94,11 @@ def test_rendered_graph_has_three_visible_launch_style_panels(tmp_path: Path) ->
     height, width, channels = pixels.shape
     assert (height, width, channels) == (1_350, 2_400, 3)
     assert np.mean(np.all(pixels < 8, axis=2)) > 0.80
+    # The user explicitly removed the subtitle and both footer lines. Their
+    # former canvas bands must remain fully blank while the new title renders.
+    assert np.count_nonzero(np.any(pixels[120:190] > 16, axis=2)) == 0
+    assert np.count_nonzero(np.any(pixels[1_210:1_350] > 16, axis=2)) == 0
+    assert np.count_nonzero(np.any(pixels[40:115] > 16, axis=2)) > 10_000
 
     panels = [
         pixels[int(height * 0.15) : int(height * 0.88), int(width * left) : int(width * right)]
