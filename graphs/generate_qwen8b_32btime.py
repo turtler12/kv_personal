@@ -72,7 +72,7 @@ def render(output: Path) -> None:
         zorder=4,
     )
 
-    arrow_x = 4.82
+    arrow_x = x[-1]
     midpoint = (TARGET[-1] + RIDGE_NN[-1]) / 2
     ax.annotate(
         "",
@@ -85,7 +85,7 @@ def render(output: Path) -> None:
             "shrinkA": 2,
             "shrinkB": 2,
         },
-        zorder=5,
+        zorder=2,
     )
     ax.text(
         arrow_x - 0.08,
@@ -148,6 +148,7 @@ def render(output: Path) -> None:
             "Series": "Prefill 32B model; Directly copy 8B cache; Ridge + NN",
             "Projection": "Ridge + NN 16K = 1020 ms",
             "Time difference": f"{saved_ms:.1f} ms",
+            "Arrow x": "16K",
         },
     )
     plt.close(fig)
