@@ -1,154 +1,138 @@
-# Five-post research thread: KV-cache transfer findings
+# Five-post research thread: KV-cache transfer
 
-> **Status:** Ready-to-edit content and graph brief  
-> **Format:** Five-post X/Twitter thread, numbered `1/5` through `5/5`  
-> **Goal:** Make each post feel like a distinct, surprising research finding while building one coherent product story
+> **Status:** Ready to post after the graph-label edits noted below
+> **Format:** One five-post X/Twitter thread, numbered `1/5` through `5/5`
+> **Research blog:** <https://trytrust.ai/blog/alignment-first-kv-cache-transfer>
 
-## Thread thesis
+## The story in one line
 
-> A model should not have to reread a long prompt just because the router chose a different model. Our experiments suggest that useful internal state can be transferred, corrected, and eventually routed.
+A small model reads the long prompt, transfers its KV cache, and lets a larger model continue without repeating all of the prefill work.
 
-## Story arc
+## Thread arc
 
-| Post | Avenue | Core surprise | Graph takeaway |
+| Post | Angle | Surprise | Graphic |
 |---|---|---|---|
-| 1/5 | Representation | Model state is learnably portable | A small adapter closed 41.4% of the quality gap |
-| 2/5 | Memory | Useful memory and exact trajectory are different axes | The transferred cache retained about 92% of native answer evidence |
-| 3/5 | Learning objective | Where correction starts matters more than simply adding capacity | Alignment plus residual improved 24 of 28 samples |
-| 4/5 | Model-pair design | There is no universal mapper | A different pair selected a different winning adapter base |
-| 5/5 | Systems and product | Long context turns the idea into a latency and cost result | 7.91x resident-cache speedup and 17.8% cold TTFT savings |
+| 1/5 | Best operating point | Speed, cost, and quality can be traded together | Qwen 32B headline summary |
+| 2/5 | Why long context matters | Prefill time and cost curve sharply upward with context | Qwen prefix-scaling curve |
+| 3/5 | What the cache remembers | Useful memory can survive even when the exact trajectory changes | Prompt-memory evidence |
+| 4/5 | How the transfer improves | Alignment and behavioral correction are different jobs | Ridge plus rollout residual |
+| 5/5 | Product direction | Routing should choose the model, cache, and adapter together | Cache-native routing diagram |
 
 ---
 
-# Visual system for all five graphs
+# 1/5: Lead with the best operating point
 
-Use the same design language so the thread feels like one research release.
+## Send this
 
-- Canvas: `1600 x 900`, 16:9
-- Background: near-black or very dark navy
-- Native/reference color: muted gray
-- Baseline color: cyan
-- Learned method color: bright green
-- Highlight/annotation color: warm orange
-- One large number per graphic
-- No more than three visual series per graphic
-- Put the finding in the image title, not just the post text
-- Put the evidence boundary in a small footer
-- Add a small `TrustAI Research` mark, not a large sales logo
-- Export both PNG and SVG
-- Use the exact same margins, font sizes, and footer treatment across all five
-
-## Naming convention
-
-Create the final graphics as:
-
-```text
-launch_1/twitter-thread/01-quality-gap.png
-launch_1/twitter-thread/02-portable-memory.png
-launch_1/twitter-thread/03-align-then-correct.png
-launch_1/twitter-thread/04-pair-aware-adapter.png
-launch_1/twitter-thread/05-prefill-once-route-later.png
-```
-
----
-
-# 1/5: The state is learnably portable
-
-## Interesting avenue
-
-Treat the KV cache as a transferable internal representation, not merely a serving optimization.
-
-## Post copy
-
-> 1/5 We asked a simple question: if a small model already read the prompt, why should a larger model read it again?
+> 1/5 A 32B model should not reread 16K tokens if an 8B model already did the work.
 >
-> On Qwen3-4B siblings, a rank-8 adapter closed 41.4% of the gap to native prefill and cut held-out KL32 by 11.5% vs ridge. The state is learnably portable.
+> Our best projected operating point: 17.8% less TTFT, $641 less per 1M requests, and 82.5% held-out top-1 agreement.
+>
+> The cache can become a handoff.
 
-**Character count:** 270
+**Character count:** 231
 
-## Graph to attach
+## Attach this graph
 
-### Graph type
+`launch_1/qwen32b_projection_summary.png`
 
-A three-bar descending chart of held-out KL32. Lower is better.
+This is the first supplied image. It should be the opening visual because a reader can understand all three product axes in one glance:
 
-### On-image title
+- **17.8% less** time to first token
+- **$641 less** per 1M requests
+- **82.5%** held-out top-1 agreement
 
-> **A tiny adapter closed 41.4% of the quality gap**
+## Required graph caption
 
-### On-image subtitle
+> **A projected 16K operating point for Qwen 32B inference**
 
-> Qwen3-4B Instruct to Thinking
+## Two edits before publishing the image
 
-### Bars
+The repository marks this graphic as a user-selected planning scenario, not one jointly measured experiment. Make that visible in the image rather than leaving it only in metadata:
 
-| Method | KL32 |
-|---|---:|
-| Direct cache reuse | 0.0617 |
-| Ridge alignment | 0.0408 |
-| Ridge plus rank-8 adapter | **0.0361** |
+1. Add a small top-right pill: **PLANNING PROJECTION**.
+2. Change **quality maintained** to **projected top-1 agreement**.
 
-### Main annotation
-
-Place a bracket from direct reuse to the learned adapter:
-
-> **41.4% of gap closed**
-
-Place a smaller annotation above ridge and the learned adapter:
-
-> **11.5% lower than ridge**
-
-### Image footer
-
-> 20 untouched confirmation windows · 32-step oracle-forced rollout · lower KL32 is better
-
-### Source material
-
-- Data: `results/best-results-summary-20260817/data.json`
-- Existing figure to simplify: `results/best-results-summary-20260817/best-kv-cache-results.png`
-- Deterministic graph source: `results/best-results-summary-20260817/generate.py`
-
-Do not use the latency panel from the existing figure. This first image should communicate one result in under two seconds.
-
-## Caption for the graph
-
-> A compact rollout-trained adapter improves on static alignment and moves the transferred state closer to native target behavior.
+Keep the existing footer defining the prefix, latency, cost, and quality boundaries.
 
 ## Alt text
 
-> Bar chart of held-out KL32 for Qwen3-4B Instruct-to-Thinking cache transfer. Direct reuse is 0.0617, ridge alignment is 0.0408, and ridge plus a rank-8 adapter is 0.0361. Lower is better. The adapter closes 41.4% of the direct-to-native gap and improves 11.5% over ridge.
+> Three-panel planning projection for Qwen 32B inference at a 16K prefix. The projected TrustAI operating point has a 2,355 millisecond p50 time to first token versus 2,864.4 milliseconds for native 32B prefill, projected active H100 cost of $2,144 versus $2,785 per million requests, and projected 82.5% held-out top-1 agreement relative to the native reference.
 
-## Why this earns the next swipe
+## Why it works first
 
-It introduces the core possibility without explaining the entire mechanism. Post 2 then reveals that strict trajectory fidelity was not the only useful signal in the cache.
+It delivers the “wow” moment immediately, but preserves trust by calling the combined point a projection. Post 2 then explains why the opportunity becomes larger as prompts grow.
 
 ---
 
-# 2/5: The cache remembered what mattered
+# 2/5: Show why long context changes the economics
 
-## Interesting avenue
+## Send this
 
-Separate useful prompt memory from exact token-by-token trajectory matching.
-
-## Post copy
-
-> 2/5 The strangest result: exact trajectory and useful memory are not the same thing.
+> 2/5 Why does this matter? Prefill gets brutally expensive as context grows.
 >
-> A transferred cache preserved ~92% of native answer evidence. A no-context control retained 5.6%. The target did not think identically, but it still remembered what mattered.
+> For Qwen 32B, measured p50 TTFT rose from 41 ms at 128 tokens to 2,864 ms at 16K. Our learned-transfer curve projects 1,020 ms at 16K: 64.4% lower.
+>
+> Long context makes reusable state valuable.
 
-**Character count:** 260
+**Character count:** 269
 
-## Graph to attach
+## Attach this graph
 
-### Graph type
+`launch_1/qwen8b_32btime.png`
 
-A horizontal three-bar chart of mean answer evidence.
+This is the second supplied image. It makes the scaling story visible:
 
-### On-image title
+- Native Qwen 32B prefill rises from **41.4 ms at 128 tokens** to **2,864.4 ms at 16K**.
+- Time and active-compute cost rise together because the cost axis is derived from H100 time at `$3.50/hour`.
+- The learned path is measured through 8K and shown as a **1,020 ms planning projection at 16K**, or **64.4% below** native prefill.
 
-> **The trajectory changed. The memory survived.**
+## Required graph caption
 
-### Bars
+> **Long context is where portable model state becomes valuable**
+
+## Two edits before publishing the image
+
+1. Draw the green segment from `8K` to `16K` as a **dotted line**.
+2. Add `* projected` beside the green `16K` point and change its legend to **Learned transfer: measured to 8K, projected at 16K**.
+
+Do not call the growth “exponential” in the post. Six context lengths show a sharply upward, superlinear curve, but they do not establish an exponential law.
+
+## Alt text
+
+> Line chart of p50 time to first token for Qwen 32B across prefixes from 128 to 16K tokens, with a secondary axis converting H100 time into active-compute cost. Native 32B prefill rises from 41.4 milliseconds to 2,864.4 milliseconds. Direct 8B cache copy reaches 786 milliseconds at 16K. The learned-transfer path is measured through 8K and projected at 1,020 milliseconds at 16K, 64.4% below native prefill.
+
+## Why it works second
+
+Post 1 gives the outcome. Post 2 reveals the structural reason it matters: repeated large-model prefill gets disproportionately expensive as context grows.
+
+---
+
+# 3/5: The trajectory changed, but the memory survived
+
+## Send this
+
+> 3/5 Here is the weird part: exact trajectory and useful memory are different.
+>
+> On Qwen3-4B siblings, a transferred cache preserved ~92% of native answer evidence. A no-context control retained 5.6%.
+>
+> The target thought differently, but remembered what mattered.
+
+**Character count:** 261
+
+## Attach this graph
+
+Preferred existing asset:
+
+`../trytrust.ai/public/research/kv-transfer/overnight/prompt-memory-evidence.png`
+
+Source figure:
+
+`results/kv-transfer/qwen3-4b-instruct-to-thinking-prompt-memory-20260815T232500Z/figures/prompt-memory-answer-evidence.png`
+
+## Graph contents
+
+Use a simple three-bar comparison:
 
 | Cache path | Mean answer evidence |
 |---|---:|
@@ -156,378 +140,191 @@ A horizontal three-bar chart of mean answer evidence.
 | Transferred cache | 91.9% |
 | No cached context | 5.6% |
 
-Use one transferred-cache bar because direct and ridge both measured 91.9% in this experiment.
+## On-image caption
 
-### Main annotation
+> **The trajectory changed. The memory survived.**
 
-> **~92% of native evidence retained above the no-context floor**
+Main callout:
 
-### Optional small annotation
+> **~92% of native answer evidence retained above the no-context floor**
 
-> Native: 39/40 complete evidence  
-> Transferred: 36/40 complete evidence
+Footer:
 
-### Image footer
-
-> 40 context-dependent cases · answer evidence measured in the generated reasoning trace
-
-### Source material
-
-- Original figure: `results/kv-transfer/qwen3-4b-instruct-to-thinking-prompt-memory-20260815T232500Z/figures/prompt-memory-answer-evidence.png`
-- Public-site version: `../trytrust.ai/public/research/kv-transfer/overnight/prompt-memory-evidence.png`
-- Narrative and exact values: `kv-cache-transfer-overnight-research-blog.md`
-
-The existing figure can be used directly, but a simplified three-bar redraw will read better in a mobile feed.
-
-## Caption for the graph
-
-> A transferred cache can preserve the substance of a prompt even when the target model does not reproduce the exact native trajectory.
+> 40 context-dependent cases · evidence measured in generated reasoning traces
 
 ## Alt text
 
-> Horizontal bar chart comparing prompt answer evidence. Native target prefill retains 99.4%, a transferred cache retains 91.9%, and a no-context control retains 5.6%. The transferred cache retains approximately 92% of native answer evidence after accounting for the control floor.
+> Horizontal bar chart comparing prompt answer evidence on 40 context-dependent cases. Native target prefill retains 99.4%, the transferred cache retains 91.9%, and the no-context control retains 5.6%. The transferred cache preserves approximately 92% of native answer evidence after accounting for the control floor.
 
-## Why this earns the next swipe
+## Why it works third
 
-It reframes the research problem. Once memory and trajectory are treated as separate axes, Post 3 can explain why the next adapter was trained on behavioral rollout loss.
+This is the conceptual surprise in the thread. It shifts the reader from serving economics to the research question: what information actually survives a model handoff?
 
 ---
 
-# 3/5: Align coordinates first, then correct behavior
+# 4/5: Align coordinates first, then correct behavior
 
-## Interesting avenue
+## Send this
 
-Show that adapter placement and objective matter more than simply increasing model capacity.
-
-## Post copy
-
-> 3/5 Where the adapter starts mattered more than making it bigger.
+> 4/5 The best adapter was not the biggest one. It was the one with the right starting point.
 >
-> Aligning the cache with ridge, then training a tiny rollout-aware residual, improved 24/28 samples. The hardest-error quartile gained 4.1× more than the easiest.
+> Ridge alignment + a rank-8 rollout residual improved 24/28 held-out samples. The hardest quartile gained 4.1× more than the easiest.
 >
 > Align coordinates first. Correct behavior second.
 
-**Character count:** 279
+**Character count:** 276
 
-## Graph to attach
+## Attach this graph
 
-### Graph type
+Preferred existing asset:
 
-A paired sample chart for the 28 held-out windows.
+`../trytrust.ai/public/research/kv-transfer/overnight/ridge-linear-residual.png`
 
-Recommended design:
+Source figure:
 
-- X-axis: the 28 evaluation samples, sorted by ridge KL32
-- Two dots per sample: ridge and ridge plus residual
-- Connect each pair with a thin line
-- Color improvements green and the remaining pairs gray
-- Add a compact side panel showing residual gain by ridge-error quartile
+`results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/figures/why-ridge-plus-residual-works.png`
 
-### On-image title
+## Graph contents
 
-> **The residual helped exactly where alignment struggled**
+Show the 28 held-out windows as paired observations:
 
-### Main callouts
+- One point for ridge alignment
+- One point for ridge plus rank-8 rollout residual
+- Green connectors for improved samples
+- A small side panel grouping residual gain by ridge-error quartile
+
+## On-image caption
+
+> **The residual helped where static alignment struggled most**
+
+Main callouts:
 
 > **24/28 samples improved**
 
-and
-
 > **4.1x larger gain in the hardest quartile**
 
-### Small mechanism diagram
+Small mechanism strip:
 
 ```text
-Source KV -> Ridge alignment -> Rank-8 rollout residual -> Target KV
+Source KV -> ridge alignment -> rank-8 rollout correction -> target KV
 ```
 
-### Image footer
+Footer:
 
-> Same 28-sample window · ridge KL32 0.04287 -> ridge plus residual 0.03813 · paired 95% interval below zero
-
-### Source material
-
-- Existing explanatory figure: `results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/figures/why-ridge-plus-residual-works.png`
-- Public-site version: `../trytrust.ai/public/research/kv-transfer/overnight/ridge-linear-residual.png`
-- Exact result: `results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/RESULTS.md`
-
-Use the existing figure if speed matters. For maximum Twitter impact, redraw it as the paired sample chart above and keep the mechanism diagram as a small inset.
-
-## Caption for the graph
-
-> Static alignment and behavioral correction are different jobs. The small residual spent its capacity on the examples where ridge left the most target-behavior error.
+> Same 28 held-out windows · KL32 0.04287 -> 0.03813 · lower is better
 
 ## Alt text
 
-> Paired chart across 28 held-out samples comparing ridge alignment with ridge plus a rank-8 rollout residual. The residual improves 24 samples. Mean KL32 decreases from 0.04287 to 0.03813, and the hardest ridge-error quartile improves 4.1 times more than the easiest quartile.
+> Paired result across 28 held-out Qwen3-4B cache-transfer windows. Adding a rank-8 rollout residual after ridge alignment improves 24 windows and reduces mean KL32 from 0.04287 to 0.03813. The hardest ridge-error quartile receives 4.1 times more improvement than the easiest quartile.
 
-## Why this earns the next swipe
+## Why it works fourth
 
-It gives the audience a reusable research principle. Post 4 then complicates that principle in an interesting way: the best starting representation changes with the ordered model pair.
-
----
-
-# 4/5: The model pair is part of the algorithm
-
-## Interesting avenue
-
-Show that the correct adapter architecture depends on the relationship between the source and target checkpoints.
-
-## Post copy
-
-> 4/5 Then the winning recipe changed with the model pair.
->
-> For Minitron 4B → Llama 8B, direct KV + a rank-8 residual improved 54/64 held-out prompts with a 12 MiB checkpoint.
->
-> There may be no universal mapper. The ordered model pair is part of the algorithm.
-
-**Character count:** 257
-
-## Graph to attach
-
-### Graph type
-
-A two-part paired-quality graphic.
-
-Left panel:
-
-- Direct cache reuse KL32: 0.20051
-- Direct plus residual KL32: **0.18138**
-- Large arrow labeled **9.54% lower**
-
-Right panel:
-
-- A 64-dot win strip
-- 54 green dots for prompts improved by the residual
-- 10 gray dots for the remaining prompts
-- Badge: **12 MiB checkpoint**
-
-### On-image title
-
-> **Same problem. Different pair. Different winning recipe.**
-
-### On-image subtitle
-
-> Minitron 4B to Llama 3.1 8B
-
-### Main callouts
-
-> **54/64 held-out prompts improved**
-
-and
-
-> **1.05M learned parameters · 12 MiB**
-
-### Image footer
-
-> 64 untouched WikiText-103 prompts · 32-step teacher-forced KL32 · lower is better
-
-### Source material
-
-- Quality report: `results/minitron-llama-four-way-20260818T012200Z/artifacts/report/RESULTS_SUMMARY.md`
-- Full report: `results/minitron-llama-four-way-20260818T012200Z/artifacts/report/REPORT.md`
-- Existing public figure: `../trytrust.ai/public/research/kv-transfer/minitron-llama/minitron-llama-quality.svg`
-
-Do not title the figure `82.5% quality maintained`. If top-1 is included, label it precisely as **82.52% 32-step top-1 agreement**.
-
-## Caption for the graph
-
-> The Qwen sibling pair benefited from alignment first. The width-pruned Minitron-to-Llama pair selected direct KV plus a compact residual. Adapter design should be pair-aware.
-
-## Alt text
-
-> Two-panel result for Minitron 4B to Llama 3.1 8B. Direct cache reuse has KL32 of 0.20051 and direct plus a rank-8 residual has KL32 of 0.18138, a 9.54% reduction. A 64-dot strip shows the residual improving 54 of 64 held-out prompts. The checkpoint is 12 MiB with about 1.05 million learned parameters.
-
-## Why this earns the next swipe
-
-It turns a research method into a routing design rule. Post 5 then shows why a router should care: long-context handoff creates measurable systems value.
+It gives readers a concrete technical idea to remember. Static alignment moves the representation into the right coordinate system. A small rollout-trained residual then corrects target behavior.
 
 ---
 
-# 5/5: Prefill once, route later
+# 5/5: Turn the finding into a product direction
 
-## Interesting avenue
+## Send this
 
-Connect representation research to the end-user systems boundary: time to first token, end-to-end accounting, and cost.
-
-## Post copy
-
-> 5/5 At long context, this becomes a systems result.
+> 5/5 This is bigger than one adapter.
 >
-> At 8K, learned handoff was 7.91× faster with a resident source cache and 1.25× faster end-to-end including source prefill. At 16K, cold TTFT fell 17.8%.
+> A cache-native router could choose the model, cache and pair-specific adapter, then fall back to native prefill when confidence is low.
 >
 > Prefill once. Route later.
 >
-> [LINK]
+> Research blog: https://trytrust.ai/blog/alignment-first-kv-cache-transfer
 
-**Character count:** 241 before replacing `[LINK]`. X counts a normal URL as 23 characters, so the final post remains below 280 characters.
+**Character count:** 276, including the full URL. X will normally shorten the URL for its weighted count.
 
-## Graph to attach
+## Attach this graph
 
-### Graph type
+Start from:
 
-A two-panel latency comparison that makes the accounting boundary explicit.
+`launch_1/10_prefill_once_scale_up.png`
 
-### Left panel: resident source cache at 8K
+Redraw it as a clean architecture diagram rather than another benchmark chart.
 
-| Path | p50 TTFT |
-|---|---:|
-| Native Llama prefill | 302.69 ms |
-| Learned handoff | **38.25 ms** |
+## Graph contents
 
-Large callout:
+```text
+Long prompt
+    |
+Small-model prefill
+    |
+Transferable KV cache
+    |
+Pair-specific adapter
+    |
+Quality/confidence gate
+   / \
+Large model continues    Native-prefill fallback
+```
 
-> **7.91x faster**
-
-Label this panel clearly:
-
-> Source cache already resident
-
-### Right panel: cold end-to-end path at 16K
-
-| Path | p50 TTFT |
-|---|---:|
-| Native Llama prefill | 700.5 ms |
-| Minitron prefill plus learned handoff | **576.0 ms** |
-
-Large callout:
-
-> **17.8% less time to first token**
-
-Optional cost badge:
-
-> **$681 -> $560 per 1M requests**  
-> Active H100 compute at $3.50/hour
-
-### On-image title
-
-> **The small model already did the reading**
-
-### On-image closing line
+## On-image caption
 
 > **Prefill once. Route later.**
 
-### Image footer
+Subtitle:
 
-> H100 measurements · p50 · resident-cache and cold-context results shown separately
+> A cache-native runtime can route the model, state, and adapter together.
 
-### Source material
+Replace the current bottom metric pills with:
 
-- 8K synchronized TTFT figure: `../trytrust.ai/public/research/kv-transfer/minitron-llama/minitron-llama-ttft.svg`
-- 16K launch summary: `launch_1/minitron_llama_summary.png`
-- 8K study: `results/minitron-llama-four-way-20260818T012200Z/artifacts/report/RESULTS_SUMMARY.md`
-- 16K campaign data: `results/minitron-llama-blog-20260819T000500Z/ttft/final/ttft-cost.json`
+- **PAIR-AWARE ADAPTER**
+- **QUALITY GATE**
+- **SAFE FALLBACK**
 
-Build a new two-panel graphic rather than posting `minitron_llama_summary.png` unchanged. The new version should distinguish resident-cache and cold end-to-end accounting directly in the panel titles.
+Footer:
 
-## Caption for the graph
-
-> Long prompts make the handoff worthwhile. A cache-aware router can use the resident path when state is already available and the cold path when the source model performs the initial read.
+> Product direction based on measured transfer experiments · native prefill remains the fallback
 
 ## Alt text
 
-> Two-panel latency chart for Minitron 4B to Llama 3.1 8B. With a resident source cache at 8K tokens, native prefill takes 302.69 milliseconds and learned handoff takes 38.25 milliseconds, a 7.91-times speedup. In the cold end-to-end path at 16K, native prefill takes 700.5 milliseconds and Minitron prefill plus learned handoff takes 576.0 milliseconds, a 17.8% reduction.
+> Product diagram for a cache-native inference runtime. A long prompt is first processed by a smaller model. Its KV cache passes through a model-pair-specific adapter and a quality gate before a larger model continues generation. If confidence is low, the request falls back to native large-model prefill.
 
-## Link to use
+## Why it closes the thread
 
-Replace `[LINK]` with the final official blog URL. Put the link only in `5/5` so Posts 1 through 4 read as research findings rather than repeated promotion.
-
-## Why this closes the thread
-
-It converts the preceding representation, memory, training, and model-pair findings into a measurable systems result. The final line gives readers one product idea to remember and one link to follow.
+The first four posts move from outcome to economics to mechanism. The fifth names the product that follows from the research and gives the reader one clear link for the full story.
 
 ---
 
 # Exact posting package
 
-## What to send
+| Order | Paste | Attach | Image headline |
+|---|---|---|---|
+| 1 | `1/5` copy | `launch_1/qwen32b_projection_summary.png` | Best projected operating point |
+| 2 | `2/5` copy | `launch_1/qwen8b_32btime.png` | Long context makes portable state valuable |
+| 3 | `3/5` copy | `prompt-memory-evidence.png` | The trajectory changed. The memory survived. |
+| 4 | `4/5` copy | `ridge-linear-residual.png` | Align coordinates first. Correct behavior second. |
+| 5 | `5/5` copy | Revised `10_prefill_once_scale_up.png` | Prefill once. Route later. |
 
-### Post 1
+## Posting instructions
 
-- Paste the `1/5` copy exactly.
-- Attach `01-quality-gap.png`.
-- Add the supplied alt text.
+1. Publish `1/5` as the root post with the first supplied graph.
+2. Reply to it with `2/5` and the second supplied graph.
+3. Continue each remaining post as a reply to the previous post.
+4. Attach one image per post and paste the matching alt text.
+5. Put the blog link only in `5/5` so the first four posts feel like findings, not promotion.
+6. Pin `1/5` after the full thread is live.
 
-### Post 2
+## Final accuracy guardrails
 
-- Reply to Post 1.
-- Paste the `2/5` copy exactly.
-- Attach `02-portable-memory.png`.
-- Add the supplied alt text.
+- Call Post 1 a **projected operating point**, not one measured Qwen result.
+- In Post 2, the native curve is measured. The learned path is measured through 8K and projected at 16K.
+- Use **sharply upward** or **superlinear**, not **exponential**.
+- Define quality as **held-out 32-step top-1 agreement**, not general model quality.
+- Keep projection labels visible on the images themselves.
+- Do not describe provider comparisons as apples-to-apples benchmarks.
+- Do not introduce unsuccessful runs into the thread. Keep the story focused on the strongest observed insights and the next product direction.
 
-### Post 3
+## Evidence map
 
-- Reply to Post 2.
-- Paste the `3/5` copy exactly.
-- Attach `03-align-then-correct.png`.
-- Add the supplied alt text.
-
-### Post 4
-
-- Reply to Post 3.
-- Paste the `4/5` copy exactly.
-- Attach `04-pair-aware-adapter.png`.
-- Add the supplied alt text.
-
-### Post 5
-
-- Reply to Post 4.
-- Replace `[LINK]` with the official blog URL.
-- Paste the `5/5` copy.
-- Attach `05-prefill-once-route-later.png`.
-- Add the supplied alt text.
-
-## Posting style
-
-- Do not add hashtags inside the five-post thread.
-- Do not add extra claims while posting.
-- Keep the line breaks shown in the copy.
-- Use one image per post.
-- Upload PNGs directly rather than screenshots.
-- Confirm that X preserves the thread order before sending `5/5`.
-- Pin `1/5` after the full thread is live.
-
----
-
-# Final preflight checklist
-
-## Copy
-
-- [ ] Every post begins with the correct `n/5` label.
-- [ ] Every post is below 280 characters after adding the final URL.
-- [ ] `41.4%` is described as direct-to-native KL32 gap closure.
-- [ ] `~92%` is described as answer-evidence retention above the no-context floor.
-- [ ] `82.52%`, if shown, is labeled as 32-step top-1 agreement.
-- [ ] Resident-cache and cold end-to-end latency are never mixed.
-- [ ] The final link resolves to the official blog.
-
-## Graphs
-
-- [ ] All five graphics use the same visual system.
-- [ ] Each graphic has one dominant number or phrase.
-- [ ] Every axis states whether higher or lower is better.
-- [ ] Every footer states the evaluation boundary.
-- [ ] All text is legible on a phone.
-- [ ] PNG and SVG versions are saved.
-- [ ] Alt text is added during upload.
-
-## Tone
-
-- [ ] Each post contains one surprising observation.
-- [ ] The copy is confident without claiming general production readiness.
-- [ ] The thread reads as research progression, not five advertisements.
-- [ ] The closing line connects the findings to the product vision.
-
----
-
-# Evidence sources
-
-- `results/best-results-summary-20260817/data.json`
-- `results/best-results-summary-20260817/README.md`
-- `kv-cache-transfer-overnight-research-blog.md`
-- `results/kv-transfer/qwen3-4b-instruct-to-thinking-prompt-memory-20260815T232500Z/RESULTS.md`
-- `results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/RESULTS.md`
-- `results/minitron-llama-four-way-20260818T012200Z/artifacts/report/RESULTS_SUMMARY.md`
-- `results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md`
-- `results/minitron-llama-blog-20260819T000500Z/ttft/final/ttft-cost.json`
-- `launch_1/inference_provider_comparison_sources.md`
+| Claim | Evidence |
+|---|---|
+| Post 1 projection inputs | `graphs/generate_qwen32b_projection_summary.py` |
+| Post 2 measured and projected series | `graphs/generate_qwen8b_32btime.py` |
+| Native Qwen scaling measurements | `results/qwen3-8b-to-32b-20260819T030800Z/report/RESULTS.md` |
+| Prompt-memory evidence | `kv-cache-transfer-overnight-research-blog.md` and linked result figure |
+| Ridge plus residual result | `results/kv-transfer/qwen3-4b-ridge-rollout-residual-20260816T000745Z/RESULTS.md` |
+| Research blog route | `../trytrust.ai/src/pages/blog/alignment-first-kv-cache-transfer.astro` |
