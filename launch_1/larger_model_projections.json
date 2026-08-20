@@ -1,0 +1,61 @@
+{
+  "schema_version": "trustai.larger-model-prefill-projection.v1",
+  "status": "planning_projection",
+  "measured_anchor": {
+    "pair": "Minitron 4B -> Llama 3.1 8B",
+    "prefix_tokens": 16384,
+    "source_prefill_p50_ms": 506.2233799981186,
+    "source_plus_nn_e2e_p50_ms": 576.04,
+    "native_target_e2e_p50_ms": 700.5181850108784,
+    "source": "results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md"
+  },
+  "assumptions": {
+    "source_prefill": "held fixed at the measured Minitron 4B value",
+    "native_target_compute": "scales linearly with target parameter count from the 8B anchor",
+    "handoff_compute": "scales linearly with target parameter count from the measured 8B handoff",
+    "metric": "H100-equivalent active compute, not tensor-parallel wall-clock latency",
+    "h100_hourly_usd": 3.5,
+    "quality": "not projected; larger target compatibility and retention are unvalidated"
+  },
+  "projections": [
+    {
+      "target_model": "Llama 8B",
+      "target_parameters_b": 8,
+      "status": "measured",
+      "scale_vs_8b": 1.0,
+      "native_h100_equivalent_ms": 700.5181850108784,
+      "trustai_h100_equivalent_ms": 576.04,
+      "compute_saved_ms": 124.4781850108784,
+      "compute_saved_percent": 17.769443773818004,
+      "native_cost_per_million_usd": 681.059346538354,
+      "trustai_cost_per_million_usd": 560.0388888888889,
+      "cost_saved_per_million_usd": 121.02045764946511
+    },
+    {
+      "target_model": "Llama 70B",
+      "target_parameters_b": 70,
+      "status": "projection",
+      "scale_vs_8b": 8.75,
+      "native_h100_equivalent_ms": 6129.534118845186,
+      "trustai_h100_equivalent_ms": 1117.1188050145804,
+      "compute_saved_ms": 5012.415313830606,
+      "compute_saved_percent": 81.77481708471105,
+      "native_cost_per_million_usd": 5959.269282210597,
+      "trustai_cost_per_million_usd": 1086.0877270975086,
+      "cost_saved_per_million_usd": 4873.1815551130885
+    },
+    {
+      "target_model": "Llama 405B",
+      "target_parameters_b": 405,
+      "status": "projection",
+      "scale_vs_8b": 50.625,
+      "native_h100_equivalent_ms": 35463.73311617572,
+      "trustai_h100_equivalent_ms": 4040.689767593362,
+      "compute_saved_ms": 31423.043348582356,
+      "compute_saved_percent": 88.60613530347621,
+      "native_cost_per_million_usd": 34478.62941850417,
+      "trustai_cost_per_million_usd": 3928.448385160213,
+      "cost_saved_per_million_usd": 30550.181033343957
+    }
+  ]
+}

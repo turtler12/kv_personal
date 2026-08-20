@@ -4,6 +4,11 @@
 - [`qwen3-4b-feature-ablation-results.png`](qwen3-4b-feature-ablation-results.png): completed six-arm feature ablation with final KL32 uncertainty and gap recovery.
 - [`qwen3-30b-functional-results.png`](qwen3-30b-functional-results.png): prompt-memory task score, truncation, and first-token fidelity for all five cache variants.
 - [`qwen3-30b-ridge-nn-live-performance.png`](qwen3-30b-ridge-nn-live-performance.png): live campaign dashboard.
+- `generate_larger_model_projections.py`: launch-style 8B measured anchor plus
+  70B and 405B planning projections. The rendered PNG and JSON sidecar are
+  written to `launch_1/larger_model_projections.*`. The figure explicitly uses
+  H100-equivalent active compute and does not project quality or wall-clock
+  latency.
 
 Each graph also has an SVG version. `generate_result_graphs.py` renders the three result summaries from the live 30B snapshot and the retained 4B ablation snapshot. The live updater invokes it after every successful refresh, so the 30B validation and functional graphs remain synchronized with experiment artifacts.
 
