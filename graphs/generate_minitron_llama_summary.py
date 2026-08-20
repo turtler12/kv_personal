@@ -173,10 +173,11 @@ def main():
     fig.text(
         0.5,
         0.93,
-        "MINITRON 4B → LLAMA 8B",
+        "Faster Llama 8B inference, prefilled from Minitron 4B",
         color=WHITE,
-        fontsize=22,
-        fontweight="bold",
+        fontsize=27,
+        fontfamily="Arial",
+        fontweight="normal",
         ha="center",
         va="center",
     )
