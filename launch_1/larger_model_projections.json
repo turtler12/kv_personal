@@ -10,11 +10,13 @@
     "source": "results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md"
   },
   "assumptions": {
+    "target_selection": "70B and 405B are standard larger Llama 3.1 sizes selected for illustration; the user did not specify target sizes",
     "source_prefill": "held fixed at the measured Minitron 4B value",
     "native_target_compute": "scales linearly with target parameter count from the 8B anchor",
     "handoff_compute": "scales linearly with target parameter count from the measured 8B handoff",
     "metric": "H100-equivalent active compute, not tensor-parallel wall-clock latency",
     "h100_hourly_usd": 3.5,
+    "compatibility": "hypothetical; Minitron 4B transfer to Llama 70B or 405B has not been validated",
     "quality": "not projected; larger target compatibility and retention are unvalidated"
   },
   "projections": [

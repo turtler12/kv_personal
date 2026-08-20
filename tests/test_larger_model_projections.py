@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from PIL import Image
 
@@ -41,6 +42,29 @@ def test_projection_preserves_anchor_and_applies_declared_scaling() -> None:
             module.SOURCE_PREFILL_MS + module.HANDOFF_MS * scale
         )
 
+    for row in (measured, projected_70b, projected_405b):
+        native_ms = row["native_h100_equivalent_ms"]
+        trustai_ms = row["trustai_h100_equivalent_ms"]
+        assert 0 < trustai_ms < native_ms
+        assert row["compute_saved_ms"] == pytest.approx(native_ms - trustai_ms)
+        assert row["compute_saved_percent"] == pytest.approx(
+            100 * (native_ms - trustai_ms) / native_ms
+        )
+        assert row["native_cost_per_million_usd"] == pytest.approx(
+            native_ms * module.H100_HOURLY_USD / 3_600 * 1_000
+        )
+        assert row["trustai_cost_per_million_usd"] == pytest.approx(
+            trustai_ms * module.H100_HOURLY_USD / 3_600 * 1_000
+        )
+        assert row["cost_saved_per_million_usd"] == pytest.approx(
+            row["native_cost_per_million_usd"]
+            - row["trustai_cost_per_million_usd"]
+        )
+
+    assert [row["compute_saved_percent"] for row in module.build_projections()] == sorted(
+        row["compute_saved_percent"] for row in module.build_projections()
+    )
+
 
 def test_render_writes_png_and_traceable_sidecar(tmp_path: Path) -> None:
     module = load_generator()
@@ -56,7 +80,50 @@ def test_render_writes_png_and_traceable_sidecar(tmp_path: Path) -> None:
     payload = json.loads(sidecar.read_text(encoding="utf-8"))
     assert payload["status"] == "planning_projection"
     assert [row["target_parameters_b"] for row in payload["projections"]] == [8, 70, 405]
+    assert payload["assumptions"]["target_selection"].startswith("70B and 405B")
+    assert payload["assumptions"]["compatibility"].startswith("hypothetical")
     assert payload["assumptions"]["quality"].startswith("not projected")
+
+
+def test_rendered_graph_has_three_visible_launch_style_panels(tmp_path: Path) -> None:
+    module = load_generator()
+    png, _ = module.render(tmp_path / "visual-acceptance.png")
+
+    with Image.open(png) as image:
+        pixels = np.asarray(image.convert("RGB"))
+    height, width, channels = pixels.shape
+    assert (height, width, channels) == (1_347, 2_325, 3)
+    assert np.mean(np.all(pixels < 8, axis=2)) > 0.80
+
+    panels = [
+        pixels[int(height * 0.15) : int(height * 0.88), int(width * left) : int(width * right)]
+        for left, right in ((0, 0.333), (0.333, 0.667), (0.667, 1))
+    ]
+    color_masks = []
+    for panel in panels:
+        red, green, blue = (panel[..., index] for index in range(3))
+        color_masks.append(
+            {
+                "cyan": (blue > 150) & (green > 100) & (red < 100) & (blue - red > 80),
+                "orange": (red > 200) & (green > 60) & (green < 180) & (blue < 100),
+                "green": (green > 150) & (red < 120) & (blue < 160) & (green - red > 80),
+                "native_gray": (
+                    (red > 30)
+                    & (red < 140)
+                    & (np.abs(red.astype(int) - green.astype(int)) < 8)
+                    & (np.abs(red.astype(int) - blue.astype(int)) < 8)
+                ),
+            }
+        )
+
+    assert np.count_nonzero(color_masks[0]["cyan"]) > 50_000
+    assert np.count_nonzero(color_masks[1]["orange"]) > 20_000
+    assert np.count_nonzero(color_masks[2]["green"]) > 20_000
+    assert all(np.count_nonzero(mask["native_gray"]) > 65_000 for mask in color_masks)
+    assert np.count_nonzero(color_masks[0]["orange"]) == 0
+    assert np.count_nonzero(color_masks[0]["green"]) == 0
+    assert np.count_nonzero(color_masks[1]["cyan"]) == 0
+    assert np.count_nonzero(color_masks[2]["cyan"]) == 0
 
 
 def test_cli_runs_outside_repo_and_reports_both_artifacts(tmp_path: Path) -> None:
@@ -94,3 +161,44 @@ def test_cli_runs_outside_repo_and_reports_both_artifacts(tmp_path: Path) -> Non
     payload = json.loads(sidecar.read_text(encoding="utf-8"))
     assert payload["schema_version"] == "trustai.larger-model-prefill-projection.v1"
     assert payload["measured_anchor"]["prefix_tokens"] == 16_384
+
+
+@pytest.mark.parametrize("suffix", ["", ".jpg", ".json", ".svg"])
+def test_render_rejects_non_png_outputs_without_partial_artifacts(
+    tmp_path: Path, suffix: str
+) -> None:
+    module = load_generator()
+    output = tmp_path / f"invalid{suffix}"
+
+    with pytest.raises(ValueError, match=r"\.png extension"):
+        module.render(output)
+
+    assert not output.exists()
+    assert not output.with_suffix(".json").exists()
+
+
+def test_cli_rejects_non_png_output_cleanly(tmp_path: Path) -> None:
+    script = (
+        Path(__file__).resolve().parents[1]
+        / "graphs"
+        / "generate_larger_model_projections.py"
+    )
+    output = tmp_path / "projection.svg"
+
+    result = subprocess.run(
+        [sys.executable, str(script), "--output", str(output)],
+        cwd=tmp_path,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 2
+    assert "output must use a .png extension" in result.stderr
+    assert not output.exists()
+    assert not output.with_suffix(".json").exists()
+
+
+def test_generator_forces_headless_backend() -> None:
+    module = load_generator()
+    assert module.matplotlib.get_backend().lower() == "agg"

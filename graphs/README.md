@@ -18,7 +18,25 @@ python /path/to/kv_cache/graphs/generate_larger_model_projections.py \
 ```
 
 The command prints the PNG and JSON sidecar paths. Parent directories are
-created automatically.
+created automatically. The output path must end in `.png`.
+
+## Larger-model projection acceptance map
+
+| Requirement | Public evidence | Automated check | Observed result |
+|---|---|---|---|
+| Match the supplied dark, three-panel launch style | `launch_1/larger_model_projections.png` | Image dimensions, black-background coverage, three distinct accent regions, and three native-gray bars | 2,325×1,347 PNG; >80% black; cyan, orange, green, and all three native bars detected |
+| Preserve the measured 8B result | PNG first panel and JSON `measured_anchor` | Exact 576.04/700.518 ms anchor and 17.769% savings assertions | 576 ms vs 701 ms and 17.8% rendered; source values round-trip through strict JSON |
+| Add larger-model projections | Visible 70B and 405B panels plus JSON rows | Target ordering, projection status, scaling equations, savings, and cost identities | 70B: 81.8% and $4,873/M; 405B: 88.6% and $30,550/M |
+| Do not present estimates as measurements | Visible `PROJECTION`, `hypothetical`, and `Planning only` labels; embedded metadata and JSON assumptions | Status and assumption assertions across PNG metadata and JSON | 8B status is `measured`; 70B/405B statuses are `projection`; compatibility and quality are unvalidated |
+| Be reproducible from `kv_cache` or elsewhere | Documented CLI | Subprocess test from an unrelated working directory with nested output | Repeated isolated runs produced byte-identical PNG and JSON and printed both paths |
+| Integrate with the repository runtime | Locked `research/kv-transfer` environment | New suite plus adjacent graph suite under `uv run --locked` | 10 projection tests, 25 top-level tests, and 331 research tests passed |
+| Fail safely on unsupported output formats | CLI error with no partial files | Parameterized Python API test and subprocess `.svg` rejection test | CLI exited 2 with a clear `.png` error and created no partial SVG or JSON |
+| Work without a display server | Forced Matplotlib `Agg` backend | Backend assertion and locked-environment CLI rendering | Isolated locked-environment render passed with backend `agg` |
+
+The automated checks validate rendering structure, calculations, artifact
+contracts, and integration. They do not turn the 70B or 405B estimates into
+benchmarks. Compatibility, quality retention, and wall-clock latency require
+real runs on those target pairs.
 
 Each graph also has an SVG version. `generate_result_graphs.py` renders the three result summaries from the live 30B snapshot and the retained 4B ablation snapshot. The live updater invokes it after every successful refresh, so the 30B validation and functional graphs remain synchronized with experiment artifacts.
 

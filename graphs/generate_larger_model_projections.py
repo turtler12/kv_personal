@@ -8,12 +8,16 @@ import json
 from pathlib import Path
 from typing import Any
 
+import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import FancyBboxPatch
 from PIL import Image, PngImagePlugin
 
+
+# The generator is a CLI artifact and must render on headless CI and servers.
+matplotlib.use("Agg", force=True)
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "launch_1" / "larger_model_projections.png"
@@ -151,9 +155,19 @@ def add_category(ax: plt.Axes, x: float, label: str, color: str) -> None:
     )
 
 
+def validate_output_path(output: Path) -> Path:
+    """Require the PNG format expected by metadata and sidecar handling."""
+
+    output = Path(output)
+    if output.suffix.lower() != ".png":
+        raise ValueError("output must use a .png extension")
+    return output
+
+
 def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
     """Render the PNG and write its machine-readable projection sidecar."""
 
+    output = validate_output_path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     projections = build_projections()
     data_output = output.with_suffix(".json")
@@ -262,7 +276,7 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
     fig.text(
         0.5,
         0.043,
-        "Planning estimates only: fixed 4B source prefill; native prefill and handoff scale linearly with target parameters. Quality and wall-clock latency are not projected.",
+        "Planning only: fixed 4B prefill; native and handoff compute scale linearly with target size. Compatibility, quality, and wall-clock are unvalidated.",
         color="#77787d",
         fontsize=9.7,
         ha="center",
@@ -284,24 +298,33 @@ def render(output: Path = DEFAULT_OUTPUT) -> tuple[Path, Path]:
             "source": "results/minitron-llama-blog-20260819T000500Z/report/BLOG_RESULTS.md",
         },
         "assumptions": {
+            "target_selection": "70B and 405B are standard larger Llama 3.1 sizes selected for illustration; the user did not specify target sizes",
             "source_prefill": "held fixed at the measured Minitron 4B value",
             "native_target_compute": "scales linearly with target parameter count from the 8B anchor",
             "handoff_compute": "scales linearly with target parameter count from the measured 8B handoff",
             "metric": "H100-equivalent active compute, not tensor-parallel wall-clock latency",
             "h100_hourly_usd": H100_HOURLY_USD,
+            "compatibility": "hypothetical; Minitron 4B transfer to Llama 70B or 405B has not been validated",
             "quality": "not projected; larger target compatibility and retention are unvalidated",
         },
         "projections": projections,
     }
-    data_output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    data_output.write_text(
+        json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
 
-    image = Image.open(output)
-    metadata = PngImagePlugin.PngInfo()
-    metadata.add_text("Title", "Projected prefill savings grow with larger Llama targets")
-    metadata.add_text("Status", "8B measured; 70B and 405B planning projections")
-    metadata.add_text("Data", json.dumps(projections, separators=(",", ":")))
-    metadata.add_text("Assumptions", json.dumps(payload["assumptions"], separators=(",", ":")))
-    image.save(output, pnginfo=metadata)
+    with Image.open(output) as image:
+        metadata = PngImagePlugin.PngInfo()
+        metadata.add_text("Title", "Projected prefill savings grow with larger Llama targets")
+        metadata.add_text("Status", "8B measured; 70B and 405B planning projections")
+        metadata.add_text(
+            "Data", json.dumps(projections, separators=(",", ":"), allow_nan=False)
+        )
+        metadata.add_text(
+            "Assumptions",
+            json.dumps(payload["assumptions"], separators=(",", ":"), allow_nan=False),
+        )
+        image.save(output, pnginfo=metadata)
     return output, data_output
 
 
@@ -309,7 +332,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
-    image_path, data_path = render(args.output)
+    try:
+        image_path, data_path = render(args.output)
+    except ValueError as exc:
+        parser.error(str(exc))
     print(image_path)
     print(data_path)
 
