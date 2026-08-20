@@ -17,6 +17,10 @@ CANDIDATES = {
     "rank16-lr3e-4": "rank 16, LR 3e-4",
 }
 
+SUBTITLE_Y = 0.89
+RIDGE_CALLOUT_Y = 0.065
+RESIDUAL_CALLOUT_Y = 0.059
+
 
 def read_json(path: Path):
     return json.loads(path.read_text())
@@ -197,7 +201,7 @@ figure.suptitle(
 )
 figure.text(
     0.5,
-    0.92,
+    SUBTITLE_Y,
     "Static ridge aligns KV state space; rollout training corrects the remaining "
     "prediction-relevant errors",
     ha="center",
@@ -221,7 +225,7 @@ for bar, value in zip(stage_bars, stage_values, strict=True):
 ax.annotate(
     "ridge removes\n35.9% of error",
     xy=(1, stage_values[1]),
-    xytext=(0.45, 0.058),
+    xytext=(1.0, RIDGE_CALLOUT_Y),
     arrowprops={"arrowstyle": "->", "color": "#4c78a8"},
     ha="center",
     color="#2f5f8f",
@@ -230,7 +234,7 @@ ax.annotate(
 ax.annotate(
     "another 11.1%\nlower than ridge",
     xy=(2, stage_values[2]),
-    xytext=(1.58, 0.050),
+    xytext=(2.0, RESIDUAL_CALLOUT_Y),
     arrowprops={"arrowstyle": "->", "color": "#54a24b"},
     ha="center",
     color="#387437",
@@ -292,13 +296,12 @@ ax.grid(axis="y", alpha=0.2)
 figure.text(
     0.5,
     0.015,
-    "Mechanistic interpretation is evidence-supported, not causal proof. "
-    "Frozen 28-sample WikiText window.",
+    "Source: Frozen 28-sample WikiText window",
     ha="center",
     fontsize=10,
     color="#666666",
 )
-figure.tight_layout(rect=[0, 0.05, 1, 0.89])
+figure.tight_layout(rect=[0, 0.05, 1, 0.85])
 figure.savefig(FIGURES / "why-ridge-plus-residual-works.png", dpi=170)
 plt.close(figure)
 
