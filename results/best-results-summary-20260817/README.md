@@ -13,7 +13,7 @@ The chart shows mean 32-step trajectory KL divergence, making lower values bette
 ## Files
 
 - `best-kv-cache-results.png`: 1600 × 900 raster figure
-- `best-kv-cache-results.svg`: vector figure
+- `../../svg/results/best-results-summary-20260817/best-kv-cache-results.svg`: vector figure
 - `trustai-logo.png`: TrustAI wordmark used in the figure
 - `CAPTION.md`: separate caption
 - `data.json`: recomputed values, efficiency assumptions, and source hashes

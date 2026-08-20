@@ -29,6 +29,7 @@ LATENCY_PATH = (
     / "latency-8k.json"
 )
 LOGO_PATH = HERE / "trustai-logo.png"
+SVG_PATH = REPO / "svg/results/best-results-summary-20260817/best-kv-cache-results.svg"
 
 INK = "#151515"
 TEAL = "#2F817D"
@@ -293,8 +294,9 @@ def render(summary: dict[str, object]) -> None:
         facecolor="white",
         metadata={"Software": "matplotlib"},
     )
+    SVG_PATH.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(
-        HERE / "best-kv-cache-results.svg",
+        SVG_PATH,
         facecolor="white",
         metadata={"Date": None},
     )
@@ -306,7 +308,7 @@ def main() -> None:
     (HERE / "data.json").write_text(json.dumps(summary, indent=2) + "\n")
     render(summary)
     print(f"Wrote {HERE / 'best-kv-cache-results.png'}")
-    print(f"Wrote {HERE / 'best-kv-cache-results.svg'}")
+    print(f"Wrote {SVG_PATH}")
 
 
 if __name__ == "__main__":
