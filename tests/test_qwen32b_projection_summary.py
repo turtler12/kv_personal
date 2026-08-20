@@ -37,6 +37,7 @@ def test_projection_uses_qwen_32b_planning_values_and_requested_quality() -> Non
     assert module.COST_SAVED_PER_MILLION == pytest.approx(640.55)
     assert module.TRUSTAI_QUALITY_PCT == 82.5
     assert module.TARGET_QUALITY_PCT == 100.0
+    assert module.QUALITY_METRIC_LABEL == "(top-1 agreement)"
 
 
 def test_main_renders_launch_graph_with_traceable_projection_metadata(
@@ -61,7 +62,8 @@ def test_main_renders_launch_graph_with_traceable_projection_metadata(
         assert "open source inference $2785/M" in image.info["Cost"]
         assert "$641/M saved" in image.info["Cost"]
         assert image.info["Quality"] == (
-            "User-selected projection scenario: TrustAI 82.5%; open source inference 100%"
+            "User-selected projection scenario: TrustAI 82.5%; open source inference "
+            "100%; metric: top-1 agreement"
         )
         assert "not measured results" in image.info["Scope"]
         pixels = np.asarray(image.convert("RGB"))

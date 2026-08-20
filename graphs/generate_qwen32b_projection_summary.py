@@ -22,6 +22,7 @@ COST_SAVED_SHARE = 0.23
 TRUSTAI_COST_PER_MILLION = TARGET_COST_PER_MILLION * (1 - COST_SAVED_SHARE)
 TARGET_QUALITY_PCT = 100.0
 TRUSTAI_QUALITY_PCT = 82.5
+QUALITY_METRIC_LABEL = "(top-1 agreement)"
 
 TIME_SAVED_PCT = (TARGET_TTFT_MS - TRUSTAI_TTFT_MS) / TARGET_TTFT_MS * 100
 COST_SAVED_PER_MILLION = TARGET_COST_PER_MILLION - TRUSTAI_COST_PER_MILLION
@@ -76,7 +77,7 @@ def configure_panel(ax, max_value):
     ax.spines["bottom"].set_linewidth(1.3)
 
 
-def add_headline(ax, headline, subtitle, color):
+def add_headline(ax, headline, subtitle, color, detail=None):
     ax.text(
         0.0,
         1.20,
@@ -101,6 +102,19 @@ def add_headline(ax, headline, subtitle, color):
         va="bottom",
         clip_on=False,
     )
+    if detail:
+        ax.text(
+            0.0,
+            1.01,
+            detail,
+            transform=ax.transAxes,
+            color="#a9aab0",
+            fontsize=17,
+            fontweight="medium",
+            ha="left",
+            va="bottom",
+            clip_on=False,
+        )
 
 
 def add_value(ax, x, y, label):
@@ -166,7 +180,13 @@ def main():
     # Quality panel.
     ax = axes[2]
     configure_panel(ax, 116)
-    add_headline(ax, f"{TRUSTAI_QUALITY_PCT:.1f}%", "quality maintained", GREEN)
+    add_headline(
+        ax,
+        f"{TRUSTAI_QUALITY_PCT:.1f}%",
+        "quality maintained",
+        GREEN,
+        QUALITY_METRIC_LABEL,
+    )
     gradient_bar(ax, 0, TRUSTAI_QUALITY_PCT, 0.46, "#29964f", GREEN)
     gradient_bar(ax, 1, TARGET_QUALITY_PCT, 0.46, GRAY_BOTTOM, GRAY_TOP)
     add_value(ax, 0, TRUSTAI_QUALITY_PCT + 4, f"{TRUSTAI_QUALITY_PCT:.1f}%")
@@ -215,7 +235,7 @@ def main():
     )
     metadata.add_text(
         "Quality",
-        "User-selected projection scenario: TrustAI 82.5%; open source inference 100%",
+        "User-selected projection scenario: TrustAI 82.5%; open source inference 100%; metric: top-1 agreement",
     )
     metadata.add_text(
         "Scope",
