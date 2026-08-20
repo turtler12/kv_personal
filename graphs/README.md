@@ -10,6 +10,16 @@
   H100-equivalent active compute and does not project quality or wall-clock
   latency.
 
+Generate the larger-model projection from any working directory:
+
+```bash
+python /path/to/kv_cache/graphs/generate_larger_model_projections.py \
+  --output /path/to/larger_model_projections.png
+```
+
+The command prints the PNG and JSON sidecar paths. Parent directories are
+created automatically.
+
 Each graph also has an SVG version. `generate_result_graphs.py` renders the three result summaries from the live 30B snapshot and the retained 4B ablation snapshot. The live updater invokes it after every successful refresh, so the 30B validation and functional graphs remain synchronized with experiment artifacts.
 
 Interpretation constraints are printed directly on the figures. Validation candidates are selection results rather than unbiased final estimates. The 4B uncertainty intervals overlap. The functional benchmark has high generation truncation and sparse task success.

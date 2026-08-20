@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -55,3 +57,40 @@ def test_render_writes_png_and_traceable_sidecar(tmp_path: Path) -> None:
     assert payload["status"] == "planning_projection"
     assert [row["target_parameters_b"] for row in payload["projections"]] == [8, 70, 405]
     assert payload["assumptions"]["quality"].startswith("not projected")
+
+
+def test_cli_runs_outside_repo_and_reports_both_artifacts(tmp_path: Path) -> None:
+    script = (
+        Path(__file__).resolve().parents[1]
+        / "graphs"
+        / "generate_larger_model_projections.py"
+    )
+    output = tmp_path / "nested" / "larger-models.png"
+
+    help_result = subprocess.run(
+        [sys.executable, str(script), "--help"],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "--output" in help_result.stdout
+
+    result = subprocess.run(
+        [sys.executable, str(script), "--output", str(output)],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    sidecar = output.with_suffix(".json")
+    assert result.stdout.splitlines() == [str(output), str(sidecar)]
+    assert output.exists()
+    assert sidecar.exists()
+    with Image.open(output) as image:
+        assert image.size == (2325, 1347)
+        assert image.info["Title"] == "Projected prefill savings grow with larger Llama targets"
+    payload = json.loads(sidecar.read_text(encoding="utf-8"))
+    assert payload["schema_version"] == "trustai.larger-model-prefill-projection.v1"
+    assert payload["measured_anchor"]["prefix_tokens"] == 16_384
