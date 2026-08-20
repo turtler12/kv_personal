@@ -18,6 +18,17 @@ LABELS = ["128", "512", "2K", "4K", "8K", "16K"]
 TARGET = np.array([41.4, 74.5, 275.2, 566.9, 1235.5, 2864.4])
 DIRECT = np.array([54.2, 60.4, 111.2, 189.1, 361.8, 786.0])
 RIDGE_NN = np.array([132.7, 138.2, 188.0, 265.7, 472.5, 1020.0])
+H100_HOURLY_USD = 3.50
+
+
+def milliseconds_to_cost_per_1k(milliseconds: float | np.ndarray) -> float | np.ndarray:
+    """Convert active H100 milliseconds/request to USD per 1K requests."""
+    return np.asarray(milliseconds) * H100_HOURLY_USD / 3600
+
+
+def cost_per_1k_to_milliseconds(cost: float | np.ndarray) -> float | np.ndarray:
+    """Convert USD per 1K requests back to active H100 milliseconds/request."""
+    return np.asarray(cost) * 3600 / H100_HOURLY_USD
 
 
 def render(output: Path) -> None:
@@ -113,6 +124,24 @@ def render(output: Path) -> None:
     )
     ax.set_xlabel("Prefix tokens", labelpad=12)
     ax.set_ylabel("TTFT (p50 ms)", labelpad=12)
+    cost_axis = ax.secondary_yaxis(
+        "left",
+        functions=(milliseconds_to_cost_per_1k, cost_per_1k_to_milliseconds),
+    )
+    cost_axis.spines["left"].set_position(("outward", 118))
+    cost_axis.set_ylabel(
+        "H100 cost at $3.50/hr ($/1K requests)",
+        color="#8a5a13",
+        fontsize=15,
+        labelpad=14,
+    )
+    cost_ticks = milliseconds_to_cost_per_1k(np.arange(0, 3001, 500))
+    cost_axis.set_yticks(cost_ticks)
+    cost_axis.yaxis.set_major_formatter(mticker.StrMethodFormatter("${x:.2f}"))
+    cost_axis.tick_params(
+        axis="y", colors="#8a5a13", labelsize=14, width=1.3, length=6
+    )
+    cost_axis.spines["left"].set_color("#8a5a13")
     ax.set_xticks(x, LABELS)
     ax.set_ylim(0, 3100)
     ax.set_xlim(-0.25, 5.25)
@@ -153,6 +182,13 @@ def render(output: Path) -> None:
             "Time difference": f"{saved_ms:.1f} ms",
             "Percent saved": f"{saved_percent:.1f}%",
             "Arrow x": "16K",
+            "H100 hourly price": "$3.50",
+            "Cost axis": (
+                "p50 TTFT-equivalent H100 cost in USD per 1K requests"
+            ),
+            "Cost source": (
+                "Qwen report configurable rate: $3.50 per H100-hour"
+            ),
         },
     )
     plt.close(fig)
