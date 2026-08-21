@@ -5,7 +5,7 @@ Focused public workflow for a no-judge multiple-choice pilot over pinned `THUDM/
 ## Freeze the sample
 
 ```bash
-python -m research.real_kv_transfer.longbench_v2 freeze \
+python -m router.research.real_kv_transfer.longbench_v2 freeze \
   --dataset-revision 2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9 \
   --source-tokenizer <source-model> --source-revision <source-rev> \
   --target-tokenizer <target-model> --target-revision <target-rev> \
@@ -17,7 +17,7 @@ The freezer maps the six official domains/categories and keeps only examples who
 ## Run on split GPUs
 
 ```bash
-python -m research.real_kv_transfer.longbench_v2 run \
+python -m router.research.real_kv_transfer.longbench_v2 run \
   --cases artifacts/longbench-v2-pilot/cases.jsonl \
   --results artifacts/longbench-v2-pilot/results.jsonl \
   --config <exact-fitted-pipeline-config.yaml> \
@@ -32,7 +32,7 @@ The runner is resumable and writes atomic per-example raw rows for `target_nativ
 ## Score
 
 ```bash
-python -m research.real_kv_transfer.longbench_v2 score \
+python -m router.research.real_kv_transfer.longbench_v2 score \
   --cases artifacts/longbench-v2-pilot/cases.jsonl \
   --results artifacts/longbench-v2-pilot/results.jsonl \
   --report artifacts/longbench-v2-pilot/report.json
