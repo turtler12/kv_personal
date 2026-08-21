@@ -26,18 +26,18 @@ Run from `research/` with the project environment, or set `PYTHONPATH=research`
 from the repository root.
 
 ```bash
-python -m router.research.real_kv_transfer.ruler_recall import-ruler \
+python -m research.real_kv_transfer.ruler_recall import-ruler \
   --input official_niah_single_2_4096.jsonl \
   --output cases.niah_single_2.4096.jsonl \
   --task niah_single_2 --context-length 4096 --random-seed 42
 
-python -m router.research.real_kv_transfer.ruler_recall validate \
+python -m research.real_kv_transfer.ruler_recall validate \
   --cases cases.niah_single_2.4096.jsonl
 
-python -m router.research.real_kv_transfer.ruler_recall validate \
+python -m research.real_kv_transfer.ruler_recall validate \
   --cases cases.niah_single_2.4096.jsonl --results results.jsonl
 
-python -m router.research.real_kv_transfer.ruler_recall evaluate \
+python -m research.real_kv_transfer.ruler_recall evaluate \
   --cases cases.niah_single_2.4096.jsonl \
   --results results.jsonl --output evaluation.json \
   --per-example-output scored.jsonl

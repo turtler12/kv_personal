@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from router.research.real_kv_transfer import ruler_recall
+from research.real_kv_transfer import ruler_recall
 
 PREFIX_HASH = "a" * 64
 PROBE_HASH = "b" * 64

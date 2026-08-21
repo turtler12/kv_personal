@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from router.research.real_kv_transfer.longbench_v2 import CATEGORIES, freeze_sample, score_results, validate_cases
-from router.research.real_kv_transfer.longbench_v2_runner import _legacy_tuple
-from router.research.real_kv_transfer.mapper import CacheLayer
+from research.real_kv_transfer.longbench_v2 import CATEGORIES, freeze_sample, score_results, validate_cases
+from research.real_kv_transfer.longbench_v2_runner import _legacy_tuple
+from research.real_kv_transfer.mapper import CacheLayer
 
 
 class Tok:

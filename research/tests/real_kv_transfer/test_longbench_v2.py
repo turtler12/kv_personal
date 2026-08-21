@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import pytest
 
-from router.research.real_kv_transfer.longbench_v2 import (
+from research.real_kv_transfer.longbench_v2 import (
     CATEGORIES,
     VARIANTS,
     build_parser,
