@@ -26,7 +26,7 @@ from .artifacts import sha256_file, write_json_atomic
 from .config import load_config
 from .mapper import load_mapper_artifact, map_source_cache_to_target_cache, normalise_cache_layers
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
-from .residual_rollout import mapper_provenance
+from .residual_rollout import _cache_to_device, mapper_provenance
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,7 +174,38 @@ def _decode_step(model: Any, input_ids: Any, past_key_values: Any | None = None)
     return model(input_ids=input_ids, past_key_values=past_key_values, use_cache=True)
 
 
-def _greedy_from_cache(model: Any, tokenizer: Any, input_ids: Any, *, max_new_tokens: int, past_key_values: Any | None = None, torch: Any) -> tuple[list[int], str, Any, PhaseMeasurement, PhaseMeasurement]:
+def _token_ids_list(input_ids: Any) -> list[int]:
+    return [int(token) for token in input_ids[0].detach().cpu().tolist()]
+
+
+def _enforce_token_id_parity(source_ids: Any, target_ids: Any) -> None:
+    source_tokens = _token_ids_list(source_ids)
+    target_tokens = _token_ids_list(target_ids)
+    if source_tokens != target_tokens:
+        mismatch_index = next(
+            (
+                index
+                for index, (source, target) in enumerate(zip(source_tokens, target_tokens, strict=False))
+                if source != target
+            ),
+            min(len(source_tokens), len(target_tokens)),
+        )
+        raise ValueError(
+            "source and target tokenizer token IDs differ before KV transfer "
+            f"at index {mismatch_index}: source_len={len(source_tokens)} target_len={len(target_tokens)}"
+        )
+
+
+def _greedy_from_cache(
+    model: Any,
+    tokenizer: Any,
+    input_ids: Any,
+    *,
+    max_new_tokens: int,
+    past_key_values: Any | None = None,
+    torch: Any,
+    stop_at_eos: bool = False,
+) -> tuple[list[int], str, Any, PhaseMeasurement, PhaseMeasurement]:
     generated: list[int] = []
     next_input = input_ids[:, -1:]
     first_out, first_phase = _measure(lambda: _decode_step(model, next_input, past_key_values), torch=torch, devices=[str(next_input.device)], name="first_decode")
@@ -188,18 +219,32 @@ def _greedy_from_cache(model: Any, tokenizer: Any, input_ids: Any, *, max_new_to
         next_token = int(out.logits[:, -1, :].argmax(dim=-1).item())
         generated.append(next_token)
         past = out.past_key_values
-        if tokenizer.eos_token_id is not None and next_token == int(tokenizer.eos_token_id):
+        if stop_at_eos and tokenizer.eos_token_id is not None and next_token == int(tokenizer.eos_token_id):
             break
     _sync(torch, [str(next_input.device)])
     decode_phase = PhaseMeasurement("remaining_decode", (time.perf_counter() - decode_start) * 1000.0)
     return generated, tokenizer.decode(generated, skip_special_tokens=True), past, first_phase, decode_phase
 
 
-def _native_arm(bundle: Any, tokenizer: Any, input_ids: Any, *, arm: str, prompt_index: int, repetition: int, max_new_tokens: int, torch: Any, device: str, baseline_8b: str | None, baseline_32b: str | None) -> ArmResult:
+def _native_arm(
+    bundle: Any,
+    tokenizer: Any,
+    input_ids: Any,
+    *,
+    arm: str,
+    prompt_index: int,
+    repetition: int,
+    max_new_tokens: int,
+    torch: Any,
+    device: str,
+    stop_at_eos: bool,
+    baseline_8b: str | None,
+    baseline_32b: str | None,
+) -> ArmResult:
     _reset_cuda_peaks(torch, [device])
     prefill_input = input_ids[:, :-1] if input_ids.shape[-1] > 1 else input_ids
     prefill_out, prefill_phase = _measure(lambda: _decode_step(bundle.model, prefill_input), torch=torch, devices=[device], name="native_prefill")
-    generated, text, _past, first_phase, decode_phase = _greedy_from_cache(bundle.model, tokenizer, input_ids, max_new_tokens=max_new_tokens, past_key_values=prefill_out.past_key_values, torch=torch)
+    generated, text, _past, first_phase, decode_phase = _greedy_from_cache(bundle.model, tokenizer, input_ids, max_new_tokens=max_new_tokens, past_key_values=prefill_out.past_key_values, torch=torch, stop_at_eos=stop_at_eos)
     total_ms = prefill_phase.wall_ms + first_phase.wall_ms + decode_phase.wall_ms
     return ArmResult(arm, prompt_index, repetition, _sha256_text(tokenizer.decode(input_ids[0].tolist())), _sha256_tokens(input_ids[0].tolist()), int(input_ids.shape[-1]), len(generated), text, _sha256_text(text), None if baseline_8b is None else text == baseline_8b, None if baseline_32b is None else text == baseline_32b, prefill_phase.wall_ms + first_phase.wall_ms, (max(0, len(generated) - 1) / (decode_phase.wall_ms / 1000.0)) if decode_phase.wall_ms > 0 else math.inf, total_ms, {"prefill": prefill_phase, "first_decode": first_phase, "remaining_decode": decode_phase}, _cuda_peak_bytes(torch, [device]), None)
 
@@ -223,18 +268,21 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     for prompt_index, prompt in enumerate(prompts):
         source_ids = _tokenize(source.tokenizer, prompt, torch=torch, device=source_device)
         target_ids = _tokenize(target.tokenizer, prompt, torch=torch, device=target_device)
-        for repetition in range(args.repetitions):
-            native8 = _native_arm(target, target.tokenizer, target_ids, arm="8b_native", prompt_index=prompt_index, repetition=repetition, max_new_tokens=args.max_new_tokens, torch=torch, device=target_device, baseline_8b=None, baseline_32b=None)
-            native32 = _native_arm(source, source.tokenizer, source_ids, arm="32b_native", prompt_index=prompt_index, repetition=repetition, max_new_tokens=args.max_new_tokens, torch=torch, device=source_device, baseline_8b=native8.output_text, baseline_32b=None)
+        _enforce_token_id_parity(source_ids, target_ids)
+        for repetition in range(-args.warmups, args.repetitions):
+            native8 = _native_arm(target, target.tokenizer, target_ids, arm="8b_native", prompt_index=prompt_index, repetition=repetition, max_new_tokens=args.max_new_tokens, torch=torch, device=target_device, stop_at_eos=args.stop_at_eos, baseline_8b=None, baseline_32b=None)
+            native32 = _native_arm(source, source.tokenizer, source_ids, arm="32b_native", prompt_index=prompt_index, repetition=repetition, max_new_tokens=args.max_new_tokens, torch=torch, device=source_device, stop_at_eos=args.stop_at_eos, baseline_8b=native8.output_text, baseline_32b=None)
             _reset_cuda_peaks(torch, [source_device, target_device])
             prefill_input = source_ids[:, :-1] if source_ids.shape[-1] > 1 else source_ids
             source_prefill, source_prefill_phase = _measure(lambda: _decode_step(source.model, prefill_input), torch=torch, devices=[source_device], name="source_prefill")
             positions = torch.arange(prefill_input.shape[-1], device=target_device)
-            mapped_cache, map_phase = _measure(lambda: map_source_cache_to_target_cache(source_prefill.past_key_values, mapper, positions=positions, source_rope=source_rope, target_rope=target_rope), torch=torch, devices=[source_device, target_device], name="cache_transfer_and_map")
-            generated, mapped_text, _past, first_phase, decode_phase = _greedy_from_cache(target.model, target.tokenizer, target_ids, max_new_tokens=args.max_new_tokens, past_key_values=tuple((layer.keys, layer.values) for layer in mapped_cache), torch=torch)
+            source_cache_on_target = _cache_to_device(source_prefill.past_key_values, target_device)
+            mapped_cache, map_phase = _measure(lambda: map_source_cache_to_target_cache(source_cache_on_target, mapper, positions=positions, source_rope=source_rope, target_rope=target_rope), torch=torch, devices=[source_device, target_device], name="cache_transfer_and_map")
+            generated, mapped_text, _past, first_phase, decode_phase = _greedy_from_cache(target.model, target.tokenizer, target_ids, max_new_tokens=args.max_new_tokens, past_key_values=tuple((layer.keys, layer.values) for layer in mapped_cache), torch=torch, stop_at_eos=args.stop_at_eos)
             mapped_total = source_prefill_phase.wall_ms + map_phase.wall_ms + first_phase.wall_ms + decode_phase.wall_ms
             mapped = ArmResult("32b_to_8b_mapped", prompt_index, repetition, _sha256_text(prompt), _sha256_tokens(target_ids[0].tolist()), int(target_ids.shape[-1]), len(generated), mapped_text, _sha256_text(mapped_text), mapped_text == native8.output_text, mapped_text == native32.output_text, source_prefill_phase.wall_ms + map_phase.wall_ms + first_phase.wall_ms, (max(0, len(generated) - 1) / (decode_phase.wall_ms / 1000.0)) if decode_phase.wall_ms > 0 else math.inf, mapped_total, {"source_prefill": source_prefill_phase, "cache_transfer_and_map": map_phase, "first_decode": first_phase, "remaining_decode": decode_phase}, _cuda_peak_bytes(torch, [source_device, target_device]), _cache_nbytes(source_prefill.past_key_values))
-            rows.extend([native8.to_dict(), mapped.to_dict(), native32.to_dict()])
+            if repetition >= 0:
+                rows.extend([native8.to_dict(), mapped.to_dict(), native32.to_dict()])
             write_json_atomic(args.output, {"schema_version": "qwen3-three-arm-cli-benchmark/v1", "status": "running", "results": rows})
     payload = {
         "schema_version": "qwen3-three-arm-cli-benchmark/v1",
@@ -245,9 +293,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "source_device": source_device,
         "target_device": target_device,
         "dtype": dtype,
-        "decoding": {"strategy": "greedy", "temperature": 0.0, "max_new_tokens": args.max_new_tokens},
+        "decoding": {"strategy": "greedy", "temperature": 0.0, "max_new_tokens": args.max_new_tokens, "fixed_length": not args.stop_at_eos, "stop_at_eos": args.stop_at_eos},
         "prompt_count": len(prompts),
         "repetitions": args.repetitions,
+        "warmups": args.warmups,
         "provenance": {
             "python": platform.python_version(),
             "platform": platform.platform(),
@@ -273,7 +322,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--prompts-file", type=Path, help="UTF-8 file with one prompt per non-empty line.")
     parser.add_argument("--prefix", default="", help="Optional prefix prepended to every prompt.")
     parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--warmups", type=int, default=1, help="Full three-arm warmup runs excluded from results.")
     parser.add_argument("--max-new-tokens", type=int, default=64)
+    parser.add_argument("--stop-at-eos", action="store_true", help="Stop generation at EOS instead of fixed length.")
     parser.add_argument("--source-device", default="cuda:0")
     parser.add_argument("--target-device", default="cuda:1")
     parser.add_argument("--dtype", default="bfloat16")
@@ -282,6 +333,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--repetitions must be positive")
     if args.max_new_tokens <= 0:
         parser.error("--max-new-tokens must be positive")
+    if args.warmups < 0:
+        parser.error("--warmups must be non-negative")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     return args
 

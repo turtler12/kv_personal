@@ -11,6 +11,7 @@ from router.research.real_kv_transfer.qwen3_three_arm_benchmark import (
     ArmResult,
     PhaseMeasurement,
     _cache_nbytes,
+    _enforce_token_id_parity,
     _greedy_from_cache,
     _load_prompts,
     _measure,
@@ -47,6 +48,27 @@ def test_parse_args_defaults_to_split_cuda_devices_and_qwen_campaign(tmp_path: P
     assert args.target_device == "cuda:1"
     assert args.max_new_tokens == 64
     assert args.repetitions == 1
+    assert args.warmups == 1
+    assert args.stop_at_eos is False
+
+
+def test_parse_args_accepts_stop_at_eos_and_zero_warmups(tmp_path: Path) -> None:
+    out = tmp_path / "out.json"
+
+    args = parse_args([
+        "--mapper",
+        "mapper.pt",
+        "--output",
+        str(out),
+        "--prompt",
+        "hello",
+        "--warmups",
+        "0",
+        "--stop-at-eos",
+    ])
+
+    assert args.warmups == 0
+    assert args.stop_at_eos is True
 
 
 def test_load_prompts_combines_prefix_inline_and_file(tmp_path: Path) -> None:
@@ -68,6 +90,21 @@ def test_cache_nbytes_sums_normalized_layers() -> None:
     cache = (CacheLayer(_FakeTensor(2, 4), _FakeTensor(3, 4)),)
 
     assert _cache_nbytes(cache) == 20
+
+
+def test_enforce_token_id_parity_accepts_equal_ids() -> None:
+    torch = pytest.importorskip("torch")
+
+    ids = torch.tensor([[1, 2, 3]])
+
+    _enforce_token_id_parity(ids, ids.clone())
+
+
+def test_enforce_token_id_parity_rejects_mismatched_ids() -> None:
+    torch = pytest.importorskip("torch")
+
+    with pytest.raises(ValueError, match="token IDs differ"):
+        _enforce_token_id_parity(torch.tensor([[1, 2, 3]]), torch.tensor([[1, 4, 3]]))
 
 
 def test_measure_records_wall_time_without_cuda() -> None:
@@ -143,3 +180,63 @@ def test_greedy_from_cache_uses_fake_model_deterministically() -> None:
     assert past is not None
     assert first_phase.name == "first_decode"
     assert decode_phase.name == "remaining_decode"
+
+
+def test_greedy_from_cache_defaults_to_fixed_length_despite_eos() -> None:
+    torch = pytest.importorskip("torch")
+
+    class Tok:
+        eos_token_id = 1
+
+        def decode(self, ids: list[int], skip_special_tokens: bool = True) -> str:
+            return " ".join(str(i) for i in ids)
+
+    class FakeModel:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def __call__(self, *, input_ids, past_key_values=None, use_cache: bool = True):
+            self.calls += 1
+            logits = torch.zeros((1, 1, 8), dtype=torch.float32)
+            logits[0, 0, self.calls] = 1.0
+            return types.SimpleNamespace(logits=logits, past_key_values=((input_ids, input_ids),))
+
+    input_ids = torch.tensor([[4, 5, 6]])
+    generated, *_ = _greedy_from_cache(
+        FakeModel(), Tok(), input_ids, max_new_tokens=3, past_key_values=((input_ids, input_ids),), torch=torch
+    )
+
+    assert generated == [1, 2, 3]
+
+
+def test_greedy_from_cache_can_stop_at_eos() -> None:
+    torch = pytest.importorskip("torch")
+
+    class Tok:
+        eos_token_id = 2
+
+        def decode(self, ids: list[int], skip_special_tokens: bool = True) -> str:
+            return " ".join(str(i) for i in ids)
+
+    class FakeModel:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def __call__(self, *, input_ids, past_key_values=None, use_cache: bool = True):
+            self.calls += 1
+            logits = torch.zeros((1, 1, 8), dtype=torch.float32)
+            logits[0, 0, self.calls] = 1.0
+            return types.SimpleNamespace(logits=logits, past_key_values=((input_ids, input_ids),))
+
+    input_ids = torch.tensor([[4, 5, 6]])
+    generated, *_ = _greedy_from_cache(
+        FakeModel(),
+        Tok(),
+        input_ids,
+        max_new_tokens=4,
+        past_key_values=((input_ids, input_ids),),
+        torch=torch,
+        stop_at_eos=True,
+    )
+
+    assert generated == [1, 2]
