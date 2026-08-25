@@ -33,10 +33,11 @@ probe token IDs at the same absolute positions.
    native 8B prefill misses.
 2. `32b_to_8b` will not inherit all of 32B's reasoning or writing ability because
    every probe and output token still runs through the 8B decoder.
-3. From a cold start, `32b_to_8b` should have worse TTFT than `32b_native`
-   because it performs the same 32B prefill and then adds mapping. Its potential
-   systems win over `32b_native` is cheaper and faster generation after the
-   handoff, especially for long outputs or many queries against one prefix.
+3. From a cold start, `32b_to_8b` TTFT should be in the same broad regime as
+   `32b_native`: both pay the 32B prefill. The handoff adds mapping, while the
+   first decoded token runs on the faster 8B model, so the measured difference
+   can have either sign. Do not make a TTFT-speedup claim unless end-to-end data
+   supports it.
 4. `32b_to_8b` should not beat `8b_native` on cost. It is useful relative to 8B
    only if quality improves, or if a 32B cache already exists for another reason.
 5. A mapper trained only to reconstruct native 8B KV is primarily a fidelity
@@ -46,6 +47,18 @@ probe token IDs at the same absolute positions.
 
 Do not claim that large prefilling helps small-model quality unless the paired
 held-out task interval for `32b_to_8b - 8b_native` supports that conclusion.
+
+The intended headline, if supported, is not "large prefill is faster." It is:
+
+> A large model can do the reading during parallel prefill, then a small model
+> can produce a materially better answer at small-model decode speed without a
+> long autoregressive reasoning trace.
+
+This claim requires all three observations: `32b_to_8b` materially beats
+`8b_native` on held-out answer quality, approaches `32b_native` quality on the
+declared tasks, and retains 8B-like output-token latency/TPS and response length.
+Prefill latency, mapper latency, and the absence or length of reasoning tokens
+must be reported separately rather than folded into one number.
 
 ## Required controls
 
@@ -187,6 +200,8 @@ Sweep prefix lengths `1K, 4K, 8K, 16K, 32K`. At each length measure:
 - cold TTFT from raw prefix to first generated token;
 - warm TTFT from an already materialized reusable cache;
 - time per output token and decode TPS for 8B and 32B;
+- generated reasoning-token count, final-answer-token count, and time spent
+  before the first final-answer token;
 - end-to-end time for fixed 32, 128, 512, and 1,024-token continuations;
 - peak allocated/reserved VRAM, cache bytes, mapper bytes, and bytes transferred.
 
@@ -228,8 +243,9 @@ Classify the result into one of four outcomes:
 
 1. **Quality-transfer win:** the lower 95% CI endpoint for
    `32b_to_8b - 8b_native` is above zero on RULER or LongBench-v2, no critical
-   slice regresses by more than 5 percentage points, and unsupported output does
-   not increase.
+   slice regresses by more than 5 percentage points, unsupported output does not
+   increase, and `32b_to_8b` retains 8B-like decode TPS without a longer
+   reasoning trace.
 2. **Efficiency-only handoff:** `32b_to_8b` is non-inferior to `8b_native`
    within -3 percentage points and has a measured total-cost or latency regime
    that beats `32b_native`, but it does not beat 8B quality.
