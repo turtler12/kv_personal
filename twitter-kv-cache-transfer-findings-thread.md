@@ -26,7 +26,7 @@ A small model reads the long prompt, transfers its KV cache, and lets a larger m
 
 > 1/5 A 32B model should not reread 16K tokens if an 8B model already did the work.
 >
-> Our best projected operating point: 17.8% less TTFT, $641 less per 1M requests, and 82.5% held-out top-1 agreement.
+> Our best projected operating point: 17.8% less TTFT, $641 less per 1M requests, and 82.5% held-out top-1 agreement on Qwen 32B, prefilled from Qwen 8B
 >
 > The cache can become a handoff.
 
