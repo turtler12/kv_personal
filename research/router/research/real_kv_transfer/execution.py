@@ -63,6 +63,7 @@ from .report import (
     QualityThresholds,
     build_verdict_report,
 )
+from .residual_rollout import _cache_to_device, _source_cache_rope_for_device
 
 _VARIANTS = ("oracle", "reinjection", "direct", "mapped")
 
@@ -81,13 +82,24 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
 
     pipeline._require_passed("fit")
     torch = _torch()
-    source_loaded = pipeline._load_model(pipeline.config.source)
-    target_loaded = pipeline._load_model(pipeline.config.target)
+    split_devices = torch.cuda.is_available() and torch.cuda.device_count() >= 2
+    source_loaded = pipeline._load_model(pipeline.config.source, device_index=0)
+    target_loaded = pipeline._load_model(
+        pipeline.config.target, device_index=1 if split_devices else 0
+    )
     source_model = source_loaded.model.eval()
     target_model = target_loaded.model.eval()
     device = _model_device(target_model)
     source_rope = QwenRotaryAdapter(source_model)
     target_rope = QwenRotaryAdapter(target_model)
+    mapping_source_rope = _source_cache_rope_for_device(
+        source_model=source_model,
+        target_model=target_model,
+        source_rope=source_rope,
+        target_rope=target_rope,
+        source_device=str(_model_device(source_model)),
+        target_device=str(device),
+    )
     mapper = load_mapper_artifact(
         pipeline.selected_mapper_path(), device=str(device), dtype=_runtime_dtype(pipeline.config)
     )
@@ -112,7 +124,7 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
             target_model,
             mapper,
             prefix,
-            source_rope=source_rope,
+            source_rope=mapping_source_rope,
             target_rope=target_rope,
         )
         reference_logits = variants.logits["oracle"].float().cpu()
@@ -224,7 +236,7 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
                 target_model,
                 mapper,
                 prompt,
-                source_rope=source_rope,
+                source_rope=mapping_source_rope,
                 target_rope=target_rope,
             )
             choices = [
@@ -591,12 +603,24 @@ def _boundary_variants(
         raise ValueError("a transfer prompt must contain at least two tokens")
     prefix = prompt_tokens[:, :-1]
     boundary = prompt_tokens[:, -1:]
+    try:
+        source_device = _model_device(source_model)
+    except StopIteration:
+        source_device = prompt_tokens.device
+    try:
+        target_device = _model_device(target_model)
+    except StopIteration:
+        target_device = prompt_tokens.device
+    source_prefix = prefix.to(device=source_device)
     with torch.inference_mode():
-        source_output = source_model(input_ids=prefix, use_cache=True)
+        source_output = source_model(input_ids=source_prefix, use_cache=True)
         target_output = target_model(input_ids=prefix, use_cache=True)
-    source_cache = to_legacy_cache(source_output.past_key_values)
+    moved_source_cache = _cache_to_device(
+        to_legacy_cache(source_output.past_key_values), target_device
+    )
+    source_cache = tuple((layer.keys, layer.values) for layer in moved_source_cache)
     target_cache = to_legacy_cache(target_output.past_key_values)
-    positions = torch.arange(prefix.shape[1], device=prompt_tokens.device)
+    positions = torch.arange(prefix.shape[1], device=target_device)
     mapped = map_source_cache_to_target_cache(
         source_cache,
         mapper,

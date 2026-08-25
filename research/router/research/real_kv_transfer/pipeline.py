@@ -1023,7 +1023,7 @@ class RealKvTransferPipeline:
             AutoTokenizer.from_pretrained(pretrained_path, **kwargs),
         )
 
-    def _load_model(self, pin: ModelPin) -> LoadedCheckpoint:
+    def _load_model(self, pin: ModelPin, *, device_index: int = 0) -> LoadedCheckpoint:
         rope_theta, max_position_embeddings = _expected_qwen3_positional_config(pin.model_id)
         spec = PinnedCheckpoint(
             model_id=pin.model_id,
@@ -1039,7 +1039,7 @@ class RealKvTransferPipeline:
             cache_dir=os.environ.get("HF_HUB_CACHE"),
             token=os.environ.get("HF_TOKEN"),
             torch_dtype=self.runtime.dtype,
-            device_map={"": 0},
+            device_map={"": device_index},
             local_files_only=self.runtime.local_files_only,
             extra_model_kwargs={"attn_implementation": self.runtime.attention_implementation},
         )
