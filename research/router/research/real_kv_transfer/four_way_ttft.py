@@ -209,7 +209,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     all_tokens_target = torch.tensor([token_ids], device=target_device, dtype=torch.long)
     source_synchronize = torch_cuda_synchronizer(source_device)
     target_synchronize = torch_cuda_synchronizer(target_device)
-    synchronize = lambda: _sync_all(source_synchronize, target_synchronize)
+    def synchronize() -> None:
+        _sync_all(source_synchronize, target_synchronize)
+
     rows: list[dict[str, Any]] = []
 
     for prefix_length in args.prefix_lengths:
