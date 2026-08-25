@@ -15,6 +15,7 @@ from router.research.real_kv_transfer.qwen3_three_arm_benchmark import (
     _greedy_from_cache,
     _load_prompts,
     _measure,
+    _prefill_step,
     _sha256_text,
     _sha256_tokens,
     parse_args,
@@ -36,6 +37,17 @@ class _FakeTensor:
 
     def element_size(self) -> int:
         return self._element_size
+
+
+def test_prefill_step_materializes_only_last_token_logits() -> None:
+    calls: list[dict[str, object]] = []
+
+    def model(**kwargs: object) -> str:
+        calls.append(kwargs)
+        return "prefilled"
+
+    assert _prefill_step(model, "tokens") == "prefilled"
+    assert calls == [{"input_ids": "tokens", "use_cache": True, "logits_to_keep": 1}]
 
 
 def test_parse_args_defaults_to_split_cuda_devices_and_qwen_campaign(tmp_path: Path) -> None:

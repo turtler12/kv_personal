@@ -179,6 +179,12 @@ def _decode_step(model: Any, input_ids: Any, past_key_values: Any | None = None)
     return model(input_ids=input_ids, past_key_values=past_key_values, use_cache=True)
 
 
+def _prefill_step(model: Any, input_ids: Any) -> Any:
+    """Build a prefix cache without materializing vocabulary logits at every token."""
+
+    return model(input_ids=input_ids, use_cache=True, logits_to_keep=1)
+
+
 def _token_ids_list(input_ids: Any) -> list[int]:
     return [int(token) for token in input_ids[0].detach().cpu().tolist()]
 
@@ -248,7 +254,7 @@ def _native_arm(
 ) -> ArmResult:
     _reset_cuda_peaks(torch, [device])
     prefill_input = input_ids[:, :-1] if input_ids.shape[-1] > 1 else input_ids
-    prefill_out, prefill_phase = _measure(lambda: _decode_step(bundle.model, prefill_input), torch=torch, devices=[device], name="native_prefill")
+    prefill_out, prefill_phase = _measure(lambda: _prefill_step(bundle.model, prefill_input), torch=torch, devices=[device], name="native_prefill")
     generated, text, _past, first_phase, decode_phase = _greedy_from_cache(bundle.model, tokenizer, input_ids, max_new_tokens=max_new_tokens, past_key_values=prefill_out.past_key_values, torch=torch, stop_at_eos=stop_at_eos)
     total_ms = prefill_phase.wall_ms + first_phase.wall_ms + decode_phase.wall_ms
     return ArmResult(arm, prompt_index, repetition, _sha256_text(tokenizer.decode(input_ids[0].tolist())), _sha256_tokens(input_ids[0].tolist()), int(input_ids.shape[-1]), len(generated), text, _sha256_text(text), None if baseline_8b is None else text == baseline_8b, None if baseline_32b is None else text == baseline_32b, prefill_phase.wall_ms + first_phase.wall_ms, (max(0, len(generated) - 1) / (decode_phase.wall_ms / 1000.0)) if decode_phase.wall_ms > 0 else math.inf, total_ms, {"prefill": prefill_phase, "first_decode": first_phase, "remaining_decode": decode_phase}, _cuda_peak_bytes(torch, [device]), None)
@@ -287,7 +293,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             native32 = _native_arm(source, source.tokenizer, source_ids, arm="32b_native", prompt_index=prompt_index, repetition=repetition, max_new_tokens=args.max_new_tokens, torch=torch, device=source_device, stop_at_eos=args.stop_at_eos, baseline_8b=native8.output_text, baseline_32b=None)
             _reset_cuda_peaks(torch, [source_device, target_device])
             prefill_input = source_ids[:, :-1] if source_ids.shape[-1] > 1 else source_ids
-            source_prefill, source_prefill_phase = _measure(lambda: _decode_step(source.model, prefill_input), torch=torch, devices=[source_device], name="source_prefill")
+            source_prefill, source_prefill_phase = _measure(lambda: _prefill_step(source.model, prefill_input), torch=torch, devices=[source_device], name="source_prefill")
             positions = torch.arange(prefill_input.shape[-1], device=target_device)
             source_cache_on_target = _cache_to_device(source_prefill.past_key_values, target_device)
             mapped_cache, map_phase = _measure(lambda: map_source_cache_to_target_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope), torch=torch, devices=[source_device, target_device], name="cache_transfer_and_map")
