@@ -63,7 +63,7 @@ data:
   scan_limit: 20000
   wikitext_prefix_length: 1024
   wikitext_continuation_length: 64
-  wikitext_chunk_offset: 512
+  wikitext_chunk_offset: 0
   hellaswag_examples: 1000
   piqa_examples: 1000
   next_token_prompts: 64
