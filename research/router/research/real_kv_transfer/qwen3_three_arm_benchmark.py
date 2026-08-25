@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .artifacts import sha256_file, write_json_atomic
+from .cache_adapter import create_dynamic_cache
 from .config import load_config
 from .mapper import load_mapper_artifact, map_source_cache_to_target_cache, normalise_cache_layers
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
@@ -290,7 +291,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             positions = torch.arange(prefill_input.shape[-1], device=target_device)
             source_cache_on_target = _cache_to_device(source_prefill.past_key_values, target_device)
             mapped_cache, map_phase = _measure(lambda: map_source_cache_to_target_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope), torch=torch, devices=[source_device, target_device], name="cache_transfer_and_map")
-            generated, mapped_text, _past, first_phase, decode_phase = _greedy_from_cache(target.model, target.tokenizer, target_ids, max_new_tokens=args.max_new_tokens, past_key_values=tuple((layer.keys, layer.values) for layer in mapped_cache), torch=torch, stop_at_eos=args.stop_at_eos)
+            mapped_runtime_cache = create_dynamic_cache(
+                tuple((layer.keys, layer.values) for layer in mapped_cache)
+            )
+            generated, mapped_text, _past, first_phase, decode_phase = _greedy_from_cache(target.model, target.tokenizer, target_ids, max_new_tokens=args.max_new_tokens, past_key_values=mapped_runtime_cache, torch=torch, stop_at_eos=args.stop_at_eos)
             mapped_total = source_prefill_phase.wall_ms + map_phase.wall_ms + first_phase.wall_ms + decode_phase.wall_ms
             mapped = ArmResult("32b_to_8b_mapped", prompt_index, repetition, _sha256_text(prompt), _sha256_tokens(target_ids[0].tolist()), int(target_ids.shape[-1]), len(generated), mapped_text, _sha256_text(mapped_text), mapped_text == native8.output_text, mapped_text == native32.output_text, source_prefill_phase.wall_ms + map_phase.wall_ms + first_phase.wall_ms, (max(0, len(generated) - 1) / (decode_phase.wall_ms / 1000.0)) if decode_phase.wall_ms > 0 else math.inf, mapped_total, {"source_prefill": source_prefill_phase, "cache_transfer_and_map": map_phase, "first_decode": first_phase, "remaining_decode": decode_phase}, _cuda_peak_bytes(torch, [source_device, target_device]), _cache_nbytes(source_prefill.past_key_values))
             if repetition >= 0:
