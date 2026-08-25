@@ -185,13 +185,15 @@ class SelectionSummary:
 
 
 class SameLayerLowRankKVResidual:
-    """Per-layer linear or factorized-quadratic delta with zero-init identity.
+    """Per-layer linear, factorized-quadratic, or MLP delta with zero-init identity.
 
     The module returns ``original + delta``.  For keys, ``delta`` is computed in
     content space and added to original post-RoPE keys by :func:`apply_residual_to_layer`,
     so zero output factors reproduce direct injection exactly.  ``quadratic`` uses
     the low-rank factorization ``((x @ A) * (x @ B)) @ C`` and therefore tests
     pairwise feature interactions without materializing all quadratic features.
+    ``mlp`` RMS-normalizes per layer/head feature vectors, applies a low-rank
+    projection, SiLU nonlinearity, and a zero-initialized output projection.
     """
 
     def __init__(
@@ -203,13 +205,13 @@ class SameLayerLowRankKVResidual:
         head_dim: int,
         rank: int,
         input_dim: int | None = None,
-        kind: Literal["linear", "quadratic"] = "linear",
+        kind: Literal["linear", "quadratic", "mlp"] = "linear",
         scale: float = 1.0,
     ) -> None:
         if rank <= 0:
             raise ValueError("rank must be positive")
-        if kind not in {"linear", "quadratic"}:
-            raise ValueError("kind must be 'linear' or 'quadratic'")
+        if kind not in {"linear", "quadratic", "mlp"}:
+            raise ValueError("kind must be 'linear', 'quadratic', or 'mlp'")
         if scale < 0:
             raise ValueError("scale must be non-negative")
         self.torch = torch
@@ -237,7 +239,7 @@ class SameLayerLowRankKVResidual:
                 torch.zeros(layers, heads, rank, head_dim)
             )
             self._parameter_names = ("key_a", "key_b", "value_a", "value_b")
-        else:
+        elif kind == "quadratic":
             self.key_b = torch.nn.Parameter(
                 torch.randn(layers, heads, self.input_dim, rank) * scale
             )
@@ -258,6 +260,12 @@ class SameLayerLowRankKVResidual:
                 "value_b",
                 "value_out",
             )
+        else:
+            self.key_b = torch.nn.Parameter(torch.zeros(layers, heads, rank, head_dim))
+            self.value_b = torch.nn.Parameter(
+                torch.zeros(layers, heads, rank, head_dim)
+            )
+            self._parameter_names = ("key_a", "key_b", "value_a", "value_b")
 
     def parameters(self) -> Iterable[Any]:
         return tuple(getattr(self, name) for name in self._parameter_names)
@@ -288,10 +296,19 @@ class SameLayerLowRankKVResidual:
                 f"feature width {values.shape[-1]} does not match input_dim {self.input_dim}"
             )
         a = getattr(self, f"{cache_kind}_a")[layer_index].float()
-        first = self.torch.matmul(values.float(), a)
+        features = values.float()
+        if self.kind == "mlp":
+            rms = self.torch.sqrt(features.pow(2).mean(dim=-1, keepdim=True) + 1e-6)
+            features = features / rms
+        first = self.torch.matmul(features, a)
         if self.kind == "linear":
             out = getattr(self, f"{cache_kind}_b")[layer_index].float()
             return self.scale * self.torch.matmul(first, out)
+        if self.kind == "mlp":
+            out = getattr(self, f"{cache_kind}_b")[layer_index].float()
+            return self.scale * self.torch.matmul(
+                self.torch.nn.functional.silu(first), out
+            )
         b = getattr(self, f"{cache_kind}_b")[layer_index].float()
         out = getattr(self, f"{cache_kind}_out")[layer_index].float()
         second = self.torch.matmul(values.float(), b)
@@ -369,6 +386,10 @@ def load_residual_for_inference(
         "mapper_digest": checkpoint_mapper,
         "architecture": dict(architecture),
         "residual_scale": effective_scale,
+        "objective": payload.get("objective"),
+        "source_teacher_pin": payload.get("source_teacher_pin"),
+        "target_decoder_pin": payload.get("target_decoder_pin"),
+        "native_8b_anchor_weight": payload.get("native_8b_anchor_weight"),
     }
     return residual, metadata
 
@@ -784,6 +805,10 @@ def save_checkpoint(
     source_device: str | None = None,
     target_device: str | None = None,
     training_config: dict[str, Any] | None = None,
+    objective: str | None = None,
+    source_teacher_pin: str | None = None,
+    target_decoder_pin: str | None = None,
+    native_8b_anchor_weight: float | None = None,
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -797,6 +822,10 @@ def save_checkpoint(
             "mapper_digest": mapper_digest,
             "source_device": source_device,
             "target_device": target_device,
+            "objective": objective,
+            "source_teacher_pin": source_teacher_pin,
+            "target_decoder_pin": target_decoder_pin,
+            "native_8b_anchor_weight": native_8b_anchor_weight,
             "architecture": {
                 "kind": residual.kind,
                 "layers": residual.layers,
