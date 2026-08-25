@@ -3,10 +3,12 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
 
+from router.research.real_kv_transfer import residual_rollout
 from router.research.real_kv_transfer.mapper import CacheLayer
 from router.research.real_kv_transfer.mapper import (
     LinearHeadMap,
@@ -23,6 +25,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     _prefix_cache,
     _residual_feature_cache,
     _source_cache_rope_for_device,
+    _source_teacher_forced_logits,
     append_jsonl_atomic,
     apply_residual,
     average_checkpoints,
@@ -849,3 +852,47 @@ def test_source_teacher_objective_loss_detaches_teachers_and_anchors() -> None:
     assert candidate.grad.abs().sum() > 0
     assert source_teacher.grad is None
     assert native_teacher.grad is None
+
+
+def test_source_teacher_greedy_tokens_drive_source_native_and_candidate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(residual_rollout, "create_dynamic_cache", lambda cache: cache)
+    monkeypatch.setattr(residual_rollout, "to_legacy_cache", lambda cache: cache)
+    cache = ((torch.zeros(1, 1, 3, 1), torch.zeros(1, 1, 3, 1)),)
+
+    class RecordingModel:
+        def __init__(self, *, source: bool) -> None:
+            self.source = source
+            self.tokens: list[int] = []
+
+        def __call__(self, *, input_ids: torch.Tensor, past_key_values: object, **_: object):
+            token = int(input_ids.item())
+            self.tokens.append(token)
+            logits = torch.zeros(1, 1, 6)
+            logits[..., (token + 2) % 6 if self.source else token] = 5.0
+            return SimpleNamespace(logits=logits, past_key_values=past_key_values)
+
+    source = RecordingModel(source=True)
+    target = RecordingModel(source=False)
+    source_next = torch.zeros(1, 6)
+    source_next[:, 2] = 5.0
+    native_next = torch.zeros(1, 6)
+
+    source_logits, candidate_logits, native_logits = _source_teacher_forced_logits(
+        source_model=source,
+        target_model=target,
+        source_oracle_next=source_next,
+        source_oracle_cache=cache,
+        native_oracle_next=native_next,
+        native_oracle_cache=cache,
+        candidate_cache=(CacheLayer(keys=cache[0][0], values=cache[0][1]),),
+        boundary_source=torch.tensor([[1]]),
+        boundary_target=torch.tensor([[1]]),
+        steps=3,
+    )
+
+    assert source.tokens == [2, 4]
+    assert target.tokens == [1, 2, 2, 4, 4]
+    assert source_logits.argmax(dim=-1).tolist() == [[2, 4, 0]]
+    assert candidate_logits.shape == native_logits.shape == source_logits.shape

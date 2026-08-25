@@ -166,6 +166,14 @@ class EvalSummary:
     source_device: str | None = None
     target_device: str | None = None
     residual_scale: float = 1.0
+    rollout_objective: str = "native_8b_kl"
+    native_8b_anchor_weight: float = 0.0
+    direct_source_teacher_kl: float | None = None
+    ridge_source_teacher_kl: float | None = None
+    residual_source_teacher_kl: float | None = None
+    direct_native_8b_anchor_kl: float | None = None
+    ridge_native_8b_anchor_kl: float | None = None
+    residual_native_8b_anchor_kl: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,6 +197,12 @@ class SelectionSummary:
     residual_better_samples: int | None = None
     ridge_better_samples: int | None = None
     ties: int | None = None
+    rollout_objective: str = "native_8b_kl"
+    native_8b_anchor_weight: float = 0.0
+    validation_source_teacher_kl: float | None = None
+    validation_native_8b_anchor_kl: float | None = None
+    validation_source_teacher_delta_kl: float | None = None
+    validation_source_teacher_delta_kl_se: float | None = None
 
 
 class SameLayerLowRankKVResidual:
@@ -1354,6 +1368,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             target_device=target_device,
             base_mode=args.base_mode,
             feature_mode=args.feature_mode,
+            objective=args.objective,
+            native_8b_anchor_weight=args.native_8b_anchor_weight,
         )
         scales = args.residual_scales or (args.residual_scale,)
         scale_results = []
@@ -1385,6 +1401,16 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     validation_rows, ridge_rows, strict=True
                 )
             ]
+            source_teacher_deltas = [
+                residual_row[2]["source_teacher_kl"]
+                - ridge_row[2]["source_teacher_kl"]
+                for residual_row, ridge_row in zip(
+                    validation_rows, ridge_rows, strict=True
+                )
+                if "source_teacher_kl" in residual_row[2]
+                and "source_teacher_kl" in ridge_row[2]
+            ]
+            selection_deltas = source_teacher_deltas or deltas
             sample_rows = [
                 {
                     "sample_sha256": _tensor_sha256(sample),
@@ -1394,12 +1420,27 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     "ridge_top1": ridge_row[1],
                     "residual_top1": residual_row[1],
                     "residual_scale": scale,
+                    "rollout_objective": args.objective,
+                    **{
+                        f"ridge_{name}": value for name, value in ridge_row[2].items()
+                    },
+                    **residual_row[2],
                 }
                 for sample, residual_row, ridge_row in zip(
                     val_samples, validation_rows, ridge_rows, strict=True
                 )
             ]
             losses = [row[0] for row in validation_rows]
+            source_teacher_losses = [
+                row[2]["source_teacher_kl"]
+                for row in validation_rows
+                if "source_teacher_kl" in row[2]
+            ]
+            native_anchor_losses = [
+                row[2]["native_8b_anchor_kl"]
+                for row in validation_rows
+                if "native_8b_anchor_kl" in row[2]
+            ]
             scale_results.append(
                 {
                     "residual_scale": float(scale),
@@ -1411,15 +1452,42 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     "validation_delta_kl32_se": _standard_error(deltas),
                     "validation_top1": sum(row[1] for row in validation_rows)
                     / len(validation_rows),
-                    "residual_better_samples": sum(delta < 0 for delta in deltas),
-                    "ridge_better_samples": sum(delta > 0 for delta in deltas),
-                    "ties": sum(delta == 0 for delta in deltas),
+                    "rollout_objective": args.objective,
+                    "native_8b_anchor_weight": args.native_8b_anchor_weight,
+                    "validation_source_teacher_kl": (
+                        sum(source_teacher_losses) / len(source_teacher_losses)
+                        if source_teacher_losses
+                        else None
+                    ),
+                    "validation_native_8b_anchor_kl": (
+                        sum(native_anchor_losses) / len(native_anchor_losses)
+                        if native_anchor_losses
+                        else None
+                    ),
+                    "validation_source_teacher_delta_kl": (
+                        sum(source_teacher_deltas) / len(source_teacher_deltas)
+                        if source_teacher_deltas
+                        else None
+                    ),
+                    "validation_source_teacher_delta_kl_se": (
+                        _standard_error(source_teacher_deltas)
+                        if source_teacher_deltas
+                        else None
+                    ),
+                    "residual_better_samples": sum(
+                        delta < 0 for delta in selection_deltas
+                    ),
+                    "ridge_better_samples": sum(delta > 0 for delta in selection_deltas),
+                    "ties": sum(delta == 0 for delta in selection_deltas),
                     "samples": sample_rows,
                 }
             )
-        scale_results.sort(
-            key=lambda row: (row["validation_kl32"], row["residual_scale"])
+        selection_metric = (
+            "validation_source_teacher_kl"
+            if args.objective == "source_32b_teacher_kl"
+            else "validation_kl32"
         )
+        scale_results.sort(key=lambda row: (row[selection_metric], row["residual_scale"]))
         selected = scale_results[0]
         write_json_atomic(output_dir / "validation_scale_sweep.json", scale_results)
         write_json_atomic(output_dir / "validation_samples.json", selected["samples"])
@@ -1446,7 +1514,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         )
         return selection
 
-    last_validation: tuple[int, float, float] | None = None
+    last_validation: tuple[int, float, float, dict[str, float]] | None = None
     for step in range(start_step, args.steps):
         if args.kv_warmup_steps and step == args.kv_warmup_steps:
             optimizer = torch.optim.AdamW(
@@ -1465,6 +1533,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         optimizer.zero_grad(set_to_none=True)
         losses: list[float] = []
         agreements: list[float] = []
+        component_rows: list[dict[str, float]] = []
         objective = "kv_mse" if step < args.kv_warmup_steps else "rollout_kl32"
         for micro_step in range(args.batch_size):
             sample_index = (step * args.batch_size + micro_step) % len(train_samples)
@@ -1482,12 +1551,11 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     target_device=target_device,
                     base_mode=args.base_mode,
                     feature_mode=args.feature_mode,
-                    objective=args.objective,
-                    native_8b_anchor_weight=args.native_8b_anchor_weight,
                 )
                 top1 = float("nan")
+                components = {}
             else:
-                loss, top1 = _loss_for_sample(
+                loss, top1, components = _loss_for_sample(
                     source.model,
                     target.model,
                     artifact,
@@ -1500,10 +1568,13 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     target_device=target_device,
                     base_mode=args.base_mode,
                     feature_mode=args.feature_mode,
+                    objective=args.objective,
+                    native_8b_anchor_weight=args.native_8b_anchor_weight,
                 )
             (loss / args.batch_size).backward()
             losses.append(float(loss.item()))
             agreements.append(float(top1))
+            component_rows.append(components)
         torch.nn.utils.clip_grad_norm_(list(residual.parameters()), 1.0)
         optimizer.step()
         append_jsonl_atomic(
@@ -1529,10 +1600,23 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 "objective": objective,
                 "rollout_objective": args.objective,
                 "native_8b_anchor_weight": args.native_8b_anchor_weight,
+                "source_teacher_kl": (
+                    sum(row["source_teacher_kl"] for row in component_rows)
+                    / len(component_rows)
+                    if component_rows and all("source_teacher_kl" in row for row in component_rows)
+                    else None
+                ),
+                "native_8b_anchor_kl": (
+                    sum(row["native_8b_anchor_kl"] for row in component_rows)
+                    / len(component_rows)
+                    if component_rows
+                    and all("native_8b_anchor_kl" in row for row in component_rows)
+                    else None
+                ),
             },
         )
         if (step + 1) % args.eval_every == 0:
-            kl, acc = _evaluate_residual(
+            kl, acc, validation_components = _evaluate_residual(
                 source.model,
                 target.model,
                 artifact,
@@ -1560,9 +1644,10 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     "residual_scale": args.residual_scale,
                     "objective": args.objective,
                     "native_8b_anchor_weight": args.native_8b_anchor_weight,
+                    **validation_components,
                 },
             )
-            last_validation = (step + 1, kl, acc)
+            last_validation = (step + 1, kl, acc, validation_components)
         if (step + 1) % args.save_every == 0:
             save_checkpoint(
                 checkpoint_path,
@@ -1629,9 +1714,9 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     )
     if not final_samples:
         if last_validation is not None and last_validation[0] == args.steps:
-            _, validation_kl, validation_top1 = last_validation
+            _, validation_kl, validation_top1, validation_components = last_validation
         else:
-            validation_kl, validation_top1 = _evaluate_residual(
+            validation_kl, validation_top1, validation_components = _evaluate_residual(
                 source.model,
                 target.model,
                 artifact,
@@ -1660,6 +1745,12 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
             residual_scale=args.residual_scale,
             validation_kl32=validation_kl,
             validation_top1=validation_top1,
+            rollout_objective=args.objective,
+            native_8b_anchor_weight=args.native_8b_anchor_weight,
+            validation_source_teacher_kl=validation_components.get("source_teacher_kl"),
+            validation_native_8b_anchor_kl=validation_components.get(
+                "native_8b_anchor_kl"
+            ),
         )
         write_json_atomic(output_dir / "selection_summary.json", asdict(selection))
         deterministic_plot(output_dir)
@@ -1786,7 +1877,7 @@ def _loss_for_sample(
     feature_mode: ResidualFeatureMode = "base",
     objective: RolloutObjective = "native_8b_kl",
     native_8b_anchor_weight: float = 0.0,
-) -> tuple[Any, float]:
+) -> tuple[Any, float, dict[str, float]]:
     prefix = input_ids[:, :-1].to(source_device)
     target_input = input_ids.to(target_device)
     source_input = input_ids.to(source_device)
@@ -1822,14 +1913,6 @@ def _loss_for_sample(
         target_cache=target_prefix_cache,
         feature_mode=feature_mode,
     )
-    oracle_logits, candidate_logits = _oracle_forced_candidate_logits(
-        target_model,
-        oracle_prefill.logits[:, -1, :],
-        oracle_prefill.past_key_values,
-        candidate_cache,
-        boundary,
-        steps=rollout_steps,
-    )
     if objective == "source_32b_teacher_kl":
         assert source_prefill is not None
         source_logits, candidate_logits, native_logits = _source_teacher_forced_logits(
@@ -1844,15 +1927,26 @@ def _loss_for_sample(
             boundary_target=boundary,
             steps=rollout_steps,
         )
-        loss, _metrics = source_teacher_objective_loss(
+        loss, metrics = source_teacher_objective_loss(
             candidate_logits=candidate_logits,
             source_teacher_logits=source_logits,
             native_8b_logits=native_logits,
             native_8b_anchor_weight=native_8b_anchor_weight,
         )
-        return loss, top1_agreement(candidate_logits, source_logits)
-    return oracle_forced_kl32(candidate_logits, oracle_logits.detach()), top1_agreement(
-        candidate_logits, oracle_logits
+        return loss, top1_agreement(candidate_logits, source_logits), metrics
+    oracle_logits, candidate_logits = _oracle_forced_candidate_logits(
+        target_model,
+        oracle_prefill.logits[:, -1, :],
+        oracle_prefill.past_key_values,
+        candidate_cache,
+        boundary,
+        steps=rollout_steps,
+    )
+    loss = oracle_forced_kl32(candidate_logits, oracle_logits.detach())
+    return (
+        loss,
+        top1_agreement(candidate_logits, oracle_logits),
+        {"native_8b_kl": float(loss.detach().cpu()), "loss": float(loss.detach().cpu())},
     )
 
 
@@ -1995,7 +2089,7 @@ def _evaluate_residual(
     feature_mode: ResidualFeatureMode = "base",
     objective: RolloutObjective = "native_8b_kl",
     native_8b_anchor_weight: float = 0.0,
-) -> tuple[float, float]:
+) -> tuple[float, float, dict[str, float]]:
     rows = _evaluate_residual_rows(
         source_model,
         target_model,
@@ -2012,8 +2106,15 @@ def _evaluate_residual(
         objective=objective,
         native_8b_anchor_weight=native_8b_anchor_weight,
     )
-    return sum(row[0] for row in rows) / len(rows), sum(row[1] for row in rows) / len(
-        rows
+    component_keys = set.intersection(*(set(row[2]) for row in rows))
+    components = {
+        key: sum(row[2][key] for row in rows) / len(rows)
+        for key in sorted(component_keys)
+    }
+    return (
+        sum(row[0] for row in rows) / len(rows),
+        sum(row[1] for row in rows) / len(rows),
+        components,
     )
 
 
@@ -2033,13 +2134,13 @@ def _evaluate_residual_rows(
     feature_mode: ResidualFeatureMode = "base",
     objective: RolloutObjective = "native_8b_kl",
     native_8b_anchor_weight: float = 0.0,
-) -> list[tuple[float, float]]:
+) -> list[tuple[float, float, dict[str, float]]]:
     if not samples:
         raise ValueError("evaluation requires at least one sample")
-    vals: list[tuple[float, float]] = []
+    vals: list[tuple[float, float, dict[str, float]]] = []
     with residual.torch.no_grad():
         for sample in samples:
-            loss, agreement = _loss_for_sample(
+            loss, agreement, components = _loss_for_sample(
                 source_model,
                 target_model,
                 artifact,
@@ -2055,7 +2156,7 @@ def _evaluate_residual_rows(
                 objective=objective,
                 native_8b_anchor_weight=native_8b_anchor_weight,
             )
-            vals.append((float(loss.item()), float(agreement)))
+            vals.append((float(loss.item()), float(agreement), components))
     return vals
 
 
@@ -2097,7 +2198,7 @@ def _final_eval(
     for sample_id, sample in samples:
         row: dict[str, Any] = {"sample_id": sample_id}
         for variant in ("direct", "ridge", "residual"):
-            loss, agreement = _variant_loss(
+            loss, agreement, components = _variant_loss(
                 source_model,
                 target_model,
                 artifact,
@@ -2116,6 +2217,8 @@ def _final_eval(
             )
             row[f"{variant}_kl32"] = float(loss.item())
             row[f"{variant}_top1"] = float(agreement)
+            for name, value in components.items():
+                row[f"{variant}_{name}"] = value
         rows.append(row)
 
     def mean(name: str) -> float:
@@ -2128,6 +2231,9 @@ def _final_eval(
         average = sum(values) / len(values)
         variance = sum((value - average) ** 2 for value in values) / (len(values) - 1)
         return math.sqrt(variance / len(values))
+
+    def mean_optional(name: str) -> float | None:
+        return mean(name) if all(name in row for row in rows) else None
 
     direct_kl = mean("direct_kl32")
     ridge_kl = mean("ridge_kl32")
@@ -2157,6 +2263,14 @@ def _final_eval(
         residual_kl32_se=se("residual_kl32"),
         ridge_gap_recovery=recovery(ridge_kl),
         residual_gap_recovery=recovery(residual_kl),
+        rollout_objective=objective,
+        native_8b_anchor_weight=native_8b_anchor_weight,
+        direct_source_teacher_kl=mean_optional("direct_source_teacher_kl"),
+        ridge_source_teacher_kl=mean_optional("ridge_source_teacher_kl"),
+        residual_source_teacher_kl=mean_optional("residual_source_teacher_kl"),
+        direct_native_8b_anchor_kl=mean_optional("direct_native_8b_anchor_kl"),
+        ridge_native_8b_anchor_kl=mean_optional("ridge_native_8b_anchor_kl"),
+        residual_native_8b_anchor_kl=mean_optional("residual_native_8b_anchor_kl"),
     )
     return summary, rows
 
@@ -2178,7 +2292,7 @@ def _variant_loss(
     feature_mode: ResidualFeatureMode = "base",
     objective: RolloutObjective = "native_8b_kl",
     native_8b_anchor_weight: float = 0.0,
-) -> tuple[Any, float]:
+) -> tuple[Any, float, dict[str, float]]:
     with residual.torch.no_grad():
         prefix = input_ids[:, :-1].to(source_device)
         target_input = input_ids.to(target_device)
@@ -2228,14 +2342,6 @@ def _variant_loss(
                 target_cache=target_prefix_cache,
                 feature_mode=feature_mode,
             )
-        oracle_logits, candidate_logits = _oracle_forced_candidate_logits(
-            target_model,
-            oracle_prefill.logits[:, -1, :],
-            oracle_prefill.past_key_values,
-            cache,
-            boundary,
-            steps=rollout_steps,
-        )
         if objective == "source_32b_teacher_kl":
             assert source_prefill is not None
             source_logits, candidate_logits, native_logits = _source_teacher_forced_logits(
@@ -2250,16 +2356,27 @@ def _variant_loss(
                 boundary_target=boundary,
                 steps=rollout_steps,
             )
-            loss, _metrics = source_teacher_objective_loss(
+            loss, metrics = source_teacher_objective_loss(
                 candidate_logits=candidate_logits,
                 source_teacher_logits=source_logits,
                 native_8b_logits=native_logits,
                 native_8b_anchor_weight=native_8b_anchor_weight,
             )
-            return loss, top1_agreement(candidate_logits, source_logits)
-    return oracle_forced_kl32(candidate_logits, oracle_logits), top1_agreement(
-        candidate_logits, oracle_logits
-    )
+            return loss, top1_agreement(candidate_logits, source_logits), metrics
+        oracle_logits, candidate_logits = _oracle_forced_candidate_logits(
+            target_model,
+            oracle_prefill.logits[:, -1, :],
+            oracle_prefill.past_key_values,
+            cache,
+            boundary,
+            steps=rollout_steps,
+        )
+        loss = oracle_forced_kl32(candidate_logits, oracle_logits)
+        return (
+            loss,
+            top1_agreement(candidate_logits, oracle_logits),
+            {"native_8b_kl": float(loss.detach().cpu()), "loss": float(loss.detach().cpu())},
+        )
 
 
 def _load_token_samples(
