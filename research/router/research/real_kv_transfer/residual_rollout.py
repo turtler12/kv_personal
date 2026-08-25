@@ -59,7 +59,7 @@ class RolloutResidualConfig:
     output_dir: Path
     base_mode: Literal["direct", "ridge"] = "direct"
     feature_mode: ResidualFeatureMode = "base"
-    residual_kind: Literal["linear", "quadratic"] = "linear"
+    residual_kind: Literal["linear", "quadratic", "mlp"] = "linear"
     rank: int = 8
     sample_offset: int = 0
     train_samples: int = 64
@@ -95,8 +95,8 @@ class RolloutResidualConfig:
             raise ValueError("base_mode must be 'direct' or 'ridge'")
         if self.base_mode == "ridge" and self.mapper is None:
             raise ValueError("--mapper is required when --base-mode=ridge")
-        if self.residual_kind not in {"linear", "quadratic"}:
-            raise ValueError("residual_kind must be 'linear' or 'quadratic'")
+        if self.residual_kind not in {"linear", "quadratic", "mlp"}:
+            raise ValueError("residual_kind must be 'linear', 'quadratic', or 'mlp'")
         if self.feature_mode not in {
             "base",
             "source",
@@ -2166,7 +2166,7 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
         ),
     )
     parser.add_argument(
-        "--residual-kind", choices=("linear", "quadratic"), default="linear"
+        "--residual-kind", choices=("linear", "quadratic", "mlp"), default="linear"
     )
     parser.add_argument("--rank", type=int, default=8)
     parser.add_argument(

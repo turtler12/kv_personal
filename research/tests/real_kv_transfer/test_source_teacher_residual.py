@@ -10,6 +10,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     SameLayerLowRankKVResidual,
     apply_residual,
     load_residual_for_inference,
+    parse_args,
     save_checkpoint,
 )
 from router.research.real_kv_transfer.source_teacher_residual import (
@@ -142,15 +143,13 @@ def test_cross_device_agnostic_teacher_token_forcing_and_parity_failure() -> Non
 
 def test_objective_mixture_and_kv_mse_warmstart() -> None:
     student = torch.tensor([[[1.0, 0.0]]], requires_grad=True)
-    teacher = torch.tensor([[[0.0, 1.0]]])
-    native_student = torch.tensor([[[0.5, 0.0]]], requires_grad=True)
-    native_teacher = torch.tensor([[[0.0, 0.5]]])
+    teacher = torch.tensor([[[0.0, 1.0]]], requires_grad=True)
+    native_teacher = torch.tensor([[[0.0, 0.5]]], requires_grad=True)
 
     total, metrics = kl_objective_mixture(
         student_logits=student,
         source_teacher_logits=teacher,
-        native_student_logits=native_student,
-        native_teacher_logits=native_teacher,
+        native_8b_logits=native_teacher,
         native_8b_anchor_weight=0.5,
     )
     total.backward()
@@ -159,7 +158,8 @@ def test_objective_mixture_and_kv_mse_warmstart() -> None:
         metrics["source_teacher_kl"] + 0.5 * metrics["native_8b_kl"]
     )
     assert student.grad is not None
-    assert native_student.grad is not None
+    assert teacher.grad is None
+    assert native_teacher.grad is None
     mse = kv_mse_warmstart_loss(
         [CacheLayer(keys=torch.ones(1, 1, 1, 1), values=torch.zeros(1, 1, 1, 1))],
         [CacheLayer(keys=torch.zeros(1, 1, 1, 1), values=torch.ones(1, 1, 1, 1))],
@@ -198,3 +198,21 @@ def test_source_teacher_config_validation_and_metadata() -> None:
             feature_mode="base",
             native_8b_anchor_weight=-1.0,
         ).validate()
+
+
+def test_public_residual_cli_accepts_mlp() -> None:
+    config = parse_args(
+        [
+            "--config",
+            "protocol.json",
+            "--mapper",
+            "mapper.safetensors",
+            "--residual-kind",
+            "mlp",
+            "--base-mode",
+            "ridge",
+        ]
+    )
+
+    assert config.residual_kind == "mlp"
+    assert config.base_mode == "ridge"

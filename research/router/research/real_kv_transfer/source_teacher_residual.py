@@ -84,21 +84,25 @@ def kl_objective_mixture(
     *,
     student_logits: torch.Tensor,
     source_teacher_logits: torch.Tensor,
-    native_student_logits: torch.Tensor | None = None,
-    native_teacher_logits: torch.Tensor | None = None,
+    native_8b_logits: torch.Tensor | None = None,
     native_8b_anchor_weight: float = 0.0,
 ) -> tuple[torch.Tensor, dict[str, float]]:
-    """Compute source-teacher KL plus optional native-8B anchor KL."""
+    """Compute teacher KL plus native-8B KL for the same residual candidate.
+
+    The source and native logits are fixed teachers. Only ``student_logits`` may
+    receive gradients, which prevents accidentally optimizing either reference
+    model or anchoring a different candidate rollout.
+    """
 
     if native_8b_anchor_weight < 0:
         raise ValueError("native_8b_anchor_weight must be non-negative")
-    source_kl = oracle_forced_kl32(student_logits, source_teacher_logits)
+    source_kl = oracle_forced_kl32(student_logits, source_teacher_logits.detach())
     total = source_kl
     native_kl = None
     if native_8b_anchor_weight:
-        if native_student_logits is None or native_teacher_logits is None:
-            raise ValueError("native anchor logits are required when anchor weight is positive")
-        native_kl = oracle_forced_kl32(native_student_logits, native_teacher_logits)
+        if native_8b_logits is None:
+            raise ValueError("native-8B logits are required when anchor weight is positive")
+        native_kl = oracle_forced_kl32(student_logits, native_8b_logits.detach())
         total = total + native_8b_anchor_weight * native_kl
     metrics = {"source_teacher_kl": float(source_kl.detach().cpu())}
     if native_kl is not None:
