@@ -1,0 +1,48 @@
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.74it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:08,  1.76it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:07,  1.77it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.77it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:02<00:06,  1.78it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.78it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:03<00:05,  1.78it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.78it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.78it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:03,  1.78it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.78it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:06<00:02,  1.78it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.78it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:07<00:01,  1.78it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.78it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.78it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.90it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.80it/s]
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.71it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.71it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.71it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.86it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.44it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.08it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 370, in <module>
+    main()
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 360, in main
+    payload = run(args)
+              ^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 287, in run
+    native32 = _native_arm(source, source.tokenizer, source_ids, arm="32b_native", prompt_index=prompt_index, repetition=repetition, max_new_tokens=args.max_new_tokens, torch=torch, device=source_device, stop_at_eos=args.stop_at_eos, baseline_8b=native8.output_text, baseline_32b=None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 251, in _native_arm
+    prefill_out, prefill_phase = _measure(lambda: _decode_step(bundle.model, prefill_input), torch=torch, devices=[device], name="native_prefill")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 155, in _measure
+    value = fn()
+            ^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 251, in <lambda>
+    prefill_out, prefill_phase = _measure(lambda: _decode_step(bundle.model, prefill_input), torch=torch, devices=[device], name="native_prefill")
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 179, in _decode_step
+    return model(input_ids=input_ids, past_key_values=past_key_values, use_cache=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 918, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 494, in forward
+    logits = self.lm_head(hidden_states[:, slice_indices, :])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 4.64 GiB. GPU 0 has a total capacity of 79.18 GiB of which 4.35 GiB is free. Including non-PyTorch memory, this process has 74.82 GiB memory in use. Of the allocated memory 73.85 GiB is allocated by PyTorch, and 322.65 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+[W825 22:18:42.011155501 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

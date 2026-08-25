@@ -1,5 +1,17 @@
 # Qwen3 8B/32B three-arm prefill-decode experiment
 
+## Preliminary execution result
+
+Executed on two H100 80GB GPUs on 2026-08-25. The compact evidence bundle is
+[`results/kv-transfer/qwen3-32b-to-8b-three-arm-20260825T212500Z`](../results/kv-transfer/qwen3-32b-to-8b-three-arm-20260825T212500Z/three-arm-summary.md).
+
+This mapper **did not support the quality-transfer hypothesis**. Relative to
+native 8B, mapped 32B-to-8B lost 10.5 percentage points on HellaSwag (paired
+95% CI -12.9 to -8.2 points) and 2.0 points on PIQA (CI -4.0 to +0.1). It kept
+8B-like decode speed, about 47-48 tokens/s versus 24-29 tokens/s for native
+32B, but added 32B prefill and mapping to TTFT. Treat this as a negative pilot,
+not evidence that large-model prefill improves small-model output.
+
 ## Decision to make
 
 Test whether letting Qwen3-32B read a long prefix and then letting Qwen3-8B

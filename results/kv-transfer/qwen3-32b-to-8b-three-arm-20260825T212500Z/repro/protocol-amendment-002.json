@@ -1,0 +1,30 @@
+{
+  "schema_version": "qwen3-32b-to-8b-three-arm-protocol-amendment/v1",
+  "amendment_id": "correct_impossible_wikitext_chunk_offset_before_held_out_access",
+  "status": "frozen",
+  "effective_utc": "2026-08-25T21:40:00Z",
+  "scope": "Qwen3 32B-to-8B three-arm held-out WikiText chunk range",
+  "previous_amendment": "configs/kv-transfer/qwen3-32b-to-8b-three-arm-protocol-amendment-001.json",
+  "trigger": {
+    "event": "The first launch with the corrected dataset revision failed before constructing a chunk because chunk index 512 begins beyond the 298,938-token WikiText-2 test corpus.",
+    "available_token_count": 298938,
+    "chunk_length": 1088,
+    "old_first_token_offset": 557056,
+    "held_out_chunks_loaded": 0,
+    "held_out_sample_manifest_written": false,
+    "held_out_metrics_produced": false,
+    "failed_console_log": "artifacts/qwen3-32b-to-8b-20260825T212500Z-amended001/evaluate.console.log"
+  },
+  "correction": {
+    "field": "data.wikitext_chunk_offset",
+    "old_impossible_chunk_index": 512,
+    "new_chunk_index": 0,
+    "reason": "The field is a chunk index, not a token offset. Index zero supplies the frozen 64 non-overlapping 1,088-token chunks and is disjoint from mapper fitting because fitting used FineWeb-Edu rather than WikiText."
+  },
+  "invariants": [
+    "The dataset id, immutable revision, configuration, split, sample count, prefix length, continuation length, and non-overlapping chunk stride are unchanged.",
+    "No held-out prompt, model output, or metric was observed before this correction.",
+    "The mapper and its FineWeb-Edu calibration and selection evidence remain unchanged.",
+    "All model pins, arm definitions, quality gates, latency metrics, and cost methods are unchanged."
+  ]
+}

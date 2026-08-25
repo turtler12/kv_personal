@@ -1,0 +1,44 @@
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.65it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:08,  1.68it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:08,  1.71it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.73it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:02<00:06,  1.73it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.74it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:04<00:05,  1.75it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.75it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.75it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:03,  1.76it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.76it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:06<00:02,  1.76it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.76it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:08<00:01,  1.76it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.76it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.76it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.88it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.77it/s]
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.69it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.69it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.69it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.83it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.41it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.05it/s]
+{
+  "errors": [],
+  "metrics": {
+    "compatibility_reasons": [],
+    "compatibility_waivers": [],
+    "k1_solve_seconds": 0.1569826730000159,
+    "projected_pilot_hours": 0.15628006089779306,
+    "shard_write": {
+      "elapsed_seconds": 0.03932300799999666,
+      "path": "artifacts/qwen3-32b-to-8b-20260825T212500Z/smoke/source-prefix.safetensors",
+      "size_bytes": 33568032,
+      "write_mib_per_second": 814.102775929701
+    },
+    "smoke_vram_limit_gib": 75.21989135742187,
+    "source": {
+      "cache_shape": [
+        1,
+        8,
+        128,
+        128
+      ],
+      "elapsed_seconds": 0.9770632569999975,
+      "model_id": "Qwen/Qwen3-32B",
+      "peak_vram_gib": 61.126232624053955,
+      "tokens_per_second": 1048.038591835004
+    },
+    "target": {
+      "cache_shape": [
+        1,
+        8,
+        128,
+        128
+      ],
+      "elapsed_seconds": 0.2776930770000092,
+      "model_id": "Qwen/Qwen3-8B",
+      "peak_vram_gib": 15.344618320465088,
+      "tokens_per_second": 3687.524410268125
+    }
+  },
+  "passed": true,
+  "stage": "smoke"
+}

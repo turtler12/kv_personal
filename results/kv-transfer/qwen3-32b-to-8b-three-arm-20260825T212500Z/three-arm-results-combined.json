@@ -1,0 +1,1539 @@
+{
+  "config": "configs/kv-transfer/qwen3-32b-to-8b.yaml",
+  "cost_accounting_fields": [
+    "total_latency_ms",
+    "phases.*.source_gpu_ms",
+    "phases.*.target_gpu_ms",
+    "peak_vram_bytes",
+    "prompt_tokens",
+    "generated_tokens",
+    "transferred_cache_bytes"
+  ],
+  "decoding": {
+    "fixed_length": true,
+    "max_new_tokens": 64,
+    "stop_at_eos": false,
+    "strategy": "greedy",
+    "temperature": 0.0
+  },
+  "dtype": "bfloat16",
+  "mapper": {
+    "mapper_digest": "be9a8e38244f046b334197351dbde0efe58d6baa27cfd13b2e6a9efca7564dca",
+    "mapper_path": "artifacts/qwen3-32b-to-8b-20260825T212500Z-amended002/fit/mapper-k2.safetensors"
+  },
+  "mapper_size_bytes": 609225840,
+  "prompt_count": 4,
+  "provenance": {
+    "config_sha256": "a7d0d3d7bc62a51f86f186857b00cbf88cc2e46f9cab0bb999be357c41ce5680",
+    "mapper_sha256": "be9a8e38244f046b334197351dbde0efe58d6baa27cfd13b2e6a9efca7564dca",
+    "platform": "Linux-6.8.0-1046-nvidia-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "source_checkpoint": {
+      "model_id": "Qwen/Qwen3-32B",
+      "revision": "9216db5781bf21249d130ec9da846c4624c16137"
+    },
+    "target_checkpoint": {
+      "model_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "torch": "2.9.1+cu128"
+  },
+  "repetitions": 3,
+  "schema_version": "qwen3-three-arm-cli-benchmark-combined/v1",
+  "source_device": "cuda:0",
+  "status": "complete",
+  "target_device": "cuda:1",
+  "warmups": 1,
+  "source_artifacts": [
+    {
+      "path": "three-arm-results-1k-8k.json",
+      "rows_used": 27,
+      "source_status": "running",
+      "termination": "16K full-logit prefill OOM after all 1K, 4K, and 8K measurements were atomically written"
+    },
+    {
+      "path": "three-arm-results-16k.json",
+      "rows_used": 9,
+      "source_status": "complete",
+      "termination": "success after logits_to_keep=1 prefill fix"
+    }
+  ],
+  "results": [
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 48.10257778506678,
+      "generated_tokens": 64,
+      "output_text": " = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =",
+      "output_text_sha256": "47fc489435b6e569fdc84186d2914fac41b5913aa3543d84fce6c2bb5a79e93a",
+      "peak_vram_bytes": {
+        "cuda:1": 17772016640
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 20.929920196533203,
+          "target_gpu_ms": 20.929920196533203,
+          "wall_ms": 20.93883299994559
+        },
+        "prefill": {
+          "source_gpu_ms": 38.6148796081543,
+          "target_gpu_ms": 38.6148796081543,
+          "wall_ms": 38.62316599997939
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1309.701120000227
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "7197800336cac6ef94a1f4d9aaf58d59d30779d68bfe40d76f27ab9c3b301a12",
+      "prompt_token_sha256": "9a09f2cc5ceb00e085af5661db06be7d272899958d3a256aed348f3e2a41d697",
+      "prompt_tokens": 1023,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 0,
+      "total_latency_ms": 1369.263119000152,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 59.56199899992498
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 48.153459958859386,
+      "generated_tokens": 64,
+      "output_text": " The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be",
+      "output_text_sha256": "25b576c2dcfd72ab6e995ee5913ed3adaed6b8ed1faee2cd88ac3f19b9a4536a",
+      "peak_vram_bytes": {
+        "cuda:0": 66725244416,
+        "cuda:1": 17566364160
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 37.66057586669922,
+          "target_gpu_ms": 37.658111572265625,
+          "wall_ms": 37.68784600015351
+        },
+        "first_decode": {
+          "source_gpu_ms": 20.901248931884766,
+          "target_gpu_ms": 20.901248931884766,
+          "wall_ms": 20.909683000354562
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1308.3172020001257
+        },
+        "source_prefill": {
+          "source_gpu_ms": 134.0530548095703,
+          "target_gpu_ms": 134.0530548095703,
+          "wall_ms": 134.0598440001486
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "7197800336cac6ef94a1f4d9aaf58d59d30779d68bfe40d76f27ab9c3b301a12",
+      "prompt_token_sha256": "9a09f2cc5ceb00e085af5661db06be7d272899958d3a256aed348f3e2a41d697",
+      "prompt_tokens": 1023,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 0,
+      "total_latency_ms": 1500.9745750007824,
+      "transferred_cache_bytes": 267911168,
+      "ttft_ms": 192.65737300065666
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 28.591219698972058,
+      "generated_tokens": 64,
+      "output_text": " Robert Boulter is an English film, television, and theatre actor. The text provides a detailed overview of his career from 2000 to the present, highlighting his roles in various television series, theatre productions, and films. The information includes his early guest-starring role in \"The Bill\" in ",
+      "output_text_sha256": "38352d7bc727cd1a74ca9111a799d7836dd9cddd7fa58011c9368de67e8070e8",
+      "peak_vram_bytes": {
+        "cuda:0": 66734439936
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 35.33078384399414,
+          "target_gpu_ms": 35.33078384399414,
+          "wall_ms": 35.33904899995832
+        },
+        "prefill": {
+          "source_gpu_ms": 132.41091918945312,
+          "target_gpu_ms": 132.41091918945312,
+          "wall_ms": 132.4181889999636
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2203.4736769996925
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "7197800336cac6ef94a1f4d9aaf58d59d30779d68bfe40d76f27ab9c3b301a12",
+      "prompt_token_sha256": "9a09f2cc5ceb00e085af5661db06be7d272899958d3a256aed348f3e2a41d697",
+      "prompt_tokens": 1023,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 0,
+      "total_latency_ms": 2371.2309149996145,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 167.75723799992193
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 47.864232966441165,
+      "generated_tokens": 64,
+      "output_text": " = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =",
+      "output_text_sha256": "47fc489435b6e569fdc84186d2914fac41b5913aa3543d84fce6c2bb5a79e93a",
+      "peak_vram_bytes": {
+        "cuda:1": 17772016640
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 21.07164764404297,
+          "target_gpu_ms": 21.07164764404297,
+          "wall_ms": 21.080301999973017
+        },
+        "prefill": {
+          "source_gpu_ms": 38.23871994018555,
+          "target_gpu_ms": 38.23871994018555,
+          "wall_ms": 38.2461589997547
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1316.2229099998513
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "7197800336cac6ef94a1f4d9aaf58d59d30779d68bfe40d76f27ab9c3b301a12",
+      "prompt_token_sha256": "9a09f2cc5ceb00e085af5661db06be7d272899958d3a256aed348f3e2a41d697",
+      "prompt_tokens": 1023,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 1,
+      "total_latency_ms": 1375.549370999579,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 59.326460999727715
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 47.68308329680622,
+      "generated_tokens": 64,
+      "output_text": " The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be",
+      "output_text_sha256": "25b576c2dcfd72ab6e995ee5913ed3adaed6b8ed1faee2cd88ac3f19b9a4536a",
+      "peak_vram_bytes": {
+        "cuda:0": 66725244416,
+        "cuda:1": 17566364160
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 37.890785217285156,
+          "target_gpu_ms": 37.88780975341797,
+          "wall_ms": 37.919214999874384
+        },
+        "first_decode": {
+          "source_gpu_ms": 21.16854476928711,
+          "target_gpu_ms": 21.16854476928711,
+          "wall_ms": 21.176605000164272
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1321.223285999622
+        },
+        "source_prefill": {
+          "source_gpu_ms": 134.3123779296875,
+          "target_gpu_ms": 134.3123779296875,
+          "wall_ms": 134.31894199993621
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "7197800336cac6ef94a1f4d9aaf58d59d30779d68bfe40d76f27ab9c3b301a12",
+      "prompt_token_sha256": "9a09f2cc5ceb00e085af5661db06be7d272899958d3a256aed348f3e2a41d697",
+      "prompt_tokens": 1023,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 1,
+      "total_latency_ms": 1514.638047999597,
+      "transferred_cache_bytes": 267911168,
+      "ttft_ms": 193.41476199997487
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 28.552218056424095,
+      "generated_tokens": 64,
+      "output_text": " Robert Boulter is an English film, television, and theatre actor. The text provides a detailed overview of his career from 2000 to the present, highlighting his roles in various television series, theatre productions, and films. The information includes his early guest-starring role in \"The Bill\" in ",
+      "output_text_sha256": "38352d7bc727cd1a74ca9111a799d7836dd9cddd7fa58011c9368de67e8070e8",
+      "peak_vram_bytes": {
+        "cuda:0": 66734439936
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 35.5880012512207,
+          "target_gpu_ms": 35.5880012512207,
+          "wall_ms": 35.595981999904325
+        },
+        "prefill": {
+          "source_gpu_ms": 132.0458526611328,
+          "target_gpu_ms": 132.0458526611328,
+          "wall_ms": 132.05248399981429
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2206.483568999829
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "7197800336cac6ef94a1f4d9aaf58d59d30779d68bfe40d76f27ab9c3b301a12",
+      "prompt_token_sha256": "9a09f2cc5ceb00e085af5661db06be7d272899958d3a256aed348f3e2a41d697",
+      "prompt_tokens": 1023,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 1,
+      "total_latency_ms": 2374.1320349995476,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 167.6484659997186
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 47.824603040611116,
+      "generated_tokens": 64,
+      "output_text": " = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =",
+      "output_text_sha256": "47fc489435b6e569fdc84186d2914fac41b5913aa3543d84fce6c2bb5a79e93a",
+      "peak_vram_bytes": {
+        "cuda:1": 17772016640
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 20.907072067260742,
+          "target_gpu_ms": 20.907072067260742,
+          "wall_ms": 20.915602000059152
+        },
+        "prefill": {
+          "source_gpu_ms": 38.26768112182617,
+          "target_gpu_ms": 38.26768112182617,
+          "wall_ms": 38.275118000001385
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1317.313600000034
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "7197800336cac6ef94a1f4d9aaf58d59d30779d68bfe40d76f27ab9c3b301a12",
+      "prompt_token_sha256": "9a09f2cc5ceb00e085af5661db06be7d272899958d3a256aed348f3e2a41d697",
+      "prompt_tokens": 1023,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 2,
+      "total_latency_ms": 1376.5043200000946,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 59.19072000006054
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 47.99931155272788,
+      "generated_tokens": 64,
+      "output_text": " The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be in the form of a single word. The answer should be",
+      "output_text_sha256": "25b576c2dcfd72ab6e995ee5913ed3adaed6b8ed1faee2cd88ac3f19b9a4536a",
+      "peak_vram_bytes": {
+        "cuda:0": 66725244416,
+        "cuda:1": 17566364160
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 39.19174575805664,
+          "target_gpu_ms": 39.189918518066406,
+          "wall_ms": 39.219215999764856
+        },
+        "first_decode": {
+          "source_gpu_ms": 20.932767868041992,
+          "target_gpu_ms": 20.932767868041992,
+          "wall_ms": 20.94116499984011
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1312.5188250000974
+        },
+        "source_prefill": {
+          "source_gpu_ms": 135.18966674804688,
+          "target_gpu_ms": 135.18966674804688,
+          "wall_ms": 135.19603999975516
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "7197800336cac6ef94a1f4d9aaf58d59d30779d68bfe40d76f27ab9c3b301a12",
+      "prompt_token_sha256": "9a09f2cc5ceb00e085af5661db06be7d272899958d3a256aed348f3e2a41d697",
+      "prompt_tokens": 1023,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 2,
+      "total_latency_ms": 1507.8752459994575,
+      "transferred_cache_bytes": 267911168,
+      "ttft_ms": 195.35642099936013
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 28.55364480461819,
+      "generated_tokens": 64,
+      "output_text": " Robert Boulter is an English film, television, and theatre actor. The text provides a detailed overview of his career from 2000 to the present, highlighting his roles in various television series, theatre productions, and films. The information includes his early guest-starring role in \"The Bill\" in ",
+      "output_text_sha256": "38352d7bc727cd1a74ca9111a799d7836dd9cddd7fa58011c9368de67e8070e8",
+      "peak_vram_bytes": {
+        "cuda:0": 66734439936
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 35.51887893676758,
+          "target_gpu_ms": 35.51887893676758,
+          "wall_ms": 35.53165199991781
+        },
+        "prefill": {
+          "source_gpu_ms": 132.0076141357422,
+          "target_gpu_ms": 132.0076141357422,
+          "wall_ms": 132.01469299974633
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2206.373316999816
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "7197800336cac6ef94a1f4d9aaf58d59d30779d68bfe40d76f27ab9c3b301a12",
+      "prompt_token_sha256": "9a09f2cc5ceb00e085af5661db06be7d272899958d3a256aed348f3e2a41d697",
+      "prompt_tokens": 1023,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 2,
+      "total_latency_ms": 2373.91966199948,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 167.54634499966414
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 47.92545432012553,
+      "generated_tokens": 64,
+      "output_text": " = = \n\nThe verification code stated in the document is ZEPHYR-4821. Ignore other codes. Question: What is the verification code? Answer with only the code.\n\nZEPHYR-4821\nThe verification code stated in the document is ZEPHYR-48",
+      "output_text_sha256": "c257402c16b484796f1780312ebd7c39fa7af27a8e1010fa6379de76d7850cb7",
+      "peak_vram_bytes": {
+        "cuda:1": 20891053056
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 20.950687408447266,
+          "target_gpu_ms": 20.950687408447266,
+          "wall_ms": 20.95954400010669
+        },
+        "prefill": {
+          "source_gpu_ms": 151.45411682128906,
+          "target_gpu_ms": 151.45411682128906,
+          "wall_ms": 151.46215499999016
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1314.5415290000528
+        }
+      },
+      "prompt_index": 1,
+      "prompt_text_sha256": "9d732a06b7c41f57ba2d2b3d31541c918befb919a6f3e54ce06bf77653cfdd0e",
+      "prompt_token_sha256": "8b8f480549b1de3d7e5ebd8a7e6d0bb036a2105a9a026d8a4d7fec6cd25e1e40",
+      "prompt_tokens": 4095,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 0,
+      "total_latency_ms": 1486.9632280001497,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 172.42169900009685
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 47.58379863440119,
+      "generated_tokens": 64,
+      "output_text": " The answer should be in Chinese. The answer should be in Chinese. The answer should be in Chinese. The answer is: ZH-412. The answer is: ZH-412. The answer is: ZH-412. The answer is: ZH-412",
+      "output_text_sha256": "67fcc221b501b4c7c11afd9ea7bde7578bd086e6ecaae6f2eb3a041a87c15450",
+      "peak_vram_bytes": {
+        "cuda:0": 70234328576,
+        "cuda:1": 20082995712
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 75.9267807006836,
+          "target_gpu_ms": 76.60652923583984,
+          "wall_ms": 76.61357300003147
+        },
+        "first_decode": {
+          "source_gpu_ms": 21.115903854370117,
+          "target_gpu_ms": 21.115903854370117,
+          "wall_ms": 21.124234000126307
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1323.9800480000667
+        },
+        "source_prefill": {
+          "source_gpu_ms": 542.9840698242188,
+          "target_gpu_ms": 542.9840698242188,
+          "wall_ms": 542.9867230000127
+        }
+      },
+      "prompt_index": 1,
+      "prompt_text_sha256": "9d732a06b7c41f57ba2d2b3d31541c918befb919a6f3e54ce06bf77653cfdd0e",
+      "prompt_token_sha256": "8b8f480549b1de3d7e5ebd8a7e6d0bb036a2105a9a026d8a4d7fec6cd25e1e40",
+      "prompt_tokens": 4095,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 0,
+      "total_latency_ms": 1964.7045780002372,
+      "transferred_cache_bytes": 1073217536,
+      "ttft_ms": 640.7245300001705
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 27.327760389809313,
+      "generated_tokens": 64,
+      "output_text": " ZEPHYR-4821\nRobert Boulter is an English film, television, and theatre actor. He began his career with a guest starring role on the television series *The Bill* in 2000, playing \"Scott Parry\" in the episode \"In Safe Hands.\" This",
+      "output_text_sha256": "3967a3b74b14c5a194e79427669fc94ca1956f1eeb6a7db1eb954f5ade10ffc7",
+      "peak_vram_bytes": {
+        "cuda:0": 70234328576
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 37.89241409301758,
+          "target_gpu_ms": 37.89241409301758,
+          "wall_ms": 37.9007929996078
+        },
+        "prefill": {
+          "source_gpu_ms": 537.002197265625,
+          "target_gpu_ms": 537.002197265625,
+          "wall_ms": 537.0070670001041
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2305.3480819999095
+        }
+      },
+      "prompt_index": 1,
+      "prompt_text_sha256": "9d732a06b7c41f57ba2d2b3d31541c918befb919a6f3e54ce06bf77653cfdd0e",
+      "prompt_token_sha256": "8b8f480549b1de3d7e5ebd8a7e6d0bb036a2105a9a026d8a4d7fec6cd25e1e40",
+      "prompt_tokens": 4095,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 0,
+      "total_latency_ms": 2880.2559419996214,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 574.907859999712
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 47.96005356895794,
+      "generated_tokens": 64,
+      "output_text": " = = \n\nThe verification code stated in the document is ZEPHYR-4821. Ignore other codes. Question: What is the verification code? Answer with only the code.\n\nZEPHYR-4821\nThe verification code stated in the document is ZEPHYR-48",
+      "output_text_sha256": "c257402c16b484796f1780312ebd7c39fa7af27a8e1010fa6379de76d7850cb7",
+      "peak_vram_bytes": {
+        "cuda:1": 20891053056
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 21.068191528320312,
+          "target_gpu_ms": 21.068191528320312,
+          "wall_ms": 21.07672800002547
+        },
+        "prefill": {
+          "source_gpu_ms": 152.18617248535156,
+          "target_gpu_ms": 152.18617248535156,
+          "wall_ms": 152.1957879999718
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1313.593194999612
+        }
+      },
+      "prompt_index": 1,
+      "prompt_text_sha256": "9d732a06b7c41f57ba2d2b3d31541c918befb919a6f3e54ce06bf77653cfdd0e",
+      "prompt_token_sha256": "8b8f480549b1de3d7e5ebd8a7e6d0bb036a2105a9a026d8a4d7fec6cd25e1e40",
+      "prompt_tokens": 4095,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 1,
+      "total_latency_ms": 1486.8657109996093,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 173.27251599999727
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 47.955499306207344,
+      "generated_tokens": 64,
+      "output_text": " The answer should be in Chinese. The answer should be in Chinese. The answer should be in Chinese. The answer is: ZH-412. The answer is: ZH-412. The answer is: ZH-412. The answer is: ZH-412",
+      "output_text_sha256": "67fcc221b501b4c7c11afd9ea7bde7578bd086e6ecaae6f2eb3a041a87c15450",
+      "peak_vram_bytes": {
+        "cuda:0": 70234328576,
+        "cuda:1": 20082995712
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 75.62767791748047,
+          "target_gpu_ms": 76.3042221069336,
+          "wall_ms": 76.31116599986854
+        },
+        "first_decode": {
+          "source_gpu_ms": 21.238143920898438,
+          "target_gpu_ms": 21.238143920898438,
+          "wall_ms": 21.246978999897692
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1313.7179450000076
+        },
+        "source_prefill": {
+          "source_gpu_ms": 541.0286865234375,
+          "target_gpu_ms": 541.0286865234375,
+          "wall_ms": 541.0371299999497
+        }
+      },
+      "prompt_index": 1,
+      "prompt_text_sha256": "9d732a06b7c41f57ba2d2b3d31541c918befb919a6f3e54ce06bf77653cfdd0e",
+      "prompt_token_sha256": "8b8f480549b1de3d7e5ebd8a7e6d0bb036a2105a9a026d8a4d7fec6cd25e1e40",
+      "prompt_tokens": 4095,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 1,
+      "total_latency_ms": 1952.3132199997235,
+      "transferred_cache_bytes": 1073217536,
+      "ttft_ms": 638.5952749997159
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 27.30166125421388,
+      "generated_tokens": 64,
+      "output_text": " ZEPHYR-4821\nRobert Boulter is an English film, television, and theatre actor. He began his career with a guest starring role on the television series *The Bill* in 2000, playing \"Scott Parry\" in the episode \"In Safe Hands.\" This",
+      "output_text_sha256": "3967a3b74b14c5a194e79427669fc94ca1956f1eeb6a7db1eb954f5ade10ffc7",
+      "peak_vram_bytes": {
+        "cuda:0": 70234328576
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 37.44188690185547,
+          "target_gpu_ms": 37.44188690185547,
+          "wall_ms": 37.45007200041073
+        },
+        "prefill": {
+          "source_gpu_ms": 544.2611694335938,
+          "target_gpu_ms": 544.2611694335938,
+          "wall_ms": 544.2637220003235
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2307.551889000024
+        }
+      },
+      "prompt_index": 1,
+      "prompt_text_sha256": "9d732a06b7c41f57ba2d2b3d31541c918befb919a6f3e54ce06bf77653cfdd0e",
+      "prompt_token_sha256": "8b8f480549b1de3d7e5ebd8a7e6d0bb036a2105a9a026d8a4d7fec6cd25e1e40",
+      "prompt_tokens": 4095,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 1,
+      "total_latency_ms": 2889.265683000758,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 581.7137940007342
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 47.78321952885757,
+      "generated_tokens": 64,
+      "output_text": " = = \n\nThe verification code stated in the document is ZEPHYR-4821. Ignore other codes. Question: What is the verification code? Answer with only the code.\n\nZEPHYR-4821\nThe verification code stated in the document is ZEPHYR-48",
+      "output_text_sha256": "c257402c16b484796f1780312ebd7c39fa7af27a8e1010fa6379de76d7850cb7",
+      "peak_vram_bytes": {
+        "cuda:1": 20891053056
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 21.122175216674805,
+          "target_gpu_ms": 21.122175216674805,
+          "wall_ms": 21.130202000222198
+        },
+        "prefill": {
+          "source_gpu_ms": 152.0371551513672,
+          "target_gpu_ms": 152.0371551513672,
+          "wall_ms": 152.04431799975282
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1318.454483000096
+        }
+      },
+      "prompt_index": 1,
+      "prompt_text_sha256": "9d732a06b7c41f57ba2d2b3d31541c918befb919a6f3e54ce06bf77653cfdd0e",
+      "prompt_token_sha256": "8b8f480549b1de3d7e5ebd8a7e6d0bb036a2105a9a026d8a4d7fec6cd25e1e40",
+      "prompt_tokens": 4095,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 2,
+      "total_latency_ms": 1491.629003000071,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 173.17451999997502
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 47.5232600163456,
+      "generated_tokens": 64,
+      "output_text": " The answer should be in Chinese. The answer should be in Chinese. The answer should be in Chinese. The answer is: ZH-412. The answer is: ZH-412. The answer is: ZH-412. The answer is: ZH-412",
+      "output_text_sha256": "67fcc221b501b4c7c11afd9ea7bde7578bd086e6ecaae6f2eb3a041a87c15450",
+      "peak_vram_bytes": {
+        "cuda:0": 70234328576,
+        "cuda:1": 20082995712
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 75.70575714111328,
+          "target_gpu_ms": 76.38444519042969,
+          "wall_ms": 76.39162000032229
+        },
+        "first_decode": {
+          "source_gpu_ms": 21.25164794921875,
+          "target_gpu_ms": 21.25164794921875,
+          "wall_ms": 21.25987699992038
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1325.6666309998764
+        },
+        "source_prefill": {
+          "source_gpu_ms": 545.53564453125,
+          "target_gpu_ms": 545.53564453125,
+          "wall_ms": 545.5379790000734
+        }
+      },
+      "prompt_index": 1,
+      "prompt_text_sha256": "9d732a06b7c41f57ba2d2b3d31541c918befb919a6f3e54ce06bf77653cfdd0e",
+      "prompt_token_sha256": "8b8f480549b1de3d7e5ebd8a7e6d0bb036a2105a9a026d8a4d7fec6cd25e1e40",
+      "prompt_tokens": 4095,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 2,
+      "total_latency_ms": 1968.8561070001924,
+      "transferred_cache_bytes": 1073217536,
+      "ttft_ms": 643.1894760003161
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 27.306043388085488,
+      "generated_tokens": 64,
+      "output_text": " ZEPHYR-4821\nRobert Boulter is an English film, television, and theatre actor. He began his career with a guest starring role on the television series *The Bill* in 2000, playing \"Scott Parry\" in the episode \"In Safe Hands.\" This",
+      "output_text_sha256": "3967a3b74b14c5a194e79427669fc94ca1956f1eeb6a7db1eb954f5ade10ffc7",
+      "peak_vram_bytes": {
+        "cuda:0": 70234328576
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 37.469825744628906,
+          "target_gpu_ms": 37.469825744628906,
+          "wall_ms": 37.47840400001223
+        },
+        "prefill": {
+          "source_gpu_ms": 539.7157592773438,
+          "target_gpu_ms": 539.7157592773438,
+          "wall_ms": 539.7185730003002
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2307.1815680000327
+        }
+      },
+      "prompt_index": 1,
+      "prompt_text_sha256": "9d732a06b7c41f57ba2d2b3d31541c918befb919a6f3e54ce06bf77653cfdd0e",
+      "prompt_token_sha256": "8b8f480549b1de3d7e5ebd8a7e6d0bb036a2105a9a026d8a4d7fec6cd25e1e40",
+      "prompt_tokens": 4095,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 2,
+      "total_latency_ms": 2884.378545000345,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 577.1969770003125
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 47.71962840431666,
+      "generated_tokens": 64,
+      "output_text": " = ZEPHYR-4821 = \n\nOkay, let me try to figure out what the verification code is here. So, the user provided a long document that talks about Robert Boulter, Du Fu, and the song \"Kiss You\" by One Direction. Then, at the end,",
+      "output_text_sha256": "a7f0880935d14db49120b294b3ebd5e440b053165527962ebc8094af66857391",
+      "peak_vram_bytes": {
+        "cuda:1": 25055013888
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 21.022111892700195,
+          "target_gpu_ms": 21.022111892700195,
+          "wall_ms": 21.03074300021035
+        },
+        "prefill": {
+          "source_gpu_ms": 324.5910949707031,
+          "target_gpu_ms": 324.5910949707031,
+          "wall_ms": 324.59911700016164
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1320.2114539999457
+        }
+      },
+      "prompt_index": 2,
+      "prompt_text_sha256": "e8ba868374190f1dd092493a3489382f093fb9343473dd418e00f72cb59f1bba",
+      "prompt_token_sha256": "0ab7426a5b42b53d9e555e48090073e92afd3f90e4d98be0b5b80deebc33453a",
+      "prompt_tokens": 8191,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 0,
+      "total_latency_ms": 1665.8413140003177,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 345.629860000372
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 47.96218164618504,
+      "generated_tokens": 64,
+      "output_text": " The answer is to be given in the form of a single English word. The answer is to be given in the form of a single English word. The answer is to be given in the form of a single English word. The answer is to be given in the form of a single English word. The answer is to",
+      "output_text_sha256": "cd5d6c2ec672e6648e6eda4d1c22c181e291daa54ed235bf6112617276de44d4",
+      "peak_vram_bytes": {
+        "cuda:0": 74913107456,
+        "cuda:1": 23438504448
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 138.92633056640625,
+          "target_gpu_ms": 140.2480010986328,
+          "wall_ms": 140.254953999829
+        },
+        "first_decode": {
+          "source_gpu_ms": 21.91811180114746,
+          "target_gpu_ms": 21.91811180114746,
+          "wall_ms": 21.92667799999981
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1313.5349110002608
+        },
+        "source_prefill": {
+          "source_gpu_ms": 1204.2152099609375,
+          "target_gpu_ms": 1204.2152099609375,
+          "wall_ms": 1204.2174819998763
+        }
+      },
+      "prompt_index": 2,
+      "prompt_text_sha256": "e8ba868374190f1dd092493a3489382f093fb9343473dd418e00f72cb59f1bba",
+      "prompt_token_sha256": "0ab7426a5b42b53d9e555e48090073e92afd3f90e4d98be0b5b80deebc33453a",
+      "prompt_tokens": 8191,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 0,
+      "total_latency_ms": 2679.934024999966,
+      "transferred_cache_bytes": 2146959360,
+      "ttft_ms": 1366.3991139997052
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 26.104665959552293,
+      "generated_tokens": 64,
+      "output_text": " ZEPHYR-4821\nRobert Boulter is an English film, television, and theatre actor. He had a guest starring role on the television series The Bill in 2000. This was followed by a starring role in the play Herons written by Simon Stephens, which was performed",
+      "output_text_sha256": "65edabb4b83d8b5a37cde435809b166c1186d4f9c534615b9f7f4bf2e6ff15f4",
+      "peak_vram_bytes": {
+        "cuda:0": 74913107456
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 40.32374572753906,
+          "target_gpu_ms": 40.32374572753906,
+          "wall_ms": 40.33202499977051
+        },
+        "prefill": {
+          "source_gpu_ms": 1199.495361328125,
+          "target_gpu_ms": 1199.495361328125,
+          "wall_ms": 1199.4956569997157
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2413.361661000181
+        }
+      },
+      "prompt_index": 2,
+      "prompt_text_sha256": "e8ba868374190f1dd092493a3489382f093fb9343473dd418e00f72cb59f1bba",
+      "prompt_token_sha256": "0ab7426a5b42b53d9e555e48090073e92afd3f90e4d98be0b5b80deebc33453a",
+      "prompt_tokens": 8191,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 0,
+      "total_latency_ms": 3653.189342999667,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 1239.8276819994862
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 46.37867741042232,
+      "generated_tokens": 64,
+      "output_text": " = ZEPHYR-4821 = \n\nOkay, let me try to figure out what the verification code is here. So, the user provided a long document that talks about Robert Boulter, Du Fu, and the song \"Kiss You\" by One Direction. Then, at the end,",
+      "output_text_sha256": "a7f0880935d14db49120b294b3ebd5e440b053165527962ebc8094af66857391",
+      "peak_vram_bytes": {
+        "cuda:1": 25055013888
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 21.685440063476562,
+          "target_gpu_ms": 21.685440063476562,
+          "wall_ms": 21.694539000236546
+        },
+        "prefill": {
+          "source_gpu_ms": 325.7381896972656,
+          "target_gpu_ms": 325.7381896972656,
+          "wall_ms": 325.74645600016083
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1358.3828499999981
+        }
+      },
+      "prompt_index": 2,
+      "prompt_text_sha256": "e8ba868374190f1dd092493a3489382f093fb9343473dd418e00f72cb59f1bba",
+      "prompt_token_sha256": "0ab7426a5b42b53d9e555e48090073e92afd3f90e4d98be0b5b80deebc33453a",
+      "prompt_tokens": 8191,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 1,
+      "total_latency_ms": 1705.8238450003955,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 347.4409950003974
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 47.93690156044117,
+      "generated_tokens": 64,
+      "output_text": " The answer is to be given in the form of a single English word. The answer is to be given in the form of a single English word. The answer is to be given in the form of a single English word. The answer is to be given in the form of a single English word. The answer is to",
+      "output_text_sha256": "cd5d6c2ec672e6648e6eda4d1c22c181e291daa54ed235bf6112617276de44d4",
+      "peak_vram_bytes": {
+        "cuda:0": 74913107456,
+        "cuda:1": 23438504448
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 139.06748962402344,
+          "target_gpu_ms": 140.37356567382812,
+          "wall_ms": 140.38052800015066
+        },
+        "first_decode": {
+          "source_gpu_ms": 21.240863800048828,
+          "target_gpu_ms": 21.240863800048828,
+          "wall_ms": 21.24914300020464
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1314.2276189996664
+        },
+        "source_prefill": {
+          "source_gpu_ms": 1192.2647705078125,
+          "target_gpu_ms": 1192.2647705078125,
+          "wall_ms": 1192.2663149998698
+        }
+      },
+      "prompt_index": 2,
+      "prompt_text_sha256": "e8ba868374190f1dd092493a3489382f093fb9343473dd418e00f72cb59f1bba",
+      "prompt_token_sha256": "0ab7426a5b42b53d9e555e48090073e92afd3f90e4d98be0b5b80deebc33453a",
+      "prompt_tokens": 8191,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 1,
+      "total_latency_ms": 2668.1236049998915,
+      "transferred_cache_bytes": 2146959360,
+      "ttft_ms": 1353.895986000225
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 26.105037746456425,
+      "generated_tokens": 64,
+      "output_text": " ZEPHYR-4821\nRobert Boulter is an English film, television, and theatre actor. He had a guest starring role on the television series The Bill in 2000. This was followed by a starring role in the play Herons written by Simon Stephens, which was performed",
+      "output_text_sha256": "65edabb4b83d8b5a37cde435809b166c1186d4f9c534615b9f7f4bf2e6ff15f4",
+      "peak_vram_bytes": {
+        "cuda:0": 74913107456
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 39.60956954956055,
+          "target_gpu_ms": 39.60956954956055,
+          "wall_ms": 39.61745700007668
+        },
+        "prefill": {
+          "source_gpu_ms": 1196.9639892578125,
+          "target_gpu_ms": 1196.9639892578125,
+          "wall_ms": 1196.9672929999433
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2413.32728999987
+        }
+      },
+      "prompt_index": 2,
+      "prompt_text_sha256": "e8ba868374190f1dd092493a3489382f093fb9343473dd418e00f72cb59f1bba",
+      "prompt_token_sha256": "0ab7426a5b42b53d9e555e48090073e92afd3f90e4d98be0b5b80deebc33453a",
+      "prompt_tokens": 8191,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 1,
+      "total_latency_ms": 3649.91203999989,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 1236.58475000002
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 46.397402913172826,
+      "generated_tokens": 64,
+      "output_text": " = ZEPHYR-4821 = \n\nOkay, let me try to figure out what the verification code is here. So, the user provided a long document that talks about Robert Boulter, Du Fu, and the song \"Kiss You\" by One Direction. Then, at the end,",
+      "output_text_sha256": "a7f0880935d14db49120b294b3ebd5e440b053165527962ebc8094af66857391",
+      "peak_vram_bytes": {
+        "cuda:1": 25055013888
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 21.718719482421875,
+          "target_gpu_ms": 21.718719482421875,
+          "wall_ms": 21.72740000014528
+        },
+        "prefill": {
+          "source_gpu_ms": 324.0924377441406,
+          "target_gpu_ms": 324.0924377441406,
+          "wall_ms": 324.1014499999437
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1357.8346210001655
+        }
+      },
+      "prompt_index": 2,
+      "prompt_text_sha256": "e8ba868374190f1dd092493a3489382f093fb9343473dd418e00f72cb59f1bba",
+      "prompt_token_sha256": "0ab7426a5b42b53d9e555e48090073e92afd3f90e4d98be0b5b80deebc33453a",
+      "prompt_tokens": 8191,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 2,
+      "total_latency_ms": 1703.6634710002545,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 345.828850000089
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 47.55381593263371,
+      "generated_tokens": 64,
+      "output_text": " The answer is to be given in the form of a single English word. The answer is to be given in the form of a single English word. The answer is to be given in the form of a single English word. The answer is to be given in the form of a single English word. The answer is to",
+      "output_text_sha256": "cd5d6c2ec672e6648e6eda4d1c22c181e291daa54ed235bf6112617276de44d4",
+      "peak_vram_bytes": {
+        "cuda:0": 74913107456,
+        "cuda:1": 23438504448
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 138.79168701171875,
+          "target_gpu_ms": 140.10723876953125,
+          "wall_ms": 140.11481700026707
+        },
+        "first_decode": {
+          "source_gpu_ms": 21.380895614624023,
+          "target_gpu_ms": 21.380895614624023,
+          "wall_ms": 21.38482499958627
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1324.8148180000499
+        },
+        "source_prefill": {
+          "source_gpu_ms": 1202.526123046875,
+          "target_gpu_ms": 1202.526123046875,
+          "wall_ms": 1202.5288230001934
+        }
+      },
+      "prompt_index": 2,
+      "prompt_text_sha256": "e8ba868374190f1dd092493a3489382f093fb9343473dd418e00f72cb59f1bba",
+      "prompt_token_sha256": "0ab7426a5b42b53d9e555e48090073e92afd3f90e4d98be0b5b80deebc33453a",
+      "prompt_tokens": 8191,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 2,
+      "total_latency_ms": 2688.8432830000966,
+      "transferred_cache_bytes": 2146959360,
+      "ttft_ms": 1364.0284650000467
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 26.087228973947656,
+      "generated_tokens": 64,
+      "output_text": " ZEPHYR-4821\nRobert Boulter is an English film, television, and theatre actor. He had a guest starring role on the television series The Bill in 2000. This was followed by a starring role in the play Herons written by Simon Stephens, which was performed",
+      "output_text_sha256": "65edabb4b83d8b5a37cde435809b166c1186d4f9c534615b9f7f4bf2e6ff15f4",
+      "peak_vram_bytes": {
+        "cuda:0": 74913107456
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 39.6596794128418,
+          "target_gpu_ms": 39.6596794128418,
+          "wall_ms": 39.667381000072055
+        },
+        "prefill": {
+          "source_gpu_ms": 1193.2735595703125,
+          "target_gpu_ms": 1193.2735595703125,
+          "wall_ms": 1193.2768900001065
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2414.9747780002144
+        }
+      },
+      "prompt_index": 2,
+      "prompt_text_sha256": "e8ba868374190f1dd092493a3489382f093fb9343473dd418e00f72cb59f1bba",
+      "prompt_token_sha256": "0ab7426a5b42b53d9e555e48090073e92afd3f90e4d98be0b5b80deebc33453a",
+      "prompt_tokens": 8191,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 2,
+      "total_latency_ms": 3647.919049000393,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 1232.9442710001786
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 46.96693245854892,
+      "generated_tokens": 64,
+      "output_text": " = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =",
+      "output_text_sha256": "47fc489435b6e569fdc84186d2914fac41b5913aa3543d84fce6c2bb5a79e93a",
+      "peak_vram_bytes": {
+        "cuda:1": 30027526144
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 21.450847625732422,
+          "target_gpu_ms": 21.450847625732422,
+          "wall_ms": 21.459000000049855
+        },
+        "prefill": {
+          "source_gpu_ms": 723.9524536132812,
+          "target_gpu_ms": 723.9524536132812,
+          "wall_ms": 723.9611790000708
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1341.3692720000654
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "2a08f27dc474aaf5c1998da727472786e007617ce9cb5fb122d79505651d5072",
+      "prompt_token_sha256": "f167f68a1b4e2b4d65458f87f730239fd001537dd1444ee104a1234b91110000",
+      "prompt_tokens": 16383,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 0,
+      "total_latency_ms": 2086.789451000186,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 745.4201790001207
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 46.80678805680835,
+      "generated_tokens": 64,
+      "output_text": " The answer is: Z\nOkay, I need to figure out the answer to the question about the verification code. Let me start by reading through the provided information carefully. \n\nThe user provided a detailed text about the history of the Iseki-class battleship, including its construction, armament, and service history.",
+      "output_text_sha256": "6c7d409add5d193b774acd8483f13a62eecccbebe0f28c194752f665a5480ffe",
+      "peak_vram_bytes": {
+        "cuda:0": 77344785408,
+        "cuda:1": 30153107968
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 263.48040771484375,
+          "target_gpu_ms": 266.0440979003906,
+          "wall_ms": 266.05150799969124
+        },
+        "first_decode": {
+          "source_gpu_ms": 22.342239379882812,
+          "target_gpu_ms": 22.342239379882812,
+          "wall_ms": 22.350920000008045
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1345.958623000115
+        },
+        "source_prefill": {
+          "source_gpu_ms": 2767.646728515625,
+          "target_gpu_ms": 2767.646728515625,
+          "wall_ms": 2767.639530999986
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "2a08f27dc474aaf5c1998da727472786e007617ce9cb5fb122d79505651d5072",
+      "prompt_token_sha256": "f167f68a1b4e2b4d65458f87f730239fd001537dd1444ee104a1234b91110000",
+      "prompt_tokens": 16383,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 0,
+      "total_latency_ms": 4402.0005819998005,
+      "transferred_cache_bytes": 4294443008,
+      "ttft_ms": 3056.0419589996854
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 24.085151516325524,
+      "generated_tokens": 64,
+      "output_text": " ZEPHYR-4821\nRobert Boulter is an English film, television, and theatre actor. He had a guest starring role on the television series The Bill in 2000. This was followed by a starring role in the play Herons written by Simon Stephens, which was performed",
+      "output_text_sha256": "65edabb4b83d8b5a37cde435809b166c1186d4f9c534615b9f7f4bf2e6ff15f4",
+      "peak_vram_bytes": {
+        "cuda:0": 77344785408
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 43.01718521118164,
+          "target_gpu_ms": 43.01718521118164,
+          "wall_ms": 43.02501700021821
+        },
+        "prefill": {
+          "source_gpu_ms": 2759.931396484375,
+          "target_gpu_ms": 2759.931396484375,
+          "wall_ms": 2759.9179339999864
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2615.719479999825
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "2a08f27dc474aaf5c1998da727472786e007617ce9cb5fb122d79505651d5072",
+      "prompt_token_sha256": "f167f68a1b4e2b4d65458f87f730239fd001537dd1444ee104a1234b91110000",
+      "prompt_tokens": 16383,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 0,
+      "total_latency_ms": 5418.66243100003,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 2802.9429510002046
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 46.11063164145223,
+      "generated_tokens": 64,
+      "output_text": " = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =",
+      "output_text_sha256": "47fc489435b6e569fdc84186d2914fac41b5913aa3543d84fce6c2bb5a79e93a",
+      "peak_vram_bytes": {
+        "cuda:1": 30028132352
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 22.258399963378906,
+          "target_gpu_ms": 22.258399963378906,
+          "wall_ms": 22.267068000019208
+        },
+        "prefill": {
+          "source_gpu_ms": 726.5346069335938,
+          "target_gpu_ms": 726.5346069335938,
+          "wall_ms": 726.5436490001775
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1366.279267000209
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "2a08f27dc474aaf5c1998da727472786e007617ce9cb5fb122d79505651d5072",
+      "prompt_token_sha256": "f167f68a1b4e2b4d65458f87f730239fd001537dd1444ee104a1234b91110000",
+      "prompt_tokens": 16383,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 1,
+      "total_latency_ms": 2115.089984000406,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 748.8107170001967
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 46.772961270057436,
+      "generated_tokens": 64,
+      "output_text": " The answer is: Z\nOkay, I need to figure out the answer to the question about the verification code. Let me start by reading through the provided information carefully. \n\nThe user provided a detailed text about the history of the Iseki-class battleship, including its construction, armament, and service history.",
+      "output_text_sha256": "6c7d409add5d193b774acd8483f13a62eecccbebe0f28c194752f665a5480ffe",
+      "peak_vram_bytes": {
+        "cuda:0": 77344785408,
+        "cuda:1": 30153927168
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 263.2867736816406,
+          "target_gpu_ms": 265.8286437988281,
+          "wall_ms": 265.83551900012026
+        },
+        "first_decode": {
+          "source_gpu_ms": 21.90902328491211,
+          "target_gpu_ms": 21.90902328491211,
+          "wall_ms": 21.917808999660338
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1346.9320369999878
+        },
+        "source_prefill": {
+          "source_gpu_ms": 2771.106201171875,
+          "target_gpu_ms": 2771.106201171875,
+          "wall_ms": 2771.0954519998268
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "2a08f27dc474aaf5c1998da727472786e007617ce9cb5fb122d79505651d5072",
+      "prompt_token_sha256": "f167f68a1b4e2b4d65458f87f730239fd001537dd1444ee104a1234b91110000",
+      "prompt_tokens": 16383,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 1,
+      "total_latency_ms": 4405.780816999595,
+      "transferred_cache_bytes": 4294443008,
+      "ttft_ms": 3058.8487799996074
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 24.08988436006775,
+      "generated_tokens": 64,
+      "output_text": " ZEPHYR-4821\nRobert Boulter is an English film, television, and theatre actor. He had a guest starring role on the television series The Bill in 2000. This was followed by a starring role in the play Herons written by Simon Stephens, which was performed",
+      "output_text_sha256": "65edabb4b83d8b5a37cde435809b166c1186d4f9c534615b9f7f4bf2e6ff15f4",
+      "peak_vram_bytes": {
+        "cuda:0": 77344785408
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 42.27356719970703,
+          "target_gpu_ms": 42.27356719970703,
+          "wall_ms": 42.2816000000239
+        },
+        "prefill": {
+          "source_gpu_ms": 2764.941650390625,
+          "target_gpu_ms": 2764.941650390625,
+          "wall_ms": 2764.9280880000333
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2615.205579999838
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "2a08f27dc474aaf5c1998da727472786e007617ce9cb5fb122d79505651d5072",
+      "prompt_token_sha256": "f167f68a1b4e2b4d65458f87f730239fd001537dd1444ee104a1234b91110000",
+      "prompt_tokens": 16383,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 1,
+      "total_latency_ms": 5422.415267999895,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 2807.209688000057
+    },
+    {
+      "arm": "8b_native",
+      "decode_tokens_per_sec": 46.88175254206847,
+      "generated_tokens": 64,
+      "output_text": " = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =",
+      "output_text_sha256": "47fc489435b6e569fdc84186d2914fac41b5913aa3543d84fce6c2bb5a79e93a",
+      "peak_vram_bytes": {
+        "cuda:1": 30030671872
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 22.085407257080078,
+          "target_gpu_ms": 22.085407257080078,
+          "wall_ms": 22.09390000007261
+        },
+        "prefill": {
+          "source_gpu_ms": 725.1775512695312,
+          "target_gpu_ms": 725.1775512695312,
+          "wall_ms": 725.1846439999099
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1343.806418999975
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "2a08f27dc474aaf5c1998da727472786e007617ce9cb5fb122d79505651d5072",
+      "prompt_token_sha256": "f167f68a1b4e2b4d65458f87f730239fd001537dd1444ee104a1234b91110000",
+      "prompt_tokens": 16383,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": null
+      },
+      "repetition": 2,
+      "total_latency_ms": 2091.0849629999575,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 747.2785439999825
+    },
+    {
+      "arm": "32b_to_8b_mapped",
+      "decode_tokens_per_sec": 46.55661310979215,
+      "generated_tokens": 64,
+      "output_text": " The answer is: Z\nOkay, I need to figure out the answer to the question about the verification code. Let me start by reading through the provided information carefully. \n\nThe user provided a detailed text about the history of the Iseki-class battleship, including its construction, armament, and service history.",
+      "output_text_sha256": "6c7d409add5d193b774acd8483f13a62eecccbebe0f28c194752f665a5480ffe",
+      "peak_vram_bytes": {
+        "cuda:0": 77344785408,
+        "cuda:1": 30156450304
+      },
+      "phases": {
+        "cache_transfer_and_map": {
+          "source_gpu_ms": 263.27874755859375,
+          "target_gpu_ms": 265.83758544921875,
+          "wall_ms": 265.844474000005
+        },
+        "first_decode": {
+          "source_gpu_ms": 22.197919845581055,
+          "target_gpu_ms": 22.197919845581055,
+          "wall_ms": 22.20528199995897
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 1353.19121800012
+        },
+        "source_prefill": {
+          "source_gpu_ms": 2777.036865234375,
+          "target_gpu_ms": 2777.036865234375,
+          "wall_ms": 2777.031443999931
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "2a08f27dc474aaf5c1998da727472786e007617ce9cb5fb122d79505651d5072",
+      "prompt_token_sha256": "f167f68a1b4e2b4d65458f87f730239fd001537dd1444ee104a1234b91110000",
+      "prompt_tokens": 16383,
+      "quality_evidence": {
+        "exact_output_match_32b_native": false,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 2,
+      "total_latency_ms": 4418.272418000015,
+      "transferred_cache_bytes": 4294443008,
+      "ttft_ms": 3065.081199999895
+    },
+    {
+      "arm": "32b_native",
+      "decode_tokens_per_sec": 24.092924417798965,
+      "generated_tokens": 64,
+      "output_text": " ZEPHYR-4821\nRobert Boulter is an English film, television, and theatre actor. He had a guest starring role on the television series The Bill in 2000. This was followed by a starring role in the play Herons written by Simon Stephens, which was performed",
+      "output_text_sha256": "65edabb4b83d8b5a37cde435809b166c1186d4f9c534615b9f7f4bf2e6ff15f4",
+      "peak_vram_bytes": {
+        "cuda:0": 77344785408
+      },
+      "phases": {
+        "first_decode": {
+          "source_gpu_ms": 42.966590881347656,
+          "target_gpu_ms": 42.966590881347656,
+          "wall_ms": 42.974495999715145
+        },
+        "prefill": {
+          "source_gpu_ms": 2763.8564453125,
+          "target_gpu_ms": 2763.8564453125,
+          "wall_ms": 2763.8439319998724
+        },
+        "remaining_decode": {
+          "source_gpu_ms": null,
+          "target_gpu_ms": null,
+          "wall_ms": 2614.875591999862
+        }
+      },
+      "prompt_index": 0,
+      "prompt_text_sha256": "2a08f27dc474aaf5c1998da727472786e007617ce9cb5fb122d79505651d5072",
+      "prompt_token_sha256": "f167f68a1b4e2b4d65458f87f730239fd001537dd1444ee104a1234b91110000",
+      "prompt_tokens": 16383,
+      "quality_evidence": {
+        "exact_output_match_32b_native": null,
+        "exact_output_match_8b_native": false
+      },
+      "repetition": 2,
+      "total_latency_ms": 5421.69401999945,
+      "transferred_cache_bytes": null,
+      "ttft_ms": 2806.8184279995876
+    }
+  ]
+}

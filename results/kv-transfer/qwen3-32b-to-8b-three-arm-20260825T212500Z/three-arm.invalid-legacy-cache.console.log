@@ -1,0 +1,51 @@
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.73it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:08,  1.75it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:07,  1.76it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.77it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:02<00:06,  1.77it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.77it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:03<00:05,  1.78it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.78it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.78it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:03,  1.78it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.78it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:06<00:02,  1.78it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.78it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:07<00:01,  1.78it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.78it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.78it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.90it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.80it/s]
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.71it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.70it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.71it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.85it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.44it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.08it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 366, in <module>
+    main()
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 356, in main
+    payload = run(args)
+              ^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 293, in run
+    generated, mapped_text, _past, first_phase, decode_phase = _greedy_from_cache(target.model, target.tokenizer, target_ids, max_new_tokens=args.max_new_tokens, past_key_values=tuple((layer.keys, layer.values) for layer in mapped_cache), torch=torch, stop_at_eos=args.stop_at_eos)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 215, in _greedy_from_cache
+    first_out, first_phase = _measure(lambda: _decode_step(model, next_input, past_key_values), torch=torch, devices=[str(next_input.device)], name="first_decode")
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 154, in _measure
+    value = fn()
+            ^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 215, in <lambda>
+    first_out, first_phase = _measure(lambda: _decode_step(model, next_input, past_key_values), torch=torch, devices=[str(next_input.device)], name="first_decode")
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/qwen3_three_arm_benchmark.py", line 178, in _decode_step
+    return model(input_ids=input_ids, past_key_values=past_key_values, use_cache=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 918, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 480, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1072, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 377, in forward
+    past_seen_tokens = past_key_values.get_seq_length() if past_key_values is not None else 0
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'tuple' object has no attribute 'get_seq_length'
+[W825 22:16:08.628687148 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

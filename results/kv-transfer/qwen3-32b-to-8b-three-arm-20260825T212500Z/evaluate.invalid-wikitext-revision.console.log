@@ -1,0 +1,47 @@
+Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.75it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:08,  1.77it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:07,  1.77it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.77it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:02<00:06,  1.78it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.78it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:03<00:05,  1.78it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.78it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.79it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:03,  1.79it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.79it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:06<00:02,  1.79it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.79it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:07<00:01,  1.79it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.79it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:08<00:00,  1.79it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.91it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.81it/s]
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.72it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.71it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.72it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.86it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.45it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.09it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/cli.py", line 124, in <module>
+    entrypoint()
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/cli.py", line 120, in entrypoint
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/cli.py", line 65, in main
+    result = _run_pilot(pipeline) if args.stage == "pilot" else _run_stage(pipeline, args.stage)
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/cli.py", line 84, in _run_stage
+    return stages[stage]()
+           ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/cli.py", line 80, in <lambda>
+    "evaluate": lambda: run_evaluation(pipeline),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/execution.py", line 107, in run_evaluation
+    wiki_chunks, wiki_ids = _wikitext_chunks(pipeline, target_loaded.tokenizer)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/execution.py", line 742, in _wikitext_chunks
+    dataset = load_dataset(
+              ^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/datasets/load.py", line 1397, in load_dataset
+    builder_instance = load_dataset_builder(
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/datasets/load.py", line 1137, in load_dataset_builder
+    dataset_module = dataset_module_factory(
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/datasets/load.py", line 1036, in dataset_module_factory
+    raise e1 from None
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/datasets/load.py", line 960, in dataset_module_factory
+    commit_hash = api.dataset_info(
+                  ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/huggingface_hub/hf_api.py", line 2731, in dataset_info
+    hf_raise_for_status(r)
+  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 409, in hf_raise_for_status
+    raise _format(RevisionNotFoundError, message, response) from e
+huggingface_hub.errors.RevisionNotFoundError: 404 Client Error. (Request ID: Root=1-6a8e0b15-532b02686dd218f215c798cb;22c04397-8b2c-438d-9d6d-690a378d52b9)
+
+Revision Not Found for url: https://huggingface.co/api/datasets/Salesforce/wikitext/revision/b08601e04326c79dfdd32b625aee71d232d685c3.
+Invalid rev id: b08601e04326c79dfdd32b625aee71d232d685c3

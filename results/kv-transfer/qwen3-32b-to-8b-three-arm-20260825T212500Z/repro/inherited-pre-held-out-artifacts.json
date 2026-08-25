@@ -1,0 +1,23 @@
+{
+  "schema_version": "kv-transfer-inherited-artifacts/v1",
+  "source_run": "artifacts/qwen3-32b-to-8b-20260825T212500Z",
+  "intermediate_failed_run": "artifacts/qwen3-32b-to-8b-20260825T212500Z-amended001",
+  "reason": "Dataset-pin and chunk-range amendments before held-out access",
+  "method": "hard links; source artifacts remain immutable",
+  "inherited_stages": [
+    "doctor",
+    "stage0",
+    "smoke",
+    "controls",
+    "capture",
+    "fit"
+  ],
+  "not_inherited_as_success": [
+    "evaluate"
+  ],
+  "failed_attempt_logs": [
+    "evaluate.invalid-wikitext-revision.console.log",
+    "evaluate.invalid-chunk-offset.console.log"
+  ],
+  "mapper_sha256": "be9a8e38244f046b334197351dbde0efe58d6baa27cfd13b2e6a9efca7564dca"
+}
