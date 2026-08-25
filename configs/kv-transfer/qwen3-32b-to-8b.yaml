@@ -44,7 +44,7 @@ data:
   wikitext:
     dataset_id: Salesforce/wikitext
     name: wikitext-2-raw-v1
-    revision: b08601e04326c79dfdd32b625aee71d232d685c3
+    revision: b08601e04326c79dfdd32d625aee71d232d685c3
     split: test
     text_key: text
   hellaswag:
