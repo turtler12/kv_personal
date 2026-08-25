@@ -81,4 +81,4 @@ thresholds:
   floor_normalized_retention: 0.0
   transfer_p50_ms: 5000.0
   transfer_p95_ms: 7500.0
-  speedup: 0.0
+  speedup: 0.01
