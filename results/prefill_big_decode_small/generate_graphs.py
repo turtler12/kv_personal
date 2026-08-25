@@ -90,20 +90,20 @@ def line_graph(metric: str, title: str, ylabel: str, filename: str) -> None:
     save(fig, filename)
 
 
-def cost_graph() -> None:
+def active_compute_graph() -> None:
     fig, ax = plt.subplots(figsize=(9, 5.4))
     x = np.arange(len(LENGTHS))
     for arm in ARMS:
-        values = [SUMMARY["systems"][str(length)][arm]["reserved_gpu_seconds_p50"] for length in LENGTHS]
+        values = [SUMMARY["systems"][str(length)][arm]["active_gpu_seconds_estimate_p50"] for length in LENGTHS]
         ax.plot(x, values, marker="o", linewidth=2.5, label=LABELS[arm], color=COLORS[arm])
         for index, value in enumerate(values):
             ax.annotate(f"{value:.2f}", (x[index], value), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=8)
-    ax.set_title("Reserved GPU time: lower is cheaper")
+    ax.set_title("Active GPU compute: lower is cheaper")
     ax.set_xticks(x, X_LABELS)
     ax.set_xlabel("Prefix length (tokens)")
-    style_axis(ax, ylabel="Reserved GPU-seconds per request")
+    style_axis(ax, ylabel="Active GPU-seconds per request (p50)")
     ax.legend(loc="best", frameon=False)
-    save(fig, "cost_reserved_gpu_seconds.png")
+    save(fig, "cost_active_gpu_seconds.png")
 
 
 def main() -> None:
@@ -112,7 +112,7 @@ def main() -> None:
     quality_graph()
     line_graph("ttft_p50_ms", "Cold time to first token: lower is better", "TTFT p50 (ms)", "performance_ttft.png")
     line_graph("decode_tps_p50", "Decode throughput: higher is better", "Decode tokens per second", "performance_decode_tps.png")
-    cost_graph()
+    active_compute_graph()
 
 
 if __name__ == "__main__":

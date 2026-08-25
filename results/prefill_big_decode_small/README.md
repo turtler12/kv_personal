@@ -24,11 +24,11 @@ All plots use the same legend:
 
 **Conclusion:** 32B→8B decoded at 46.8–48.0 tokens/s, effectively matching native 8B at 46.4–47.9 tokens/s and running 68–94% faster than native 32B at 24.1–28.6 tokens/s.
 
-## Reserved-compute cost
+## Active-compute cost
 
-![Reserved GPU cost](cost_reserved_gpu_seconds.png)
+![Active GPU compute](cost_active_gpu_seconds.png)
 
-**Conclusion:** With both H100s reserved for the mapped request, 32B→8B consumed 3.02–8.81 GPU-seconds versus native 32B's 2.37–5.42 GPU-seconds, making it 27–62% more expensive before multiplying by the provider's USD-per-GPU-hour rate.
+**Conclusion:** Counting only GPU time attributable to each request, rather than charging the mapped arm for two fully reserved H100s, 32B→8B consumed 1.55–4.67 active GPU-seconds versus native 32B's 2.37–5.42 GPU-seconds. This is the apples-to-apples compute comparison for a shared serving pool. It is an estimate from measured phase times: source prefill and 8B decode are counted once, while cache mapping/transfer is counted on both participating GPUs. It is not a claim that the mapped request ran on one physical GPU.
 
 ## Provenance
 
