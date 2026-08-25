@@ -50,6 +50,7 @@ ResidualFeatureMode = Literal[
     "source_base",
     "oracle_residual",
 ]
+RolloutObjective = Literal["native_8b_kl", "source_32b_teacher_kl"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +78,8 @@ class RolloutResidualConfig:
     batch_size: int = 1
     residual_scale: float = 1.0
     residual_scales: tuple[float, ...] | None = None
+    objective: RolloutObjective = "native_8b_kl"
+    native_8b_anchor_weight: float = 0.0
     max_seq_len: int = 256
     eval_every: int = 25
     save_every: int = 25
@@ -133,6 +136,10 @@ class RolloutResidualConfig:
             not self.residual_scales or any(scale < 0 for scale in self.residual_scales)
         ):
             raise ValueError("residual_scales must contain non-negative values")
+        if self.objective not in {"native_8b_kl", "source_32b_teacher_kl"}:
+            raise ValueError("objective must be 'native_8b_kl' or 'source_32b_teacher_kl'")
+        if self.native_8b_anchor_weight < 0:
+            raise ValueError("native_8b_anchor_weight must be non-negative")
         if self.eval_only and self.checkpoint is None:
             raise ValueError("--checkpoint is required with --eval-only")
 
@@ -1135,6 +1142,39 @@ def _rollout_logits(
     return torch.stack(logits, dim=1)
 
 
+def _assert_token_id_identity(source_tokenizer: Any, target_tokenizer: Any) -> None:
+    source_vocab = source_tokenizer.get_vocab()
+    target_vocab = target_tokenizer.get_vocab()
+    if source_vocab != target_vocab:
+        raise ValueError("source and target tokenizers must have identical token IDs")
+
+
+def _validate_identical_token_ids(source_token_ids: Any, target_token_ids: Any) -> None:
+    if source_token_ids.shape != target_token_ids.shape or not source_token_ids.equal(
+        target_token_ids.to(source_token_ids.device)
+    ):
+        raise ValueError("source and target token IDs must be identical")
+
+
+def source_teacher_objective_loss(
+    *,
+    candidate_logits: Any,
+    source_teacher_logits: Any,
+    native_8b_logits: Any,
+    native_8b_anchor_weight: float,
+) -> tuple[Any, dict[str, float]]:
+    if native_8b_anchor_weight < 0:
+        raise ValueError("native_8b_anchor_weight must be non-negative")
+    source_kl = oracle_forced_kl32(candidate_logits, source_teacher_logits.detach())
+    native_anchor_kl = oracle_forced_kl32(candidate_logits, native_8b_logits.detach())
+    loss = source_kl + native_8b_anchor_weight * native_anchor_kl
+    return loss, {
+        "source_teacher_kl": float(source_kl.detach().cpu()),
+        "native_8b_anchor_kl": float(native_anchor_kl.detach().cpu()),
+        "loss": float(loss.detach().cpu()),
+    }
+
+
 def _default_output_dir() -> Path:
     return Path("results") / "real-kv-residual-rollout"
 
@@ -1181,6 +1221,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
     )
     source.model.eval().requires_grad_(False)
     target.model.eval().requires_grad_(False)
+    _assert_token_id_identity(source.tokenizer, target.tokenizer)
     artifact_dtype = (
         torch.bfloat16 if dtype_name in {"bfloat16", "bf16"} else torch.float32
     )
@@ -1263,6 +1304,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         "rollout_steps": args.rollout_steps,
         "feature_mode": args.feature_mode,
         "seed": args.seed,
+        "objective": args.objective,
+        "native_8b_anchor_weight": args.native_8b_anchor_weight,
     }
     checkpoint_path = args.checkpoint or (output_dir / "checkpoint.pt")
     start_step = 0
@@ -1332,6 +1375,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     target_device=target_device,
                     base_mode=args.base_mode,
                     feature_mode=args.feature_mode,
+                    objective=args.objective,
+                    native_8b_anchor_weight=args.native_8b_anchor_weight,
                 )
             )
             deltas = [
@@ -1437,6 +1482,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     target_device=target_device,
                     base_mode=args.base_mode,
                     feature_mode=args.feature_mode,
+                    objective=args.objective,
+                    native_8b_anchor_weight=args.native_8b_anchor_weight,
                 )
                 top1 = float("nan")
             else:
@@ -1480,6 +1527,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 "batch_size": args.batch_size,
                 "lr": current_lr,
                 "objective": objective,
+                "rollout_objective": args.objective,
+                "native_8b_anchor_weight": args.native_8b_anchor_weight,
             },
         )
         if (step + 1) % args.eval_every == 0:
@@ -1496,6 +1545,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 target_device=target_device,
                 base_mode=args.base_mode,
                 feature_mode=args.feature_mode,
+                objective=args.objective,
+                native_8b_anchor_weight=args.native_8b_anchor_weight,
             )
             append_jsonl_atomic(
                 output_dir / "metrics.jsonl",
@@ -1507,6 +1558,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                     "base_mode": args.base_mode,
                     "feature_mode": args.feature_mode,
                     "residual_scale": args.residual_scale,
+                    "objective": args.objective,
+                    "native_8b_anchor_weight": args.native_8b_anchor_weight,
                 },
             )
             last_validation = (step + 1, kl, acc)
@@ -1522,6 +1575,10 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 training_config=training_config,
                 **devices,
                 **provenance,
+                objective=args.objective,
+                source_teacher_pin=f"{cfg.source.model_id}@{cfg.source.revision}",
+                target_decoder_pin=f"{cfg.target.model_id}@{cfg.target.revision}",
+                native_8b_anchor_weight=args.native_8b_anchor_weight,
             )
             save_checkpoint(
                 output_dir / f"checkpoint-step-{step + 1:05d}.pt",
@@ -1534,6 +1591,10 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 training_config=training_config,
                 **devices,
                 **provenance,
+                objective=args.objective,
+                source_teacher_pin=f"{cfg.source.model_id}@{cfg.source.revision}",
+                target_decoder_pin=f"{cfg.target.model_id}@{cfg.target.revision}",
+                native_8b_anchor_weight=args.native_8b_anchor_weight,
             )
         write_json_atomic(
             output_dir / "progress.json",
@@ -1545,6 +1606,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 "feature_mode": args.feature_mode,
                 **devices,
                 **provenance,
+                "objective": args.objective,
+                "native_8b_anchor_weight": args.native_8b_anchor_weight,
             },
         )
 
@@ -1559,6 +1622,10 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         training_config=training_config,
         **devices,
         **provenance,
+        objective=args.objective,
+        source_teacher_pin=f"{cfg.source.model_id}@{cfg.source.revision}",
+        target_decoder_pin=f"{cfg.target.model_id}@{cfg.target.revision}",
+        native_8b_anchor_weight=args.native_8b_anchor_weight,
     )
     if not final_samples:
         if last_validation is not None and last_validation[0] == args.steps:
@@ -1577,6 +1644,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
                 target_device=target_device,
                 base_mode=args.base_mode,
                 feature_mode=args.feature_mode,
+                objective=args.objective,
+                native_8b_anchor_weight=args.native_8b_anchor_weight,
             )
         selection = SelectionSummary(
             base_mode=args.base_mode,
@@ -1623,6 +1692,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         feature_mode=args.feature_mode,
         mapper_path=provenance["mapper_path"],
         mapper_digest=provenance["mapper_digest"],
+        objective=args.objective,
+        native_8b_anchor_weight=args.native_8b_anchor_weight,
     )
     write_json_atomic(output_dir / "final_summary.json", asdict(summary))
     write_json_atomic(output_dir / "final_samples.json", final_rows)
@@ -1713,14 +1784,21 @@ def _loss_for_sample(
     target_device: str,
     base_mode: Literal["direct", "ridge"] = "direct",
     feature_mode: ResidualFeatureMode = "base",
+    objective: RolloutObjective = "native_8b_kl",
+    native_8b_anchor_weight: float = 0.0,
 ) -> tuple[Any, float]:
     prefix = input_ids[:, :-1].to(source_device)
     target_input = input_ids.to(target_device)
+    source_input = input_ids.to(source_device)
+    _validate_identical_token_ids(source_input, target_input)
     boundary = target_input[:, -1:]
     with residual.torch.no_grad():
         src = source_model(input_ids=prefix, use_cache=True)
         source_cache = _cache_to_device(src.past_key_values, target_device)
         oracle_prefill = target_model(input_ids=target_input, use_cache=True)
+        source_prefill = None
+        if objective == "source_32b_teacher_kl":
+            source_prefill = source_model(input_ids=source_input, use_cache=True)
         target_prefix_cache = _prefix_cache(
             oracle_prefill.past_key_values, prefix.shape[1]
         )
@@ -1752,6 +1830,27 @@ def _loss_for_sample(
         boundary,
         steps=rollout_steps,
     )
+    if objective == "source_32b_teacher_kl":
+        assert source_prefill is not None
+        source_logits, candidate_logits, native_logits = _source_teacher_forced_logits(
+            source_model=source_model,
+            target_model=target_model,
+            source_oracle_next=source_prefill.logits[:, -1, :],
+            source_oracle_cache=source_prefill.past_key_values,
+            native_oracle_next=oracle_prefill.logits[:, -1, :],
+            native_oracle_cache=oracle_prefill.past_key_values,
+            candidate_cache=candidate_cache,
+            boundary_source=source_input[:, -1:],
+            boundary_target=boundary,
+            steps=rollout_steps,
+        )
+        loss, _metrics = source_teacher_objective_loss(
+            candidate_logits=candidate_logits,
+            source_teacher_logits=source_logits,
+            native_8b_logits=native_logits,
+            native_8b_anchor_weight=native_8b_anchor_weight,
+        )
+        return loss, top1_agreement(candidate_logits, source_logits)
     return oracle_forced_kl32(candidate_logits, oracle_logits.detach()), top1_agreement(
         candidate_logits, oracle_logits
     )
@@ -1818,6 +1917,68 @@ def _oracle_forced_candidate_logits(
     return torch.stack(ref_logits, dim=1), torch.stack(cand_logits, dim=1)
 
 
+def _source_teacher_forced_logits(
+    *,
+    source_model: Any,
+    target_model: Any,
+    source_oracle_next: Any,
+    source_oracle_cache: Any,
+    native_oracle_next: Any,
+    native_oracle_cache: Any,
+    candidate_cache: Sequence[CacheLayer],
+    boundary_source: Any,
+    boundary_target: Any,
+    steps: int,
+) -> tuple[Any, Any, Any]:
+    torch = __import__("torch")
+    source_dynamic = create_dynamic_cache(to_legacy_cache(source_oracle_cache))
+    native_dynamic = create_dynamic_cache(to_legacy_cache(native_oracle_cache))
+    candidate_dynamic = create_dynamic_cache(
+        tuple((layer.keys, layer.values) for layer in candidate_cache)
+    )
+    source_position = int(to_legacy_cache(source_oracle_cache)[0][0].shape[2]) - 1
+    target_position = int(to_legacy_cache(native_oracle_cache)[0][0].shape[2]) - 1
+    source_cache_position = torch.tensor([source_position], device=boundary_source.device, dtype=torch.long)
+    target_cache_position = torch.tensor([target_position], device=boundary_target.device, dtype=torch.long)
+    candidate_out = target_model(
+        input_ids=boundary_target,
+        past_key_values=candidate_dynamic,
+        cache_position=target_cache_position,
+        position_ids=target_cache_position.unsqueeze(0),
+        use_cache=True,
+    )
+    src_next = source_oracle_next
+    native_next = native_oracle_next
+    cand_next = candidate_out.logits[:, -1, :]
+    candidate_dynamic = candidate_out.past_key_values
+    src_logits = []
+    native_logits = []
+    cand_logits = []
+    for offset in range(steps):
+        src_logits.append(src_next.detach().to(boundary_target.device))
+        native_logits.append(native_next.detach())
+        cand_logits.append(cand_next)
+        if offset == steps - 1:
+            break
+        token_source = torch.argmax(src_next, dim=-1, keepdim=True)
+        token_target = token_source.to(boundary_target.device)
+        next_source_position = source_position + offset + 1
+        next_target_position = target_position + offset + 1
+        source_cache_position = torch.tensor([next_source_position], device=boundary_source.device, dtype=torch.long)
+        target_cache_position = torch.tensor([next_target_position], device=boundary_target.device, dtype=torch.long)
+        with torch.no_grad():
+            src_out = source_model(input_ids=token_source, past_key_values=source_dynamic, cache_position=source_cache_position, position_ids=source_cache_position.unsqueeze(0), use_cache=True)
+            native_out = target_model(input_ids=token_target, past_key_values=native_dynamic, cache_position=target_cache_position, position_ids=target_cache_position.unsqueeze(0), use_cache=True)
+        cand_out = target_model(input_ids=token_target, past_key_values=candidate_dynamic, cache_position=target_cache_position, position_ids=target_cache_position.unsqueeze(0), use_cache=True)
+        source_dynamic = src_out.past_key_values
+        native_dynamic = native_out.past_key_values
+        candidate_dynamic = cand_out.past_key_values
+        src_next = src_out.logits[:, -1, :]
+        native_next = native_out.logits[:, -1, :]
+        cand_next = cand_out.logits[:, -1, :]
+    return torch.stack(src_logits, dim=1), torch.stack(cand_logits, dim=1), torch.stack(native_logits, dim=1)
+
+
 def _evaluate_residual(
     source_model: Any,
     target_model: Any,
@@ -1832,6 +1993,8 @@ def _evaluate_residual(
     target_device: str,
     base_mode: Literal["direct", "ridge"] = "direct",
     feature_mode: ResidualFeatureMode = "base",
+    objective: RolloutObjective = "native_8b_kl",
+    native_8b_anchor_weight: float = 0.0,
 ) -> tuple[float, float]:
     rows = _evaluate_residual_rows(
         source_model,
@@ -1846,6 +2009,8 @@ def _evaluate_residual(
         target_device=target_device,
         base_mode=base_mode,
         feature_mode=feature_mode,
+        objective=objective,
+        native_8b_anchor_weight=native_8b_anchor_weight,
     )
     return sum(row[0] for row in rows) / len(rows), sum(row[1] for row in rows) / len(
         rows
@@ -1866,6 +2031,8 @@ def _evaluate_residual_rows(
     target_device: str,
     base_mode: Literal["direct", "ridge"] = "direct",
     feature_mode: ResidualFeatureMode = "base",
+    objective: RolloutObjective = "native_8b_kl",
+    native_8b_anchor_weight: float = 0.0,
 ) -> list[tuple[float, float]]:
     if not samples:
         raise ValueError("evaluation requires at least one sample")
@@ -1885,6 +2052,8 @@ def _evaluate_residual_rows(
                 target_device=target_device,
                 base_mode=base_mode,
                 feature_mode=feature_mode,
+                objective=objective,
+                native_8b_anchor_weight=native_8b_anchor_weight,
             )
             vals.append((float(loss.item()), float(agreement)))
     return vals
@@ -1917,6 +2086,8 @@ def _final_eval(
     feature_mode: ResidualFeatureMode,
     mapper_path: str,
     mapper_digest: str,
+    objective: RolloutObjective = "native_8b_kl",
+    native_8b_anchor_weight: float = 0.0,
 ) -> tuple[EvalSummary, list[dict[str, Any]]]:
     # Direct injection copies same-index source KV into target because this experiment
     # is restricted to frozen Qwen pairs with matching KV head geometry.
@@ -1940,6 +2111,8 @@ def _final_eval(
                 target_device=target_device,
                 base_mode=base_mode,
                 feature_mode=feature_mode,
+                objective=objective,
+                native_8b_anchor_weight=native_8b_anchor_weight,
             )
             row[f"{variant}_kl32"] = float(loss.item())
             row[f"{variant}_top1"] = float(agreement)
@@ -2003,14 +2176,21 @@ def _variant_loss(
     target_device: str,
     base_mode: Literal["direct", "ridge"] = "direct",
     feature_mode: ResidualFeatureMode = "base",
+    objective: RolloutObjective = "native_8b_kl",
+    native_8b_anchor_weight: float = 0.0,
 ) -> tuple[Any, float]:
     with residual.torch.no_grad():
         prefix = input_ids[:, :-1].to(source_device)
         target_input = input_ids.to(target_device)
+        source_input = input_ids.to(source_device)
+        _validate_identical_token_ids(source_input, target_input)
         boundary = target_input[:, -1:]
         src = source_model(input_ids=prefix, use_cache=True)
         source_cache = _cache_to_device(src.past_key_values, target_device)
         oracle_prefill = target_model(input_ids=target_input, use_cache=True)
+        source_prefill = None
+        if objective == "source_32b_teacher_kl":
+            source_prefill = source_model(input_ids=source_input, use_cache=True)
         target_prefix_cache = _prefix_cache(
             oracle_prefill.past_key_values, prefix.shape[1]
         )
@@ -2056,6 +2236,27 @@ def _variant_loss(
             boundary,
             steps=rollout_steps,
         )
+        if objective == "source_32b_teacher_kl":
+            assert source_prefill is not None
+            source_logits, candidate_logits, native_logits = _source_teacher_forced_logits(
+                source_model=source_model,
+                target_model=target_model,
+                source_oracle_next=source_prefill.logits[:, -1, :],
+                source_oracle_cache=source_prefill.past_key_values,
+                native_oracle_next=oracle_prefill.logits[:, -1, :],
+                native_oracle_cache=oracle_prefill.past_key_values,
+                candidate_cache=cache,
+                boundary_source=source_input[:, -1:],
+                boundary_target=boundary,
+                steps=rollout_steps,
+            )
+            loss, _metrics = source_teacher_objective_loss(
+                candidate_logits=candidate_logits,
+                source_teacher_logits=source_logits,
+                native_8b_logits=native_logits,
+                native_8b_anchor_weight=native_8b_anchor_weight,
+            )
+            return loss, top1_agreement(candidate_logits, source_logits)
     return oracle_forced_kl32(candidate_logits, oracle_logits), top1_agreement(
         candidate_logits, oracle_logits
     )
@@ -2192,6 +2393,12 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--residual-scale", type=float, default=1.0)
     parser.add_argument("--residual-scales", type=float, nargs="+")
+    parser.add_argument(
+        "--objective",
+        choices=("native_8b_kl", "source_32b_teacher_kl"),
+        default="native_8b_kl",
+    )
+    parser.add_argument("--native-8b-anchor-weight", type=float, default=0.0)
     parser.add_argument("--max-seq-len", type=int, default=256)
     parser.add_argument("--eval-every", type=int, default=25)
     parser.add_argument("--save-every", type=int, default=25)

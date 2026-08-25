@@ -36,6 +36,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     packaged_checkpoint_step,
     parse_args,
     save_checkpoint,
+    source_teacher_objective_loss,
 )
 
 
@@ -808,3 +809,43 @@ def _identity_artifact() -> TransferMapArtifact:
         source_kv_heads=1,
         head_dim=1,
     )
+
+
+def test_public_residual_cli_accepts_source_teacher_objective() -> None:
+    config = parse_args(
+        [
+            "--config",
+            "protocol.json",
+            "--mapper",
+            "mapper.safetensors",
+            "--objective",
+            "source_32b_teacher_kl",
+            "--native-8b-anchor-weight",
+            "0.25",
+        ]
+    )
+
+    assert config.objective == "source_32b_teacher_kl"
+    assert config.native_8b_anchor_weight == pytest.approx(0.25)
+
+
+def test_source_teacher_objective_loss_detaches_teachers_and_anchors() -> None:
+    candidate = torch.tensor([[[1.0, -1.0, 0.0]]], requires_grad=True)
+    source_teacher = torch.tensor([[[-1.0, 1.0, 0.0]]], requires_grad=True)
+    native_teacher = torch.tensor([[[0.0, 1.0, -1.0]]], requires_grad=True)
+
+    loss, metrics = source_teacher_objective_loss(
+        candidate_logits=candidate,
+        source_teacher_logits=source_teacher,
+        native_8b_logits=native_teacher,
+        native_8b_anchor_weight=0.5,
+    )
+    loss.backward()
+
+    assert loss.item() == pytest.approx(
+        metrics["source_teacher_kl"] + 0.5 * metrics["native_8b_anchor_kl"]
+    )
+    assert candidate.grad is not None
+    assert candidate.grad.abs().sum() > 0
+    assert source_teacher.grad is None
+    assert native_teacher.grad is None
