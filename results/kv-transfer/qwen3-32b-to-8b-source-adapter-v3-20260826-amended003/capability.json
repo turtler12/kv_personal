@@ -1,0 +1,9 @@
+{
+  "checks": {
+    "cli_direct_base_path": true,
+    "head_dim_matches": true,
+    "kv_heads_match": true,
+    "source_layers_cover_target": true
+  },
+  "direct_source_conditioned_mapping_supported": true
+}

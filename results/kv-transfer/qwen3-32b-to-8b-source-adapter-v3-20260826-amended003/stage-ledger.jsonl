@@ -1,0 +1,9 @@
+{"detail": "core_inputs_and_plan_frozen", "epoch_seconds": 1787719105, "event": "campaign_frozen", "stage": "architecture"}
+{"detail": "window=architecture_train_validation", "epoch_seconds": 1787719109, "event": "training_started", "stage": "architecture/mapped_only_residual_control"}
+{"detail": "checkpoint_and_manifest_verified", "epoch_seconds": 1787719458, "event": "training_completed", "stage": "architecture/mapped_only_residual_control"}
+{"detail": "window=architecture_train_validation", "epoch_seconds": 1787719458, "event": "training_started", "stage": "architecture/mapper_source_conditioned_residual"}
+{"detail": "checkpoint_and_manifest_verified", "epoch_seconds": 1787719804, "event": "training_completed", "stage": "architecture/mapper_source_conditioned_residual"}
+{"detail": "window=architecture_train_validation", "epoch_seconds": 1787719804, "event": "training_started", "stage": "architecture/mapper_source_gated_residual"}
+{"detail": "checkpoint_and_manifest_verified", "epoch_seconds": 1787720152, "event": "training_completed", "stage": "architecture/mapper_source_gated_residual"}
+{"detail": "window=architecture_train_validation", "epoch_seconds": 1787720152, "event": "training_started", "stage": "architecture/mapper_source_gated_value64"}
+{"detail": "checkpoint_and_manifest_verified", "epoch_seconds": 1787720503, "event": "training_completed", "stage": "architecture/mapper_source_gated_value64"}

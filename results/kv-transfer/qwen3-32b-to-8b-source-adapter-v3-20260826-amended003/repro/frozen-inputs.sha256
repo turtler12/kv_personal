@@ -1,0 +1,10 @@
+d49eaa270318325a51c7ccec6f117b33b8f3bcf188cdb3a7c20fe468272ae958  /home/ubuntu/kv_cache/configs/kv-transfer/qwen3-32b-to-8b-source-adapter-v3-protocol.json
+c273aaf94b40c44b481790c709bfa722082c6de7af1906e265673d9f3cabe446  /home/ubuntu/kv_cache/configs/kv-transfer/qwen3-32b-to-8b-source-adapter-v3-windows.json
+85d9a7e1c0c300a368e40431c4e94b079a058294012787ecb68b37adc3724387  /home/ubuntu/kv_cache/configs/kv-transfer/qwen3-32b-to-8b-source-adapter-v3.yaml
+40b8177ec22b2a3bf79f34b892de94fd736ec4025e9a7068584b88199b504d8c  /home/ubuntu/kv_cache/research/kv-transfer/validate_source_adapter_v3.py
+9e99e10130f568cf96eaa9abc7b4f4d4ad4e72987ee5dac23ab58225385da25c  research/kv-transfer/run_qwen3_32b_to_8b_source_adapter_v3.sh
+be9a8e38244f046b334197351dbde0efe58d6baa27cfd13b2e6a9efca7564dca  /home/ubuntu/kv_cache/artifacts/qwen3-32b-to-8b-20260825T212500Z-amended002/fit/mapper-k2.safetensors
+719b50be18902ef0c80ae7300d2a96bfe784d79f8b1bbed4c61fd8fc8e17d7af  /home/ubuntu/kv_cache/artifacts/qwen3-32b-to-8b-20260825T212500Z-amended002/sample_ids.json
+44eeb9cc9a79d069f10b6ea625791677bc3425af38d82787157aec4990fb2da7  /home/ubuntu/kv_cache/results/kv-transfer/qwen3-32b-to-8b-residual-v2-20260825/stage-a/A1-linear-native/sample_manifest.json
+1850ed827c44b9bc31ac35dae4f31366609be001590a30d266e2e19545b4d341  /home/ubuntu/kv_cache/results/kv-transfer/qwen3-32b-to-8b-residual-v2-20260825/stage-b-1024-confirmation/B1-A6-r16-base/sample_manifest.json
+77ab1540a969b40dc487a0ac29a29daa6208f90f12c5fc1cd06f77f8834cb031  /home/ubuntu/kv_cache/results/kv-transfer/qwen3-32b-to-8b-residual-v2-20260825/stage-b-1024-confirmation/B1-A6-r16-base/second-untouched-eval/sample_manifest.json

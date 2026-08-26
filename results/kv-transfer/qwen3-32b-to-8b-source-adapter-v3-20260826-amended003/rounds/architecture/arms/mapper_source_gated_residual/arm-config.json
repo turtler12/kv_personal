@@ -1,0 +1,15 @@
+{
+  "candidate_id": "mapper_source_gated_residual",
+  "configuration": {
+    "base_mode": "ridge",
+    "feature_mode": "mapper_source_base",
+    "key_rank": 4,
+    "kv_warmup_steps": 0,
+    "native_anchor_weight": 0.05,
+    "rank": 16,
+    "residual_kind": "gated",
+    "residual_scale": 0.3,
+    "value_rank": 16
+  },
+  "parent_id": null
+}
