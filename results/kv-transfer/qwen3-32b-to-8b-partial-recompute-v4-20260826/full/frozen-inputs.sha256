@@ -1,0 +1,3 @@
+0e6894f7b4e91150055d6d7510f921162d015f242fa4a4c54e9b9ce8432dfce6  results/kv-transfer/qwen3-32b-to-8b-partial-recompute-v4-20260826/full/protocol.json
+be9a8e38244f046b334197351dbde0efe58d6baa27cfd13b2e6a9efca7564dca  artifacts/qwen3-32b-to-8b-20260825T212500Z-amended002/fit/mapper-k2.safetensors
+67f1d91afe4561445539c160fc27d8afea72c735b43090b30e51a0db11cf2e25  results/kv-transfer/qwen3-32b-to-8b-source-adapter-v3-20260826-amended003/selection-proxy/ruler-4k-index-0-5.jsonl
