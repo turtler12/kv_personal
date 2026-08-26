@@ -192,6 +192,17 @@ def run(args: MeasurementConfig) -> dict[str, Any]:
                 {
                     "token_ids_sha256": _tensor_sha256(sample),
                     "tokens": int(sample.shape[1]),
+                    "pairwise_distances": {
+                        "nearest_depth_aligned_source_to_native_target": tensor_distance_report(
+                            aligned_content, target_content
+                        ),
+                        "ridge_mapped_to_native_target": tensor_distance_report(
+                            ridge_content, target_content
+                        ),
+                        "nearest_depth_aligned_source_to_ridge_mapped": tensor_distance_report(
+                            aligned_content, ridge_content
+                        ),
+                    },
                     "distances_to_native_target": {
                         "raw_source": {
                             "comparable": False,
