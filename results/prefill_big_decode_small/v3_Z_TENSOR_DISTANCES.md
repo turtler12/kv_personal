@@ -4,7 +4,7 @@
 
 ## Result
 
-Eight untouched FineWeb-Edu prefixes of 1,024 tokens were prefetched through the pinned Qwen3-32B and Qwen3-8B checkpoints on two H100s. Keys were compared in pre-RoPE content space and values in native value space.
+Eight untouched FineWeb-Edu prefixes ranging from 136 to 1,024 tokens (4,826 tokens total) were prefetched through the pinned Qwen3-32B and Qwen3-8B checkpoints on two H100s. The 1,024-token setting was a maximum length, not padding. Keys were compared in pre-RoPE content space and values in native value space.
 
 | Comparison | Key NRMSE ↓ | Key cosine ↑ | Value NRMSE ↓ | Value cosine ↑ |
 |---|---:|---:|---:|---:|

@@ -39,10 +39,14 @@ def layer_vals(pair, kind, metric):
     )
 
 
+token_counts = [sample["tokens"] for sample in d["samples"]]
 summary = {
     "schema_version": "qwen3-32b-to-8b-kv-distance-summary/v1",
     "samples": len(d["samples"]),
-    "tokens_per_sample": d["samples"][0]["tokens"],
+    "token_counts": token_counts,
+    "total_tokens": sum(token_counts),
+    "minimum_tokens": min(token_counts),
+    "maximum_tokens": max(token_counts),
     "comparisons": {},
 }
 for label, pair in pairs.items():
@@ -129,7 +133,8 @@ fig.legend(
     handles, labels, loc="outside lower center", ncol=3, frameon=False, fontsize=12
 )
 fig.suptitle(
-    "Qwen3-32B → Qwen3-8B KV tensor distances\n8 untouched FineWeb-Edu prefixes × 1,024 tokens; mean ± sample SD",
+    "Qwen3-32B → Qwen3-8B KV tensor distances\n"
+    "8 untouched FineWeb-Edu prefixes, 136–1,024 tokens; mean ± sample SD",
     fontsize=18,
 )
 fig.savefig(OUT, dpi=180, bbox_inches="tight")

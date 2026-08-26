@@ -115,7 +115,19 @@
       }
     }
   },
+  "maximum_tokens": 1024,
+  "minimum_tokens": 136,
   "samples": 8,
   "schema_version": "qwen3-32b-to-8b-kv-distance-summary/v1",
-  "tokens_per_sample": 1024
+  "token_counts": [
+    1024,
+    945,
+    1021,
+    624,
+    136,
+    566,
+    372,
+    138
+  ],
+  "total_tokens": 4826
 }
