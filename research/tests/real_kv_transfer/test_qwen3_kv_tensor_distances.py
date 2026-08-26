@@ -42,7 +42,9 @@ def test_tensor_distance_report_separates_kv_at_all_granularities() -> None:
     assert len(report["per_target_layer"][0]["per_kv_head"]) == 2
     assert report["per_target_layer"][1]["target_layer"] == 1
     assert report["aggregate"]["key"]["nrmse"] == pytest.approx(0.0)
-    assert report["per_target_layer"][0]["per_kv_head"][1]["value"]["r2"] == pytest.approx(1.0)
+    assert report["per_target_layer"][0]["per_kv_head"][1]["value"][
+        "r2"
+    ] == pytest.approx(1.0)
 
 
 def test_tensor_distance_report_rejects_unaligned_layers() -> None:
@@ -59,9 +61,15 @@ def test_cli_freezes_fineweb_offset_and_split_h100_defaults() -> None:
             "mapper.pt",
             "--output",
             "metrics.json",
+            "--residual-checkpoint",
+            "residual.pt",
+            "--residual-scale",
+            "0.5",
         ]
     )
     assert args.config == Path("config.yaml")
+    assert args.residual_checkpoint == Path("residual.pt")
+    assert args.residual_scale == pytest.approx(0.5)
     assert args.sample_offset == FROZEN_FINEWEB_SAMPLE_OFFSET == 22_000
     assert args.source_device == "cuda:0"
     assert args.target_device == "cuda:1"

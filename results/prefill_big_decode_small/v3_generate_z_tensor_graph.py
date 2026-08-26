@@ -11,9 +11,10 @@ d = json.loads(DATA.read_text())
 pairs = {
     "Aligned source → target": "nearest_depth_aligned_source_to_native_target",
     "Ridge mapped → target": "ridge_mapped_to_native_target",
+    "Ridge + residual NN → target": "ridge_plus_residual_to_native_target",
     "Aligned source → ridge": "nearest_depth_aligned_source_to_ridge_mapped",
 }
-colors = ["#6b7280", "#f28e2b", "#4e79a7"]
+colors = ["#6b7280", "#f28e2b", "#af7aa1", "#4e79a7"]
 
 
 def vals(pair, kind, metric):
@@ -63,12 +64,13 @@ SUMMARY.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
 
 fig, axs = plt.subplots(2, 2, figsize=(17, 11), constrained_layout=True)
 x = np.arange(2)
-width = 0.24
+width = 0.2
+center_offset = (len(pairs) - 1) / 2
 for i, (label, pair) in enumerate(pairs.items()):
     means = [vals(pair, k, "nrmse").mean() for k in ("key", "value")]
     sds = [vals(pair, k, "nrmse").std(ddof=1) for k in ("key", "value")]
     bars = axs[0, 0].bar(
-        x + (i - 1) * width,
+        x + (i - center_offset) * width,
         means,
         width,
         yerr=sds,
@@ -92,7 +94,7 @@ for i, (label, pair) in enumerate(pairs.items()):
     means = [vals(pair, k, "cosine").mean() for k in ("key", "value")]
     sds = [vals(pair, k, "cosine").std(ddof=1) for k in ("key", "value")]
     bars = axs[0, 1].bar(
-        x + (i - 1) * width,
+        x + (i - center_offset) * width,
         means,
         width,
         yerr=sds,
@@ -117,7 +119,7 @@ for ax, kind, title in [
     (axs[1, 0], "key", "Key error by target layer"),
     (axs[1, 1], "value", "Value error by target layer"),
 ]:
-    for i, (label, pair) in enumerate(list(pairs.items())[:2]):
+    for i, (label, pair) in enumerate(list(pairs.items())[:3]):
         a = layer_vals(pair, kind, "nrmse")
         mean = a.mean(0)
         sd = a.std(0, ddof=1)
