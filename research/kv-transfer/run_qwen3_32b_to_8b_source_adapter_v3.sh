@@ -291,7 +291,8 @@ PY
 }
 
 verify_generated_manifest() {
-  local window="$1" generated="$2" frozen="$RESULT_ROOT/frozen-manifests/$window.json"
+  local window="$1" generated="$2"
+  local frozen="$RESULT_ROOT/frozen-manifests/$window.json"
   local args=() path
   IFS=':' read -r -a prior_paths <<<"$V3_PRIOR_MANIFESTS"
   for path in "${prior_paths[@]}"; do args+=(--prior "$path"); done
@@ -328,7 +329,8 @@ find_parent_checkpoint() {
 }
 
 run_training_round() {
-  local round="$1" round_root="$RESULT_ROOT/rounds/$round" steps window
+  local round="$1" steps window
+  local round_root="$RESULT_ROOT/rounds/$round"
   read -r steps window < <(round_metadata "$round")
   local offset train_count val_count max_seq
   IFS=$'\t' read -r offset train_count val_count max_seq < <(window_tsv "$window")
@@ -406,7 +408,8 @@ run_callback() {
 }
 
 evaluate_round() {
-  local round="$1" round_root="$RESULT_ROOT/rounds/$round"
+  local round="$1"
+  local round_root="$RESULT_ROOT/rounds/$round"
   require_file "$round_root/plan.json"
   require_file "$round_root/.trained"
   require_callback V3_ROUND_METRICS_CMD
@@ -422,7 +425,8 @@ evaluate_round() {
 }
 
 select_round() {
-  local round="$1" root="$RESULT_ROOT/rounds/$round"
+  local round="$1"
+  local root="$RESULT_ROOT/rounds/$round"
   require_file "$root/metrics.json"
   python3 "$VALIDATOR" --protocol "$PROTOCOL" --windows "$WINDOWS" select \
     --metrics "$root/metrics.json" --output "$root/promotion.json"
