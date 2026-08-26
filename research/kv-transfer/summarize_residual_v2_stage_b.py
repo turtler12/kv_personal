@@ -85,7 +85,7 @@ def aggregate(stage_root: Path) -> dict[str, Any]:
             )
         ):
             payload = json.loads((arm_dir / relative).read_text(encoding="utf-8"))
-            if [item["residual_scale"] for item in payload] != [0.5, 1.0]:
+            if sorted(item["residual_scale"] for item in payload) != [0.5, 1.0]:
                 raise ValueError(f"unexpected scale sweep in {arm_dir / relative}")
             for scale_index, row in enumerate(payload):
                 rows.append(
