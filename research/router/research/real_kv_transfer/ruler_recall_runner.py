@@ -27,6 +27,8 @@ from .mapper import (
     TransferMapArtifact,
     load_mapper_artifact,
     map_source_cache_to_target_cache,
+    nearest_layer_copy,
+    normalise_cache_layers,
 )
 from .modeling import (
     PinnedCheckpoint,
@@ -46,6 +48,7 @@ from .residual_rollout import (
     _apply_residual_to_base,
     _base_cache,
     _cache_to_device,
+    _residual_input_dim,
     _source_cache_rope_for_device,
     load_residual_for_inference,
 )
@@ -172,7 +175,19 @@ def run_cases(
     validate_cases(cases)
     if max_new_tokens <= 0:
         raise ValueError("max_new_tokens must be positive")
-    _require_exact_architecture(source_model, target_model)
+    _require_tokenizer_identity(source_tokenizer, target_tokenizer)
+    source_shape, target_shape = _require_evaluation_compatibility(
+        source_model,
+        target_model,
+        mapper=mapper,
+        residual=residual,
+        source_model_id=source_model_id,
+        source_revision=source_revision,
+        target_model_id=target_model_id,
+        target_revision=target_revision,
+        residual_base_mode=residual_base_mode,
+        residual_feature_mode=residual_feature_mode,
+    )
     variants = REQUIRED_VARIANTS + (
         (OPTIMIZED_MAPPED_VARIANT,) if residual is not None else ()
     )
@@ -269,6 +284,9 @@ def run_cases(
             # colocated models, but is required when the documented split-GPU
             # interface places source and target on different devices.
             target_source_cache = _cache_to_device(source_cache, target_device)
+            _require_cache_geometry(
+                target_source_cache, expected=source_shape, label="source"
+            )
         if pending.intersection({"mapped", OPTIMIZED_MAPPED_VARIANT}):
             pos = torch.arange(
                 len(source_prefix), device=target_device, dtype=torch.long
@@ -280,6 +298,9 @@ def run_cases(
                 source_rope=mapping_source_rope,
                 target_rope=target_rope,
             )
+            _require_cache_geometry(
+                mapped_layers, expected=target_shape, label="mapped target"
+            )
             mapped_cache = tuple((layer.keys, layer.values) for layer in mapped_layers)
 
         states: dict[str, tuple[Any, Any]] = {}
@@ -288,12 +309,13 @@ def run_cases(
         if "target_native" in pending:
             states["target_native"] = native_state
         if "direct" in pending:
+            direct_layers = nearest_layer_copy(
+                target_source_cache, target_shape.layers
+            )
             states["direct"] = _consume_probe(
                 target_model,
                 probe,
-                tuple(
-                    (layer.keys, layer.values) for layer in target_source_cache
-                ),
+                tuple((layer.keys, layer.values) for layer in direct_layers),
             )
         if "mapped" in pending:
             states["mapped"] = _consume_probe(target_model, probe, mapped_cache)
@@ -334,6 +356,7 @@ def run_cases(
                 source_cache=target_source_cache,
                 target_cache=target_prefix_cache,
                 feature_mode=feature_mode,
+                artifact=mapper,
             )
             states[OPTIMIZED_MAPPED_VARIANT] = _consume_probe(
                 target_model,
@@ -655,17 +678,150 @@ def _stable_seed(case_id: str, seed: int) -> int:
     return int.from_bytes(digest[:8], "big") % (2**31 - 1)
 
 
-def _require_exact_architecture(source_model: Any, target_model: Any) -> None:
+def _require_tokenizer_identity(source_tokenizer: Any, target_tokenizer: Any) -> None:
+    """Fail early when loaded tokenizers expose different global identities.
+
+    The per-case token ID check remains authoritative for the exact frozen input.
+    Hugging Face tokenizers additionally expose their full vocabulary and special
+    token configuration, which lets public runs reject a mismatch before a prefill.
+    """
+
+    source_get_vocab = getattr(source_tokenizer, "get_vocab", None)
+    target_get_vocab = getattr(target_tokenizer, "get_vocab", None)
+    if callable(source_get_vocab) != callable(target_get_vocab):
+        raise ValueError("source and target tokenizer identity cannot be compared")
+    if callable(source_get_vocab) and source_get_vocab() != target_get_vocab():
+        raise ValueError("source and target tokenizer vocabularies differ")
+    for field in ("special_tokens_map", "chat_template"):
+        source_value = getattr(source_tokenizer, field, None)
+        target_value = getattr(target_tokenizer, field, None)
+        if source_value != target_value:
+            raise ValueError(f"source and target tokenizer {field} differ")
+
+
+def _require_evaluation_compatibility(
+    source_model: Any,
+    target_model: Any,
+    *,
+    mapper: TransferMapArtifact,
+    residual: SameLayerLowRankKVResidual | None,
+    source_model_id: str,
+    source_revision: str,
+    target_model_id: str,
+    target_revision: str,
+    residual_base_mode: str | None,
+    residual_feature_mode: str | None,
+) -> tuple[Any, Any]:
+    """Allow unequal decoder depths only for a validated mapper/residual pair."""
+
     source = infer_model_shape(source_model.config)
     target = infer_model_shape(target_model.config)
-    if (source.layers, source.kv_heads, source.head_dim) != (
-        target.layers,
-        target.kv_heads,
-        target.head_dim,
-    ):
+    if (source.kv_heads, source.head_dim) != (target.kv_heads, target.head_dim):
         raise ValueError(
-            "RULER direct-cache control requires identical layer/KV geometry"
+            "evaluation requires identical source/target KV heads and head_dim"
         )
+    if source.layers == target.layers:
+        return source, target
+    if residual is not None and residual_base_mode != "ridge":
+        raise ValueError(
+            "differing source/target layer counts require a ridge-based residual checkpoint"
+        )
+
+    expected_pins = (
+        ("source_model_id", source_model_id),
+        ("source_revision", source_revision),
+        ("target_model_id", target_model_id),
+        ("target_revision", target_revision),
+    )
+    for field, expected in expected_pins:
+        if getattr(mapper, field, None) != expected:
+            raise ValueError(
+                f"mapper {field}={getattr(mapper, field, None)!r} does not match {expected!r}"
+            )
+    if mapper.source_kv_heads != source.kv_heads:
+        raise ValueError(
+            f"mapper source KV heads {mapper.source_kv_heads} do not match source {source.kv_heads}"
+        )
+    if mapper.head_dim != source.head_dim:
+        raise ValueError(
+            f"mapper head_dim {mapper.head_dim} does not match source {source.head_dim}"
+        )
+
+    layer_maps = tuple(mapper.layer_maps)
+    target_indices = [layer.target_layer for layer in layer_maps]
+    if target_indices != list(range(target.layers)):
+        raise ValueError(
+            "mapper must produce exactly one ordered cache for every target layer"
+        )
+    for layer_map in layer_maps:
+        if not layer_map.source_layers or any(
+            index < 0 or index >= source.layers for index in layer_map.source_layers
+        ):
+            raise ValueError(
+                f"mapper target layer {layer_map.target_layer} has invalid source layers"
+            )
+        expected_input_dim = (
+            len(layer_map.source_layers) * source.kv_heads * source.head_dim
+        )
+        for kind, head_maps in (
+            ("key", layer_map.key_maps),
+            ("value", layer_map.value_maps),
+        ):
+            if [head.target_head for head in head_maps] != list(
+                range(target.kv_heads)
+            ):
+                raise ValueError(
+                    f"mapper target layer {layer_map.target_layer} {kind} heads do not cover target KV heads"
+                )
+            for head_map in head_maps:
+                if (
+                    head_map.target_layer != layer_map.target_layer
+                    or head_map.source_layers != layer_map.source_layers
+                    or head_map.kind != kind
+                ):
+                    raise ValueError("mapper head metadata is inconsistent")
+                if tuple(head_map.weights.shape) != (
+                    expected_input_dim,
+                    target.head_dim,
+                ):
+                    raise ValueError("mapper weights have incompatible KV dimensions")
+                if tuple(head_map.x_mean.shape) != (expected_input_dim,):
+                    raise ValueError("mapper x_mean has incompatible KV dimensions")
+                if tuple(head_map.y_mean.shape) != (target.head_dim,):
+                    raise ValueError("mapper y_mean has incompatible KV dimensions")
+
+    if residual is None:
+        return source, target
+
+    feature_mode = residual_feature_mode or "base"
+    expected_input_dim = _residual_input_dim(mapper, feature_mode)  # type: ignore[arg-type]
+    expected_residual = {
+        "layers": target.layers,
+        "heads": target.kv_heads,
+        "head_dim": target.head_dim,
+        "input_dim": expected_input_dim,
+    }
+    for field, expected in expected_residual.items():
+        if int(getattr(residual, field, -1)) != expected:
+            raise ValueError(
+                f"residual {field}={getattr(residual, field, None)!r} does not match target {expected}"
+            )
+    return source, target
+
+
+def _require_cache_geometry(cache: Any, *, expected: Any, label: str) -> None:
+    layers = normalise_cache_layers(cache)
+    if len(layers) != expected.layers:
+        raise ValueError(
+            f"{label} cache has {len(layers)} layers, expected {expected.layers}"
+        )
+    for index, layer in enumerate(layers):
+        for kind, tensor in (("key", layer.keys), ("value", layer.values)):
+            shape = tuple(int(value) for value in tensor.shape)
+            if len(shape) != 4 or shape[1] != expected.kv_heads or shape[-1] != expected.head_dim:
+                raise ValueError(
+                    f"{label} layer {index} {kind} cache has incompatible KV geometry {shape}"
+                )
 
 
 def _validate_resume_rows(

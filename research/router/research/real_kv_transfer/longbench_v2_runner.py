@@ -1,4 +1,4 @@
-"""GPU runner for LongBench v2 exact-architecture Qwen sibling KV transfer."""
+"""GPU runner for safe same-geometry or mapper-backed Qwen KV transfer."""
 from __future__ import annotations
 
 import json
@@ -11,12 +11,24 @@ from typing import Any
 from .cache_adapter import to_legacy_cache
 from .functional_benchmark_runner import file_sha256
 from .longbench_v2 import RESULT_SCHEMA, VARIANTS, validate_cases
-from .mapper import TransferMapArtifact, load_mapper_artifact, map_source_cache_to_target_cache
+from .mapper import (
+    TransferMapArtifact,
+    load_mapper_artifact,
+    map_source_cache_to_target_cache,
+    nearest_layer_copy,
+)
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
 from .pipeline import RealKvTransferPipeline, _model_device, _runtime_dtype, _torch
 from .residual_rollout import SameLayerLowRankKVResidual, _apply_residual_to_base, _base_cache, _cache_to_device, _source_cache_rope_for_device, load_residual_for_inference
 from .ruler_recall import atomic_write_jsonl, read_jsonl
-from .ruler_recall_runner import _consume_probe, _prefill, _require_exact_architecture, token_ids_sha256
+from .ruler_recall_runner import (
+    _consume_probe,
+    _prefill,
+    _require_cache_geometry,
+    _require_evaluation_compatibility,
+    _require_tokenizer_identity,
+    token_ids_sha256,
+)
 
 
 def _encode_boundary(tokenizer: Any, prefix_text: str, probe_text: str) -> tuple[list[int], list[int]]:
@@ -108,7 +120,25 @@ def run_cases(
     validate_cases(cases)
     if max_new_tokens != 1:
         raise ValueError("LongBench v2 constrained-choice decoding requires max_new_tokens=1")
-    _require_exact_architecture(source_model, target_model)
+    _require_tokenizer_identity(source_tokenizer, target_tokenizer)
+    effective_base_mode = residual_base_mode or (
+        getattr(residual, "base_mode", None) if residual is not None else None
+    )
+    effective_feature_mode = residual_feature_mode or (
+        getattr(residual, "feature_mode", "base") if residual is not None else "base"
+    )
+    source_shape, target_shape = _require_evaluation_compatibility(
+        source_model,
+        target_model,
+        mapper=mapper,
+        residual=residual,
+        source_model_id=source_model_id,
+        source_revision=source_revision,
+        target_model_id=target_model_id,
+        target_revision=target_revision,
+        residual_base_mode=effective_base_mode,
+        residual_feature_mode=effective_feature_mode,
+    )
     variants = VARIANTS if residual is not None else tuple(v for v in VARIANTS if v != "optimized_mapped")
     existing = read_jsonl(results_path) if results_path.exists() else []
     result_by_key = {(str(r["case_id"]), str(r["variant"])): dict(r) for r in existing}
@@ -137,12 +167,13 @@ def run_cases(
             source_output = source_model(input_ids=torch.tensor([sprefix], device=source_device, dtype=torch.long), use_cache=True)
         source_cache = to_legacy_cache(source_output.past_key_values)
         source_cache_on_target = _cache_to_device(source_cache, target_device)
+        _require_cache_geometry(
+            source_cache_on_target, expected=source_shape, label="source"
+        )
         _, target_prefix_cache = _prefill(target_model, prefix)
         native_logits, native_cache = _consume_probe(target_model, probe, target_prefix_cache)
         del native_cache
-        residual_feature_mode = residual_feature_mode or (
-            getattr(residual, "feature_mode", "base") if residual is not None else "base"
-        )
+        residual_feature_mode = effective_feature_mode
         # Only the deliberately non-deployable oracle feature consumes the
         # native target prefix.  Release it before materializing transferred
         # caches for every deployable candidate.
@@ -151,12 +182,17 @@ def run_cases(
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
         mapped_layers = map_source_cache_to_target_cache(source_cache_on_target, mapper, positions=positions, source_rope=mapping_source_rope, target_rope=target_rope)
+        _require_cache_geometry(
+            mapped_layers, expected=target_shape, label="mapped target"
+        )
         mapped_cache = _legacy_tuple(mapped_layers)
         # ``_cache_to_device`` intentionally returns mapper-native CacheLayer
         # objects.  The target model adapter consumes a legacy KV tuple, just
         # like the mapped and optimized arms below.
         direct_logits, direct_probe_cache = _consume_probe(
-            target_model, probe, _legacy_tuple(source_cache_on_target)
+            target_model,
+            probe,
+            _legacy_tuple(nearest_layer_copy(source_cache_on_target, target_shape.layers)),
         )
         del direct_probe_cache
         mapped_logits, mapped_probe_cache = _consume_probe(target_model, probe, mapped_cache)
@@ -185,7 +221,7 @@ def run_cases(
                 source_cache_on_target = None
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
-            opt_layers = _apply_residual_to_base(base, residual, positions=positions, base_mode=base_mode, source_rope=mapping_source_rope, target_rope=target_rope, source_cache=residual_source_cache, target_cache=target_prefix_cache, feature_mode=feature_mode)  # type: ignore[arg-type]
+            opt_layers = _apply_residual_to_base(base, residual, positions=positions, base_mode=base_mode, source_rope=mapping_source_rope, target_rope=target_rope, source_cache=residual_source_cache, target_cache=target_prefix_cache, feature_mode=feature_mode, artifact=mapper)  # type: ignore[arg-type]
             residual_source_cache = None
             # ``opt_layers`` no longer aliases its inputs.  Drop all full-size
             # input caches before DynamicCache conversion temporarily creates

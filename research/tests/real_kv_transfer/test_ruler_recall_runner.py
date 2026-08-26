@@ -61,14 +61,21 @@ class _Tokenizer:
 
 
 class _FakeModel(torch.nn.Module):
-    def __init__(self, *, cache_offset: float = 0.0) -> None:
+    def __init__(
+        self,
+        *,
+        cache_offset: float = 0.0,
+        layers: int = 1,
+        kv_heads: int = 1,
+        head_dim: int = 1,
+    ) -> None:
         super().__init__()
         self.cache_offset = cache_offset
         self.anchor = torch.nn.Parameter(torch.zeros(()))
         self.config = SimpleNamespace(
-            num_hidden_layers=1,
-            num_key_value_heads=1,
-            head_dim=1,
+            num_hidden_layers=layers,
+            num_key_value_heads=kv_heads,
+            head_dim=head_dim,
             rope_theta=1_000_000.0,
             max_position_embeddings=1024,
             sliding_window=None,
@@ -94,9 +101,12 @@ class _FakeModel(torch.nn.Module):
             torch.arange(total_length, device=input_ids.device, dtype=torch.float32)
             .view(1, 1, -1, 1)
             .add(self.cache_offset)
+            .expand(1, self.config.num_key_value_heads, -1, self.config.head_dim)
         )
-        key = base.clone()
-        value = base.clone()
+        cache = tuple(
+            (base.add(float(layer)).clone(), base.add(float(layer)).clone())
+            for layer in range(self.config.num_hidden_layers)
+        )
         logits = torch.zeros((1, input_ids.shape[1], 8), device=input_ids.device)
         next_token = 4 if int(input_ids[0, -1]) == 3 else 3
         logits[..., next_token] = 10.0
@@ -110,12 +120,15 @@ class _FakeModel(torch.nn.Module):
             {
                 "input_length": int(input_ids.shape[1]),
                 "prefix_length": prefix_length,
+                "cache_layers": len(past_key_values)
+                if past_key_values is not None
+                else None,
                 "cache_position": cache_position.detach().cpu().tolist()
                 if cache_position is not None
                 else None,
             }
         )
-        return SimpleNamespace(logits=logits, past_key_values=((key, value),))
+        return SimpleNamespace(logits=logits, past_key_values=cache)
 
 
 def _cases() -> list[dict[str, Any]]:
@@ -153,6 +166,54 @@ def _kwargs(tmp_path: Path) -> dict[str, Any]:
         "torch_version": str(torch.__version__),
         "transformers_version": "test",
     }
+
+
+class _IdentityRope:
+    @staticmethod
+    def strip_keys(keys: Any, *_args: Any, **_kwargs: Any) -> Any:
+        return keys
+
+    @staticmethod
+    def apply_keys(keys: Any, *_args: Any, **_kwargs: Any) -> Any:
+        return keys
+
+
+def _cross_depth_artifact(
+    *, source_layers: int = 64, target_layers: int = 36, heads: int = 1, head_dim: int = 1
+) -> TransferMapArtifact:
+    layer_maps = []
+    for target_layer in range(target_layers):
+        source_layer = round(target_layer * (source_layers - 1) / (target_layers - 1))
+        selected = (source_layer,)
+
+        def head_map(kind: str, head: int) -> LinearHeadMap:
+            return LinearHeadMap(
+                weights=torch.zeros((heads * head_dim, head_dim)),
+                x_mean=torch.zeros(heads * head_dim),
+                y_mean=torch.zeros(head_dim),
+                source_layers=selected,
+                target_layer=target_layer,
+                target_head=head,
+                kind=cast(Any, kind),
+            )
+
+        layer_maps.append(
+            TargetLayerMap(
+                target_layer=target_layer,
+                source_layers=selected,
+                key_maps=tuple(head_map("key", head) for head in range(heads)),
+                value_maps=tuple(head_map("value", head) for head in range(heads)),
+            )
+        )
+    return TransferMapArtifact(
+        source_model_id="source",
+        source_revision="a" * 40,
+        target_model_id="target",
+        target_revision="b" * 40,
+        layer_maps=tuple(layer_maps),
+        source_kv_heads=heads,
+        head_dim=head_dim,
+    )
 
 
 def test_canonical_boundary_and_needle_positions() -> None:
@@ -338,6 +399,170 @@ def test_run_cases_adds_optimized_mapped_with_checkpoint_modes(
     changed["residual_feature_mode"] = "base"
     with pytest.raises(ValueError, match="residual_feature_mode"):
         run_cases(**changed)
+
+
+def test_run_cases_supports_valid_mapper_backed_64_to_36_source_features(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runner_module, "create_dynamic_cache", lambda cache: cache)
+    observed: dict[str, Any] = {}
+
+    def apply_residual(base: Any, residual: Any, **kwargs: Any) -> Any:
+        observed["residual"] = residual
+        observed["source_layers"] = len(kwargs["source_cache"])
+        observed["feature_mode"] = kwargs["feature_mode"]
+        observed["artifact"] = kwargs["artifact"]
+        return base
+
+    monkeypatch.setattr(runner_module, "_apply_residual_to_base", apply_residual)
+    residual = SimpleNamespace(layers=36, heads=1, head_dim=1, input_dim=2)
+    tokenizer = _Tokenizer()
+    kwargs = _kwargs(tmp_path) | {
+        "source_model": _FakeModel(cache_offset=100.0, layers=64),
+        "target_model": _FakeModel(layers=36),
+        "source_tokenizer": tokenizer,
+        "target_tokenizer": tokenizer,
+        "mapper": _cross_depth_artifact(),
+        "source_rope": _IdentityRope(),
+        "target_rope": _IdentityRope(),
+        "residual": residual,
+        "residual_checkpoint_path": "/checkpoint.pt",
+        "residual_checkpoint_sha256": "d" * 64,
+        "residual_checkpoint_step": 12,
+        "residual_scale": 0.5,
+        "residual_base_mode": "ridge",
+        "residual_feature_mode": "mapper_source_base",
+    }
+
+    results = run_cases(**kwargs)
+
+    assert {row["variant"] for row in results} == set(REQUIRED_VARIANTS) | {
+        "optimized_mapped"
+    }
+    assert observed == {
+        "residual": residual,
+        "source_layers": 64,
+        "feature_mode": "mapper_source_base",
+        "artifact": kwargs["mapper"],
+    }
+    injected_cache_layers = {
+        call["cache_layers"]
+        for call in kwargs["target_model"].calls
+        if call["cache_position"] is not None
+    }
+    assert injected_cache_layers == {36}
+
+
+@pytest.mark.parametrize(
+    ("source", "target"),
+    [
+        (_FakeModel(layers=64, kv_heads=1), _FakeModel(layers=36, kv_heads=2)),
+        (_FakeModel(layers=64, head_dim=1), _FakeModel(layers=36, head_dim=2)),
+    ],
+)
+def test_cross_depth_rejects_incompatible_source_target_kv_geometry(
+    source: _FakeModel, target: _FakeModel
+) -> None:
+    residual = SimpleNamespace(layers=36, heads=1, head_dim=1, input_dim=1)
+
+    with pytest.raises(ValueError, match="KV heads and head_dim"):
+        runner_module._require_evaluation_compatibility(
+            source,
+            target,
+            mapper=_cross_depth_artifact(),
+            residual=residual,
+            source_model_id="source",
+            source_revision="a" * 40,
+            target_model_id="target",
+            target_revision="b" * 40,
+            residual_base_mode="ridge",
+            residual_feature_mode="base",
+        )
+
+
+def test_cross_depth_accepts_mapper_only_controls_and_rejects_incomplete_mapper() -> None:
+    source = _FakeModel(layers=64)
+    target = _FakeModel(layers=36)
+    residual = SimpleNamespace(layers=36, heads=1, head_dim=1, input_dim=1)
+    common = {
+        "source_model_id": "source",
+        "source_revision": "a" * 40,
+        "target_model_id": "target",
+        "target_revision": "b" * 40,
+        "residual_base_mode": "ridge",
+        "residual_feature_mode": "base",
+    }
+
+    source_shape, target_shape = runner_module._require_evaluation_compatibility(
+        source,
+        target,
+        mapper=_cross_depth_artifact(),
+        residual=None,
+        **common,
+    )
+    assert (source_shape.layers, target_shape.layers) == (64, 36)
+    with pytest.raises(ValueError, match="every target layer"):
+        runner_module._require_evaluation_compatibility(
+            source,
+            target,
+            mapper=_cross_depth_artifact(target_layers=35),
+            residual=residual,
+            **common,
+        )
+
+
+@pytest.mark.parametrize(
+    ("mapper", "error"),
+    [
+        (_cross_depth_artifact(heads=2), "mapper source KV heads"),
+        (_cross_depth_artifact(head_dim=2), "mapper head_dim"),
+    ],
+)
+def test_cross_depth_rejects_mapper_kv_geometry(
+    mapper: TransferMapArtifact, error: str
+) -> None:
+    with pytest.raises(ValueError, match=error):
+        runner_module._require_evaluation_compatibility(
+            _FakeModel(layers=64),
+            _FakeModel(layers=36),
+            mapper=mapper,
+            residual=SimpleNamespace(layers=36, heads=1, head_dim=1, input_dim=1),
+            source_model_id="source",
+            source_revision="a" * 40,
+            target_model_id="target",
+            target_revision="b" * 40,
+            residual_base_mode="ridge",
+            residual_feature_mode="base",
+        )
+
+
+def test_cross_depth_rejects_residual_target_geometry() -> None:
+    with pytest.raises(ValueError, match="residual layers"):
+        runner_module._require_evaluation_compatibility(
+            _FakeModel(layers=64),
+            _FakeModel(layers=36),
+            mapper=_cross_depth_artifact(),
+            residual=SimpleNamespace(layers=64, heads=1, head_dim=1, input_dim=1),
+            source_model_id="source",
+            source_revision="a" * 40,
+            target_model_id="target",
+            target_revision="b" * 40,
+            residual_base_mode="ridge",
+            residual_feature_mode="base",
+        )
+
+
+def test_run_cases_rejects_source_target_token_id_mismatch(tmp_path: Path) -> None:
+    class DifferentTokenizer(_Tokenizer):
+        @staticmethod
+        def encode(text: str, *, add_special_tokens: bool) -> list[int]:
+            return [token + 1 for token in _Tokenizer.encode(text, add_special_tokens=add_special_tokens)]
+
+    kwargs = _kwargs(tmp_path)
+    kwargs["target_tokenizer"] = DifferentTokenizer()
+
+    with pytest.raises(ValueError, match="raw token IDs differ"):
+        run_cases(**kwargs)
 
 
 def test_cli_writes_report_with_stubbed_pipeline(
