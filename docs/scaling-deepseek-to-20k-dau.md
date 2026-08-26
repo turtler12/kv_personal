@@ -1,12 +1,42 @@
 # Scaling DeepSeek inference to 20,000 daily users
 
+> **Implementation status, 2026-08-26:** the repository-side control plane described here is now implemented. It is not yet a live three-cell deployment. Managed PostgreSQL, Redis, S3-compatible storage, private networking, and the two additional 8xH100 nodes still need real credentials, endpoints, migrations, and acceptance testing.
+
+## What is implemented now
+
+The software implementation in the `inference` repository now includes:
+
+- a shared multi-cell runtime with pooled asynchronous HTTP transport, least-outstanding-work routing, circuit breakers, draining support, and strict per-cell leases;
+- Redis-backed, crash-expiring admission leases for per-key and per-tenant concurrency, request rate, token rate, aggregate model work, and capacity shared across API replicas and queue workers;
+- one shared capacity path for the OpenAI-compatible developer API, Playground, product chat, the Node application proxy, and queued inference, with reserve-and-settle billing on the metered surfaces;
+- transactional reserve-and-settle billing with exact-once settlement guards and a transactional outbox;
+- PostgreSQL engine, pool, migration, and readiness support;
+- dedicated parallel queue workers with ownership leases, heartbeats, expired-work reclaim, PostgreSQL `SKIP LOCKED`, tenant rotation, retry ownership guards, outstanding-job caps, and shared inference admission;
+- AES-GCM encrypted large queue results in local development or S3-compatible production storage, authenticated retrieval, retention metadata, and purge tooling;
+- liveness and capacity-aware readiness, protected Prometheus-compatible inference metrics, load-test acceptance thresholds, systemd cell and worker units, and a production-shaped three-replica control-plane template behind a streaming HAProxy edge; and
+- a node bring-up, drain, rollback, and canary runbook in `ops/deepseek-multi-cell-runbook.md`.
+
+The implementation deliberately does not invent infrastructure credentials or claim live validation. A real Redis server, PostgreSQL server, object bucket, private network, and the two future GPU nodes were unavailable on the implementation machine. The live acceptance workflow remains mandatory.
+
+### What three 8xH100 nodes provide
+
+Using the retained per-node benchmark as an additive planning ceiling, three identical cells provide approximately:
+
+| Capacity view | Three nodes | At 70% target utilization | After losing one node, raw |
+|---|---:|---:|---:|
+| Prompt-only throughput | 106,290 tokens/s | 74,403 tokens/s | 70,860 tokens/s |
+| Output-only throughput | 29,766 tokens/s | 20,836 tokens/s | 19,844 tokens/s |
+| Configured concurrent sequences | 384 | 269 equivalent at 70% | 256 |
+
+These prompt and output maxima came from separate saturated tests and are not simultaneously achievable. Mixed traffic must use the additive service-time formula below. Three nodes are a strong initial fleet and remove the single-host failure mode, but they do **not** certify the document's base scenario, which estimates four cells at peak and five with one-cell failure tolerance. Production token distributions and a mixed load test decide whether the third node is sufficient or an overflow/fourth cell is needed.
+
 ## Executive recommendation
 
 Do not size this system from daily active users alone. Size it from the peak arrival rates of prompt and output tokens. At 20,000 users per day, the existing 8xH100 deployment may be sufficient for a light workload, while a heavy workload could require more than 20 equivalent fleets.
 
 ### Scope and interpretation
 
-This is a planning document only. It does not propose making scaling changes before the workload and product decisions below are confirmed. It interprets “20,000 users per day” as 20,000 daily active end users across every DeepSeek-backed surface in this repository, including application chat, Playground, the public developer API, and queued inference. If the target instead means 20,000 API customers, companies, registered accounts, or total requests per day, the capacity result changes materially.
+This document began as a planning document and now also records the implemented repository-side foundation. Live infrastructure changes still wait for the workload and product decisions below and for operator-approved node access. It interprets “20,000 users per day” as 20,000 daily active end users across every DeepSeek-backed surface in this repository, including application chat, Playground, the public developer API, and queued inference. If the target instead means 20,000 API customers, companies, registered accounts, or total requests per day, the capacity result changes materially.
 
 The request did not specify requests per user, token-length distributions, cache hit rate, streaming share and duration, geographic peak shape, SLOs, jurisdictions, or whether managed overflow may serve the same model identity. The light, base, and heavy cases below are explicit planning assumptions, not predictions. The model-cell anchor is the repository's current DeepSeek V4 Flash 8xH100 deployment and retained benchmark. Production measurements must replace every assumed workload input before GPU purchasing.
 
@@ -46,9 +76,9 @@ The main change is deployment granularity. These should not all become independe
 
 The executor should not pull the “top job” from a global queue. The scheduler should assign work to a model cell, and vLLM should schedule and batch the admitted sequences within that cell.
 
-## Current system assessment
+## Baseline system assessment before this implementation
 
-The repository has useful production primitives, but it cannot safely scale out in its current form.
+The repository had useful production primitives, but could not safely scale out before the implementation summarized above. This section is retained as the baseline and rationale for the changes.
 
 ### What is already strong
 
@@ -59,7 +89,7 @@ The repository has useful production primitives, but it cannot safely scale out 
 - Queued jobs have durable states, atomic conditional claiming, retry backoff, cancellation, and batch grouping (`backend/src/chat_backend/queued_inference.py`).
 - The model endpoint is currently private and reached through a restricted tunnel rather than exposed publicly (`ops/README.md`).
 
-### Scaling blockers
+### Baseline scaling blockers
 
 1. **SQLite is the production state store.** It serializes writes, prevents safe horizontal application scaling, and requires stopping services for deployment migrations. `ops/deploy-ingomoney` explicitly rejects non-SQLite migration targets.
 2. **Admission is process-local, model-only, and not shared by every inference path.** `ApiConcurrencyLimiter` is an in-memory counter used by the public OpenAI-compatible route. Multiple gateway processes would each admit up to the full model limit, while Playground, application chat, queued inference, and the Node chat proxy do not all pass through that limiter. The documented per-key, per-company, and RPM settings are deprecated and not enforced.
@@ -356,6 +386,21 @@ That final point differs from the current SQLite deployment rollback. Once horiz
 
 **Exit gate:** the system meets the paid SLO during one-cell loss at forecast normal load and degrades with bounded 429s at forecast peak.
 
+### Two-node onboarding checklist for the next operator session
+
+When SSH access to the two new 8xH100 nodes is available:
+
+1. Verify the audited access path, private IPs, hostnames, Ubuntu/CUDA/driver versions, all eight H100s, disk capacity, and clock synchronization on both nodes.
+2. Install the `inference` service user, model/cache directories, container/runtime prerequisites, `ops/deepseek-cell.service`, and a secret-managed copy of `ops/multi-cell.env.example`.
+3. Assign unique cell IDs and private endpoints, provision unique vLLM API credentials, and keep the measured TP2/DP4, expert-parallel, FP8 KV-cache, prefix-cache, and DSpark settings unless a new benchmark explicitly approves a change. vLLM 0.25.0 must not receive the rejected concurrent partial-prefill flags.
+4. Start one new cell at a time. Verify all GPUs are visible, systemd stays healthy, the expected model appears at `/v1/models`, a short non-streaming completion works, and a streaming completion reports usage.
+5. Run `ops/load_test_inference.py` directly against each private cell with low concurrency, then the retained prompt and output profiles. Compare errors, TTFT, latency, tokens/s, memory, and preemptions with the accepted node.
+6. Populate `API_MODEL_CELLS_JSON` with all three private cells, their public and upstream model IDs, credentials, weights, and `max_concurrent` values. Keep `RUNTIME_REPLICA_COUNT=3` and Redis admission enabled before starting multiple API replicas.
+7. Configure managed PostgreSQL, Redis, and S3-compatible result storage, run `alembic upgrade head` once, then launch the migration, API, edge, and queue-worker services from `ops/control-plane.compose.yaml` or the production orchestrator equivalent.
+8. Exercise authenticated developer streaming and non-streaming requests, Playground, product chat, one queued job, one queued batch, encrypted result retrieval, metrics authentication, billing settlement, idempotent replay, and reconciliation through the real edge.
+9. Run a gradual three-cell canary, then drain and stop one cell. Confirm new work moves to the remaining cells, existing streams finish, no capacity lease exceeds a cell limit, no duplicate queue execution or debit occurs, and readiness/alerts change as expected.
+10. Do not open 20,000-user traffic until the mixed-load, failure, billing, and rollback gates below pass with observed production-like token distributions.
+
 ### Phase 3: launch 20,000-user capacity gradually
 
 Use staged traffic gates such as 1%, 5%, 20%, 50%, and 100%. At each gate, hold long enough to observe a full daily peak. Stop automatically on SLO burn, billing mismatch, sustained rejection, queue deadline risk, or budget overrun.
@@ -376,26 +421,28 @@ Add a broker such as SQS, Pub/Sub, or Kafka only when PostgreSQL queue contentio
 
 ### Current validation status
 
-The repository's real production validation command, `./ops/validate-production`, passed on 2026-08-25 with the planning document present: 24 frontend test files and 126 frontend tests passed, the production frontend built, 188 backend tests passed, and backend lint and formatting checks passed. This confirms the planning-only change leaves the current project's tested public application, API, billing, queue, migration, and build workflows intact.
+The repository's real production validation command, `./ops/validate-production`, passed on 2026-08-26 after the scaling implementation. It built the production frontend, passed **25 frontend test files and 138 frontend tests**, passed **287 backend tests**, and passed lint and formatting checks across **106 Python files**. Two regressions found by this workflow were fixed before the final pass: the Vite app proxy test still expected direct model access after inference authority moved to the backend, and developer API fakes still bypassed the new shared runtime. The corrected tests now exercise the implemented boundary.
 
-Read-only and unauthenticated checks through the deployed public boundary also passed for the current system on 2026-08-25:
+The following representative acceptance evidence was exercised through the project's public interfaces and integration boundaries with deterministic upstreams:
 
-| Surface and integration boundary | Deployed request | Observed behavior |
-|---|---|---|
-| Public website | `GET /` | HTTP 200 HTML |
-| Product application | `GET /ingomoney/` | HTTP 200 HTML |
-| Application health | `GET /ingomoney/api/v1/health` | HTTP 200 `{"status":"ok"}` |
-| Developer model catalog | `GET /v1/models` without a key | OpenAI-compatible HTTP 401 |
-| Developer immediate inference | `POST /v1/chat/completions` without a key | OpenAI-compatible HTTP 401 before inference |
-| Playground catalog and inference | `GET .../playground/models` and `POST .../playground/chat/completions` without a session | HTTP 401 under `/ingomoney/api/v1` |
-| Queued inference | `GET /ingomoney/api/v1/queued-inference` without credentials | HTTP 401 |
-| Application chat | `GET /ingomoney/api/v1/chat/conversations` without a session | HTTP 401 |
+| Surface or boundary | Observed behavior |
+|---|---|
+| Node/Vite product proxy `POST /api/chat` | Authenticates against the backend and forwards the full prompt to the backend Playground completion route, not directly to a model cell |
+| OpenAI-compatible `POST /v1/chat/completions` | Non-streaming and SSE streaming requests pass shared admission, preserve public model identity, meter reported usage, settle billing, and release leases |
+| Per-key RPM and model capacity | The second request above a one-RPM limit receives 429; a saturated shared model lease receives 429 without reaching the upstream and triggers the configured capacity alert |
+| Product chat and Playground | Authenticated requests use the shared runtime, canonical model aliases, cell metrics, and fail-closed capacity behavior |
+| Queued inference | Lease reclaim, heartbeat, ownership loss, tenant fairness, shared admission, PostgreSQL claim behavior, encrypted object results, and guarded settlement paths pass |
+| Readiness and health loop | Active authenticated `/models` probes open and close router circuits; `/api/v1/ready` returns unavailable when no cell is routable |
+| Internal metrics | The Prometheus-compatible endpoint is bearer protected and reports admissions, rejections, streams, TTFT, latency, tokens, and per-cell state |
+| Database migrations | A fresh scratch database completed `alembic upgrade head`, `downgrade base`, and a second `upgrade head`, reaching the single current head |
 
-The corresponding unprefixed `/api/v1` application, Playground, chat, and queue routes returned HTTP 404, confirming that those surfaces are deployed only under the product prefix while the developer API is intentionally rooted at `/v1`. These observations validate edge routing, route ownership, and fail-closed authentication across every current inference surface. They also confirm the plan's health-check gap: the public health response reports only application/database health and does not demonstrate DeepSeek cell readiness or available capacity.
+The dependency-light load tool was also exercised through a real local HTTP/SSE socket boundary with 12 requests at concurrency 3. It observed 12 successes, zero errors, and passed its configured RPS, p95 latency, and p95 TTFT gates. That test validates the client, streaming parser, and threshold enforcement. Its local upstream is synthetic, so its approximately 617 requests/s and 0.016-second p95 are **not** GPU capacity measurements.
 
-This interface coverage does not imply queued execution is batched. The batch submission API currently expands work into jobs that the single queue worker processes sequentially. vLLM may continuously batch admitted model sequences internally, but that is separate from true multi-job queue dispatch and separate from the target plan's parallel tenant-fair workers.
+For baseline routing evidence, read-only unauthenticated checks through the deployed boundary on 2026-08-25 returned HTTP 200 for the public site, product app, and application health, OpenAI-compatible HTTP 401 for the developer catalog and completion routes, HTTP 401 for prefixed Playground, queue, and application-chat routes, and HTTP 404 for their intentionally absent unprefixed forms. Those observations predate deployment of this implementation and do not validate its live dependencies.
 
-It does **not** prove the target architecture can serve 20,000 daily users. That acceptance result is intentionally blocked because the target architecture has not been implemented, representative production workload distributions are not yet available, additional GPU cells and shared PostgreSQL/Redis infrastructure do not exist in this repository, and running a 20,000-user load against the live single-cell service would be unsafe. The phased load and failure test below is the required acceptance path after those prerequisites exist.
+Queue “batch” submission now expands into independently leased jobs that dedicated workers can process concurrently and fairly. It is not one fused tensor batch. vLLM still performs continuous batching among admitted sequences inside each model cell.
+
+This evidence does **not** prove the system can serve 20,000 daily users. The repository-side architecture is implemented, but the real acceptance path is blocked until managed PostgreSQL, Redis, S3-compatible storage, private networking, representative workload distributions, and the two additional GPU cells are available. Docker Compose semantic validation was also unavailable on the implementation machine because Docker is not installed. The phased real-edge load, cell-loss, billing-reconciliation, and rollback tests below remain mandatory before launch.
 
 The launch load test must use the real public API, real PostgreSQL and Redis, the real router, and production-like model cells. It should include:
 
