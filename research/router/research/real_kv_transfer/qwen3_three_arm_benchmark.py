@@ -1,9 +1,10 @@
 # pyright: reportMissingImports=false
-"""Three-arm Qwen3 prompt benchmark for native and mapped KV transfer.
+"""Qwen3 prompt benchmark for native, mapped, and residual KV transfer.
 
 Compares matched prompts across:
   * 8B native on the target GPU
   * 32B-to-8B mapped KV transfer with 32B prefill on source GPU and 8B decode on target GPU
+  * optional 32B-to-8B ridge+residual KV transfer using a trained residual checkpoint
   * 32B native on the source GPU
 
 The CLI is intentionally GPU-runner friendly but testable without CUDA by keeping
@@ -28,8 +29,10 @@ from .config import load_config
 from .mapper import load_mapper_artifact, map_source_cache_to_target_cache, normalise_cache_layers
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
 from .residual_rollout import (
+    _apply_residual_to_base,
     _cache_to_device,
     _source_cache_rope_for_device,
+    load_residual_for_inference,
     mapper_provenance,
 )
 
@@ -207,6 +210,91 @@ def _enforce_token_id_parity(source_ids: Any, target_ids: Any) -> None:
         )
 
 
+def _config_int(model: Any, name: str) -> int | None:
+    value = getattr(getattr(model, "config", None), name, None)
+    return None if value is None else int(value)
+
+
+def _target_geometry(target_model: Any, mapper: Any) -> dict[str, int]:
+    layer_maps = tuple(getattr(mapper, "layer_maps"))
+    if not layer_maps:
+        raise ValueError("mapper must contain at least one target layer map")
+    mapper_heads = {int(layer.kv_heads) for layer in layer_maps}
+    if len(mapper_heads) != 1:
+        raise ValueError("mapper target KV head counts differ across layers")
+    config_layers = _config_int(target_model, "num_hidden_layers")
+    config_heads = _config_int(target_model, "num_key_value_heads")
+    config_head_dim = _config_int(target_model, "head_dim")
+    hidden_size = _config_int(target_model, "hidden_size")
+    attention_heads = _config_int(target_model, "num_attention_heads")
+    if config_head_dim is None and hidden_size is not None and attention_heads:
+        config_head_dim = hidden_size // attention_heads
+    layers = config_layers if config_layers is not None else len(layer_maps)
+    heads = config_heads if config_heads is not None else next(iter(mapper_heads))
+    mapper_head_dim = int(getattr(mapper, "head_dim"))
+    head_dim = config_head_dim if config_head_dim is not None else mapper_head_dim
+    if layers != len(layer_maps):
+        raise ValueError(
+            f"mapper layer count {len(layer_maps)} does not match target config layers {layers}"
+        )
+    if heads != next(iter(mapper_heads)):
+        raise ValueError(
+            f"mapper KV heads {next(iter(mapper_heads))} do not match target config KV heads {heads}"
+        )
+    if mapper_head_dim != head_dim:
+        raise ValueError(
+            f"mapper head_dim {mapper_head_dim} does not match target config head_dim {head_dim}"
+        )
+    return {"layers": layers, "heads": heads, "head_dim": head_dim}
+
+
+def _expected_residual_input_dim(feature_mode: str, head_dim: int) -> int:
+    if feature_mode == "source_base":
+        return 2 * head_dim
+    return head_dim
+
+
+def _validate_residual_checkpoint_metadata(
+    metadata: dict[str, Any],
+    *,
+    target_model: Any,
+    mapper: Any,
+) -> None:
+    """Fail fast when a residual checkpoint cannot safely decorate ridge caches."""
+
+    architecture = metadata.get("architecture")
+    if not isinstance(architecture, dict):
+        raise ValueError("residual checkpoint is missing architecture metadata")
+    required = {"kind", "layers", "heads", "head_dim", "rank"}
+    if not required.issubset(architecture):
+        raise ValueError("residual checkpoint architecture metadata is incomplete")
+    if architecture["kind"] not in {"linear", "quadratic", "mlp"}:
+        raise ValueError("residual checkpoint architecture kind is unsupported")
+    rank = int(architecture["rank"])
+    if rank <= 0:
+        raise ValueError("residual checkpoint rank must be positive")
+    if metadata.get("base_mode") != "ridge":
+        raise ValueError("residual checkpoint must use base_mode='ridge' for this benchmark")
+    feature_mode = metadata.get("feature_mode", "base")
+    deployable_features = {"base", "source", "source_minus_base", "source_base"}
+    if feature_mode not in deployable_features:
+        raise ValueError(f"residual checkpoint feature_mode {feature_mode!r} is not deployable")
+    expected = _target_geometry(target_model, mapper)
+    for field in ("layers", "heads", "head_dim"):
+        if int(architecture[field]) != expected[field]:
+            raise ValueError(
+                f"residual checkpoint architecture {field}={architecture[field]} "
+                f"does not match target {field}={expected[field]}"
+            )
+    input_dim = int(architecture.get("input_dim", architecture["head_dim"]))
+    expected_input_dim = _expected_residual_input_dim(feature_mode, expected["head_dim"])
+    if input_dim != expected_input_dim:
+        raise ValueError(
+            f"residual checkpoint input_dim={input_dim} does not match "
+            f"feature_mode={feature_mode!r} expected input_dim={expected_input_dim}"
+        )
+
+
 def _greedy_from_cache(
     model: Any,
     tokenizer: Any,
@@ -272,6 +360,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     source.model.eval().requires_grad_(False)
     target.model.eval().requires_grad_(False)
     mapper = load_mapper_artifact(args.mapper, device=target_device, dtype=getattr(torch, "bfloat16" if dtype in {"bf16", "bfloat16"} else "float32"))
+    mapper_metadata = mapper_provenance(args.mapper)
+    residual = None
+    residual_metadata: dict[str, Any] | None = None
+    if args.residual_checkpoint is not None:
+        residual, residual_metadata = load_residual_for_inference(
+            args.residual_checkpoint,
+            torch=torch,
+            device=target_device,
+            dtype=torch.float32,
+            base_mode="ridge",
+            mapper_digest=mapper_metadata["mapper_digest"],
+            residual_scale=args.residual_scale,
+        )
+        _validate_residual_checkpoint_metadata(
+            residual_metadata,
+            target_model=target.model,
+            mapper=mapper,
+        )
     source_rope = QwenRotaryAdapter(source.model)
     target_rope = QwenRotaryAdapter(target.model)
     mapping_source_rope = _source_cache_rope_for_device(
@@ -303,15 +409,48 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             generated, mapped_text, _past, first_phase, decode_phase = _greedy_from_cache(target.model, target.tokenizer, target_ids, max_new_tokens=args.max_new_tokens, past_key_values=mapped_runtime_cache, torch=torch, stop_at_eos=args.stop_at_eos)
             mapped_total = source_prefill_phase.wall_ms + map_phase.wall_ms + first_phase.wall_ms + decode_phase.wall_ms
             mapped = ArmResult("32b_to_8b_mapped", prompt_index, repetition, _sha256_text(prompt), _sha256_tokens(target_ids[0].tolist()), int(target_ids.shape[-1]), len(generated), mapped_text, _sha256_text(mapped_text), mapped_text == native8.output_text, mapped_text == native32.output_text, source_prefill_phase.wall_ms + map_phase.wall_ms + first_phase.wall_ms, (max(0, len(generated) - 1) / (decode_phase.wall_ms / 1000.0)) if decode_phase.wall_ms > 0 else math.inf, mapped_total, {"source_prefill": source_prefill_phase, "cache_transfer_and_map": map_phase, "first_decode": first_phase, "remaining_decode": decode_phase}, _cuda_peak_bytes(torch, [source_device, target_device]), _cache_nbytes(source_prefill.past_key_values))
+            residual_result = None
+            if residual is not None and residual_metadata is not None:
+                residual_cache, residual_phase = _measure(
+                    lambda: _apply_residual_to_base(
+                        mapped_cache,
+                        residual,
+                        positions=positions,
+                        base_mode="ridge",
+                        source_rope=mapping_source_rope,
+                        target_rope=target_rope,
+                        source_cache=source_cache_on_target,
+                        target_cache=None,
+                        feature_mode=residual_metadata["feature_mode"],
+                    ),
+                    torch=torch,
+                    devices=[source_device, target_device],
+                    name="residual_application",
+                )
+                residual_runtime_cache = create_dynamic_cache(
+                    tuple((layer.keys, layer.values) for layer in residual_cache)
+                )
+                residual_generated, residual_text, _past, residual_first_phase, residual_decode_phase = _greedy_from_cache(target.model, target.tokenizer, target_ids, max_new_tokens=args.max_new_tokens, past_key_values=residual_runtime_cache, torch=torch, stop_at_eos=args.stop_at_eos)
+                residual_total = source_prefill_phase.wall_ms + map_phase.wall_ms + residual_phase.wall_ms + residual_first_phase.wall_ms + residual_decode_phase.wall_ms
+                residual_result = ArmResult("32b_to_8b_ridge_residual", prompt_index, repetition, _sha256_text(prompt), _sha256_tokens(target_ids[0].tolist()), int(target_ids.shape[-1]), len(residual_generated), residual_text, _sha256_text(residual_text), residual_text == native8.output_text, residual_text == native32.output_text, source_prefill_phase.wall_ms + map_phase.wall_ms + residual_phase.wall_ms + residual_first_phase.wall_ms, (max(0, len(residual_generated) - 1) / (residual_decode_phase.wall_ms / 1000.0)) if residual_decode_phase.wall_ms > 0 else math.inf, residual_total, {"source_prefill": source_prefill_phase, "cache_transfer_and_map": map_phase, "residual_application": residual_phase, "first_decode": residual_first_phase, "remaining_decode": residual_decode_phase}, _cuda_peak_bytes(torch, [source_device, target_device]), _cache_nbytes(source_prefill.past_key_values))
             if repetition >= 0:
-                rows.extend([native8.to_dict(), mapped.to_dict(), native32.to_dict()])
+                batch = [native8.to_dict(), mapped.to_dict()]
+                if residual_result is not None:
+                    batch.append(residual_result.to_dict())
+                batch.append(native32.to_dict())
+                rows.extend(batch)
             write_json_atomic(args.output, {"schema_version": "qwen3-three-arm-cli-benchmark/v1", "status": "running", "results": rows})
     payload = {
         "schema_version": "qwen3-three-arm-cli-benchmark/v1",
         "status": "complete",
         "config": str(args.config),
-        "mapper": mapper_provenance(args.mapper),
+        "mapper": mapper_metadata,
         "mapper_size_bytes": args.mapper.stat().st_size,
+        "residual_checkpoint": None if args.residual_checkpoint is None else {
+            "path": str(args.residual_checkpoint),
+            "sha256": sha256_file(args.residual_checkpoint),
+            "metadata": residual_metadata,
+        },
         "source_device": source_device,
         "target_device": target_device,
         "dtype": dtype,
@@ -339,6 +478,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/kv-transfer/qwen3-32b-to-8b.yaml"))
     parser.add_argument("--mapper", type=Path, required=True)
+    parser.add_argument(
+        "--residual-checkpoint",
+        type=Path,
+        help="Optional trained ridge-base residual checkpoint to add a fourth ridge+residual arm.",
+    )
+    parser.add_argument(
+        "--residual-scale",
+        type=float,
+        default=None,
+        help="Override the residual scale stored in --residual-checkpoint.",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--prompt", action="append", help="Prompt text. Repeatable.")
     parser.add_argument("--prompts-file", type=Path, help="UTF-8 file with one prompt per non-empty line.")
@@ -357,6 +507,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--max-new-tokens must be positive")
     if args.warmups < 0:
         parser.error("--warmups must be non-negative")
+    if args.residual_scale is not None and args.residual_scale < 0:
+        parser.error("--residual-scale must be non-negative")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     return args
 

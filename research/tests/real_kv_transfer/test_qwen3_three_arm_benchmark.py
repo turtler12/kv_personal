@@ -12,12 +12,14 @@ from router.research.real_kv_transfer.qwen3_three_arm_benchmark import (
     PhaseMeasurement,
     _cache_nbytes,
     _enforce_token_id_parity,
+    _expected_residual_input_dim,
     _greedy_from_cache,
     _load_prompts,
     _measure,
     _prefill_step,
     _sha256_text,
     _sha256_tokens,
+    _validate_residual_checkpoint_metadata,
     parse_args,
 )
 
@@ -37,6 +39,44 @@ class _FakeTensor:
 
     def element_size(self) -> int:
         return self._element_size
+
+
+class _FakeLayerMap:
+    def __init__(self, kv_heads: int) -> None:
+        self.kv_heads = kv_heads
+
+
+def _fake_target_model(*, layers: int = 2, heads: int = 4, head_dim: int = 8) -> types.SimpleNamespace:
+    return types.SimpleNamespace(
+        config=types.SimpleNamespace(
+            num_hidden_layers=layers,
+            num_key_value_heads=heads,
+            head_dim=head_dim,
+        )
+    )
+
+
+def _fake_mapper(*, layers: int = 2, heads: int = 4, head_dim: int = 8) -> types.SimpleNamespace:
+    return types.SimpleNamespace(
+        layer_maps=tuple(_FakeLayerMap(heads) for _ in range(layers)),
+        head_dim=head_dim,
+    )
+
+
+def _valid_residual_metadata(**overrides: object) -> dict[str, object]:
+    payload: dict[str, object] = {
+        "base_mode": "ridge",
+        "feature_mode": "base",
+        "architecture": {
+            "kind": "linear",
+            "layers": 2,
+            "heads": 4,
+            "head_dim": 8,
+            "rank": 2,
+        },
+    }
+    payload.update(overrides)
+    return payload
 
 
 def test_prefill_step_materializes_only_last_token_logits() -> None:
@@ -62,6 +102,8 @@ def test_parse_args_defaults_to_split_cuda_devices_and_qwen_campaign(tmp_path: P
     assert args.repetitions == 1
     assert args.warmups == 1
     assert args.stop_at_eos is False
+    assert args.residual_checkpoint is None
+    assert args.residual_scale is None
 
 
 def test_parse_args_accepts_stop_at_eos_and_zero_warmups(tmp_path: Path) -> None:
@@ -81,6 +123,45 @@ def test_parse_args_accepts_stop_at_eos_and_zero_warmups(tmp_path: Path) -> None
 
     assert args.warmups == 0
     assert args.stop_at_eos is True
+
+
+def test_parse_args_accepts_residual_checkpoint_and_scale(tmp_path: Path) -> None:
+    out = tmp_path / "out.json"
+    checkpoint = tmp_path / "residual.pt"
+
+    args = parse_args([
+        "--mapper",
+        "mapper.pt",
+        "--residual-checkpoint",
+        str(checkpoint),
+        "--residual-scale",
+        "0.25",
+        "--output",
+        str(out),
+        "--prompt",
+        "hello",
+    ])
+
+    assert args.residual_checkpoint == checkpoint
+    assert args.residual_scale == pytest.approx(0.25)
+
+
+def test_parse_args_rejects_negative_residual_scale(tmp_path: Path) -> None:
+    out = tmp_path / "out.json"
+
+    with pytest.raises(SystemExit):
+        parse_args([
+            "--mapper",
+            "mapper.pt",
+            "--residual-checkpoint",
+            "residual.pt",
+            "--residual-scale",
+            "-1",
+            "--output",
+            str(out),
+            "--prompt",
+            "hello",
+        ])
 
 
 def test_load_prompts_combines_prefix_inline_and_file(tmp_path: Path) -> None:
@@ -161,6 +242,117 @@ def test_arm_result_serializes_quality_and_cost_fields() -> None:
     assert payload["phases"]["prefill"]["source_gpu_ms"] == 4.0
     assert payload["peak_vram_bytes"] == {"cuda:0": 123}
     assert payload["transferred_cache_bytes"] == 456
+
+
+def test_arm_result_serializes_residual_application_phase() -> None:
+    result = ArmResult(
+        arm="32b_to_8b_ridge_residual",
+        prompt_index=0,
+        repetition=0,
+        prompt_text_sha256=_sha256_text("prompt"),
+        prompt_token_sha256=_sha256_tokens([1, 2, 3]),
+        prompt_tokens=3,
+        generated_tokens=2,
+        output_text="answer",
+        output_text_sha256=_sha256_text("answer"),
+        exact_output_match_8b_native=True,
+        exact_output_match_32b_native=False,
+        ttft_ms=13.0,
+        decode_tokens_per_sec=20.0,
+        total_latency_ms=60.0,
+        phases={
+            "cache_transfer_and_map": PhaseMeasurement("cache_transfer_and_map", 5.0),
+            "residual_application": PhaseMeasurement(
+                "residual_application",
+                3.0,
+                source_gpu_ms=1.0,
+                target_gpu_ms=2.0,
+            ),
+        },
+        peak_vram_bytes={"cuda:0": 123, "cuda:1": 456},
+        transferred_cache_bytes=789,
+    )
+
+    payload = result.to_dict()
+
+    assert payload["arm"] == "32b_to_8b_ridge_residual"
+    assert payload["phases"]["residual_application"] == {
+        "wall_ms": 3.0,
+        "source_gpu_ms": 1.0,
+        "target_gpu_ms": 2.0,
+    }
+
+
+def test_validate_residual_checkpoint_metadata_accepts_matching_ridge_base() -> None:
+    _validate_residual_checkpoint_metadata(
+        _valid_residual_metadata(),
+        target_model=_fake_target_model(),
+        mapper=_fake_mapper(),
+    )
+
+
+def test_validate_residual_checkpoint_metadata_accepts_source_base_input_width() -> None:
+    metadata = _valid_residual_metadata(
+        feature_mode="source_base",
+        architecture={
+            "kind": "mlp",
+            "layers": 2,
+            "heads": 4,
+            "head_dim": 8,
+            "input_dim": 16,
+            "rank": 3,
+        },
+    )
+
+    _validate_residual_checkpoint_metadata(
+        metadata,
+        target_model=_fake_target_model(),
+        mapper=_fake_mapper(),
+    )
+
+
+@pytest.mark.parametrize(
+    ("metadata", "message"),
+    [
+        (_valid_residual_metadata(base_mode="direct"), "base_mode='ridge'"),
+        (_valid_residual_metadata(feature_mode="oracle_residual"), "not deployable"),
+        (
+            _valid_residual_metadata(
+                architecture={"kind": "linear", "layers": 2, "heads": 4, "head_dim": 8, "rank": 0}
+            ),
+            "rank must be positive",
+        ),
+        (
+            _valid_residual_metadata(
+                architecture={"kind": "linear", "layers": 3, "heads": 4, "head_dim": 8, "rank": 2}
+            ),
+            "layers=3",
+        ),
+        (
+            _valid_residual_metadata(
+                feature_mode="source_base",
+                architecture={"kind": "linear", "layers": 2, "heads": 4, "head_dim": 8, "rank": 2},
+            ),
+            "input_dim=8",
+        ),
+    ],
+)
+def test_validate_residual_checkpoint_metadata_rejects_incompatible_checkpoints(
+    metadata: dict[str, object], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        _validate_residual_checkpoint_metadata(
+            metadata,
+            target_model=_fake_target_model(),
+            mapper=_fake_mapper(),
+        )
+
+
+def test_expected_residual_input_dim_tracks_feature_width() -> None:
+    assert _expected_residual_input_dim("base", 8) == 8
+    assert _expected_residual_input_dim("source", 8) == 8
+    assert _expected_residual_input_dim("source_minus_base", 8) == 8
+    assert _expected_residual_input_dim("source_base", 8) == 16
 
 
 def test_greedy_from_cache_uses_fake_model_deterministically() -> None:
