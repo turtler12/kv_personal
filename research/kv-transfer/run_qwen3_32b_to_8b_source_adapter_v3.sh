@@ -243,7 +243,8 @@ parent_round() {
 }
 
 make_plan() {
-  local round="$1" round_root="$RESULT_ROOT/rounds/$round" parent="" args=()
+  local round="$1" parent="" args=()
+  local round_root="$RESULT_ROOT/rounds/$round"
   mkdir -p "$round_root"
   if [[ "$round" != architecture ]]; then
     parent="$(parent_round "$round")" || fail plan "unknown_round:$round"
@@ -251,7 +252,7 @@ make_plan() {
     args+=(--parents "$RESULT_ROOT/rounds/$parent/promotion.json")
   fi
   python3 "$VALIDATOR" --protocol "$PROTOCOL" --windows "$WINDOWS" plan \
-    --round "$round" "${args[@]}" --output "$round_root/plan.json" >/dev/null
+    --round "$round" ${args[@]+"${args[@]}"} --output "$round_root/plan.json" >/dev/null
   cat "$round_root/plan.json"
 }
 
@@ -296,7 +297,7 @@ verify_generated_manifest() {
   for path in "${prior_paths[@]}"; do args+=(--prior "$path"); done
   if [[ -f "$frozen" ]]; then args+=(--frozen "$frozen"); fi
   python3 "$VALIDATOR" --protocol "$PROTOCOL" --windows "$WINDOWS" verify-manifest \
-    --window "$window" --generated "$generated" "${args[@]}" >/dev/null
+    --window "$window" --generated "$generated" ${args[@]+"${args[@]}"} >/dev/null
   if [[ ! -f "$frozen" ]]; then
     mkdir -p "$(dirname "$frozen")"
     cp "$generated" "$frozen.tmp"
@@ -365,7 +366,7 @@ run_training_round() {
         --batch-size 1 --lr 3e-4 --lr-schedule cosine --min-lr 3e-5 --warmup-steps 12 \
         --weight-decay 0 --eval-every 12 --save-every 12 --seed 20260826 \
         --source-device cuda:0 --target-device cuda:1 --local-files-only \
-        "${resume_args[@]}" 2>&1 | tee -a "$arm_dir/train.log"
+        ${resume_args[@]+"${resume_args[@]}"} 2>&1 | tee -a "$arm_dir/train.log"
     )
     require_file "$arm_dir/checkpoint.pt"
     require_file "$arm_dir/sample_manifest.json"
