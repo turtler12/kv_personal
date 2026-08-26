@@ -1,0 +1,160 @@
+{
+  "arms": [
+    {
+      "better_than_ridge_samples": 8,
+      "feature_mode": "base",
+      "finite": true,
+      "id": "A1-linear-native",
+      "native_8b_anchor_change_percent": -8.459483526268922,
+      "native_8b_anchor_kl": 0.313720703125,
+      "native_8b_anchor_weight": 0.0,
+      "rank": 8,
+      "residual_kind": "linear",
+      "sample_count": 8,
+      "source_teacher_delta_95ci": [
+        -0.049322509765624994,
+        -0.02685546875
+      ],
+      "source_teacher_delta_vs_ridge": -0.037353515625,
+      "source_teacher_kl": 0.541259765625,
+      "source_teacher_relative_improvement_percent": 6.455696202531645,
+      "teacher_top1_agreement": 0.65234375,
+      "train_elapsed_seconds": 224,
+      "training_objective": "native_8b_kl"
+    },
+    {
+      "better_than_ridge_samples": 8,
+      "feature_mode": "base",
+      "finite": true,
+      "id": "A2-mlp-native",
+      "native_8b_anchor_change_percent": -10.436331255565449,
+      "native_8b_anchor_kl": 0.30694580078125,
+      "native_8b_anchor_weight": 0.0,
+      "rank": 8,
+      "residual_kind": "mlp",
+      "sample_count": 8,
+      "source_teacher_delta_95ci": [
+        -0.06787109375,
+        -0.0341796875
+      ],
+      "source_teacher_delta_vs_ridge": -0.048583984375,
+      "source_teacher_kl": 0.530029296875,
+      "source_teacher_relative_improvement_percent": 8.396624472573839,
+      "teacher_top1_agreement": 0.66015625,
+      "train_elapsed_seconds": 218,
+      "training_objective": "native_8b_kl"
+    },
+    {
+      "better_than_ridge_samples": 8,
+      "feature_mode": "base",
+      "finite": true,
+      "id": "A3-mlp-teacher",
+      "native_8b_anchor_change_percent": -8.477292965271594,
+      "native_8b_anchor_kl": 0.31365966796875,
+      "native_8b_anchor_weight": 0.0,
+      "rank": 8,
+      "residual_kind": "mlp",
+      "sample_count": 8,
+      "source_teacher_delta_95ci": [
+        -0.08642578125,
+        -0.04541015625
+      ],
+      "source_teacher_delta_vs_ridge": -0.064208984375,
+      "source_teacher_kl": 0.514404296875,
+      "source_teacher_relative_improvement_percent": 11.09704641350211,
+      "teacher_top1_agreement": 0.6484375,
+      "train_elapsed_seconds": 302,
+      "training_objective": "source_32b_teacher_kl"
+    },
+    {
+      "better_than_ridge_samples": 8,
+      "feature_mode": "base",
+      "finite": true,
+      "id": "A4-mlp-teacher-anchor",
+      "native_8b_anchor_change_percent": -9.599287622439894,
+      "native_8b_anchor_kl": 0.309814453125,
+      "native_8b_anchor_weight": 0.25,
+      "rank": 8,
+      "residual_kind": "mlp",
+      "sample_count": 8,
+      "source_teacher_delta_95ci": [
+        -0.08837890625,
+        -0.048095703125
+      ],
+      "source_teacher_delta_vs_ridge": -0.066162109375,
+      "source_teacher_kl": 0.512451171875,
+      "source_teacher_relative_improvement_percent": 11.434599156118143,
+      "teacher_top1_agreement": 0.65234375,
+      "train_elapsed_seconds": 300,
+      "training_objective": "source_32b_teacher_kl"
+    },
+    {
+      "better_than_ridge_samples": 8,
+      "feature_mode": "source_base",
+      "finite": true,
+      "id": "A5-mlp-teacher-anchor-source-base",
+      "native_8b_anchor_change_percent": -10.845948352626893,
+      "native_8b_anchor_kl": 0.3055419921875,
+      "native_8b_anchor_weight": 0.25,
+      "rank": 8,
+      "residual_kind": "mlp",
+      "sample_count": 8,
+      "source_teacher_delta_95ci": [
+        -0.0986328125,
+        -0.052978515625
+      ],
+      "source_teacher_delta_vs_ridge": -0.073486328125,
+      "source_teacher_kl": 0.505126953125,
+      "source_teacher_relative_improvement_percent": 12.70042194092827,
+      "teacher_top1_agreement": 0.65234375,
+      "train_elapsed_seconds": 299,
+      "training_objective": "source_32b_teacher_kl"
+    },
+    {
+      "better_than_ridge_samples": 8,
+      "feature_mode": "base",
+      "finite": true,
+      "id": "A6-mlp-teacher-anchor-r16",
+      "native_8b_anchor_change_percent": -13.695458593054319,
+      "native_8b_anchor_kl": 0.2957763671875,
+      "native_8b_anchor_weight": 0.25,
+      "rank": 16,
+      "residual_kind": "mlp",
+      "sample_count": 8,
+      "source_teacher_delta_95ci": [
+        -0.135986328125,
+        -0.072021484375
+      ],
+      "source_teacher_delta_vs_ridge": -0.10107421875,
+      "source_teacher_kl": 0.4775390625,
+      "source_teacher_relative_improvement_percent": 17.468354430379748,
+      "teacher_top1_agreement": 0.671875,
+      "train_elapsed_seconds": 306,
+      "training_objective": "source_32b_teacher_kl"
+    }
+  ],
+  "baseline": {
+    "id": "A0-ridge-k2",
+    "native_8b_anchor_kl": 0.34271240234375,
+    "sample_count": 8,
+    "source_teacher_kl": 0.57861328125,
+    "teacher_top1_agreement": 0.6484375
+  },
+  "paired_bootstrap_resamples": 10000,
+  "promoted_to_stage_b": [
+    "A6-mlp-teacher-anchor-r16",
+    "A5-mlp-teacher-anchor-source-base"
+  ],
+  "ranking": [
+    "A6-mlp-teacher-anchor-r16",
+    "A5-mlp-teacher-anchor-source-base",
+    "A4-mlp-teacher-anchor",
+    "A3-mlp-teacher",
+    "A2-mlp-native",
+    "A1-linear-native"
+  ],
+  "schema_version": "kv-transfer-residual-v2-stage-a-summary/v1",
+  "selection_blinded_to_end_tasks": true,
+  "stage": "A",
+  "stage_a_conclusion": "A6-mlp-teacher-anchor-r16 ranked first with 17.47% lower held-out source-teacher KL than frozen ridge."
+}

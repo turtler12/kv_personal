@@ -1,0 +1,61 @@
+{
+  "checkpoint": "results/kv-transfer/qwen3-32b-to-8b-residual-v2-20260825/stage-b-1024-confirmation/B1-A6-r16-base/checkpoint.pt",
+  "conclusion": "The selected rank-16 residual passed both frozen 1,024-token windows.",
+  "passes": true,
+  "residual_scale": 1.0,
+  "rows": [
+    {
+      "arm": "B1-A6-r16-base",
+      "better_than_ridge_samples": 32,
+      "gates": {
+        "finite": true,
+        "native_8b_anchor_worsening_at_most_10_percent": true,
+        "paired_95ci_upper_below_zero": true,
+        "source_teacher_relative_improvement_at_least_10_percent": true
+      },
+      "native_8b_anchor_change_percent": -20.925547986959632,
+      "native_8b_anchor_kl": 0.455230712890625,
+      "passes": true,
+      "residual_scale": 1.0,
+      "ridge_native_8b_anchor_kl": 0.5756988525390625,
+      "ridge_source_teacher_kl": 0.91412353515625,
+      "sample_count": 32,
+      "source_teacher_delta": -0.20947265625,
+      "source_teacher_delta_95ci": [
+        -0.25409088134765623,
+        -0.16998291015625
+      ],
+      "source_teacher_kl": 0.70465087890625,
+      "source_teacher_relative_improvement_percent": 22.915136542698804,
+      "teacher_top1_agreement": 0.6640625,
+      "window": "primary"
+    },
+    {
+      "arm": "B1-A6-r16-base",
+      "better_than_ridge_samples": 32,
+      "gates": {
+        "finite": true,
+        "native_8b_anchor_worsening_at_most_10_percent": true,
+        "paired_95ci_upper_below_zero": true,
+        "source_teacher_relative_improvement_at_least_10_percent": true
+      },
+      "native_8b_anchor_change_percent": -25.632509730918937,
+      "native_8b_anchor_kl": 0.5364227294921875,
+      "passes": true,
+      "residual_scale": 1.0,
+      "ridge_native_8b_anchor_kl": 0.7213134765625,
+      "ridge_source_teacher_kl": 0.95867919921875,
+      "sample_count": 32,
+      "source_teacher_delta": -0.246490478515625,
+      "source_teacher_delta_95ci": [
+        -0.30328445434570317,
+        -0.19338607788085943
+      ],
+      "source_teacher_kl": 0.712188720703125,
+      "source_teacher_relative_improvement_percent": 25.71146622524989,
+      "teacher_top1_agreement": 0.6591796875,
+      "window": "second_untouched"
+    }
+  ],
+  "schema_version": "kv-transfer-residual-v2-1024-confirmation/v1"
+}
