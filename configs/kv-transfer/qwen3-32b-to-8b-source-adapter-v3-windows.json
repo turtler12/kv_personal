@@ -1,0 +1,151 @@
+{
+  "schema_version": "qwen3-32b-to-8b-source-adapter-v3-windows/v1",
+  "campaign_id": "qwen3-32b-to-8b-source-adapter-v3-20260826",
+  "created_before_measurement": true,
+  "dataset": {
+    "id": "HuggingFaceFW/fineweb-edu",
+    "name": "sample-10BT",
+    "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "split": "train",
+    "unit": "usable tokenizer-aligned sample emitted by residual_rollout"
+  },
+  "prior_data_exclusion": {
+    "minimum_offset_exclusive": 22999,
+    "required_external_manifests": [
+      "ridge mapper sample manifest",
+      "residual v2 Stage A manifest",
+      "residual v2 Stage B primary manifest",
+      "residual v2 Stage B untouched-validation manifest"
+    ],
+    "required_checks": [
+      "zero row-ID intersection",
+      "zero normalized-content-hash intersection",
+      "zero token-hash intersection"
+    ],
+    "missing_prior_manifest_policy": "stop"
+  },
+  "windows": [
+    {
+      "id": "architecture_train_validation",
+      "role": "selection",
+      "sample_offset": 30000,
+      "train_samples": 48,
+      "validation_samples": 16,
+      "range_end_exclusive": 30064,
+      "max_sequence_tokens": 128
+    },
+    {
+      "id": "rank_train_validation",
+      "role": "selection",
+      "sample_offset": 31000,
+      "train_samples": 96,
+      "validation_samples": 24,
+      "range_end_exclusive": 31120,
+      "max_sequence_tokens": 192
+    },
+    {
+      "id": "anchor_train_validation",
+      "role": "selection",
+      "sample_offset": 32000,
+      "train_samples": 128,
+      "validation_samples": 32,
+      "range_end_exclusive": 32160,
+      "max_sequence_tokens": 256
+    },
+    {
+      "id": "warmup_train_validation",
+      "role": "selection",
+      "sample_offset": 33000,
+      "train_samples": 192,
+      "validation_samples": 48,
+      "range_end_exclusive": 33240,
+      "max_sequence_tokens": 256
+    },
+    {
+      "id": "selection_prefix_proxy",
+      "role": "selection_proxy",
+      "sample_offset": 34000,
+      "train_samples": 1,
+      "validation_samples": 64,
+      "range_end_exclusive": 34065,
+      "max_sequence_tokens": 2048
+    },
+    {
+      "id": "selection_stability_512",
+      "role": "selection_stability",
+      "sample_offset": 35000,
+      "train_samples": 1,
+      "validation_samples": 64,
+      "range_end_exclusive": 35065,
+      "max_sequence_tokens": 512
+    },
+    {
+      "id": "confirmation_train_validation",
+      "role": "confirmation",
+      "sample_offset": 36000,
+      "train_samples": 256,
+      "validation_samples": 64,
+      "range_end_exclusive": 36320,
+      "max_sequence_tokens": 512
+    }
+  ],
+  "ruler_case_source": {
+    "tasks": ["niah_single_2", "niah_multikey_1", "niah_multivalue", "niah_multiquery"],
+    "available_samples_per_task_length_cell": 20,
+    "partition_rule": "selection 0-5, kill 6-11, final 12-19; freeze and compare case hashes before access"
+  },
+  "task_case_partitions": [
+    {
+      "id": "proxy_ruler_4k",
+      "role": "selection_proxy",
+      "context_tokens": [4096],
+      "sample_index_start": 0,
+      "sample_index_end_inclusive": 5,
+      "samples_per_task_length_cell": 6,
+      "case_hash_manifest_required": true
+    },
+    {
+      "id": "kill_ruler_4k",
+      "role": "untouched_kill_gate",
+      "context_tokens": [4096],
+      "sample_index_start": 6,
+      "sample_index_end_inclusive": 11,
+      "samples_per_task_length_cell": 6,
+      "case_hash_manifest_required": true
+    },
+    {
+      "id": "final_ruler_4k_16k",
+      "role": "final_only",
+      "context_tokens": [4096, 16384],
+      "sample_index_start": 12,
+      "sample_index_end_inclusive": 19,
+      "samples_per_task_length_cell": 8,
+      "case_hash_manifest_required": true
+    },
+    {
+      "id": "final_longbench_doc_multihop",
+      "role": "final_only",
+      "families": ["longbench_v2_document", "longbench_v2_multihop"],
+      "case_hash_manifest_required": true
+    },
+    {
+      "id": "final_legal_qa",
+      "role": "final_only",
+      "families": ["legal_qa"],
+      "case_hash_manifest_required": true
+    },
+    {
+      "id": "final_causal_corruptions",
+      "role": "final_only",
+      "families": ["correct_cache", "no_context", "position_shuffle", "layer_corruption", "head_corruption"],
+      "case_hash_manifest_required": true
+    }
+  ],
+  "partition_invariants": {
+    "numeric_windows_pairwise_disjoint": true,
+    "task_case_hashes_pairwise_disjoint_across_roles": true,
+    "selection_never_reads_kill_or_final_cases": true,
+    "final_cases_opened_once_after_winner_and_scale_are_frozen": true,
+    "all_generated_sample_manifests_must_match_offset_count_order_and_token_hash": true
+  }
+}
