@@ -289,7 +289,20 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="output directory for hidden-map artifacts",
     )
     capture.add_argument(
-        "--mapper", type=Path, default=None, help="override mapper-k24.safetensors path"
+        "--mapper",
+        type=Path,
+        default=None,
+        help="explicit mapper path; any positive k with full target-layer coverage",
+    )
+    capture.add_argument(
+        "--source-device",
+        default=None,
+        help="device for the source checkpoint, for example cuda:0",
+    )
+    capture.add_argument(
+        "--target-device",
+        default=None,
+        help="device for the target checkpoint, for example cuda:1",
     )
     capture.add_argument("--json", action="store_true", help="emit compact JSON")
 
@@ -322,7 +335,20 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="output directory for sweep artifacts",
     )
     sweep.add_argument(
-        "--mapper", type=Path, default=None, help="override mapper-k24.safetensors path"
+        "--mapper",
+        type=Path,
+        default=None,
+        help="explicit mapper path; any positive k with full target-layer coverage",
+    )
+    sweep.add_argument(
+        "--source-device",
+        default=None,
+        help="device for the source checkpoint, for example cuda:0",
+    )
+    sweep.add_argument(
+        "--target-device",
+        default=None,
+        help="device for the target checkpoint, for example cuda:1",
     )
     sweep.add_argument("--forced-steps", type=int, default=DEFAULT_FORCED_STEPS)
     sweep.add_argument("--rollout-tokens", type=int, default=DEFAULT_ROLLOUT_TOKENS)
@@ -351,6 +377,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             run_dir=args.run_dir,
             output_dir=args.output,
             mapper_path=args.mapper,
+            source_device=args.source_device,
+            target_device=args.target_device,
         )
     elif args.command == "sweep":
         hidden_maps = load_hidden_map_artifact(args.hidden_maps)
@@ -367,6 +395,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             candidate_boundary=args.candidate_boundary,
             candidate_lambda=args.candidate_lambda,
             hidden_maps=hidden_maps,
+            source_device=args.source_device,
+            target_device=args.target_device,
         )
     else:  # pragma: no cover - argparse enforces choices.
         raise ValueError(f"unsupported command: {args.command}")
@@ -542,15 +572,21 @@ def capture_fit_from_paths(
     run_dir: Path,
     output_dir: Path,
     mapper_path: Path | None = None,
+    source_device: str | None = None,
+    target_device: str | None = None,
 ) -> dict[str, Any]:
     """CLI boundary for capture-fit with immutable v2 protocol resume checks."""
     from .config import load_config
 
     cfg = load_config(config_path)
     protocol = load_protocol(protocol_path)
+    mapper_override = mapper_path is not None
     mapper = mapper_path or run_dir / "fit" / "mapper-k24.safetensors"
     if not mapper.exists():
-        raise FileNotFoundError(f"required retained mapper-k24 not found: {mapper}")
+        description = (
+            "explicit mapper" if mapper_override else "required retained mapper-k24"
+        )
+        raise FileNotFoundError(f"{description} not found: {mapper}")
     if cfg.runtime is None or cfg.data is None:
         raise ValueError("config requires runtime and data sections")
     run_identity = {
@@ -571,6 +607,10 @@ def capture_fit_from_paths(
         "holdout_prompts": protocol.holdout_prompts,
         "capture_stride": protocol.capture_stride,
     }
+    if source_device is not None:
+        run_identity["source_device"] = source_device
+    if target_device is not None:
+        run_identity["target_device"] = target_device
     output_dir.mkdir(parents=True, exist_ok=True)
     existing = _resume_payload(output_dir, run_identity)
     if existing is not None:
@@ -588,6 +628,9 @@ def capture_fit_from_paths(
         cfg=cfg,
         protocol=protocol,
         mapper_path=mapper,
+        require_mapper_k24=not mapper_override,
+        source_device=source_device,
+        target_device=target_device,
         progress_writer=lambda payload: write_progress(
             output_dir,
             {
@@ -620,6 +663,9 @@ def run_capture_fit(
     cfg: Any,
     protocol: HiddenAnchorProtocol,
     mapper_path: Path,
+    require_mapper_k24: bool = True,
+    source_device: str | None = None,
+    target_device: str | None = None,
     progress_writer: Callable[[Mapping[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Load real checkpoints, capture hidden states, and fit FP64 standardized maps."""
@@ -632,16 +678,25 @@ def run_capture_fit(
     torch = _torch()
     _set_seed(torch, cfg.runtime.seed)
     dtype = _runtime_dtype(cfg)
-    source_loaded = _load_config_pin(cfg.source, cfg.runtime, torch_dtype=dtype)
-    target_loaded = _load_config_pin(cfg.target, cfg.runtime, torch_dtype=dtype)
+    source_loaded = _load_config_pin(
+        cfg.source, cfg.runtime, torch_dtype=dtype, device=source_device
+    )
+    target_loaded = _load_config_pin(
+        cfg.target, cfg.runtime, torch_dtype=dtype, device=target_device
+    )
     source_model = source_loaded.model.eval()
     target_model = target_loaded.model.eval()
-    device = _model_device(target_model)
+    source_model_device = _model_device(source_model)
+    target_model_device = _model_device(target_model)
     # Capture-fit only validates and records the retained mapper. Keep its original
     # CPU dtype so the artifact digest is stable and NumPy never has to encode
     # runtime bfloat16 tensors. The mapper is not executed in this phase.
     mapper = load_mapper_artifact(mapper_path)
-    _validate_retained_mapper(mapper, target_layers=len(_decoder_layers(target_model)))
+    _validate_retained_mapper(
+        mapper,
+        target_layers=len(_decoder_layers(target_model)),
+        require_k24=require_mapper_k24,
+    )
     samples, selection = _calibration_tokenized_samples(
         cfg,
         protocol=protocol,
@@ -701,13 +756,20 @@ def run_capture_fit(
     }
     capture_start = time.perf_counter()
     for index, sample in enumerate(samples):
-        tokens = torch.tensor([sample.token_ids], device=device, dtype=torch.long)
+        target_tokens = torch.tensor(
+            [sample.token_ids], device=target_model_device, dtype=torch.long
+        )
+        source_tokens = (
+            target_tokens
+            if source_model_device == target_model_device
+            else target_tokens.to(device=source_model_device)
+        )
         with torch.inference_mode():
             source_out = source_model(
-                input_ids=tokens, use_cache=False, output_hidden_states=True
+                input_ids=source_tokens, use_cache=False, output_hidden_states=True
             )
             target_out = target_model(
-                input_ids=tokens, use_cache=False, output_hidden_states=True
+                input_ids=target_tokens, use_cache=False, output_hidden_states=True
             )
         source_hidden = _hidden_tuple(source_out, min_required=max(source_taps))
         target_hidden = _hidden_tuple(target_out, min_required=max(target_boundaries))
@@ -733,9 +795,17 @@ def run_capture_fit(
                     "total_samples": len(samples),
                 }
             )
-        del tokens, source_out, target_out
+        del (
+            source_tokens,
+            target_tokens,
+            source_out,
+            target_out,
+            source_hidden,
+            target_hidden,
+        )
         _empty_cuda(torch)
-    _sync(device)
+    _sync(source_model_device)
+    _sync(target_model_device)
     capture_seconds = time.perf_counter() - capture_start
 
     maps: list[HiddenBoundaryMap] = []
@@ -743,10 +813,10 @@ def run_capture_fit(
     fit_start = time.perf_counter()
     for source_tap, boundary in zip(source_taps, target_boundaries, strict=True):
         x = torch.cat(fit_source_rows[source_tap], dim=0).to(
-            device=device, dtype=torch.float64
+            device=target_model_device, dtype=torch.float64
         )
         y = torch.cat(fit_target_rows[boundary], dim=0).to(
-            device=device, dtype=torch.float64
+            device=target_model_device, dtype=torch.float64
         )
         if x.shape[0] != y.shape[0]:
             raise RuntimeError(
@@ -761,7 +831,7 @@ def run_capture_fit(
                 solve_dtype="float64",
                 standardize=True,
             )
-            _sync(device)
+            _sync(target_model_device)
             elapsed = time.perf_counter() - start
             stored = RidgeMap(
                 x_mean=ridge.x_mean.detach().cpu().contiguous(),
@@ -812,7 +882,7 @@ def run_capture_fit(
         artifact,
         holdout_source_rows=holdout_source_rows,
         holdout_target_rows=holdout_target_rows,
-        device=device,
+        device=target_model_device,
     )
     return {
         "artifact": artifact,
@@ -853,6 +923,8 @@ def sweep_from_paths(
     candidate_boundary: int | None = None,
     candidate_lambda: float | None = None,
     hidden_maps: HiddenMapArtifact | None = None,
+    source_device: str | None = None,
+    target_device: str | None = None,
 ) -> dict[str, Any]:
     """CLI boundary for resumable protocol-pinned WikiText train sweeps."""
     from .config import load_config
@@ -871,9 +943,13 @@ def sweep_from_paths(
         if float(candidate_lambda) not in protocol.ridge_lambdas:
             raise ValueError("candidate lambda is not in the frozen protocol")
     maps = hidden_maps or load_hidden_map_artifact(hidden_maps_path)
+    mapper_override = mapper_path is not None
     mapper = mapper_path or run_dir / "fit" / "mapper-k24.safetensors"
     if not mapper.exists():
-        raise FileNotFoundError(f"required retained mapper-k24 not found: {mapper}")
+        description = (
+            "explicit mapper" if mapper_override else "required retained mapper-k24"
+        )
+        raise FileNotFoundError(f"{description} not found: {mapper}")
     if cfg.runtime is None or cfg.data is None:
         raise ValueError("config requires runtime and data sections")
     run_identity = {
@@ -900,6 +976,10 @@ def sweep_from_paths(
         "candidate_boundary": candidate_boundary,
         "candidate_lambda": candidate_lambda,
     }
+    if source_device is not None:
+        run_identity["source_device"] = source_device
+    if target_device is not None:
+        run_identity["target_device"] = target_device
     output_dir.mkdir(parents=True, exist_ok=True)
     existing = _resume_payload(output_dir, run_identity)
     if existing is not None:
@@ -924,6 +1004,9 @@ def sweep_from_paths(
         rollout_tokens=int(rollout_tokens),
         candidate_boundary=candidate_boundary,
         candidate_lambda=candidate_lambda,
+        require_mapper_k24=not mapper_override,
+        source_device=source_device,
+        target_device=target_device,
         progress_writer=lambda payload: write_progress(
             output_dir,
             {
@@ -956,6 +1039,9 @@ def run_sweep(
     rollout_tokens: int = DEFAULT_ROLLOUT_TOKENS,
     candidate_boundary: int | None = None,
     candidate_lambda: float | None = None,
+    require_mapper_k24: bool = True,
+    source_device: str | None = None,
+    target_device: str | None = None,
     progress_writer: Callable[[Mapping[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Run all controls and hidden-anchor candidates on protocol train chunks."""
@@ -969,16 +1055,29 @@ def run_sweep(
     torch = _torch()
     _set_seed(torch, cfg.runtime.seed)
     dtype = _runtime_dtype(cfg)
-    source_loaded = _load_config_pin(cfg.source, cfg.runtime, torch_dtype=dtype)
-    target_loaded = _load_config_pin(cfg.target, cfg.runtime, torch_dtype=dtype)
+    source_loaded = _load_config_pin(
+        cfg.source, cfg.runtime, torch_dtype=dtype, device=source_device
+    )
+    target_loaded = _load_config_pin(
+        cfg.target, cfg.runtime, torch_dtype=dtype, device=target_device
+    )
     source_model = source_loaded.model.eval()
     target_model = target_loaded.model.eval()
-    device = _model_device(target_model)
+    source_model_device = _model_device(source_model)
+    target_model_device = _model_device(target_model)
     # Ridge coefficients are reused for every sample and candidate. Move them
     # once instead of copying multi-gigabyte FP64 matrices inside predict().
-    hidden_maps = _hidden_maps_to_device(hidden_maps, device=str(device))
-    mapper = load_mapper_artifact(mapper_path, device=str(device), dtype=dtype)
-    _validate_retained_mapper(mapper, target_layers=len(_decoder_layers(target_model)))
+    hidden_maps = _hidden_maps_to_device(
+        hidden_maps, device=str(target_model_device)
+    )
+    mapper = load_mapper_artifact(
+        mapper_path, device=str(target_model_device), dtype=dtype
+    )
+    _validate_retained_mapper(
+        mapper,
+        target_layers=len(_decoder_layers(target_model)),
+        require_k24=require_mapper_k24,
+    )
     if candidate_boundary is not None:
         assert candidate_lambda is not None
     boundaries = (
@@ -1009,7 +1108,8 @@ def run_sweep(
                 sample=sample,
                 boundaries=boundaries,
                 ridge_lambdas=ridge_lambdas,
-                device=str(device),
+                device=str(target_model_device),
+                source_device=str(source_model_device),
                 source_rope=QwenRotaryAdapter(source_model),
                 target_rope=QwenRotaryAdapter(target_model),
                 forced_steps=forced_steps,
@@ -1091,13 +1191,18 @@ def evaluate_hidden_anchor_sample(
     device: str,
     source_rope: Any,
     target_rope: Any,
+    source_device: str | None = None,
     forced_steps: int = DEFAULT_FORCED_STEPS,
     rollout_tokens: int = DEFAULT_ROLLOUT_TOKENS,
     thresholds: Mapping[str, float] | None = None,
 ) -> list[dict[str, Any]]:
     """Evaluate variants using protocol-v2 held-out boundary-token semantics."""
     torch = _torch()
-    prompt_tokens = torch.tensor([sample.prefix_ids], device=device, dtype=torch.long)
+    target_device = device
+    source_device = source_device or target_device
+    prompt_tokens = torch.tensor(
+        [sample.prefix_ids], device=target_device, dtype=torch.long
+    )
     continuation = torch.tensor(
         [sample.continuation_ids], device=device, dtype=torch.long
     )
@@ -1117,12 +1222,12 @@ def evaluate_hidden_anchor_sample(
     # incremental SDPA decode with full-prompt SDPA prefill introduces backend
     # rounding drift that is unrelated to suffix reconstruction correctness.
     with torch.inference_mode():
-        _sync(device)
+        _sync(target_device)
         exact_prompt_start = time.perf_counter()
         exact_prompt_output = target_model(
             input_ids=prompt_tokens, use_cache=True, output_hidden_states=True
         )
-        _sync(device)
+        _sync(target_device)
         exact_prompt_time = time.perf_counter() - exact_prompt_start
     full_prompt_state = VariantState(
         logits=exact_prompt_output.logits[:, -1, :].detach(),
@@ -1132,12 +1237,12 @@ def evaluate_hidden_anchor_sample(
 
     # Hidden maps and suffix caches are built only over prompt_tokens[:, :-1].
     with torch.inference_mode():
-        _sync(device)
+        _sync(target_device)
         exact_prefix_start = time.perf_counter()
         exact_prefix_output = target_model(
             input_ids=prefix, use_cache=True, output_hidden_states=True
         )
-        _sync(device)
+        _sync(target_device)
         exact_prefix_time = time.perf_counter() - exact_prefix_start
     exact_prefix_cache = _detach_legacy(
         to_legacy_cache(exact_prefix_output.past_key_values)
@@ -1155,28 +1260,35 @@ def evaluate_hidden_anchor_sample(
         exact_prefix_output, min_required=max(boundaries)
     )
 
+    source_prefix = (
+        prefix if source_device == target_device else prefix.to(device=source_device)
+    )
     with torch.inference_mode():
-        _sync(device)
+        _sync(source_device)
         source_start = time.perf_counter()
         source_output = source_model(
-            input_ids=prefix, use_cache=True, output_hidden_states=True
+            input_ids=source_prefix, use_cache=True, output_hidden_states=True
         )
-        _sync(device)
+        _sync(source_device)
         source_time = time.perf_counter() - source_start
     source_hidden = _hidden_tuple(
         source_output, min_required=max(hidden_maps.source_taps)
     )
     source_cache = to_legacy_cache(source_output.past_key_values)
-    _sync(device)
+    _sync(source_device)
+    _sync(target_device)
     map_start = time.perf_counter()
-    mapped_layers = map_source_cache_to_target_cache(
+    mapped_layers = _map_source_cache_to_target_device(
         source_cache,
         mapper,
         positions=prefix_positions,
         source_rope=source_rope,
         target_rope=target_rope,
+        source_device=source_device,
+        target_device=target_device,
     )
-    _sync(device)
+    _sync(source_device)
+    _sync(target_device)
     mapping_time = time.perf_counter() - map_start
     mapped_prefix_cache = tuple((layer.keys, layer.values) for layer in mapped_layers)
 
@@ -1188,7 +1300,8 @@ def evaluate_hidden_anchor_sample(
         source_rope=source_rope,
         target_rope=target_rope,
         source_prefill_time_s=source_time,
-        device=device,
+        device=target_device,
+        source_device=source_device,
     )
 
     rows: list[dict[str, Any]] = []
@@ -1241,7 +1354,7 @@ def evaluate_hidden_anchor_sample(
         exact_lower = exact_prefix_cache[:boundary]
         exact_boundary_hidden = exact_prefix_hidden[boundary].detach()
         try:
-            _sync(device)
+            _sync(target_device)
             suffix_start = time.perf_counter()
             exact_suffix_prefix = execute_target_suffix_layers(
                 target_model,
@@ -1252,7 +1365,7 @@ def evaluate_hidden_anchor_sample(
                 cache_position=prefix_positions,
                 position_ids=prefix_positions.unsqueeze(0),
             )
-            _sync(device)
+            _sync(target_device)
             suffix_time = time.perf_counter() - suffix_start
             exact_suffix_state = _decode_boundary_from_prefix_cache(
                 target_model,
@@ -1288,7 +1401,7 @@ def evaluate_hidden_anchor_sample(
             rows.append(_error_row(sample, "exact_suffix_control", boundary, None, exc))
 
         try:
-            _sync(device)
+            _sync(target_device)
             ceiling_suffix_start = time.perf_counter()
             ceiling_prefix = execute_target_suffix_layers(
                 target_model,
@@ -1299,7 +1412,7 @@ def evaluate_hidden_anchor_sample(
                 cache_position=prefix_positions,
                 position_ids=prefix_positions.unsqueeze(0),
             )
-            _sync(device)
+            _sync(target_device)
             ceiling_suffix_time = time.perf_counter() - ceiling_suffix_start
             ceiling_state = _decode_boundary_from_prefix_cache(
                 target_model,
@@ -1335,21 +1448,29 @@ def evaluate_hidden_anchor_sample(
             )
 
         source_tap = hidden_maps.source_tap_for_boundary(boundary)
+        _sync(source_device)
+        _sync(target_device)
+        hidden_transfer_start = time.perf_counter()
+        source_hidden_on_target = source_hidden[source_tap].to(
+            device=target_device, dtype=torch.float64
+        )
+        _sync(target_device)
+        hidden_transfer_time = time.perf_counter() - hidden_transfer_start
         for lambda_ in ridge_lambdas:
             try:
                 hidden_map = hidden_maps.map_for(
                     boundary=boundary, ridge_lambda=float(lambda_)
                 )
-                _sync(device)
+                _sync(target_device)
                 hidden_map_start = time.perf_counter()
-                mapped_hidden = hidden_map.predict(
-                    source_hidden[source_tap].to(dtype=torch.float64)
-                ).to(
+                mapped_hidden = hidden_map.predict(source_hidden_on_target).to(
                     device=prefix.device,
                     dtype=exact_boundary_hidden.dtype,
                 )
-                _sync(device)
-                hidden_map_time = time.perf_counter() - hidden_map_start
+                _sync(target_device)
+                hidden_map_time = (
+                    hidden_transfer_time + time.perf_counter() - hidden_map_start
+                )
                 for variant, hidden in (
                     ("hidden_anchor", mapped_hidden),
                     (
@@ -1357,7 +1478,7 @@ def evaluate_hidden_anchor_sample(
                         _deterministic_position_shuffle(mapped_hidden),
                     ),
                 ):
-                    _sync(device)
+                    _sync(target_device)
                     suffix_start = time.perf_counter()
                     suffix_prefix = execute_target_suffix_layers(
                         target_model,
@@ -1368,7 +1489,7 @@ def evaluate_hidden_anchor_sample(
                         cache_position=prefix_positions,
                         position_ids=prefix_positions.unsqueeze(0),
                     )
-                    _sync(device)
+                    _sync(target_device)
                     suffix_time = time.perf_counter() - suffix_start
                     state = _decode_boundary_from_prefix_cache(
                         target_model,
@@ -2061,38 +2182,50 @@ def _mapped_baseline_state(
     target_rope: Any,
     source_prefill_time_s: float,
     device: str,
+    source_device: str | None = None,
 ) -> VariantState:
     """Mapped baseline: decode the last prefix token from mapped prefix-minus-one KV."""
     torch = _torch()
-    prefix_minus_one = prefix[:, :-1]
+    target_device = device
+    source_device = source_device or target_device
+    target_prefix_minus_one = prefix[:, :-1]
+    source_prefix_minus_one = (
+        target_prefix_minus_one
+        if source_device == target_device
+        else target_prefix_minus_one.to(device=source_device)
+    )
     last = prefix[:, -1:]
     positions = torch.arange(
-        prefix_minus_one.shape[1], device=prefix.device, dtype=torch.long
+        target_prefix_minus_one.shape[1], device=prefix.device, dtype=torch.long
     )
     with torch.inference_mode():
-        _sync(device)
+        _sync(source_device)
         source_start = time.perf_counter()
-        source_out = source_model(input_ids=prefix_minus_one, use_cache=True)
-        _sync(device)
+        source_out = source_model(input_ids=source_prefix_minus_one, use_cache=True)
+        _sync(source_device)
         source_time = time.perf_counter() - source_start
-    _sync(device)
+    _sync(source_device)
+    _sync(target_device)
     map_start = time.perf_counter()
-    mapped = map_source_cache_to_target_cache(
+    mapped = _map_source_cache_to_target_device(
         to_legacy_cache(source_out.past_key_values),
         mapper,
         positions=positions,
         source_rope=source_rope,
         target_rope=target_rope,
+        source_device=source_device,
+        target_device=target_device,
     )
-    _sync(device)
+    _sync(source_device)
+    _sync(target_device)
     map_time = time.perf_counter() - map_start
     mapped_cache = tuple((layer.keys, layer.values) for layer in mapped)
     dynamic = create_dynamic_cache(_move_legacy(mapped_cache, device=prefix.device))
     cache_position = torch.tensor(
-        [prefix_minus_one.shape[1]], device=prefix.device, dtype=torch.long
+        [target_prefix_minus_one.shape[1]], device=prefix.device, dtype=torch.long
     )
     with torch.inference_mode():
-        _sync(device)
+        _sync(target_device)
         decode_start = time.perf_counter()
         output = target_model(
             input_ids=last,
@@ -2101,7 +2234,7 @@ def _mapped_baseline_state(
             position_ids=cache_position.unsqueeze(0),
             use_cache=True,
         )
-        _sync(device)
+        _sync(target_device)
         decode_time = time.perf_counter() - decode_start
     return VariantState(
         logits=output.logits[:, -1, :].detach(),
@@ -2347,28 +2480,38 @@ def _decoder_layers(model: Any) -> Sequence[Any]:
 
 
 def _validate_retained_mapper(
-    mapper: TransferMapArtifact, *, target_layers: int
+    mapper: TransferMapArtifact, *, target_layers: int, require_k24: bool = True
 ) -> None:
-    if mapper.metadata.get("k") != "24":
+    raw_k = mapper.metadata.get("k")
+    try:
+        k = int(raw_k)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("mapper metadata k must be a positive integer") from exc
+    if isinstance(raw_k, bool) or k <= 0:
+        raise ValueError("mapper metadata k must be a positive integer")
+    if require_k24 and k != 24:
         raise ValueError("hidden-boundary experiment requires retained mapper-k24")
     targets = {layer.target_layer for layer in mapper.layer_maps}
     expected = set(range(target_layers))
     if targets != expected:
         missing = sorted(expected - targets)
         extra = sorted(targets - expected)
+        label = "mapper-k24" if require_k24 else f"explicit mapper-k{k}"
         raise ValueError(
-            f"mapper-k24 does not cover all target layers; missing={missing}, extra={extra}"
+            f"{label} does not cover all target layers; missing={missing}, extra={extra}"
         )
 
 
-def _load_config_pin(pin: Any, runtime: Any, *, torch_dtype: Any) -> Any:
+def _load_config_pin(
+    pin: Any, runtime: Any, *, torch_dtype: Any, device: str | None = None
+) -> Any:
     spec = PinnedCheckpoint(model_id=pin.model_id, revision=pin.revision)
     return load_pinned_checkpoint(
         spec,
         cache_dir=os.environ.get("HF_HUB_CACHE"),
         token=os.environ.get("HF_TOKEN"),
         torch_dtype=torch_dtype,
-        device_map={"": 0},
+        device_map={"": 0 if device is None else device},
         local_files_only=runtime.local_files_only,
         extra_model_kwargs={"attn_implementation": runtime.attention_implementation},
     )
@@ -2408,6 +2551,73 @@ def _move_legacy(
 ) -> tuple[tuple[Any, Any], ...]:
     return tuple(
         (key.to(device=device), value.to(device=device)) for key, value in cache
+    )
+
+
+def _map_source_cache_to_target_device(
+    source_cache: Any,
+    mapper: TransferMapArtifact,
+    *,
+    positions: Any,
+    source_rope: Any | None,
+    target_rope: Any | None,
+    source_device: Any,
+    target_device: Any,
+) -> Any:
+    """Map source KV on the target device without running source RoPE there.
+
+    For a same-device run this retains the original mapping path exactly. For a
+    split-device run, source RoPE is removed while tensors are still colocated
+    with the source model. Only cache layers selected by the mapper are copied to
+    the target device, where the mapper coefficients and target RoPE reside.
+    """
+
+    torch = _torch()
+    source_dev = torch.device(source_device)
+    target_dev = torch.device(target_device)
+    if source_dev == target_dev:
+        return map_source_cache_to_target_cache(
+            source_cache,
+            mapper,
+            positions=positions,
+            source_rope=source_rope,
+            target_rope=target_rope,
+        )
+
+    layers = normalise_cache_layers(source_cache)
+    required_layers = {
+        int(source_layer)
+        for layer_map in mapper.layer_maps
+        for source_layer in layer_map.source_layers
+    }
+    source_positions = torch.as_tensor(
+        positions, device=source_dev, dtype=torch.long
+    )
+    prepared: list[tuple[Any, Any]] = []
+    for layer_index, layer in enumerate(layers):
+        if layer_index not in required_layers:
+            prepared.append((layer.keys, layer.values))
+            continue
+        keys = layer.keys
+        if source_rope is not None:
+            keys = source_rope.strip_keys(
+                keys, positions=source_positions, layer_index=layer_index
+            )
+        prepared.append(
+            (
+                keys.to(device=target_dev),
+                layer.values.to(device=target_dev),
+            )
+        )
+    target_positions = torch.as_tensor(
+        positions, device=target_dev, dtype=torch.long
+    )
+    return map_source_cache_to_target_cache(
+        tuple(prepared),
+        mapper,
+        positions=target_positions,
+        source_rope=None,
+        target_rope=target_rope,
     )
 
 

@@ -17,6 +17,252 @@ torch = pytest.importorskip("torch")
 PROTOCOL = Path("configs/kv-transfer/qwen3-1p7b-to-4b-anchor-recompute-protocol.json")
 
 
+@pytest.mark.parametrize(
+    ("command", "extra"),
+    (
+        ("capture-fit", ()),
+        ("sweep", ("--hidden-maps", "hidden.safetensors")),
+    ),
+)
+def test_cli_accepts_separate_source_and_target_devices(
+    command: str, extra: tuple[str, ...]
+) -> None:
+    args = ha.parse_args(
+        (
+            command,
+            "--config",
+            "config.yaml",
+            "--protocol",
+            "protocol.json",
+            "--run-dir",
+            "run",
+            "--output",
+            "output",
+            *extra,
+            "--source-device",
+            "cuda:0",
+            "--target-device",
+            "cuda:1",
+        )
+    )
+
+    assert args.source_device == "cuda:0"
+    assert args.target_device == "cuda:1"
+
+
+@pytest.mark.parametrize(
+    ("command", "extra"),
+    (
+        ("capture-fit", ()),
+        ("sweep", ("--hidden-maps", "hidden.safetensors")),
+    ),
+)
+def test_main_plumbs_devices_to_both_subcommands(
+    command: str,
+    extra: tuple[str, ...],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    calls: dict[str, dict[str, Any]] = {}
+
+    def capture(**kwargs: Any) -> dict[str, str]:
+        calls["capture-fit"] = kwargs
+        return {"status": "complete"}
+
+    def sweep(**kwargs: Any) -> dict[str, str]:
+        calls["sweep"] = kwargs
+        return {"status": "complete"}
+
+    monkeypatch.setattr(ha, "capture_fit_from_paths", capture)
+    monkeypatch.setattr(ha, "sweep_from_paths", sweep)
+    monkeypatch.setattr(ha, "load_hidden_map_artifact", lambda _path: object())
+
+    result = ha.main(
+        (
+            command,
+            "--config",
+            "config.yaml",
+            "--protocol",
+            "protocol.json",
+            "--run-dir",
+            "run",
+            "--output",
+            "output",
+            *extra,
+            "--mapper",
+            "mapper-k2.safetensors",
+            "--source-device",
+            "cuda:0",
+            "--target-device",
+            "cuda:1",
+        )
+    )
+
+    assert result == 0
+    assert calls[command]["mapper_path"] == Path("mapper-k2.safetensors")
+    assert calls[command]["source_device"] == "cuda:0"
+    assert calls[command]["target_device"] == "cuda:1"
+    capsys.readouterr()
+
+
+def test_checkpoint_loader_uses_requested_device_and_preserves_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[dict[str, Any]] = []
+    monkeypatch.setattr(
+        ha,
+        "load_pinned_checkpoint",
+        lambda _spec, **kwargs: calls.append(kwargs) or object(),
+    )
+    pin = SimpleNamespace(model_id="model", revision="123456789abc")
+    runtime = SimpleNamespace(
+        local_files_only=True, attention_implementation="sdpa"
+    )
+
+    ha._load_config_pin(pin, runtime, torch_dtype=torch.float32)
+    ha._load_config_pin(
+        pin, runtime, torch_dtype=torch.float32, device="cuda:1"
+    )
+
+    assert calls[0]["device_map"] == {"": 0}
+    assert calls[1]["device_map"] == {"": "cuda:1"}
+
+
+def test_explicit_positive_k_mapper_is_allowed_but_default_remains_k24() -> None:
+    mapper = SimpleNamespace(
+        metadata={"k": "2"},
+        layer_maps=tuple(
+            SimpleNamespace(target_layer=index) for index in range(3)
+        ),
+    )
+
+    ha._validate_retained_mapper(mapper, target_layers=3, require_k24=False)
+    with pytest.raises(ValueError, match="requires retained mapper-k24"):
+        ha._validate_retained_mapper(mapper, target_layers=3)
+
+
+@pytest.mark.parametrize("k", ("0", "-1", "not-an-int"))
+def test_explicit_mapper_k_must_be_positive(k: str) -> None:
+    mapper = SimpleNamespace(
+        metadata={"k": k},
+        layer_maps=(SimpleNamespace(target_layer=0),),
+    )
+
+    with pytest.raises(ValueError, match="positive integer"):
+        ha._validate_retained_mapper(
+            mapper, target_layers=1, require_k24=False
+        )
+
+
+def test_explicit_mapper_must_cover_every_target_layer() -> None:
+    mapper = SimpleNamespace(
+        metadata={"k": "2"},
+        layer_maps=(
+            SimpleNamespace(target_layer=0),
+            SimpleNamespace(target_layer=2),
+        ),
+    )
+
+    with pytest.raises(ValueError, match=r"missing=\[1\], extra=\[2\]"):
+        ha._validate_retained_mapper(
+            mapper, target_layers=2, require_k24=False
+        )
+
+
+def test_cross_device_cache_mapping_moves_only_selected_layers_after_source_rope(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache = tuple(
+        (
+            torch.full((1, 1, 2, 1), float(index)),
+            torch.full((1, 1, 2, 1), float(index + 10)),
+        )
+        for index in range(3)
+    )
+    mapper = SimpleNamespace(
+        layer_maps=(SimpleNamespace(source_layers=(1,), target_layer=0),)
+    )
+    rope_calls: list[tuple[torch.device, torch.device, int]] = []
+
+    class SourceRope:
+        @staticmethod
+        def strip_keys(
+            keys: torch.Tensor, *, positions: torch.Tensor, layer_index: int
+        ) -> torch.Tensor:
+            rope_calls.append((keys.device, positions.device, layer_index))
+            return keys
+
+    expected_target_rope = object()
+
+    def fake_map(
+        prepared: Any,
+        _mapper: Any,
+        *,
+        positions: torch.Tensor,
+        source_rope: Any,
+        target_rope: Any,
+    ) -> str:
+        assert prepared[0][0].device.type == "cpu"
+        assert prepared[1][0].device.type == "meta"
+        assert prepared[1][1].device.type == "meta"
+        assert prepared[2][0].device.type == "cpu"
+        assert positions.device.type == "meta"
+        assert source_rope is None
+        assert target_rope is expected_target_rope
+        return "mapped"
+
+    monkeypatch.setattr(ha, "map_source_cache_to_target_cache", fake_map)
+
+    result = ha._map_source_cache_to_target_device(
+        cache,
+        mapper,
+        positions=torch.arange(2),
+        source_rope=SourceRope(),
+        target_rope=expected_target_rope,
+        source_device="cpu",
+        target_device="meta",
+    )
+
+    assert result == "mapped"
+    assert rope_calls == [(torch.device("cpu"), torch.device("cpu"), 1)]
+
+
+def test_same_device_cache_mapping_preserves_original_mapping_path(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache = ((torch.zeros(1, 1, 2, 1), torch.ones(1, 1, 2, 1)),)
+    mapper = SimpleNamespace(
+        layer_maps=(SimpleNamespace(source_layers=(0,), target_layer=0),)
+    )
+    source_rope = object()
+    target_rope = object()
+
+    def fake_map(
+        received_cache: Any,
+        received_mapper: Any,
+        **kwargs: Any,
+    ) -> str:
+        assert received_cache is cache
+        assert received_mapper is mapper
+        assert kwargs["source_rope"] is source_rope
+        assert kwargs["target_rope"] is target_rope
+        return "unchanged"
+
+    monkeypatch.setattr(ha, "map_source_cache_to_target_cache", fake_map)
+
+    result = ha._map_source_cache_to_target_device(
+        cache,
+        mapper,
+        positions=torch.arange(2),
+        source_rope=source_rope,
+        target_rope=target_rope,
+        source_device="cpu",
+        target_device="cpu",
+    )
+
+    assert result == "unchanged"
+
+
 def test_loads_committed_hidden_anchor_v2_protocol() -> None:
     protocol = ha.load_protocol(PROTOCOL)
 
