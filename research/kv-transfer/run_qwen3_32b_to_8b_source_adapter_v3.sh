@@ -263,7 +263,7 @@ plan=json.load(open(sys.argv[1], encoding="utf-8"))
 for arm in plan["arms"]:
     c=arm["configuration"]
     values=[
-        arm["candidate_id"], arm.get("parent_id", ""), c["base_mode"], c["feature_mode"],
+        arm["candidate_id"], arm.get("parent_id") or "__none__", c["base_mode"], c["feature_mode"],
         c["residual_kind"], c["rank"], c["key_rank"], c["value_rank"],
         c["residual_scale"], c["native_anchor_weight"],
         c["kv_warmup_steps"], int(arm.get("evaluation_only", False)), int(arm.get("conditional", False)),
@@ -337,6 +337,7 @@ run_training_round() {
   make_plan "$round" >/dev/null
 
   while IFS=$'\t' read -r id parent base feature kind rank key_rank value_rank scale anchor kv_warmup eval_only conditional; do
+    [[ "$parent" == "__none__" ]] && parent=""
     check_budget
     local arm_dir="$round_root/arms/$id"
     if [[ -f "$arm_dir/.complete" ]]; then
@@ -385,6 +386,7 @@ run_scale_round() {
   local round_root="$RESULT_ROOT/rounds/scale"
   make_plan scale >/dev/null
   while IFS=$'\t' read -r id parent base feature kind rank key_rank value_rank scale anchor kv_warmup eval_only conditional; do
+    [[ "$parent" == "__none__" ]] && parent=""
     local arm_dir="$round_root/arms/$id" checkpoint
     checkpoint="$(find_parent_checkpoint scale "$parent")"
     mkdir -p "$arm_dir"
