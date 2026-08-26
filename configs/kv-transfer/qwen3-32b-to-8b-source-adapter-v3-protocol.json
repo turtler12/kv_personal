@@ -82,12 +82,12 @@
     },
     "candidates": [
       {
-        "id": "source_conditioned_residual",
-        "description": "ridge base plus nonlinear residual conditioned on normalized-depth-aligned source and ridge caches",
+        "id": "mapped_only_residual_control",
+        "description": "same-window control: ridge base plus nonlinear residual conditioned only on the ridge cache",
         "base_mode": "ridge",
-        "feature_mode": "aligned_source_base",
+        "feature_mode": "base",
         "residual_kind": "mlp",
-        "key_rank": 16,
+        "key_rank": 4,
         "value_rank": 16,
         "required": true
       },
@@ -97,37 +97,35 @@
         "base_mode": "ridge",
         "feature_mode": "mapper_source_base",
         "residual_kind": "mlp",
-        "key_rank": 16,
+        "key_rank": 4,
         "value_rank": 16,
         "required": true
       },
       {
-        "id": "gated_residual",
-        "description": "ridge base plus a bounded, zero-initialized learned gate conditioned on aligned source and ridge caches",
+        "id": "mapper_source_gated_residual",
+        "description": "ridge base plus a bounded learned correction and gate conditioned on mapper-selected source layers and ridge cache",
         "base_mode": "ridge",
-        "feature_mode": "aligned_source_base",
+        "feature_mode": "mapper_source_base",
         "residual_kind": "gated",
-        "key_rank": 16,
+        "key_rank": 4,
         "value_rank": 16,
         "required": true
       },
       {
-        "id": "direct_source_conditioned_mapping",
-        "description": "direct source cache base plus nonlinear learned correction; base features are the source cache in direct mode",
-        "base_mode": "direct",
-        "feature_mode": "base",
-        "residual_kind": "mlp",
-        "key_rank": 16,
-        "value_rank": 16,
-        "required_if_supported": true,
-        "support_probe": "residual_rollout accepts base_mode=direct, feature_mode=base, matching KV head width, and at least target-layer-count source layers",
-        "unsupported_policy": "record capability.json with reason and continue without this arm; never substitute another architecture"
+        "id": "mapper_source_gated_value64",
+        "description": "source-gated adapter with conservative key capacity and expanded value capacity, motivated by held-out K/V tensor diagnostics",
+        "base_mode": "ridge",
+        "feature_mode": "mapper_source_base",
+        "residual_kind": "gated",
+        "key_rank": 4,
+        "value_rank": 64,
+        "required": true
       }
     ]
   },
   "search_space": {
     "rank": [4, 16, 64],
-    "key_value_rank_pairs": [[4, 4], [16, 16], [64, 64]],
+    "key_value_rank_pairs": [[4, 4], [4, 16], [4, 64]],
     "residual_scale": [0.1, 0.3, 1.0],
     "native_anchor_weight": [0.0, 0.05, 0.25],
     "kv_warmup_steps": [0, 12],
@@ -158,7 +156,7 @@
       "id": "rank",
       "window": "rank_train_validation",
       "parents_from": "architecture",
-      "values": [4, 16, 64],
+      "values": [[4, 4], [4, 16], [4, 64]],
       "steps": 60,
       "start_max": 6,
       "promote_max": 3,

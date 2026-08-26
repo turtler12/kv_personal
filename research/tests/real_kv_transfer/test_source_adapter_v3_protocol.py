@@ -42,8 +42,8 @@ def test_static_protocol_is_frozen_disjoint_staged_and_budgeted() -> None:
     assert protocol["search_space"]["full_factorial_forbidden"] is True
     assert protocol["search_space"]["key_value_rank_pairs"] == [
         [4, 4],
-        [16, 16],
-        [64, 64],
+        [4, 16],
+        [4, 64],
     ]
     assert [item["id"] for item in protocol["fixed_baselines"]] == [
         "native8",
@@ -63,20 +63,25 @@ def test_architecture_plan_has_four_explicit_supported_recipes_and_asymmetric_fi
     plan = module.materialize_plan(protocol, "architecture", None)
 
     assert [arm["candidate_id"] for arm in plan["arms"]] == [
-        "source_conditioned_residual",
+        "mapped_only_residual_control",
         "mapper_source_conditioned_residual",
-        "gated_residual",
-        "direct_source_conditioned_mapping",
+        "mapper_source_gated_residual",
+        "mapper_source_gated_value64",
     ]
     assert {arm["configuration"]["residual_kind"] for arm in plan["arms"]} == {
         "mlp",
         "gated",
     }
-    assert all(arm["configuration"]["key_rank"] == 16 for arm in plan["arms"])
-    assert all(arm["configuration"]["value_rank"] == 16 for arm in plan["arms"])
+    assert all(arm["configuration"]["key_rank"] == 4 for arm in plan["arms"])
+    assert [arm["configuration"]["value_rank"] for arm in plan["arms"]] == [
+        16,
+        16,
+        16,
+        64,
+    ]
 
 
-def test_rank_round_expands_only_promoted_parents_into_diagonal_kv_pairs() -> None:
+def test_rank_round_expands_promoted_parents_into_asymmetric_kv_pairs() -> None:
     module = load_validator()
     protocol = load(PROTOCOL)
     parent_plan = module.materialize_plan(protocol, "architecture", None)
@@ -91,7 +96,7 @@ def test_rank_round_expands_only_promoted_parents_into_diagonal_kv_pairs() -> No
     assert {
         (arm["configuration"]["key_rank"], arm["configuration"]["value_rank"])
         for arm in plan["arms"]
-    } == {(4, 4), (16, 16), (64, 64)}
+    } == {(4, 4), (4, 16), (4, 64)}
 
 
 def test_manifest_verifier_rejects_prior_token_leakage(tmp_path: Path) -> None:

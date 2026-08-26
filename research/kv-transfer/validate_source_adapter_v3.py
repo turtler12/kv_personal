@@ -109,17 +109,16 @@ def validate_static(
     _require(
         set(architectures)
         == {
-            "source_conditioned_residual",
+            "mapped_only_residual_control",
             "mapper_source_conditioned_residual",
-            "gated_residual",
-            "direct_source_conditioned_mapping",
+            "mapper_source_gated_residual",
+            "mapper_source_gated_value64",
         },
         "architecture screen is incomplete",
     )
     _require(
-        architectures["source_conditioned_residual"]["feature_mode"]
-        == "aligned_source_base",
-        "source conditioning missing",
+        architectures["mapped_only_residual_control"]["feature_mode"] == "base",
+        "mapped-only control changed",
     )
     _require(
         architectures["mapper_source_conditioned_residual"]["feature_mode"]
@@ -127,26 +126,27 @@ def validate_static(
         "mapper source conditioning missing",
     )
     _require(
-        architectures["gated_residual"]["residual_kind"] == "gated",
+        architectures["mapper_source_gated_residual"]["residual_kind"] == "gated"
+        and architectures["mapper_source_gated_value64"]["residual_kind"]
+        == "gated",
         "gated residual must use the gated adapter",
     )
     _require(
         all(
-            item["key_rank"] == 16 and item["value_rank"] == 16
+            item["key_rank"] == 4 and item["value_rank"] in {16, 64}
             for item in architectures.values()
         ),
         "architecture reference key/value ranks changed",
     )
     _require(
-        architectures["direct_source_conditioned_mapping"].get("required_if_supported")
-        is True,
-        "direct support policy missing",
+        architectures["mapper_source_gated_value64"]["value_rank"] == 64,
+        "expanded value-capacity arm missing",
     )
 
     search = protocol["search_space"]
     _require(search["rank"] == [4, 16, 64], "rank search changed")
     _require(
-        search["key_value_rank_pairs"] == [[4, 4], [16, 16], [64, 64]],
+        search["key_value_rank_pairs"] == [[4, 4], [4, 16], [4, 64]],
         "key/value rank pairs changed",
     )
     _require(search["residual_scale"] == [0.1, 0.3, 1.0], "scale search changed")
@@ -168,7 +168,7 @@ def validate_static(
         "a round does not halve",
     )
     _require(
-        _round(protocol, "rank")["values"] == search["rank"],
+        _round(protocol, "rank")["values"] == search["key_value_rank_pairs"],
         "rank stage does not cover search",
     )
     _require(
@@ -457,15 +457,24 @@ def materialize_plan(
             for value in stage["values"]:
                 config = dict(parent_config)
                 if round_id == "rank":
-                    config["rank"] = value
-                    config["key_rank"] = value
-                    config["value_rank"] = value
+                    _require(
+                        isinstance(value, list) and len(value) == 2,
+                        "rank values must be [key_rank, value_rank] pairs",
+                    )
+                    key_rank, value_rank = map(int, value)
+                    config["rank"] = max(key_rank, value_rank)
+                    config["key_rank"] = key_rank
+                    config["value_rank"] = value_rank
                 else:
                     assert key is not None
                     config[key] = value
                 arms.append(
                     {
-                        "candidate_id": f"{parent['candidate_id']}__{round_id}-{_slug(value)}",
+                        "candidate_id": (
+                            f"{parent['candidate_id']}__{round_id}-k{key_rank}-v{value_rank}"
+                            if round_id == "rank"
+                            else f"{parent['candidate_id']}__{round_id}-{_slug(value)}"
+                        ),
                         "parent_id": parent["candidate_id"],
                         "configuration": config,
                         "evaluation_only": bool(stage.get("evaluation_only", False)),
