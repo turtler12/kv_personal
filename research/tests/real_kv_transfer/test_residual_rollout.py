@@ -23,6 +23,7 @@ from router.research.real_kv_transfer.residual_rollout import (
     _direct_cache,
     _load_token_samples,
     _prefix_cache,
+    _residual_input_dim,
     _residual_feature_cache,
     _source_cache_rope_for_device,
     _source_teacher_forced_logits,
@@ -286,7 +287,7 @@ def test_source_base_features_use_double_width_but_emit_head_width() -> None:
         residual.delta(features[..., :2], layer_index=0, cache_kind="key")
 
 
-def test_source_features_select_all_64_layers_by_normalized_depth() -> None:
+def test_aligned_source_features_select_all_64_layers_by_normalized_depth() -> None:
     class RecordingStripRope:
         def __init__(self) -> None:
             self.layers: list[int | None] = []
@@ -320,19 +321,123 @@ def test_source_features_select_all_64_layers_by_normalized_depth() -> None:
         target_cache=None,
         positions=torch.arange(1),
         base_mode="ridge",
-        feature_mode="source",
+        feature_mode="aligned_source_base",
         source_rope=rope,
         target_rope=None,
     )
 
     selected = [round(index * 63 / 35) for index in range(36)]
     assert rope.layers == selected
-    assert [int(layer.keys.item()) for layer in features] == selected
-    assert [int(layer.values.item()) for layer in features] == [
+    assert [int(layer.keys[..., 0].item()) for layer in features] == selected
+    assert [int(layer.values[..., 0].item()) for layer in features] == [
         index + 100 for index in selected
     ]
+    assert all(layer.keys.shape[-1] == 2 for layer in features)
     assert selected[0] == 0
     assert selected[-1] == 63
+
+
+@pytest.mark.parametrize("feature_mode", ["source", "source_minus_base", "source_base"])
+def test_legacy_source_modes_keep_first_n_layer_semantics(feature_mode: str) -> None:
+    source = tuple(
+        CacheLayer(
+            keys=torch.full((1, 1, 1, 1), float(index)),
+            values=torch.full((1, 1, 1, 1), float(index)),
+        )
+        for index in range(64)
+    )
+    base = tuple(
+        CacheLayer(keys=torch.zeros(1, 1, 1, 1), values=torch.zeros(1, 1, 1, 1))
+        for _ in range(36)
+    )
+
+    features = _residual_feature_cache(
+        base,
+        source_cache=source,
+        target_cache=None,
+        positions=torch.arange(1),
+        base_mode="ridge",
+        feature_mode=feature_mode,  # type: ignore[arg-type]
+        source_rope=None,
+        target_rope=None,
+    )
+
+    assert [int(layer.keys[..., 0].item()) for layer in features] == list(range(36))
+
+
+def test_mapper_source_base_uses_selected_content_layers_plus_ridge() -> None:
+    class StripRope:
+        def __init__(self) -> None:
+            self.layers: list[int | None] = []
+
+        def strip_keys(
+            self,
+            keys: torch.Tensor,
+            positions: torch.Tensor,
+            layer_index: int | None = None,
+        ) -> torch.Tensor:
+            del positions
+            self.layers.append(layer_index)
+            return keys - 100.0
+
+    artifact = TransferMapArtifact(
+        source_model_id="source",
+        source_revision="source-rev",
+        target_model_id="target",
+        target_revision="target-rev",
+        layer_maps=(
+            TargetLayerMap(
+                target_layer=0,
+                source_layers=(3, 1),
+                key_maps=(),
+                value_maps=(),
+            ),
+        ),
+        source_kv_heads=1,
+        head_dim=1,
+    )
+    source = tuple(
+        CacheLayer(
+            keys=torch.full((1, 1, 1, 1), float(index + 100)),
+            values=torch.full((1, 1, 1, 1), float(index + 10)),
+        )
+        for index in range(4)
+    )
+    base = (
+        CacheLayer(
+            keys=torch.full((1, 1, 1, 1), 7.0),
+            values=torch.full((1, 1, 1, 1), 8.0),
+        ),
+    )
+    rope = StripRope()
+
+    (features,) = _residual_feature_cache(
+        base,
+        source_cache=source,
+        target_cache=None,
+        positions=torch.arange(1),
+        base_mode="ridge",
+        feature_mode="mapper_source_base",
+        source_rope=rope,
+        target_rope=None,
+        artifact=artifact,
+    )
+
+    assert rope.layers == [3, 1]
+    assert torch.equal(features.keys, torch.tensor([[[[3.0, 1.0, 7.0]]]]))
+    assert torch.equal(features.values, torch.tensor([[[[13.0, 11.0, 8.0]]]]))
+    assert _residual_input_dim(artifact, "mapper_source_base") == 3
+    with pytest.raises(ValueError, match="mapper artifact"):
+        _residual_feature_cache(
+            base,
+            source_cache=source,
+            target_cache=None,
+            positions=torch.arange(1),
+            base_mode="ridge",
+            feature_mode="mapper_source_base",
+            source_rope=rope,
+            target_rope=None,
+        )
 
 
 def test_separate_key_value_capacity_and_gated_ridge_identity() -> None:
@@ -649,6 +754,38 @@ def test_legacy_checkpoint_defaults_separate_capacities_to_rank(tmp_path: Path) 
     assert metadata["architecture"] == payload["architecture"]
 
 
+def test_mapper_source_checkpoint_preserves_feature_provenance(tmp_path: Path) -> None:
+    residual = SameLayerLowRankKVResidual(
+        torch=torch, layers=1, heads=1, head_dim=1, input_dim=3, rank=1
+    )
+    optimizer = torch.optim.AdamW(residual.parameters(), lr=0.01)
+    checkpoint = tmp_path / "mapper-source.pt"
+    training_config = {
+        "source_layer_selection": "mapper",
+        "source_layers_per_target": [[3, 1]],
+    }
+    save_checkpoint(
+        checkpoint,
+        torch=torch,
+        residual=residual,
+        optimizer=optimizer,
+        step=5,
+        base_mode="ridge",
+        feature_mode="mapper_source_base",
+        mapper_digest="a" * 64,
+        training_config=training_config,
+    )
+
+    loaded, metadata = load_residual_for_inference(
+        checkpoint, torch=torch, device="cpu", dtype=torch.float32
+    )
+
+    assert loaded.input_dim == 3
+    assert metadata["feature_mode"] == "mapper_source_base"
+    assert metadata["mapper_digest"] == "a" * 64
+    assert metadata["training_config"] == training_config
+
+
 def test_packaged_checkpoint_is_detected_for_final_evaluation(tmp_path: Path) -> None:
     checkpoint = tmp_path / "checkpoint.pt"
     torch.save(
@@ -758,6 +895,19 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
         ]
     )
     assert source_features.feature_mode == "source_base"
+    mapper_features = parse_args(
+        [
+            "--config",
+            "config.yaml",
+            "--mapper",
+            "mapper.bin",
+            "--base-mode",
+            "ridge",
+            "--feature-mode",
+            "mapper_source_base",
+        ]
+    )
+    assert mapper_features.feature_mode == "mapper_source_base"
     with pytest.raises(ValueError, match="require --base-mode=ridge"):
         parse_args(
             [

@@ -48,6 +48,8 @@ ResidualFeatureMode = Literal[
     "source",
     "source_minus_base",
     "source_base",
+    "aligned_source_base",
+    "mapper_source_base",
     "oracle_residual",
 ]
 ResidualKind = Literal["linear", "quadratic", "mlp", "gated"]
@@ -110,6 +112,8 @@ class RolloutResidualConfig:
             "source",
             "source_minus_base",
             "source_base",
+            "aligned_source_base",
+            "mapper_source_base",
             "oracle_residual",
         }:
             raise ValueError("unknown feature_mode")
@@ -509,6 +513,7 @@ def load_residual_for_inference(
         "source_teacher_pin": payload.get("source_teacher_pin"),
         "target_decoder_pin": payload.get("target_decoder_pin"),
         "native_8b_anchor_weight": payload.get("native_8b_anchor_weight"),
+        "training_config": payload.get("training_config"),
     }
     return residual, metadata
 
@@ -635,6 +640,21 @@ def _cache_to_device(cache: Any, device: Any) -> tuple[CacheLayer, ...]:
 
 def _device_payload(source_device: str, target_device: str) -> dict[str, str]:
     return {"source_device": source_device, "target_device": target_device}
+
+
+def _residual_input_dim(
+    artifact: TransferMapArtifact, feature_mode: ResidualFeatureMode
+) -> int:
+    if feature_mode == "mapper_source_base":
+        source_counts = {len(layer.source_layers) for layer in artifact.layer_maps}
+        if len(source_counts) != 1:
+            raise ValueError(
+                "mapper_source_base requires equal source-layer counts for all targets"
+            )
+        return artifact.head_dim * (source_counts.pop() + 1)
+    if feature_mode in {"source_base", "aligned_source_base"}:
+        return 2 * artifact.head_dim
+    return artifact.head_dim
 
 
 def _config_value(config: Any, name: str) -> Any:
@@ -816,6 +836,7 @@ def _residual_feature_cache(
     feature_mode: ResidualFeatureMode,
     source_rope: RopeAdapter | None,
     target_rope: RopeAdapter | None,
+    artifact: TransferMapArtifact | None = None,
 ) -> tuple[CacheLayer, ...]:
     """Build inference-time features without conflating the residual label and input.
 
@@ -829,12 +850,51 @@ def _residual_feature_cache(
     if feature_mode == "base":
         return base_content
 
-    source_content = _normalized_depth_source_content(
-        source_cache,
-        len(base_cache),
-        positions=positions,
-        source_rope=source_rope,
-    )
+    if feature_mode == "mapper_source_base":
+        if artifact is None:
+            raise ValueError("mapper_source_base features require the mapper artifact")
+        source_layers = normalise_cache_layers(source_cache)
+        layer_maps = tuple(
+            sorted(artifact.layer_maps, key=lambda layer: layer.target_layer)
+        )
+        if len(layer_maps) != len(base_content):
+            raise ValueError("mapper and base cache layer counts differ")
+        mapped_features = []
+        for layer_map, base in zip(layer_maps, base_content, strict=True):
+            selected_keys = []
+            selected_values = []
+            for source_index in layer_map.source_layers:
+                if source_index >= len(source_layers):
+                    raise ValueError("mapper source layer index exceeds source cache depth")
+                source = source_layers[source_index]
+                keys = source.keys.float()
+                if source_rope is not None:
+                    keys = source_rope.strip_keys(keys, positions, source_index)
+                selected_keys.append(keys)
+                selected_values.append(source.values.float())
+            mapped_features.append(
+                CacheLayer(
+                    keys=__import__("torch").cat((*selected_keys, base.keys), dim=-1),
+                    values=__import__("torch").cat(
+                        (*selected_values, base.values), dim=-1
+                    ),
+                )
+            )
+        return tuple(mapped_features)
+
+    if feature_mode == "aligned_source_base":
+        source_content = _normalized_depth_source_content(
+            source_cache,
+            len(base_cache),
+            positions=positions,
+            source_rope=source_rope,
+        )
+    else:
+        # Preserve v1-v4 checkpoint behavior: legacy source feature modes consume
+        # the first target-depth source layers rather than silently realigning them.
+        source_content = _content_cache(
+            source_cache[: len(base_cache)], positions=positions, rope=source_rope
+        )
     if len(source_content) != len(base_content):
         raise ValueError("source and base cache layer counts differ")
     if feature_mode == "source":
@@ -864,7 +924,7 @@ def _residual_feature_cache(
             )
             for source, base in zip(source_content, base_content, strict=True)
         )
-    if feature_mode == "source_base":
+    if feature_mode in {"source_base", "aligned_source_base"}:
         return tuple(
             CacheLayer(
                 keys=residual_cat(source.keys, base.keys),
@@ -892,6 +952,7 @@ def _apply_residual_to_base(
     source_cache: Sequence[CacheLayer] | None = None,
     target_cache: Sequence[CacheLayer] | None = None,
     feature_mode: ResidualFeatureMode = "base",
+    artifact: TransferMapArtifact | None = None,
 ) -> tuple[CacheLayer, ...]:
     # Direct keys are source-model post-RoPE, so strip with source RoPE and rotate
     # the learned content-space delta into target RoPE. Ridge keys are already
@@ -937,6 +998,7 @@ def _apply_residual_to_base(
         feature_mode=feature_mode,
         source_rope=source_rope,
         target_rope=target_rope,
+        artifact=artifact,
     )
     return apply_residual(
         cache,
@@ -1420,7 +1482,7 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         rank=args.rank,
         key_rank=args.key_rank,
         value_rank=args.value_rank,
-        input_dim=artifact.head_dim * (2 if args.feature_mode == "source_base" else 1),
+        input_dim=_residual_input_dim(artifact, args.feature_mode),
         kind=args.residual_kind,
         scale=args.residual_scale,
     ).to(device=target_device, dtype=torch.float32)
@@ -1439,6 +1501,18 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         "val_samples": args.val_samples,
         "rollout_steps": args.rollout_steps,
         "feature_mode": args.feature_mode,
+        "source_layer_selection": (
+            "mapper"
+            if args.feature_mode == "mapper_source_base"
+            else "normalized_depth"
+            if args.feature_mode == "aligned_source_base"
+            else "legacy_first_n"
+        ),
+        "source_layers_per_target": (
+            [list(layer.source_layers) for layer in artifact.layer_maps]
+            if args.feature_mode == "mapper_source_base"
+            else None
+        ),
         "key_rank": residual.key_rank,
         "value_rank": residual.value_rank,
         "seed": args.seed,
@@ -1967,6 +2041,7 @@ def _kv_reconstruction_loss_for_sample(
         source_cache=source_cache,
         target_cache=target_cache,
         feature_mode=feature_mode,
+        artifact=artifact,
     )
     if len(candidate) != len(target_cache):
         raise ValueError("candidate and target cache layer counts differ")
@@ -2036,6 +2111,7 @@ def _loss_for_sample(
         source_cache=source_cache,
         target_cache=target_prefix_cache,
         feature_mode=feature_mode,
+        artifact=artifact,
     )
     if objective == "source_32b_teacher_kl":
         assert source_prefill is not None
@@ -2465,6 +2541,7 @@ def _variant_loss(
                 source_cache=source_cache,
                 target_cache=target_prefix_cache,
                 feature_mode=feature_mode,
+                artifact=artifact,
             )
         if objective == "source_32b_teacher_kl":
             assert source_prefill is not None
@@ -2599,6 +2676,8 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
             "source",
             "source_minus_base",
             "source_base",
+            "aligned_source_base",
+            "mapper_source_base",
             "oracle_residual",
         ),
         default="base",
