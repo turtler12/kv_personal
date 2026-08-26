@@ -50,6 +50,7 @@ ResidualFeatureMode = Literal[
     "source_base",
     "oracle_residual",
 ]
+ResidualKind = Literal["linear", "quadratic", "mlp", "gated"]
 RolloutObjective = Literal["native_8b_kl", "source_32b_teacher_kl"]
 
 
@@ -60,8 +61,10 @@ class RolloutResidualConfig:
     output_dir: Path
     base_mode: Literal["direct", "ridge"] = "direct"
     feature_mode: ResidualFeatureMode = "base"
-    residual_kind: Literal["linear", "quadratic", "mlp"] = "linear"
+    residual_kind: ResidualKind = "linear"
     rank: int = 8
+    key_rank: int | None = None
+    value_rank: int | None = None
     sample_offset: int = 0
     train_samples: int = 64
     val_samples: int = 16
@@ -98,8 +101,10 @@ class RolloutResidualConfig:
             raise ValueError("base_mode must be 'direct' or 'ridge'")
         if self.base_mode == "ridge" and self.mapper is None:
             raise ValueError("--mapper is required when --base-mode=ridge")
-        if self.residual_kind not in {"linear", "quadratic", "mlp"}:
-            raise ValueError("residual_kind must be 'linear', 'quadratic', or 'mlp'")
+        if self.residual_kind not in {"linear", "quadratic", "mlp", "gated"}:
+            raise ValueError(
+                "residual_kind must be 'linear', 'quadratic', 'mlp', or 'gated'"
+            )
         if self.feature_mode not in {
             "base",
             "source",
@@ -112,6 +117,10 @@ class RolloutResidualConfig:
             raise ValueError("non-base feature modes require --base-mode=ridge")
         if self.rank <= 0:
             raise ValueError("rank must be positive")
+        if self.key_rank is not None and self.key_rank <= 0:
+            raise ValueError("key_rank must be positive")
+        if self.value_rank is not None and self.value_rank <= 0:
+            raise ValueError("value_rank must be positive")
         if self.sample_offset < 0:
             raise ValueError("sample_offset must be non-negative")
         if self.train_samples <= 0 or self.val_samples <= 0:
@@ -215,6 +224,10 @@ class SameLayerLowRankKVResidual:
     pairwise feature interactions without materializing all quadratic features.
     ``mlp`` RMS-normalizes per layer/head feature vectors, applies a low-rank
     projection, SiLU nonlinearity, and a zero-initialized output projection.
+    ``gated`` uses the same source-conditioned trunk for a correction branch and
+    a bounded ``tanh`` gate. Its gate projection is exactly zero-initialized while
+    the correction branch is live, so the initial cache is exactly the ridge base
+    and the gate still has a first-step gradient path.
     """
 
     def __init__(
@@ -225,14 +238,16 @@ class SameLayerLowRankKVResidual:
         heads: int,
         head_dim: int,
         rank: int,
+        key_rank: int | None = None,
+        value_rank: int | None = None,
         input_dim: int | None = None,
-        kind: Literal["linear", "quadratic", "mlp"] = "linear",
+        kind: ResidualKind = "linear",
         scale: float = 1.0,
     ) -> None:
         if rank <= 0:
             raise ValueError("rank must be positive")
-        if kind not in {"linear", "quadratic", "mlp"}:
-            raise ValueError("kind must be 'linear', 'quadratic', or 'mlp'")
+        if kind not in {"linear", "quadratic", "mlp", "gated"}:
+            raise ValueError("kind must be 'linear', 'quadratic', 'mlp', or 'gated'")
         if scale < 0:
             raise ValueError("scale must be non-negative")
         self.torch = torch
@@ -243,35 +258,41 @@ class SameLayerLowRankKVResidual:
         if self.input_dim <= 0:
             raise ValueError("input_dim must be positive")
         self.rank = rank
+        self.key_rank = rank if key_rank is None else key_rank
+        self.value_rank = rank if value_rank is None else value_rank
+        if self.key_rank <= 0 or self.value_rank <= 0:
+            raise ValueError("key_rank and value_rank must be positive")
         self.kind = kind
         self.scale = float(scale)
         # Keep projected-feature variance comparable when concatenation doubles the
         # input width. Existing one-cache arms are unchanged because input_dim=head_dim.
         scale = 1.0 / max(1, self.input_dim) ** 0.5
         self.key_a = torch.nn.Parameter(
-            torch.randn(layers, heads, self.input_dim, rank) * scale
+            torch.randn(layers, heads, self.input_dim, self.key_rank) * scale
         )
         self.value_a = torch.nn.Parameter(
-            torch.randn(layers, heads, self.input_dim, rank) * scale
+            torch.randn(layers, heads, self.input_dim, self.value_rank) * scale
         )
         if kind == "linear":
-            self.key_b = torch.nn.Parameter(torch.zeros(layers, heads, rank, head_dim))
+            self.key_b = torch.nn.Parameter(
+                torch.zeros(layers, heads, self.key_rank, head_dim)
+            )
             self.value_b = torch.nn.Parameter(
-                torch.zeros(layers, heads, rank, head_dim)
+                torch.zeros(layers, heads, self.value_rank, head_dim)
             )
             self._parameter_names = ("key_a", "key_b", "value_a", "value_b")
         elif kind == "quadratic":
             self.key_b = torch.nn.Parameter(
-                torch.randn(layers, heads, self.input_dim, rank) * scale
+                torch.randn(layers, heads, self.input_dim, self.key_rank) * scale
             )
             self.value_b = torch.nn.Parameter(
-                torch.randn(layers, heads, self.input_dim, rank) * scale
+                torch.randn(layers, heads, self.input_dim, self.value_rank) * scale
             )
             self.key_out = torch.nn.Parameter(
-                torch.zeros(layers, heads, rank, head_dim)
+                torch.zeros(layers, heads, self.key_rank, head_dim)
             )
             self.value_out = torch.nn.Parameter(
-                torch.zeros(layers, heads, rank, head_dim)
+                torch.zeros(layers, heads, self.value_rank, head_dim)
             )
             self._parameter_names = (
                 "key_a",
@@ -281,12 +302,37 @@ class SameLayerLowRankKVResidual:
                 "value_b",
                 "value_out",
             )
-        else:
-            self.key_b = torch.nn.Parameter(torch.zeros(layers, heads, rank, head_dim))
+        elif kind == "mlp":
+            self.key_b = torch.nn.Parameter(
+                torch.zeros(layers, heads, self.key_rank, head_dim)
+            )
             self.value_b = torch.nn.Parameter(
-                torch.zeros(layers, heads, rank, head_dim)
+                torch.zeros(layers, heads, self.value_rank, head_dim)
             )
             self._parameter_names = ("key_a", "key_b", "value_a", "value_b")
+        else:
+            self.key_b = torch.nn.Parameter(
+                torch.randn(layers, heads, self.key_rank, head_dim)
+                / max(1, self.key_rank) ** 0.5
+            )
+            self.value_b = torch.nn.Parameter(
+                torch.randn(layers, heads, self.value_rank, head_dim)
+                / max(1, self.value_rank) ** 0.5
+            )
+            self.key_gate = torch.nn.Parameter(
+                torch.zeros(layers, heads, self.key_rank, head_dim)
+            )
+            self.value_gate = torch.nn.Parameter(
+                torch.zeros(layers, heads, self.value_rank, head_dim)
+            )
+            self._parameter_names = (
+                "key_a",
+                "key_b",
+                "key_gate",
+                "value_a",
+                "value_b",
+                "value_gate",
+            )
 
     def parameters(self) -> Iterable[Any]:
         return tuple(getattr(self, name) for name in self._parameter_names)
@@ -307,21 +353,39 @@ class SameLayerLowRankKVResidual:
             parameter.data = parameter.data.to(device=device, dtype=dtype)
         return self
 
-    def delta(self, values: Any, *, layer_index: int, cache_kind: str) -> Any:
-        """Return a low-rank linear or genuinely quadratic feature correction."""
-
+    def _projected_features(
+        self, values: Any, *, layer_index: int, cache_kind: str
+    ) -> Any:
         if cache_kind not in {"key", "value"}:
             raise ValueError("cache_kind must be 'key' or 'value'")
         if values.shape[-1] != self.input_dim:
             raise ValueError(
                 f"feature width {values.shape[-1]} does not match input_dim {self.input_dim}"
             )
-        a = getattr(self, f"{cache_kind}_a")[layer_index].float()
         features = values.float()
-        if self.kind == "mlp":
+        if self.kind in {"mlp", "gated"}:
             rms = self.torch.sqrt(features.pow(2).mean(dim=-1, keepdim=True) + 1e-6)
             features = features / rms
-        first = self.torch.matmul(features, a)
+        a = getattr(self, f"{cache_kind}_a")[layer_index].float()
+        return self.torch.matmul(features, a)
+
+    def gate(self, values: Any, *, layer_index: int, cache_kind: str) -> Any:
+        """Return the elementwise bounded gate for a gated residual."""
+
+        if self.kind != "gated":
+            raise ValueError("gate is only defined for kind='gated'")
+        projected = self._projected_features(
+            values, layer_index=layer_index, cache_kind=cache_kind
+        )
+        gate_out = getattr(self, f"{cache_kind}_gate")[layer_index].float()
+        return self.torch.tanh(self.torch.matmul(projected, gate_out))
+
+    def delta(self, values: Any, *, layer_index: int, cache_kind: str) -> Any:
+        """Return a low-rank linear or genuinely quadratic feature correction."""
+
+        first = self._projected_features(
+            values, layer_index=layer_index, cache_kind=cache_kind
+        )
         if self.kind == "linear":
             out = getattr(self, f"{cache_kind}_b")[layer_index].float()
             return self.scale * self.torch.matmul(first, out)
@@ -330,10 +394,45 @@ class SameLayerLowRankKVResidual:
             return self.scale * self.torch.matmul(
                 self.torch.nn.functional.silu(first), out
             )
+        if self.kind == "gated":
+            out = getattr(self, f"{cache_kind}_b")[layer_index].float()
+            branch = self.torch.matmul(self.torch.nn.functional.silu(first), out)
+            gate_out = getattr(self, f"{cache_kind}_gate")[layer_index].float()
+            gate = self.torch.tanh(self.torch.matmul(first, gate_out))
+            return self.scale * gate * branch
         b = getattr(self, f"{cache_kind}_b")[layer_index].float()
         out = getattr(self, f"{cache_kind}_out")[layer_index].float()
         second = self.torch.matmul(values.float(), b)
         return self.scale * self.torch.matmul(first * second, out)
+
+
+def _residual_architecture(residual: SameLayerLowRankKVResidual) -> dict[str, Any]:
+    return {
+        "kind": residual.kind,
+        "layers": residual.layers,
+        "heads": residual.heads,
+        "head_dim": residual.head_dim,
+        "input_dim": residual.input_dim,
+        "rank": residual.rank,
+        "key_rank": residual.key_rank,
+        "value_rank": residual.value_rank,
+    }
+
+
+def _normalized_residual_architecture(architecture: Any) -> dict[str, Any]:
+    if not isinstance(architecture, dict):
+        raise ValueError("residual checkpoint is missing architecture metadata")
+    required = {"kind", "layers", "heads", "head_dim", "rank"}
+    optional = {"input_dim", "key_rank", "value_rank"}
+    if not required.issubset(architecture) or not set(architecture).issubset(
+        required | optional
+    ):
+        raise ValueError("residual checkpoint architecture metadata is incomplete")
+    normalized = dict(architecture)
+    normalized.setdefault("input_dim", normalized["head_dim"])
+    normalized.setdefault("key_rank", normalized["rank"])
+    normalized.setdefault("value_rank", normalized["rank"])
+    return normalized
 
 
 def load_residual_for_inference(
@@ -355,16 +454,13 @@ def load_residual_for_inference(
         "real-kv-residual-rollout-checkpoint-v2",
         "real-kv-residual-rollout-checkpoint-v3",
         "real-kv-residual-rollout-checkpoint-v4",
+        "real-kv-residual-rollout-checkpoint-v5",
     }:
         raise ValueError(
             f"unsupported checkpoint format: {payload.get('format_version')}"
         )
     architecture = payload.get("architecture")
-    if not isinstance(architecture, dict):
-        raise ValueError("residual checkpoint is missing architecture metadata")
-    required = {"kind", "layers", "heads", "head_dim", "rank"}
-    if set(architecture) not in (required, required | {"input_dim"}):
-        raise ValueError("residual checkpoint architecture metadata is incomplete")
+    normalized_architecture = _normalized_residual_architecture(architecture)
     checkpoint_base = payload.get("base_mode", "direct")
     if base_mode is not None and checkpoint_base != base_mode:
         raise ValueError(
@@ -393,7 +489,9 @@ def load_residual_for_inference(
         heads=int(architecture["heads"]),
         head_dim=int(architecture["head_dim"]),
         rank=int(architecture["rank"]),
-        input_dim=int(architecture.get("input_dim", architecture["head_dim"])),
+        key_rank=int(normalized_architecture["key_rank"]),
+        value_rank=int(normalized_architecture["value_rank"]),
+        input_dim=int(normalized_architecture["input_dim"]),
         kind=architecture["kind"],
         scale=effective_scale,
     )
@@ -661,6 +759,41 @@ def _content_cache(
     return tuple(result)
 
 
+def _normalized_depth_source_content(
+    source_cache: Sequence[CacheLayer],
+    target_layer_count: int,
+    *,
+    positions: Any,
+    source_rope: RopeAdapter | None,
+) -> tuple[CacheLayer, ...]:
+    """Select full-depth source layers and represent keys before RoPE.
+
+    Qwen3-32B has 64 decoder layers while Qwen3-8B has 36. Each target layer
+    receives the nearest source layer at the same normalized depth, including
+    both endpoints. Values are copied directly; only keys are stripped of RoPE.
+    """
+
+    layers = normalise_cache_layers(source_cache)
+    if not layers:
+        raise ValueError("source_cache must contain at least one layer")
+    if target_layer_count <= 0:
+        raise ValueError("target_layer_count must be positive")
+    if target_layer_count == 1:
+        source_indices = (0,)
+    else:
+        scale = (len(layers) - 1) / (target_layer_count - 1)
+        source_indices = tuple(round(index * scale) for index in range(target_layer_count))
+
+    result = []
+    for source_index in source_indices:
+        layer = layers[source_index]
+        keys = layer.keys.float()
+        if source_rope is not None:
+            keys = source_rope.strip_keys(keys, positions, source_index)
+        result.append(CacheLayer(keys=keys, values=layer.values.float()))
+    return tuple(result)
+
+
 def _prefix_cache(cache: Any, length: int) -> tuple[CacheLayer, ...]:
     """Take the causally unchanged prefix from a cache that may include a boundary token."""
 
@@ -696,8 +829,11 @@ def _residual_feature_cache(
     if feature_mode == "base":
         return base_content
 
-    source_content = _content_cache(
-        source_cache[: len(base_cache)], positions=positions, rope=source_rope
+    source_content = _normalized_depth_source_content(
+        source_cache,
+        len(base_cache),
+        positions=positions,
+        source_rope=source_rope,
     )
     if len(source_content) != len(base_content):
         raise ValueError("source and base cache layer counts differ")
@@ -835,7 +971,7 @@ def save_checkpoint(
     tmp = path.with_suffix(path.suffix + ".tmp")
     torch.save(
         {
-            "format_version": "real-kv-residual-rollout-checkpoint-v4",
+            "format_version": "real-kv-residual-rollout-checkpoint-v5",
             "step": step,
             "base_mode": base_mode,
             "feature_mode": feature_mode,
@@ -847,14 +983,7 @@ def save_checkpoint(
             "source_teacher_pin": source_teacher_pin,
             "target_decoder_pin": target_decoder_pin,
             "native_8b_anchor_weight": native_8b_anchor_weight,
-            "architecture": {
-                "kind": residual.kind,
-                "layers": residual.layers,
-                "heads": residual.heads,
-                "head_dim": residual.head_dim,
-                "input_dim": residual.input_dim,
-                "rank": residual.rank,
-            },
+            "architecture": _residual_architecture(residual),
             "residual_scale": residual.scale,
             "training_config": training_config,
             "model": residual.state_dict(),
@@ -882,24 +1011,15 @@ def load_checkpoint(
         "real-kv-residual-rollout-checkpoint-v2",
         "real-kv-residual-rollout-checkpoint-v3",
         "real-kv-residual-rollout-checkpoint-v4",
+        "real-kv-residual-rollout-checkpoint-v5",
     }:
         raise ValueError(
             f"unsupported checkpoint format: {payload.get('format_version')}"
         )
     architecture = payload.get("architecture")
     if architecture is not None:
-        expected = {
-            "kind": residual.kind,
-            "layers": residual.layers,
-            "heads": residual.heads,
-            "head_dim": residual.head_dim,
-            "input_dim": residual.input_dim,
-            "rank": residual.rank,
-        }
-        normalized_architecture = dict(architecture)
-        normalized_architecture.setdefault(
-            "input_dim", normalized_architecture["head_dim"]
-        )
+        expected = _residual_architecture(residual)
+        normalized_architecture = _normalized_residual_architecture(architecture)
         if normalized_architecture != expected:
             raise ValueError(
                 f"checkpoint architecture {architecture!r} does not match {expected!r}"
@@ -1298,6 +1418,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         heads=first_layer.kv_heads,
         head_dim=artifact.head_dim,
         rank=args.rank,
+        key_rank=args.key_rank,
+        value_rank=args.value_rank,
         input_dim=artifact.head_dim * (2 if args.feature_mode == "source_base" else 1),
         kind=args.residual_kind,
         scale=args.residual_scale,
@@ -1317,6 +1439,8 @@ def run(args: RolloutResidualConfig) -> EvalSummary | SelectionSummary:
         "val_samples": args.val_samples,
         "rollout_steps": args.rollout_steps,
         "feature_mode": args.feature_mode,
+        "key_rank": residual.key_rank,
+        "value_rank": residual.value_rank,
         "seed": args.seed,
         "objective": args.objective,
         "native_8b_anchor_weight": args.native_8b_anchor_weight,
@@ -2484,9 +2608,17 @@ def parse_args(argv: Sequence[str] | None = None) -> RolloutResidualConfig:
         ),
     )
     parser.add_argument(
-        "--residual-kind", choices=("linear", "quadratic", "mlp"), default="linear"
+        "--residual-kind",
+        choices=("linear", "quadratic", "mlp", "gated"),
+        default="linear",
     )
     parser.add_argument("--rank", type=int, default=8)
+    parser.add_argument(
+        "--key-rank", type=int, help="Override low-rank capacity for key corrections"
+    )
+    parser.add_argument(
+        "--value-rank", type=int, help="Override low-rank capacity for value corrections"
+    )
     parser.add_argument(
         "--sample-offset",
         type=int,

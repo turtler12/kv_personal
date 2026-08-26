@@ -286,6 +286,111 @@ def test_source_base_features_use_double_width_but_emit_head_width() -> None:
         residual.delta(features[..., :2], layer_index=0, cache_kind="key")
 
 
+def test_source_features_select_all_64_layers_by_normalized_depth() -> None:
+    class RecordingStripRope:
+        def __init__(self) -> None:
+            self.layers: list[int | None] = []
+
+        def strip_keys(
+            self,
+            keys: torch.Tensor,
+            positions: torch.Tensor,
+            layer_index: int | None = None,
+        ) -> torch.Tensor:
+            del positions
+            self.layers.append(layer_index)
+            return keys - 1000.0
+
+    source = tuple(
+        CacheLayer(
+            keys=torch.full((1, 1, 1, 1), float(index + 1000)),
+            values=torch.full((1, 1, 1, 1), float(index + 100)),
+        )
+        for index in range(64)
+    )
+    base = tuple(
+        CacheLayer(keys=torch.zeros(1, 1, 1, 1), values=torch.zeros(1, 1, 1, 1))
+        for _ in range(36)
+    )
+    rope = RecordingStripRope()
+
+    features = _residual_feature_cache(
+        base,
+        source_cache=source,
+        target_cache=None,
+        positions=torch.arange(1),
+        base_mode="ridge",
+        feature_mode="source",
+        source_rope=rope,
+        target_rope=None,
+    )
+
+    selected = [round(index * 63 / 35) for index in range(36)]
+    assert rope.layers == selected
+    assert [int(layer.keys.item()) for layer in features] == selected
+    assert [int(layer.values.item()) for layer in features] == [
+        index + 100 for index in selected
+    ]
+    assert selected[0] == 0
+    assert selected[-1] == 63
+
+
+def test_separate_key_value_capacity_and_gated_ridge_identity() -> None:
+    residual = SameLayerLowRankKVResidual(
+        torch=torch,
+        layers=1,
+        heads=1,
+        head_dim=2,
+        input_dim=4,
+        rank=3,
+        key_rank=1,
+        value_rank=2,
+        kind="gated",
+    )
+    assert residual.key_a.shape == (1, 1, 4, 1)
+    assert residual.value_a.shape == (1, 1, 4, 2)
+    assert residual.key_b.shape == (1, 1, 1, 2)
+    assert residual.value_b.shape == (1, 1, 2, 2)
+
+    residual.key_a.data.fill_(1.0)
+    residual.key_b.data.fill_(1.0)
+    residual.value_a.data.fill_(1.0)
+    residual.value_b.data.fill_(1.0)
+    ridge = CacheLayer(
+        keys=torch.tensor([[[[2.0, 3.0]]]]),
+        values=torch.tensor([[[[5.0, 7.0]]]]),
+    )
+    source_condition = CacheLayer(
+        keys=torch.tensor([[[[11.0, 13.0, 2.0, 3.0]]]]),
+        values=torch.tensor([[[[17.0, 19.0, 5.0, 7.0]]]]),
+    )
+
+    (initial,) = apply_residual(
+        (ridge,),
+        residual,
+        positions=torch.arange(1),
+        source_rope=None,
+        target_rope=None,
+        feature_cache=(source_condition,),
+    )
+    assert torch.equal(initial.keys, ridge.keys)
+    assert torch.equal(initial.values, ridge.values)
+    assert torch.count_nonzero(
+        residual.gate(source_condition.keys, layer_index=0, cache_kind="key")
+    ) == 0
+
+    (initial.keys.sum() + initial.values.sum()).backward()
+    assert residual.key_gate.grad is not None
+    assert residual.key_gate.grad.abs().sum() > 0
+    assert residual.value_gate.grad is not None
+    assert residual.value_gate.grad.abs().sum() > 0
+
+    residual.key_gate.data.fill_(1000.0)
+    gate = residual.gate(source_condition.keys, layer_index=0, cache_kind="key")
+    assert torch.all(gate <= 1.0)
+    assert torch.all(gate >= -1.0)
+
+
 def test_prefix_cache_removes_only_boundary_position() -> None:
     layer = CacheLayer(
         keys=torch.arange(12).reshape(1, 1, 3, 4),
@@ -515,6 +620,35 @@ def test_load_residual_for_inference_enforces_ridge_mapper(tmp_path: Path) -> No
         )
 
 
+def test_legacy_checkpoint_defaults_separate_capacities_to_rank(tmp_path: Path) -> None:
+    residual = SameLayerLowRankKVResidual(
+        torch=torch, layers=1, heads=1, head_dim=2, rank=2
+    )
+    optimizer = torch.optim.AdamW(residual.parameters(), lr=0.01)
+    checkpoint = tmp_path / "legacy-v4.pt"
+    save_checkpoint(
+        checkpoint,
+        torch=torch,
+        residual=residual,
+        optimizer=optimizer,
+        step=4,
+        base_mode="ridge",
+    )
+    payload = torch.load(checkpoint, map_location="cpu")
+    payload["format_version"] = "real-kv-residual-rollout-checkpoint-v4"
+    payload["architecture"].pop("key_rank")
+    payload["architecture"].pop("value_rank")
+    torch.save(payload, checkpoint)
+
+    loaded, metadata = load_residual_for_inference(
+        checkpoint, torch=torch, device="cpu", dtype=torch.float32
+    )
+
+    assert loaded.key_rank == 2
+    assert loaded.value_rank == 2
+    assert metadata["architecture"] == payload["architecture"]
+
+
 def test_packaged_checkpoint_is_detected_for_final_evaluation(tmp_path: Path) -> None:
     checkpoint = tmp_path / "checkpoint.pt"
     torch.save(
@@ -566,6 +700,8 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
     assert defaults.final_chunk_offset == 100
     assert defaults.lr_schedule == "constant"
     assert defaults.residual_scale == 1.0
+    assert defaults.key_rank is None
+    assert defaults.value_rank is None
 
     quadratic = parse_args(
         [
@@ -581,6 +717,28 @@ def test_cli_defaults_preserve_strict_gate_holdout_and_allow_selection_only() ->
     )
     assert quadratic.residual_kind == "quadratic"
     assert quadratic.final_samples == 0
+
+    gated = parse_args(
+        [
+            "--config",
+            "config.yaml",
+            "--mapper",
+            "mapper.bin",
+            "--base-mode",
+            "ridge",
+            "--feature-mode",
+            "source_base",
+            "--residual-kind",
+            "gated",
+            "--key-rank",
+            "4",
+            "--value-rank",
+            "12",
+        ]
+    )
+    assert gated.residual_kind == "gated"
+    assert gated.key_rank == 4
+    assert gated.value_rank == 12
 
     ridge = parse_args(
         ["--config", "config.yaml", "--mapper", "mapper.bin", "--base-mode", "ridge"]
