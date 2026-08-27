@@ -6,13 +6,13 @@ The positive, evidence-grounded story is that the serving architecture worked on
 
 ## Recommended narrative order
 
-1. **Open with the requested quality visual.** Use `quality_accuracy.png` as an illustrative overview, while retaining its visible note that the native-8B bar comes from the original scorer and the other bars come from the residual-v2 scorer.
-2. **Ground the quality claim in one paired scorer.** `quality_gap_recovery.png` shows that ridge transfer recovered 88.2% of the HellaSwag gap and 75.0% of the PIQA gap between native 8B and native 32B, reaching 86.2% and 90.6% accuracy with gains over native 8B of +4.5 points (95% CI +2.2 to +6.8) and +3.3 points (95% CI +1.1 to +5.6), respectively.
-3. **Show the main serving win.** `decode_throughput.png` shows 46.8–48.0 tokens/s after handoff, essentially native-8B speed and 68–94% faster than native 32B.
-4. **Show the compute win.** `active_compute.png` shows 14–35% lower active GPU-seconds than native 32B across 1K–16K prefixes.
-5. **Combine both systems benefits in one headline.** `performance_frontier_16k.png` shows that at 16K the mapped path delivered 1.94× native-32B decode throughput with 14% less active compute.
-6. **Explain why the transfer works at all.** `tensor_distances.png` shows that ridge mapping reduced key NRMSE by 72.6% and raised key cosine from approximately zero to 0.941, while also materially improving values.
-7. **Show what the residual learned.** `residual_teacher_kl.png` shows a consistent 21–26% teacher-KL reduction on frozen windows, including two 1,024-token confirmations.
+1. **Open with the intuition.** Use the 32B model once for a richer representation of the prefix, translate its KV cache, then let 8B generate every continuation token at small-model speed.
+2. **Show the three wins together.** `combined_outcomes.png` presents the paired quality lift over native 8B alongside the 16K decode-speed and active-compute advantages over native 32B.
+3. **Provide the requested quality overview.** Use `quality_accuracy.png` as an illustrative orientation, while retaining its visible note that the native-8B bar comes from the original scorer and the other bars come from the residual-v2 scorer.
+4. **Show the full serving curves.** `decode_throughput.png` shows 46.8–48.0 tokens/s after handoff, and `active_compute.png` shows 14–35% lower active GPU-seconds than native 32B across 1K–16K prefixes.
+5. **Explain why the transfer works at all.** `tensor_distances.png` shows that ridge mapping reduced key NRMSE by 72.6% and raised key cosine from approximately zero to 0.941, while also materially improving values.
+6. **Show what the residual learned differently.** The paired slope view in `residual_teacher_kl.png` makes the consistent 21–26% teacher-KL reduction visible as four downward-moving frozen windows, including two 1,024-token confirmations.
+7. **Close with potential applications and boundaries.** Point to long-context copilots, retrieval synthesis, agents, report/code generation, and disaggregated inference without claiming that long-context fidelity is solved.
 
 ## Claim language to use
 

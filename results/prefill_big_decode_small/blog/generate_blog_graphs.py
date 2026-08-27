@@ -9,6 +9,7 @@ from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.patches import FancyBboxPatch, Rectangle
 
 HERE = Path(__file__).resolve().parent
 PARENT = HERE.parent
@@ -41,7 +42,11 @@ def style_axis(ax: plt.Axes, *, ylabel: str) -> None:
 def save(fig: plt.Figure, stem: str, *, bottom: float = 0.16) -> None:
     fig.subplots_adjust(bottom=bottom)
     for suffix, kwargs in (("png", {"dpi": 220}), ("svg", {})):
-        fig.savefig(HERE / f"{stem}.{suffix}", bbox_inches="tight", facecolor="white", **kwargs)
+        output = HERE / f"{stem}.{suffix}"
+        fig.savefig(output, bbox_inches="tight", facecolor="white", **kwargs)
+        if suffix == "svg":
+            lines = output.read_text(encoding="utf-8").splitlines()
+            output.write_text("\n".join(line.rstrip() for line in lines) + "\n", encoding="utf-8")
     plt.close(fig)
 
 
@@ -173,6 +178,108 @@ def performance_frontier_16k() -> None:
     save(fig, "performance_frontier_16k", bottom=0.14)
 
 
+def combined_outcomes() -> None:
+    """Summarize quality, speed, and compute as one number-first result card."""
+    row = SYSTEMS["systems"][str(max(LENGTHS))]
+    mapped = row["32b_to_8b_mapped"]
+    native32_systems = row["32b_native"]
+    throughput_gain = mapped["decode_tps_p50"] / native32_systems["decode_tps_p50"]
+    compute_reduction = 100 * (
+        1
+        - mapped["active_gpu_seconds_estimate_p50"]
+        / native32_systems["active_gpu_seconds_estimate_p50"]
+    )
+
+    native8_quality = np.array([
+        QUALITY["tasks"][task]["variants"]["native_8b"]["accuracy"] for task in TASKS
+    ])
+    ridge_quality = np.array([
+        QUALITY["tasks"][task]["variants"]["ridge_k2"]["accuracy"] for task in TASKS
+    ])
+    native32_quality = np.array([
+        QUALITY["tasks"][task]["variants"]["native_32b"]["accuracy"] for task in TASKS
+    ])
+    quality_lift = 100 * (ridge_quality - native8_quality)
+    quality_recovery = 100 * (ridge_quality - native8_quality) / (native32_quality - native8_quality)
+
+    background = "#F4F7FA"
+    colors = ("#2E7D63", "#1769AA", "#6C4BA0")
+    fig, axes = plt.subplots(1, 3, figsize=(12, 5.5), facecolor=background)
+    fig.suptitle("One handoff created a new inference point", fontsize=21, fontweight="semibold", y=0.96)
+    fig.text(
+        0.5,
+        0.895,
+        "More quality than native 8B · faster decode and less active compute than native 32B",
+        ha="center",
+        fontsize=11,
+        color="#4B5563",
+    )
+
+    for ax, color in zip(axes, colors, strict=True):
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.axis("off")
+        ax.add_patch(
+            FancyBboxPatch(
+                (0.02, 0.03),
+                0.96,
+                0.90,
+                boxstyle="round,pad=0.012,rounding_size=0.025",
+                facecolor="white",
+                edgecolor="#DCE3EA",
+                linewidth=1.4,
+                transform=ax.transAxes,
+            )
+        )
+        ax.add_patch(Rectangle((0.02, 0.87), 0.96, 0.06, color=color, transform=ax.transAxes))
+
+    quality_ax, speed_ax, compute_ax = axes
+    quality_ax.text(0.09, 0.80, "QUALITY", fontsize=11, fontweight="bold", color=colors[0])
+    quality_ax.text(0.09, 0.725, "Higher than native 8B", fontsize=12, fontweight="semibold")
+    for y, label, lift, recovery in zip(
+        (0.57, 0.34), ("HellaSwag", "PIQA"), quality_lift, quality_recovery, strict=True
+    ):
+        quality_ax.text(0.09, y + 0.095, label, fontsize=10, color="#4B5563")
+        quality_ax.text(0.91, y + 0.095, f"+{lift:.1f} pp", ha="right", fontsize=13, fontweight="bold")
+        quality_ax.add_patch(Rectangle((0.09, y), 0.82, 0.055, color="#E5EAEF"))
+        quality_ax.add_patch(Rectangle((0.09, y), 0.82 * recovery / 100, 0.055, color=colors[0]))
+        quality_ax.text(0.09, y - 0.055, f"{recovery:.0f}% of 8B→32B gap recovered", fontsize=9, color="#4B5563")
+    quality_ax.text(0.09, 0.12, "1,000 paired examples per task", fontsize=8.5, color="#6B7280")
+
+    speed_ax.text(0.09, 0.80, "DECODE SPEED", fontsize=11, fontweight="bold", color=colors[1])
+    speed_ax.text(0.09, 0.64, f"{throughput_gain:.2f}×", fontsize=40, fontweight="bold", color="#111827")
+    speed_ax.text(0.09, 0.55, "faster at 16K", fontsize=13, fontweight="semibold")
+    speed_ax.annotate("", xy=(0.87, 0.37), xytext=(0.15, 0.37), arrowprops={"arrowstyle": "->", "lw": 2.5, "color": colors[1]})
+    speed_ax.scatter([0.15, 0.87], [0.37, 0.37], s=[90, 140], color=["#AEB8C2", colors[1]], zorder=3)
+    speed_ax.text(0.15, 0.27, f'{native32_systems["decode_tps_p50"]:.1f}', ha="center", fontsize=13, fontweight="bold")
+    speed_ax.text(0.15, 0.21, "native 32B", ha="center", fontsize=9, color="#6B7280")
+    speed_ax.text(0.87, 0.27, f'{mapped["decode_tps_p50"]:.1f}', ha="center", fontsize=13, fontweight="bold")
+    speed_ax.text(0.87, 0.21, "our method", ha="center", fontsize=9, color="#6B7280")
+    speed_ax.text(0.50, 0.12, "decode tokens/second", ha="center", fontsize=8.5, color="#6B7280")
+
+    compute_ax.text(0.09, 0.80, "ACTIVE COMPUTE", fontsize=11, fontweight="bold", color=colors[2])
+    compute_ax.text(0.09, 0.64, f"{compute_reduction:.0f}%", fontsize=40, fontweight="bold", color="#111827")
+    compute_ax.text(0.09, 0.55, "less at 16K", fontsize=13, fontweight="semibold")
+    compute_ax.annotate("", xy=(0.87, 0.37), xytext=(0.15, 0.37), arrowprops={"arrowstyle": "->", "lw": 2.5, "color": colors[2]})
+    compute_ax.scatter([0.15, 0.87], [0.37, 0.37], s=[90, 140], color=["#AEB8C2", colors[2]], zorder=3)
+    compute_ax.text(0.15, 0.27, f'{native32_systems["active_gpu_seconds_estimate_p50"]:.2f}', ha="center", fontsize=13, fontweight="bold")
+    compute_ax.text(0.15, 0.21, "native 32B", ha="center", fontsize=9, color="#6B7280")
+    compute_ax.text(0.87, 0.27, f'{mapped["active_gpu_seconds_estimate_p50"]:.2f}', ha="center", fontsize=13, fontweight="bold")
+    compute_ax.text(0.87, 0.21, "our method", ha="center", fontsize=9, color="#6B7280")
+    compute_ax.text(0.50, 0.12, "active GPU-seconds", ha="center", fontsize=8.5, color="#6B7280")
+
+    fig.text(
+        0.5,
+        0.025,
+        "Quality: unified residual-v2 paired scorer · Systems: measured p50 at a 16,383-token prefix",
+        ha="center",
+        fontsize=9,
+        color="#555555",
+    )
+    fig.subplots_adjust(left=0.035, right=0.965, top=0.84, bottom=0.10, wspace=0.07)
+    save(fig, "combined_outcomes", bottom=0.10)
+
+
 def tensor_distances() -> None:
     names = ("Aligned source → target", "Ridge mapped → target", "Ridge + residual NN → target")
     labels = ("Unmapped source", "Ridge mapped", "Ridge + residual")
@@ -228,32 +335,35 @@ def residual_teacher_kl() -> None:
         if row["arm"] == "B1-A6-r16-base" and row["residual_scale"] == 1.0
     ]
     rows = stage_rows + CONFIRM_1K["rows"]
-    labels = ("Stage B\nprimary", "Stage B\nuntouched", "1K\nprimary", "1K\nuntouched")
     ridge = [row["ridge_source_teacher_kl"] for row in rows]
     residual = [row["source_teacher_kl"] for row in rows]
     reductions = [row["source_teacher_relative_improvement_percent"] for row in rows]
 
-    x = np.arange(len(rows))
-    width = 0.34
     fig, ax = plt.subplots(figsize=(10.5, 6))
-    ax.bar(x - width / 2, ridge, width, label="Ridge", color=ORANGE)
-    bars = ax.bar(x + width / 2, residual, width, label="Ridge + residual NN", color=PURPLE)
-    ax.set_xticks(x, labels)
-    ax.set_ylim(0, 1.08)
+    colors = ("#1769AA", "#2E7D63", "#6C4BA0", "#C05A2B")
+    clean_labels = ("Stage B primary", "Stage B untouched", "1K primary", "1K untouched")
+    for label, ridge_value, residual_value, reduction, color in zip(
+        clean_labels, ridge, residual, reductions, colors, strict=True
+    ):
+        ax.plot([0, 1], [ridge_value, residual_value], color=color, linewidth=3, marker="o", markersize=9)
+        ax.text(-0.08, ridge_value, label, ha="right", va="center", fontsize=10, fontweight="semibold", color=color)
+        ax.text(1.07, residual_value, f"−{reduction:.1f}%", ha="left", va="center", fontsize=11, fontweight="bold", color=color)
+    ax.set_xlim(-0.42, 1.35)
+    ax.set_ylim(0.52, 1.01)
+    ax.set_xticks([0, 1], ["Ridge", "Ridge + residual NN"])
     style_axis(ax, ylabel="Source-teacher KL (lower is better)")
-    ax.set_title("Residual NN consistently reduced teacher KL on frozen windows", fontsize=16, pad=14)
-    ax.legend(frameon=False, fontsize=9)
-    for bar, reduction in zip(bars, reductions, strict=True):
-        ax.text(
-            bar.get_x() + bar.get_width() / 2,
-            bar.get_height() + 0.025,
-            f"−{reduction:.1f}%",
-            ha="center",
-            va="bottom",
-            fontsize=10,
-            fontweight="semibold",
-            color="#71466A",
-        )
+    ax.set_title("Every frozen window moved closer to the 32B teacher", fontsize=17, pad=16)
+    ax.text(
+        0.98,
+        0.94,
+        "ALL FOUR LINES MOVE DOWN",
+        transform=ax.transAxes,
+        ha="right",
+        va="top",
+        fontsize=11,
+        fontweight="bold",
+        color=PURPLE,
+    )
     fig.text(
         0.5,
         0.025,
@@ -276,6 +386,7 @@ def main() -> None:
     decode_throughput()
     active_compute()
     performance_frontier_16k()
+    combined_outcomes()
     tensor_distances()
     residual_teacher_kl()
 
