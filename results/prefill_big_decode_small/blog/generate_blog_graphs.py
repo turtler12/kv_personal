@@ -202,20 +202,31 @@ def combined_outcomes() -> None:
     quality_lift = 100 * (ridge_quality - native8_quality)
     quality_recovery = 100 * (ridge_quality - native8_quality) / (native32_quality - native8_quality)
 
-    background = "#F4F7FA"
-    colors = ("#2E7D63", "#1769AA", "#6C4BA0")
-    fig, axes = plt.subplots(1, 3, figsize=(12, 5.5), facecolor=background)
-    fig.suptitle("One handoff created a new inference point", fontsize=21, fontweight="semibold", y=0.96)
+    ink = "#16181D"
+    muted = "#5B5E66"
+    faint = "#899098"
+    border = "#E1E6EC"
+    track = "#EEF1F5"
+    accents = ("#2E7D63", "#1769AA", "#6C4BA0")
+
+    fig, axes = plt.subplots(1, 3, figsize=(13, 5.0), facecolor="white")
+    fig.suptitle(
+        "One handoff created a new inference point",
+        fontsize=20,
+        fontweight="semibold",
+        color=ink,
+        y=0.97,
+    )
     fig.text(
         0.5,
-        0.895,
-        "More quality than native 8B · faster decode and less active compute than native 32B",
+        0.875,
+        "More quality than native 8B  ·  faster decode and less active compute than native 32B",
         ha="center",
-        fontsize=11,
-        color="#4B5563",
+        fontsize=11.5,
+        color=muted,
     )
 
-    for ax, color in zip(axes, colors, strict=True):
+    for ax, accent in zip(axes, accents, strict=True):
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
         ax.axis("off")
@@ -223,61 +234,73 @@ def combined_outcomes() -> None:
             FancyBboxPatch(
                 (0.02, 0.03),
                 0.96,
-                0.90,
-                boxstyle="round,pad=0.012,rounding_size=0.025",
+                0.92,
+                boxstyle="round,pad=0.010,rounding_size=0.022",
                 facecolor="white",
-                edgecolor="#DCE3EA",
-                linewidth=1.4,
+                edgecolor=border,
+                linewidth=1.3,
                 transform=ax.transAxes,
             )
         )
-        ax.add_patch(Rectangle((0.02, 0.87), 0.96, 0.06, color=color, transform=ax.transAxes))
+        ax.add_patch(Rectangle((0.09, 0.845), 0.10, 0.014, color=accent, transform=ax.transAxes))
 
     quality_ax, speed_ax, compute_ax = axes
-    quality_ax.text(0.09, 0.80, "QUALITY", fontsize=11, fontweight="bold", color=colors[0])
-    quality_ax.text(0.09, 0.725, "Higher than native 8B", fontsize=12, fontweight="semibold")
+    quality_ax.text(0.09, 0.755, "QUALITY", fontsize=11.5, fontweight="bold", color=accents[0])
+    quality_ax.text(0.09, 0.675, "Higher than native 8B", fontsize=13, fontweight="semibold", color=ink)
     for y, label, lift, recovery in zip(
-        (0.57, 0.34), ("HellaSwag", "PIQA"), quality_lift, quality_recovery, strict=True
+        (0.475, 0.235), ("HellaSwag", "PIQA"), quality_lift, quality_recovery, strict=True
     ):
-        quality_ax.text(0.09, y + 0.095, label, fontsize=10, color="#4B5563")
-        quality_ax.text(0.91, y + 0.095, f"+{lift:.1f} pp", ha="right", fontsize=13, fontweight="bold")
-        quality_ax.add_patch(Rectangle((0.09, y), 0.82, 0.055, color="#E5EAEF"))
-        quality_ax.add_patch(Rectangle((0.09, y), 0.82 * recovery / 100, 0.055, color=colors[0]))
-        quality_ax.text(0.09, y - 0.055, f"{recovery:.0f}% of 8B→32B gap recovered", fontsize=9, color="#4B5563")
-    quality_ax.text(0.09, 0.12, "1,000 paired examples per task", fontsize=8.5, color="#6B7280")
+        quality_ax.text(0.09, y + 0.105, label, fontsize=10.5, color=muted)
+        quality_ax.text(0.91, y + 0.105, f"+{lift:.1f} pp", ha="right", fontsize=14, fontweight="bold", color=ink)
+        quality_ax.add_patch(Rectangle((0.09, y), 0.82, 0.055, color=track))
+        quality_ax.add_patch(Rectangle((0.09, y), 0.82 * recovery / 100, 0.055, color=accents[0]))
+        quality_ax.text(0.09, y - 0.065, f"{recovery:.0f}% of the 8B→32B gap recovered", fontsize=9, color=muted)
+    quality_ax.text(0.09, 0.075, "1,000 paired examples per task", fontsize=8.5, color=faint)
 
-    speed_ax.text(0.09, 0.80, "DECODE SPEED", fontsize=11, fontweight="bold", color=colors[1])
-    speed_ax.text(0.09, 0.64, f"{throughput_gain:.2f}×", fontsize=40, fontweight="bold", color="#111827")
-    speed_ax.text(0.09, 0.55, "faster at 16K", fontsize=13, fontweight="semibold")
-    speed_ax.annotate("", xy=(0.87, 0.37), xytext=(0.15, 0.37), arrowprops={"arrowstyle": "->", "lw": 2.5, "color": colors[1]})
-    speed_ax.scatter([0.15, 0.87], [0.37, 0.37], s=[90, 140], color=["#AEB8C2", colors[1]], zorder=3)
-    speed_ax.text(0.15, 0.27, f'{native32_systems["decode_tps_p50"]:.1f}', ha="center", fontsize=13, fontweight="bold")
-    speed_ax.text(0.15, 0.21, "native 32B", ha="center", fontsize=9, color="#6B7280")
-    speed_ax.text(0.87, 0.27, f'{mapped["decode_tps_p50"]:.1f}', ha="center", fontsize=13, fontweight="bold")
-    speed_ax.text(0.87, 0.21, "our method", ha="center", fontsize=9, color="#6B7280")
-    speed_ax.text(0.50, 0.12, "decode tokens/second", ha="center", fontsize=8.5, color="#6B7280")
-
-    compute_ax.text(0.09, 0.80, "ACTIVE COMPUTE", fontsize=11, fontweight="bold", color=colors[2])
-    compute_ax.text(0.09, 0.64, f"{compute_reduction:.0f}%", fontsize=40, fontweight="bold", color="#111827")
-    compute_ax.text(0.09, 0.55, "less at 16K", fontsize=13, fontweight="semibold")
-    compute_ax.annotate("", xy=(0.87, 0.37), xytext=(0.15, 0.37), arrowprops={"arrowstyle": "->", "lw": 2.5, "color": colors[2]})
-    compute_ax.scatter([0.15, 0.87], [0.37, 0.37], s=[90, 140], color=["#AEB8C2", colors[2]], zorder=3)
-    compute_ax.text(0.15, 0.27, f'{native32_systems["active_gpu_seconds_estimate_p50"]:.2f}', ha="center", fontsize=13, fontweight="bold")
-    compute_ax.text(0.15, 0.21, "native 32B", ha="center", fontsize=9, color="#6B7280")
-    compute_ax.text(0.87, 0.27, f'{mapped["active_gpu_seconds_estimate_p50"]:.2f}', ha="center", fontsize=13, fontweight="bold")
-    compute_ax.text(0.87, 0.21, "our method", ha="center", fontsize=9, color="#6B7280")
-    compute_ax.text(0.50, 0.12, "active GPU-seconds", ha="center", fontsize=8.5, color="#6B7280")
+    number_cards = (
+        (
+            speed_ax,
+            accents[1],
+            "DECODE SPEED",
+            f"{throughput_gain:.2f}×",
+            "faster decode at 16K",
+            f'{native32_systems["decode_tps_p50"]:.1f}',
+            f'{mapped["decode_tps_p50"]:.1f}',
+            "decode tokens per second",
+        ),
+        (
+            compute_ax,
+            accents[2],
+            "ACTIVE COMPUTE",
+            f"{compute_reduction:.0f}%",
+            "less active compute at 16K",
+            f'{native32_systems["active_gpu_seconds_estimate_p50"]:.2f}',
+            f'{mapped["active_gpu_seconds_estimate_p50"]:.2f}',
+            "active GPU-seconds per request",
+        ),
+    )
+    for ax, accent, label, headline, sub, left_value, right_value, unit in number_cards:
+        ax.text(0.09, 0.755, label, fontsize=11.5, fontweight="bold", color=accent)
+        ax.text(0.09, 0.565, headline, fontsize=40, fontweight="bold", color=ink)
+        ax.text(0.09, 0.475, sub, fontsize=12.5, fontweight="semibold", color=ink)
+        ax.plot([0.15, 0.85], [0.30, 0.30], color=border, linewidth=2.5, solid_capstyle="round", zorder=2)
+        ax.scatter([0.15, 0.85], [0.30, 0.30], s=[110, 170], color=["#B4BCC4", accent], zorder=3)
+        ax.text(0.15, 0.195, left_value, ha="center", fontsize=13.5, fontweight="bold", color=ink)
+        ax.text(0.15, 0.135, "native 32B", ha="center", fontsize=9, color=muted)
+        ax.text(0.85, 0.195, right_value, ha="center", fontsize=13.5, fontweight="bold", color=ink)
+        ax.text(0.85, 0.135, "our method", ha="center", fontsize=9, color=muted)
+        ax.text(0.50, 0.075, unit, ha="center", fontsize=8.5, color=faint)
 
     fig.text(
         0.5,
-        0.025,
+        0.018,
         "Quality: unified residual-v2 paired scorer · Systems: measured p50 at a 16,383-token prefix",
         ha="center",
         fontsize=9,
-        color="#555555",
+        color=faint,
     )
-    fig.subplots_adjust(left=0.035, right=0.965, top=0.84, bottom=0.10, wspace=0.07)
-    save(fig, "combined_outcomes", bottom=0.10)
+    fig.subplots_adjust(left=0.03, right=0.97, top=0.80, bottom=0.07, wspace=0.06)
+    save(fig, "combined_outcomes", bottom=0.07)
 
 
 def tensor_distances() -> None:
