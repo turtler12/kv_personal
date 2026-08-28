@@ -141,6 +141,44 @@ def print_human(
     print(f"Command wall time, including model loading: {wall_seconds:.2f} s")
 
 
+def execute_comparison(
+    prompt: str,
+    *,
+    host: str = DEFAULT_HOST,
+    max_new_tokens: int = 128,
+    warmups: int = 1,
+    repetitions: int = 1,
+    chat_template: bool = True,
+) -> dict[str, Any]:
+    """Run both requested arms and return their summarized results."""
+
+    command, remote_output = remote_command(
+        prompt,
+        max_new_tokens=max_new_tokens,
+        warmups=warmups,
+        repetitions=repetitions,
+        chat_template=chat_template,
+    )
+    started = time.perf_counter()
+    try:
+        completed = subprocess.run(
+            ["ssh", "-o", "BatchMode=yes", host, command],
+            check=True,
+            text=True,
+            capture_output=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        detail = exc.stderr.strip() or exc.stdout.strip() or str(exc)
+        raise RuntimeError(f"remote comparison failed:\n{detail}") from exc
+    wall_seconds = time.perf_counter() - started
+    payload = json.loads(completed.stdout)
+    return {
+        "results": summarize(selected_results(payload)),
+        "remote_output": remote_output,
+        "wall_seconds": wall_seconds,
+    }
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prompt", nargs="?", help="Prompt to compare. Reads stdin when omitted.")
@@ -162,35 +200,25 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    command, remote_output = remote_command(
-        args.prompt,
-        max_new_tokens=args.max_new_tokens,
-        warmups=args.warmups,
-        repetitions=args.repetitions,
-        chat_template=not args.raw,
-    )
-    started = time.perf_counter()
     try:
-        completed = subprocess.run(
-            ["ssh", "-o", "BatchMode=yes", args.host, command],
-            check=True,
-            text=True,
-            capture_output=True,
+        result = execute_comparison(
+            args.prompt,
+            host=args.host,
+            max_new_tokens=args.max_new_tokens,
+            warmups=args.warmups,
+            repetitions=args.repetitions,
+            chat_template=not args.raw,
         )
-    except subprocess.CalledProcessError as exc:
-        detail = exc.stderr.strip() or exc.stdout.strip() or str(exc)
-        raise SystemExit(f"remote comparison failed:\n{detail}") from exc
-    wall_seconds = time.perf_counter() - started
-    payload = json.loads(completed.stdout)
-    result = summarize(selected_results(payload))
+    except (RuntimeError, json.JSONDecodeError) as exc:
+        raise SystemExit(str(exc)) from exc
     if args.json:
-        print(json.dumps({"results": result, "remote_output": remote_output, "wall_seconds": wall_seconds}))
+        print(json.dumps(result))
     else:
         print_human(
-            result,
+            result["results"],
             host=args.host,
-            remote_output=remote_output,
-            wall_seconds=wall_seconds,
+            remote_output=result["remote_output"],
+            wall_seconds=result["wall_seconds"],
         )
 
 
