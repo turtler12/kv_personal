@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import threading
 import webbrowser
 from http import HTTPStatus
@@ -12,12 +13,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 try:
-    from .compare_qwen32_to_8b import DEFAULT_HOST, execute_comparison
+    from .compare_qwen32_to_8b import DEFAULT_HOST
 except ImportError:  # Direct script execution.
-    from compare_qwen32_to_8b import DEFAULT_HOST, execute_comparison
+    from compare_qwen32_to_8b import DEFAULT_HOST
 
 MAX_BODY_BYTES = 64 * 1024
-INFERENCE_LOCK = threading.Lock()
+REMOTE_ROOT = "/home/ubuntu/kv_cache"
 
 HTML = r"""<!doctype html>
 <html lang="en">
@@ -33,7 +34,7 @@ HTML = r"""<!doctype html>
 <body><main class="wrap">
 <header><div><h1>Qwen 8B comparison</h1><p class="sub">Ask once. Compare native 8B with 32B prefill → mapped 8B decode.</p></div><div class="badge">● 2× H100 connected</div></header>
 <section class="composer"><textarea id="prompt" autofocus placeholder="Ask a question or paste a long prompt…"></textarea><div class="controls"><label class="field">Max output tokens<input id="tokens" type="number" min="1" max="1024" value="128"></label><label class="field">Warmups<input id="warmups" type="number" min="0" max="5" value="1"></label><label class="field">Repetitions<input id="repetitions" type="number" min="1" max="10" value="1"></label><div class="spacer"></div><button id="run">Compare models</button></div></section>
-<div id="status" class="status">Ready. The first run usually takes 20–30 seconds including checkpoint loading.</div>
+<div id="status" class="status">Ready. The first run loads the checkpoints; later runs reuse them.</div>
 <section class="grid">
 <article class="card native"><div class="cardHead"><div><div class="model">Native Qwen3-8B</div><div class="desc">8B prefill + 8B decode</div></div></div><div id="nativeOutput" class="output empty">Output will appear here.</div><div class="stats"><div class="stat"><div id="nativeTtft" class="value">—</div><div class="label">TTFT</div></div><div class="stat"><div id="nativeTps" class="value">—</div><div class="label">Decode</div></div><div class="stat"><div id="nativeTotal" class="value">—</div><div class="label">Total</div></div></div></article>
 <article class="card mapped"><div class="cardHead"><div><div class="model">32B prefill → 8B decode</div><div class="desc">Qwen3-32B read + k=2 mapped cache + Qwen3-8B generation</div></div></div><div id="mappedOutput" class="output empty">Output will appear here.</div><div class="stats"><div class="stat"><div id="mappedTtft" class="value">—</div><div class="label">TTFT</div></div><div class="stat"><div id="mappedTps" class="value">—</div><div class="label">Decode</div></div><div class="stat"><div id="mappedTotal" class="value">—</div><div class="label">Total</div></div></div></article>
@@ -71,6 +72,64 @@ def validate_request(payload: Any) -> dict[str, Any]:
     }
 
 
+class RemoteWorker:
+    """One persistent SSH process that retains both model checkpoints in GPU memory."""
+
+    def __init__(self, host: str) -> None:
+        self.host = host
+        self.lock = threading.Lock()
+        self.process: subprocess.Popen[str] | None = None
+
+    def _start(self) -> None:
+        command = (
+            f"cd {REMOTE_ROOT} && mkdir -p interactive_runs && "
+            "PYTHONPATH=research research/kv-transfer/.venv/bin/python -u "
+            "tools/qwen_compare_worker.py 2>>interactive_runs/persistent-worker.log"
+        )
+        self.process = subprocess.Popen(
+            ["ssh", "-o", "BatchMode=yes", self.host, command],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+        ready = self.process.stdout.readline() if self.process.stdout else ""
+        if not ready:
+            self.close()
+            raise RuntimeError("persistent model worker failed to start")
+        payload = json.loads(ready)
+        if payload.get("status") != "ready":
+            self.close()
+            raise RuntimeError("persistent model worker returned an invalid greeting")
+
+    def compare(self, request: dict[str, Any]) -> dict[str, Any]:
+        with self.lock:
+            if self.process is None or self.process.poll() is not None:
+                self._start()
+            assert self.process is not None
+            if self.process.stdin is None or self.process.stdout is None:
+                raise RuntimeError("persistent model worker pipes are unavailable")
+            self.process.stdin.write(json.dumps(request) + "\n")
+            self.process.stdin.flush()
+            line = self.process.stdout.readline()
+            if not line:
+                self.close()
+                raise RuntimeError("persistent model worker disconnected")
+            payload = json.loads(line)
+            if payload.get("error"):
+                raise RuntimeError(str(payload["error"]))
+            return payload
+
+    def close(self) -> None:
+        process, self.process = self.process, None
+        if process is not None and process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+
+
 class ComparisonHandler(BaseHTTPRequestHandler):
     server_version = "QwenComparison/1.0"
 
@@ -99,13 +158,7 @@ class ComparisonHandler(BaseHTTPRequestHandler):
             if length <= 0 or length > MAX_BODY_BYTES:
                 raise ValueError("request body is empty or too large")
             request = validate_request(json.loads(self.rfile.read(length)))
-            if not INFERENCE_LOCK.acquire(blocking=False):
-                self._json(HTTPStatus.CONFLICT, {"error": "Another comparison is currently running."})
-                return
-            try:
-                result = execute_comparison(host=self.server.experiment_host, **request)  # type: ignore[attr-defined]
-            finally:
-                INFERENCE_LOCK.release()
+            result = self.server.worker.compare(request)  # type: ignore[attr-defined]
             self._json(HTTPStatus.OK, result)
         except (ValueError, json.JSONDecodeError) as exc:
             self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
@@ -131,6 +184,7 @@ def main() -> None:
     args = parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), ComparisonHandler)
     server.experiment_host = args.host  # type: ignore[attr-defined]
+    server.worker = RemoteWorker(args.host)  # type: ignore[attr-defined]
     url = f"http://127.0.0.1:{args.port}"
     print(f"Qwen comparison UI: {url}")
     print("Press Ctrl-C to stop.")
@@ -141,6 +195,7 @@ def main() -> None:
     except KeyboardInterrupt:
         pass
     finally:
+        server.worker.close()  # type: ignore[attr-defined]
         server.server_close()
 
 
