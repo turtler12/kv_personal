@@ -87,7 +87,17 @@ class RemoteWorker:
             "tools/qwen_compare_worker.py 2>>interactive_runs/persistent-worker.log"
         )
         self.process = subprocess.Popen(
-            ["ssh", "-o", "BatchMode=yes", self.host, command],
+            [
+                "ssh",
+                "-o",
+                "BatchMode=yes",
+                "-o",
+                "ServerAliveInterval=30",
+                "-o",
+                "ServerAliveCountMax=3",
+                self.host,
+                command,
+            ],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -104,21 +114,27 @@ class RemoteWorker:
 
     def compare(self, request: dict[str, Any]) -> dict[str, Any]:
         with self.lock:
-            if self.process is None or self.process.poll() is not None:
-                self._start()
-            assert self.process is not None
-            if self.process.stdin is None or self.process.stdout is None:
-                raise RuntimeError("persistent model worker pipes are unavailable")
-            self.process.stdin.write(json.dumps(request) + "\n")
-            self.process.stdin.flush()
-            line = self.process.stdout.readline()
-            if not line:
+            for attempt in range(2):
+                if self.process is None or self.process.poll() is not None:
+                    self._start()
+                assert self.process is not None
+                if self.process.stdin is None or self.process.stdout is None:
+                    raise RuntimeError("persistent model worker pipes are unavailable")
+                try:
+                    self.process.stdin.write(json.dumps(request) + "\n")
+                    self.process.stdin.flush()
+                    line = self.process.stdout.readline()
+                except BrokenPipeError:
+                    line = ""
+                if line:
+                    payload = json.loads(line)
+                    if payload.get("error"):
+                        raise RuntimeError(str(payload["error"]))
+                    return payload
                 self.close()
-                raise RuntimeError("persistent model worker disconnected")
-            payload = json.loads(line)
-            if payload.get("error"):
-                raise RuntimeError(str(payload["error"]))
-            return payload
+                if attempt == 1:
+                    raise RuntimeError("persistent model worker disconnected twice")
+            raise RuntimeError("persistent model worker disconnected")
 
     def close(self) -> None:
         process, self.process = self.process, None
@@ -188,6 +204,13 @@ def main() -> None:
     url = f"http://127.0.0.1:{args.port}"
     print(f"Qwen comparison UI: {url}")
     print("Press Ctrl-C to stop.")
+    stop_heartbeat = threading.Event()
+
+    def heartbeat() -> None:
+        while not stop_heartbeat.wait(240):
+            print("Qwen comparison UI: healthy", flush=True)
+
+    threading.Thread(target=heartbeat, daemon=True).start()
     if not args.no_open:
         threading.Timer(0.4, lambda: webbrowser.open(url)).start()
     try:
@@ -195,6 +218,7 @@ def main() -> None:
     except KeyboardInterrupt:
         pass
     finally:
+        stop_heartbeat.set()
         server.worker.close()  # type: ignore[attr-defined]
         server.server_close()
 
