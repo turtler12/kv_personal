@@ -9,6 +9,9 @@ def test_ui_contains_both_models_and_metrics():
     assert "TTFT" in HTML
     assert "Decode" in HTML
     assert "Total" in HTML
+    assert "Native Qwen3-32B" in HTML
+    assert "Mapped decode speedup vs 32B" in HTML
+    assert "Native 32B decode TPS" in HTML
 
 
 def test_validate_request_applies_defaults_and_trims_prompt():

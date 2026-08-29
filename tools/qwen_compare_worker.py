@@ -19,7 +19,7 @@ ROOT = Path("/home/ubuntu/kv_cache")
 CONFIG = ROOT / "configs/kv-transfer/qwen3-32b-to-8b.yaml"
 MAPPER = ROOT / "artifacts/qwen3-32b-to-8b-20260825T212500Z/fit/mapper-k2.safetensors"
 TOKENIZER_REVISION = "b968826d9c46dd6066d109eabc6255188de91218"
-ARMS = ("8b_native", "32b_to_8b_mapped")
+ARMS = ("8b_native", "32b_to_8b_mapped", "32b_native")
 
 _ORIGINAL_LOAD = benchmark.load_pinned_checkpoint
 _MODEL_CACHE: dict[str, Any] = {}
