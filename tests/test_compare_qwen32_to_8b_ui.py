@@ -10,8 +10,10 @@ def test_ui_contains_both_models_and_metrics():
     assert "Decode" in HTML
     assert "Total" in HTML
     assert "Native Qwen3-32B" in HTML
-    assert "Mapped decode speedup vs 32B" in HTML
-    assert "Native 32B decode TPS" in HTML
+    assert "32B → 8B decode speedup vs native 32B" in HTML
+    assert "8B prefill → 32B decode" in HTML
+    assert "Prior held-out quality gates failed" in HTML
+    assert "8B → 32B decode TPS" in HTML
 
 
 def test_validate_request_applies_defaults_and_trims_prompt():
