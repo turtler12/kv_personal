@@ -178,6 +178,14 @@ def load_pinned_checkpoint(
         )
 
     if model_factory is None or tokenizer_factory is None or config_factory is None:
+        # AutoAWQ 0.2.9 imports a historical Transformers activation alias.
+        # Install the behaviorally identical name only for AWQ checkpoints and
+        # before from_pretrained lazily imports the quantization integration.
+        if spec.model_id.upper().endswith("-AWQ"):
+            import transformers.activations as activations  # type: ignore
+
+            if not hasattr(activations, "PytorchGELUTanh"):
+                setattr(activations, "PytorchGELUTanh", activations.GELUTanh)
         from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer  # type: ignore
 
         model_factory = model_factory or AutoModelForCausalLM.from_pretrained

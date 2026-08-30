@@ -435,8 +435,16 @@ def _model_pin(pin: Any) -> PinnedCheckpoint:
     return PinnedCheckpoint(model_id=pin.model_id, revision=pin.revision)
 
 
-def _cache_to_device(cache: Any, device: str) -> tuple[tuple[Any, Any], ...]:
-    return tuple((key.to(device), value.to(device)) for key, value in to_legacy_cache(cache))
+def _cache_to_device(
+    cache: Any, device: str, *, dtype: Any | None = None
+) -> tuple[tuple[Any, Any], ...]:
+    return tuple(
+        (
+            key.to(device=device, dtype=dtype),
+            value.to(device=device, dtype=dtype),
+        )
+        for key, value in to_legacy_cache(cache)
+    )
 
 
 def _tokenize(tokenizer: Any, prompt: str, *, torch: Any, device: str) -> Any:
@@ -470,7 +478,11 @@ def _mapped_states(
     timings["draft_prefill_ms"] = (time.perf_counter() - started) * 1000.0
     positions = torch.arange(draft_prefix.length, device=target_device, dtype=torch.long)
     started = time.perf_counter()
-    source_cache = _cache_to_device(draft_prefix.cache, target_device)
+    source_cache = _cache_to_device(
+        draft_prefix.cache,
+        target_device,
+        dtype=getattr(target_backend.model, "dtype", None),
+    )
     direct = None
     ridge = None
     if mapping_mode in {"direct", "blend"}:
