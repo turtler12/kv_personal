@@ -7,15 +7,76 @@ import torch
 from router.research.real_kv_transfer.high_fidelity_value_mapper import (
     CrossHeadValueMLP,
     LayerHeadMLP,
+    RidgeResidualValueMapper,
     TrainConfig,
     evaluate_mapper,
     fit_mapper,
+    fit_ridge_residual,
     gather_cross_head_values,
     gather_source_values,
     load_value_pair,
     nearest_normalized_depth_indices,
     main,
 )
+
+
+def _ridge_residual() -> RidgeResidualValueMapper:
+    return RidgeResidualValueMapper(
+        weights=torch.arange(48, dtype=torch.float32).reshape(2, 6, 4) / 50,
+        x_mean=torch.randn(2, 6),
+        x_std=torch.rand(2, 6) + 0.5,
+        y_mean=torch.randn(2, 4),
+        source_indices=torch.tensor([[0], [1]]),
+        target_heads=2,
+        target_head_dim=2,
+        rank=3,
+    )
+
+
+def test_ridge_residual_zero_initialization_is_exact_ridge() -> None:
+    torch.manual_seed(41)
+    model = _ridge_residual()
+    x = torch.randn(7, 2, 6)
+    expected = (
+        torch.einsum("bli,lio->blo", (x - model.x_mean) / model.x_std, model.weights)
+        + model.y_mean
+    )
+    torch.testing.assert_close(
+        model.predict(x).reshape_as(expected), expected, rtol=0, atol=0
+    )
+    assert not model.weights.requires_grad
+
+
+def test_ridge_residual_save_load_and_layer_head_metrics(tmp_path) -> None:
+    model = _ridge_residual()
+    model.metadata = {"ridge_regularization": "1.0"}
+    x = torch.randn(9, 2, 6)
+    path = tmp_path / "residual.safetensors"
+    model.save(path, {"source_model": "tiny"})
+    loaded = RidgeResidualValueMapper.load(path)
+    torch.testing.assert_close(loaded.predict(x), model.predict(x))
+    assert loaded.metadata["source_model"] == "tiny"
+    metrics = evaluate_mapper(loaded, x, loaded.predict(x))
+    assert len(metrics["layers"]) == 2
+    assert len(metrics["layers"][0]["heads"]) == 2
+    assert metrics["aggregate"]["cosine"] == pytest.approx(1.0)
+
+
+def test_ridge_residual_training_rejects_validation_alias() -> None:
+    model = _ridge_residual()
+    x = torch.randn(8, 2, 6)
+    y = model.predict(x).detach()
+    with pytest.raises(
+        ValueError, match="train and validation tensors must be disjoint"
+    ):
+        fit_ridge_residual(
+            model,
+            x,
+            y,
+            x,
+            y,
+            config=TrainConfig(epochs=1, batch_size=4),
+        )
 
 
 def test_layer_head_mlp_shapes_and_layer_head_specific_parameters() -> None:

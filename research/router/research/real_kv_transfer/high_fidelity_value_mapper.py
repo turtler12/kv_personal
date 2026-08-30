@@ -21,6 +21,8 @@ import torch.nn.functional as F
 
 FORMAT_VERSION = "high-fidelity-value-mapper-v2"
 LEGACY_FORMAT_VERSION = "high-fidelity-value-mapper-v1"
+RIDGE_FORMAT_VERSION = "high-fidelity-cross-head-ridge-v1"
+RIDGE_RESIDUAL_FORMAT_VERSION = "high-fidelity-cross-head-ridge-residual-v1"
 
 
 def nearest_normalized_depth_indices(
@@ -306,6 +308,153 @@ class CrossHeadValueMLP(nn.Module):
         return model
 
 
+class RidgeResidualValueMapper(nn.Module):
+    """Frozen exact ridge predictor plus a target-layer-specific SiLU residual."""
+
+    def __init__(
+        self,
+        weights: Tensor,
+        x_mean: Tensor,
+        x_std: Tensor,
+        y_mean: Tensor,
+        source_indices: Tensor,
+        target_heads: int,
+        target_head_dim: int,
+        rank: int = 32,
+    ) -> None:
+        super().__init__()
+        layers, input_dim, output_dim = weights.shape
+        if x_mean.shape != (layers, input_dim) or x_std.shape != (layers, input_dim):
+            raise ValueError("ridge input normalization shape mismatch")
+        if y_mean.shape != (layers, output_dim):
+            raise ValueError("ridge target normalization shape mismatch")
+        if output_dim != target_heads * target_head_dim:
+            raise ValueError("target head geometry does not match ridge output")
+        indices = torch.as_tensor(source_indices, dtype=torch.long)
+        if indices.ndim != 2 or indices.shape[0] != layers:
+            raise ValueError("source_indices must have shape [target_layers,k]")
+        if rank <= 0:
+            raise ValueError("rank must be positive")
+        self.target_layers = layers
+        self.input_dim = input_dim
+        self.output_dim = output_dim
+        self.target_heads = target_heads
+        self.target_head_dim = target_head_dim
+        self.rank = rank
+        self.register_buffer("weights", weights.detach().clone())
+        self.register_buffer("x_mean", x_mean.detach().clone())
+        self.register_buffer("x_std", x_std.detach().clone())
+        self.register_buffer("y_mean", y_mean.detach().clone())
+        self.register_buffer("source_indices", indices.clone())
+        self.down = nn.Parameter(torch.empty(layers, input_dim, rank))
+        self.down_bias = nn.Parameter(torch.zeros(layers, rank))
+        self.up = nn.Parameter(torch.zeros(layers, rank, output_dim))
+        self.up_bias = nn.Parameter(torch.zeros(layers, output_dim))
+        nn.init.kaiming_uniform_(self.down, a=math.sqrt(5))
+        self.metadata: dict[str, str] = {}
+
+    def _standardize(self, x: Tensor) -> Tensor:
+        if x.ndim != 3 or tuple(x.shape[1:]) != (self.target_layers, self.input_dim):
+            raise ValueError("x has incompatible ridge feature geometry")
+        return (x - self.x_mean) / self.x_std
+
+    def forward(self, standardized_x: Tensor) -> Tensor:
+        hidden = torch.einsum("bli,lir->blr", standardized_x, self.down)
+        hidden = F.silu(hidden + self.down_bias)
+        return torch.einsum("blr,lro->blo", hidden, self.up) + self.up_bias
+
+    def predict(self, x: Tensor) -> Tensor:
+        standardized = self._standardize(x)
+        ridge = torch.einsum("bli,lio->blo", standardized, self.weights) + self.y_mean
+        prediction = ridge + self(standardized)
+        return prediction.reshape(
+            x.shape[0], self.target_layers, self.target_heads, self.target_head_dim
+        )
+
+    @classmethod
+    def from_ridge(
+        cls,
+        path: str | Path,
+        *,
+        target_heads: int,
+        target_head_dim: int,
+        rank: int = 32,
+        device: str | torch.device = "cpu",
+    ) -> "RidgeResidualValueMapper":
+        from safetensors import safe_open
+        from safetensors.torch import load_file
+
+        with safe_open(str(path), framework="pt", device="cpu") as handle:
+            metadata = handle.metadata() or {}
+        if metadata.get("format") != RIDGE_FORMAT_VERSION:
+            raise ValueError("unsupported ridge format")
+        tensors = load_file(str(path), device=str(device))
+        required = {"weights", "x_mean", "x_std", "y_mean", "source_indices"}
+        if missing := required - tensors.keys():
+            raise ValueError(f"ridge artifact missing tensors: {sorted(missing)}")
+        model = cls(
+            **{name: tensors[name] for name in required},
+            target_heads=target_heads,
+            target_head_dim=target_head_dim,
+            rank=rank,
+        ).to(device)
+        model.metadata = {f"ridge_{key}": value for key, value in metadata.items()}
+        return model
+
+    def save(self, path: str | Path, metadata: dict[str, str] | None = None) -> None:
+        from safetensors.torch import save_file
+
+        config = {
+            "target_heads": self.target_heads,
+            "target_head_dim": self.target_head_dim,
+            "rank": self.rank,
+        }
+        safe_metadata = {
+            "format": RIDGE_RESIDUAL_FORMAT_VERSION,
+            "model_type": "ridge_residual_value_mapper",
+            "config": json.dumps(config, sort_keys=True),
+            **self.metadata,
+            **(metadata or {}),
+        }
+        save_file(
+            {
+                key: value.detach().cpu().contiguous()
+                for key, value in self.state_dict().items()
+            },
+            str(path),
+            metadata=safe_metadata,
+        )
+
+    @classmethod
+    def load(
+        cls, path: str | Path, device: str | torch.device = "cpu"
+    ) -> "RidgeResidualValueMapper":
+        from safetensors import safe_open
+        from safetensors.torch import load_file
+
+        tensors = load_file(str(path), device=str(device))
+        with safe_open(str(path), framework="pt", device="cpu") as handle:
+            metadata = handle.metadata() or {}
+        if metadata.get("format") != RIDGE_RESIDUAL_FORMAT_VERSION:
+            raise ValueError("unsupported ridge residual format")
+        config = json.loads(metadata["config"])
+        model = cls(
+            weights=tensors["weights"],
+            x_mean=tensors["x_mean"],
+            x_std=tensors["x_std"],
+            y_mean=tensors["y_mean"],
+            source_indices=tensors["source_indices"],
+            **config,
+        ).to(device)
+        model.load_state_dict(tensors)
+        model.metadata = {
+            key: value
+            for key, value in metadata.items()
+            if key not in {"format", "config", "model_type"}
+        }
+        return model
+
+
 @dataclass(frozen=True)
 class TrainConfig:
     epochs: int = 100
@@ -416,19 +565,114 @@ def fit_mapper(
     }
 
 
+def fit_ridge_residual(
+    model: RidgeResidualValueMapper,
+    train_x: Tensor,
+    train_y: Tensor,
+    validation_x: Tensor,
+    validation_y: Tensor,
+    *,
+    config: TrainConfig = TrainConfig(),
+    checkpoint: str | Path | None = None,
+) -> dict[str, Any]:
+    """Train only the residual, selecting epochs exclusively on validation data."""
+    if (
+        train_x.data_ptr() == validation_x.data_ptr()
+        or train_y.data_ptr() == validation_y.data_ptr()
+    ):
+        raise ValueError("train and validation tensors must be disjoint")
+    if not len(train_x) or not len(validation_x):
+        raise ValueError("train and validation tensors must be non-empty")
+    if (
+        train_x.shape[0] != train_y.shape[0]
+        or validation_x.shape[0] != validation_y.shape[0]
+    ):
+        raise ValueError("inputs and targets must be paired")
+    random.seed(config.seed)
+    torch.manual_seed(config.seed)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay
+    )
+    generator = torch.Generator(device="cpu").manual_seed(config.seed)
+    best_loss, best_epoch, stale = float("inf"), -1, 0
+    best_state: dict[str, Tensor] = {}
+    for epoch in range(config.epochs):
+        model.train()
+        order = torch.randperm(len(train_x), generator=generator).to(train_x.device)
+        for start in range(0, len(order), config.batch_size):
+            index = order[start : start + config.batch_size]
+            optimizer.zero_grad(set_to_none=True)
+            loss = _loss(
+                model.predict(train_x[index]), train_y[index], config.cosine_weight
+            )
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), config.gradient_clip)
+            optimizer.step()
+        model.eval()
+        with torch.no_grad():
+            total = 0.0
+            for start in range(0, len(validation_x), config.batch_size):
+                batch_x = validation_x[start : start + config.batch_size]
+                batch_y = validation_y[start : start + config.batch_size]
+                total += float(
+                    _loss(model.predict(batch_x), batch_y, config.cosine_weight)
+                ) * len(batch_x)
+            validation_loss = total / len(validation_x)
+        if validation_loss < best_loss - 1e-8:
+            best_loss, best_epoch, stale = validation_loss, epoch, 0
+            best_state = {
+                name: value.detach().cpu().clone()
+                for name, value in model.state_dict().items()
+            }
+        else:
+            stale += 1
+            if stale >= config.patience:
+                break
+    model.load_state_dict(best_state)
+    metadata = {
+        "best_epoch": str(best_epoch),
+        "best_validation_loss": repr(best_loss),
+        "train_config": json.dumps(asdict(config), sort_keys=True),
+        "selection_split": "validation",
+    }
+    model.metadata.update(metadata)
+    if checkpoint is not None:
+        model.save(checkpoint)
+    return {
+        "best_epoch": best_epoch,
+        "best_validation_loss": best_loss,
+        "epochs_ran": epoch + 1,
+    }
+
+
 def evaluate_mapper(
-    model: LayerHeadMLP | CrossHeadValueMLP, x: Tensor, y: Tensor
+    model: LayerHeadMLP | CrossHeadValueMLP | RidgeResidualValueMapper,
+    x: Tensor,
+    y: Tensor,
 ) -> dict[str, Any]:
     """Return held-out raw-value cosine and NRMSE by layer and aggregate."""
     model.eval()
     with torch.no_grad():
         prediction = model.predict(x)
-        cosine = F.cosine_similarity(prediction, y, dim=-1).mean(dim=(0, 2))
-        rmse = (prediction - y).square().mean(dim=(0, 2, 3)).sqrt()
-        scale = y.std(dim=(0, 2, 3), unbiased=False).clamp_min(1e-8)
+        vector_cosine = F.cosine_similarity(prediction, y, dim=-1)
+        cosine = vector_cosine.mean(dim=0)
+        rmse = (prediction - y).square().mean(dim=(0, 3)).sqrt()
+        scale = y.std(dim=(0, 3), unbiased=False).clamp_min(1e-8)
         nrmse = rmse / scale
     layers = [
-        {"layer": index, "cosine": float(cosine[index]), "nrmse": float(nrmse[index])}
+        {
+            "layer": index,
+            "cosine": float(cosine[index].mean()),
+            "nrmse": float(nrmse[index].mean()),
+            "heads": [
+                {
+                    "head": head,
+                    "cosine": float(cosine[index, head]),
+                    "nrmse": float(nrmse[index, head]),
+                }
+                for head in range(y.shape[2])
+            ],
+        }
         for index in range(model.target_layers)
     ]
     return {
@@ -490,13 +734,15 @@ def load_source_indices(path: str | Path) -> Tensor:
 
 def _load_any_mapper(
     path: str | Path, device: str | torch.device
-) -> LayerHeadMLP | CrossHeadValueMLP:
+) -> LayerHeadMLP | CrossHeadValueMLP | RidgeResidualValueMapper:
     from safetensors import safe_open
 
     with safe_open(str(path), framework="pt", device="cpu") as handle:
         model_type = (handle.metadata() or {}).get("model_type")
     if model_type == "cross_head_value_mlp":
         return CrossHeadValueMLP.load(path, device=device)
+    if model_type == "ridge_residual_value_mapper":
+        return RidgeResidualValueMapper.load(path, device=device)
     return LayerHeadMLP.load(path, device=device)
 
 
@@ -521,11 +767,25 @@ def _parser() -> argparse.ArgumentParser:
         train.add_argument(
             f"--{field.replace('_', '-')}", type=type(value), default=value
         )
+    residual = sub.add_parser("train-ridge-residual")
+    for split in ("train", "validation"):
+        residual.add_argument(f"--{split}-source", required=True)
+        residual.add_argument(f"--{split}-target", required=True)
+    residual.add_argument("--ridge", required=True)
+    residual.add_argument("--output", required=True)
+    residual.add_argument("--device", default="cpu")
+    residual.add_argument("--rank", type=int, default=32)
+    for field, value in asdict(TrainConfig()).items():
+        residual.add_argument(
+            f"--{field.replace('_', '-')}", type=type(value), default=value
+        )
     evaluate = sub.add_parser("evaluate")
     evaluate.add_argument("--mapper", required=True)
     evaluate.add_argument("--source", required=True)
     evaluate.add_argument("--target", required=True)
-    evaluate.add_argument("--k", type=int, default=2, help="legacy mapper depth neighbors")
+    evaluate.add_argument(
+        "--k", type=int, default=2, help="legacy mapper depth neighbors"
+    )
     evaluate.add_argument("--device", default="cpu")
     return parser
 
@@ -593,9 +853,50 @@ def main(argv: list[str] | None = None) -> int:
                 indent=2,
             )
         )
+    elif args.command == "train-ridge-residual":
+        from safetensors.torch import load_file
+
+        ridge_tensors = load_file(args.ridge, device="cpu")
+        indices = ridge_tensors["source_indices"].long()
+        k = indices.shape[1]
+        train_x, train_y, _ = load_value_pair(
+            args.train_source,
+            args.train_target,
+            k,
+            source_indices=indices,
+            cross_head=True,
+        )
+        validation_x, validation_y, _ = load_value_pair(
+            args.validation_source,
+            args.validation_target,
+            k,
+            source_indices=indices,
+            cross_head=True,
+        )
+        device = torch.device(args.device)
+        model = RidgeResidualValueMapper.from_ridge(
+            args.ridge,
+            target_heads=train_y.shape[2],
+            target_head_dim=train_y.shape[3],
+            rank=args.rank,
+            device=device,
+        )
+        config = TrainConfig(
+            **{name: getattr(args, name) for name in asdict(TrainConfig())}
+        )
+        history = fit_ridge_residual(
+            model,
+            train_x.to(device),
+            train_y.to(device),
+            validation_x.to(device),
+            validation_y.to(device),
+            config=config,
+            checkpoint=args.output,
+        )
+        print(json.dumps({"training": history}, indent=2))
     else:
         model = _load_any_mapper(args.mapper, device=args.device)
-        if isinstance(model, CrossHeadValueMLP):
+        if isinstance(model, (CrossHeadValueMLP, RidgeResidualValueMapper)):
             x, y, _ = load_value_pair(
                 args.source,
                 args.target,
