@@ -16,6 +16,7 @@ from typing import Any, Sequence
 import torch
 
 from .cache_capture import load_cache_safetensors
+from .cache_adapter import to_legacy_cache
 from .modeling import PinnedCheckpoint, QWEN3_0P6B, QwenRotaryAdapter, load_pinned_checkpoint
 
 QWEN3_32B = PinnedCheckpoint(
@@ -123,6 +124,7 @@ def build_bundles(
     capture_stride: int, capture_offset: int = 0, heldout_count: int = 1,
     dtype: str = "bfloat16", local_files_only: bool = False,
     sample_split: str = "selection", draft_checkpoint: PinnedCheckpoint = QWEN3_0P6B,
+    on_policy_prompt_tokens: int = 0, on_policy_new_tokens: int = 0,
 ) -> dict[str, Any]:
     """Capture immutable per-example bundles without retaining both LMs' outputs."""
     samples = read_samples(sample_ids, sample_split)
@@ -140,14 +142,35 @@ def build_bundles(
     with torch.inference_mode():
         for index, sample in enumerate(samples):
             token_ids = [int(x) for x in sample["token_ids"]]
+            loss_start = 0
+            if on_policy_new_tokens:
+                if on_policy_prompt_tokens <= 0 or on_policy_prompt_tokens > len(token_ids):
+                    raise ValueError("on-policy prompt length must fit every selected sample")
+                token_ids = token_ids[:on_policy_prompt_tokens]
+                teacher_prompt = torch.tensor([token_ids], device=_model_device(teacher.model))
+                attention_mask = torch.ones_like(teacher_prompt)
+                generated = teacher.model.generate(
+                    teacher_prompt,
+                    attention_mask=attention_mask,
+                    do_sample=False,
+                    min_new_tokens=on_policy_new_tokens,
+                    max_new_tokens=on_policy_new_tokens,
+                    use_cache=True,
+                )
+                token_ids = [int(x) for x in generated[0].tolist()]
+                loss_start = on_policy_prompt_tokens - 1
             positions = capture_positions(len(token_ids), capture_stride, capture_offset)
             if not len(positions):
                 raise ValueError(f"sample {index} has no capture positions")
             draft_tokens = torch.tensor([token_ids], device=_model_device(draft.model))
             teacher_tokens = torch.tensor([token_ids], device=_model_device(teacher.model))
             draft_out = draft.model(draft_tokens, output_hidden_states=True, use_cache=False, return_dict=True)
-            teacher_out = teacher.model(teacher_tokens, use_cache=False, return_dict=True)
-            cached = _cache_for_example(cache_dir, index, len(samples), sample)
+            teacher_out = teacher.model(teacher_tokens, use_cache=True, return_dict=True)
+            if on_policy_new_tokens:
+                from .cache_capture import CacheLayer
+                cached = tuple(CacheLayer(keys, values) for keys, values in to_legacy_cache(teacher_out.past_key_values))
+            else:
+                cached = _cache_for_example(cache_dir, index, len(samples), sample)
             chosen = []
             pos_teacher = positions.to(_model_device(teacher.model))
             for layer_index in selected_layers:
@@ -165,7 +188,7 @@ def build_bundles(
                 "draft_hidden": draft_out.hidden_states[-1][:, positions.to(draft_tokens.device), :].cpu(),
                 "target_kv": torch.stack(chosen, dim=1),
                 "teacher_logits": teacher_out.logits[:, positions.to(teacher_tokens.device), :].cpu(),
-                "block_mask": torch.ones(1, len(positions), dtype=torch.bool),
+                "block_mask": positions.ge(loss_start).unsqueeze(0),
                 "sample_index": torch.tensor(index),
                 "capture_positions": positions,
             }, path)
@@ -177,6 +200,8 @@ def build_bundles(
         "format_version": BUNDLE_FORMAT_VERSION, "rope_stripped": True,
         "sample_ids": str(sample_ids), "sample_ids_sha256": _sha256(sample_ids),
         "source_cache_dir": str(cache_dir), "sample_split": sample_split, "capture_stride": capture_stride,
+        "on_policy_prompt_tokens": on_policy_prompt_tokens,
+        "on_policy_new_tokens": on_policy_new_tokens,
         "capture_offset": capture_offset, "selected_target_layers": list(selected_layers),
         "draft": {"model_id": draft_checkpoint.model_id, "revision": draft_checkpoint.revision, "device": draft_device},
         "teacher": {"model_id": QWEN3_32B.model_id, "revision": QWEN3_32B.revision, "device": teacher_device},
@@ -202,6 +227,8 @@ def cli(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--heldout-count", type=int, default=1)
     p.add_argument("--sample-split", choices=("selection", "train"), default="selection")
     p.add_argument("--draft-size", choices=tuple(_DRAFT_CHECKPOINTS), default="0.6b")
+    p.add_argument("--on-policy-prompt-tokens", type=int, default=0)
+    p.add_argument("--on-policy-new-tokens", type=int, default=0)
     p.add_argument("--dtype", default="bfloat16")
     p.add_argument("--local-files-only", action="store_true")
     a = p.parse_args(argv)
@@ -210,7 +237,9 @@ def cli(argv: Sequence[str] | None = None) -> int:
         selected_layers=tuple(int(x) for x in a.selected_layers.split(",")), capture_stride=a.capture_stride,
         capture_offset=a.capture_offset, heldout_count=a.heldout_count, dtype=a.dtype,
         local_files_only=a.local_files_only, sample_split=a.sample_split,
-        draft_checkpoint=_DRAFT_CHECKPOINTS[a.draft_size])
+        draft_checkpoint=_DRAFT_CHECKPOINTS[a.draft_size],
+        on_policy_prompt_tokens=a.on_policy_prompt_tokens,
+        on_policy_new_tokens=a.on_policy_new_tokens)
     print(json.dumps({"manifest": str(a.output_dir / "manifest.json"), "examples": len(manifest["examples"])}))
     return 0
 
