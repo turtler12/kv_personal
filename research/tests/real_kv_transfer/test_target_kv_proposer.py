@@ -93,6 +93,25 @@ def test_config_rejects_nonpositive_window() -> None:
         TargetKVProposerConfig(inference_candidate_topk=0)
 
 
+def test_concatenated_target_layers_preserve_contract_and_gradient() -> None:
+    config = TargetKVProposerConfig(
+        draft_hidden_size=16,
+        target_kv_width=8,
+        attention_size=8,
+        num_attention_heads=2,
+        selected_target_layers=(1, 3),
+        kv_window=1,
+        concatenate_target_layers=True,
+    )
+    model = GatedTargetKVCrossAttention(config)
+    hidden, kv = inputs()
+    output = model(hidden, kv)
+    assert torch.equal(output, hidden)
+    output.sum().backward()
+    assert model.gate.grad is not None and model.gate.grad.abs() > 0
+    assert model.v_proj.in_features == 32
+
+
 def test_blockwise_teacher_objective_masks_and_backpropagates() -> None:
     student = torch.randn(2, 3, 11, requires_grad=True)
     teacher = torch.randn_like(student)

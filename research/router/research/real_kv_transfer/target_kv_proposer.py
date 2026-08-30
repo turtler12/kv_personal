@@ -45,6 +45,7 @@ class TargetKVProposerConfig:
     gate_init: float = 0.0
     kv_window: int | None = None
     inference_candidate_topk: int | None = None
+    concatenate_target_layers: bool = False
 
     def __post_init__(self) -> None:
         if self.attention_size % self.num_attention_heads:
@@ -70,14 +71,18 @@ class GatedTargetKVCrossAttention(nn.Module):
         super().__init__()
         self.config = config
         a, d, k = config.attention_size, config.draft_hidden_size, config.target_kv_width
+        layer_multiplier = len(config.selected_target_layers) if config.concatenate_target_layers else 1
         self.query_norm = nn.LayerNorm(d, elementwise_affine=False)
         self.q_proj = nn.Linear(d, a, bias=False)
         # Both projections see fused K and V. This is the selected-target-KV
         # fusion adapter, rather than two independent cache projections.
-        self.k_proj = nn.Linear(2 * k, a, bias=False)
-        self.v_proj = nn.Linear(2 * k, a, bias=False)
+        self.k_proj = nn.Linear(2 * k * layer_multiplier, a, bias=False)
+        self.v_proj = nn.Linear(2 * k * layer_multiplier, a, bias=False)
         self.out_proj = nn.Linear(a, d, bias=False)
-        self.layer_logits = nn.Parameter(torch.zeros(len(config.selected_target_layers)))
+        if config.concatenate_target_layers:
+            self.register_parameter("layer_logits", None)
+        else:
+            self.layer_logits = nn.Parameter(torch.zeros(len(config.selected_target_layers)))
         self.gate = nn.Parameter(torch.tensor(float(config.gate_init)))
         self._reset_parameters()
 
@@ -86,7 +91,8 @@ class GatedTargetKVCrossAttention(nn.Module):
         # zero output projection, this gives the gate a gradient on step one.
         for module in (self.q_proj, self.k_proj, self.v_proj, self.out_proj):
             nn.init.normal_(module.weight, mean=0.0, std=0.02)
-        nn.init.zeros_(self.layer_logits)
+        if self.layer_logits is not None:
+            nn.init.zeros_(self.layer_logits)
 
     @property
     def trainable_parameter_count(self) -> int:
@@ -95,13 +101,20 @@ class GatedTargetKVCrossAttention(nn.Module):
     def forward(self, draft_hidden: Tensor, target_kv: Tensor, kv_mask: Tensor | None = None) -> Tensor:
         self._validate(draft_hidden, target_kv, kv_mask)
         # [B,L,2,H,S,Dh] -> independently fused [B,H,S,Dh] key and value.
-        weights = self.layer_logits.softmax(dim=0).to(dtype=target_kv.dtype)
-        fused = torch.einsum("l,blqhsd->bqhsd", weights, target_kv)
-        keys = fused[:, 0].transpose(1, 2).flatten(2)    # [B,S,H*Dh]
-        values = fused[:, 1].transpose(1, 2).flatten(2)
-        fused_kv = torch.cat((keys, values), dim=-1)
+        if self.config.concatenate_target_layers:
+            # [B,L,2,H,S,Dh] -> [B,S,L*2*H*Dh]. Preserve distinct layer
+            # features instead of forcing a single global convex combination.
+            fused_kv = target_kv.permute(0, 4, 1, 2, 3, 5).flatten(2)
+            s = target_kv.shape[4]
+        else:
+            assert self.layer_logits is not None
+            weights = self.layer_logits.softmax(dim=0).to(dtype=target_kv.dtype)
+            fused = torch.einsum("l,blqhsd->bqhsd", weights, target_kv)
+            keys = fused[:, 0].transpose(1, 2).flatten(2)    # [B,S,H*Dh]
+            values = fused[:, 1].transpose(1, 2).flatten(2)
+            fused_kv = torch.cat((keys, values), dim=-1)
+            s = keys.shape[1]
         b, t, _ = draft_hidden.shape
-        s = keys.shape[1]
         heads = self.config.num_attention_heads
         head_dim = self.config.attention_size // heads
         v = self.v_proj(fused_kv).view(b, s, heads, head_dim).transpose(1, 2)
@@ -317,6 +330,7 @@ def cli(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--attention-heads", type=int, default=6)
     parser.add_argument("--kv-window", type=int, help="Attend to and transfer only the most recent target KV positions")
     parser.add_argument("--inference-candidate-topk", type=int, help="At inference, rerank only this many native draft candidates")
+    parser.add_argument("--concatenate-target-layers", action="store_true", help="Preserve selected layer features instead of averaging them")
     parser.add_argument("--kl-weight", type=float, default=1.0)
     parser.add_argument("--top1-weight", type=float, default=1.0)
     args = parser.parse_args(argv)
@@ -337,6 +351,7 @@ def cli(argv: Sequence[str] | None = None) -> int:
             selected_target_layers=selected_layers,
             kv_window=args.kv_window,
             inference_candidate_topk=args.inference_candidate_topk,
+            concatenate_target_layers=args.concatenate_target_layers,
         )
         adapter = GatedTargetKVCrossAttention(config).to(device)
     else:
