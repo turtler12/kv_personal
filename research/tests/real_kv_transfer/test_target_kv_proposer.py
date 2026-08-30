@@ -93,6 +93,8 @@ def test_config_rejects_nonpositive_window() -> None:
         TargetKVProposerConfig(inference_candidate_topk=0)
     with pytest.raises(ValueError, match="inference_margin_threshold"):
         TargetKVProposerConfig(inference_margin_threshold=-0.1)
+    with pytest.raises(ValueError, match="inference_switch_margin"):
+        TargetKVProposerConfig(inference_switch_margin=-0.1)
 
 
 def test_concatenated_target_layers_preserve_contract_and_gradient() -> None:

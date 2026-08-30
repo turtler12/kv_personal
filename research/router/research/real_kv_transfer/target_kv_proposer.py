@@ -47,6 +47,7 @@ class TargetKVProposerConfig:
     inference_candidate_topk: int | None = None
     concatenate_target_layers: bool = False
     inference_margin_threshold: float | None = None
+    inference_switch_margin: float | None = None
 
     def __post_init__(self) -> None:
         if self.attention_size % self.num_attention_heads:
@@ -61,6 +62,8 @@ class TargetKVProposerConfig:
             raise ValueError("inference_candidate_topk must be positive when specified")
         if self.inference_margin_threshold is not None and self.inference_margin_threshold < 0:
             raise ValueError("inference_margin_threshold must be non-negative when specified")
+        if self.inference_switch_margin is not None and self.inference_switch_margin < 0:
+            raise ValueError("inference_switch_margin must be non-negative when specified")
 
 
 class GatedTargetKVCrossAttention(nn.Module):
@@ -335,6 +338,7 @@ def cli(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--inference-candidate-topk", type=int, help="At inference, rerank only this many native draft candidates")
     parser.add_argument("--concatenate-target-layers", action="store_true", help="Preserve selected layer features instead of averaging them")
     parser.add_argument("--inference-margin-threshold", type=float, help="Skip KV conditioning when the native top-1 margin exceeds this value")
+    parser.add_argument("--inference-switch-margin", type=float, help="Require this adapted-logit advantage before replacing the native token")
     parser.add_argument("--kl-weight", type=float, default=1.0)
     parser.add_argument("--top1-weight", type=float, default=1.0)
     args = parser.parse_args(argv)
@@ -357,6 +361,7 @@ def cli(argv: Sequence[str] | None = None) -> int:
             inference_candidate_topk=args.inference_candidate_topk,
             concatenate_target_layers=args.concatenate_target_layers,
             inference_margin_threshold=args.inference_margin_threshold,
+            inference_switch_margin=args.inference_switch_margin,
         )
         adapter = GatedTargetKVCrossAttention(config).to(device)
     else:

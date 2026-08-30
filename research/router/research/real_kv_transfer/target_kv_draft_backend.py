@@ -156,7 +156,13 @@ class TargetKVConditionedHfBackend(HfGreedyBackend):
             candidate_topk = self.adapter.config.inference_candidate_topk
             if candidate_topk is None:
                 logits = self.model.get_output_embeddings()(hidden.to(self.model.dtype))[:, -1, :]
-                return int(logits.argmax(dim=-1).item())
+                selected = int(logits.argmax(dim=-1).item())
+                native = int(self._latest_native_logits[:, -1, :].argmax(dim=-1).item())
+                switch_margin = self.adapter.config.inference_switch_margin
+                if selected != native and switch_margin is not None:
+                    if float((logits[0, selected] - logits[0, native]).item()) < switch_margin:
+                        return native
+                return selected
             if self._latest_native_logits is None:
                 raise RuntimeError("native draft logits are unavailable")
             candidate_ids = self._latest_native_logits[:, -1, :].topk(
@@ -165,7 +171,12 @@ class TargetKVConditionedHfBackend(HfGreedyBackend):
             logits = score_candidate_tokens(
                 self.model.get_output_embeddings(), hidden.to(self.model.dtype), candidate_ids
             )
-        return int(candidate_ids[logits.argmax(dim=-1)].item())
+            selected_index = int(logits.argmax(dim=-1).item())
+            switch_margin = self.adapter.config.inference_switch_margin
+            if selected_index != 0 and switch_margin is not None:
+                if float((logits[0, selected_index] - logits[0, 0]).item()) < switch_margin:
+                    selected_index = 0
+        return int(candidate_ids[selected_index].item())
 
     def prefill(self, input_ids: Any) -> DecodeState:
         self._synchronize()
