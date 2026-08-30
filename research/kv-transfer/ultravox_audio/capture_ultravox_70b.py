@@ -142,11 +142,14 @@ for offset, row in enumerate(rows):
     cache = dynamic_clone(full.past_key_values)
     next_token = full.logits[..., -1, :].argmax(dim=-1, keepdim=True)
     generated = []
-    for offset in range(MAX_NEW_TOKENS):
+    for generation_offset in range(MAX_NEW_TOKENS):
         generated.append(int(next_token.item()))
-        if int(next_token.item()) == processor.tokenizer.eos_token_id or offset + 1 == MAX_NEW_TOKENS:
+        if (
+            int(next_token.item()) == processor.tokenizer.eos_token_id
+            or generation_offset + 1 == MAX_NEW_TOKENS
+        ):
             break
-        pos = next_token.new_full((1,), seq + offset)
+        pos = next_token.new_full((1,), seq + generation_offset)
         with torch.inference_mode():
             out = model.language_model(
                 input_ids=next_token,
