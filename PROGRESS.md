@@ -339,3 +339,19 @@ The real four-prompt speculative matrices did not promote either adapter:
 The adapter changed almost no deployed proposal decisions. Payload reduction alone therefore cannot rescue a signal trained on generic FineWeb positions. This closes full-prefix versus bounded-context length as the cause.
 
 Next experiment: test domain and trajectory mismatch directly. Build 48 train plus 16 held-out instruction prompts from a pinned Alpaca snapshot, let the exact 32B target generate 64-token greedy trajectories, and train the best window-1 architecture only on causally valid generated positions. This is materially different from the earlier 16-example FineWeb on-policy smoke: it is four times larger, instruction-domain matched, and keeps a held-out instruction split. It will be promoted only if it improves both held-out teacher agreement and real proposal acceptance.
+
+### 2026-08-30 11:09 PDT: domain matching improves quality, fused scoring nearly reaches break-even
+
+The 48-train/16-held-out instruction trajectory dataset materially strengthened the learned signal. The best globally fused window-1 adapter improved held-out target top-1 agreement from 64.90% to 71.09% and reduced KL from 2.1973 to 0.8799. Preserving all three target layers separately improved agreement further to 80.47% and KL to 0.6895. This establishes that exact target KV contains decodable next-token information that generic FineWeb training had not exposed.
+
+The first real matrix converted a small part of that gain. With candidate-only vocabulary scoring, the global-fusion adapter raised proposal acceptance from 210/278 (75.54%) to 212/278 (76.26%) and changed strict native equality from 3/4 to 4/4. The extra online cost fell from roughly 5% to a median paired 0.9%:
+
+- two prompts became faster than ordinary speculation (0.999× and 0.992× latency ratios),
+- one short prompt was 1.019× slower,
+- the long prompt was 1.082× slower because learned acceptance fell there.
+
+The stronger layer-concatenating adapter did not generalize as well to the four benchmark prompts: acceptance was 211/277 and median paired latency was 3.3% worse. Offline agreement alone is therefore not a sufficient selector.
+
+Two inference optimizations were tested. A native-logit margin gate selected on held-out data reduced work but remained 0.7% slower at the median. A calibrated adapted-token switch gate improved held-out precision but was 4.6% slower in the real matrix. The best literal KV-conditioned result remains candidate-top-32 global fusion: **higher acceptance and 4/4 strict equality at 0.9% median overhead**, near break-even but not a latency win.
+
+Next experiment: scale domain-matched target trajectories from 64 to 256 examples (224 train, 32 held out) while storing only the 65 causally relevant output positions. The hypothesis is now narrow and quantitative: enough instruction coverage must raise real acceptance by more than the approximately 30 ms residual adapter cost. If this larger dataset still does not cross that line, the learned Python-runtime branch is capacity- or integration-limited rather than data-starved.
