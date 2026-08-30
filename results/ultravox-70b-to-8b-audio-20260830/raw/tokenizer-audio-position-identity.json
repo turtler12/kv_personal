@@ -1,0 +1,44 @@
+{
+  "audio_shapes": [
+    [
+      1,
+      128,
+      1671
+    ],
+    [
+      1,
+      128,
+      1671
+    ]
+  ],
+  "input_ids_equal": true,
+  "input_shapes": [
+    [
+      1,
+      161
+    ],
+    [
+      1,
+      161
+    ]
+  ],
+  "special_ids": [
+    {
+      "bos_token_id": 128000,
+      "eos_token_id": 128009,
+      "pad_token_id": 128009,
+      "unk_token_id": null
+    },
+    {
+      "bos_token_id": 128000,
+      "eos_token_id": 128009,
+      "pad_token_id": 128009,
+      "unk_token_id": null
+    }
+  ],
+  "vocab_digests": [
+    "a7b7556aef9e455693cd173d4f6d9dde3c09ee601486a50a56683da416ab9f67",
+    "a7b7556aef9e455693cd173d4f6d9dde3c09ee601486a50a56683da416ab9f67"
+  ],
+  "vocab_equal": true
+}

@@ -1,0 +1,31 @@
+{
+  "cache_layers": 32,
+  "cache_shape_layer_0": [
+    1,
+    8,
+    161,
+    128
+  ],
+  "input_positions": 161,
+  "max_abs_logit_error": 0.15625,
+  "mean_abs_logit_error": 0.017455102875828743,
+  "native_output": "A",
+  "native_token_ids": [
+    32,
+    128009
+  ],
+  "reference": "A",
+  "reinjected_output": "Aassistant\n\nFog",
+  "reinjected_token_ids": [
+    32,
+    128009,
+    128006,
+    78191,
+    128007,
+    271,
+    37,
+    540
+  ],
+  "sample_index": 0,
+  "tokens_exact_match": false
+}
