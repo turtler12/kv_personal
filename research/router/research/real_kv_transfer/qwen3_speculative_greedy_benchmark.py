@@ -1,0 +1,741 @@
+"""Correct greedy/speculative benchmark for Qwen3-8B draft and Qwen3-32B target.
+
+The module keeps model loading behind :func:`run` and exposes a small backend-neutral
+speculative engine that is covered by CPU tests.  The four benchmark arms are:
+
+* native target greedy;
+* cached speculative greedy with an exact native target cache;
+* approximate speculative greedy whose target starts from the mapped draft cache;
+* mapped-cache screening followed by exact native-target revalidation.
+
+The hybrid arm can never commit a token that the exact native target did not select.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import platform
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Protocol, Sequence
+
+from .artifacts import sha256_file, write_json_atomic
+from .cache_adapter import create_dynamic_cache, slice_cache, to_legacy_cache
+from .config import load_config
+from .mapper import load_mapper_artifact, map_source_cache_to_target_cache
+from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
+from .residual_rollout import _source_cache_rope_for_device
+
+SCHEMA_VERSION = "qwen3-speculative-greedy-benchmark/v1"
+DEFAULT_CONFIG = Path("configs/kv-transfer/qwen3-8b-to-32b.yaml")
+
+
+@dataclass(slots=True)
+class DecodeState:
+    cache: Any
+    next_token: int
+    length: int
+
+
+@dataclass(slots=True)
+class ProposalBatch:
+    tokens: tuple[int, ...]
+    state: DecodeState
+
+
+@dataclass(slots=True)
+class VerificationBatch:
+    """Greedy predictions for each proposed position and state after all proposals."""
+
+    predictions: tuple[int, ...]
+    state: DecodeState
+
+
+class GreedyBackend(Protocol):
+    def propose(self, state: DecodeState, count: int) -> ProposalBatch: ...
+    def verify(self, state: DecodeState, tokens: Sequence[int]) -> VerificationBatch: ...
+    def advance(self, state: DecodeState, token: int) -> DecodeState: ...
+    def crop(self, state: DecodeState, length: int) -> DecodeState: ...
+
+
+@dataclass(frozen=True, slots=True)
+class AcceptanceDecision:
+    accepted: int
+    committed: tuple[int, ...]
+    all_accepted: bool
+    correction: int | None
+
+
+def greedy_accept(proposals: Sequence[int], predictions: Sequence[int]) -> AcceptanceDecision:
+    """Apply exact greedy speculative acceptance.
+
+    ``predictions[i]`` is the verifier's greedy token before consuming
+    ``proposals[i]``.  The first mismatch commits the verifier token and discards
+    that proposal and all later proposals.
+    """
+
+    proposed = tuple(int(token) for token in proposals)
+    predicted = tuple(int(token) for token in predictions)
+    if not proposed:
+        raise ValueError("proposals must not be empty")
+    if len(proposed) != len(predicted):
+        raise ValueError("proposals and predictions must have equal length")
+    for index, (draft_token, target_token) in enumerate(zip(proposed, predicted, strict=True)):
+        if draft_token != target_token:
+            return AcceptanceDecision(
+                accepted=index,
+                committed=proposed[:index] + (target_token,),
+                all_accepted=False,
+                correction=target_token,
+            )
+    return AcceptanceDecision(
+        accepted=len(proposed),
+        committed=proposed,
+        all_accepted=True,
+        correction=None,
+    )
+
+
+@dataclass(slots=True)
+class PhaseAccumulator:
+    milliseconds: dict[str, float] = field(default_factory=dict)
+
+    def add(self, name: str, elapsed_seconds: float) -> None:
+        self.milliseconds[name] = self.milliseconds.get(name, 0.0) + elapsed_seconds * 1000.0
+
+
+@dataclass(frozen=True, slots=True)
+class GenerationResult:
+    token_ids: tuple[int, ...]
+    ttft_ms: float
+    total_latency_ms: float
+    committed_tokens_per_second: float
+    draft_proposed: int
+    draft_accepted: int
+    draft_acceptance_rate: float | None
+    approximate_proposed: int
+    approximate_accepted: int
+    approximate_acceptance_rate: float | None
+    phase_timings_ms: dict[str, float]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def _timed(clock: Callable[[], float], phases: PhaseAccumulator, name: str, fn: Callable[[], Any]) -> Any:
+    started = clock()
+    value = fn()
+    phases.add(name, clock() - started)
+    return value
+
+
+def _synchronize_backend(
+    backend: GreedyBackend,
+    state: DecodeState,
+    base_length: int,
+    tokens: Sequence[int],
+) -> DecodeState:
+    synchronized = backend.crop(state, base_length)
+    for token in tokens:
+        synchronized = backend.advance(synchronized, int(token))
+    return synchronized
+
+
+def run_speculative_greedy(
+    *,
+    draft: GreedyBackend,
+    draft_state: DecodeState,
+    verifier: GreedyBackend,
+    verifier_state: DecodeState,
+    max_new_tokens: int,
+    proposal_length: int,
+    eos_token_id: int | None = None,
+    exact_verifier: GreedyBackend | None = None,
+    exact_state: DecodeState | None = None,
+    clock: Callable[[], float] = time.perf_counter,
+) -> GenerationResult:
+    """Generate with cached greedy speculation.
+
+    When ``exact_verifier`` is supplied, ``verifier`` is only an approximate
+    mapped-cache screen.  Its accepted prefix plus correction is revalidated by
+    the exact verifier.  Only exact-verifier decisions are committed.
+    """
+
+    if max_new_tokens <= 0:
+        raise ValueError("max_new_tokens must be positive")
+    if proposal_length <= 0:
+        raise ValueError("proposal_length must be positive")
+    if (exact_verifier is None) != (exact_state is None):
+        raise ValueError("exact_verifier and exact_state must be supplied together")
+
+    phases = PhaseAccumulator()
+    output: list[int] = []
+    draft_proposed = draft_accepted = 0
+    approximate_proposed = approximate_accepted = 0
+    started = clock()
+    first_commit_at: float | None = None
+
+    while len(output) < max_new_tokens:
+        width = min(proposal_length, max_new_tokens - len(output))
+        draft_base = draft_state.length
+        verifier_base = verifier_state.length
+        proposals = _timed(
+            clock, phases, "draft_proposal", lambda: draft.propose(draft_state, width)
+        )
+        draft_proposed += len(proposals.tokens)
+        verified = _timed(
+            clock,
+            phases,
+            "mapped_verification" if exact_verifier is not None else "target_verification",
+            lambda: verifier.verify(verifier_state, proposals.tokens),
+        )
+        approximate_decision = greedy_accept(proposals.tokens, verified.predictions)
+
+        if exact_verifier is None:
+            decision = approximate_decision
+            authoritative_state = verified.state
+            authoritative_backend = verifier
+            authoritative_base = verifier_base
+        else:
+            approximate_proposed += len(proposals.tokens)
+            approximate_accepted += approximate_decision.accepted
+            candidate = approximate_decision.committed
+            assert exact_state is not None
+            exact_base = exact_state.length
+            exact_batch = _timed(
+                clock,
+                phases,
+                "exact_revalidation",
+                lambda: exact_verifier.verify(exact_state, candidate),
+            )
+            decision = greedy_accept(candidate, exact_batch.predictions)
+            authoritative_state = exact_batch.state
+            authoritative_backend = exact_verifier
+            authoritative_base = exact_base
+
+        commit = decision.committed[: max_new_tokens - len(output)]
+        # Count original draft tokens in the committed prefix, not an approximate
+        # correction that happened to pass exact revalidation.
+        accepted_original = 0
+        for committed, proposed in zip(commit, proposals.tokens, strict=False):
+            if committed != proposed:
+                break
+            accepted_original += 1
+        draft_accepted += accepted_original
+        output.extend(commit)
+        if first_commit_at is None:
+            first_commit_at = clock()
+
+        if decision.all_accepted and len(commit) == len(decision.committed):
+            new_authoritative = authoritative_state
+        else:
+            new_authoritative = _timed(
+                clock,
+                phases,
+                "target_rollback_replay" if exact_verifier is None else "exact_rollback_replay",
+                lambda: _synchronize_backend(
+                    authoritative_backend, authoritative_state, authoritative_base, commit
+                ),
+            )
+
+        if exact_verifier is None:
+            verifier_state = new_authoritative
+        else:
+            exact_state = new_authoritative
+            verifier_state = _timed(
+                clock,
+                phases,
+                "mapped_state_sync",
+                lambda: _synchronize_backend(verifier, verified.state, verifier_base, commit),
+            )
+
+        draft_state = _timed(
+            clock,
+            phases,
+            "draft_state_sync",
+            lambda: _synchronize_backend(draft, proposals.state, draft_base, commit),
+        )
+
+        if eos_token_id is not None and eos_token_id in commit:
+            eos_index = output.index(eos_token_id)
+            output = output[: eos_index + 1]
+            break
+
+    finished = clock()
+    total_seconds = max(finished - started, 0.0)
+    ttft_ms = ((first_commit_at or finished) - started) * 1000.0
+    return GenerationResult(
+        token_ids=tuple(output),
+        ttft_ms=ttft_ms,
+        total_latency_ms=total_seconds * 1000.0,
+        committed_tokens_per_second=(len(output) / total_seconds if total_seconds > 0 else math.inf),
+        draft_proposed=draft_proposed,
+        draft_accepted=draft_accepted,
+        draft_acceptance_rate=(draft_accepted / draft_proposed if draft_proposed else None),
+        approximate_proposed=approximate_proposed,
+        approximate_accepted=approximate_accepted,
+        approximate_acceptance_rate=(
+            approximate_accepted / approximate_proposed if approximate_proposed else None
+        ),
+        phase_timings_ms=dict(phases.milliseconds),
+    )
+
+
+def run_native_greedy(
+    *,
+    target: GreedyBackend,
+    state: DecodeState,
+    max_new_tokens: int,
+    eos_token_id: int | None = None,
+    clock: Callable[[], float] = time.perf_counter,
+) -> GenerationResult:
+    if max_new_tokens <= 0:
+        raise ValueError("max_new_tokens must be positive")
+    phases = PhaseAccumulator()
+    output: list[int] = []
+    started = clock()
+    first_commit_at: float | None = None
+    while len(output) < max_new_tokens:
+        token = state.next_token
+        output.append(token)
+        if first_commit_at is None:
+            first_commit_at = clock()
+        if (eos_token_id is not None and token == eos_token_id) or len(output) == max_new_tokens:
+            break
+        state = _timed(clock, phases, "target_decode", lambda: target.advance(state, token))
+    finished = clock()
+    elapsed = max(finished - started, 0.0)
+    return GenerationResult(
+        token_ids=tuple(output),
+        ttft_ms=((first_commit_at or finished) - started) * 1000.0,
+        total_latency_ms=elapsed * 1000.0,
+        committed_tokens_per_second=(len(output) / elapsed if elapsed > 0 else math.inf),
+        draft_proposed=0,
+        draft_accepted=0,
+        draft_acceptance_rate=None,
+        approximate_proposed=0,
+        approximate_accepted=0,
+        approximate_acceptance_rate=None,
+        phase_timings_ms=dict(phases.milliseconds),
+    )
+
+
+class HfGreedyBackend:
+    """Transformers causal-LM adapter. Torch is injected to preserve lazy imports."""
+
+    def __init__(self, model: Any, *, torch: Any, device: str) -> None:
+        self.model = model
+        self.torch = torch
+        self.device = device
+
+    def _synchronize(self) -> None:
+        if self.device.startswith("cuda") and self.torch.cuda.is_available():
+            self.torch.cuda.synchronize(self.device)
+
+    def prefill(self, input_ids: Any) -> DecodeState:
+        self._synchronize()
+        with self.torch.inference_mode():
+            output = self.model(input_ids=input_ids, use_cache=True, logits_to_keep=1)
+        self._synchronize()
+        return DecodeState(
+            cache=output.past_key_values,
+            next_token=int(output.logits[:, -1, :].argmax(dim=-1).item()),
+            length=int(input_ids.shape[-1]),
+        )
+
+    def propose(self, state: DecodeState, count: int) -> ProposalBatch:
+        tokens: list[int] = []
+        current = state
+        for _ in range(count):
+            token = current.next_token
+            tokens.append(token)
+            current = self.advance(current, token)
+        return ProposalBatch(tuple(tokens), current)
+
+    def verify(self, state: DecodeState, tokens: Sequence[int]) -> VerificationBatch:
+        if not tokens:
+            raise ValueError("verification tokens must not be empty")
+        tensor = self.torch.tensor([list(tokens)], device=self.device, dtype=self.torch.long)
+        positions = self.torch.arange(
+            state.length, state.length + len(tokens), device=self.device, dtype=self.torch.long
+        )
+        self._synchronize()
+        with self.torch.inference_mode():
+            output = self.model(
+                input_ids=tensor,
+                past_key_values=state.cache,
+                cache_position=positions,
+                position_ids=positions.unsqueeze(0),
+                use_cache=True,
+                return_dict=True,
+            )
+        self._synchronize()
+        following = output.logits[:, :-1, :].argmax(dim=-1)[0].tolist()
+        predictions = (state.next_token,) + tuple(int(token) for token in following)
+        next_token = int(output.logits[:, -1, :].argmax(dim=-1).item())
+        return VerificationBatch(
+            predictions=predictions,
+            state=DecodeState(output.past_key_values, next_token, state.length + len(tokens)),
+        )
+
+    def advance(self, state: DecodeState, token: int) -> DecodeState:
+        tensor = self.torch.tensor([[token]], device=self.device, dtype=self.torch.long)
+        position = self.torch.tensor([state.length], device=self.device, dtype=self.torch.long)
+        self._synchronize()
+        with self.torch.inference_mode():
+            output = self.model(
+                input_ids=tensor,
+                past_key_values=state.cache,
+                cache_position=position,
+                position_ids=position.unsqueeze(0),
+                use_cache=True,
+                return_dict=True,
+            )
+        self._synchronize()
+        return DecodeState(
+            output.past_key_values,
+            int(output.logits[:, -1, :].argmax(dim=-1).item()),
+            state.length + 1,
+        )
+
+    def crop(self, state: DecodeState, length: int) -> DecodeState:
+        if length < 0 or length > state.length:
+            raise ValueError("crop length is outside cached state")
+        crop = getattr(state.cache, "crop", None)
+        if callable(crop):
+            crop(length)
+            cache = state.cache
+        else:
+            cache = slice_cache(state.cache, end=length, preserve_type=True)
+        # next_token is valid only when no tokens were removed. Replay callers
+        # immediately overwrite it by advancing committed tokens.
+        return DecodeState(cache, state.next_token, length)
+
+
+def _model_pin(pin: Any) -> PinnedCheckpoint:
+    return PinnedCheckpoint(model_id=pin.model_id, revision=pin.revision)
+
+
+def _cache_to_device(cache: Any, device: str) -> tuple[tuple[Any, Any], ...]:
+    return tuple((key.to(device), value.to(device)) for key, value in to_legacy_cache(cache))
+
+
+def _tokenize(tokenizer: Any, prompt: str, *, torch: Any, device: str) -> Any:
+    return tokenizer(prompt, return_tensors="pt", add_special_tokens=True).input_ids.to(device)
+
+
+def _token_ids(tensor: Any) -> tuple[int, ...]:
+    return tuple(int(token) for token in tensor[0].detach().cpu().tolist())
+
+
+def _mapped_states(
+    *,
+    draft_backend: HfGreedyBackend,
+    target_backend: HfGreedyBackend,
+    draft_ids: Any,
+    mapper: Any,
+    source_rope: Any,
+    target_rope: Any,
+    target_device: str,
+    torch: Any,
+) -> tuple[DecodeState, DecodeState, dict[str, float]]:
+    """Prefill all but the boundary token, map, then consume it in both models."""
+
+    if int(draft_ids.shape[-1]) < 2:
+        raise ValueError("mapped-cache arms require at least two prompt tokens")
+    timings: dict[str, float] = {}
+    started = time.perf_counter()
+    draft_prefix = draft_backend.prefill(draft_ids[:, :-1])
+    timings["draft_prefill_ms"] = (time.perf_counter() - started) * 1000.0
+    positions = torch.arange(draft_prefix.length, device=target_device, dtype=torch.long)
+    started = time.perf_counter()
+    source_cache = _cache_to_device(draft_prefix.cache, target_device)
+    mapped = map_source_cache_to_target_cache(
+        source_cache,
+        mapper,
+        positions=positions,
+        source_rope=source_rope,
+        target_rope=target_rope,
+    )
+    mapped_cache = create_dynamic_cache(tuple((layer.keys, layer.values) for layer in mapped))
+    target_backend._synchronize()
+    timings["cache_transfer_and_map_ms"] = (time.perf_counter() - started) * 1000.0
+    boundary = int(draft_ids[0, -1].item())
+    started = time.perf_counter()
+    draft_state = draft_backend.advance(draft_prefix, boundary)
+    # The mapped target has no next-token logits until the held-out boundary is consumed.
+    placeholder = DecodeState(mapped_cache, boundary, draft_prefix.length)
+    target_state = target_backend.advance(placeholder, boundary)
+    timings["boundary_decode_ms"] = (time.perf_counter() - started) * 1000.0
+    return draft_state, target_state, timings
+
+
+def _with_prefill(result: GenerationResult, timings: dict[str, float], prefill_start: float) -> GenerationResult:
+    merged = dict(timings)
+    merged.update(result.phase_timings_ms)
+    prefill_ms = sum(value for key, value in timings.items() if key.endswith("_ms"))
+    total_ms = (time.perf_counter() - prefill_start) * 1000.0
+    return GenerationResult(
+        token_ids=result.token_ids,
+        ttft_ms=prefill_ms + result.ttft_ms,
+        total_latency_ms=total_ms,
+        committed_tokens_per_second=(
+            len(result.token_ids) / (total_ms / 1000.0) if total_ms > 0 else math.inf
+        ),
+        draft_proposed=result.draft_proposed,
+        draft_accepted=result.draft_accepted,
+        draft_acceptance_rate=result.draft_acceptance_rate,
+        approximate_proposed=result.approximate_proposed,
+        approximate_accepted=result.approximate_accepted,
+        approximate_acceptance_rate=result.approximate_acceptance_rate,
+        phase_timings_ms=merged,
+    )
+
+
+def _prompt_hash(prompt: str) -> str:
+    return hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+
+
+def run(args: argparse.Namespace) -> dict[str, Any]:
+    """Load pinned models lazily and execute every arm on each prompt."""
+
+    import torch
+
+    cfg = load_config(args.config)
+    draft_bundle = load_pinned_checkpoint(
+        _model_pin(cfg.source),
+        torch_dtype=args.dtype,
+        device_map={"": args.draft_device},
+        local_files_only=args.local_files_only,
+    )
+    target_bundle = load_pinned_checkpoint(
+        _model_pin(cfg.target),
+        torch_dtype=args.dtype,
+        device_map={"": args.target_device},
+        local_files_only=args.local_files_only,
+    )
+    draft_bundle.model.eval().requires_grad_(False)
+    target_bundle.model.eval().requires_grad_(False)
+    mapper_dtype = {
+        "bfloat16": torch.bfloat16,
+        "bf16": torch.bfloat16,
+        "float16": torch.float16,
+        "fp16": torch.float16,
+        "float32": torch.float32,
+        "fp32": torch.float32,
+    }.get(args.dtype, torch.bfloat16)
+    mapper = load_mapper_artifact(args.mapper, device=args.target_device, dtype=mapper_dtype)
+    draft_backend = HfGreedyBackend(draft_bundle.model, torch=torch, device=args.draft_device)
+    target_backend = HfGreedyBackend(target_bundle.model, torch=torch, device=args.target_device)
+    source_rope = QwenRotaryAdapter(draft_bundle.model)
+    target_rope = QwenRotaryAdapter(target_bundle.model)
+    mapping_source_rope = _source_cache_rope_for_device(
+        source_model=draft_bundle.model,
+        target_model=target_bundle.model,
+        source_rope=source_rope,
+        target_rope=target_rope,
+        source_device=args.draft_device,
+        target_device=args.target_device,
+    )
+    prompts = _load_prompts(args)
+    rows: list[dict[str, Any]] = []
+
+    for prompt_index, prompt in enumerate(prompts):
+        draft_ids = _tokenize(draft_bundle.tokenizer, prompt, torch=torch, device=args.draft_device)
+        target_ids = _tokenize(target_bundle.tokenizer, prompt, torch=torch, device=args.target_device)
+        if _token_ids(draft_ids) != _token_ids(target_ids):
+            raise ValueError("draft and target token IDs differ")
+        eos = target_bundle.tokenizer.eos_token_id if args.stop_at_eos else None
+        for repetition in range(-args.warmups, args.repetitions):
+            # Each arm receives fresh caches because DynamicCache is mutable.
+            started = time.perf_counter()
+            target_state = target_backend.prefill(target_ids)
+            native_prefill_ms = (time.perf_counter() - started) * 1000.0
+            native = _with_prefill(
+                run_native_greedy(target=target_backend, state=target_state, max_new_tokens=args.max_new_tokens, eos_token_id=eos),
+                {"target_prefill_ms": native_prefill_ms},
+                started,
+            )
+
+            started = time.perf_counter()
+            draft_state = draft_backend.prefill(draft_ids)
+            draft_prefill_ms = (time.perf_counter() - started) * 1000.0
+            target_state = target_backend.prefill(target_ids)
+            cached = _with_prefill(
+                run_speculative_greedy(
+                    draft=draft_backend,
+                    draft_state=draft_state,
+                    verifier=target_backend,
+                    verifier_state=target_state,
+                    max_new_tokens=args.max_new_tokens,
+                    proposal_length=args.proposal_length,
+                    eos_token_id=eos,
+                ),
+                {
+                    "draft_prefill_ms": draft_prefill_ms,
+                    "target_prefill_ms": (time.perf_counter() - started) * 1000.0 - draft_prefill_ms,
+                },
+                started,
+            )
+
+            started = time.perf_counter()
+            mapped_draft, mapped_target, mapped_timing = _mapped_states(
+                draft_backend=draft_backend,
+                target_backend=target_backend,
+                draft_ids=draft_ids,
+                mapper=mapper,
+                source_rope=mapping_source_rope,
+                target_rope=target_rope,
+                target_device=args.target_device,
+                torch=torch,
+            )
+            approximate = _with_prefill(
+                run_speculative_greedy(
+                    draft=draft_backend,
+                    draft_state=mapped_draft,
+                    verifier=target_backend,
+                    verifier_state=mapped_target,
+                    max_new_tokens=args.max_new_tokens,
+                    proposal_length=args.proposal_length,
+                    eos_token_id=eos,
+                ),
+                mapped_timing,
+                started,
+            )
+
+            started = time.perf_counter()
+            hybrid_draft, hybrid_mapped, hybrid_timing = _mapped_states(
+                draft_backend=draft_backend,
+                target_backend=target_backend,
+                draft_ids=draft_ids,
+                mapper=mapper,
+                source_rope=mapping_source_rope,
+                target_rope=target_rope,
+                target_device=args.target_device,
+                torch=torch,
+            )
+            exact_prefill_started = time.perf_counter()
+            exact_state = target_backend.prefill(target_ids)
+            hybrid_timing["exact_target_prefill_ms"] = (
+                time.perf_counter() - exact_prefill_started
+            ) * 1000.0
+            hybrid = _with_prefill(
+                run_speculative_greedy(
+                    draft=draft_backend,
+                    draft_state=hybrid_draft,
+                    verifier=target_backend,
+                    verifier_state=hybrid_mapped,
+                    exact_verifier=target_backend,
+                    exact_state=exact_state,
+                    max_new_tokens=args.max_new_tokens,
+                    proposal_length=args.proposal_length,
+                    eos_token_id=eos,
+                ),
+                hybrid_timing,
+                started,
+            )
+
+            if cached.token_ids != native.token_ids:
+                raise AssertionError("standard speculative output differs from native target greedy")
+            if hybrid.token_ids != native.token_ids:
+                raise AssertionError("hybrid exact-revalidation output differs from native target greedy")
+            if repetition >= 0:
+                for arm, result in (
+                    ("native_target_greedy", native),
+                    ("cached_speculative_greedy", cached),
+                    ("mapped_cache_approximate_speculative", approximate),
+                    ("hybrid_exact_revalidation", hybrid),
+                ):
+                    row = result.to_dict()
+                    row.update(
+                        {
+                            "arm": arm,
+                            "prompt_index": prompt_index,
+                            "repetition": repetition,
+                            "prompt_sha256": _prompt_hash(prompt),
+                            "output_text": target_bundle.tokenizer.decode(
+                                result.token_ids, skip_special_tokens=True
+                            ),
+                            "output_equal_native": result.token_ids == native.token_ids,
+                        }
+                    )
+                    rows.append(row)
+            write_json_atomic(args.output, {"schema_version": SCHEMA_VERSION, "status": "running", "results": rows})
+
+    payload = {
+        "schema_version": SCHEMA_VERSION,
+        "status": "complete",
+        "config": str(args.config),
+        "mapper": str(args.mapper),
+        "mapper_sha256": sha256_file(args.mapper),
+        "draft_model": {"model_id": cfg.source.model_id, "revision": cfg.source.revision},
+        "target_model": {"model_id": cfg.target.model_id, "revision": cfg.target.revision},
+        "draft_device": args.draft_device,
+        "target_device": args.target_device,
+        "proposal_length": args.proposal_length,
+        "max_new_tokens": args.max_new_tokens,
+        "prompt_count": len(prompts),
+        "repetitions": args.repetitions,
+        "environment": {
+            "python": platform.python_version(),
+            "platform": platform.platform(),
+            "torch": torch.__version__,
+        },
+        "results": rows,
+    }
+    write_json_atomic(args.output, payload)
+    return payload
+
+
+def _load_prompts(args: argparse.Namespace) -> list[str]:
+    prompts = list(args.prompt or [])
+    if args.prompts_file is not None:
+        prompts.extend(line for line in args.prompts_file.read_text().splitlines() if line.strip())
+    if not prompts:
+        raise ValueError("provide at least one --prompt or --prompts-file")
+    return [args.prefix + prompt for prompt in prompts]
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--mapper", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--prompt", action="append")
+    parser.add_argument("--prompts-file", type=Path)
+    parser.add_argument("--prefix", default="")
+    parser.add_argument("--proposal-length", type=int, default=4)
+    parser.add_argument("--max-new-tokens", type=int, default=64)
+    parser.add_argument("--warmups", type=int, default=1)
+    parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--draft-device", default="cuda:0")
+    parser.add_argument("--target-device", default="cuda:1")
+    parser.add_argument("--dtype", default="bfloat16")
+    parser.add_argument("--local-files-only", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--stop-at-eos", action="store_true")
+    args = parser.parse_args(argv)
+    if args.proposal_length <= 0:
+        parser.error("--proposal-length must be positive")
+    if args.max_new_tokens <= 0:
+        parser.error("--max-new-tokens must be positive")
+    if args.warmups < 0:
+        parser.error("--warmups must be non-negative")
+    if args.repetitions <= 0:
+        parser.error("--repetitions must be positive")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    return args
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = parse_args(argv)
+    payload = run(args)
+    print(json.dumps({"status": payload["status"], "rows": len(payload["results"]), "output": str(args.output)}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
