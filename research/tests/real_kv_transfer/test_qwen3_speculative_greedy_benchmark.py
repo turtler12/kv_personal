@@ -216,6 +216,7 @@ def test_parse_args_defaults_to_qwen8b_32b_and_split_h100s(tmp_path: Path) -> No
     assert args.draft_device == "cuda:0"
     assert args.target_device == "cuda:1"
     assert args.proposal_length == 4
+    assert args.repair_suffix_tokens == 0
     assert args.local_files_only is True
 
 
@@ -231,6 +232,22 @@ def test_parse_args_rejects_nonpositive_proposal_length(tmp_path: Path) -> None:
                 "hello",
                 "--proposal-length",
                 "0",
+            ]
+        )
+
+
+def test_parse_args_rejects_negative_repair_suffix(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        parse_args(
+            [
+                "--mapper",
+                "mapper.safetensors",
+                "--output",
+                str(tmp_path / "result.json"),
+                "--prompt",
+                "hello",
+                "--repair-suffix-tokens",
+                "-1",
             ]
         )
 

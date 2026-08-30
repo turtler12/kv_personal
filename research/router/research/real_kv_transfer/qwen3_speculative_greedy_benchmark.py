@@ -472,11 +472,21 @@ def _mapped_states(
     torch: Any,
     mapping_mode: str = "ridge",
     mapping_alpha: float = 0.5,
+    repair_suffix_tokens: int = 0,
 ) -> tuple[DecodeState, DecodeState, dict[str, float]]:
-    """Prefill all but the boundary token, map, then consume it in both models."""
+    """Map the prompt prefix, optionally repair its suffix, then consume the boundary.
+
+    Suffix repair keeps the native draft cache produced by the single small-model
+    prefill, but maps only the older prefix into the target.  The target then
+    consumes the most recent prompt tokens normally.  This provides a bounded
+    target-compute knob between a fully mapped cache and a full target prefill.
+    """
 
     if int(draft_ids.shape[-1]) < 2:
         raise ValueError("mapped-cache arms require at least two prompt tokens")
+    prompt_prefix_length = int(draft_ids.shape[-1]) - 1
+    if repair_suffix_tokens < 0 or repair_suffix_tokens >= prompt_prefix_length:
+        raise ValueError("repair suffix must be non-negative and leave a mapped prefix")
     cache_source_backend = cache_source_backend or draft_backend
     cache_source_ids = cache_source_ids if cache_source_ids is not None else draft_ids
     if _token_ids(cache_source_ids) != _token_ids(draft_ids):
@@ -491,10 +501,16 @@ def _mapped_states(
         started = time.perf_counter()
         draft_prefix = draft_backend.prefill(draft_ids[:, :-1])
         timings["draft_prefill_ms"] = (time.perf_counter() - started) * 1000.0
-    positions = torch.arange(source_prefix.length, device=target_device, dtype=torch.long)
+    mapped_length = source_prefix.length - repair_suffix_tokens
+    cache_for_mapping = (
+        source_prefix.cache
+        if repair_suffix_tokens == 0
+        else slice_cache(source_prefix.cache, end=mapped_length, preserve_type=False)
+    )
+    positions = torch.arange(mapped_length, device=target_device, dtype=torch.long)
     started = time.perf_counter()
     source_cache = _cache_to_device(
-        source_prefix.cache,
+        cache_for_mapping,
         target_device,
         dtype=getattr(target_backend.model, "dtype", None),
     )
@@ -528,12 +544,24 @@ def _mapped_states(
     mapped_cache = create_dynamic_cache(tuple((layer.keys, layer.values) for layer in mapped))
     target_backend._synchronize()
     timings["cache_transfer_and_map_ms"] = (time.perf_counter() - started) * 1000.0
+    placeholder = DecodeState(mapped_cache, 0, mapped_length)
+    target_state = placeholder
+    if repair_suffix_tokens:
+        started = time.perf_counter()
+        repair_tokens = [
+            int(token)
+            for token in cache_source_ids[0, mapped_length:-1].detach().cpu().tolist()
+        ]
+        # Repair the suffix as one causal chunk. This preserves the same cache
+        # semantics as tokenwise replay while avoiding one target launch per token.
+        target_state = target_backend.verify(target_state, repair_tokens).state
+        timings["repair_suffix_decode_ms"] = (time.perf_counter() - started) * 1000.0
     boundary = int(draft_ids[0, -1].item())
     started = time.perf_counter()
     draft_state = draft_backend.advance(draft_prefix, boundary)
-    # The mapped target has no next-token logits until the held-out boundary is consumed.
-    placeholder = DecodeState(mapped_cache, boundary, draft_prefix.length)
-    target_state = target_backend.advance(placeholder, boundary)
+    # The mapped/repaired target has no authoritative next-token logits until
+    # the held-out boundary token is consumed.
+    target_state = target_backend.advance(target_state, boundary)
     timings["boundary_decode_ms"] = (time.perf_counter() - started) * 1000.0
     return draft_state, target_state, timings
 
@@ -699,6 +727,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 torch=torch,
                 mapping_mode=args.mapping_mode,
                 mapping_alpha=args.mapping_alpha,
+                repair_suffix_tokens=args.repair_suffix_tokens,
             )
             approximate = _with_prefill(
                 run_speculative_greedy(
@@ -728,6 +757,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 torch=torch,
                 mapping_mode=args.mapping_mode,
                 mapping_alpha=args.mapping_alpha,
+                repair_suffix_tokens=args.repair_suffix_tokens,
             )
             exact_prefill_started = time.perf_counter()
             exact_state = target_backend.prefill(target_ids)
@@ -796,6 +826,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "proposal_length": args.proposal_length,
         "mapping_mode": args.mapping_mode,
         "mapping_alpha": args.mapping_alpha,
+        "repair_suffix_tokens": args.repair_suffix_tokens,
         "max_new_tokens": args.max_new_tokens,
         "prompt_count": len(prompts),
         "repetitions": args.repetitions,
@@ -835,6 +866,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--proposal-length", type=int, default=4)
     parser.add_argument("--mapping-mode", choices=("ridge", "direct", "blend"), default="ridge")
     parser.add_argument("--mapping-alpha", type=float, default=0.5)
+    parser.add_argument(
+        "--repair-suffix-tokens",
+        type=int,
+        default=0,
+        help="recompute this many latest prompt-prefix tokens on the mapped target cache",
+    )
     parser.add_argument("--max-new-tokens", type=int, default=64)
     parser.add_argument("--warmups", type=int, default=1)
     parser.add_argument("--repetitions", type=int, default=1)
@@ -848,6 +885,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--proposal-length must be positive")
     if args.max_new_tokens <= 0:
         parser.error("--max-new-tokens must be positive")
+    if args.repair_suffix_tokens < 0:
+        parser.error("--repair-suffix-tokens must be non-negative")
     if args.warmups < 0:
         parser.error("--warmups must be non-negative")
     if args.repetitions <= 0:
