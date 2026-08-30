@@ -31,12 +31,18 @@ def pack(
     ):
         by_side: dict[str, object] = {}
         split_rows: list[dict[str, object]] = []
-        for side, layers in (("source", 36), ("target", 64)):
+        for side in ("source", "target"):
             examples = []
+            expected_layers: int | None = None
             for offset, index in enumerate(ids):
                 path = root / side / "train" / f"{index:05d}.safetensors"
                 with safe_open(str(path), framework="pt", device="cpu") as handle:
                     metadata = handle.metadata() or {}
+                    layers = int(metadata["layers"])
+                    if expected_layers is None:
+                        expected_layers = layers
+                    elif layers != expected_layers:
+                        raise ValueError(f"inconsistent layer count at {path}")
                     values = torch.stack(
                         [
                             handle.get_tensor(f"layers.{layer}.value")[0]
