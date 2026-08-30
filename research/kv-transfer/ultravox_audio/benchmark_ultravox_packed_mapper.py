@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import statistics
+import subprocess
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -28,17 +29,19 @@ MAPPER_PATH = Path(
     os.environ.get(
         "MAPPER_PATH",
         CAMPAIGN
-        / "ridge-arms/normalized-k2-ridge-10-train0-319-eval384-454.safetensors",
+        / "ridge-arms/normalized-k2-ridge-10-train0-319-eval320-383.safetensors",
     )
 )
 OUTPUT = Path(
-    os.environ.get("OUTPUT", CAMPAIGN / "packed-mapper-ablation-sample-386.json")
+    os.environ.get("OUTPUT", CAMPAIGN / "packed-mapper-ablation-sample-320.json")
 )
-SAMPLE_INDEX = int(os.environ.get("SAMPLE_INDEX", "386"))
+SAMPLE_INDEX = int(os.environ.get("SAMPLE_INDEX", "320"))
 WARMUPS = int(os.environ.get("WARMUPS", "5"))
 REPEATS = int(os.environ.get("REPEATS", "20"))
 RTOL = float(os.environ.get("BF16_RTOL", "0.02"))
 ATOL = float(os.environ.get("BF16_ATOL", "0.01"))
+FINAL_UNTOUCHED_START = 384
+MINIMUM_FREE_GPU_BYTES = 30 * 1024**3
 
 
 def progress(percent: int, message: str) -> None:
@@ -46,6 +49,59 @@ def progress(percent: int, message: str) -> None:
         "JCODE_PROGRESS " + json.dumps({"percent": percent, "message": message}),
         flush=True,
     )
+
+
+def validate_benchmark_contract() -> None:
+    if not 0 <= SAMPLE_INDEX < FINAL_UNTOUCHED_START:
+        raise ValueError(
+            f"sample index must be in train/validation range [0, {FINAL_UNTOUCHED_START})"
+        )
+    if os.environ.get("CUDA_VISIBLE_DEVICES") != "0":
+        raise RuntimeError(
+            "CUDA_VISIBLE_DEVICES must be exactly '0' so logical cuda:0 is physical GPU0"
+        )
+    if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
+        raise RuntimeError(
+            "packed mapper benchmark requires exactly one visible CUDA device"
+        )
+    free_bytes, _total_bytes = torch.cuda.mem_get_info(0)
+    if free_bytes < MINIMUM_FREE_GPU_BYTES:
+        raise RuntimeError(
+            f"physical GPU0 has only {free_bytes} free bytes; "
+            f"at least {MINIMUM_FREE_GPU_BYTES} are required"
+        )
+
+
+def assert_exclusive_gpu0() -> None:
+    gpu_uuid = subprocess.check_output(
+        [
+            "nvidia-smi",
+            "-i",
+            "0",
+            "--query-gpu=uuid",
+            "--format=csv,noheader,nounits",
+        ],
+        text=True,
+    ).strip()
+    applications = subprocess.check_output(
+        [
+            "nvidia-smi",
+            "--query-compute-apps=gpu_uuid,pid",
+            "--format=csv,noheader,nounits",
+        ],
+        text=True,
+    )
+    competing = []
+    for row in applications.splitlines():
+        application_uuid, separator, pid_text = row.partition(",")
+        if separator and application_uuid.strip() == gpu_uuid:
+            pid = int(pid_text.strip())
+            if pid != os.getpid():
+                competing.append(pid)
+    if competing:
+        raise RuntimeError(
+            f"physical GPU0 has competing compute processes: {sorted(competing)}"
+        )
 
 
 def load_source_cache(path: Path) -> tuple[tuple[CacheLayer, ...], torch.Tensor]:
@@ -116,10 +172,10 @@ def summary(values: list[float]) -> dict[str, float]:
 
 
 def main() -> None:
-    if not torch.cuda.is_available():
-        raise RuntimeError("packed mapper benchmark requires CUDA")
     if WARMUPS < 1 or REPEATS < 1:
         raise ValueError("WARMUPS and REPEATS must be positive")
+    validate_benchmark_contract()
+    assert_exclusive_gpu0()
 
     progress(5, "loading selected mapper, source cache, and frozen 8B rotary adapter")
     mapper = load_mapper_artifact(MAPPER_PATH, device="cpu")
@@ -143,6 +199,7 @@ def main() -> None:
     packed, packing_seconds = measured(
         lambda: pack_linear_mapper(mapper, device="cuda:0", dtype=torch.bfloat16)
     )
+    assert_exclusive_gpu0()
 
     def current_call() -> tuple[CacheLayer, ...]:
         return map_source_cache_to_target_cache(
@@ -161,7 +218,9 @@ def main() -> None:
 
     progress(35, "checking packed mapper against the current BF16 runtime")
     current_output, _ = measured(current_call)
+    assert_exclusive_gpu0()
     packed_output, _ = measured(packed_call)
+    assert_exclusive_gpu0()
     comparison = numerical_comparison(current_output, packed_output)
     if not comparison["within_tolerance"]:
         raise AssertionError(f"packed mapper exceeded BF16 tolerance: {comparison}")
@@ -169,8 +228,10 @@ def main() -> None:
 
     progress(45, "warming current and packed mapper paths")
     for _ in range(WARMUPS):
+        assert_exclusive_gpu0()
         current_output = current_call()
         packed_output = packed_call()
+        assert_exclusive_gpu0()
         del current_output, packed_output
     torch.cuda.synchronize()
 
@@ -182,7 +243,9 @@ def main() -> None:
         if repeat % 2:
             arms = tuple(reversed(arms))
         for label, call in arms:
+            assert_exclusive_gpu0()
             output, elapsed = measured(call)
+            assert_exclusive_gpu0()
             if label == "current":
                 current_seconds.append(elapsed)
             else:
@@ -213,6 +276,7 @@ def main() -> None:
         / packed_summary["median_seconds"],
         "numerical_comparison": comparison,
         "quality_evaluation_performed": False,
+        "physical_gpu0_exclusive_checks": True,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(artifact, indent=2, sort_keys=True) + "\n")

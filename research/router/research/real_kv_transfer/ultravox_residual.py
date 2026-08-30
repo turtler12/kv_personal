@@ -676,6 +676,9 @@ def train_and_evaluate(
     ).tokenizer
     target_model = model.language_model
     adapter = QwenRotaryAdapter(target_model)
+    artifact_for_digest = load_mapper_artifact(config.mapper_path, device="cpu")
+    mapper_digest = artifact_for_digest.digest()
+    del artifact_for_digest
     artifact = load_mapper_artifact(
         config.mapper_path, device=config.device, dtype=torch.bfloat16
     )
@@ -703,7 +706,7 @@ def train_and_evaluate(
         "validation": list(VALIDATION_INDICES),
         "forbidden_final": [384, 454],
         "mapper_sha256": sha256(config.mapper_path),
-        "mapper_digest": artifact.digest(),
+        "mapper_digest": mapper_digest,
         "objective": objective,
     }
     if uses_teacher:
