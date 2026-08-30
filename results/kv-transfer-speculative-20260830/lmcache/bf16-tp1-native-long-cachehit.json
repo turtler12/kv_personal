@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "vllm_version": "0.28.0",
+  "torch_version": "2.13.0+cu130",
+  "model": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+  "spec_model": null,
+  "spec_tokens": 0,
+  "tensor_parallel_size": 1,
+  "enable_prefix_caching": false,
+  "kv_transfer_config": {
+    "kv_connector": "LMCacheConnectorV1",
+    "kv_role": "kv_both",
+    "kv_connector_extra_config": {}
+  },
+  "max_new_tokens": 16,
+  "warmups": 1,
+  "repetitions": 2,
+  "prompt_count": 1,
+  "deterministic_within_case": false,
+  "token_ids": [
+    576,
+    1376,
+    6559,
+    32483,
+    21058,
+    43363,
+    28137,
+    323,
+    5068,
+    13,
+    19479,
+    77825,
+    25351,
+    821,
+    28137,
+    3941
+  ],
+  "token_id_runs": [
+    [
+      576,
+      1376,
+      6559,
+      32483,
+      21058,
+      43363,
+      28137,
+      323,
+      5068,
+      13,
+      19479,
+      77825,
+      25351,
+      821,
+      28137,
+      3941
+    ],
+    [
+      576,
+      11504,
+      6286,
+      315,
+      330,
+      1986,
+      374,
+      4004,
+      2266,
+      911,
+      4237,
+      5942,
+      11,
+      6500,
+      77825,
+      11
+    ]
+  ],
+  "output_text": " The repeated mention of \"This is background context about distributed systems, cache coherence,",
+  "prompt_results": [
+    {
+      "prompt_index": 0,
+      "prompt": "This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. Summarize the key tradeoffs in three sentences.",
+      "deterministic_within_case": false,
+      "token_ids": [
+        576,
+        1376,
+        6559,
+        32483,
+        21058,
+        43363,
+        28137,
+        323,
+        5068,
+        13,
+        19479,
+        77825,
+        25351,
+        821,
+        28137,
+        3941
+      ],
+      "token_id_runs": [
+        [
+          576,
+          1376,
+          6559,
+          32483,
+          21058,
+          43363,
+          28137,
+          323,
+          5068,
+          13,
+          19479,
+          77825,
+          25351,
+          821,
+          28137,
+          3941
+        ],
+        [
+          576,
+          11504,
+          6286,
+          315,
+          330,
+          1986,
+          374,
+          4004,
+          2266,
+          911,
+          4237,
+          5942,
+          11,
+          6500,
+          77825,
+          11
+        ]
+      ],
+      "output_text": " The repeated mention of \"This is background context about distributed systems, cache coherence,",
+      "request_cache_metrics": [
+        {},
+        {}
+      ],
+      "ttft": {
+        "samples_ms": [
+          38.64384297048673,
+          37.78317401884124
+        ],
+        "median_ms": 38.213508494663984,
+        "mean_ms": 38.213508494663984,
+        "p95_ms": 38.64384297048673
+      },
+      "samples_ms": [
+        422.88028699113056,
+        421.3005100027658
+      ],
+      "median_ms": 422.0903984969482,
+      "mean_ms": 422.0903984969482,
+      "p95_ms": 422.88028699113056
+    }
+  ],
+  "engine_cache_metrics": {},
+  "ttft": {
+    "samples_ms": [
+      38.64384297048673,
+      37.78317401884124
+    ],
+    "median_ms": 38.213508494663984,
+    "mean_ms": 38.213508494663984,
+    "p95_ms": 38.64384297048673
+  },
+  "samples_ms": [
+    422.88028699113056,
+    421.3005100027658
+  ],
+  "median_ms": 422.0903984969482,
+  "mean_ms": 422.0903984969482,
+  "p95_ms": 422.88028699113056
+}

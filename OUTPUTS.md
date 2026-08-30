@@ -2,12 +2,13 @@
 
 ## Executive result
 
-**We made the requested mechanisms work together, but KV-cache transfer did not improve inference speed.** The best deployable result was optimized conventional speculative decoding in vLLM with an 8B draft and 32B target: exact target output, 1.235× median paired speedup across four prompts, and faster total latency on 3/4 prompts. Adding a ridge, direct, AWQ, or FP8 transferred prompt cache was slower.
+**We made the requested mechanisms work together, but KV-cache transfer has not yet improved end-to-end inference latency.** The best deployable result was optimized conventional speculative decoding in vLLM with an 8B draft and 32B target: exact target output, 1.235× median paired speedup across four prompts, and faster total latency on 3/4 prompts. Adding raw ridge, direct, AWQ, or FP8 transferred prompt caches was slower. A learned 32B-KV-conditioned 8B proposer improved acceptance and strict custom-runtime equality, but its best measured version remained 0.9% slower than ordinary speculation.
 
 The result therefore has two distinct verdicts:
 
 1. **Inference acceleration: pass.** Optimized 8B→32B speculation reduced decode-heavy request latency while preserving the vLLM target output.
-2. **Online KV-transfer addition: fail.** The literal FP8-cache→8B-draft→BF16-target combination ran end to end and could preserve exact output through revalidation, but it took 1610.71 ms versus 584.54 ms native in the custom runtime.
+2. **Raw online KV-transfer addition: fail.** The literal FP8-cache→8B-draft→BF16-target combination ran end to end and could preserve exact output through revalidation, but it took 1610.71 ms versus 584.54 ms native in the custom runtime.
+3. **Learned target-KV proposer: quality signal, latency no-go so far.** Instruction-domain training raised held-out target agreement as high as 80.47%. The best integrated global-fusion arm raised weighted proposal acceptance from 75.54% to 76.26% and strict equality from 3/4 to 4/4, but median paired latency remained 0.9% worse.
 
 ## Hardware and acceptance contract
 
@@ -75,6 +76,11 @@ This validates the integration idea but rejects the performance hypothesis for t
 | Same-architecture FP8 cache | 3/4 approximate, 97.1% proposal agreement | 2096 ms vs 592 ms native | fidelity pass, generic-kernel cost fail |
 | FP8 source + 8B draft + BF16 verifier | 4/4 after exact revalidation | 1611 ms vs 585 ms native | functional pass, speed fail |
 | Optimized vLLM 8B→32B speculation | 4/4 exact and deterministic | 1.235× median paired speedup | deployment candidate |
+| Reverse 32B-ridge-KV→8B draft, k=1 | 3/4 exact vs 4/4 ordinary | 11.8% slower than ordinary, acceptance 69.1% vs 82.4% | close raw reverse mapping |
+| LMCache exact target-cache reuse | Replay became nondeterministic after cache load | Apparent long-prompt gain invalidated | integration blocker |
+| FineWeb learned KV proposer | Held-out top-1 74.90→77.44% | Acceptance 75.5→74.6%, 5.0% slower | reject domain-mismatched model |
+| Instruction learned KV proposer, top-32 fused scoring | Held-out top-1 64.90→71.09%; real strict equality 3/4→4/4 | Acceptance 75.54→76.26%; 0.9% median overhead | promising signal, not a speed win |
+| Layer-preserving learned KV proposer | Held-out top-1 reached 80.47% | Only 211/277 accepted; 3.3% slower | offline score did not generalize |
 
 ## Why cache transfer lost
 
@@ -90,6 +96,9 @@ No tested variant met that inequality:
 - Same-architecture 32B AWQ/FP8 caches were faithful but expensive to produce and transfer.
 - Exact revalidation restored quality but duplicated target work.
 - Long prompts did not produce an AWQ crossover. At about 8K input tokens, native TTFT was 1192 ms versus 1591 ms with direct AWQ cache continuation.
+- Raw 32B→8B mapped state reduced rather than improved draft acceptance, even at k=1.
+- Exact external target-cache reuse showed attractive latency but failed deterministic replay in the installed LMCache/vLLM/Qwen3 integration.
+- Learned target-KV conditioning recovered a small acceptance gain, but Python-level adapter and synchronization costs still exceeded the saved verifier work.
 - Optimized conventional speculation won because vLLM fused scheduling and verification without inserting another online cache producer.
 
 ## Quality caveat
@@ -100,7 +109,7 @@ No tested variant met that inequality:
 
 Deploy or continue tuning **prewarmed vLLM 8B-draft, 32B-target speculation with k=2** for decode-heavy traffic. Route long-prefill or short-output traffic to native generation because speculation worsened TTFT and did not improve the long-context case.
 
-Do not deploy online raw KV transfer in this form. The next credible KV-based design is a fused, trained KV-conditioned proposer inside the serving engine, similar in spirit to KVSpec, where transferred state replaces draft prefill rather than adding a separate Python-level producer and verifier.
+Do not deploy raw online KV transfer in this form. The learned branch demonstrated a real, held-out target-KV signal and reached near break-even after window-1 transfer and top-32 fused scoring, but it is still a research prototype. A production continuation should fuse that proposer into the serving engine, preserve per-layer features only if real acceptance justifies them, and gate promotion on end-to-end latency rather than offline teacher agreement.
 
 ## Reproduction
 
@@ -110,6 +119,10 @@ Do not deploy online raw KV transfer in this form. The next credible KV-based de
 cd /home/ubuntu/kv_cache
 uv run --project research/kv-transfer python -m pytest -q \
   research/tests/real_kv_transfer/test_qwen3_speculative_greedy_benchmark.py \
+  research/tests/real_kv_transfer/test_qwen3_target_cache_mapped_draft_benchmark.py \
+  research/tests/real_kv_transfer/test_target_kv_bundle.py \
+  research/tests/real_kv_transfer/test_target_kv_proposer.py \
+  research/tests/real_kv_transfer/test_target_kv_draft_backend.py \
   research/kv-transfer/tests/test_benchmark_qwen3_assisted_generation.py \
   research/kv-transfer/tests/test_benchmark_vllm_speculative.py
 ```
@@ -150,5 +163,8 @@ cd /home/ubuntu/kv_cache
 - `results/kv-transfer-speculative-20260830/{matrix-k1,matrix-k2,matrix-k4,matrix-k8}.json`: original ridge-cache matrix
 - `results/kv-transfer-speculative-20260830/{kv-gate-ridge,kv-gate-direct}.json`: mapped-cache scheduling gates
 - `results/kv-transfer-speculative-20260830/blend/`: ridge/direct interpolation sweep
+- `results/kv-transfer-speculative-20260830/reverse/`: exact-target-cache to mapped-8B reverse-transfer diagnostics
+- `results/kv-transfer-speculative-20260830/lmcache/`: exact external target-cache reuse and replay diagnostics
+- `results/kv-transfer-speculative-20260830/learned/`: FineWeb, bounded-window, instruction-domain, and integrated learned-proposer evidence
 - `results/kv-transfer-speculative-20260830/upstream-matrix/`: Transformers assisted-generation baseline
 - `results/kv-transfer-speculative-20260830/final_comparison.svg`: final optimized comparison graph
