@@ -57,7 +57,8 @@ DEFAULT_DRAFT_REVISION = "b95bec8ab291eeb04b5cd600dd473377f6b79026"
 DEFAULT_DRAFT_BACKBONE = "unsloth/Llama-3.2-1B-Instruct"
 DEFAULT_DRAFT_BACKBONE_REVISION = "5a8abab4a5d6f164389b1079fb721cfab8d7126c"
 EXPECTED_KV_HEADS = 8
-EXPECTED_HEAD_DIM = 128
+DRAFT_HEAD_DIM = 64
+VERIFIER_HEAD_DIM = 128
 
 
 @dataclass(frozen=True, slots=True)
@@ -316,7 +317,13 @@ def _load_model(
     return LoadedUltravox(spec, model, processor, wrapper, backbone, patched)
 
 
-def _validate_decoder_geometry(loaded: LoadedUltravox, *, layers: int, label: str) -> None:
+def _validate_decoder_geometry(
+    loaded: LoadedUltravox,
+    *,
+    layers: int,
+    expected_head_dim: int,
+    label: str,
+) -> None:
     config = loaded.model.language_model.config
     attention_heads = int(getattr(config, "num_attention_heads", 0))
     hidden_size = int(getattr(config, "hidden_size", 0))
@@ -325,7 +332,7 @@ def _validate_decoder_geometry(loaded: LoadedUltravox, *, layers: int, label: st
     expected = {
         "num_hidden_layers": layers,
         "num_key_value_heads": EXPECTED_KV_HEADS,
-        "head_dim": EXPECTED_HEAD_DIM,
+        "head_dim": expected_head_dim,
     }
     actual = {
         "num_hidden_layers": int(getattr(config, "num_hidden_layers", 0)),
@@ -689,7 +696,7 @@ def _validate_mapper(mapper: TransferMapArtifact, verifier: ModelSpec, draft: Mo
         raise ValueError("mapper/model pin mismatch: " + "; ".join(mismatches))
     if len(mapper.layer_maps) != 16:
         raise ValueError(f"8B-to-1B mapper must produce 16 layers, got {len(mapper.layer_maps)}")
-    if mapper.source_kv_heads != EXPECTED_KV_HEADS or mapper.head_dim != EXPECTED_HEAD_DIM:
+    if mapper.source_kv_heads != EXPECTED_KV_HEADS or mapper.head_dim != VERIFIER_HEAD_DIM:
         raise ValueError("8B-to-1B mapper KV geometry does not match Ultravox")
 
 
@@ -756,8 +763,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         attn_implementation=args.attn_implementation,
         local_files_only=args.local_files_only,
     )
-    _validate_decoder_geometry(draft, layers=16, label="draft")
-    _validate_decoder_geometry(verifier, layers=32, label="verifier")
+    _validate_decoder_geometry(
+        draft, layers=16, expected_head_dim=DRAFT_HEAD_DIM, label="draft"
+    )
+    _validate_decoder_geometry(
+        verifier, layers=32, expected_head_dim=VERIFIER_HEAD_DIM, label="verifier"
+    )
     assert_tokenizer_identity(verifier.processor.tokenizer, draft.processor.tokenizer)
     text = args.text or _default_prompt(verifier.processor.tokenizer)
     draft_backend = HfGreedyBackend(

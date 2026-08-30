@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,6 +14,7 @@ from router.research.real_kv_transfer.ultravox_speculative_greedy_benchmark impo
     DEFAULT_VERIFIER_MODEL,
     RunRecord,
     SetupMeasurement,
+    _validate_decoder_geometry,
     assert_exact_token_identity,
     make_run_record,
     parse_args,
@@ -124,6 +126,31 @@ def test_cli_requires_two_explicit_cuda_devices(tmp_path: Path) -> None:
         parse_args([*common, "--verifier-device", "cuda"])
     with pytest.raises(SystemExit):
         parse_args([*common, "--verifier-device", "cuda:0"])
+
+
+def test_decoder_geometry_accepts_64_dim_draft_and_128_dim_verifier() -> None:
+    def loaded(*, layers: int, hidden_size: int, attention_heads: int = 32):
+        config = SimpleNamespace(
+            num_hidden_layers=layers,
+            num_key_value_heads=8,
+            num_attention_heads=attention_heads,
+            hidden_size=hidden_size,
+        )
+        return SimpleNamespace(
+            model=SimpleNamespace(language_model=SimpleNamespace(config=config))
+        )
+
+    draft = loaded(layers=16, hidden_size=2048)
+    verifier = loaded(layers=32, hidden_size=4096)
+
+    _validate_decoder_geometry(draft, layers=16, expected_head_dim=64, label="draft")
+    _validate_decoder_geometry(
+        verifier, layers=32, expected_head_dim=128, label="verifier"
+    )
+    with pytest.raises(ValueError, match=r"head_dim=64 \(expected 128\)"):
+        _validate_decoder_geometry(
+            draft, layers=16, expected_head_dim=128, label="draft"
+        )
 
 
 def test_exact_identity_guard_checks_every_token_and_length() -> None:
