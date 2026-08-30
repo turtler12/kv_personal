@@ -31,7 +31,8 @@
     "normalized-depth ridge k=1 lambda in {1,10,100}",
     "normalized-depth ridge k=2 lambda in {1,10,100}",
     "normalized-depth ridge k=4 lambda in {1,10,100}",
-    "zero-initialized nonlinear residual on the selected ridge base if linear transfer is insufficient"
+    "zero-initialized nonlinear residual on the selected ridge base if linear transfer is insufficient",
+    "exact greedy speculative decoding with the transferred 1B cache as draft and native 8B cache as verifier"
   ],
   "selection_rule": {
     "primary": "highest validation audio accuracy",
@@ -50,6 +51,21 @@
     "correctness": "First-token outputs are stable, cache/token geometry is validated, and the public serialized integration path passes integrity checks.",
     "promotion": "All criteria must pass. TTFT is reported even though the latency objective permits a TPS win instead of a TTFT win."
   },
+  "exact_speculative_success_criteria": {
+    "quality": "Every committed token must be identical to native 8B greedy decoding on every evaluated example.",
+    "validation_selection": "Choose proposal length from {2,4,8} using indices 320-383 only, maximizing end-to-end throughput subject to exact token identity.",
+    "decode_speed": "Median committed-token TPS is at least 1.15x native 8B greedy TPS for 128 forced tokens.",
+    "response_latency": "Median warm-model audio plus 128-token latency is lower than native 8B, including source prefill, cache mapping, draft work, verifier work, rollback, and cross-device token transfer but excluding model loading.",
+    "correctness": "Native 8B and 1B caches come from their pinned public audio-model paths; proposal mismatches are corrected by native 8B before commitment; cache rollback and replay tests pass.",
+    "promotion": "All exact speculative criteria must pass. A speculative success is reported separately from direct 1B transfer and cannot be used to claim that the 1B cache alone preserves 8B quality."
+  },
+  "protocol_amendments": [
+    {
+      "created_at_utc": "2026-08-30T20:04:00Z",
+      "reason": "The completed nine-arm linear sweep peaked at 34.375% validation accuracy versus 75.0% native 8B, so direct linear decoding was rejected. Exact speculative verification was preregistered before evaluating that method on validation or final indices.",
+      "final_split_status": "No 8B-to-1B transfer or speculative candidate has been evaluated on indices 384-454."
+    }
+  ],
   "timing": {
     "warmups": 3,
     "repetitions": 12,
