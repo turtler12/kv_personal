@@ -20,6 +20,7 @@ from router.research.real_kv_transfer.ultravox_speculative_greedy_benchmark impo
     parse_args,
     resolve_draft_initialization,
     summarize_records,
+    token_identity_metrics,
     validate_development_index,
 )
 
@@ -85,6 +86,7 @@ def test_cli_defaults_to_public_pinned_models_and_split_gpus(tmp_path: Path) -> 
     assert args.warmups == 3
     assert args.repetitions == 12
     assert args.stop_on_eos is False
+    assert args.allow_token_drift_audit is False
 
 
 def test_cli_and_direct_guard_protect_untouched_final_indices(tmp_path: Path) -> None:
@@ -159,6 +161,28 @@ def test_exact_identity_guard_checks_every_token_and_length() -> None:
         assert_exact_token_identity([1, 2, 3], [1, 9, 3])
     with pytest.raises(AssertionError, match="diverged"):
         assert_exact_token_identity([1, 2, 3], [1, 2])
+
+
+def test_token_identity_metrics_report_drift_without_calling_it_exact() -> None:
+    agreement, common_prefix = token_identity_metrics(
+        [33, 128009, 128006, 78191, 128007, 271, 89208, 41911],
+        [33, 128009, 128006, 78191, 128007, 271, 89208, 23367],
+    )
+    assert agreement == pytest.approx(7 / 8)
+    assert common_prefix == 7
+
+
+def test_cli_requires_explicit_opt_in_for_token_drift_audit(tmp_path: Path) -> None:
+    args = parse_args(
+        [
+            "--audio-file",
+            str(tmp_path / "sample.wav"),
+            "--output",
+            str(tmp_path / "out.json"),
+            "--allow-token-drift-audit",
+        ]
+    )
+    assert args.allow_token_drift_audit is True
 
 
 def test_run_record_ttft_includes_audio_and_mapping_setup() -> None:

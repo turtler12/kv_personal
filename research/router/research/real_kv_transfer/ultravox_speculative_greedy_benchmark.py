@@ -122,6 +122,8 @@ class RunRecord:
     decode_phases_ms: dict[str, float]
     source_cache_bytes: int
     mapped_cache_bytes: int | None
+    token_agreement_rate: float | None = None
+    common_prefix_tokens: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -216,6 +218,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--warmups", type=int, default=3)
     parser.add_argument("--repetitions", type=int, default=12)
     parser.add_argument("--stop-on-eos", action="store_true")
+    parser.add_argument(
+        "--allow-token-drift-audit",
+        action="store_true",
+        help=(
+            "Do not fail on chunk-verification/tokenwise numerical argmax drift; "
+            "record agreement metrics instead. This is an audit mode, not exact decoding."
+        ),
+    )
     parser.add_argument("--dtype", choices=("bfloat16", "float16", "float32"), default="bfloat16")
     parser.add_argument("--attn-implementation", default="sdpa")
     parser.add_argument("--local-files-only", action="store_true")
@@ -555,6 +565,23 @@ def _tokens_sha256(tokens: Sequence[int]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def token_identity_metrics(
+    native_tokens: Sequence[int], candidate_tokens: Sequence[int]
+) -> tuple[float, int]:
+    native = tuple(int(token) for token in native_tokens)
+    candidate = tuple(int(token) for token in candidate_tokens)
+    denominator = max(len(native), len(candidate), 1)
+    agreement = sum(
+        int(left == right) for left, right in zip(native, candidate, strict=False)
+    ) / denominator
+    common_prefix = 0
+    for left, right in zip(native, candidate, strict=False):
+        if left != right:
+            break
+        common_prefix += 1
+    return agreement, common_prefix
+
+
 def assert_exact_token_identity(
     native_tokens: Sequence[int], speculative_tokens: Sequence[int]
 ) -> None:
@@ -578,6 +605,11 @@ def make_run_record(
     native_tokens: Sequence[int],
 ) -> RunRecord:
     exact = tuple(generation.token_ids) == tuple(int(token) for token in native_tokens)
+    agreement, common_prefix = (
+        token_identity_metrics(native_tokens, generation.token_ids)
+        if native_tokens
+        else (None, None)
+    )
     return RunRecord(
         repetition=repetition,
         arm=arm,
@@ -598,6 +630,8 @@ def make_run_record(
         decode_phases_ms=dict(generation.phase_timings_ms),
         source_cache_bytes=setup.source_cache_bytes,
         mapped_cache_bytes=setup.mapped_cache_bytes,
+        token_agreement_rate=agreement,
+        common_prefix_tokens=common_prefix,
     )
 
 
@@ -622,6 +656,20 @@ def summarize_records(records: Sequence[RunRecord]) -> dict[str, Any]:
                 record.decode_tokens_per_second for record in arm_records
             ),
             "median_draft_acceptance_rate": statistics.median(rates) if rates else None,
+            "median_token_agreement_rate": statistics.median(
+                record.token_agreement_rate
+                for record in arm_records
+                if record.token_agreement_rate is not None
+            )
+            if any(record.token_agreement_rate is not None for record in arm_records)
+            else None,
+            "median_common_prefix_tokens": statistics.median(
+                record.common_prefix_tokens
+                for record in arm_records
+                if record.common_prefix_tokens is not None
+            )
+            if any(record.common_prefix_tokens is not None for record in arm_records)
+            else None,
         }
     if "native_8b_greedy" in summary and "manual_speculative_greedy" in summary:
         native = summary["native_8b_greedy"]
@@ -864,7 +912,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 tokenizer=verifier.processor.tokenizer,
                 native_tokens=native_tokens,
             )
-            if native_tokens and not record.exact_native_match:
+            if (
+                native_tokens
+                and not record.exact_native_match
+                and not args.allow_token_drift_audit
+            ):
                 assert_exact_token_identity(native_tokens, record.token_ids)
             return record
 
@@ -877,8 +929,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             speculative_record = speculative_arm()
             native_record = native_arm()
             exact = speculative_record.token_ids == native_record.token_ids
-            speculative_record = replace(speculative_record, exact_native_match=exact)
-            if not exact:
+            agreement, common_prefix = token_identity_metrics(
+                native_record.token_ids, speculative_record.token_ids
+            )
+            speculative_record = replace(
+                speculative_record,
+                exact_native_match=exact,
+                token_agreement_rate=agreement,
+                common_prefix_tokens=common_prefix,
+            )
+            if not exact and not args.allow_token_drift_audit:
                 assert_exact_token_identity(
                     native_record.token_ids, speculative_record.token_ids
                 )
@@ -913,6 +973,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "warmups": args.warmups,
             "repetitions": args.repetitions,
             "stop_on_eos": args.stop_on_eos,
+            "allow_token_drift_audit": args.allow_token_drift_audit,
             "dtype": args.dtype,
             "attention_implementation": args.attn_implementation,
         },
@@ -923,7 +984,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "audio_file_or_dataset_io_included": False,
             "native_draft_prefills_run_concurrently": initialization == "native",
             "verifier_cache": "always native Ultravox 8B audio prefill; mapped cache is draft-only",
-            "exactness": "every measured speculative token sequence must equal paired native 8B greedy token IDs",
+            "exactness": (
+                "token drift audit: mismatches are retained and quantified; this is not exact decoding"
+                if args.allow_token_drift_audit
+                else "every measured speculative token sequence must equal paired native 8B greedy token IDs"
+            ),
             "forced_length": not args.stop_on_eos,
         },
         "sample": sample,
