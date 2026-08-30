@@ -21,15 +21,19 @@ from router.research.real_kv_transfer.mapper import (
 from router.research.real_kv_transfer.modeling import QwenRotaryAdapter
 
 MODEL_PATH = str(Path.home() / "ultravox_campaign/patched-8b")
-SOURCE_ROOT = Path.home() / "ultravox_campaign/source-70b-openbookqa-dev"
-TARGET_ROOT = Path.home() / "ultravox_campaign/target-8b-openbookqa-dev"
+SOURCE_ROOT = Path(
+    os.environ.get("SOURCE_ROOT", str(Path.home() / "ultravox_campaign/source-70b-openbookqa-dev"))
+)
+TARGET_ROOT = Path(
+    os.environ.get("TARGET_ROOT", str(Path.home() / "ultravox_campaign/target-8b-openbookqa-dev"))
+)
 BASELINE_PATH = Path(
     os.environ.get(
         "BASELINE_PATH",
         str(Path.home() / "ultravox_campaign/target-8b-cache-capture.json"),
     )
 )
-OUT_ROOT = Path.home() / "ultravox_campaign/ridge-arms"
+OUT_ROOT = Path(os.environ.get("OUT_ROOT", str(Path.home() / "ultravox_campaign/ridge-arms")))
 TRAIN_START = int(os.environ.get("TRAIN_START", "0"))
 TRAIN_COUNT = int(os.environ.get("TRAIN_COUNT", "6"))
 EVAL_START = int(os.environ.get("EVAL_START", "6"))

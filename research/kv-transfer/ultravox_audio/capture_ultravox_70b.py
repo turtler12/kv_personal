@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import os
@@ -14,12 +15,22 @@ import torch
 import transformers
 from safetensors.torch import save_file
 
+from router.research.real_kv_transfer.ultravox_70b_to_8b_benchmark import (
+    SOURCE_BACKBONE,
+    SOURCE_BACKBONE_REVISION,
+    SOURCE_MODEL,
+    SOURCE_REVISION,
+    ModelSpec,
+    _load_wrapper,
+)
+
 MODEL_PATH = str(Path.home() / "ultravox_campaign/patched-70b")
 DATA_PATH = Path.home() / "ultravox_campaign/data/openbookqa/test-00000-of-00001.parquet"
-ROOT = Path.home() / "ultravox_campaign/source-70b-openbookqa-dev"
-OUTPUT = Path.home() / "ultravox_campaign/source-70b-openbookqa-dev.json"
+ROOT = Path(os.environ.get("ROOT", str(Path.home() / "ultravox_campaign/source-70b-openbookqa-dev")))
+OUTPUT = Path(os.environ.get("OUTPUT", str(Path.home() / "ultravox_campaign/source-70b-openbookqa-dev.json")))
 START = int(os.environ.get("START", "0"))
 COUNT = int(os.environ.get("COUNT", "8"))
+SOURCE_QUANTIZATION = os.environ.get("SOURCE_QUANTIZATION", "bf16")
 MAX_NEW_TOKENS = 16
 ROOT.mkdir(parents=True, exist_ok=True)
 
@@ -64,19 +75,39 @@ def extract_choice(text: str) -> str | None:
     return match.group(1) if match else None
 
 
-progress(2, "loading pinned patched Ultravox 70B across two H100s")
+progress(2, f"loading pinned Ultravox 70B with {SOURCE_QUANTIZATION} weights")
 load_start = time.perf_counter()
-model = transformers.AutoModel.from_pretrained(
-    MODEL_PATH,
-    trust_remote_code=True,
-    local_files_only=True,
-    torch_dtype=torch.bfloat16,
-    device_map="balanced",
-    max_memory={0: "78GiB", 1: "78GiB", "cpu": "400GiB"},
-    attn_implementation="sdpa",
-    low_cpu_mem_usage=True,
-).eval()
-processor = transformers.AutoProcessor.from_pretrained(MODEL_PATH, trust_remote_code=True, local_files_only=True)
+if SOURCE_QUANTIZATION == "bf16":
+    model = transformers.AutoModel.from_pretrained(
+        MODEL_PATH,
+        trust_remote_code=True,
+        local_files_only=True,
+        torch_dtype=torch.bfloat16,
+        device_map="balanced",
+        max_memory={0: "78GiB", 1: "78GiB", "cpu": "400GiB"},
+        attn_implementation="sdpa",
+        low_cpu_mem_usage=True,
+    ).eval()
+    processor = transformers.AutoProcessor.from_pretrained(
+        MODEL_PATH, trust_remote_code=True, local_files_only=True
+    )
+elif SOURCE_QUANTIZATION in {"nf4", "int8"}:
+    load_args = argparse.Namespace(local_files_only=True, attn_implementation="sdpa")
+    loaded = _load_wrapper(
+        ModelSpec(
+            SOURCE_MODEL,
+            SOURCE_REVISION,
+            SOURCE_BACKBONE,
+            SOURCE_BACKBONE_REVISION,
+            "cuda:0",
+        ),
+        torch=torch,
+        source_quantization=SOURCE_QUANTIZATION,
+        args=load_args,
+    )
+    model, processor = loaded.model, loaded.processor
+else:
+    raise ValueError("SOURCE_QUANTIZATION must be bf16, nf4, or int8")
 load_seconds = time.perf_counter() - load_start
 progress(55, "70B loaded; capturing real audio caches")
 
@@ -154,6 +185,7 @@ for offset, row in enumerate(rows):
         "sequence_length": str(seq - 1),
         "sample_index": str(index),
         "key_space": "content_pre_rope",
+        "source_quantization": SOURCE_QUANTIZATION,
     })
     results.append({
         "index": index,
@@ -179,6 +211,7 @@ artifact = {
     "checkpoint": MODEL_PATH,
     "wrapper_revision": "adbc4202680235e7d9b7666a5a6de3e666c36eec",
     "runtime_backbone_revision": "7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
+    "source_quantization": SOURCE_QUANTIZATION,
     "dataset_revision": "b02edcef1330480be3a11bd6f7434ac32f05ad08",
     "count": COUNT,
     "start": START,
