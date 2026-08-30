@@ -8,7 +8,8 @@
   },
   "cross_scale_cache_mapping": {
     "qwen3_8b_to_32b_best_heldout_value_cosine": 0.6871153684332967,
-    "qwen3_14b_to_32b_best_heldout_value_cosine": 0.7030735360458493,
+    "qwen3_14b_to_32b_best_heldout_value_cosine": 0.7019747588783503,
+    "qwen3_14b_to_32b_reused_validation_hidden_diagnostic_cosine": 0.7030735360458493,
     "cache_gate_passed": false,
     "conclusion": "Cross-scale source values, keys, and normalized hidden states did not predict 32B value caches above the preregistered threshold."
   },
