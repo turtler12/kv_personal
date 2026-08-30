@@ -115,6 +115,10 @@ target-cache construction, reinjection, and EOS-decoding integration boundaries.
   `transformers==4.48.2`, `peft==0.11.1`.
 - Pinned wrapper and BF16 mirror revisions are in `raw/model_snapshots.json` and
   `raw/patched_snapshots.json`.
+- `dashboard.html` presents quality, paired outputs, TPS, TTFT, component latency,
+  and estimated cost in one visual report. Regenerate it with `python3 visualize.py`.
+- `cost_estimate.json` uses Lambda's public 2026-08-30 H100 SXM prices and
+  records all allocation and exclusion assumptions.
 - `summary.json` is the machine-readable final report.
 - `raw/end-to-end-ttft/` contains the five-repeat warm-model component timings
   and the serialized-pipeline TTFT result.
