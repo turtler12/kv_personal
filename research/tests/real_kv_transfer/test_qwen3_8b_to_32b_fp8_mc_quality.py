@@ -36,35 +36,100 @@ def test_continuation_log_likelihood_scores_every_token_on_cpu() -> None:
 
 
 def _row(task: str, correct: dict[str, bool]) -> dict[str, object]:
-    return {"task": task, "arms": {arm: {"correct": correct[arm]} for arm in quality.ARMS}}
+    return {
+        "task": task,
+        "arms": {arm: {"correct": correct[arm]} for arm in quality.ARMS},
+    }
 
 
 def test_aggregate_reports_per_task_and_overall_accuracy() -> None:
     rows = [
-        _row("hellaswag", {"native_8b": True, "mapped_32b_fp8": False, "native_32b_fp8": True}),
-        _row("hellaswag", {"native_8b": False, "mapped_32b_fp8": True, "native_32b_fp8": True}),
-        _row("piqa", {"native_8b": False, "mapped_32b_fp8": True, "native_32b_fp8": False}),
+        _row(
+            "hellaswag",
+            {"native_8b": True, "mapped_32b_fp8": False, "native_32b_fp8": True},
+        ),
+        _row(
+            "hellaswag",
+            {"native_8b": False, "mapped_32b_fp8": True, "native_32b_fp8": True},
+        ),
+        _row(
+            "piqa",
+            {"native_8b": False, "mapped_32b_fp8": True, "native_32b_fp8": False},
+        ),
     ]
 
     result = quality.aggregate(rows)
 
-    assert result["overall"]["native_8b"] == {"correct": 1, "count": 3, "accuracy": pytest.approx(1 / 3)}
+    assert result["overall"]["native_8b"] == {
+        "correct": 1,
+        "count": 3,
+        "accuracy": pytest.approx(1 / 3),
+    }
     assert result["hellaswag"]["mapped_32b_fp8"]["accuracy"] == pytest.approx(0.5)
     assert result["piqa"]["native_32b_fp8"]["accuracy"] == 0.0
 
 
 def test_cli_defaults_and_validation(tmp_path: Path) -> None:
-    args = quality.build_parser().parse_args(["--mapper", "mapper.safetensors", "--output", str(tmp_path / "out.json")])
+    args = quality.build_parser().parse_args(
+        ["--mapper", "mapper.safetensors", "--output", str(tmp_path / "out.json")]
+    )
     assert args.config == Path("configs/kv-transfer/qwen3-8b-to-32b-fp8.yaml")
     assert args.mapping_mode == "ridge"
+    assert args.mapping_alpha == 0.5
     assert args.repair_suffix_tokens == 0
+    assert args.repair_suffix_fraction is None
     assert args.source_device == "cuda:0"
     assert args.target_device == "cuda:1"
 
     with pytest.raises(ValueError, match="non-negative"):
-        quality.validate_args(argparse.Namespace(mapping_mode="ridge", repair_suffix_tokens=-1, dtype="bfloat16"))
-    with pytest.raises(SystemExit):
-        quality.build_parser().parse_args(["--mapper", "m", "--output", "o", "--mapping-mode", "blend"])
+        quality.validate_args(
+            argparse.Namespace(
+                mapping_mode="ridge",
+                mapping_alpha=0.5,
+                repair_suffix_tokens=-1,
+                repair_suffix_fraction=None,
+                dtype="bfloat16",
+            )
+        )
+    blend = quality.build_parser().parse_args(
+        [
+            "--mapper",
+            "m",
+            "--output",
+            "o",
+            "--mapping-mode",
+            "blend",
+            "--mapping-alpha",
+            "0.25",
+        ]
+    )
+    assert blend.mapping_mode == "blend"
+    assert blend.mapping_alpha == 0.25
+
+
+def test_effective_repair_suffix_supports_absolute_and_fractional_policies() -> None:
+    assert (
+        quality.effective_repair_suffix(
+            prompt_tokens=8193, repair_suffix_tokens=1024, repair_suffix_fraction=None
+        )
+        == 1024
+    )
+    assert (
+        quality.effective_repair_suffix(
+            prompt_tokens=101, repair_suffix_tokens=0, repair_suffix_fraction=0.125
+        )
+        == 12
+    )
+    assert (
+        quality.effective_repair_suffix(
+            prompt_tokens=5, repair_suffix_tokens=99, repair_suffix_fraction=None
+        )
+        == 3
+    )
+    with pytest.raises(ValueError, match="at least two"):
+        quality.effective_repair_suffix(
+            prompt_tokens=1, repair_suffix_tokens=0, repair_suffix_fraction=None
+        )
 
 
 class Tokenizer:
@@ -94,7 +159,14 @@ def test_frozen_case_records_exact_ids_and_self_verifying_hash() -> None:
         text_key="ctx",
         id_key="ind",
     )
-    rows = [{"ind": 8, "ctx": "A person", "endings": ["runs", "sleeps", "jumps", "sits"], "label": "2"}]
+    rows = [
+        {
+            "ind": 8,
+            "ctx": "A person",
+            "endings": ["runs", "sleeps", "jumps", "sits"],
+            "label": "2",
+        }
+    ]
 
     cases = quality.freeze_task_cases("hellaswag", pin, rows, count=1)
 
