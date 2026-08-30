@@ -31,6 +31,12 @@ def test_fixed_greedy_generation_kwargs():
     }
 
 
+def test_detects_only_awq_model_suffix():
+    assert benchmark.is_awq_model("Qwen/Qwen3-32B-AWQ") is True
+    assert benchmark.is_awq_model("vendor/model-awq") is True
+    assert benchmark.is_awq_model("Qwen/Qwen3-32B") is False
+
+
 def test_proposal_parser_and_summary():
     assert benchmark.parse_proposals("1, 2,8") == (1, 2, 8)
     with pytest.raises(argparse.ArgumentTypeError):

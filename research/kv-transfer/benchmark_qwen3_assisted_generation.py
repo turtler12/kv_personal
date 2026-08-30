@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Benchmark native and Transformers assisted generation on two real GPUs.
 
-The target is the frozen Qwen3-32B revision on cuda:1 and the assistant is the
-frozen Qwen3-8B revision on cuda:0. Imports of torch/transformers are delayed so
-the configuration and result helpers can be tested on machines without CUDA.
+The target and assistant are read from a frozen experiment configuration. This
+supports both the Qwen3-8B draft and a same-architecture Qwen3-32B-AWQ draft.
+Imports of torch/transformers are delayed so configuration and result helpers
+can be tested on machines without CUDA.
 """
 
 from __future__ import annotations
@@ -74,6 +75,12 @@ def generation_kwargs(max_new_tokens: int) -> dict[str, Any]:
     }
 
 
+def is_awq_model(model_id: str) -> bool:
+    """Return whether a pinned checkpoint needs the AutoAWQ loading path."""
+
+    return model_id.upper().endswith("-AWQ")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -99,6 +106,17 @@ def main(argv: list[str] | None = None) -> int:
 
     import torch
     import transformers  # pyright: ignore[reportMissingImports]
+
+    # AutoAWQ 0.2.9 still imports the historical Transformers activation name.
+    # The two classes are behaviorally identical; install the alias only for an
+    # AWQ assistant and before from_pretrained lazily imports AutoAWQ.
+    assistant_spec, target_spec, runtime = load_specs(args.config)
+    if is_awq_model(assistant_spec.model_id):
+        import transformers.activations as activations  # pyright: ignore[reportMissingImports]
+
+        if not hasattr(activations, "PytorchGELUTanh"):
+            activations.PytorchGELUTanh = activations.GELUTanh
+
     from transformers import AutoModelForCausalLM, AutoTokenizer  # pyright: ignore[reportMissingImports]
 
     if transformers.__version__ != EXPECTED_TRANSFORMERS_VERSION:
@@ -108,7 +126,6 @@ def main(argv: list[str] | None = None) -> int:
     if not torch.cuda.is_available() or torch.cuda.device_count() < 2:
         raise RuntimeError("this benchmark requires cuda:0 and cuda:1")
 
-    assistant_spec, target_spec, runtime = load_specs(args.config)
     dtype = getattr(torch, runtime["dtype"])
     common = {
         "torch_dtype": dtype,
@@ -120,13 +137,15 @@ def main(argv: list[str] | None = None) -> int:
         revision=target_spec.revision,
         local_files_only=runtime["local_files_only"],
     )
-    assistant = (
-        AutoModelForCausalLM.from_pretrained(
-            assistant_spec.model_id, revision=assistant_spec.revision, **common
-        )
-        .to(assistant_spec.device)
-        .eval()
+    assistant_load = dict(common)
+    if is_awq_model(assistant_spec.model_id):
+        assistant_load["device_map"] = {"": assistant_spec.device}
+    assistant = AutoModelForCausalLM.from_pretrained(
+        assistant_spec.model_id, revision=assistant_spec.revision, **assistant_load
     )
+    if not is_awq_model(assistant_spec.model_id):
+        assistant = assistant.to(assistant_spec.device)
+    assistant = assistant.eval()
     target = (
         AutoModelForCausalLM.from_pretrained(
             target_spec.model_id, revision=target_spec.revision, **common
