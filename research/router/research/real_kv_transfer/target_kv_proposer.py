@@ -255,8 +255,15 @@ def _evaluate_batches(adapter: nn.Module, lm_head: nn.Module, root: Path,
     with torch.no_grad():
         for start in range(0, len(rows), batch_size):
             bundle = _collate([root / str(row["path"]) for row in rows[start:start + batch_size]], device)
-            baseline = lm_head(bundle["draft_hidden"])
-            adapted = lm_head(adapter(bundle["draft_hidden"], bundle["target_kv"], bundle["kv_mask"]))
+            head_dtype = next(lm_head.parameters()).dtype
+            adapter_dtype = next(adapter.parameters()).dtype
+            baseline = lm_head(bundle["draft_hidden"].to(head_dtype))
+            adapted_hidden = adapter(
+                bundle["draft_hidden"].to(adapter_dtype),
+                bundle["target_kv"].to(adapter_dtype),
+                bundle["kv_mask"],
+            )
+            adapted = lm_head(adapted_hidden.to(head_dtype))
             _, base = blockwise_teacher_loss(baseline, bundle["teacher_logits"], block_mask=bundle["block_mask"])
             _, post = blockwise_teacher_loss(adapted, bundle["teacher_logits"], block_mask=bundle["block_mask"])
             n = len(rows[start:start + batch_size])
@@ -316,7 +323,14 @@ def cli(argv: Sequence[str] | None = None) -> int:
             start = (step * args.batch_size) % len(rows)
             selected = [rows[(start + i) % len(rows)] for i in range(min(args.batch_size, len(rows)))]
             bundle = _collate([root / str(row["path"]) for row in selected], device)
-            logits = lm_head(adapter(bundle["draft_hidden"], bundle["target_kv"], bundle["kv_mask"]))
+            head_dtype = next(lm_head.parameters()).dtype
+            adapter_dtype = next(adapter.parameters()).dtype
+            adapted_hidden = adapter(
+                bundle["draft_hidden"].to(adapter_dtype),
+                bundle["target_kv"].to(adapter_dtype),
+                bundle["kv_mask"],
+            )
+            logits = lm_head(adapted_hidden.to(head_dtype))
             loss, _ = blockwise_teacher_loss(logits, bundle["teacher_logits"], block_mask=bundle["block_mask"])
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
