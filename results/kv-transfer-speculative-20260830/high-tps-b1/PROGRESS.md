@@ -1,0 +1,69 @@
+# High-TPS KV-transfer speculative decoding: progress
+
+## Goal
+
+Retain the low TTFT obtained by Qwen3-8B prompt prefill and 8B-to-32B KV mapping, while raising committed decode TPS toward native-8B throughput without silently dropping quality.
+
+The campaign will not treat cache cosine, teacher-forced agreement, or mapped-verifier self-agreement as target quality. Promotion requires free-running output comparisons against native 8B and the authoritative 32B target.
+
+## Starting checkpoint
+
+- Hardware: two NVIDIA H100 80GB GPUs.
+- Fundamental native 8B: 310.8 ms TTFT, 26.9 committed TPS, 594.3 ms total.
+- Fundamental native 32B: 1188.3 ms TTFT, 9.1 committed TPS, 1763.6 ms total.
+- Fundamental mapped 8B-to-32B: 470.9 ms TTFT, 8.0 committed TPS, 1997.2 ms total.
+- Held-out mapped k=1: 2.089x TTFT speedup over native 32B, 0.851x total-latency ratio, 194/256 accepted proposals, and 0/8 native-32B-exact outputs.
+
+## Baseline bottleneck decomposition
+
+The saved 32-token held-out runs show that low TPS is not a single cache-transfer cost:
+
+| Width | Draft proposal | 32B verification | Rollback/replay | Draft sync | Mapped total | Accepted/proposed |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 607 ms | 1242 ms | 323 ms | 146 ms | 2845 ms | 194/256 |
+| 2 | 708 ms | 1502 ms | 320 ms | 144 ms | 3195 ms | 194/296 |
+| 4 | 883 ms | 956 ms | 318 ms | 145 ms | 2826 ms | 194/380 |
+| 8 | 1353 ms | 739 ms | 316 ms | 145 ms | 3075 ms | 194/604 |
+
+The number of accepted proposals stayed fixed while wider blocks generated increasingly more rejected draft tokens. Width four reduced verifier time, but the extra drafting erased the gain. Cache transfer itself was only about 45 ms. The primary levers are therefore accepted-prefix length, verifier calls per committed token, rejected drafting, and synchronization/rollback overhead.
+
+## Implementation checkpoint
+
+Commit `f64e054` adds:
+
+- verifier-forward and authoritative-verifier call counts;
+- accepted-prefix distributions;
+- committed tokens per verifier call;
+- all-accepted and correction call counts;
+- an adaptive proposal-width scheduler;
+- removal of unobservable final cache synchronization after the requested output is complete.
+
+Focused CPU validation: 20 tests passed and Ruff passed.
+
+Commit `fc1220b` adds a pinned Qwen3-8B to Qwen3-32B-FP8 verifier configuration. This configuration is being used for correctness and acceptance work while an unrelated live comparison service retains memory on both GPUs. Timing from a co-tenant run will be diagnostic only, not final acceptance evidence.
+
+## Experiment queue
+
+1. **Adaptive scheduling smoke.** Verify output correctness and new accounting on real models.
+2. **Constant versus adaptive widths.** Compare useful tokens per verifier call and rejected draft work at matched prompts.
+3. **Draft-target agreement localization.** Measure rejection positions and confidence to determine whether an adaptive policy can predict long accepted prefixes.
+4. **Target-logit draft distillation.** Train a low-overhead draft adapter on disjoint target trajectories only if confidence predicts acceptance.
+5. **Fused runtime.** Move the best policy into the optimized serving path after model-side acceptance clears the gate.
+6. **Final acceptance.** On an idle, resource-matched host, compare native 8B, native 32B, ordinary speculation, and mapped speculation for TTFT, decode TPS, total latency, exactness, and downstream quality.
+
+## Advancement gates
+
+- At least 95% authoritative token acceptance at width four, or an equivalent accepted-prefix distribution at a wider width.
+- At least 2.5 committed tokens per verifier call to enter systems optimization; target at least 3.5 to approach native-8B TPS.
+- Exact greedy output when the 32B verifier is authoritative. If approximate mapped output is committed, report its downstream quality separately and never label it native-32B quality.
+- TTFT below native 32B and committed TPS above native 32B under the same GPU allocation.
+- Final downstream quality reported against both native 8B and native 32B.
+
+## Live status
+
+- 2026-08-30: baseline phase timings recomputed from the committed JSON artifacts.
+- 2026-08-30: adaptive scheduler and efficiency instrumentation implemented, tested, committed, and deployed.
+- 2026-08-30: the first real adaptive FP8-verifier smoke completed. Ordinary exact speculation preserved the FP8-32B output and reduced TTFT from 428.3 ms to 184.3 ms, but remained 5.9% slower end to end (1504.3 vs 1420.3 ms) and delivered 10.64 vs 11.27 effective tokens/s. It accepted 10/18 proposals and committed 1.78 tokens per authoritative verifier call. The mapped approximate arm reduced TTFT to 194.6 ms and reached 10.46 effective tokens/s, but its output diverged from the target, so it is not a quality-preserving win.
+- 2026-08-30: on the fixed 8K prompt, constant width four was the best exact ordinary-speculation schedule: 7.44 effective tokens/s versus 7.56 for native FP8-32B, 2.91 committed tokens per verifier call, and exact output. Width two was exact but slower at 6.81 tokens/s. Width eight and both adaptive schedules diverged from tokenwise native output under the custom blockwise FP8 path and are excluded from target-equivalent performance claims.
+- 2026-08-30: the mapped approximate verifier remained the limiting arm. Its best measured schedule was adaptive max eight at 7.31 effective tokens/s with only 14/37 accepted proposals and 1.33 committed tokens per verifier call. It retained low mapped TTFT (527.7 ms versus 2168.4 ms native target) but not native-target output.
+- 2026-08-30: implemented guarded known-next-token mismatch bypass and standard all-accepted bonus commits in commit `ed163c7`. Both are opt-in and have focused exactness tests; 42 related CPU integration tests and Ruff passed before H100 deployment.
