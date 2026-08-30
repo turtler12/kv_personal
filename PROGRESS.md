@@ -407,3 +407,19 @@ The registered held-out quality result was also negative: HellaSwag 72.6%→62.1
 The requested architecture is now fixed as **Qwen3-8B prompt prefill → map that prompt KV upward into Qwen3-32B → use the mapped 32B cache for speculative chunk verification**. The existing benchmark does contain this approximate path, but the earlier report mixed it with the opposite 32B→8B research. Its mapped-verifier arm produced 0/8 exact native-32B outputs on short prompts, while the fallback exact-revalidation arm paid a full native 32B prefill and therefore did not test the intended saved-prefill system.
 
 The new campaign starts by measuring the actual crossover at long prefixes. Direct layer expansion is the first control because its short-prompt mapping cost was only about 3 ms versus about 51 ms for ridge; at 8K tokens, avoiding 32B prefill may finally outweigh 8B prefill, cache transfer, and the single 32B boundary token. Ridge, partial repair, and speculative-width ablations will advance only based on the measured cost and fidelity decomposition.
+
+### 2026-08-30 12:54 PDT: intended 8B-to-32B path produces a real TTFT win but unusable fidelity
+
+The fundamental one-prompt 8K experiment now measures exactly the requested direction. Qwen3-8B prefills the prompt, its KV is expanded into a Qwen3-32B cache, and Qwen3-32B verifies every proposed token from that mapped state. No native 32B prompt prefill occurs in the mapped arm.
+
+| Arm | Median TTFT | Median total | Median TPS | Acceptance | Native-32B exact |
+|---|---:|---:|---:|---:|---:|
+| Native 8B | 310.83 ms | 594.28 ms | 26.92 | n/a | 0/3 |
+| Native 32B | 1188.26 ms | 1763.55 ms | 9.07 | n/a | 3/3 |
+| Ordinary exact speculation | 1254.20 ms | 2172.56 ms | 7.36 | 45/48 | 3/3 |
+| Direct mapped verifier | **470.94 ms** | 1997.21 ms | 8.01 | 15/48 | **0/3** |
+| Ridge mapped verifier | 603.48 ms | 2455.27 ms | 6.52 | 0/48 | **0/3** |
+
+Direct mapping reduced the mapped arm's first-token time by **60.4%**, or **2.52x**, relative to native 32B prompt prefill. This is a genuine systems result for the intended mechanism, but not a quality-preserving success: the first generated token already differs from native 32B, acceptance is only 31.25%, total latency is 13.3% worse, and ridge is strictly worse than direct here. The mapped cache therefore remains an approximate 32B state and cannot be presented as native-target output.
+
+The next experiment repairs only the newest part of the prompt on Qwen3-32B after mapping the older KV. The repair is implemented as one causal chunk rather than one launch per token. Widths 1, 4, 16, 64, and 256 will test whether recent exact target states can recover first-token fidelity and verifier acceptance while preserving most of the 8K prefill savings. Exact native output remains the promotion gate.
