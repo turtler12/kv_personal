@@ -393,3 +393,11 @@ Closed the feedback loop over the complete campaign rather than only the last ru
 - An independent read-only audit recomputed the same primary and scaled metrics, verified all 256 bundle identities and hashes, found no high-severity benchmark defect, and passed the documented 52-test CPU suite. Its scope caveats are now explicit in `OUTPUTS.md`: the large checkpoints/capture tensors remain remote, and four batch-one prompts do not qualify deployment under representative load.
 
 This supports the final scoped verdict: ordinary optimized speculation is a measured performance candidate pending load validation; literal and learned online KV transfer are functional research prototypes but do not yet improve latency.
+
+### 2026-08-30 11:41 PDT: registered large-prefill/small-decode acceptance recovered and revalidated
+
+A final acceptance-boundary review located the already completed registered real two-H100 Qwen3-32B-prefill → mapped-Qwen3-8B-decode campaign under `results/kv-transfer/qwen3-32b-to-8b-three-arm-20260825T212500Z/`. This is the direct comparison against native 8B prefilling that was missing from the speculative-only summary.
+
+Recomputed all 36 systems rows from `three-arm-results-combined.json`: four prefix lengths × three arms × three measured repetitions, after one warmup, with `cuda:0` as the 32B source and `cuda:1` as the 8B consumer. The mapped arm retained approximately 47–48 decode tokens/s, but lost to native 8B on TTFT and total latency at every length. At 8K, TTFT was 1364.03 ms versus 345.83 ms and total latency was 2679.93 ms versus 1703.66 ms. At 16K, TTFT was 3058.85 ms versus 747.28 ms and total was 4405.78 ms versus 2091.08 ms.
+
+The registered held-out quality result was also negative: HellaSwag 72.6%→62.1% with paired CI [-12.9, -8.2] points, PIQA 78.3%→76.3% with CI [-4.0, +0.1], WikiText perplexity 8.30→27.90, and next-token agreement 48.4%. Therefore the real campaign did run, and improvement over native small-model prefilling is verified negative for this mapper/protocol. `OUTPUTS.md` now includes this evidence explicitly.

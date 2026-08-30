@@ -62,6 +62,21 @@ The transferred cache increased token-weighted proposal acceptance from 68.5% to
 
 This validates the integration idea but rejects the performance hypothesis for this implementation.
 
+## Registered large-prefill/small-decode campaign
+
+The repository also contains the registered **real two-H100 Qwen3-32B-prefill → mapped Qwen3-8B-decode campaign**, executed on 2026-08-25 across 1K, 4K, 8K, and 16K prefixes. This is the direct acceptance comparison against native 8B prefilling, separate from the later speculative-verification experiments.
+
+| Prefix | Native 8B TTFT | 32B→8B TTFT | Native 8B total | 32B→8B total | Native / mapped decode TPS |
+|---:|---:|---:|---:|---:|---:|
+| 1K | 59.33 ms | 193.41 ms | 1375.55 ms | 1507.88 ms | 47.86 / 48.00 |
+| 4K | 173.17 ms | 640.72 ms | 1486.96 ms | 1964.70 ms | 47.93 / 47.58 |
+| 8K | 345.83 ms | 1364.03 ms | 1703.66 ms | 2679.93 ms | 46.40 / 47.94 |
+| 16K | 747.28 ms | 3058.85 ms | 2091.08 ms | 4405.78 ms | 46.88 / 46.77 |
+
+The mapped arm retained 8B-like decode throughput but never beat native 8B TTFT or total latency. It also failed the quality hypothesis: HellaSwag accuracy fell from 72.6% to 62.1% with paired 95% CI `[-12.9, -8.2]` points, PIQA fell from 78.3% to 76.3% with CI `[-4.0, +0.1]`, WikiText perplexity rose from 8.30 to 27.90, and next-token agreement was 48.4%. Therefore improvement over native small-model prefilling is **verified negative for this mapper and protocol**, not merely unmeasured.
+
+The later speculative experiments do not reverse that result: target verification can restore target-authoritative output, but its verification and cache-handling costs remained above ordinary speculation.
+
 ## What each experiment taught us
 
 | Experiment | Fidelity result | Performance result | Decision |
@@ -162,6 +177,7 @@ cd /home/ubuntu/kv_cache
 ## Artifact index
 
 - `PROGRESS.md`: chronological research log and next-experiment decisions
+- `results/kv-transfer/qwen3-32b-to-8b-three-arm-20260825T212500Z/`: registered real two-H100 large-prefill/small-decode quality, TTFT, TPS, and cost evidence
 - `results/kv-transfer-speculative-20260830/vllm/native-matrix.json`: primary native acceptance artifact
 - `results/kv-transfer-speculative-20260830/vllm/draft8b-k2-matrix.json`: primary speculative acceptance artifact
 - `results/kv-transfer-speculative-20260830/fp8/cache-fp8-draft8b-k2.json`: literal three-model combined run
