@@ -149,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
             # heuristic schedule from carrying state across repetitions.
             assistant.generation_config.num_assistant_tokens = proposals
             assistant.generation_config.num_assistant_tokens_schedule = "constant"
+            assistant.generation_config.assistant_confidence_threshold = 0.0
             kwargs["assistant_model"] = assistant
         torch.cuda.synchronize(assistant_spec.device)
         torch.cuda.synchronize(target_spec.device)
@@ -188,8 +189,10 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     native_median = results[0]["median_ms"]
+    native_tokens = results[0]["token_ids"]
     for result in results:
         result["speedup_vs_native"] = native_median / result["median_ms"]
+        result["exact_output_match_native"] = result["token_ids"] == native_tokens
     payload = {
         "schema_version": 1,
         "transformers_version": transformers.__version__,
