@@ -105,14 +105,17 @@ def _generate(
 ) -> tuple[int, ...]:
     kwargs: dict[str, Any] = {
         "input_ids": input_ids,
+        "attention_mask": input_ids.new_ones(input_ids.shape),
         "max_new_tokens": max_new_tokens,
         "do_sample": False,
         "use_cache": True,
         "pad_token_id": eos_token_id,
     }
     if assistant_model is not None:
+        assistant_model.generation_config.num_assistant_tokens = assistant_k
+        assistant_model.generation_config.num_assistant_tokens_schedule = "constant"
+        assistant_model.generation_config.assistant_confidence_threshold = 0.0
         kwargs["assistant_model"] = assistant_model
-        kwargs["num_assistant_tokens"] = assistant_k
     output = model.generate(**kwargs)
     prompt_length = int(input_ids.shape[-1])
     return tuple(int(token) for token in output[0, prompt_length:].detach().cpu().tolist())
@@ -161,25 +164,26 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         for repetition in range(-args.warmups, args.repetitions):
             request_started = time.perf_counter()
             # All gate states are temporary. No cache below is passed to generate().
-            draft_state = draft.prefill(draft_ids)
-            proposals = draft.propose(draft_state, args.gate_width).tokens
-            native_state = target.prefill(target_ids)
-            native_predictions = target.verify(native_state, proposals).predictions
-            mapped_predictions: dict[str, tuple[int, ...]] = {}
-            for mode in ("ridge", "direct"):
-                _mapped_draft, mapped_target, _timings = _mapped_states(
-                    draft_backend=draft, target_backend=target, draft_ids=draft_ids,
-                    mapper=mapper, source_rope=mapping_source_rope, target_rope=target_rope,
-                    target_device=args.target_device, torch=torch, mapping_mode=mode,
-                )
-                mapped_predictions[mode] = target.verify(mapped_target, proposals).predictions
+            mapped_draft, mapped_target, _timings = _mapped_states(
+                draft_backend=draft, target_backend=target, draft_ids=draft_ids,
+                mapper=mapper, source_rope=mapping_source_rope, target_rope=target_rope,
+                target_device=args.target_device, torch=torch, mapping_mode=args.mapping_mode,
+            )
+            proposals = draft.propose(mapped_draft, args.gate_width).tokens
+            mapped_predictions = target.verify(mapped_target, proposals).predictions
             _sync(torch, args.draft_device, args.target_device)
             gate_finished = time.perf_counter()
             signal = GateSignal(
                 gate_width=args.gate_width,
-                native_agreement=prefix_agreement(proposals, native_predictions),
-                ridge_agreement=prefix_agreement(proposals, mapped_predictions["ridge"]),
-                direct_agreement=prefix_agreement(proposals, mapped_predictions["direct"]),
+                native_agreement=0,
+                ridge_agreement=(
+                    prefix_agreement(proposals, mapped_predictions)
+                    if args.mapping_mode == "ridge" else 0
+                ),
+                direct_agreement=(
+                    prefix_agreement(proposals, mapped_predictions)
+                    if args.mapping_mode == "direct" else 0
+                ),
             )
             decision = select_route(
                 signal, assistant_k=args.assistant_k,
@@ -211,6 +215,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     "selected_route": decision.route, "selected_k": decision.selected_k,
                     "route_reason": decision.reason,
                     "exact_token_equality": selected_tokens == native_tokens,
+                    "oracle_native_prefix_agreement": prefix_agreement(
+                        proposals, native_tokens[: len(proposals)]
+                    ),
                     "total_latency_ms": total_latency_ms,
                     "ttft_proxy_ms": gate_overhead_ms + generation_ms / max(len(selected_tokens), 1),
                     "ttft_proxy_definition": "gate overhead + mean selected-generation time per output token",
@@ -228,6 +235,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "draft_model": asdict(cfg.source), "target_model": asdict(cfg.target),
         "draft_device": args.draft_device, "target_device": args.target_device,
         "gate_width": args.gate_width, "assistant_k": args.assistant_k,
+        "mapping_mode": args.mapping_mode,
         "min_mapped_agreement": args.min_mapped_agreement,
         "require_native_agreement": args.require_native_agreement,
         "max_new_tokens": args.max_new_tokens,
@@ -247,6 +255,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--prompts-file", type=Path)
     parser.add_argument("--prefix", default="")
     parser.add_argument("--gate-width", type=int, default=4)
+    parser.add_argument("--mapping-mode", choices=("ridge", "direct"), default="ridge")
     parser.add_argument("--assistant-k", type=int, default=4)
     parser.add_argument("--min-mapped-agreement", type=int, default=2)
     parser.add_argument("--require-native-agreement", type=int, default=0)
