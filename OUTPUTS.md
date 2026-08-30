@@ -270,6 +270,7 @@ cd /home/ubuntu/kv_cache
 - `results/kv-transfer-speculative-20260830/lmcache/`: exact external target-cache reuse and replay diagnostics
 - `results/kv-transfer-speculative-20260830/learned/`: FineWeb, bounded-window, instruction-domain, and integrated learned-proposer evidence
 - `results/kv-transfer-speculative-20260830/learned/instruction-256/`: scaled 224-train/32-heldout training, evaluation, gating, k=2, and k=4 artifacts
+- `results/kv-transfer-speculative-20260830/high-fidelity/`: held-out cache-fidelity metrics, calibrated FP8/BF16 runtime, 14B speculative controls, partial-target control, and machine-readable `summary.json`
 - `results/kv-transfer-speculative-20260830/final_summary.json`: machine-readable aggregate verdict and primary metrics
 - `results/kv-transfer-speculative-20260830/upstream-matrix/`: Transformers assisted-generation baseline
 - `results/kv-transfer-speculative-20260830/final_comparison.svg`: final optimized comparison graph
