@@ -137,10 +137,16 @@ def _synchronize_backend(
     backend: GreedyBackend,
     state: DecodeState,
     base_length: int,
+    cached_tokens: Sequence[int],
     tokens: Sequence[int],
 ) -> DecodeState:
-    synchronized = backend.crop(state, base_length)
-    for token in tokens:
+    common = 0
+    for cached, committed in zip(cached_tokens, tokens, strict=False):
+        if int(cached) != int(committed):
+            break
+        common += 1
+    synchronized = backend.crop(state, base_length + common)
+    for token in tokens[common:]:
         synchronized = backend.advance(synchronized, int(token))
     return synchronized
 
@@ -238,7 +244,11 @@ def run_speculative_greedy(
                 phases,
                 "target_rollback_replay" if exact_verifier is None else "exact_rollback_replay",
                 lambda: _synchronize_backend(
-                    authoritative_backend, authoritative_state, authoritative_base, commit
+                    authoritative_backend,
+                    authoritative_state,
+                    authoritative_base,
+                    proposals.tokens if exact_verifier is None else candidate,
+                    commit,
                 ),
             )
 
@@ -250,14 +260,18 @@ def run_speculative_greedy(
                 clock,
                 phases,
                 "mapped_state_sync",
-                lambda: _synchronize_backend(verifier, verified.state, verifier_base, commit),
+                lambda: _synchronize_backend(
+                    verifier, verified.state, verifier_base, proposals.tokens, commit
+                ),
             )
 
         draft_state = _timed(
             clock,
             phases,
             "draft_state_sync",
-            lambda: _synchronize_backend(draft, proposals.state, draft_base, commit),
+            lambda: _synchronize_backend(
+                draft, proposals.state, draft_base, proposals.tokens, commit
+            ),
         )
 
         if eos_token_id is not None and eos_token_id in commit:

@@ -11,6 +11,7 @@ from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import 
     ProposalBatch,
     VerificationBatch,
     _load_prompts,
+    _synchronize_backend,
     greedy_accept,
     parse_args,
     run_native_greedy,
@@ -87,6 +88,23 @@ def test_greedy_accept_rejects_invalid_batches() -> None:
         greedy_accept([], [])
     with pytest.raises(ValueError, match="equal length"):
         greedy_accept([1], [1, 2])
+
+
+def test_cache_sync_crops_to_common_prefix_and_only_advances_correction() -> None:
+    backend = SequenceBackend([1, 2, 3, 4, 5, 6, 7, 8])
+    verified = DecodeState(cache=[10, 11, 1, 9, 8], next_token=6, length=5)
+
+    state = _synchronize_backend(
+        backend,
+        verified,
+        base_length=2,
+        cached_tokens=(1, 9, 8),
+        tokens=(1, 2),
+    )
+
+    assert state.cache == [10, 11, 1, 2]
+    assert state.length == 4
+    assert backend.advance_calls == 1
 
 
 def test_standard_cached_speculation_is_exact_and_tracks_acceptance() -> None:
