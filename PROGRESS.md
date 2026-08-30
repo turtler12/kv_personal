@@ -355,3 +355,9 @@ The stronger layer-concatenating adapter did not generalize as well to the four 
 Two inference optimizations were tested. A native-logit margin gate selected on held-out data reduced work but remained 0.7% slower at the median. A calibrated adapted-token switch gate improved held-out precision but was 4.6% slower in the real matrix. The best literal KV-conditioned result remains candidate-top-32 global fusion: **higher acceptance and 4/4 strict equality at 0.9% median overhead**, near break-even but not a latency win.
 
 Next experiment: scale domain-matched target trajectories from 64 to 256 examples (224 train, 32 held out) while storing only the 65 causally relevant output positions. The hypothesis is now narrow and quantitative: enough instruction coverage must raise real acceptance by more than the approximately 30 ms residual adapter cost. If this larger dataset still does not cross that line, the learned Python-runtime branch is capacity- or integration-limited rather than data-starved.
+
+### 2026-08-30 11:20 PDT: 256-trajectory dataset completed; larger held-out sweep running
+
+The larger on-policy instruction capture completed despite the outer command reaching its ten-minute timeout at shutdown. Its immutable manifest contains all **256** requested examples, split into **224 train and 32 held out**, with 65 aligned causal positions per example. No generation process remains resident on either H100.
+
+The active sweep compares global-fusion and layer-preserving window-1 adapters at 224 and 448 optimizer steps while holding the 8B draft, exact 32B teacher, candidate-top-32 scoring, model revisions, and split fixed. Each checkpoint is evaluated only on the 32 held-out trajectories. The best checkpoint will advance to the same four-prompt end-to-end speculative matrix used for the 64-example result. Promotion still requires strict target-output equality and an actual latency improvement, not offline agreement alone.
