@@ -309,6 +309,7 @@ def _parser() -> argparse.ArgumentParser:
         train.add_argument(f"--{split}-source", required=True)
         train.add_argument(f"--{split}-target", required=True)
     train.add_argument("--output", required=True)
+    train.add_argument("--device", default="cpu")
     train.add_argument("--k", type=int, default=2)
     train.add_argument("--rank", type=int, default=32)
     for field, value in asdict(TrainConfig()).items():
@@ -320,6 +321,7 @@ def _parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--source", required=True)
     evaluate.add_argument("--target", required=True)
     evaluate.add_argument("--k", type=int, default=2)
+    evaluate.add_argument("--device", default="cpu")
     return parser
 
 
@@ -334,13 +336,18 @@ def main(argv: list[str] | None = None) -> int:
         )
         if not torch.equal(indices, eval_indices):
             raise ValueError("train/eval layer geometries differ")
+        device = torch.device(args.device)
+        train_x = train_x.to(device)
+        train_y = train_y.to(device)
+        eval_x = eval_x.to(device)
+        eval_y = eval_y.to(device)
         model = LayerHeadMLP(
             train_y.shape[1],
             train_y.shape[2],
             train_x.shape[3],
             train_y.shape[3],
             args.rank,
-        )
+        ).to(device)
         config = TrainConfig(
             **{name: getattr(args, name) for name in asdict(TrainConfig())}
         )
@@ -363,8 +370,10 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
     else:
-        model = LayerHeadMLP.load(args.mapper)
+        model = LayerHeadMLP.load(args.mapper, device=args.device)
         x, y, _ = load_value_pair(args.source, args.target, args.k)
+        x = x.to(args.device)
+        y = y.to(args.device)
         print(json.dumps(evaluate_mapper(model, x, y), indent=2))
     return 0
 
