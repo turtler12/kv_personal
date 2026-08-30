@@ -27,7 +27,7 @@ from typing import Any, Callable, Protocol, Sequence
 from .artifacts import sha256_file, write_json_atomic
 from .cache_adapter import create_dynamic_cache, slice_cache, to_legacy_cache
 from .config import load_config
-from .mapper import load_mapper_artifact, map_source_cache_to_target_cache, nearest_layer_copy
+from .mapper import CacheLayer, load_mapper_artifact, map_source_cache_to_target_cache, nearest_layer_copy
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
 from .residual_rollout import _source_cache_rope_for_device
 
@@ -458,6 +458,7 @@ def _mapped_states(
     target_device: str,
     torch: Any,
     mapping_mode: str = "ridge",
+    mapping_alpha: float = 0.5,
 ) -> tuple[DecodeState, DecodeState, dict[str, float]]:
     """Prefill all but the boundary token, map, then consume it in both models."""
 
@@ -470,15 +471,30 @@ def _mapped_states(
     positions = torch.arange(draft_prefix.length, device=target_device, dtype=torch.long)
     started = time.perf_counter()
     source_cache = _cache_to_device(draft_prefix.cache, target_device)
-    if mapping_mode == "direct":
-        mapped = nearest_layer_copy(source_cache, len(mapper.layer_maps))
-    elif mapping_mode == "ridge":
-        mapped = map_source_cache_to_target_cache(
+    direct = None
+    ridge = None
+    if mapping_mode in {"direct", "blend"}:
+        direct = nearest_layer_copy(source_cache, len(mapper.layer_maps))
+    if mapping_mode in {"ridge", "blend"}:
+        ridge = map_source_cache_to_target_cache(
             source_cache,
             mapper,
             positions=positions,
             source_rope=source_rope,
             target_rope=target_rope,
+        )
+    if mapping_mode == "direct":
+        mapped = direct
+    elif mapping_mode == "ridge":
+        mapped = ridge
+    elif mapping_mode == "blend":
+        assert direct is not None and ridge is not None
+        mapped = tuple(
+            CacheLayer(
+                keys=(1.0 - mapping_alpha) * d.keys + mapping_alpha * r.keys,
+                values=(1.0 - mapping_alpha) * d.values + mapping_alpha * r.values,
+            )
+            for d, r in zip(direct, ridge, strict=True)
         )
     else:
         raise ValueError(f"unknown mapping mode: {mapping_mode}")
@@ -630,6 +646,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 target_device=args.target_device,
                 torch=torch,
                 mapping_mode=args.mapping_mode,
+                mapping_alpha=args.mapping_alpha,
             )
             approximate = _with_prefill(
                 run_speculative_greedy(
@@ -656,6 +673,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 target_device=args.target_device,
                 torch=torch,
                 mapping_mode=args.mapping_mode,
+                mapping_alpha=args.mapping_alpha,
             )
             exact_prefill_started = time.perf_counter()
             exact_state = target_backend.prefill(target_ids)
@@ -719,6 +737,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "target_device": args.target_device,
         "proposal_length": args.proposal_length,
         "mapping_mode": args.mapping_mode,
+        "mapping_alpha": args.mapping_alpha,
         "max_new_tokens": args.max_new_tokens,
         "prompt_count": len(prompts),
         "repetitions": args.repetitions,
@@ -751,7 +770,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--prompts-file", type=Path)
     parser.add_argument("--prefix", default="")
     parser.add_argument("--proposal-length", type=int, default=4)
-    parser.add_argument("--mapping-mode", choices=("ridge", "direct"), default="ridge")
+    parser.add_argument("--mapping-mode", choices=("ridge", "direct", "blend"), default="ridge")
+    parser.add_argument("--mapping-alpha", type=float, default=0.5)
     parser.add_argument("--max-new-tokens", type=int, default=64)
     parser.add_argument("--warmups", type=int, default=1)
     parser.add_argument("--repetitions", type=int, default=1)
