@@ -53,7 +53,49 @@ def _model_device(model: Any) -> torch.device:
     return next(model.parameters()).device
 
 
-def _cache_for_example(cache_dir: Path, index: int, count: int) -> tuple[Any, ...]:
+def _load_capture_file(path: Path, expected_layers: int = 64) -> tuple[Any, ...]:
+    """Load the campaign's one-file-per-example cache.v1 artifact."""
+    from safetensors.torch import load_file
+    from .cache_capture import CacheLayer
+
+    tensors = load_file(path, device="cpu")
+    layers = []
+    for layer_index in range(expected_layers):
+        key_name = f"layers.{layer_index}.key"
+        value_name = f"layers.{layer_index}.value"
+        if key_name not in tensors or value_name not in tensors:
+            raise ValueError(f"{path} is missing {key_name} or {value_name}")
+        keys, values = tensors[key_name], tensors[value_name]
+        if keys.ndim != 4 or keys.shape != values.shape:
+            raise ValueError(f"{path} layer {layer_index} has invalid K/V geometry")
+        layers.append(CacheLayer(keys, values))
+    if len(tensors) != expected_layers * 2:
+        raise ValueError(f"{path} contains unexpected tensors")
+    return tuple(layers)
+
+
+def _capture_file_for_sample(cache_dir: Path, index: int, sample: dict[str, Any]) -> Path | None:
+    """Resolve a flat capture by immutable example identity, not filename order."""
+    from safetensors import safe_open
+
+    expected_id = sample.get("exact_id")
+    expected_hash = sample.get("token_hash")
+    for path in sorted(cache_dir.glob("*.safetensors")):
+        with safe_open(str(path), framework="pt") as handle:
+            metadata = handle.metadata() or {}
+        if expected_id is not None and metadata.get("exact_id") != expected_id:
+            continue
+        if expected_hash is not None and metadata.get("token_hash") != expected_hash:
+            raise ValueError(f"capture token hash mismatch for {expected_id}")
+        return path
+    fallback = cache_dir / f"{index:05d}.safetensors"
+    return fallback if expected_id is None and fallback.is_file() else None
+
+
+def _cache_for_example(cache_dir: Path, index: int, count: int, sample: dict[str, Any]) -> tuple[Any, ...]:
+    capture_file = _capture_file_for_sample(cache_dir, index, sample)
+    if capture_file is not None:
+        return _load_capture_file(capture_file)
     candidate = cache_dir / f"{index:05d}"
     layers = load_cache_safetensors(candidate if candidate.is_dir() else cache_dir, expected_layers=64)
     batch = layers[0].keys.shape[0]
@@ -96,7 +138,7 @@ def build_bundles(
             teacher_tokens = torch.tensor([token_ids], device=_model_device(teacher.model))
             draft_out = draft.model(draft_tokens, output_hidden_states=True, use_cache=False, return_dict=True)
             teacher_out = teacher.model(teacher_tokens, use_cache=False, return_dict=True)
-            cached = _cache_for_example(cache_dir, index, len(samples))
+            cached = _cache_for_example(cache_dir, index, len(samples), sample)
             chosen = []
             pos_teacher = positions.to(_model_device(teacher.model))
             for layer_index in selected_layers:

@@ -5,7 +5,12 @@ import json
 import pytest
 import torch
 
-from router.research.real_kv_transfer.target_kv_bundle import capture_positions, read_samples
+from router.research.real_kv_transfer.target_kv_bundle import (
+    _capture_file_for_sample,
+    _load_capture_file,
+    capture_positions,
+    read_samples,
+)
 from router.research.real_kv_transfer.target_kv_proposer import _bundle_rows, _collate
 
 
@@ -40,3 +45,24 @@ def test_streamed_collation_pads_multiple_examples_and_masks(tmp_path) -> None:
     assert batch["kv_mask"].tolist() == [[True, True, True, False, False], [True] * 5]
     _, heldout = _bundle_rows(tmp_path / "manifest.json", "heldout")
     assert len(heldout) == 1
+
+
+def test_loads_and_identity_maps_campaign_capture_file(tmp_path) -> None:
+    from safetensors.torch import save_file
+
+    path = tmp_path / "00007.safetensors"
+    tensors = {}
+    for layer in range(2):
+        tensors[f"layers.{layer}.key"] = torch.full((1, 2, 3, 4), float(layer))
+        tensors[f"layers.{layer}.value"] = torch.full((1, 2, 3, 4), float(layer + 10))
+    save_file(tensors, path, metadata={"exact_id": "sample-b", "token_hash": "hash-b"})
+
+    sample = {"exact_id": "sample-b", "token_hash": "hash-b"}
+    assert _capture_file_for_sample(tmp_path, 0, sample) == path
+    layers = _load_capture_file(path, expected_layers=2)
+    assert len(layers) == 2
+    assert layers[1].keys.shape == (1, 2, 3, 4)
+    assert layers[1].values[0, 0, 0, 0].item() == 11
+
+    with pytest.raises(ValueError, match="token hash mismatch"):
+        _capture_file_for_sample(tmp_path, 0, {"exact_id": "sample-b", "token_hash": "wrong"})
