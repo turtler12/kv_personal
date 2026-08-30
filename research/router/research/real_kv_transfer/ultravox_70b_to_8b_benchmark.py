@@ -86,6 +86,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--target-backbone-revision", default=TARGET_BACKBONE_REVISION)
     parser.add_argument("--source-device", default="cuda:0")
     parser.add_argument("--target-device", default="cuda:1")
+    parser.add_argument("--source-quantization", choices=("nf4", "int8"), default="nf4")
     parser.add_argument("--max-new-tokens", type=int, default=128)
     parser.add_argument("--warmups", type=int, default=1)
     parser.add_argument("--repetitions", type=int, default=5)
@@ -175,7 +176,13 @@ def _timed(torch: Any, devices: Sequence[str], call: Callable[[], Any]) -> tuple
     return value, (time.perf_counter() - started) * 1000.0
 
 
-def _load_wrapper(spec: ModelSpec, *, torch: Any, quantized: bool, args: argparse.Namespace) -> Any:
+def _load_wrapper(
+    spec: ModelSpec,
+    *,
+    torch: Any,
+    source_quantization: str | None,
+    args: argparse.Namespace,
+) -> Any:
     import tempfile
     from transformers import AutoModel, AutoProcessor, BitsAndBytesConfig
 
@@ -185,7 +192,7 @@ def _load_wrapper(spec: ModelSpec, *, torch: Any, quantized: bool, args: argpars
         wrapper,
         backbone,
         output_dir=Path(tempfile.mkdtemp(prefix="ultravox-70b-8b-wrapper-")),
-        patch_nested_quantization=quantized,
+        patch_nested_quantization=source_quantization is not None,
     )
     kwargs: dict[str, Any] = {
         "trust_remote_code": True,
@@ -194,13 +201,15 @@ def _load_wrapper(spec: ModelSpec, *, torch: Any, quantized: bool, args: argpars
         "attn_implementation": args.attn_implementation,
         "torch_dtype": torch.bfloat16,
     }
-    if quantized:
+    if source_quantization == "nf4":
         kwargs["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
             bnb_4bit_compute_dtype=torch.bfloat16,
             bnb_4bit_use_double_quant=True,
         )
+    elif source_quantization == "int8":
+        kwargs["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True)
     model = AutoModel.from_pretrained(str(patched), **kwargs).eval()
     model.requires_grad_(False)
     processor = AutoProcessor.from_pretrained(str(patched), trust_remote_code=True, local_files_only=True)
@@ -258,8 +267,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     selected = validate_mapper(mapper, args)
     mapper_file_sha = sha256_file(args.mapper)
     packed = pack_linear_mapper(mapper, device=args.target_device, dtype=torch.bfloat16)
-    source = _load_wrapper(source_spec, torch=torch, quantized=True, args=args)
-    target = _load_wrapper(target_spec, torch=torch, quantized=False, args=args)
+    source = _load_wrapper(
+        source_spec, torch=torch, source_quantization=args.source_quantization, args=args
+    )
+    target = _load_wrapper(target_spec, torch=torch, source_quantization=None, args=args)
     _validate_decoder_geometry(source, layers=80, expected_head_dim=128, label="source")
     _validate_decoder_geometry(target, layers=32, expected_head_dim=128, label="target")
     text = args.text or _default_prompt(source.processor.tokenizer)
@@ -327,7 +338,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "schema_version": SCHEMA_VERSION,
         "sample": sample,
         "reference": reference,
-        "contract": {"source_precision": "bitsandbytes-nf4-double-quant-bf16-compute",
+        "contract": {"source_precision": (
+            "bitsandbytes-nf4-double-quant-bf16-compute"
+            if args.source_quantization == "nf4"
+            else "bitsandbytes-int8"
+        ),
                      "target_precision": "bfloat16", "transport": "in-memory-selected-layers",
                      "decode_tokens": 128, "final_indices": [384, 454],
                      "final_split_explicitly_unlocked": bool(args.allow_final_split)},
