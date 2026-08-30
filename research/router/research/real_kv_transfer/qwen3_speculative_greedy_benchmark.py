@@ -564,7 +564,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             started = time.perf_counter()
             draft_state = draft_backend.prefill(draft_ids)
             draft_prefill_ms = (time.perf_counter() - started) * 1000.0
+            target_prefill_started = time.perf_counter()
             target_state = target_backend.prefill(target_ids)
+            target_prefill_ms = (time.perf_counter() - target_prefill_started) * 1000.0
             cached = _with_prefill(
                 run_speculative_greedy(
                     draft=draft_backend,
@@ -577,7 +579,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 ),
                 {
                     "draft_prefill_ms": draft_prefill_ms,
-                    "target_prefill_ms": (time.perf_counter() - started) * 1000.0 - draft_prefill_ms,
+                    "target_prefill_ms": target_prefill_ms,
                 },
                 started,
             )
