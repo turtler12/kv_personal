@@ -169,6 +169,9 @@ def test_load_ultravox_checkpoint_is_single_pinned_fake_load(tmp_path: object) -
         backbone_path=backbone,
         device_map="auto",
         max_memory={0: "40GiB"},
+        attn_implementation="sdpa",
+        local_files_only=True,
+        low_cpu_mem_usage=True,
         model_auto_class=AutoModel,
         processor_auto_class=AutoProcessor,
         snapshot_download=lambda **kwargs: download_calls.append(kwargs) or str(wrapper),
@@ -179,6 +182,10 @@ def test_load_ultravox_checkpoint_is_single_pinned_fake_load(tmp_path: object) -
     assert len(model_calls) == len(processor_calls) == 1
     assert model_calls[0][1]["device_map"] == "auto"
     assert model_calls[0][1]["max_memory"] == {0: "40GiB"}
+    assert model_calls[0][1]["attn_implementation"] == "sdpa"
+    assert model_calls[0][1]["local_files_only"] is True
+    assert model_calls[0][1]["low_cpu_mem_usage"] is True
+    assert processor_calls[0][1]["local_files_only"] is True
     assert json.loads((loaded.patched_wrapper_path / "config.json").read_text())["text_model_id"] == str(backbone.resolve())
 
 

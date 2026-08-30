@@ -50,5 +50,18 @@ leaving the immutable downloaded snapshot unchanged.
 6. Run `benchmark_selected_ultravox_mapper.py` for 12 paired, forced-length
    decode-only TPS trials. It records mapper time separately.
 
+7. Exercise the packaged public API across a real process and serialization
+   boundary on preregistered heldout gain sample 386:
+
+   ```bash
+   PHASE=source python ~/ultravox_campaign/acceptance_ultravox_public.py
+   PHASE=target python ~/ultravox_campaign/acceptance_ultravox_public.py
+   ```
+
+   The target phase verifies all transport checksums before loading, processes
+   the same real audio through native 8B, maps the serialized 80-layer source
+   cache to a 32-layer target cache, reinjects it, and asserts native `B` versus
+   transferred `C` against reference `C`.
+
 The full result, per-example outputs, statistics, graphs, and large-artifact
 hash manifest are under `results/ultravox-70b-to-8b-audio-20260830/`.

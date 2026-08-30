@@ -141,6 +141,45 @@ def write_checksum_manifest(
     return write_json_atomic(manifest_path, manifest.to_dict())
 
 
+def verify_checksum_manifest(
+    manifest_path: str | Path,
+    *,
+    base_dir: str | Path | None = None,
+) -> ChecksumManifest:
+    """Verify every size and SHA-256 in a manifest, rejecting path traversal."""
+
+    manifest_file = Path(manifest_path)
+    payload = json.loads(manifest_file.read_text())
+    if payload.get("algorithm") != "sha256":
+        raise ValueError("checksum manifest algorithm must be sha256")
+    root = Path(base_dir) if base_dir is not None else manifest_file.parent
+    root = root.resolve()
+    entries: list[ChecksumEntry] = []
+    for raw in payload.get("entries", []):
+        relative = Path(str(raw["path"]))
+        candidate = (root / relative).resolve()
+        try:
+            candidate.relative_to(root)
+        except ValueError as error:
+            raise ValueError(f"manifest path escapes base directory: {relative}") from error
+        if not candidate.is_file():
+            raise FileNotFoundError(candidate)
+        expected_size = int(raw["size_bytes"])
+        actual_size = candidate.stat().st_size
+        if actual_size != expected_size:
+            raise ValueError(
+                f"artifact size mismatch for {relative}: expected {expected_size}, got {actual_size}"
+            )
+        expected_digest = str(raw["sha256"])
+        actual_digest = sha256_file(candidate)
+        if actual_digest != expected_digest:
+            raise ValueError(f"artifact checksum mismatch for {relative}")
+        entries.append(ChecksumEntry(relative.as_posix(), actual_digest, actual_size))
+    if not entries:
+        raise ValueError("checksum manifest requires at least one entry")
+    return ChecksumManifest(algorithm="sha256", entries=tuple(entries))
+
+
 def write_sha256_sidecar(path: str | Path) -> Path:
     """Write a standard ``.sha256`` sidecar for one artifact file."""
 

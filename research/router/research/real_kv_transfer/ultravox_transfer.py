@@ -225,6 +225,9 @@ def load_ultravox_checkpoint(
     device_map: Any = None,
     max_memory: Mapping[Any, Any] | None = None,
     torch_dtype: Any = "auto",
+    attn_implementation: str | None = None,
+    local_files_only: bool = False,
+    low_cpu_mem_usage: bool | None = None,
     model_auto_class: Any | None = None,
     processor_auto_class: Any | None = None,
     snapshot_download: Callable[..., str] | None = None,
@@ -259,8 +262,17 @@ def load_ultravox_checkpoint(
         load_kwargs["device_map"] = device_map
     if max_memory is not None:
         load_kwargs["max_memory"] = max_memory
+    if attn_implementation is not None:
+        load_kwargs["attn_implementation"] = attn_implementation
+    if local_files_only:
+        load_kwargs["local_files_only"] = True
+    if low_cpu_mem_usage is not None:
+        load_kwargs["low_cpu_mem_usage"] = low_cpu_mem_usage
     model = model_cls.from_pretrained(str(patched), **load_kwargs).eval()
-    processor = processor_cls.from_pretrained(str(patched), trust_remote_code=True)
+    processor_kwargs: dict[str, Any] = {"trust_remote_code": True}
+    if local_files_only:
+        processor_kwargs["local_files_only"] = True
+    processor = processor_cls.from_pretrained(str(patched), **processor_kwargs)
     return LoadedCheckpoint(role, checkpoint, model, processor, wrapper, patched)
 
 

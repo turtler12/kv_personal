@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -191,6 +192,52 @@ def shard_cache_safetensors(
         tensor_count=2 * len(cache),
         metadata=dict(base_metadata),
     )
+
+
+def load_cache_safetensors(
+    input_dir: str | Path,
+    *,
+    expected_layers: int | None = None,
+    device: str = "cpu",
+) -> tuple[CacheLayer, ...]:
+    """Load a sharded cache directory and fail closed on incomplete geometry."""
+
+    from safetensors.torch import load_file  # type: ignore
+
+    path = Path(input_dir)
+    shards = tuple(sorted(path.glob("cache-*.safetensors")))
+    if not shards:
+        raise FileNotFoundError(f"no cache safetensors shards found in {path}")
+    tensors: dict[str, Any] = {}
+    name_pattern = re.compile(r"layers\.(\d+)\.(keys|values)$")
+    for shard in shards:
+        for name, tensor in load_file(shard, device=device).items():
+            if name in tensors:
+                raise ValueError(f"duplicate cache tensor across shards: {name}")
+            if name_pattern.fullmatch(name) is None:
+                raise ValueError(f"unexpected cache tensor name: {name}")
+            tensors[name] = tensor
+    indices = sorted({int(name.split(".")[1]) for name in tensors})
+    if indices != list(range(len(indices))):
+        raise ValueError(f"cache layer indices are not contiguous: {indices}")
+    if expected_layers is not None and len(indices) != expected_layers:
+        raise ValueError(
+            f"cache must contain {expected_layers} layers, found {len(indices)}"
+        )
+    layers: list[CacheLayer] = []
+    for index in indices:
+        key_name = f"layers.{index}.keys"
+        value_name = f"layers.{index}.values"
+        if key_name not in tensors or value_name not in tensors:
+            raise ValueError(f"cache layer {index} is missing keys or values")
+        keys = tensors[key_name]
+        values = tensors[value_name]
+        if tuple(keys.shape) != tuple(values.shape) or keys.ndim != 4:
+            raise ValueError(
+                f"cache layer {index} must have matching rank-4 K/V tensors"
+            )
+        layers.append(CacheLayer(keys=keys, values=values))
+    return tuple(layers)
 
 
 def _inference_context(reference: Any) -> Any:
