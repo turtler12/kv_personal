@@ -156,4 +156,40 @@ svg_bar(
     [1.0, tps["transferred_over_native_ratio"]],
     "%",
 )
+
+source_by_index = {row["index"]: row for row in source_heldout}
+discordant_rows = [
+    row
+    for row in heldout["results"]
+    if bool(row["correct"]) != bool(row["native_8b_correct"])
+]
+comparison = [
+    "# Untouched heldout paired outputs",
+    "",
+    "These are all 15 examples where transferred 70B-to-8B KV and native 8B "
+    "differed in correctness. The selected mapper fixed 12 native errors and "
+    "regressed 3 native successes.",
+    "",
+    "| Index | Outcome | Reference | Native 8B | Transferred KV | Native 70B |",
+    "|---:|---|:---:|:---:|:---:|:---:|",
+]
+target_by_index = {row["index"]: row for row in target["results"]}
+comparison.extend(
+    [
+    f"| {int(row['index'])} | {'gain' if row['correct'] else 'regression'} | "
+    f"{row['reference']} | `{target_by_index[int(row['index'])]['output']}` | "
+    f"`{row['output']}` | `{source_by_index[int(row['index'])]['output']}` |"
+    for row in discordant_rows
+    ]
+)
+comparison.extend(
+    [
+        "",
+        "The full 71-example transferred output and token lists are in "
+        "`raw/ridge-arms/normalized-k2-ridge-10-train0-319-eval384-454.json`. "
+        "Native 8B and native 70B outputs are in their corresponding raw capture files.",
+        "",
+    ]
+)
+(ROOT / "paired_outputs.md").write_text("\n".join(comparison))
 print(json.dumps(summary, indent=2, sort_keys=True))

@@ -68,6 +68,8 @@ transport, and the mapper must be included in an end-to-end deployment study.
   `raw/patched_snapshots.json`.
 - `summary.json` is the machine-readable final report.
 - `heldout_quality.svg` and `decode_throughput.svg` are generated figures.
+- `paired_outputs.md` shows every heldout quality gain and regression side by
+  side, while the raw JSON retains all 71 outputs and token lists.
 - `raw/ridge-arms/` contains every mapper sweep result plus validation and final
   per-example outputs.
 - `raw/artifact-manifest.json` contains SHA-256 hashes and sizes for all 930
