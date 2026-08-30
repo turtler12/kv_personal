@@ -379,3 +379,16 @@ The signal still did not pay for itself in the real four-prompt speculative work
 The best gate made one of four prompts faster but remained 2.37% slower at the paired median. Wider proposal blocks also failed to amortize the proposer. The shared strict mismatch is the previously isolated BF16 block-verification near-tie, not a learned-cache-only regression; the production vLLM result remains the exact 4/4 acceptance path.
 
 Decision: the eager Python learned branch is no longer data-starved. It has a real target-KV signal, but only a roughly one-percentage-point proposal-acceptance benefit and a 2–4% online cost in this scaled run. Additional training on the same architecture is not justified. The next technically credible step is a fused serving-engine implementation that removes per-step Python and cross-device synchronization overhead. Until that exists, the deployment recommendation remains prewarmed ordinary vLLM 8B→32B speculation at k=2, which achieved a 1.235× median paired speedup and exact 4/4 target equality.
+
+### 2026-08-30 11:38 PDT: aggregate validation and resource cleanup
+
+Closed the feedback loop over the complete campaign rather than only the last run:
+
+- Parsed all **69** JSON artifacts in the result bundle successfully.
+- Recomputed the primary vLLM per-prompt speedups from raw artifacts as `[1.3030, 1.1674, 1.4117, 0.9874]`, giving **1.2352× median** and **1.2067× geometric mean**; all 4 token sequences matched and TTFT improved on 0/4 prompts.
+- Recomputed every scaled learned matrix from raw rows. The documented acceptance counts and paired latency ratios match, including 1.0266× for ungated k=2, 1.0237× for the best margin gate, and 1.0356× for k=4.
+- Ran all relevant research test surfaces in the deployed isolated environment: **465 passed**. Ruff passed after excluding four macOS AppleDouble metadata files that are not source.
+- The broader root suite passed 43 tests and had one unrelated environment-sensitive graph-render test differ by one pixel in height because the remote host lacks the requested Avenir Next font. No research or inference test failed.
+- Verified that no experiment process remained and both H100s reported only 1 MiB allocated after completion.
+
+This supports the final scoped verdict: ordinary optimized speculation is a measured deployment candidate; literal and learned online KV transfer are functional research prototypes but do not yet improve latency.

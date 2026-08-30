@@ -4,7 +4,7 @@
 
 This experiment tests whether a frozen Qwen3-32B verifier's exact prompt/decode KV state can improve a frozen Qwen3-8B draft model without ever making approximate state authoritative. It follows the target-feature drafting pattern used by EAGLE-, KVSpec-, Hydra-, and HASS-style work, but conditions on selected inverse-RoPE KV tensors rather than a copied target hidden state.
 
-The verifier remains exact. The adapter can only change proposed tokens, which are still accepted or corrected by the 32B model.
+The 32B verifier remains authoritative. The adapter can only change proposed tokens, which are still accepted or corrected by the 32B model. Strict equality to a separate native tokenwise run is measured independently because BF16 block verification can diverge at near-tied logits.
 
 ## Current architecture
 
@@ -14,7 +14,7 @@ The verifier remains exact. The adapter can only change proposed tokens, which a
 - Adapter: zero-gated cross-attention/residual projection into the 8B hidden width.
 - Causality: training position `i` can see target KV only through position `i`. Online drafting sees only committed verifier state.
 - Fast online variant: transfer only the newest target-KV position, fuse the single-key attention path, and rerank the native draft's top 32 candidates.
-- Rollback: the 8B and 32B caches remain independent. Only exact verifier tokens are committed.
+- Rollback: the 8B and 32B caches remain independent. Only target-verifier tokens are committed.
 
 Raw 32B→8B cache injection and ridge-mapped draft-cache initialization are separate controls. They performed worse than an independently prefetched 8B draft and are not used as authoritative state.
 
