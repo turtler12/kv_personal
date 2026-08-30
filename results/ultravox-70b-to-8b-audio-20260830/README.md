@@ -68,6 +68,11 @@ demonstrate lower end-to-end TTFT**. A production in-memory transport and a much
 faster mapper would reduce overhead, but the measured 70B prefill alone is still
 more than twice the complete native 8B TTFT.
 
+The 16.7 ms final component is not the full TTFT. It starts only after the mapped
+cache is ready and times one position through the frozen 32-layer 8B decoder. It
+is consistent with the measured 66.4 decode tokens/second, or about 15.1 ms per
+token. All preceding stages are paid before this cache-ready decode step.
+
 ## Public-interface integration acceptance
 
 The packaged public APIs were also exercised end to end on heldout gain sample

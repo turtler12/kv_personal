@@ -112,7 +112,14 @@ png_bar(
 )
 
 components = TTFT["transferred_component_median_seconds"]
-component_labels = ["70B prefill", "Canonicalize", "Serialize", "Verify/load", "Map", "First token"]
+component_labels = [
+    "70B prefill",
+    "Canonicalize",
+    "Serialize",
+    "Verify/load",
+    "Map",
+    "8B token decode",
+]
 component_keys = [
     "source_audio_prefill",
     "source_cache_canonicalization",
