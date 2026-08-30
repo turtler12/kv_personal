@@ -13,6 +13,7 @@ from safetensors.torch import load_file, save_file
 from router.research.real_kv_transfer.high_fidelity_value_mapper import (
     nearest_normalized_depth_indices,
 )
+from router.research.real_kv_transfer.mapper import load_mapper_artifact
 
 
 def _gather_one_layer(source: torch.Tensor, indices: torch.Tensor) -> torch.Tensor:
@@ -124,6 +125,7 @@ def main() -> int:
         parser.add_argument(f"--{split}-target", required=True)
     parser.add_argument("--regularization", type=float, default=1.0)
     parser.add_argument("--k", type=int, default=1)
+    parser.add_argument("--source-indices-mapper")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--checkpoint", type=Path, required=True)
@@ -133,9 +135,18 @@ def main() -> int:
     train_target = load_file(args.train_target)["values"]
     eval_source = load_file(args.eval_source)["values"]
     eval_target = load_file(args.eval_target)["values"]
-    indices = nearest_normalized_depth_indices(
-        train_source.shape[0], train_target.shape[0], args.k
-    )
+    if args.source_indices_mapper:
+        prior = load_mapper_artifact(args.source_indices_mapper)
+        indices = torch.tensor(
+            [layer.source_layers[: args.k] for layer in prior.layer_maps],
+            dtype=torch.long,
+        )
+        if indices.shape != (train_target.shape[0], args.k):
+            raise ValueError("prior mapper does not contain enough source layers")
+    else:
+        indices = nearest_normalized_depth_indices(
+            train_source.shape[0], train_target.shape[0], args.k
+        )
     result, tensors = fit_and_evaluate(
         train_source,
         train_target,
