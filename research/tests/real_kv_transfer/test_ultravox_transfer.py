@@ -110,6 +110,35 @@ def test_materialize_patched_wrapper_does_not_mutate_snapshot(tmp_path: object) 
     assert (patched / "model.py").is_file()
 
 
+def test_materialize_can_patch_nested_device_map_fail_closed(tmp_path: object) -> None:
+    wrapper = tmp_path / "wrapper"  # type: ignore[operator]
+    wrapper.mkdir()
+    (wrapper / "config.json").write_text('{"text_model_id": "remote"}')
+    original_remote_code = "header\n" + subject._ORIGINAL_FROM_PRETRAINED + "footer\n"
+    (wrapper / "ultravox_model.py").write_text(original_remote_code)
+    backbone = tmp_path / "backbone"  # type: ignore[operator]
+    backbone.mkdir()
+
+    patched = subject.materialize_patched_wrapper_config(
+        wrapper,
+        backbone,
+        output_dir=tmp_path / "patched",  # type: ignore[operator]
+        patch_nested_device_map=True,
+    )
+
+    assert (wrapper / "ultravox_model.py").read_text() == original_remote_code
+    patched_source = (patched / "ultravox_model.py").read_text()
+    assert "nested_device_map = outer_kwargs.pop" in patched_source
+    assert "model.audio_tower.to(first_device)" in patched_source
+    assert subject.patch_ultravox_nested_device_map(patched) == patched / "ultravox_model.py"
+
+    invalid = tmp_path / "invalid"  # type: ignore[operator]
+    invalid.mkdir()
+    (invalid / "ultravox_model.py").write_text("changed upstream")
+    with pytest.raises(ValueError, match="did not match exactly"):
+        subject.patch_ultravox_nested_device_map(invalid)
+
+
 def test_load_ultravox_checkpoint_is_single_pinned_fake_load(tmp_path: object) -> None:
     root = tmp_path
     wrapper = root / "downloaded"  # type: ignore[operator]

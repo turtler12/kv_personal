@@ -44,6 +44,37 @@ TARGET_LAYERS = 32
 KV_HEADS = 8
 HEAD_DIM = 128
 
+_ORIGINAL_FROM_PRETRAINED = """    @classmethod
+    def from_pretrained(cls, *args, **kwargs):
+        global FROM_PRETRAINED_KWARGS
+        FROM_PRETRAINED_KWARGS = {
+            k: v for k, v in kwargs.items() if k in SHARED_PRETRAINED_KWARGS
+        }
+        model = super().from_pretrained(*args, **kwargs)
+        FROM_PRETRAINED_KWARGS = {}
+        return model
+"""
+
+_NESTED_DEVICE_MAP_FROM_PRETRAINED = """    @classmethod
+    def from_pretrained(cls, *args, **kwargs):
+        global FROM_PRETRAINED_KWARGS
+        FROM_PRETRAINED_KWARGS = {
+            k: v for k, v in kwargs.items() if k in SHARED_PRETRAINED_KWARGS
+        }
+        # Dispatch the nested language model exactly once. Forwarding device_map
+        # to the outer wrapper as well installs conflicting Accelerate hooks.
+        outer_kwargs = dict(kwargs)
+        nested_device_map = outer_kwargs.pop("device_map", None)
+        outer_kwargs.pop("max_memory", None)
+        model = super().from_pretrained(*args, **outer_kwargs)
+        FROM_PRETRAINED_KWARGS = {}
+        if nested_device_map is not None:
+            first_device = next(model.language_model.parameters()).device
+            model.audio_tower.to(first_device)
+            model.multi_modal_projector.to(first_device)
+        return model
+"""
+
 
 @dataclass(frozen=True, slots=True)
 class LoadedRuntime:
@@ -124,6 +155,7 @@ def materialize_patched_wrapper_config(
     backbone_path: str | Path,
     *,
     output_dir: str | Path | None = None,
+    patch_nested_device_map: bool = False,
 ) -> Path:
     """Copy an Ultravox wrapper snapshot and pin its dynamic text model locally.
 
@@ -147,7 +179,40 @@ def materialize_patched_wrapper_config(
     config = json.loads(copied_config.read_text())
     config["text_model_id"] = str(Path(backbone_path).expanduser().resolve())
     copied_config.write_text(json.dumps(config, indent=2, sort_keys=True) + "\n")
+    if patch_nested_device_map:
+        patch_ultravox_nested_device_map(destination)
     return destination
+
+
+def patch_ultravox_nested_device_map(wrapper_path: str | Path) -> Path:
+    """Patch v0.5 remote code so a sharded Llama is dispatched only once.
+
+    Ultravox v0.5 forwards ``device_map`` both to its nested Llama loader and to
+    the outer ``PreTrainedModel`` loader. On a multi-GPU 70B load this creates
+    overlapping Accelerate hooks. The replacement is fail-closed and only
+    accepts the exact pinned wrapper method or its already-patched form.
+    """
+
+    model_path = Path(wrapper_path).expanduser().resolve() / "ultravox_model.py"
+    if not model_path.is_file():
+        raise FileNotFoundError(f"Ultravox remote-code file not found: {model_path}")
+    source = model_path.read_text()
+    if _NESTED_DEVICE_MAP_FROM_PRETRAINED in source:
+        return model_path
+    occurrences = source.count(_ORIGINAL_FROM_PRETRAINED)
+    if occurrences != 1:
+        raise ValueError(
+            "pinned Ultravox from_pretrained implementation did not match exactly; "
+            f"found {occurrences} patchable methods"
+        )
+    model_path.write_text(
+        source.replace(
+            _ORIGINAL_FROM_PRETRAINED,
+            _NESTED_DEVICE_MAP_FROM_PRETRAINED,
+            1,
+        )
+    )
+    return model_path
 
 
 def load_ultravox_checkpoint(

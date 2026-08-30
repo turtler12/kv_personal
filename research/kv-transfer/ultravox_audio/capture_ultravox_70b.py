@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -17,7 +18,8 @@ MODEL_PATH = str(Path.home() / "ultravox_campaign/patched-70b")
 DATA_PATH = Path.home() / "ultravox_campaign/data/openbookqa/test-00000-of-00001.parquet"
 ROOT = Path.home() / "ultravox_campaign/source-70b-openbookqa-dev"
 OUTPUT = Path.home() / "ultravox_campaign/source-70b-openbookqa-dev.json"
-COUNT = 8
+START = int(os.environ.get("START", "0"))
+COUNT = int(os.environ.get("COUNT", "8"))
 MAX_NEW_TOKENS = 16
 ROOT.mkdir(parents=True, exist_ok=True)
 
@@ -68,7 +70,7 @@ model = transformers.AutoModel.from_pretrained(
     MODEL_PATH,
     trust_remote_code=True,
     local_files_only=True,
-    dtype=torch.bfloat16,
+    torch_dtype=torch.bfloat16,
     device_map="balanced",
     max_memory={0: "78GiB", 1: "78GiB", "cpu": "400GiB"},
     attn_implementation="sdpa",
@@ -78,7 +80,7 @@ processor = transformers.AutoProcessor.from_pretrained(MODEL_PATH, trust_remote_
 load_seconds = time.perf_counter() - load_start
 progress(55, "70B loaded; capturing real audio caches")
 
-rows = pq.read_table(DATA_PATH).slice(0, COUNT).to_pylist()
+rows = pq.read_table(DATA_PATH).slice(START, COUNT).to_pylist()
 turns = [
     {"role": "system", "content": "Answer the spoken multiple-choice question with only the option letter: A, B, C, or D."},
     {"role": "user", "content": "<|audio|>"},
@@ -88,7 +90,8 @@ rotary = model.language_model.model.rotary_emb
 results = []
 correct = 0
 max_roundtrip_error = 0.0
-for index, row in enumerate(rows):
+for offset, row in enumerate(rows):
+    index = START + offset
     audio, sr = sf.read(io.BytesIO(row["audio"]["bytes"]), dtype="float32", always_2d=False)
     if audio.ndim == 2:
         audio = np.mean(audio, axis=1)
@@ -167,7 +170,10 @@ for index, row in enumerate(rows):
     })
     del full, cache, tensors
     torch.cuda.empty_cache()
-    progress(55 + int(43 * (index + 1) / COUNT), f"captured 70B source cache {index + 1}/{COUNT}")
+    progress(
+        55 + int(43 * (offset + 1) / COUNT),
+        f"captured 70B source cache {offset + 1}/{COUNT} (dataset index {index})",
+    )
 
 artifact = {
     "checkpoint": MODEL_PATH,
@@ -175,11 +181,19 @@ artifact = {
     "runtime_backbone_revision": "7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
     "dataset_revision": "b02edcef1330480be3a11bd6f7434ac32f05ad08",
     "count": COUNT,
+    "start": START,
     "accuracy": correct / COUNT,
     "correct": correct,
     "load_seconds": load_seconds,
     "rope_roundtrip_max_abs_error": max_roundtrip_error,
-    "device_map": {str(k): str(v) for k, v in model.hf_device_map.items()},
+    "device_map": {
+        str(k): str(v)
+        for k, v in getattr(
+            model,
+            "hf_device_map",
+            getattr(model.language_model, "hf_device_map", {}),
+        ).items()
+    },
     "gpu_peak_bytes": [int(torch.cuda.max_memory_allocated(i)) for i in range(torch.cuda.device_count())],
     "results": results,
 }

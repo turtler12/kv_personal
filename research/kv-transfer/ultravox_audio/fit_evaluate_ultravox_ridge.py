@@ -23,13 +23,26 @@ from router.research.real_kv_transfer.modeling import QwenRotaryAdapter
 MODEL_PATH = str(Path.home() / "ultravox_campaign/patched-8b")
 SOURCE_ROOT = Path.home() / "ultravox_campaign/source-70b-openbookqa-dev"
 TARGET_ROOT = Path.home() / "ultravox_campaign/target-8b-openbookqa-dev"
-BASELINE_PATH = Path.home() / "ultravox_campaign/native-8b-openbookqa-dev.json"
+BASELINE_PATH = Path(
+    os.environ.get(
+        "BASELINE_PATH",
+        str(Path.home() / "ultravox_campaign/target-8b-cache-capture.json"),
+    )
+)
 OUT_ROOT = Path.home() / "ultravox_campaign/ridge-arms"
-TRAIN_INDICES = tuple(range(6))
-EVAL_INDICES = (6, 7)
+TRAIN_START = int(os.environ.get("TRAIN_START", "0"))
+TRAIN_COUNT = int(os.environ.get("TRAIN_COUNT", "6"))
+EVAL_START = int(os.environ.get("EVAL_START", "6"))
+EVAL_COUNT = int(os.environ.get("EVAL_COUNT", "2"))
+TRAIN_INDICES = tuple(range(TRAIN_START, TRAIN_START + TRAIN_COUNT))
+EVAL_INDICES = tuple(range(EVAL_START, EVAL_START + EVAL_COUNT))
 RIDGE_LAMBDA = float(os.environ.get("RIDGE_LAMBDA", "1.0"))
 K = int(os.environ.get("K", "1"))
-ARM = f"normalized-k{K}-ridge-{RIDGE_LAMBDA:g}"
+ARM = (
+    f"normalized-k{K}-ridge-{RIDGE_LAMBDA:g}"
+    f"-train{TRAIN_START}-{TRAIN_START + TRAIN_COUNT - 1}"
+    f"-eval{EVAL_START}-{EVAL_START + EVAL_COUNT - 1}"
+)
 OUT_ROOT.mkdir(parents=True, exist_ok=True)
 OUTPUT = OUT_ROOT / f"{ARM}.json"
 MAPPER_PATH = OUT_ROOT / f"{ARM}.safetensors"
@@ -138,7 +151,7 @@ model = transformers.AutoModel.from_pretrained(
     MODEL_PATH,
     trust_remote_code=True,
     local_files_only=True,
-    dtype=torch.bfloat16,
+    torch_dtype=torch.bfloat16,
     device_map={"": 0},
     attn_implementation="sdpa",
 ).eval()

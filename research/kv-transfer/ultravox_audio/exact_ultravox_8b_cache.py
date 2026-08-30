@@ -45,7 +45,7 @@ model = transformers.AutoModel.from_pretrained(
     MODEL_PATH,
     trust_remote_code=True,
     local_files_only=True,
-    dtype=torch.bfloat16,
+    torch_dtype=torch.bfloat16,
     device_map={"": 0},
     attn_implementation="sdpa",
 ).eval()

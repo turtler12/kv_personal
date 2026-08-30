@@ -1,23 +1,54 @@
 # Ultravox audio KV campaign runners
 
-These are the exact sequential runners used for the pinned Ultravox v0.5 70B
-to 8B campaign. They intentionally use one process per phase so the 70B source
-can be released before the frozen 8B target is loaded.
+These are the sequential runners used for the pinned Ultravox v0.5 70B to 8B
+campaign. Each phase is a separate process so the 70B source can be released
+before the frozen 8B target is loaded.
 
-Expected campaign root: `~/ultravox_campaign`
+Expected campaign root: `~/ultravox_campaign`. Run from `research/kv-transfer`
+with `PYTHONPATH=..`.
 
-1. `capture_ultravox_70b.py` captures 80-layer source caches in pre-RoPE content
-   space and records the 70B output on eight pinned VoiceBench OpenBookQA items.
-2. `capture_ultravox_8b.py` captures aligned 32-layer native target caches for
-   the same items.
-3. `evaluate_nearest_ultravox.py` runs the deterministic normalized-depth copy
-   control and measures target-only native versus transferred decode TPS.
-4. `fit_evaluate_ultravox_ridge.py` fits a content-space ridge mapper on items
-   0 through 5 and evaluates only items 6 and 7. Configure an arm with
-   `RIDGE_LAMBDA` and `K`.
-5. `exact_ultravox_8b_cache.py` verifies that slicing and reinjecting an
-   unchanged native 8B cache preserves greedy output through EOS.
+## Locked runtime
 
-Run from `research/kv-transfer` with `PYTHONPATH=..`. These development runs are
-not sufficient for promotion. The frozen protocol requires untouched final
-audio tasks and at least 95% of native 8B decode-only TPS.
+The wrapper-declared environment was required for correct and fast loading:
+
+```text
+transformers==4.48.2
+peft==0.11.1
+```
+
+Materialize wrapper configs with `materialize_patched_wrapper_config`. Pass
+`patch_nested_device_map=True` for the sharded 70B wrapper. This applies the
+fail-closed remote-code fix that dispatches the nested Llama only once while
+leaving the immutable downloaded snapshot unchanged.
+
+## Reproduction order
+
+1. Capture all paired caches and native outputs:
+
+   ```bash
+   START=0 COUNT=455 python ~/ultravox_campaign/capture_ultravox_70b.py
+   START=0 COUNT=455 python ~/ultravox_campaign/capture_ultravox_8b.py
+   ```
+
+2. Run `exact_ultravox_8b_cache.py` to prove EOS-aware native-cache reinjection.
+3. Run `evaluate_nearest_ultravox.py` as the no-fit negative control.
+4. Fit mapper arms using indices 0 through 319 and select only with validation
+   indices 320 through 383. The selected arm was:
+
+   ```bash
+   TRAIN_START=0 TRAIN_COUNT=320 EVAL_START=320 EVAL_COUNT=64 \
+     RIDGE_LAMBDA=10 K=2 python ~/ultravox_campaign/fit_evaluate_ultravox_ridge.py
+   ```
+
+5. Evaluate the selected arm once on untouched indices 384 through 454:
+
+   ```bash
+   TRAIN_START=0 TRAIN_COUNT=320 EVAL_START=384 EVAL_COUNT=71 \
+     RIDGE_LAMBDA=10 K=2 python ~/ultravox_campaign/fit_evaluate_ultravox_ridge.py
+   ```
+
+6. Run `benchmark_selected_ultravox_mapper.py` for 12 paired, forced-length
+   decode-only TPS trials. It records mapper time separately.
+
+The full result, per-example outputs, statistics, graphs, and large-artifact
+hash manifest are under `results/ultravox-70b-to-8b-audio-20260830/`.
