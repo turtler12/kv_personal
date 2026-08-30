@@ -81,8 +81,8 @@ Move proposal verification, longest-prefix acceptance, cache crop, correction re
 
 Advance a design only if it satisfies all of the following on a fresh prompt set:
 
-- at least 90% token-weighted and prompt-macro acceptance against native 32B;
-- at least 2.5 committed tokens per verifier call;
+- at least 95% token-weighted and prompt-macro acceptance against native 32B for width four, or an equivalent accepted-prefix distribution at a wider block size;
+- at least 2.5 committed tokens per verifier call to enter systems optimization, with a target of at least 3.5 to approach native-8B TPS;
 - 100% exact committed output for greedy decoding, or exact rejection sampling for sampled decoding;
 - TTFT lower than native 32B;
 - total latency and TPS better than native 32B under the same GPU allocation;
