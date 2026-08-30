@@ -19,6 +19,7 @@ import json
 import math
 import platform
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Protocol, Sequence
@@ -596,11 +597,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             )
 
             started = time.perf_counter()
-            draft_state = draft_backend.prefill(draft_ids)
-            draft_prefill_ms = (time.perf_counter() - started) * 1000.0
-            target_prefill_started = time.perf_counter()
-            target_state = target_backend.prefill(target_ids)
-            target_prefill_ms = (time.perf_counter() - target_prefill_started) * 1000.0
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                draft_future = pool.submit(draft_backend.prefill, draft_ids)
+                target_future = pool.submit(target_backend.prefill, target_ids)
+                draft_state = draft_future.result()
+                target_state = target_future.result()
+            parallel_prefill_ms = (time.perf_counter() - started) * 1000.0
             cached = _with_prefill(
                 run_speculative_greedy(
                     draft=draft_backend,
@@ -612,8 +614,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     eos_token_id=eos,
                 ),
                 {
-                    "draft_prefill_ms": draft_prefill_ms,
-                    "target_prefill_ms": target_prefill_ms,
+                    "parallel_prefill_ms": parallel_prefill_ms,
                 },
                 started,
             )
