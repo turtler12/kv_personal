@@ -218,6 +218,78 @@ def test_standard_cached_speculation_is_exact_and_tracks_acceptance() -> None:
     )
 
 
+def test_known_next_token_mismatch_fast_path_skips_proposal_and_verification() -> None:
+    draft = SequenceBackend([9, 2, 3, 4, 5])
+    target = SequenceBackend([1, 2, 3, 4, 5])
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=3,
+        proposal_length=2,
+        known_next_token_fast_path=True,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == (1, 2, 3)
+    assert result.known_next_token_fast_path_count == 1
+    assert draft.proposal_widths == [2]
+    assert target.verify_calls == 1
+    assert result.correction_calls == 0
+    assert result.accepted_prefix_lengths == (2,)
+    assert result.phase_timings_ms["known_next_token_fast_path"] > 0
+
+
+def test_hybrid_fast_path_uses_exact_next_token_and_advances_all_states() -> None:
+    draft = SequenceBackend([9, 2, 3, 4])
+    approximate = SequenceBackend([9, 2, 3, 4])
+    exact = SequenceBackend([1, 2, 3, 4])
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=approximate,
+        verifier_state=approximate.state(),
+        exact_verifier=exact,
+        exact_state=exact.state(),
+        max_new_tokens=3,
+        proposal_length=2,
+        known_next_token_fast_path=True,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == (1, 2, 3)
+    assert result.known_next_token_fast_path_count == 1
+    assert draft.advance_calls >= 1
+    assert approximate.advance_calls >= 1
+    assert exact.advance_calls >= 1
+    assert approximate.verify_calls == exact.verify_calls == 1
+
+
+def test_bonus_token_is_exact_and_reduces_fully_accepted_blocks() -> None:
+    draft = SequenceBackend(list(range(1, 8)))
+    target = SequenceBackend(list(range(1, 8)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=5,
+        proposal_length=2,
+        bonus_token=True,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert result.bonus_tokens == 1
+    assert draft.proposal_widths == [2, 2]
+    assert target.verify_calls == 2
+    assert result.all_accepted_calls == 2
+
+
 def test_approximate_mapped_cache_arm_may_differ_from_native() -> None:
     draft = SequenceBackend([1, 2, 3, 4, 5, 6, 7])
     approximate = SequenceBackend([1, 8, 8, 8, 8, 8, 8])
@@ -341,6 +413,8 @@ def test_with_prefill_preserves_verifier_efficiency_metrics() -> None:
 
     assert wrapped.verifier_forward_calls == result.verifier_forward_calls
     assert wrapped.authoritative_verifier_calls == result.authoritative_verifier_calls
+    assert wrapped.known_next_token_fast_path_count == result.known_next_token_fast_path_count
+    assert wrapped.bonus_tokens == result.bonus_tokens
     assert wrapped.accepted_prefix_lengths == result.accepted_prefix_lengths
     assert wrapped.committed_tokens_per_verifier_call == result.committed_tokens_per_verifier_call
     assert wrapped.phase_timings_ms["target_prefill_ms"] == 3.0
@@ -371,6 +445,8 @@ def test_parse_args_defaults_to_qwen8b_32b_and_split_h100s(tmp_path: Path) -> No
     assert args.proposal_length == 4
     assert args.proposal_schedule == "constant"
     assert args.minimum_proposal_length == 1
+    assert args.known_next_token_fast_path is False
+    assert args.bonus_token is False
     assert args.repair_suffix_tokens == 0
     assert args.local_files_only is True
 

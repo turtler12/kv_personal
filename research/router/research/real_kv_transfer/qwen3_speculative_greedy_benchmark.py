@@ -200,14 +200,16 @@ class GenerationResult:
     approximate_proposed: int
     approximate_accepted: int
     approximate_acceptance_rate: float | None
-    verifier_forward_calls: int
-    authoritative_verifier_calls: int
-    all_accepted_calls: int
-    correction_calls: int
-    accepted_prefix_lengths: tuple[int, ...]
-    committed_tokens_per_verifier_call: float | None
-    committed_tokens_per_authoritative_call: float | None
-    phase_timings_ms: dict[str, float]
+    verifier_forward_calls: int = 0
+    authoritative_verifier_calls: int = 0
+    all_accepted_calls: int = 0
+    correction_calls: int = 0
+    known_next_token_fast_path_count: int = 0
+    bonus_tokens: int = 0
+    accepted_prefix_lengths: tuple[int, ...] = ()
+    committed_tokens_per_verifier_call: float | None = None
+    committed_tokens_per_authoritative_call: float | None = None
+    phase_timings_ms: dict[str, float] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -251,6 +253,8 @@ def run_speculative_greedy(
     eos_token_id: int | None = None,
     exact_verifier: GreedyBackend | None = None,
     exact_state: DecodeState | None = None,
+    known_next_token_fast_path: bool = False,
+    bonus_token: bool = False,
     clock: Callable[[], float] = time.perf_counter,
 ) -> GenerationResult:
     """Generate with cached greedy speculation.
@@ -277,12 +281,43 @@ def run_speculative_greedy(
     approximate_proposed = approximate_accepted = 0
     verifier_forward_calls = authoritative_verifier_calls = 0
     all_accepted_calls = correction_calls = 0
+    known_next_token_fast_path_count = bonus_tokens = 0
     accepted_prefix_lengths: list[int] = []
     current_width = proposal_length if proposal_schedule == "constant" else minimum_proposal_length
     started = clock()
     first_commit_at: float | None = None
 
     while len(output) < max_new_tokens:
+        authoritative_next = (
+            exact_state.next_token if exact_state is not None else verifier_state.next_token
+        )
+        if known_next_token_fast_path and draft_state.next_token != authoritative_next:
+            output.append(authoritative_next)
+            known_next_token_fast_path_count += 1
+            if first_commit_at is None:
+                first_commit_at = clock()
+            if (
+                (eos_token_id is not None and authoritative_next == eos_token_id)
+                or len(output) >= max_new_tokens
+            ):
+                break
+
+            def advance_mismatched_states() -> None:
+                nonlocal draft_state, verifier_state, exact_state
+                draft_state = draft.advance(draft_state, authoritative_next)
+                verifier_state = verifier.advance(verifier_state, authoritative_next)
+                if exact_verifier is not None:
+                    assert exact_state is not None
+                    exact_state = exact_verifier.advance(exact_state, authoritative_next)
+
+            _timed(
+                clock,
+                phases,
+                "known_next_token_fast_path",
+                advance_mismatched_states,
+            )
+            continue
+
         width = min(current_width, max_new_tokens - len(output))
         draft_base = draft_state.length
         verifier_base = verifier_state.length
@@ -328,6 +363,14 @@ def run_speculative_greedy(
             authoritative_base = exact_base
 
         commit = decision.committed[: max_new_tokens - len(output)]
+        full_draft_block_accepted = (
+            approximate_decision.all_accepted
+            and decision.all_accepted
+            and len(decision.committed) == len(proposals.tokens)
+        )
+        if bonus_token and full_draft_block_accepted and len(commit) < max_new_tokens - len(output):
+            commit += (authoritative_state.next_token,)
+            bonus_tokens += 1
         # Count original draft tokens in the committed prefix, not an approximate
         # correction that happened to pass exact revalidation.
         accepted_original = 0
@@ -422,6 +465,8 @@ def run_speculative_greedy(
         authoritative_verifier_calls=authoritative_verifier_calls,
         all_accepted_calls=all_accepted_calls,
         correction_calls=correction_calls,
+        known_next_token_fast_path_count=known_next_token_fast_path_count,
+        bonus_tokens=bonus_tokens,
         accepted_prefix_lengths=tuple(accepted_prefix_lengths),
         committed_tokens_per_verifier_call=(
             len(output) / verifier_forward_calls if verifier_forward_calls else None
@@ -472,6 +517,8 @@ def run_native_greedy(
         authoritative_verifier_calls=0,
         all_accepted_calls=0,
         correction_calls=0,
+        known_next_token_fast_path_count=0,
+        bonus_tokens=0,
         accepted_prefix_lengths=(),
         committed_tokens_per_verifier_call=None,
         committed_tokens_per_authoritative_call=None,
@@ -851,6 +898,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     proposal_length=args.proposal_length,
                     proposal_schedule=args.proposal_schedule,
                     minimum_proposal_length=args.minimum_proposal_length,
+                    known_next_token_fast_path=args.known_next_token_fast_path,
+                    bonus_token=args.bonus_token,
                     eos_token_id=eos,
                 ),
                 {
@@ -886,6 +935,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     proposal_length=args.proposal_length,
                     proposal_schedule=args.proposal_schedule,
                     minimum_proposal_length=args.minimum_proposal_length,
+                    known_next_token_fast_path=args.known_next_token_fast_path,
+                    bonus_token=args.bonus_token,
                     eos_token_id=eos,
                 ),
                 mapped_timing,
@@ -956,6 +1007,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     proposal_length=args.proposal_length,
                     proposal_schedule=args.proposal_schedule,
                     minimum_proposal_length=args.minimum_proposal_length,
+                    known_next_token_fast_path=args.known_next_token_fast_path,
+                    bonus_token=args.bonus_token,
                     eos_token_id=eos,
                 ),
                 hybrid_timing,
@@ -1011,6 +1064,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "proposal_length": args.proposal_length,
         "proposal_schedule": args.proposal_schedule,
         "minimum_proposal_length": args.minimum_proposal_length,
+        "known_next_token_fast_path": args.known_next_token_fast_path,
+        "bonus_token": args.bonus_token,
         "mapping_mode": args.mapping_mode,
         "mapping_alpha": args.mapping_alpha,
         "cache_calibration": (
@@ -1061,6 +1116,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="adapt proposal width after each accepted or rejected block",
     )
     parser.add_argument("--minimum-proposal-length", type=int, default=1)
+    parser.add_argument(
+        "--known-next-token-fast-path",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="commit a known authoritative mismatch before proposing a draft block",
+    )
+    parser.add_argument(
+        "--bonus-token",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="commit the authoritative next token after a fully accepted draft block",
+    )
     parser.add_argument(
         "--mapping-mode", choices=("ridge", "direct", "blend", "calibrated"), default="ridge"
     )
