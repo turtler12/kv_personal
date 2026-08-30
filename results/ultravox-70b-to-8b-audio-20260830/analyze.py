@@ -91,6 +91,9 @@ target = json.loads((RAW / "target-8b-cache-capture.json").read_text())
 validation = json.loads(VALIDATION.read_text())
 heldout = json.loads(HELDOUT.read_text())
 tps = json.loads((RAW / "selected-mapper-decode-tps.json").read_text())
+public_acceptance = json.loads(
+    (RAW / "public-acceptance/acceptance.json").read_text()
+)
 heldout_indices = set(range(384, 455))
 source_heldout = [row for row in source["results"] if row["index"] in heldout_indices]
 if len(source_heldout) != 71 or target["count"] != 455:
@@ -135,10 +138,15 @@ summary = {
     "selection_validation": validation_stats,
     "untouched_heldout": quality,
     "decode_throughput": throughput,
+    "public_interface_acceptance": public_acceptance,
     "acceptance": {
         "quality_better_than_native_8b": quality["absolute_gain"] > 0,
         "quality_one_sided_p_below_0_05": quality["one_sided_exact_mcnemar_p"] < 0.05,
         "at_least_95_percent_native_decode_tps": tps["transferred_over_native_ratio"] >= 0.95,
+        "real_audio_serialized_cache_public_workflow": (
+            public_acceptance["status"] == "passed"
+            and all(public_acceptance["acceptance"].values())
+        ),
     },
 }
 (ROOT / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")

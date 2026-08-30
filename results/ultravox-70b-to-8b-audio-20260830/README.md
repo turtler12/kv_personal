@@ -46,6 +46,28 @@ This result establishes a quality and decode-throughput win on this benchmark.
 It does not establish lower end-to-end latency because 70B audio prefill,
 transport, and the mapper must be included in an end-to-end deployment study.
 
+## Public-interface integration acceptance
+
+The packaged public APIs were also exercised end to end on heldout gain sample
+386 in two fresh processes. The source phase loaded pinned Ultravox 70B, processed
+the real audio, captured and RoPE-normalized all 80 cache layers, wrote 10
+safetensors shards plus metadata, and verified every SHA-256. The target phase
+reverified and loaded that transport artifact, loaded the selected mapper and
+pinned 8B model, independently processed the same audio through native 8B,
+mapped the transported cache to 32 layers, reinjected it, and decoded through
+EOS.
+
+| Public workflow output | Result | Correct |
+|---|:---:|:---:|
+| Reference | C | |
+| Native Ultravox 70B | C. | yes |
+| Native Ultravox 8B | B | no |
+| Transported 70B to 8B KV | C | **yes** |
+
+The machine-readable result is `raw/public-acceptance/acceptance.json`. This
+closes the real audio, process, serialization, integrity, mapper loading,
+target-cache construction, reinjection, and EOS-decoding integration boundaries.
+
 ## Controls and compatibility
 
 - Exact native 8B cache slicing and reinjection preserved the full EOS-aware
@@ -59,6 +81,11 @@ transport, and the mapper must be included in an end-to-end deployment study.
   per sample.
 - The 70B wrapper was patched fail-closed so Accelerate dispatches only its
   nested Llama once. The immutable downloaded snapshot was not edited.
+- Public boundary tests reject corrupted checksums, path traversal, duplicate
+  tensors, missing K/V tensors, noncontiguous layers, and wrong layer counts.
+- The real public run surfaced and fixed two likely deployment failures: the
+  70B loader must preserve `low_cpu_mem_usage=True`, and VoiceBench uses the
+  `prompt` field rather than an assumed `transcript` field.
 
 ## Reproducibility and artifacts
 
