@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "acceptance_contract": {
+    "value_cache_cosine_minimum": 0.9,
+    "authoritative_autoregressive_token_agreement_minimum": 0.9,
+    "native_output_equality_required": true
+  },
+  "cross_scale_cache_mapping": {
+    "qwen3_8b_to_32b_best_heldout_value_cosine": 0.6871153684332967,
+    "qwen3_14b_to_32b_best_heldout_value_cosine": 0.7030735360458493,
+    "cache_gate_passed": false,
+    "conclusion": "Cross-scale source values, keys, and normalized hidden states did not predict 32B value caches above the preregistered threshold."
+  },
+  "same_architecture_fp8_to_bf16": {
+    "heldout_value_cosine": 0.9980204105377197,
+    "minimum_layer_value_cosine": 0.9959390163421631,
+    "mean_layer_value_nrmse": 0.0570841240696609,
+    "cache_gate_passed": true,
+    "calibrated_value_cosine": 0.9971939250826836,
+    "calibration_selected": false,
+    "calibrated_runtime": {
+      "ordinary_native_cache_proposal_acceptance": 0.9375,
+      "ordinary_native_output_equality": "2/2",
+      "mapped_cache_draft_verifier_acceptance": 0.96875,
+      "mapped_cache_native_positional_token_agreement": 0.03125,
+      "mapped_cache_native_common_prefix_tokens": 1,
+      "mapped_cache_native_output_equality": "0/2",
+      "native_bf16_median_total_latency_ms": 2372.4146369786467,
+      "mapped_cache_median_total_latency_ms": 6101.080298511079
+    },
+    "joint_gate_passed": false,
+    "conclusion": "Excellent cache cosine did not preserve native BF16 autoregressive behavior."
+  },
+  "optimized_qwen3_14b_to_32b_conventional_speculation": {
+    "scope": "one prompt, two repetitions, exact native target cache retained; no cross-model KV transfer",
+    "native_median_total_latency_ms": 982.8576055006124,
+    "k2_median_total_latency_ms": 878.9838574884925,
+    "k2_speedup": 1.1181748073382336,
+    "native_output_equality": true,
+    "custom_runtime_k2_proposal_acceptance": 0.7285714285714285,
+    "conclusion": "A useful serving control, but it does not validate small-to-large KV transfer."
+  },
+  "partial_native_target_prefill_control": {
+    "cut_after_exact_layers": 56,
+    "whole_cache_cosine_with_exact_prefix": 0.9228779850527644,
+    "mapped_tail_mean_cosine": 0.3830238804221153,
+    "mapped_tail_minimum_cosine": 0.36226361989974976,
+    "selected": false,
+    "conclusion": "The aggregate crosses 0.90 only because 56 of 64 layers are exact. The mapped tail is poor and the design cannot materially avoid target prefill."
+  },
+  "overall": {
+    "cache_cosine_target_achieved_for_any_pair": true,
+    "authoritative_transferred_cache_token_target_achieved": false,
+    "recommended_deployable_result": "Prewarmed conventional Qwen3-8B draft plus Qwen3-32B target speculation at k=2 from the broader four-prompt vLLM study.",
+    "recommended_research_direction": "Co-design or distill a cache-compatible draft/target pair and train against downstream attention/logit behavior rather than tensor cosine alone."
+  }
+}

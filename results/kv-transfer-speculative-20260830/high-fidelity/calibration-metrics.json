@@ -1,0 +1,14 @@
+{
+  "key": {
+    "direct_cosine": 0.9994305991567671,
+    "calibrated_cosine": 0.9994044608902186,
+    "min_head_cosine": 0.997928261756897,
+    "nrmse": 0.03280719719987246
+  },
+  "value": {
+    "direct_cosine": 0.9980653211241588,
+    "calibrated_cosine": 0.9971939250826836,
+    "min_head_cosine": 0.9882557392120361,
+    "nrmse": 0.060247891498875106
+  }
+}

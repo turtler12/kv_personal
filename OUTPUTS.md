@@ -10,6 +10,7 @@ The result therefore has four distinct verdicts:
 2. **Inference acceleration: pass.** Optimized 8B→32B speculation reduced decode-heavy request latency while preserving the vLLM target output.
 3. **Other raw online KV-transfer additions: fail.** The literal FP8-cache→8B-draft→BF16-target combination ran end to end and could preserve exact output through revalidation, but it took 1610.71 ms versus 584.54 ms native in the custom runtime.
 4. **Learned target-KV proposer: quality signal, latency no-go.** The 64-trajectory version raised weighted proposal acceptance from 75.54% to 76.26% and came within 0.9% of ordinary speculation. Scaling to 256 trajectories raised held-out target agreement from 71.29% to 80.60%, but the best real matrix accepted only 212/277 proposals versus 210/278 and was 2.66% slower.
+5. **High-fidelity cache campaign: tensor threshold pass, joint behavioral threshold fail.** Same-architecture Qwen3-32B-FP8→32B-BF16 direct transfer reached 0.9980 held-out value cosine, but transferred-cache generation matched only 1/32 native token positions and 0/2 complete outputs. Cross-scale 8B/14B→32B mappings topped out at 0.6871/0.7031 held-out value cosine.
 
 ## Corrected small-to-large mapped-verifier result
 
@@ -51,6 +52,41 @@ The TTFT result reproduced on every prompt with per-prompt speedups from 2.085×
 Qwen3-32B-FP8 → Qwen3-32B-BF16 direct cache transfer removed the dimensional map and reached 100% FP8-draft/mapped-verifier agreement. It still diverged from native BF16 after the first generated token and the installed eager FP8 kernel was slower than BF16. At k=1, mapped TTFT/total were 2255.5/6121.9 ms versus native BF16 at 1188.9/2430.7 ms.
 
 **Verdict:** the requested mechanism succeeds under the explicit TTFT criterion but is not deployable as native-32B inference. It robustly halves provisional mapped-verifier TTFT, while cross-size cache error destroys target authority and custom verification overhead erases aggregate total-latency gains. Exact quality requires native 32B prefill/revalidation, which removes the saved-prefill advantage.
+
+## High-fidelity cache campaign
+
+The follow-up campaign preregistered two separate gates: held-out mean per-vector value-cache cosine above 0.90 and genuine autoregressive proposal agreement above 90% against an authoritative native-32B verifier. Training reconstruction and teacher-forced one-step agreement did not count.
+
+### Cache reconstruction frontier
+
+| Source → target | Best held-out value cosine | Weakest layer/slice | Result |
+|---|---:|---:|---|
+| Qwen3-8B → Qwen3-32B, k=4 ridge | 0.6871 | 0.5596 layer | fail |
+| Qwen3-14B → Qwen3-32B, two hidden layers | 0.7031 | not promoted | fail |
+| Qwen3-32B-FP8 → Qwen3-32B-BF16, direct | **0.9980** | **0.9959 layer** | cache gate pass |
+| FP8 → BF16, affine calibrated | 0.9972 | 0.9883 head | worse than direct |
+
+The cross-scale campaign tested 24/8 and 224/32 prompt splits, linear ridge, source-layer selection, cross-head inputs, low-rank nonlinear maps, ridge-anchored residuals, source K+V, and full normalized 8B/14B hidden states. The best 14B result was only 0.7031. A residual-PCA oracle could represent 0.9419 cosine at rank 512 when given the *true held-out error coefficients*, proving output capacity was sufficient but source features could not predict the missing target state.
+
+### Real autoregressive gate
+
+The FP8→BF16 pair isolates the key failure. Its cache tensors pass 0.99 cosine, yet the injected cache still defines an approximate model state:
+
+| FP8/BF16 arm, 8K prompt, k=1 | Proposal acceptance | Native positional agreement | Native equality | Median total |
+|---|---:|---:|---:|---:|
+| FP8 draft + exact native-BF16 cache | **60/64 (93.75%)** | 32/32 | 2/2 | 6032.3 ms |
+| Affine-calibrated FP8 cache in BF16 verifier | 62/64 (96.88%) against mapped state | **1/32 (3.13%)** | **0/2** | 6101.1 ms |
+| Native BF16 | n/a | 32/32 | 2/2 | **2372.4 ms** |
+
+The 96.88% number is agreement between the FP8 drafter and the approximate mapped verifier, not agreement with native BF16. Native agreement remained one token. Per-layer/head calibration slightly worsened offline cache cosine and did not repair runtime behavior.
+
+A partial-native-prefill control crossed 0.90 aggregate cache cosine only after computing 56 of 64 target layers exactly. Its eight mapped tail layers averaged just 0.3830 cosine, so the aggregate was dominated by the exact prefix and the design avoided too little target work to be useful.
+
+### Architecture-closer speculative control
+
+Optimized vLLM Qwen3-14B→32B conventional speculation at k=2 was exact and reduced a matched one-prompt median from 982.9 ms to 879.0 ms, a **1.118× speedup**. A custom-runtime measurement accepted 102/140 proposals (72.86%). This is useful confirmation that the 14B drafter can accelerate an exact native-cache verifier, but it contains no cross-model KV transfer and does not satisfy the cache-transfer gate.
+
+**Joint verdict:** the requested >0.90 cache cosine was achieved for the same-architecture FP8/BF16 pair, but no transferred cache achieved >90% authoritative autoregressive agreement. High tensor cosine is therefore not a sufficient objective. The next credible research design is a jointly distilled, cache-compatible drafter/target pair trained on downstream attention and target-logit behavior, with cache geometry compatibility built in, rather than another post-hoc ridge sweep between independently trained model sizes.
 
 ## Hardware and acceptance contract
 
