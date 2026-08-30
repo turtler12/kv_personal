@@ -478,3 +478,11 @@ The first new hypothesis is a layer-aware nonlinear value mapper. For every targ
 Replaying the original k=1 ridge mapper on capture indices 24–31 produced mean per-vector value cosine **0.8613** and NRMSE **0.4546**; nearest-layer direct copy produced cosine **0.0006** and NRMSE **1.5409**. This differs from the earlier 0.504 aggregate quoted from a different comparison bundle and metric aggregation. The 0.8613 number is useful only as an optimistic replay baseline because the original mapper was fitted on all 32 captures, including indices 24–31. It is not a held-out acceptance result.
 
 All new results will fit only on indices 0–23 and reserve 24–31 for selection-free evaluation. The immediate task is to reproduce ridge under that disjoint split, then compare the nonlinear mapper on exactly the same vectors. This prevents the requested 0.90 threshold from being reached through accidental train/evaluation overlap.
+
+### 2026-08-30 14:02 PDT: first leak-free nonlinear result rejects same-head features
+
+A reproducible packer verified matching `exact_id` and token hashes before creating disjoint real tensors: 24 training prompts and eight held-out prompts, each with 64 sampled positions. Two target-layer/head-specific SiLU mappers then trained concurrently on the H100s.
+
+The k=1/rank-64 mapper reached only **0.3705** held-out mean per-vector cosine and **0.9101** NRMSE. The k=4/rank-32 mapper improved to **0.4064** cosine and **0.8926** NRMSE, with its weakest target layer at 0.2631. Both decisively fail the 0.90 gate.
+
+The failure identifies a concrete architecture error rather than merely a tuning miss: these models let each target KV head see only the corresponding source head and choose source layers by normalized depth. The established ridge implementation instead flattens **all eight source KV heads** and selects source layers per target layer. The next experiment therefore adds cross-head inputs and training-only source-layer selection before increasing capacity. No result from this stage is being promoted into speculative decoding.
