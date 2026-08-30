@@ -4,19 +4,45 @@ import argparse
 from pathlib import Path
 
 import pytest
+import torch
+from safetensors.torch import save_file
 
+from router.research.real_kv_transfer.mapper import CacheLayer
 from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import (
+    CACHE_CALIBRATION_FORMAT,
+    CacheCalibration,
     DEFAULT_CONFIG,
     DecodeState,
     ProposalBatch,
     VerificationBatch,
     _load_prompts,
     _synchronize_backend,
+    apply_cache_calibration,
     greedy_accept,
+    load_cache_calibration,
     parse_args,
     run_native_greedy,
     run_speculative_greedy,
 )
+
+
+def _calibration(*, layers: int = 1, heads: int = 2, dim: int = 2) -> CacheCalibration:
+    identity = torch.eye(dim).expand(layers, heads, dim, dim).clone()
+    zeros = torch.zeros(layers, heads, dim)
+    return CacheCalibration(identity, identity.clone(), zeros, zeros.clone())
+
+
+def _write_calibration(path: Path, calibration: CacheCalibration) -> None:
+    save_file(
+        {
+            "key_weights": calibration.key_weights,
+            "value_weights": calibration.value_weights,
+            "key_bias": calibration.key_bias,
+            "value_bias": calibration.value_bias,
+        },
+        path,
+        metadata={"format": CACHE_CALIBRATION_FORMAT},
+    )
 
 
 class SequenceBackend:
@@ -63,6 +89,52 @@ class StepClock:
         current = self.value
         self.value += self.step
         return current
+
+
+def test_cache_calibration_identity_preserves_shape_dtype_and_values(tmp_path: Path) -> None:
+    artifact = tmp_path / "identity.safetensors"
+    _write_calibration(artifact, _calibration())
+    calibration = load_cache_calibration(artifact, device="cpu", dtype=torch.float32)
+    keys = torch.arange(12, dtype=torch.float32).reshape(1, 2, 3, 2)
+    values = keys + 20
+
+    (mapped,) = apply_cache_calibration(
+        (CacheLayer(keys=keys, values=values),), calibration, torch=torch
+    )
+
+    assert mapped.keys.shape == keys.shape
+    assert mapped.keys.dtype == keys.dtype
+    torch.testing.assert_close(mapped.keys, keys)
+    torch.testing.assert_close(mapped.values, values)
+
+
+def test_cache_calibration_applies_per_head_affine_transform() -> None:
+    calibration = _calibration()
+    calibration.key_weights[0, 0] = torch.tensor([[2.0, 0.0], [0.0, 3.0]])
+    calibration.key_weights[0, 1] = torch.tensor([[0.0, 1.0], [1.0, 0.0]])
+    calibration.key_bias[0] = torch.tensor([[1.0, -1.0], [10.0, 20.0]])
+    keys = torch.tensor([[[[1.0, 2.0]], [[3.0, 4.0]]]])
+
+    (mapped,) = apply_cache_calibration(
+        (CacheLayer(keys=keys, values=keys),), calibration, torch=torch
+    )
+
+    torch.testing.assert_close(
+        mapped.keys, torch.tensor([[[[3.0, 5.0]], [[14.0, 23.0]]]])
+    )
+
+
+def test_cache_calibration_rejects_bad_geometry_and_nonfinite(tmp_path: Path) -> None:
+    direct = (CacheLayer(keys=torch.zeros(1, 1, 2, 2), values=torch.zeros(1, 1, 2, 2)),)
+    with pytest.raises(ValueError, match="head/dimension geometry"):
+        apply_cache_calibration(direct, _calibration(heads=2), torch=torch)
+
+    invalid = _calibration()
+    invalid.key_bias[0, 0, 0] = torch.nan
+    artifact = tmp_path / "nonfinite.safetensors"
+    _write_calibration(artifact, invalid)
+    with pytest.raises(ValueError, match="must be finite"):
+        load_cache_calibration(artifact, device="cpu", dtype=torch.float32)
 
 
 def test_greedy_accept_all_tokens() -> None:
@@ -248,6 +320,22 @@ def test_parse_args_rejects_negative_repair_suffix(tmp_path: Path) -> None:
                 "hello",
                 "--repair-suffix-tokens",
                 "-1",
+            ]
+        )
+
+
+def test_parse_args_requires_calibration_for_calibrated_mapping(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        parse_args(
+            [
+                "--mapper",
+                "mapper.safetensors",
+                "--output",
+                str(tmp_path / "result.json"),
+                "--prompt",
+                "hello",
+                "--mapping-mode",
+                "calibrated",
             ]
         )
 

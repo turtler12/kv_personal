@@ -33,6 +33,85 @@ from .residual_rollout import _source_cache_rope_for_device
 
 SCHEMA_VERSION = "qwen3-speculative-greedy-benchmark/v1"
 DEFAULT_CONFIG = Path("configs/kv-transfer/qwen3-8b-to-32b.yaml")
+CACHE_CALIBRATION_FORMAT = "fp8-bf16-cache-calibration-v1"
+
+
+@dataclass(frozen=True, slots=True)
+class CacheCalibration:
+    key_weights: Any
+    value_weights: Any
+    key_bias: Any
+    value_bias: Any
+
+
+def load_cache_calibration(path: Path, *, device: str, dtype: Any) -> CacheCalibration:
+    """Load and validate the deliberately narrow cache-calibration schema."""
+
+    import torch
+    from safetensors import safe_open
+
+    names = ("key_weights", "value_weights", "key_bias", "value_bias")
+    with safe_open(str(path), framework="pt", device="cpu") as handle:
+        metadata = handle.metadata() or {}
+        if metadata.get("format") != CACHE_CALIBRATION_FORMAT:
+            raise ValueError(
+                f"cache calibration format must be {CACHE_CALIBRATION_FORMAT!r}"
+            )
+        missing = [name for name in names if name not in handle.keys()]
+        if missing:
+            raise ValueError(f"cache calibration missing tensors: {', '.join(missing)}")
+        tensors = {name: handle.get_tensor(name) for name in names}
+
+    key_weights = tensors["key_weights"]
+    value_weights = tensors["value_weights"]
+    key_bias = tensors["key_bias"]
+    value_bias = tensors["value_bias"]
+    if key_weights.ndim != 4 or key_weights.shape[-1] != key_weights.shape[-2]:
+        raise ValueError("cache calibration weights must have shape [layers, heads, dim, dim]")
+    if value_weights.shape != key_weights.shape:
+        raise ValueError("key/value calibration weight geometry differs")
+    expected_bias = key_weights.shape[:2] + key_weights.shape[-1:]
+    if key_bias.shape != expected_bias or value_bias.shape != expected_bias:
+        raise ValueError("cache calibration biases must have shape [layers, heads, dim]")
+    if any(not bool(torch.isfinite(tensor).all()) for tensor in tensors.values()):
+        raise ValueError("cache calibration tensors must be finite")
+    return CacheCalibration(
+        *(tensors[name].to(device=device, dtype=dtype) for name in names)
+    )
+
+
+def apply_cache_calibration(
+    direct: tuple[CacheLayer, ...], calibration: CacheCalibration, *, torch: Any
+) -> tuple[CacheLayer, ...]:
+    """Apply per-layer/per-head affine maps without changing cache shape or dtype."""
+
+    layer_count, head_count, input_dim, output_dim = calibration.key_weights.shape
+    if input_dim != output_dim or len(direct) != layer_count:
+        raise ValueError("cache calibration layer/dimension geometry does not match direct cache")
+    mapped: list[CacheLayer] = []
+    for layer_index, layer in enumerate(direct):
+        if (
+            layer.keys.ndim != 4
+            or layer.values.shape != layer.keys.shape
+            or layer.keys.shape[1] != head_count
+            or layer.keys.shape[-1] != input_dim
+        ):
+            raise ValueError("cache calibration head/dimension geometry does not match direct cache")
+        key_dtype = layer.keys.dtype
+        value_dtype = layer.values.dtype
+        key_weights = calibration.key_weights[layer_index].to(dtype=key_dtype)
+        value_weights = calibration.value_weights[layer_index].to(dtype=value_dtype)
+        key_bias = calibration.key_bias[layer_index].to(dtype=key_dtype)
+        value_bias = calibration.value_bias[layer_index].to(dtype=value_dtype)
+        keys = torch.einsum("bhqd,hde->bhqe", layer.keys, key_weights)
+        values = torch.einsum("bhqd,hde->bhqe", layer.values, value_weights)
+        mapped.append(
+            CacheLayer(
+                keys=(keys + key_bias[None, :, None, :]).to(dtype=key_dtype),
+                values=(values + value_bias[None, :, None, :]).to(dtype=value_dtype),
+            )
+        )
+    return tuple(mapped)
 
 
 @dataclass(slots=True)
@@ -473,6 +552,7 @@ def _mapped_states(
     mapping_mode: str = "ridge",
     mapping_alpha: float = 0.5,
     repair_suffix_tokens: int = 0,
+    cache_calibration: CacheCalibration | None = None,
 ) -> tuple[DecodeState, DecodeState, dict[str, float]]:
     """Map the prompt prefix, optionally repair its suffix, then consume the boundary.
 
@@ -516,7 +596,7 @@ def _mapped_states(
     )
     direct = None
     ridge = None
-    if mapping_mode in {"direct", "blend"}:
+    if mapping_mode in {"direct", "blend", "calibrated"}:
         direct = nearest_layer_copy(source_cache, len(mapper.layer_maps))
     if mapping_mode in {"ridge", "blend"}:
         ridge = map_source_cache_to_target_cache(
@@ -539,6 +619,11 @@ def _mapped_states(
             )
             for d, r in zip(direct, ridge, strict=True)
         )
+    elif mapping_mode == "calibrated":
+        assert direct is not None
+        if cache_calibration is None:
+            raise ValueError("calibrated mapping requires cache calibration")
+        mapped = apply_cache_calibration(direct, cache_calibration, torch=torch)
     else:
         raise ValueError(f"unknown mapping mode: {mapping_mode}")
     mapped_cache = create_dynamic_cache(tuple((layer.keys, layer.values) for layer in mapped))
@@ -631,6 +716,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "fp32": torch.float32,
     }.get(args.dtype, torch.bfloat16)
     mapper = load_mapper_artifact(args.mapper, device=args.target_device, dtype=mapper_dtype)
+    cache_calibration = (
+        load_cache_calibration(
+            args.cache_calibration, device=args.target_device, dtype=mapper_dtype
+        )
+        if args.cache_calibration is not None
+        else None
+    )
     draft_backend = HfGreedyBackend(draft_bundle.model, torch=torch, device=args.draft_device)
     target_backend = HfGreedyBackend(target_bundle.model, torch=torch, device=args.target_device)
     cache_source_backend = (
@@ -728,6 +820,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 mapping_mode=args.mapping_mode,
                 mapping_alpha=args.mapping_alpha,
                 repair_suffix_tokens=args.repair_suffix_tokens,
+                cache_calibration=cache_calibration,
             )
             approximate = _with_prefill(
                 run_speculative_greedy(
@@ -758,6 +851,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 mapping_mode=args.mapping_mode,
                 mapping_alpha=args.mapping_alpha,
                 repair_suffix_tokens=args.repair_suffix_tokens,
+                cache_calibration=cache_calibration,
             )
             exact_prefill_started = time.perf_counter()
             exact_state = target_backend.prefill(target_ids)
@@ -826,6 +920,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "proposal_length": args.proposal_length,
         "mapping_mode": args.mapping_mode,
         "mapping_alpha": args.mapping_alpha,
+        "cache_calibration": (
+            str(args.cache_calibration) if args.cache_calibration is not None else None
+        ),
         "repair_suffix_tokens": args.repair_suffix_tokens,
         "max_new_tokens": args.max_new_tokens,
         "prompt_count": len(prompts),
@@ -864,7 +961,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--prompts-file", type=Path)
     parser.add_argument("--prefix", default="")
     parser.add_argument("--proposal-length", type=int, default=4)
-    parser.add_argument("--mapping-mode", choices=("ridge", "direct", "blend"), default="ridge")
+    parser.add_argument(
+        "--mapping-mode", choices=("ridge", "direct", "blend", "calibrated"), default="ridge"
+    )
+    parser.add_argument(
+        "--cache-calibration",
+        type=Path,
+        help="safetensors affine calibration artifact (required for calibrated mapping)",
+    )
     parser.add_argument("--mapping-alpha", type=float, default=0.5)
     parser.add_argument(
         "--repair-suffix-tokens",
@@ -891,6 +995,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--warmups must be non-negative")
     if args.repetitions <= 0:
         parser.error("--repetitions must be positive")
+    if args.mapping_mode == "calibrated" and args.cache_calibration is None:
+        parser.error("--cache-calibration is required for --mapping-mode calibrated")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     return args
 
