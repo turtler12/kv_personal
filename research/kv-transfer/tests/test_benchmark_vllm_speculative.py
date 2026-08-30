@@ -1,5 +1,6 @@
 import importlib.util
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -59,3 +60,78 @@ def test_spec_model_and_width_are_atomic(tmp_path):
                 ]
             )
         )
+
+
+def test_lmcache_defaults_preserve_existing_engine_configuration(tmp_path):
+    args = benchmark.build_parser().parse_args(
+        ["--model", "target", "--output", str(tmp_path / "result.json")]
+    )
+    benchmark.validate_args(args)
+
+    assert args.enable_lmcache is False
+    assert args.lmcache_extra_config is None
+    assert benchmark.build_kv_transfer_config(args, object) is None
+
+
+def test_lmcache_cli_builds_vllm_028_config(tmp_path):
+    calls = []
+
+    class FakeKVTransferConfig:
+        def __init__(self, **kwargs):
+            calls.append(kwargs)
+
+    args = benchmark.build_parser().parse_args(
+        [
+            "--model",
+            "target",
+            "--enable-lmcache",
+            "--lmcache-extra-config",
+            '{"local_cpu": true, "max_local_cpu_size": 5}',
+            "--output",
+            str(tmp_path / "result.json"),
+        ]
+    )
+    benchmark.validate_args(args)
+    config = benchmark.build_kv_transfer_config(args, FakeKVTransferConfig)
+
+    assert isinstance(config, FakeKVTransferConfig)
+    assert calls == [
+        {
+            "kv_connector": "LMCacheConnectorV1",
+            "kv_role": "kv_both",
+            "kv_connector_extra_config": {
+                "local_cpu": True,
+                "max_local_cpu_size": 5,
+            },
+        }
+    ]
+
+
+def test_lmcache_extra_config_requires_connector(tmp_path):
+    args = benchmark.build_parser().parse_args(
+        [
+            "--model",
+            "target",
+            "--lmcache-extra-config",
+            "{}",
+            "--output",
+            str(tmp_path / "result.json"),
+        ]
+    )
+    with pytest.raises(ValueError, match="requires --enable-lmcache"):
+        benchmark.validate_args(args)
+
+
+def test_cache_metric_extraction_is_json_safe():
+    @dataclass
+    class Metrics:
+        prefix_cache_hit_rate: float = 0.75
+        kv_connector_stats: dict[str, object] = None
+        unrelated: int = 7
+
+    metrics = Metrics(kv_connector_stats={"hits": 3, "opaque": object()})
+
+    assert benchmark.available_cache_metrics(metrics) == {
+        "prefix_cache_hit_rate": 0.75,
+        "kv_connector_stats": {"hits": 3},
+    }

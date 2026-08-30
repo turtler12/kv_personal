@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import statistics
 import time
@@ -11,6 +12,18 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_PROMPT = "Explain why the sky appears blue in three concise points."
+CACHE_METRIC_TERMS = ("cache", "connector", "hit", "miss", "kv_")
+
+
+def json_object(value: str) -> dict[str, Any]:
+    """Parse a command-line JSON object without importing vLLM."""
+    try:
+        parsed = json.loads(value)
+    except json.JSONDecodeError as error:
+        raise argparse.ArgumentTypeError(f"invalid JSON: {error.msg}") from error
+    if not isinstance(parsed, dict):
+        raise argparse.ArgumentTypeError("expected a JSON object")
+    return parsed
 
 
 def summarize(samples_ms: list[float]) -> dict[str, Any]:
@@ -43,6 +56,19 @@ def build_parser() -> argparse.ArgumentParser:
         action=argparse.BooleanOptionalAction,
         default=False,
     )
+    parser.add_argument(
+        "--enable-lmcache",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Use LMCacheConnectorV1 in kv_both mode (warmups populate the cache).",
+    )
+    parser.add_argument(
+        "--lmcache-extra-config",
+        type=json_object,
+        default=None,
+        metavar="JSON_OBJECT",
+        help="kv_connector_extra_config passed to LMCacheConnectorV1.",
+    )
     parser.add_argument("--output", type=Path, required=True)
     return parser
 
@@ -52,6 +78,74 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("token count and repetitions must be positive; warmups >= 1")
     if bool(args.spec_model) != (args.spec_tokens > 0):
         raise ValueError("spec-model and a positive spec-tokens value must be supplied together")
+    if args.lmcache_extra_config is not None and not args.enable_lmcache:
+        raise ValueError("lmcache-extra-config requires --enable-lmcache")
+
+
+def build_kv_transfer_config(
+    args: argparse.Namespace, config_class: type[Any]
+) -> Any | None:
+    """Build vLLM's config separately so the contract is CPU-testable."""
+    if not args.enable_lmcache:
+        return None
+    return config_class(
+        kv_connector="LMCacheConnectorV1",
+        kv_role="kv_both",
+        kv_connector_extra_config=args.lmcache_extra_config or {},
+    )
+
+
+def _metric_items(value: Any) -> dict[str, Any]:
+    if value is None:
+        return {}
+    if isinstance(value, dict):
+        return value
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return {field.name: getattr(value, field.name) for field in dataclasses.fields(value)}
+    try:
+        return vars(value)
+    except TypeError:
+        return {}
+
+
+def available_cache_metrics(value: Any) -> dict[str, Any]:
+    """Return JSON-safe cache-related metrics exposed by a vLLM object."""
+    found: dict[str, Any] = {}
+    for key, metric in _metric_items(value).items():
+        normalized = key.lower()
+        if any(term in normalized for term in CACHE_METRIC_TERMS):
+            if isinstance(metric, (str, int, float, bool)) or metric is None:
+                found[key] = metric
+            elif isinstance(metric, dict):
+                found[key] = {
+                    str(child_key): child_value
+                    for child_key, child_value in metric.items()
+                    if isinstance(child_value, (str, int, float, bool))
+                    or child_value is None
+                }
+            else:
+                nested = available_cache_metrics(metric)
+                found[key] = nested or repr(metric)
+    return found
+
+
+def engine_cache_metrics(llm: Any) -> dict[str, Any]:
+    """Best-effort snapshot across public and legacy vLLM engine metric surfaces."""
+    snapshots: dict[str, Any] = {}
+    for label, source in (("llm", llm), ("llm_engine", getattr(llm, "llm_engine", None))):
+        if source is None:
+            continue
+        metrics = getattr(source, "metrics", None)
+        getter = getattr(source, "get_metrics", None)
+        if callable(getter):
+            try:
+                metrics = getter()
+            except (AttributeError, RuntimeError, TypeError):
+                pass
+        available = available_cache_metrics(metrics)
+        if available:
+            snapshots[label] = available
+    return snapshots
 
 
 def load_prompts(args: argparse.Namespace) -> list[str]:
@@ -81,6 +175,12 @@ def main(argv: list[str] | None = None) -> int:
         "enable_prefix_caching": args.enable_prefix_caching,
         "disable_log_stats": False,
     }
+    kv_transfer_config = None
+    if args.enable_lmcache:
+        from vllm.config import KVTransferConfig
+
+        kv_transfer_config = build_kv_transfer_config(args, KVTransferConfig)
+        kwargs["kv_transfer_config"] = kv_transfer_config
     if args.spec_model:
         kwargs.update(
             {
@@ -93,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     sampling = SamplingParams(temperature=0.0, max_tokens=args.max_new_tokens)
     prompts = load_prompts(args)
 
-    def invoke(prompt: str) -> tuple[float, float | None, list[int], str]:
+    def invoke(prompt: str) -> tuple[float, float | None, list[int], str, dict[str, Any]]:
         started = time.perf_counter()
         outputs = llm.generate([prompt], sampling, use_tqdm=False)
         elapsed = (time.perf_counter() - started) * 1000.0
@@ -102,7 +202,13 @@ def main(argv: list[str] | None = None) -> int:
         if metrics is not None and metrics.first_token_ts > 0 and metrics.scheduled_ts > 0:
             ttft_ms = (metrics.first_token_ts - metrics.scheduled_ts) * 1000.0
         candidate = outputs[0].outputs[0]
-        return elapsed, ttft_ms, list(candidate.token_ids), candidate.text
+        return (
+            elapsed,
+            ttft_ms,
+            list(candidate.token_ids),
+            candidate.text,
+            available_cache_metrics(metrics),
+        )
 
     samples: list[float] = []
     ttft_samples: list[float] = []
@@ -113,15 +219,17 @@ def main(argv: list[str] | None = None) -> int:
         prompt_samples: list[float] = []
         prompt_ttft: list[float] = []
         runs: list[list[int]] = []
+        request_cache_metrics: list[dict[str, Any]] = []
         text = ""
         for _ in range(args.repetitions):
-            elapsed, ttft_ms, token_ids, text = invoke(prompt)
+            elapsed, ttft_ms, token_ids, text, cache_metrics = invoke(prompt)
             samples.append(elapsed)
             prompt_samples.append(elapsed)
             if ttft_ms is not None:
                 ttft_samples.append(ttft_ms)
                 prompt_ttft.append(ttft_ms)
             runs.append(token_ids)
+            request_cache_metrics.append(cache_metrics)
         prompt_results.append(
             {
                 "prompt_index": prompt_index,
@@ -130,6 +238,7 @@ def main(argv: list[str] | None = None) -> int:
                 "token_ids": runs[0],
                 "token_id_runs": runs,
                 "output_text": text,
+                "request_cache_metrics": request_cache_metrics,
                 "ttft": summarize(prompt_ttft) if prompt_ttft else None,
                 **summarize(prompt_samples),
             }
@@ -144,6 +253,15 @@ def main(argv: list[str] | None = None) -> int:
         "spec_tokens": args.spec_tokens,
         "tensor_parallel_size": args.tensor_parallel_size,
         "enable_prefix_caching": args.enable_prefix_caching,
+        "kv_transfer_config": (
+            {
+                "kv_connector": "LMCacheConnectorV1",
+                "kv_role": "kv_both",
+                "kv_connector_extra_config": args.lmcache_extra_config or {},
+            }
+            if kv_transfer_config is not None
+            else None
+        ),
         "max_new_tokens": args.max_new_tokens,
         "warmups": args.warmups,
         "repetitions": args.repetitions,
@@ -155,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         "token_id_runs": prompt_results[0]["token_id_runs"],
         "output_text": prompt_results[0]["output_text"],
         "prompt_results": prompt_results,
+        "engine_cache_metrics": engine_cache_metrics(llm),
         "ttft": summarize(ttft_samples) if ttft_samples else None,
         **summarize(samples),
     }
