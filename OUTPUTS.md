@@ -15,6 +15,12 @@
 - Proposal widths `k ∈ {1,2,4,8}`
 - Raw results: `results/kv-transfer-speculative-20260830/`
 
+## Investigation graphs
+
+![TTFT and throughput by proposal width](results/kv-transfer-speculative-20260830/latency_throughput.svg)
+
+![Acceptance and native-output equality](results/kv-transfer-speculative-20260830/acceptance_quality.svg)
+
 ## Main results
 
 Values are medians over eight prompt/repetition rows per width. Acceptance is token weighted.
