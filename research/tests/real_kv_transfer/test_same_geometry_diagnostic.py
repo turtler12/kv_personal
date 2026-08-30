@@ -134,3 +134,35 @@ def test_options_and_short_prompt_validation() -> None:
     with pytest.raises(ValueError, match="at least two tokens"):
         run_same_geometry_diagnostic(source.spec, target.spec, "x",
                                      loader=lambda spec, **kwargs: source if spec.model_id == "source" else target)
+
+
+def test_source_and_target_loader_kwargs_override_common_values() -> None:
+    source, target = bundles()
+    loaded = {"source": source, "target": target}
+    calls: dict[str, dict[str, object]] = {}
+
+    def loader(spec, **kwargs):
+        calls[spec.model_id] = kwargs
+        return loaded[spec.model_id]
+
+    run_same_geometry_diagnostic(
+        source.spec,
+        target.spec,
+        "hello",
+        options=DiagnosticOptions(teacher_forced_tokens=0, greedy_tokens=0),
+        loader=loader,
+        loader_kwargs={"local_files_only": True, "torch_dtype": "bfloat16"},
+        source_loader_kwargs={"device_map": {"": "cuda:0"}},
+        target_loader_kwargs={"device_map": {"": "cuda:1"}},
+    )
+
+    assert calls["source"] == {
+        "local_files_only": True,
+        "torch_dtype": "bfloat16",
+        "device_map": {"": "cuda:0"},
+    }
+    assert calls["target"] == {
+        "local_files_only": True,
+        "torch_dtype": "bfloat16",
+        "device_map": {"": "cuda:1"},
+    }

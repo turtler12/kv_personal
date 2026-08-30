@@ -40,6 +40,8 @@ def run_same_geometry_diagnostic(
     options: DiagnosticOptions = DiagnosticOptions(),
     loader: Callable[..., LoadedCheckpoint] = load_pinned_checkpoint,
     loader_kwargs: Mapping[str, Any] | None = None,
+    source_loader_kwargs: Mapping[str, Any] | None = None,
+    target_loader_kwargs: Mapping[str, Any] | None = None,
     clock: Callable[[], float] = perf_counter,
 ) -> dict[str, Any]:
     """Load pinned models and diagnose direct same-geometry cache injection.
@@ -52,9 +54,11 @@ def run_same_geometry_diagnostic(
 
     import torch
 
-    kwargs = dict(loader_kwargs or {})
-    source = loader(source_pin, **kwargs)
-    target = loader(target_pin, **kwargs)
+    common_kwargs = dict(loader_kwargs or {})
+    source_kwargs = common_kwargs | dict(source_loader_kwargs or {})
+    target_kwargs = common_kwargs | dict(target_loader_kwargs or {})
+    source = loader(source_pin, **source_kwargs)
+    target = loader(target_pin, **target_kwargs)
     _validate_same_geometry(source, target)
     prompt_list = (prompts,) if isinstance(prompts, str) else tuple(prompts)
     if not prompt_list:
