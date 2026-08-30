@@ -246,15 +246,19 @@ def test_conversion_reuses_adapter_and_requires_32_layers(monkeypatch: pytest.Mo
 def test_conversion_forwards_nested_rotary_adapters(monkeypatch: pytest.MonkeyPatch) -> None:
     from router.research.real_kv_transfer import mapper as mapper_module
 
-    rotary = object()
-    nested = types.SimpleNamespace(
-        model=types.SimpleNamespace(
-            language_model=types.SimpleNamespace(
-                model=types.SimpleNamespace(rotary_emb=rotary)
-            )
-        )
+    def rotary(*_args: object, **_kwargs: object) -> None:
+        return None
+
+    language_model = types.SimpleNamespace(
+        model=types.SimpleNamespace(rotary_emb=rotary)
     )
-    assert subject.language_model_rotary_adapter(nested) is rotary
+    nested = types.SimpleNamespace(
+        language_model=language_model
+    )
+    adapter = subject.language_model_rotary_adapter(nested)
+    assert adapter.model is language_model
+    assert callable(adapter.strip_keys)
+    assert callable(adapter.apply_keys)
 
     captured: dict[str, object] = {}
     mapped = tuple((f"k{i}", f"v{i}") for i in range(32))

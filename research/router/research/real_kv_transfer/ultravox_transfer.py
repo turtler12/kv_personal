@@ -302,15 +302,22 @@ def convert_to_target_cache(
 
 
 def language_model_rotary_adapter(model: Any) -> Any:
-    """Return Ultravox's nested ``model.language_model.model.rotary_emb``."""
+    """Adapt Ultravox's nested Llama RoPE module to the mapper interface."""
 
-    current = model
-    for name in ("model", "language_model", "model", "rotary_emb"):
-        try:
-            current = getattr(current, name)
-        except AttributeError as error:
-            raise ValueError("model has no nested language-model rotary adapter") from error
-    return current
+    language_model = getattr(model, "language_model", None)
+    llama_model = getattr(language_model, "model", None)
+    rotary = getattr(llama_model, "rotary_emb", None)
+    if rotary is None or not callable(rotary):
+        raise ValueError(
+            "model has no callable language_model.model.rotary_emb"
+        )
+
+    # The cache mapper expects ``strip_keys`` and ``apply_keys`` methods, not a
+    # raw Transformers rotary module.  The existing adapter is equally valid
+    # for Llama because both families use the same half-split RoPE convention.
+    from .modeling import QwenRotaryAdapter
+
+    return QwenRotaryAdapter(language_model)
 
 
 def target_boundary_decode(target_model: Any, boundary_token_id: Any, target_cache: Any, prefix_length: int) -> Any:
