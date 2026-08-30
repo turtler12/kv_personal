@@ -33,6 +33,12 @@ def test_quality_cli_seals_final_split(tmp_path: Path) -> None:
     with pytest.raises(SystemExit):
         subject.parse_args(_argv(tmp_path) + ["--start-index", "383", "--end-index", "384"])
 
+    args = subject.parse_args(
+        _argv(tmp_path)
+        + ["--start-index", "384", "--end-index", "454", "--allow-final-split"]
+    )
+    assert args.allow_final_split is True
+
 
 def test_quality_cli_rejects_invalid_ranges(tmp_path: Path) -> None:
     with pytest.raises(SystemExit):

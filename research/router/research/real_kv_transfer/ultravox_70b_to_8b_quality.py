@@ -48,6 +48,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--dataset-parquet", type=Path, required=True)
     parser.add_argument("--start-index", type=int, default=320)
     parser.add_argument("--end-index", type=int, default=383)
+    parser.add_argument("--allow-final-split", action="store_true")
     parser.add_argument("--mapper", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--source-model", default=SOURCE_MODEL)
@@ -66,8 +67,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.start_index < 0 or args.end_index < args.start_index:
         parser.error("quality range must be non-negative and ordered")
-    if args.end_index >= 384:
-        parser.error("final indices 384-454 are sealed during development")
+    if args.end_index >= 384 and not args.allow_final_split:
+        parser.error("final indices 384-454 require explicit --allow-final-split")
+    if args.end_index > 454:
+        parser.error("quality range exceeds the registered final split")
     if (args.source_device, args.target_device) != ("cuda:0", "cuda:1"):
         parser.error("the public contract requires source cuda:0 and target cuda:1")
     return args
@@ -115,7 +118,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         args.dataset_index = index
         args.audio_file = None
         args.text = None
-        args.allow_final_split = False
         audio, sampling_rate, reference, _ = _load_audio(args)
         prefix, boundary, _, _ = _source_prefix(
             source.model,
@@ -161,7 +163,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "start": args.start_index,
             "end": args.end_index,
             "count": len(rows),
-            "final_384_454_opened": False,
+            "final_384_454_opened": bool(args.end_index >= 384),
         },
         "contract": {
             "source_precision": args.source_quantization,
