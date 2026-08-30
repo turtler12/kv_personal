@@ -221,6 +221,7 @@ cd /home/ubuntu/kv_cache
 - `PROGRESS.md`: chronological research log and next-experiment decisions
 - `results/kv-transfer/qwen3-32b-to-8b-three-arm-20260825T212500Z/`: registered real two-H100 large-prefill/small-decode quality, TTFT, TPS, and cost evidence
 - `results/kv-transfer-speculative-20260830/small-to-large/`: corrected 8B-prefill → mapped-32B-verifier baselines, repair sweeps, held-out proposal-width matrix, FP8 control, and machine-readable `summary.json`
+- `results/kv-transfer-speculative-20260830/small-to-large/best_experiment_graph_gallery.html`: three-view visual gallery covering latency, throughput, acceptance, and output fidelity
 - `results/kv-transfer-speculative-20260830/vllm/native-matrix.json`: primary native acceptance artifact
 - `results/kv-transfer-speculative-20260830/vllm/draft8b-k2-matrix.json`: primary speculative acceptance artifact
 - `results/kv-transfer-speculative-20260830/fp8/cache-fp8-draft8b-k2.json`: literal three-model combined run
