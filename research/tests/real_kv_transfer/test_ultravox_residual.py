@@ -14,6 +14,7 @@ from router.research.real_kv_transfer.ultravox_residual import (
     _lr,
     _teacher_path,
     build_residual,
+    cache_reconstruction_loss,
     config_payload,
     parse_args,
     residual_spec,
@@ -129,3 +130,25 @@ def test_validation_references_are_fail_closed_and_never_need_final(
     )
     with pytest.raises(ValueError, match="ordered, unique validation"):
         _load_validation_references(tmp_path)
+
+
+def test_cache_reconstruction_loss_is_zero_only_at_native() -> None:
+    from router.research.real_kv_transfer.mapper import CacheLayer
+
+    native = (
+        CacheLayer(torch.randn(1, 2, 3, 4), torch.randn(1, 2, 3, 4)),
+        CacheLayer(torch.randn(1, 2, 3, 4), torch.randn(1, 2, 3, 4)),
+    )
+    zero, terms = cache_reconstruction_loss(native, native)
+    assert zero.item() == 0.0
+    assert terms["normalized_key_mse"] == 0.0
+    candidate = tuple(
+        CacheLayer(layer.keys + 0.1, layer.values - 0.2) for layer in native
+    )
+    nonzero, _ = cache_reconstruction_loss(candidate, native)
+    assert nonzero.item() > 0
+
+
+def test_cli_exposes_explicit_reconstruction_phase() -> None:
+    parsed = parse_args(["train-reconstruction-eval", "--steps", "2"])
+    assert parsed.phase == "train-reconstruction-eval"

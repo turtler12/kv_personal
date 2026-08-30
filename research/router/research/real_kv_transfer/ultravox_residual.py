@@ -520,7 +520,7 @@ def capture_teacher(config: ExperimentConfig) -> None:
     )
 
 
-def _prepare_sample(
+def _prepare_cache_sample(
     config: ExperimentConfig,
     artifact: Any,
     target_adapter: QwenRotaryAdapter,
@@ -529,8 +529,6 @@ def _prepare_sample(
     tuple[CacheLayer, ...],
     tuple[CacheLayer, ...],
     tuple[CacheLayer, ...],
-    Any,
-    Any,
     Any,
 ]:
     import torch
@@ -560,8 +558,57 @@ def _prepare_sample(
         source, artifact, positions=positions, target_rope=target_adapter
     )
     native = _target_post_rope_cache(target_content, target_adapter, positions)
+    return source, ridge, native, target_boundary
+
+
+def _prepare_sample(
+    config: ExperimentConfig,
+    artifact: Any,
+    target_adapter: QwenRotaryAdapter,
+    index: int,
+) -> tuple[
+    tuple[CacheLayer, ...],
+    tuple[CacheLayer, ...],
+    tuple[CacheLayer, ...],
+    Any,
+    Any,
+    Any,
+]:
+    source, ridge, native, target_boundary = _prepare_cache_sample(
+        config, artifact, target_adapter, index
+    )
     teacher_logits, teacher_tokens = _load_teacher(config, index, config.device)
     return source, ridge, native, target_boundary, teacher_logits, teacher_tokens
+
+
+def cache_reconstruction_loss(
+    candidate: Sequence[CacheLayer], native: Sequence[CacheLayer]
+) -> tuple[Any, dict[str, float]]:
+    """Scale-invariant target-cache loss used when a 70B teacher cannot be resident."""
+
+    import torch
+
+    key_terms = []
+    value_terms = []
+    for candidate_layer, native_layer in zip(candidate, native, strict=True):
+        native_key = native_layer.keys.float()
+        native_value = native_layer.values.float()
+        key_terms.append(
+            torch.nn.functional.mse_loss(candidate_layer.keys.float(), native_key)
+            / native_key.square().mean().clamp_min(1e-8)
+        )
+        value_terms.append(
+            torch.nn.functional.mse_loss(candidate_layer.values.float(), native_value)
+            / native_value.square().mean().clamp_min(1e-8)
+        )
+    key_loss = torch.stack(key_terms).mean()
+    value_loss = torch.stack(value_terms).mean()
+    loss = 0.5 * (key_loss + value_loss)
+    return loss, {
+        "loss": float(loss.detach().cpu()),
+        "normalized_key_mse": float(key_loss.detach().cpu()),
+        "normalized_value_mse": float(value_loss.detach().cpu()),
+    }
 
 
 def _candidate_cache(
@@ -588,11 +635,16 @@ def _candidate_cache(
     )
 
 
-def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
+def train_and_evaluate(
+    config: ExperimentConfig, *, objective: str = "teacher_kl"
+) -> dict[str, object]:
     import torch
     import transformers
 
     config.validate()
+    if objective not in {"teacher_kl", "cache_reconstruction"}:
+        raise ValueError(f"unsupported objective: {objective}")
+    uses_teacher = objective == "teacher_kl"
     _install_awq_transformers_compat()
     random.seed(config.seed)
     torch.manual_seed(config.seed)
@@ -600,11 +652,13 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
     config.output_dir.mkdir(parents=True, exist_ok=True)
     atomic_json(
         config.output_dir / "config.json",
-        {**config_payload(config), **residual_spec()},
+        {**config_payload(config), **residual_spec(), "objective": objective},
     )
-    teacher_manifest = json.loads((config.teacher_dir / "manifest.json").read_text())
-    if teacher_manifest["indices"] != [0, 383]:
-        raise ValueError("teacher manifest must contain only samples 0-383")
+    teacher_manifest_path = config.teacher_dir / "manifest.json"
+    if uses_teacher:
+        teacher_manifest = json.loads(teacher_manifest_path.read_text())
+        if teacher_manifest["indices"] != [0, 383]:
+            raise ValueError("teacher manifest must contain only samples 0-383")
     progress(3, "loading frozen Ultravox 8B and ridge mapper")
     model = transformers.AutoModel.from_pretrained(
         str(config.campaign_root / "patched-8b"),
@@ -642,29 +696,32 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
         "native_8b_anchor_weight": config.native_anchor_weight,
         "residual_scale": config.residual_scale,
         "seed": config.seed,
+        "objective": objective,
     }
+    sample_manifest = {
+        "train": list(TRAIN_INDICES),
+        "validation": list(VALIDATION_INDICES),
+        "forbidden_final": [384, 454],
+        "mapper_sha256": sha256(config.mapper_path),
+        "mapper_digest": artifact.digest(),
+        "objective": objective,
+    }
+    if uses_teacher:
+        sample_manifest["teacher_manifest_sha256"] = sha256(teacher_manifest_path)
     atomic_json(
         config.output_dir / "sample_manifest.json",
-        {
-            "train": list(TRAIN_INDICES),
-            "validation": list(VALIDATION_INDICES),
-            "forbidden_final": [384, 454],
-            "teacher_manifest_sha256": sha256(config.teacher_dir / "manifest.json"),
-            "mapper_sha256": sha256(config.mapper_path),
-            "mapper_digest": artifact.digest(),
-        },
+        sample_manifest,
     )
     # Exact-zero identity is checked on an actual training cache before any update.
-    source, ridge, native, boundary, teacher_logits, teacher_tokens = _prepare_sample(
-        config, artifact, adapter, TRAIN_INDICES[0]
-    )
+    cache_sample = _prepare_cache_sample(config, artifact, adapter, TRAIN_INDICES[0])
+    source, ridge, native, boundary = cache_sample
     candidate = _candidate_cache(source, ridge, residual, artifact, adapter)
     for base_layer, candidate_layer in zip(ridge, candidate, strict=True):
         if not torch.equal(base_layer.keys, candidate_layer.keys) or not torch.equal(
             base_layer.values, candidate_layer.values
         ):
             raise AssertionError("exact-zero gated residual does not reproduce ridge")
-    del source, ridge, native, boundary, teacher_logits, teacher_tokens, candidate
+    del source, ridge, native, boundary, candidate, cache_sample
     torch.cuda.empty_cache()
 
     order = list(TRAIN_INDICES)
@@ -674,31 +731,35 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
         metrics_path.unlink()
     for step in range(1, config.steps + 1):
         index = order[(step - 1) % len(order)]
-        source, ridge, native, boundary, teacher_logits, teacher_tokens = (
-            _prepare_sample(config, artifact, adapter, index)
+        source, ridge, native, boundary = _prepare_cache_sample(
+            config, artifact, adapter, index
         )
         candidate = _candidate_cache(source, ridge, residual, artifact, adapter)
         optimizer.zero_grad(set_to_none=True)
-        candidate_logits = _forced_logits(
-            target_model,
-            candidate,
-            boundary,
-            teacher_tokens,
-            requires_grad=True,
-        )
-        native_logits = _forced_logits(
-            target_model,
-            native,
-            boundary,
-            teacher_tokens,
-            requires_grad=False,
-        )
-        loss, terms = source_teacher_objective_loss(
-            candidate_logits=candidate_logits.float(),
-            source_teacher_logits=teacher_logits.float(),
-            native_8b_logits=native_logits.float(),
-            native_8b_anchor_weight=config.native_anchor_weight,
-        )
+        if uses_teacher:
+            teacher_logits, teacher_tokens = _load_teacher(config, index, config.device)
+            candidate_logits = _forced_logits(
+                target_model,
+                candidate,
+                boundary,
+                teacher_tokens,
+                requires_grad=True,
+            )
+            native_logits = _forced_logits(
+                target_model,
+                native,
+                boundary,
+                teacher_tokens,
+                requires_grad=False,
+            )
+            loss, terms = source_teacher_objective_loss(
+                candidate_logits=candidate_logits.float(),
+                source_teacher_logits=teacher_logits.float(),
+                native_8b_logits=native_logits.float(),
+                native_8b_anchor_weight=config.native_anchor_weight,
+            )
+        else:
+            loss, terms = cache_reconstruction_loss(candidate, native)
         loss.backward()
         gradient_norm = float(
             torch.nn.utils.clip_grad_norm_(residual.parameters(), 1.0).item()
@@ -715,17 +776,9 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
             **terms,
         }
         append_jsonl(metrics_path, row)
-        del (
-            source,
-            ridge,
-            native,
-            candidate,
-            candidate_logits,
-            native_logits,
-            teacher_logits,
-            teacher_tokens,
-            loss,
-        )
+        del source, ridge, native, candidate, loss
+        if uses_teacher:
+            del candidate_logits, native_logits, teacher_logits, teacher_tokens
         torch.cuda.empty_cache()
         if step % 5 == 0 or step == config.steps:
             progress(
@@ -745,10 +798,12 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
         feature_mode=FEATURE_MODE,
         mapper_path=str(config.mapper_path),
         mapper_digest=artifact.digest(),
-        source_device="frozen_teacher_artifacts",
+        source_device=(
+            "frozen_teacher_artifacts" if uses_teacher else "existing_content_caches"
+        ),
         target_device=config.device,
         training_config=training_config,
-        objective="source_32b_teacher_kl",
+        objective=objective,
         source_teacher_pin=SOURCE_PIN,
         target_decoder_pin=TARGET_PIN,
         native_8b_anchor_weight=config.native_anchor_weight,
@@ -758,32 +813,69 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
     validation_rows = []
     progress(62, "evaluating frozen validation indices 320-383")
     for ordinal, index in enumerate(VALIDATION_INDICES):
-        source, ridge, native, boundary, teacher_logits, teacher_tokens = (
-            _prepare_sample(config, artifact, adapter, index)
+        source, ridge, native, boundary = _prepare_cache_sample(
+            config, artifact, adapter, index
         )
         candidate = _candidate_cache(source, ridge, residual, artifact, adapter)
-        with torch.no_grad():
-            residual_logits = _forced_logits(
-                target_model, candidate, boundary, teacher_tokens, requires_grad=False
-            )
-            ridge_logits = _forced_logits(
-                target_model, ridge, boundary, teacher_tokens, requires_grad=False
-            )
-            native_logits = _forced_logits(
-                target_model, native, boundary, teacher_tokens, requires_grad=False
-            )
-            _, residual_terms = source_teacher_objective_loss(
-                candidate_logits=residual_logits.float(),
-                source_teacher_logits=teacher_logits.float(),
-                native_8b_logits=native_logits.float(),
-                native_8b_anchor_weight=config.native_anchor_weight,
-            )
-            ridge_teacher_kl, _ = source_teacher_objective_loss(
-                candidate_logits=ridge_logits.float(),
-                source_teacher_logits=teacher_logits.float(),
-                native_8b_logits=native_logits.float(),
-                native_8b_anchor_weight=0.0,
-            )
+        if uses_teacher:
+            teacher_logits, teacher_tokens = _load_teacher(config, index, config.device)
+            with torch.no_grad():
+                residual_logits = _forced_logits(
+                    target_model,
+                    candidate,
+                    boundary,
+                    teacher_tokens,
+                    requires_grad=False,
+                )
+                ridge_logits = _forced_logits(
+                    target_model,
+                    ridge,
+                    boundary,
+                    teacher_tokens,
+                    requires_grad=False,
+                )
+                native_logits = _forced_logits(
+                    target_model,
+                    native,
+                    boundary,
+                    teacher_tokens,
+                    requires_grad=False,
+                )
+                _, residual_terms = source_teacher_objective_loss(
+                    candidate_logits=residual_logits.float(),
+                    source_teacher_logits=teacher_logits.float(),
+                    native_8b_logits=native_logits.float(),
+                    native_8b_anchor_weight=config.native_anchor_weight,
+                )
+                ridge_teacher_kl, _ = source_teacher_objective_loss(
+                    candidate_logits=ridge_logits.float(),
+                    source_teacher_logits=teacher_logits.float(),
+                    native_8b_logits=native_logits.float(),
+                    native_8b_anchor_weight=0.0,
+                )
+            objective_metrics = {
+                "residual_source_teacher_kl": residual_terms["source_teacher_kl"],
+                "residual_native_8b_anchor_kl": residual_terms["native_8b_anchor_kl"],
+                "ridge_source_teacher_kl": float(ridge_teacher_kl.cpu()),
+            }
+        else:
+            with torch.no_grad():
+                _, residual_reconstruction = cache_reconstruction_loss(
+                    candidate, native
+                )
+                _, ridge_reconstruction = cache_reconstruction_loss(ridge, native)
+            objective_metrics = {
+                "residual_normalized_key_mse": residual_reconstruction[
+                    "normalized_key_mse"
+                ],
+                "residual_normalized_value_mse": residual_reconstruction[
+                    "normalized_value_mse"
+                ],
+                "ridge_normalized_key_mse": ridge_reconstruction["normalized_key_mse"],
+                "ridge_normalized_value_mse": ridge_reconstruction[
+                    "normalized_value_mse"
+                ],
+            }
         ridge_tokens = _greedy_tokens(
             target_model,
             ridge,
@@ -815,12 +907,12 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
                 "residual_output": residual_output,
                 "residual_predicted": _extract_choice(residual_output),
                 "residual_correct": _extract_choice(residual_output) == reference,
-                "residual_source_teacher_kl": residual_terms["source_teacher_kl"],
-                "residual_native_8b_anchor_kl": residual_terms["native_8b_anchor_kl"],
-                "ridge_source_teacher_kl": float(ridge_teacher_kl.cpu()),
+                **objective_metrics,
             }
         )
-        del source, ridge, native, candidate, teacher_logits, teacher_tokens
+        del source, ridge, native, candidate
+        if uses_teacher:
+            del teacher_logits, teacher_tokens
         torch.cuda.empty_cache()
         if ordinal % 4 == 0 or ordinal + 1 == len(VALIDATION_INDICES):
             progress(
@@ -854,20 +946,32 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
         "residual_correct": sum(row["residual_correct"] for row in validation_rows),
         "residual_accuracy": sum(row["residual_correct"] for row in validation_rows)
         / count,
-        "mean_ridge_source_teacher_kl": sum(
-            row["ridge_source_teacher_kl"] for row in validation_rows
-        )
-        / count,
-        "mean_residual_source_teacher_kl": sum(
-            row["residual_source_teacher_kl"] for row in validation_rows
-        )
-        / count,
-        "mean_residual_native_8b_anchor_kl": sum(
-            row["residual_native_8b_anchor_kl"] for row in validation_rows
-        )
-        / count,
         "rows": validation_rows,
     }
+    if uses_teacher:
+        result.update(
+            {
+                "mean_ridge_source_teacher_kl": sum(
+                    row["ridge_source_teacher_kl"] for row in validation_rows
+                )
+                / count,
+                "mean_residual_source_teacher_kl": sum(
+                    row["residual_source_teacher_kl"] for row in validation_rows
+                )
+                / count,
+                "mean_residual_native_8b_anchor_kl": sum(
+                    row["residual_native_8b_anchor_kl"] for row in validation_rows
+                )
+                / count,
+            }
+        )
+    else:
+        for prefix in ("ridge", "residual"):
+            for kind in ("key", "value"):
+                field = f"{prefix}_normalized_{kind}_mse"
+                result[f"mean_{field}"] = (
+                    sum(row[field] for row in validation_rows) / count
+                )
     atomic_json(config.output_dir / "validation.json", result)
     progress(
         100,
@@ -880,7 +984,10 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     root = Path.home() / "ultravox_campaign"
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("capture-teacher", "train-eval"))
+    parser.add_argument(
+        "phase",
+        choices=("capture-teacher", "train-eval", "train-reconstruction-eval"),
+    )
     parser.add_argument("--campaign-root", type=Path, default=root)
     parser.add_argument(
         "--output-dir",
@@ -930,6 +1037,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     config.validate()
     if args.phase == "capture-teacher":
         capture_teacher(config)
+    elif args.phase == "train-reconstruction-eval":
+        train_and_evaluate(config, objective="cache_reconstruction")
     else:
         train_and_evaluate(config)
 
