@@ -558,3 +558,25 @@ A target-only numerical control found an additional acceptance caveat: one-shot 
 Qwen3-4B was also tested as a faster, shape-compatible source for Qwen3-8B: both have 36 layers, eight KV heads, and 128-dimensional heads. Direct 4B cache transfer was far worse, with 0/4 exact mapped continuations; only a complete target prefill restored exact output. The pair is rejected without co-training.
 
 The causal conclusion is now specific: transfer mechanics are exact; ordinary speculation succeeds because the 8B draft only proposes while a native target cache remains authoritative; mapped speculation fails because independently computed source values are not the target's sufficient state, their errors are distributed across target depth, and small state differences compound after decoding begins. Post-hoc affine, ridge, nonlinear, layer, and suffix repairs have not made an independently trained source cache authoritative. The remaining credible exact path is a co-designed shared-trunk/early-exit target, where the draft computes target-identical lower-layer KV and the full model computes only the missing upper layers.
+
+### 2026-08-30 15:30 PDT: raw and learned early exits localize the remaining proposal problem
+
+The shared-trunk branch used frozen Qwen3-8B as an executable architectural proxy. Every exit reused the target's exact first 35 of 36 layers, so all lower-layer KV was target-identical rather than mapped approximately. A raw logit-lens exit after layer 35 achieved only **82.03%** top-1 agreement in the original four-prompt forced diagnostic. A rank-512 hidden-state adapter raised held-out hidden cosine from 0.7366 to 0.9763 but reached only **73.97%** top-1. Direct token supervision with a rank-1,024 residual exit improved a disjoint 2,048-token heldout split from 66.70% to **82.23%** top-1.
+
+A larger contextual exit with 512 training, 64 validation, and 64 heldout FineWeb documents reached **85.08%** held-out top-1 over 4,096 tokens. A RoPE-aware rank-1,024 attention/GLU exit trained on 1,024 documents improved that to **86.11%**, still below the declared 90% promotion gate. These failures show that exact lower KV alone is not enough: the draft exit also needs a high-agreement approximation to the omitted target computation.
+
+### 2026-08-30 15:37 PDT: exact target MLP exit clears the 90% quality gate
+
+A component ablation on a fresh 64-document, 4,096-token split identified a much stronger exit. Using the target's final-layer MLP but skipping its final self-attention produced **91.82%** target top-1 agreement. The raw layer-35 exit was 67.04%, attention-only was 73.93%, and the complete final layer reconstructed the normal target at 100%. Fixed weight-norm pruning of the MLP did not retain the gain: even 75% of channels reached only 74.22%, so the useful signal is distributed across the final MLP.
+
+Because that split selected the architecture, a second fixed-architecture confirmation was run once on 256 new FineWeb documents at offset 36,000. It reproduced **14,973/16,384 = 91.39%** target top-1 agreement, independently clearing the 90% gate. A separately trained 4,096-wide compact MLP reached only 88.21%, so the runtime result retains the exact 12,288-wide target MLP.
+
+This is the first branch to meet and independently confirm the requested proposal-agreement threshold without replacing the verifier's authoritative state. It is not an independently trained 8B-to-32B cache mapper. It is a co-designed shared-trunk result, which is the architecture implied by the earlier sufficiency failure.
+
+### 2026-08-30 15:42 PDT: real two-GPU shared-trunk speculation is exact and conditionally faster
+
+The MLP-only exit was integrated into an actual two-GPU speculative decoder. GPU 0 prefills and decodes the exact first 35 target layers, then transfers their hidden states to GPU 1. GPU 1 constructs and retains only the omitted final layer's authoritative KV cache and verifies proposal blocks in one causal forward. Rejections crop both caches and replay the target correction. Only verifier-approved tokens are committed.
+
+In the final k=4 run, all **8/8** generated sequences exactly matched native greedy Qwen3-8B. Draft acceptance was **204/224 = 91.07%**. On the two prompts with no rejection, total latency improved from 632.4 to 612.2 ms (**1.033x**) and from 629.9 to 610.9 ms (**1.031x**). The two harder prompts were 10.5-11.9% slower, so the four-prompt geometric-mean speedup was only **0.961x** and the median was **0.963x**. This is a successful exact transferred-state/speculative proof and a small conditional speed win, not an aggregate production win.
+
+Proposal-width and bonus-token ablations confirmed the systems boundary. With target bonus tokens enabled, k=2/k=4/k=8/k=16 achieved 91.30%/91.07%/69.87%/58.59% aggregate acceptance; every one of 32 measured speculative runs was native-exact. k=4 was best. Suppressing bonus tokens reduced rather than improved performance because it required more verifier calls. The next production step is an engine-fused shared-trunk scheduler plus confidence routing, not another independent-cache ridge sweep.

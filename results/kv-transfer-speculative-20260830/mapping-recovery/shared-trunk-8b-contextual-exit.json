@@ -1,0 +1,75 @@
+{
+  "format": "shared-trunk-contextual-exit-v1",
+  "model": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "dataset": "HuggingFaceFW/fineweb-edu/sample-10BT",
+  "dataset_revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "offset_start": 31000,
+  "offset_end_exclusive": 31640,
+  "split_by_document": {
+    "train": 512,
+    "validation": 64,
+    "heldout": 64
+  },
+  "sequence_tokens": 64,
+  "cut_layers": 35,
+  "rank": 512,
+  "attention_heads": 8,
+  "teacher_topk": 32,
+  "temperature": 2.0,
+  "best_validation_top1": 0.849609375,
+  "heldout_tokens": 4096,
+  "heldout_baseline_top1": 0.675537109375,
+  "heldout_adapted_top1": 0.850830078125,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.6679299133829772,
+      "validation_baseline_top1": 0.695556640625,
+      "validation_adapted_top1": 0.842529296875
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.5871838440652937,
+      "validation_baseline_top1": 0.695556640625,
+      "validation_adapted_top1": 0.8486328125
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5416955160908401,
+      "validation_baseline_top1": 0.695556640625,
+      "validation_adapted_top1": 0.8466796875
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5020747506059706,
+      "validation_baseline_top1": 0.695556640625,
+      "validation_adapted_top1": 0.849609375
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.46623444254510105,
+      "validation_baseline_top1": 0.695556640625,
+      "validation_adapted_top1": 0.84716796875
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4363412100356072,
+      "validation_baseline_top1": 0.695556640625,
+      "validation_adapted_top1": 0.836181640625
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.40861702035181224,
+      "validation_baseline_top1": 0.695556640625,
+      "validation_adapted_top1": 0.847412109375
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.3823133714031428,
+      "validation_baseline_top1": 0.695556640625,
+      "validation_adapted_top1": 0.841796875
+    }
+  ],
+  "checkpoint": "results/kv-transfer-speculative-20260830/mapping-recovery/shared-trunk-8b-contextual-exit.pt"
+}

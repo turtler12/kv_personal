@@ -1,0 +1,81 @@
+{
+  "format": "shared-trunk-rope-exit-v1",
+  "model": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "dataset": "HuggingFaceFW/fineweb-edu/sample-10BT",
+  "dataset_revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "offset_start": 32000,
+  "offset_end_exclusive": 33152,
+  "split_by_document": {
+    "train": 1024,
+    "validation": 64,
+    "heldout": 64
+  },
+  "sequence_tokens": 64,
+  "cut_layers": 35,
+  "rank": 1024,
+  "attention_heads": 8,
+  "teacher_topk": 32,
+  "temperature": 2.0,
+  "best_validation_top1": 0.85498046875,
+  "heldout_tokens": 4096,
+  "heldout_baseline_top1": 0.693115234375,
+  "heldout_adapted_top1": 0.861083984375,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.681725587695837,
+      "validation_baseline_top1": 0.68017578125,
+      "validation_adapted_top1": 0.8447265625
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.5716989310458302,
+      "validation_baseline_top1": 0.68017578125,
+      "validation_adapted_top1": 0.853515625
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.517748991784174,
+      "validation_baseline_top1": 0.68017578125,
+      "validation_adapted_top1": 0.85205078125
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.4846200802712701,
+      "validation_baseline_top1": 0.68017578125,
+      "validation_adapted_top1": 0.852783203125
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4535912530263886,
+      "validation_baseline_top1": 0.68017578125,
+      "validation_adapted_top1": 0.85498046875
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.42547276109689847,
+      "validation_baseline_top1": 0.68017578125,
+      "validation_adapted_top1": 0.849609375
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.4026880708115641,
+      "validation_baseline_top1": 0.68017578125,
+      "validation_adapted_top1": 0.852294921875
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.3830135154421441,
+      "validation_baseline_top1": 0.68017578125,
+      "validation_adapted_top1": 0.853759765625
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.3661818460095674,
+      "validation_baseline_top1": 0.68017578125,
+      "validation_adapted_top1": 0.854736328125
+    }
+  ],
+  "checkpoint": "results/kv-transfer-speculative-20260830/mapping-recovery/shared-trunk-8b-rope-exit.pt"
+}

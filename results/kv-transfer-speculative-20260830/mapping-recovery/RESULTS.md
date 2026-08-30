@@ -2,7 +2,7 @@
 
 ## Verdict
 
-The quality loss was localized, but the independent-model mapping is not yet a production success. Exact same-checkpoint cache transfer works. Ordinary speculative decoding works because the native target cache remains authoritative. Replacing it with a mapped cache fails because value-state errors are distributed across layers and compound during autoregressive decoding.
+The quality loss was localized. Independent-model mapping is not a production success, but the shared-trunk replacement is now an exact working proof. Exact same-checkpoint cache transfer works. Ordinary speculative decoding works because the native target cache remains authoritative. Replacing it with an independently mapped cache fails because value-state errors are distributed across layers and compound during autoregressive decoding. Reusing target-identical lower layers and verifying only the omitted upper layer avoids that failure.
 
 ## Causal findings
 
@@ -20,6 +20,11 @@ The quality loss was localized, but the independent-model mapping is not yet a p
 | Integrated repaired mapped-target greedy | 0/1 native-exact; common prefix 19/32 | Remaining failure is in mapped state, not only speculation |
 | Ordinary exact-cache speculation | 3/3 native-exact; 93/96 accepted | Speculative algorithm works with authoritative cache |
 | Qwen3-4B cache into shape-compatible Qwen3-8B | 0/4 exact | Geometry alone does not create compatible state |
+| Shared first 35/36 layers, raw early exit | 82.03% forced top-1 | Exact lower KV does not guarantee a strong proposer |
+| RoPE-aware learned contextual exit | 86.11% held-out top-1 over 4,096 tokens | More data/context helps but misses 90% |
+| Shared trunk + exact final MLP, skip final attention | 91.82% selection; **91.39% independent confirmation over 16,384 tokens** | Clears the proposal-quality gate |
+| Trained one-third-width compact final MLP | 88.21% held-out top-1 | Cheaper exit does not clear 90% |
+| Real two-GPU shared-trunk speculation, k=4 | 204/224 accepted; 8/8 native-exact | Exact speculative integration succeeds |
 
 ## Why ordinary speculation succeeds
 
@@ -33,9 +38,11 @@ The mapped verifier is a different state, even when tensor cosine is high. On di
 
 On the 2,315-token Qwen3-8B FP8→BF16 control, median total latency was 703.7 ms for native BF16 and 2,432.1 ms for repaired mapped speculation. The eager FP8 runtime and Python verification loop make this control unsuitable as a speed path. The experiment establishes causality, not a serving win.
 
+The final shared-trunk k=4 path was 1.033x and 1.031x faster on the two fully accepted prompts, but 0.894x and 0.895x on the two prompts with rejections. All 8 repetitions were native-exact and aggregate acceptance was 91.07%. The four-prompt geometric-mean native/speculative ratio was 0.961x, so the current Python implementation is conditionally faster but 3.9% slower overall.
+
 ## Next viable architecture
 
-Use a shared-trunk or early-exit model instead of mapping caches from independently trained models. The draft must compute target-identical lower-layer KV. The full target then reuses that exact state, computes only missing upper layers, and remains authoritative during speculative verification. This changes the problem from approximate state translation to exact state reuse.
+Use a shared-trunk or early-exit model instead of mapping caches from independently trained models. The draft must compute target-identical lower-layer KV. The full target then reuses that exact state, computes only missing upper layers, and remains authoritative during speculative verification. This changes the problem from approximate state translation to exact state reuse. The working 35/36-layer proof should next be fused into a serving engine and extended to a materially earlier exit; its one-layer omission is too small for a robust aggregate speedup.
 
 ## Raw evidence
 
@@ -48,3 +55,17 @@ Use a shared-trunk or early-exit model instead of mapping caches from independen
 - `fp8-bf16-8b-repair32-control.json`
 - `bf16-8b-prefill-chunking-control.json`
 - `4b-bf16-8b-causal-suffix-repair.json`
+- `shared-trunk-8b-early-exit-oracle.json`
+- `shared-trunk-8b-trained-exit.json`
+- `shared-trunk-8b-trained-exit-ce.json`
+- `shared-trunk-8b-contextual-exit.json`
+- `shared-trunk-8b-rope-exit.json`
+- `shared-trunk-8b-final-layer-ablation.json`
+- `shared-trunk-8b-compact-mlp-exit.json`
+- `shared-trunk-8b-mlp-exit-confirmation.json`
+- `shared-trunk-spec-matrix.json`
+- `shared-trunk-spec-no-bonus.json`
+- `shared-trunk-spec-final-k4.json`
+- `shared-trunk-summary.json`
+
+The original smoke and width-matrix writers predated the explicit `commit_bonus` field. Their proposal and verifier-call counts correspond to `commit_bonus=true`; the final k=4 artifact records that flag explicitly.

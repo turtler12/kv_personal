@@ -1,0 +1,72 @@
+{
+  "format": "shared-trunk-speculative-summary-v1",
+  "scope": "Qwen3-8B 35-of-36-layer shared-trunk architectural proof, not independent Qwen3-8B-to-32B mapping",
+  "quality": {
+    "rope_learned_exit_top1": 0.861083984375,
+    "proposal_acceptance": 0.9107142857142857,
+    "accepted": 204,
+    "proposed": 224,
+    "native_exact_runs": 8,
+    "total_runs": 8,
+    "mlp_only_exit_selection_top1": 0.918212890625,
+    "mlp_only_exit_confirmation_top1": 0.91387939453125,
+    "mlp_only_exit_confirmation_matched": 14973,
+    "mlp_only_exit_confirmation_tokens": 16384,
+    "compact_mlp_exit_top1": 0.882080078125
+  },
+  "performance": {
+    "per_prompt": [
+      {
+        "prompt_index": 0,
+        "native_median_ms": 632.4230135069229,
+        "shared_trunk_median_ms": 612.2425879875664,
+        "native_over_shared_trunk": 1.0329614860437744
+      },
+      {
+        "prompt_index": 1,
+        "native_median_ms": 629.8786230036058,
+        "shared_trunk_median_ms": 610.8771169965621,
+        "native_over_shared_trunk": 1.0311052836623942
+      },
+      {
+        "prompt_index": 2,
+        "native_median_ms": 626.3350604858715,
+        "shared_trunk_median_ms": 700.9726544783916,
+        "native_over_shared_trunk": 0.8935228164527195
+      },
+      {
+        "prompt_index": 3,
+        "native_median_ms": 694.3167574936524,
+        "shared_trunk_median_ms": 775.5688665201887,
+        "native_over_shared_trunk": 0.8952354683974137
+      }
+    ],
+    "median_paired_speedup": 0.963170376029904,
+    "geometric_mean_speedup": 0.9607436376998363,
+    "faster_prompts": 2
+  },
+  "artifacts": {
+    "shared-trunk-8b-final-layer-ablation.json": {
+      "sha256": "13129ec710f8f9574685aea7b36cffeb0fd7e8e43edbb266274bcd92db98716c"
+    },
+    "shared-trunk-8b-rope-exit.json": {
+      "sha256": "e6dfbf529382a86bd893274de4088bcc3b0368faf58824889b30447c63846e1b"
+    },
+    "shared-trunk-spec-final-k4.json": {
+      "sha256": "d0571cfca2577e832e8cd63823529873bb8640130ddf295b73a9cc426ce360bd"
+    },
+    "shared-trunk-spec-matrix.json": {
+      "sha256": "aedac354727276b3240a51b7297e8990df8e1149fd07497fc5f6f4473c650d9a"
+    },
+    "shared-trunk-spec-no-bonus.json": {
+      "sha256": "29bd2cdb686a119c65d20714966a03ef984ebfae06c368251a879e27b95ae7bc"
+    },
+    "shared-trunk-8b-mlp-exit-confirmation.json": {
+      "sha256": "66de7eeedc9b397dc1a48346b2f4aa2e5951773da5051388d10f72b6d89a352f"
+    },
+    "shared-trunk-8b-compact-mlp-exit.json": {
+      "sha256": "e44c4baa12fe18e27bc4643b81b11731ca152e4be6bf75d885c2c55270ffe02f"
+    }
+  },
+  "verdict": "Exact and above 90% acceptance, conditionally faster on 2/4 prompts, but slower in aggregate."
+}

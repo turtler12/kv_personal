@@ -1,0 +1,54 @@
+{
+  "format": "shared-trunk-compact-mlp-exit-v1",
+  "model": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "dataset_revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "offset_start": 34000,
+  "offset_end_exclusive": 35154,
+  "split_by_document": {
+    "train": 1024,
+    "validation": 64,
+    "heldout": 64
+  },
+  "sequence_tokens": 64,
+  "cut_layers": 35,
+  "teacher_mlp_width": 12288,
+  "compact_mlp_width": 4096,
+  "best_validation_top1": 0.880126953125,
+  "heldout_tokens": 4096,
+  "heldout_baseline_top1": 0.68310546875,
+  "heldout_adapted_top1": 0.882080078125,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.49440807435894385,
+      "validation_baseline": 0.68408203125,
+      "validation_adapted": 0.87548828125
+    },
+    {
+      "epoch": 1,
+      "loss": 0.36975407821591944,
+      "validation_baseline": 0.68408203125,
+      "validation_adapted": 0.880126953125
+    },
+    {
+      "epoch": 2,
+      "loss": 0.32391465693945065,
+      "validation_baseline": 0.68408203125,
+      "validation_adapted": 0.880126953125
+    },
+    {
+      "epoch": 3,
+      "loss": 0.29703673589392565,
+      "validation_baseline": 0.68408203125,
+      "validation_adapted": 0.878173828125
+    },
+    {
+      "epoch": 4,
+      "loss": 0.27784748253179714,
+      "validation_baseline": 0.68408203125,
+      "validation_adapted": 0.877685546875
+    }
+  ],
+  "checkpoint": "results/kv-transfer-speculative-20260830/mapping-recovery/shared-trunk-8b-compact-mlp-exit.pt"
+}

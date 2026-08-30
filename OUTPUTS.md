@@ -197,6 +197,12 @@ No tested variant met that inequality:
 - Learned target-KV conditioning recovered a small acceptance gain, but Python-level adapter and synchronization costs still exceeded the saved verifier work. Scaling from 64 to 256 on-policy trajectories improved held-out agreement but increased the real median overhead from 0.9% to 2.66%; confidence gating and k=4 did not reverse it.
 - Optimized conventional speculation won because vLLM fused scheduling and verification without inserting another online cache producer.
 
+## Shared-trunk recovery result
+
+The failure was not in cache transport. A same-checkpoint cross-GPU control transferred K/V with numerical cosine 1.0 and reproduced 32/32 continuation tokens. Quality was lost when an independently trained model's cache was treated as target state, especially through diffuse value-cache errors that compounded autoregressively.
+
+A co-designed shared-trunk path fixes that authority problem. In the Qwen3-8B proof, GPU 0 computed the exact first 35 target layers and GPU 1 retained the final target layer's cache. A fixed draft exit that skipped final attention but retained the final MLP achieved **14,973/16,384 = 91.39%** target-token agreement on a fresh 256-document confirmation run. Real k=4 speculative decoding accepted **204/224 proposals (91.07%)** and matched native output in **8/8 runs**. It was **1.031-1.033x faster** on the two rejection-free prompts, but the four-prompt geometric mean was **0.961x**. These are observed two-repetition, two-GPU latencies, so this is an exact, conditionally faster proof rather than an aggregate production win.
+
 ## Quality caveat
 
 “Exact” here means equality to the corresponding native greedy run in the same runtime. Custom Transformers block verification exposed BF16 numerical sensitivity on one arithmetic prompt at some proposal widths, so those arms are not claimed bitwise-equivalent to tokenwise Transformers generation. The final vLLM acceptance matrix was deterministic and exactly matched its native vLLM baseline on every prompt and repetition.
@@ -271,6 +277,7 @@ cd /home/ubuntu/kv_cache
 - `results/kv-transfer-speculative-20260830/learned/`: FineWeb, bounded-window, instruction-domain, and integrated learned-proposer evidence
 - `results/kv-transfer-speculative-20260830/learned/instruction-256/`: scaled 224-train/32-heldout training, evaluation, gating, k=2, and k=4 artifacts
 - `results/kv-transfer-speculative-20260830/high-fidelity/`: held-out cache-fidelity metrics, calibrated FP8/BF16 runtime, 14B speculative controls, partial-target control, and machine-readable `summary.json`
+- `results/kv-transfer-speculative-20260830/mapping-recovery/`: exact cache controls, K/V/layer/position localization, learned early exits, and the exact two-GPU shared-trunk speculative matrix
 - `results/kv-transfer-speculative-20260830/final_summary.json`: machine-readable aggregate verdict and primary metrics
 - `results/kv-transfer-speculative-20260830/upstream-matrix/`: Transformers assisted-generation baseline
 - `results/kv-transfer-speculative-20260830/final_comparison.svg`: final optimized comparison graph
