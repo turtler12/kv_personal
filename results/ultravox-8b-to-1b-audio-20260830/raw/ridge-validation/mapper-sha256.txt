@@ -1,0 +1,9 @@
+865f5a01dcc4e0fd88676bb3054d40515534ab1648d0ead323aef528ddf47e46  normalized-k1-ridge-1-train0-319-eval320-383.safetensors
+69400c32c5ff75979a20a2f9fa523f8dbb49f76f2995dc97140f7486cb52f1c4  normalized-k1-ridge-10-train0-319-eval320-383.safetensors
+b41f6ed5e2f24e6c83385166c68f0a73ecdfe9d9c95798423cafec71068160e2  normalized-k1-ridge-100-train0-319-eval320-383.safetensors
+259c627668da0e397e0d0317ad062834b5ee118ed2955bccce4e28fee1baee43  normalized-k2-ridge-1-train0-319-eval320-383.safetensors
+b98f861cbaa1ff743290e660fe932af0521a21c2e1b488579252755f01de5574  normalized-k2-ridge-10-train0-319-eval320-383.safetensors
+8794ad4077b2eae11747e55ffefe231a2cfa72220e5a817a85d771720a356e0d  normalized-k2-ridge-100-train0-319-eval320-383.safetensors
+5f5f01ece4a1dbe986cd5e1d754e1305193beb9dde56542fcd0706660546e5d6  normalized-k4-ridge-1-train0-319-eval320-383.safetensors
+a4450f3628b31f47aaf0209717bd14c10a40f3fee5a756293cc53e0a90282cfa  normalized-k4-ridge-10-train0-319-eval320-383.safetensors
+c6135892650859fad1428e83be5daf494268c4e5c1ab05c40de9089935154768  normalized-k4-ridge-100-train0-319-eval320-383.safetensors
