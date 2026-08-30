@@ -2,35 +2,84 @@
 
 Campaign: `ultravox-v05-70b-to-8b-audio-20260830`
 
-This directory stores immutable raw observations from the campaign protocol in
-`configs/kv-transfer/ultravox-70b-to-8b-audio-protocol.json`. Results remain
-provisional until a transferred-cache arm beats native 8B on untouched audio
-quality and retains at least 95% of native 8B decode-only throughput.
+Protocol: `configs/kv-transfer/ultravox-70b-to-8b-audio-protocol.json`
 
-## Completed observations
+## Result
 
-- A real pinned Ultravox 8B audio smoke run completed on an H100. It generated
-  `It seems like you're asking for a` from the one-second silence smoke input.
-- Source and target token vocabularies have the same SHA-256 digest, special
-  token IDs match, and the first real VoiceBench sample expands to identical
-  161-position input IDs and identical audio tensor geometry.
-- Native 8B scored 5/8, or 62.5%, on the initial pinned VoiceBench OpenBookQA
-  development slice. The individual transcripts, outputs, and timings are in
-  `raw/native-8b-openbookqa-dev.json`.
-- The first exact 8B cache reinjection run produced the same answer and EOS
-  token as native (`[32, 128009]`). Its harness incorrectly continued decoding
-  after EOS and therefore marked the full token list as unequal. The corrected
-  EOS-aware control is queued for rerun and this raw artifact is retained rather
-  than rewritten.
+The preregistered promotion criteria passed on pinned VoiceBench OpenBookQA audio.
+The mapper was selected using validation indices 320 through 383. Indices 384
+through 454 remained untouched until the final evaluation.
 
-## Important interpretation rules
+| Arm | Untouched heldout correct | Accuracy |
+|---|---:|---:|
+| Native Ultravox 8B | 49/71 | 69.0% |
+| 70B KV mapped into frozen 8B | 58/71 | **81.7%** |
+| Native Ultravox 70B | 64/71 | 90.1% |
 
-- The baseline's aggregate generation timing includes audio prefill and first
-  token work. It is not the preregistered decode-only TPS measurement.
-- Identical cache geometry and tokenizer positions establish compatibility only.
-  They do not establish useful 70B to 8B cache mapping.
-- The runtime uses pinned public BF16 mirrors because the available credential
-  cannot download Meta's gated files. Provenance is recorded in the raw model
-  manifests, but cryptographic identity to the gated originals is not claimed.
-- Mapper KL, MSE, or local cache reconstruction cannot promote an arm. Only
-  downstream held-out audio quality plus target-only decode TPS can do so.
+The transferred arm improved over native 8B by 12.7 percentage points. It fixed
+12 native errors and regressed 3 native successes. The one-sided exact paired
+McNemar/binomial p-value is 0.0176. A deterministic 50,000-draw paired bootstrap
+95% interval for the absolute gain is +2.8 to +22.5 points.
+
+The selected mapper uses the two nearest normalized-depth 70B layers for each 8B
+target layer, independently maps every K/V head with standardized ridge
+regression, and uses ridge lambda 10. It was fit on 320 audio prefixes. Selection
+validation was 56/64, or 87.5%, versus native 48/64, or 75.0%.
+
+## Decode throughput
+
+A paired H100 benchmark forced 128 generated tokens per trial for 12 trials after
+3 warmups. Both arms executed the same frozen 8B language model. Mapping was done
+before timing.
+
+| Arm | Median decode-only TPS | Relative to native |
+|---|---:|---:|
+| Native 8B cache | 66.54 | 100.0% |
+| Transferred 70B to 8B cache | 66.41 | **99.81%** |
+
+The paired median ratio was 99.85%, with a paired-bootstrap 95% interval of
+99.55% to 100.10%. This passes the protocol's 95% threshold. Cache mapping took
+0.273 seconds for the measured 161-position sample and is explicitly excluded
+from decode-only TPS.
+
+This result establishes a quality and decode-throughput win on this benchmark.
+It does not establish lower end-to-end latency because 70B audio prefill,
+transport, and the mapper must be included in an end-to-end deployment study.
+
+## Controls and compatibility
+
+- Exact native 8B cache slicing and reinjection preserved the full EOS-aware
+  greedy token sequence `[32, 128009]`.
+- Source and target vocabularies have the same SHA-256 digest, all relevant
+  special token IDs match, and aligned audio prompts have identical token and
+  audio geometry.
+- The nearest-layer no-fit control scored 0%, confirming that matching cache
+  tensor shapes alone is not useful transfer.
+- Content-space RoPE round trips and source/target boundary tokens were checked
+  per sample.
+- The 70B wrapper was patched fail-closed so Accelerate dispatches only its
+  nested Llama once. The immutable downloaded snapshot was not edited.
+
+## Reproducibility and artifacts
+
+- Runtime: 2 x NVIDIA H100 80 GB, PyTorch recorded in the raw TPS artifact,
+  `transformers==4.48.2`, `peft==0.11.1`.
+- Pinned wrapper and BF16 mirror revisions are in `raw/model_snapshots.json` and
+  `raw/patched_snapshots.json`.
+- `summary.json` is the machine-readable final report.
+- `heldout_quality.svg` and `decode_throughput.svg` are generated figures.
+- `raw/ridge-arms/` contains every mapper sweep result plus validation and final
+  per-example outputs.
+- `raw/artifact-manifest.json` contains SHA-256 hashes and sizes for all 930
+  retained cache and mapper tensors, totaling 44,090,937,472 bytes. The 44 GB of
+  tensors remain on the campaign host and are represented in Git by this full
+  manifest.
+- The selected mapper digest is
+  `d719e8874bb4f7b9be8660b8c383ca9a80b4b508ade72a31392e88ceabe5b7d6`.
+  Its file SHA-256 is
+  `c2d4ba9621edb62bb360aa111b8f344a0eb55834e4b9811768542dcf7d9ab0e8`.
+- Regenerate statistics and figures with `python3 analyze.py`.
+
+The public BF16 mirrors were required because the available credential could
+not download Meta's gated files. Provenance is pinned, but cryptographic identity
+to the gated originals is not claimed.

@@ -1,0 +1,83 @@
+{
+  "arm": "normalized-k1-ridge-0.01",
+  "eval_indices": [
+    6,
+    7
+  ],
+  "fit_seconds": 0.5208264880347997,
+  "heldout_accuracy": 0.5,
+  "mapper_digest": "ae973f2ada4720094b562190b698c0f81f2835cb819394e37794ee6916b37093",
+  "mapper_path": "/home/ubuntu/ultravox_campaign/ridge-arms/normalized-k1-ridge-0.01.safetensors",
+  "native_8b_heldout_accuracy": 0.5,
+  "results": [
+    {
+      "correct": false,
+      "decode_seconds": 0.2845520210103132,
+      "index": 6,
+      "mapping_seconds": 0.11332854500506073,
+      "native_8b_correct": false,
+      "native_8b_predicted": "C",
+      "output": "preferozener with turnersbonogeting in with theonur",
+      "predicted": null,
+      "prefix_positions": 150,
+      "reference": "D",
+      "token_ids": [
+        81160,
+        78,
+        5797,
+        261,
+        449,
+        2543,
+        388,
+        6098,
+        78,
+        456,
+        287,
+        304,
+        449,
+        279,
+        263,
+        324
+      ]
+    },
+    {
+      "correct": true,
+      "decode_seconds": 0.24659568403149024,
+      "index": 7,
+      "mapping_seconds": 0.07115917396731675,
+      "native_8b_correct": true,
+      "native_8b_predicted": "B",
+      "output": "ILequor *L*bxes b- bEre b or D",
+      "predicted": "B",
+      "prefix_positions": 162,
+      "reference": "B",
+      "token_ids": [
+        40,
+        2356,
+        447,
+        269,
+        353,
+        43,
+        34379,
+        90774,
+        293,
+        12,
+        293,
+        36,
+        265,
+        293,
+        477,
+        423
+      ]
+    }
+  ],
+  "train_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "training_positions": 993
+}

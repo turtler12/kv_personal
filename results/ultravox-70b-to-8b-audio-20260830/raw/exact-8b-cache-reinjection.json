@@ -7,25 +7,19 @@
     128
   ],
   "input_positions": 161,
-  "max_abs_logit_error": 0.15625,
-  "mean_abs_logit_error": 0.017455102875828743,
+  "max_abs_logit_error": 0.1328125,
+  "mean_abs_logit_error": 0.020108738914132118,
   "native_output": "A",
   "native_token_ids": [
     32,
     128009
   ],
   "reference": "A",
-  "reinjected_output": "Aassistant\n\nFog",
+  "reinjected_output": "A",
   "reinjected_token_ids": [
     32,
-    128009,
-    128006,
-    78191,
-    128007,
-    271,
-    37,
-    540
+    128009
   ],
   "sample_index": 0,
-  "tokens_exact_match": false
+  "tokens_exact_match": true
 }

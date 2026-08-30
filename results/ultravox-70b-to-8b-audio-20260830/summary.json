@@ -1,0 +1,65 @@
+{
+  "acceptance": {
+    "at_least_95_percent_native_decode_tps": true,
+    "quality_better_than_native_8b": true,
+    "quality_one_sided_p_below_0_05": true
+  },
+  "campaign": "ultravox-v05-70b-to-8b-audio-20260830",
+  "decode_throughput": {
+    "forced_tokens_per_trial": 128,
+    "mapping_seconds_excluded_from_tps": 0.27270623098593205,
+    "median_ratio_from_arm_medians": 0.9981432779492674,
+    "native_8b_median_tps": 66.5373736738668,
+    "paired_bootstrap_ratio_95ci": [
+      0.9955447608305974,
+      1.0010372375704137
+    ],
+    "paired_median_tps_ratio": 0.9985474024556729,
+    "transferred_median_tps": 66.41383226496869,
+    "trials": 12
+  },
+  "selected_mapper": {
+    "architecture": "normalized-depth two-source-layer per target layer ridge map",
+    "mapper_digest": "d719e8874bb4f7b9be8660b8c383ca9a80b4b508ade72a31392e88ceabe5b7d6",
+    "mapper_sha256": "c2d4ba9621edb62bb360aa111b8f344a0eb55834e4b9811768542dcf7d9ab0e8",
+    "ridge_lambda": 10,
+    "training_samples": 320
+  },
+  "selection_validation": {
+    "absolute_gain": 0.125,
+    "bootstrap_draws": 50000,
+    "bootstrap_seed": 20260830,
+    "count": 64,
+    "native_accuracy": 0.75,
+    "native_correct": 48,
+    "native_only_correct": 4,
+    "one_sided_exact_mcnemar_p": 0.0384063720703125,
+    "paired_bootstrap_absolute_gain_95ci": [
+      0.015625,
+      0.25
+    ],
+    "transfer_accuracy": 0.875,
+    "transfer_correct": 56,
+    "transfer_only_correct": 12
+  },
+  "status": "acceptance_criteria_met",
+  "untouched_heldout": {
+    "absolute_gain": 0.12676056338028174,
+    "bootstrap_draws": 50000,
+    "bootstrap_seed": 20260830,
+    "count": 71,
+    "native_accuracy": 0.6901408450704225,
+    "native_correct": 49,
+    "native_only_correct": 3,
+    "one_sided_exact_mcnemar_p": 0.017578125,
+    "paired_bootstrap_absolute_gain_95ci": [
+      0.028169014084507043,
+      0.22535211267605634
+    ],
+    "source_70b_accuracy": 0.9014084507042254,
+    "source_70b_correct": 64,
+    "transfer_accuracy": 0.8169014084507042,
+    "transfer_correct": 58,
+    "transfer_only_correct": 12
+  }
+}
