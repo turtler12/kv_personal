@@ -2,7 +2,7 @@
 
 ## Objective
 
-Test whether Qwen3-8B can bootstrap Qwen3-32B with a transferred approximate KV cache while exact speculative verification recovers Qwen3-32B behavior. The experiment separates provisional first-token latency from committed, target-quality latency.
+Find a real KV-cache-transfer plus speculative-decoding design that improves exact Qwen3-32B inference on two H100s. The campaign tests both 8B→32B target bootstrapping and the reverse 32B→8B draft bootstrapping path, while separating provisional latency from committed target-quality latency.
 
 ## Environment
 
@@ -258,4 +258,22 @@ Reran the production-oriented vLLM comparison with prefix caching disabled, targ
 
 All repetitions were deterministic and every speculative output exactly matched its native vLLM counterpart. Speculation improved total latency on three of four prompts. Median paired speedup was 1.235x, geometric-mean speedup was 1.207x, and the ratio of summed per-prompt medians was 1.182x. TTFT worsened on every prompt because both target and draft must prefill before a verified token can be emitted.
 
-Final research conclusion: optimized conventional speculation is useful for decode-heavy requests, but no tested online KV-transfer variant improves it. Raw cross-model ridge KV lacks fidelity; same-architecture quantized KV has high fidelity but costs too much to produce and move; exact revalidation compounds that cost. The next technically distinct research direction is a fused KV-conditioned proposer trained and scheduled inside the inference engine, not another raw-cache interpolation or Python-level verification loop.
+Interim research conclusion at this checkpoint: optimized conventional speculation is useful for decode-heavy requests, but no tested online KV-transfer variant improves it. Raw cross-model ridge KV lacks fidelity; same-architecture quantized KV has high fidelity but costs too much to produce and move; exact revalidation compounds that cost. The campaign continues with two technically distinct designs: reuse the exact target prompt cache through the serving engine, and use the exact target cache to eliminate the smaller draft model's duplicate prefill.
+
+### 2026-08-30 02:29 PDT: reverse transfer eliminates draft prefill but loses end to end
+
+Implemented the strongest direct use of the existing 32B→8B ridge mapper: prefill the exact 32B target once over `prompt[:-1]`, retain that authoritative cache for verification, copy and map it into the 8B draft cache, and consume the held-out boundary token in both models. This removes native 8B prompt prefill entirely and never treats the mapped cache as authoritative.
+
+The warmed k=2 matrix completed for four prompts and two repetitions each:
+
+| Arm | Median TTFT | Median total | Median TPS | Proposal acceptance | Strict native equality |
+|---|---:|---:|---:|---:|---:|
+| Native target | **36.80 ms** | **2184.25 ms** | **29.30** | n/a | 8/8 |
+| Independent 8B+32B speculation | 135.81 ms | 3378.14 ms | 18.95 | **75.5%** | 6/8 |
+| 32B-cache→mapped-8B draft | 206.76 ms | 3958.36 ms | 16.17 | 57.5% | 6/8 |
+
+Mapped drafting lost to ordinary speculation on all eight paired measurements. Its median paired speed was 0.824×, meaning 17.6% slower, and the long-prompt repetitions were roughly 6053 ms versus 4429 ms. Mapping plus transfer was only about 40 ms at the median, but the approximate 8B state reduced proposal acceptance from 75.5% to 57.5%, increasing verification, rollback, and state-sync work enough to dominate the saved 8B prefill.
+
+The two strict mismatches occurred identically in both speculative arms on the arithmetic prompt, at output token 14. This reproduces the known BF16 block-verification versus tokenwise near-tie issue rather than a new mapped-cache-only divergence. It still means neither custom k=2 arm passes the strict equality gate.
+
+Decision: the reverse raw-ridge path is falsified at k=2. Do not widen the block because acceptance already fell. A k=1 diagnostic can isolate numerical exactness, but it cannot rescue the observed performance deficit. The active experiment now tests exact target-cache reuse through vLLM's public `LMCacheConnectorV1`, combined with the already successful 8B k=2 speculative engine. Native+LMCache and speculation+LMCache are being measured separately against their cache-disabled counterparts. In parallel, a 4.72M-parameter zero-gated target-KV cross-attention proposer and pinned train/eval CLI were implemented for the next learned branch; no quality or speed claim will be made until it is trained and run on real captures.
