@@ -456,7 +456,7 @@ def _mapped_states(
     started = time.perf_counter()
     source_cache = _cache_to_device(draft_prefix.cache, target_device)
     if mapping_mode == "direct":
-        mapped = nearest_layer_copy(source_cache, len(mapper.layers))
+        mapped = nearest_layer_copy(source_cache, len(mapper.layer_maps))
     elif mapping_mode == "ridge":
         mapped = map_source_cache_to_target_cache(
             source_cache,
