@@ -17,6 +17,7 @@ from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import 
     VerificationBatch,
     _load_prompts,
     _synchronize_backend,
+    _with_prefill,
     apply_cache_calibration,
     greedy_accept,
     load_cache_calibration,
@@ -321,6 +322,28 @@ def test_terminal_block_skips_unobservable_cache_synchronization() -> None:
     assert result.correction_calls == 1
     assert draft.crop_calls == 0
     assert target.crop_calls == 0
+
+
+def test_with_prefill_preserves_verifier_efficiency_metrics() -> None:
+    draft = SequenceBackend(list(range(1, 8)))
+    target = SequenceBackend(list(range(1, 8)))
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=4,
+        proposal_length=2,
+        clock=StepClock(),
+    )
+
+    wrapped = _with_prefill(result, {"target_prefill_ms": 3.0}, 0.0)
+
+    assert wrapped.verifier_forward_calls == result.verifier_forward_calls
+    assert wrapped.authoritative_verifier_calls == result.authoritative_verifier_calls
+    assert wrapped.accepted_prefix_lengths == result.accepted_prefix_lengths
+    assert wrapped.committed_tokens_per_verifier_call == result.committed_tokens_per_verifier_call
+    assert wrapped.phase_timings_ms["target_prefill_ms"] == 3.0
 
 
 def test_eos_stops_native_generation() -> None:

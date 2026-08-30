@@ -20,7 +20,7 @@ import math
 import platform
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Protocol, Sequence
 
@@ -714,19 +714,13 @@ def _with_prefill(result: GenerationResult, timings: dict[str, float], prefill_s
     merged.update(result.phase_timings_ms)
     prefill_ms = sum(value for key, value in timings.items() if key.endswith("_ms"))
     total_ms = (time.perf_counter() - prefill_start) * 1000.0
-    return GenerationResult(
-        token_ids=result.token_ids,
+    return replace(
+        result,
         ttft_ms=prefill_ms + result.ttft_ms,
         total_latency_ms=total_ms,
         committed_tokens_per_second=(
             len(result.token_ids) / (total_ms / 1000.0) if total_ms > 0 else math.inf
         ),
-        draft_proposed=result.draft_proposed,
-        draft_accepted=result.draft_accepted,
-        draft_acceptance_rate=result.draft_acceptance_rate,
-        approximate_proposed=result.approximate_proposed,
-        approximate_accepted=result.approximate_accepted,
-        approximate_acceptance_rate=result.approximate_acceptance_rate,
         phase_timings_ms=merged,
     )
 
