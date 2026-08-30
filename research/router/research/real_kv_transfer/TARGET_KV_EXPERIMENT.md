@@ -1,7 +1,7 @@
 # Target-KV proposer real-data experiment
 
-The builder consumes the campaign's committed `sample_ids.json` token IDs and
-the remote `source/train` Qwen3-32B cache shards. It loads immutable Qwen3-32B
+The builder consumes the campaign's committed `sample_ids.json` selection token IDs and
+the matching remote `source/selection` Qwen3-32B cache shards. It loads immutable Qwen3-32B
 and Qwen3-0.6B revisions on separate devices, selects layers 20, 42, and 63,
 removes RoPE from keys at positions `offset + n * stride`, and writes one `.pt`
 per example plus combined, train, and held-out manifests. Per-example files let
@@ -12,9 +12,9 @@ From `research/kv-transfer`, on the two-H100 campaign host:
 ```bash
 uv run python -m router.research.real_kv_transfer.target_kv_bundle \
   --sample-ids ../../results/qwen3-8b-to-32b-20260819T030800Z/ridge/sample_ids.json \
-  --source-train-kv artifacts/qwen3-32b-to-8b-20260825T212500Z/source/train \
+  --source-train-kv artifacts/qwen3-32b-to-8b-20260825T212500Z-amended001/captures/source/selection \
   --output-dir artifacts/target-kv-proposer/bundles --teacher-device cuda:0 \
-  --draft-device cuda:1 --capture-stride 8 --heldout-count 1 --local-files-only
+  --draft-device cuda:1 --capture-stride 4 --heldout-count 4 --local-files-only
 
 uv run python -m router.research.real_kv_transfer.target_kv_proposer train \
   --bundle artifacts/target-kv-proposer/bundles \
