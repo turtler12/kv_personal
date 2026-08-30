@@ -1,0 +1,164 @@
+"""Build real-data bundles for the gated 0.6B target-KV proposer.
+
+The input cache is the 32B ``source/train`` sharded safetensors capture from the
+32B->8B campaign. It may contain all examples in its batch dimension, or one
+subdirectory per sample ID. Keys are treated as post-RoPE and are normalized
+with :class:`QwenRotaryAdapter` at the exact capture positions.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Sequence
+
+import torch
+
+from .cache_capture import load_cache_safetensors
+from .modeling import PinnedCheckpoint, QWEN3_0P6B, QwenRotaryAdapter, load_pinned_checkpoint
+
+QWEN3_32B = PinnedCheckpoint(
+    model_id="Qwen/Qwen3-32B",
+    revision="9216db5781bf21249d130ec9da846c4624c16137",
+    expected_layers=64,
+    expected_kv_heads=8,
+    expected_head_dim=128,
+)
+BUNDLE_FORMAT_VERSION = 2
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read_samples(path: Path) -> list[dict[str, Any]]:
+    raw = json.loads(path.read_text())
+    samples = raw.get("selection", raw)
+    if not isinstance(samples, list) or not samples:
+        raise ValueError("sample_ids.json must contain a non-empty selection list")
+    for sample in samples:
+        if not isinstance(sample.get("token_ids"), list) or not sample["token_ids"]:
+            raise ValueError("every selected sample must contain token_ids")
+    return samples
+
+
+def capture_positions(length: int, stride: int, offset: int = 0) -> torch.Tensor:
+    if stride <= 0 or offset < 0:
+        raise ValueError("stride must be positive and offset non-negative")
+    return torch.arange(offset, length, stride, dtype=torch.long)
+
+
+def _model_device(model: Any) -> torch.device:
+    return next(model.parameters()).device
+
+
+def _cache_for_example(cache_dir: Path, index: int, count: int) -> tuple[Any, ...]:
+    candidate = cache_dir / f"{index:05d}"
+    layers = load_cache_safetensors(candidate if candidate.is_dir() else cache_dir, expected_layers=64)
+    batch = layers[0].keys.shape[0]
+    if candidate.is_dir():
+        if batch != 1:
+            raise ValueError(f"per-example cache {candidate} must have batch size one")
+        return layers
+    if batch != count:
+        raise ValueError(f"cache batch {batch} does not match {count} selected samples")
+    from .cache_capture import CacheLayer
+    return tuple(CacheLayer(layer.keys[index:index + 1], layer.values[index:index + 1]) for layer in layers)
+
+
+def build_bundles(
+    *, sample_ids: Path, cache_dir: Path, output_dir: Path,
+    draft_device: str, teacher_device: str, selected_layers: Sequence[int],
+    capture_stride: int, capture_offset: int = 0, heldout_count: int = 1,
+    dtype: str = "bfloat16", local_files_only: bool = False,
+) -> dict[str, Any]:
+    """Capture immutable per-example bundles without retaining both LMs' outputs."""
+    samples = read_samples(sample_ids)
+    if not 0 < heldout_count < len(samples):
+        raise ValueError("heldout_count must leave at least one train example")
+    if not selected_layers or min(selected_layers) < 0 or max(selected_layers) >= 64:
+        raise ValueError("selected_layers must be valid Qwen3-32B layer indices")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    draft = load_pinned_checkpoint(QWEN3_0P6B, torch_dtype=dtype, device_map={"": draft_device}, local_files_only=local_files_only)
+    teacher = load_pinned_checkpoint(QWEN3_32B, torch_dtype=dtype, device_map={"": teacher_device}, local_files_only=local_files_only)
+    draft.model.eval().requires_grad_(False)
+    teacher.model.eval().requires_grad_(False)
+    rotary = QwenRotaryAdapter(teacher.model)
+    rows: list[dict[str, Any]] = []
+    with torch.inference_mode():
+        for index, sample in enumerate(samples):
+            token_ids = [int(x) for x in sample["token_ids"]]
+            positions = capture_positions(len(token_ids), capture_stride, capture_offset)
+            if not len(positions):
+                raise ValueError(f"sample {index} has no capture positions")
+            draft_tokens = torch.tensor([token_ids], device=_model_device(draft.model))
+            teacher_tokens = torch.tensor([token_ids], device=_model_device(teacher.model))
+            draft_out = draft.model(draft_tokens, output_hidden_states=True, use_cache=False, return_dict=True)
+            teacher_out = teacher.model(teacher_tokens, use_cache=False, return_dict=True)
+            cached = _cache_for_example(cache_dir, index, len(samples))
+            chosen = []
+            pos_teacher = positions.to(_model_device(teacher.model))
+            for layer_index in selected_layers:
+                keys = cached[layer_index].keys.to(_model_device(teacher.model))
+                values = cached[layer_index].values.to(_model_device(teacher.model))
+                # Captures can be full sequence or already stride sampled.
+                if keys.shape[2] == len(token_ids):
+                    keys, values = keys[:, :, pos_teacher, :], values[:, :, pos_teacher, :]
+                elif keys.shape[2] != len(positions):
+                    raise ValueError(f"layer {layer_index} sequence length is neither full nor stride sampled")
+                keys = rotary.strip_keys(keys, pos_teacher, layer_index)
+                chosen.append(torch.stack((keys, values), dim=1).cpu())
+            path = output_dir / f"example-{index:05d}.pt"
+            torch.save({
+                "draft_hidden": draft_out.hidden_states[-1][:, positions.to(draft_tokens.device), :].cpu(),
+                "target_kv": torch.stack(chosen, dim=1),
+                "teacher_logits": teacher_out.logits[:, positions.to(teacher_tokens.device), :].cpu(),
+                "block_mask": torch.ones(1, len(positions), dtype=torch.bool),
+                "sample_index": torch.tensor(index),
+                "capture_positions": positions,
+            }, path)
+            rows.append({"path": path.name, "sha256": _sha256(path), "sample_index": index,
+                         "exact_id": sample.get("exact_id"), "tokens": len(token_ids),
+                         "capture_positions": positions.tolist(),
+                         "split": "heldout" if index >= len(samples) - heldout_count else "train"})
+    manifest = {
+        "format_version": BUNDLE_FORMAT_VERSION, "rope_stripped": True,
+        "sample_ids": str(sample_ids), "sample_ids_sha256": _sha256(sample_ids),
+        "source_cache_dir": str(cache_dir), "capture_stride": capture_stride,
+        "capture_offset": capture_offset, "selected_target_layers": list(selected_layers),
+        "draft": {"model_id": QWEN3_0P6B.model_id, "revision": QWEN3_0P6B.revision, "device": draft_device},
+        "teacher": {"model_id": QWEN3_32B.model_id, "revision": QWEN3_32B.revision, "device": teacher_device},
+        "examples": rows,
+    }
+    (output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    for split in ("train", "heldout"):
+        split_manifest = {**manifest, "examples": [row for row in rows if row["split"] == split], "split": split}
+        (output_dir / f"{split}-manifest.json").write_text(json.dumps(split_manifest, indent=2, sort_keys=True) + "\n")
+    return manifest
+
+
+def cli(argv: Sequence[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--sample-ids", type=Path, required=True)
+    p.add_argument("--source-train-kv", type=Path, required=True)
+    p.add_argument("--output-dir", type=Path, required=True)
+    p.add_argument("--draft-device", default="cuda:1")
+    p.add_argument("--teacher-device", default="cuda:0")
+    p.add_argument("--selected-layers", default="20,42,63")
+    p.add_argument("--capture-stride", type=int, default=8)
+    p.add_argument("--capture-offset", type=int, default=0)
+    p.add_argument("--heldout-count", type=int, default=1)
+    p.add_argument("--dtype", default="bfloat16")
+    p.add_argument("--local-files-only", action="store_true")
+    a = p.parse_args(argv)
+    manifest = build_bundles(sample_ids=a.sample_ids, cache_dir=a.source_train_kv,
+        output_dir=a.output_dir, draft_device=a.draft_device, teacher_device=a.teacher_device,
+        selected_layers=tuple(int(x) for x in a.selected_layers.split(",")), capture_stride=a.capture_stride,
+        capture_offset=a.capture_offset, heldout_count=a.heldout_count, dtype=a.dtype,
+        local_files_only=a.local_files_only)
+    print(json.dumps({"manifest": str(a.output_dir / "manifest.json"), "examples": len(manifest["examples"])}))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(cli())

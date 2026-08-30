@@ -32,7 +32,7 @@ def inputs():
 
 def test_default_adapter_is_near_five_million_parameters() -> None:
     model = GatedTargetKVCrossAttention()
-    assert model.trainable_parameter_count == 4_718_601
+    assert model.trainable_parameter_count == 4_718_596
 
 
 def test_zero_gate_is_identity_and_branch_gets_gradient_after_gate_step() -> None:

@@ -41,7 +41,7 @@ class TargetKVProposerConfig:
     target_kv_width: int = 1024
     attention_size: int = 768
     num_attention_heads: int = 6
-    selected_target_layers: tuple[int, ...] = (8, 16, 24, 32, 40, 48, 56, 63)
+    selected_target_layers: tuple[int, ...] = (20, 42, 63)
     gate_init: float = 0.0
 
     def __post_init__(self) -> None:
@@ -215,11 +215,63 @@ def _load_bundle(path: Path, device: torch.device) -> dict[str, Tensor]:
     return {str(k): v for k, v in raw.items() if isinstance(v, Tensor)}
 
 
+def _bundle_rows(path: Path, split: str) -> tuple[Path, list[dict[str, Any]]]:
+    """Resolve either a legacy tensor file or a v2 bundle manifest."""
+    if path.is_file() and path.suffix == ".pt":
+        return path.parent, [{"path": path.name, "split": split}]
+    manifest_path = path / "manifest.json" if path.is_dir() else path
+    manifest = json.loads(manifest_path.read_text())
+    if manifest.get("format_version") != 2 or manifest.get("rope_stripped") is not True:
+        raise ValueError("bundle manifest must be rope-stripped format version 2")
+    rows = [row for row in manifest.get("examples", []) if row.get("split") == split]
+    if not rows:
+        raise ValueError(f"bundle manifest contains no {split} examples")
+    return manifest_path.parent, rows
+
+
+def _collate(paths: Sequence[Path], device: torch.device) -> dict[str, Tensor]:
+    """Load only one minibatch and pad variable capture lengths in host memory."""
+    items = [_load_bundle(path, torch.device("cpu")) for path in paths]
+    max_t = max(x["draft_hidden"].shape[1] for x in items)
+    max_s = max(x["target_kv"].shape[4] for x in items)
+    result: dict[str, list[Tensor]] = {"draft_hidden": [], "target_kv": [], "teacher_logits": [], "block_mask": [], "kv_mask": []}
+    for item in items:
+        t, s = item["draft_hidden"].shape[1], item["target_kv"].shape[4]
+        result["draft_hidden"].append(F.pad(item["draft_hidden"], (0, 0, 0, max_t - t)))
+        result["teacher_logits"].append(F.pad(item["teacher_logits"], (0, 0, 0, max_t - t)))
+        result["target_kv"].append(F.pad(item["target_kv"], (0, 0, 0, max_s - s)))
+        block = item.get("block_mask", torch.ones(1, t, dtype=torch.bool))
+        result["block_mask"].append(F.pad(block, (0, max_t - t)))
+        result["kv_mask"].append(F.pad(torch.ones(1, s, dtype=torch.bool), (0, max_s - s)))
+    return {key: torch.cat(value).to(device) for key, value in result.items()}
+
+
+def _evaluate_batches(adapter: nn.Module, lm_head: nn.Module, root: Path,
+                      rows: Sequence[Mapping[str, Any]], batch_size: int,
+                      device: torch.device) -> dict[str, float]:
+    totals: dict[str, float] = {}
+    count = 0
+    adapter.eval()
+    with torch.no_grad():
+        for start in range(0, len(rows), batch_size):
+            bundle = _collate([root / str(row["path"]) for row in rows[start:start + batch_size]], device)
+            baseline = lm_head(bundle["draft_hidden"])
+            adapted = lm_head(adapter(bundle["draft_hidden"], bundle["target_kv"], bundle["kv_mask"]))
+            _, base = blockwise_teacher_loss(baseline, bundle["teacher_logits"], block_mask=bundle["block_mask"])
+            _, post = blockwise_teacher_loss(adapted, bundle["teacher_logits"], block_mask=bundle["block_mask"])
+            n = len(rows[start:start + batch_size])
+            for prefix, metrics in (("baseline", base), ("adapted", post)):
+                for key in ("teacher_kl", "top1_agreement"):
+                    totals[f"{prefix}_{key}"] = totals.get(f"{prefix}_{key}", 0.0) + float(metrics[key]) * n
+            count += n
+    return {key: value / count for key, value in totals.items()}
+
+
 def cli(argv: Sequence[str] | None = None) -> int:
     """Small deterministic train/eval CLI for pinned tensor captures."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("train", "eval"))
-    parser.add_argument("--bundle", type=Path, required=True, help="Pinned .pt with draft_hidden, target_kv, teacher_logits")
+    parser.add_argument("--bundle", type=Path, required=True, help="Legacy .pt or v2 bundle directory/manifest")
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--assistant-model", default="Qwen/Qwen3-0.6B", help="Pinned HF ID or local path providing frozen lm_head")
     parser.add_argument("--assistant-revision", default="main")
@@ -230,10 +282,15 @@ def cli(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--steps", type=int, default=8)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--device", default="cpu")
-    parser.add_argument("--selected-layers", default="8,16,24,32,40,48,56,63")
+    parser.add_argument("--batch-size", type=int, default=1, help="Streamed examples per optimizer step")
+    parser.add_argument("--selected-layers", default="20,42,63")
     args = parser.parse_args(argv)
     device = torch.device(args.device)
-    bundle = _load_bundle(args.bundle, device)
+    if args.batch_size <= 0:
+        parser.error("--batch-size must be positive")
+    split = "train" if args.mode == "train" else "heldout"
+    root, rows = _bundle_rows(args.bundle, split)
+    first_bundle = _load_bundle(root / str(rows[0]["path"]), device)
     selected_layers = tuple(int(item) for item in args.selected_layers.split(","))
     _validate_capture_manifest(args.capture_manifest)
     if args.mode == "train":
@@ -244,22 +301,23 @@ def cli(argv: Sequence[str] | None = None) -> int:
         adapter.to(device)
     # A tiny bundled head permits offline CPU smoke tests. Real runs load the
     # pinned assistant's frozen tied head instead of copying it into artifacts.
-    if "lm_head_weight" in bundle:
-        lm_head = nn.Linear(bundle["lm_head_weight"].shape[1], bundle["lm_head_weight"].shape[0], bias=False, device=device, dtype=bundle["lm_head_weight"].dtype)
-        lm_head.weight.data.copy_(bundle["lm_head_weight"])
+    if "lm_head_weight" in first_bundle:
+        lm_head = nn.Linear(first_bundle["lm_head_weight"].shape[1], first_bundle["lm_head_weight"].shape[0], bias=False, device=device, dtype=first_bundle["lm_head_weight"].dtype)
+        lm_head.weight.data.copy_(first_bundle["lm_head_weight"])
     else:
         from transformers import AutoModelForCausalLM  # type: ignore
-        draft = AutoModelForCausalLM.from_pretrained(args.assistant_model, revision=args.assistant_revision, torch_dtype=bundle["draft_hidden"].dtype).to(device)
+        draft = AutoModelForCausalLM.from_pretrained(args.assistant_model, revision=args.assistant_revision, torch_dtype=first_bundle["draft_hidden"].dtype).to(device)
         lm_head = draft.get_output_embeddings()
     lm_head.requires_grad_(False)
     optimizer = torch.optim.AdamW(adapter.parameters(), lr=args.lr)
     adapter.train(args.mode == "train")
-    metrics: dict[str, Tensor] = {}
-    iterations = args.steps if args.mode == "train" else 1
-    for _ in range(iterations):
-        logits = lm_head(adapter(bundle["draft_hidden"], bundle["target_kv"], bundle.get("kv_mask")))
-        loss, metrics = blockwise_teacher_loss(logits, bundle["teacher_logits"], block_mask=bundle.get("block_mask"))
-        if args.mode == "train":
+    if args.mode == "train":
+        for step in range(args.steps):
+            start = (step * args.batch_size) % len(rows)
+            selected = [rows[(start + i) % len(rows)] for i in range(min(args.batch_size, len(rows)))]
+            bundle = _collate([root / str(row["path"]) for row in selected], device)
+            logits = lm_head(adapter(bundle["draft_hidden"], bundle["target_kv"], bundle["kv_mask"]))
+            loss, _ = blockwise_teacher_loss(logits, bundle["teacher_logits"], block_mask=bundle["block_mask"])
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             optimizer.step()
@@ -268,10 +326,15 @@ def cli(argv: Sequence[str] | None = None) -> int:
             "draft_model_id": args.assistant_model, "draft_revision": args.assistant_revision,
             "target_model_id": args.target_model, "target_revision": args.target_revision,
             "capture_manifest_hash": _sha256(args.capture_manifest), "data_manifest_hash": _sha256(args.data_manifest),
-            "bundle_sha256": _sha256(args.bundle), "objective": "blockwise_teacher_kl_plus_teacher_top1_ce",
+            "bundle_sha256": _sha256(args.bundle if args.bundle.is_file() else args.bundle / "manifest.json"), "objective": "blockwise_teacher_kl_plus_teacher_top1_ce",
             "selected_target_layers": list(selected_layers),
         })
-    print(json.dumps({k: float(v.cpu()) for k, v in metrics.items()}, sort_keys=True))
+    eval_split = "heldout" if not (args.bundle.is_file() and args.bundle.suffix == ".pt") else split
+    eval_root, eval_rows = _bundle_rows(args.bundle, eval_split)
+    metrics = _evaluate_batches(adapter, lm_head, eval_root, eval_rows, args.batch_size, device)
+    metrics["teacher_kl"] = metrics["adapted_teacher_kl"]
+    metrics["top1_agreement"] = metrics["adapted_top1_agreement"]
+    print(json.dumps(metrics, sort_keys=True))
     return 0
 
 
