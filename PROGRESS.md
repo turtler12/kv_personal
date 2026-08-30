@@ -277,3 +277,19 @@ Mapped drafting lost to ordinary speculation on all eight paired measurements. I
 The two strict mismatches occurred identically in both speculative arms on the arithmetic prompt, at output token 14. This reproduces the known BF16 block-verification versus tokenwise near-tie issue rather than a new mapped-cache-only divergence. It still means neither custom k=2 arm passes the strict equality gate.
 
 Decision: the reverse raw-ridge path is falsified at k=2. Do not widen the block because acceptance already fell. A k=1 diagnostic can isolate numerical exactness, but it cannot rescue the observed performance deficit. The active experiment now tests exact target-cache reuse through vLLM's public `LMCacheConnectorV1`, combined with the already successful 8B k=2 speculative engine. Native+LMCache and speculation+LMCache are being measured separately against their cache-disabled counterparts. In parallel, a 4.72M-parameter zero-gated target-KV cross-attention proposer and pinned train/eval CLI were implemented for the next learned branch; no quality or speed claim will be made until it is trained and run on real captures.
+
+### 2026-08-30 02:46 PDT: exact-cache serving connector is fast but fails correctness
+
+Integrated LMCache 0.5.4 through vLLM 0.28.0's public `LMCacheConnectorV1`. The first run had no hits because Python's process-local builtin hashes differed; setting `PYTHONHASHSEED=0` fixed lookup, and the logs then confirmed real CPU→GPU loads rather than a prefix-cache shortcut. On the 2,171-token prompt, 2,048 target KV tokens were loaded on every measured request.
+
+The apparent latency result was promising: the TP=2 BF16 target fell from roughly 1216 ms without external reuse to 1012 ms with aligned 256-token chunks, while TTFT fell from roughly 238 ms to 34 ms. However, repeated greedy outputs diverged after the first few generated tokens. This fails the quality gate and invalidates the speedup as a deployable result. The failure reproduced with:
+
+- full and partial chunks,
+- TP=2 BF16,
+- TP=1 BF16,
+- TP=1 FP8,
+- deterministic Python hashing.
+
+The FP8 no-cache control was deterministic, while the FP8 cache-hit run was not, isolating the divergence to the external-cache path rather than FP8 execution. LMCache GPU connector v3 did not repair it; it failed earlier while storing with a `512` versus `1024` tensor-width mismatch. Therefore this installed LMCache/vLLM/Qwen3-32B combination is an integration blocker, not evidence that exact KV reuse is intrinsically unsound.
+
+Decision: do not combine speculation with a connector that already fails native-target replay. That would hide a correctness bug behind the verifier label. The simple cross-model mapping and production connector branches are now both exhausted. The active branch is the technically distinct learned approach: condition a cheap frozen drafter on selected inverse-RoPE 32B KV through a zero-gated ~4.72M-parameter cross-attention adapter, then measure whether held-out teacher agreement improves enough to pay for the adapter before integrating it into speculative decoding. Existing 64-prompt 32B KV captures and their exact token IDs make a real train/heldout test possible without recapturing the expensive target cache.
