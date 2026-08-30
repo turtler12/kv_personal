@@ -86,9 +86,14 @@ EOS.
 | Native Ultravox 8B | B | no |
 | Transported 70B to 8B KV | C | **yes** |
 
-The machine-readable result is `raw/public-acceptance/acceptance.json`. This
-closes the real audio, process, serialization, integrity, mapper loading,
-target-cache construction, reinjection, and EOS-decoding integration boundaries.
+The machine-readable result is `raw/public-acceptance/acceptance.json`.
+`raw/public-acceptance/interface-provenance.json` records the fresh-run task
+outcomes, exact imported public-package path and hash, artifact identity, and
+acceptance scope. This validates the real audio, process, serialization,
+integrity, mapper loading, target-cache construction, reinjection, and
+EOS-decoding library boundaries. It is representative integration evidence, not
+a deployed serving acceptance test: real network transport, concurrency, and
+production endpoint behavior remain unvalidated.
 
 ## Controls and compatibility
 
