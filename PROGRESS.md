@@ -322,3 +322,20 @@ The learned arm was slower than ordinary speculation in every paired measurement
 An on-policy target-greedy dataset also failed to bridge the offline/online gap. Its best small held-out change was only +0.39 percentage points, and the real k=2 smoke produced exactly the ordinary arm's 52/70 accepted proposals while adding 182 ms (3562 ms versus 3380 ms). The likely problem is that full-prefix cross-attention is both expensive and too weakly coupled to the draft argmax.
 
 Next experiment: bound conditioning to the most recent one or eight target-KV positions. This reduces cross-device data and attention work by up to the full-prefix length, makes training and serving context identical for the latest committed token, and provides a falsifiable test of whether local target state carries useful proposal information. Bounded causal attention, rolling cache extraction, checkpointed configuration, and CPU tests are now implemented. Eleven focused tests and Ruff pass. Promotion still requires held-out improvement followed by higher real proposal acceptance without net latency regression.
+
+### 2026-08-30 03:15 PDT: bounded KV transfer cuts the payload, not the latency
+
+Both bounded variants passed the FineWeb held-out screen. Window 1 reached 77.83% target top-1 agreement and KL 0.3945; window 8 reached 77.64% and KL 0.3965, versus the shared 74.90% and 0.4019 baseline. Window 1 was therefore the best offline proposer tested so far.
+
+The real four-prompt speculative matrices did not promote either adapter:
+
+| Proposer | Median total | Weighted acceptance | Paired latency versus ordinary | Strict native equality |
+|---|---:|---:|---:|---:|
+| Ordinary independent 8B, window-1 run | **3368.93 ms** | **210/278 (75.5%)** | baseline | 3/4 |
+| Target-KV window 1 | 3606.91 ms | 209/280 (74.6%) | 1.052× slower | 3/4 |
+| Ordinary independent 8B, window-8 run | **3411.59 ms** | **210/278 (75.5%)** | baseline | 3/4 |
+| Target-KV window 8 | 3633.84 ms | 210/280 (75.0%) | 1.056× slower | 3/4 |
+
+The adapter changed almost no deployed proposal decisions. Payload reduction alone therefore cannot rescue a signal trained on generic FineWeb positions. This closes full-prefix versus bounded-context length as the cause.
+
+Next experiment: test domain and trajectory mismatch directly. Build 48 train plus 16 held-out instruction prompts from a pinned Alpaca snapshot, let the exact 32B target generate 64-token greedy trajectories, and train the best window-1 architecture only on causally valid generated positions. This is materially different from the earlier 16-example FineWeb on-policy smoke: it is four times larger, instruction-domain matched, and keeps a held-out instruction split. It will be promoted only if it improves both held-out teacher agreement and real proposal acceptance.
