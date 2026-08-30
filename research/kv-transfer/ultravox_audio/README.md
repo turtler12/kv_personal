@@ -78,3 +78,38 @@ leaving the immutable downloaded snapshot unchanged.
 
 The full result, per-example outputs, statistics, graphs, and large-artifact
 hash manifest are under `results/ultravox-70b-to-8b-audio-20260830/`.
+
+## Exact 1B-draft / 8B-verifier benchmark
+
+The package module
+`router.research.real_kv_transfer.ultravox_speculative_greedy_benchmark`
+runs manual greedy speculative decoding with the frozen 1B draft on `cuda:0`
+and the frozen 8B verifier on `cuda:1`. The verifier always uses its native
+audio prefill. A mapped cache can initialize the draft only, so every committed
+token remains an exact native-8B greedy decision.
+
+Run the preferred transferred-draft arm on a selection-validation row:
+
+```bash
+cd research/kv-transfer
+PYTHONPATH=.. python -m \
+  router.research.real_kv_transfer.ultravox_speculative_greedy_benchmark \
+  --dataset-parquet ~/ultravox_campaign/data/openbookqa/test-00000-of-00001.parquet \
+  --dataset-index 320 \
+  --mapper ~/ultravox_campaign/8b-to-1b-ridge-arms/SELECTED.safetensors \
+  --output ~/ultravox_campaign/8b-to-1b-speculative/sample-320.json
+```
+
+Omit `--mapper` to compare against independent native 1B and 8B audio
+prefills, which run concurrently on the two GPUs. Defaults use immutable public
+wrapper and backbone mirrors. Override them with `--draft-model`,
+`--draft-backbone`, `--verifier-model`, and `--verifier-backbone`, or the
+corresponding `ULTRAVOX_*` environment variables. Local directories are also
+accepted.
+
+The JSON and SHA-256 sidecar include per-run audio processing, host-to-device,
+audio-prefill, cache-transfer, mapping, boundary-decode, verification, rollback,
+TTFT, decode TPS, acceptance, and full token IDs. Model loading and input file
+I/O are excluded. By default generation is forced to 128 tokens; pass
+`--stop-on-eos` for request-style latency. Indices 384 through 454 fail closed
+unless `--allow-final-split` is explicitly supplied for the one final evaluation.
