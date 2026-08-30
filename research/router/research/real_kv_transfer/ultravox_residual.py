@@ -1,0 +1,869 @@
+"""Bounded Ultravox 70B-to-8B gated-residual experiment.
+
+The experiment is deliberately split into two sequential phases. ``capture-teacher``
+uses both H100s for the sharded 70B model and saves frozen teacher trajectories.
+``train-eval`` releases the 70B model, loads the 8B model on one H100, trains only
+an exact-zero gated residual on samples 0-319, and evaluates only samples 320-383.
+Samples 384-454 are rejected by construction.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import random
+import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Sequence
+
+from .cache_adapter import create_dynamic_cache
+from .mapper import CacheLayer, load_mapper_artifact, map_source_cache_to_target_cache
+from .modeling import QwenRotaryAdapter
+from .residual_rollout import (
+    SameLayerLowRankKVResidual,
+    _apply_residual_to_base,
+    save_checkpoint,
+    source_teacher_objective_loss,
+)
+
+TRAIN_INDICES = tuple(range(0, 320))
+VALIDATION_INDICES = tuple(range(320, 384))
+FORBIDDEN_FINAL_START = 384
+SOURCE_LAYERS = 80
+TARGET_LAYERS = 32
+KV_HEADS = 8
+HEAD_DIM = 128
+KEY_RANK = 4
+VALUE_RANK = 64
+FEATURE_MODE = "mapper_source_base"
+RESIDUAL_KIND = "gated"
+SOURCE_PIN = (
+    "fixie-ai/ultravox-v0_5-llama-3_3-70b@adbc4202680235e7d9b7666a5a6de3e666c36eec"
+)
+TARGET_PIN = (
+    "fixie-ai/ultravox-v0_5-llama-3_1-8b@94aa77f70ca548e669ea61f737e159b2fddbb7f7"
+)
+
+
+def progress(percent: int, message: str, **extra: object) -> None:
+    print(
+        "JCODE_PROGRESS "
+        + json.dumps({"percent": percent, "message": message, **extra}, sort_keys=True),
+        flush=True,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class ExperimentConfig:
+    campaign_root: Path
+    output_dir: Path
+    mapper_path: Path
+    teacher_dir: Path
+    steps: int = 80
+    rollout_steps: int = 4
+    lr: float = 3e-4
+    min_lr: float = 3e-5
+    warmup_steps: int = 8
+    weight_decay: float = 0.01
+    native_anchor_weight: float = 0.05
+    residual_scale: float = 0.3
+    seed: int = 20260830
+    device: str = "cuda:0"
+
+    def validate(self) -> None:
+        if self.steps <= 0 or self.rollout_steps <= 0:
+            raise ValueError("steps and rollout_steps must be positive")
+        if self.lr <= 0 or not 0 <= self.min_lr <= self.lr:
+            raise ValueError("learning rates must satisfy 0 <= min_lr <= lr")
+        if not 0 <= self.warmup_steps <= self.steps:
+            raise ValueError("warmup_steps must be between zero and steps")
+        if self.weight_decay < 0 or self.native_anchor_weight < 0:
+            raise ValueError("weights must be non-negative")
+        if self.residual_scale < 0:
+            raise ValueError("residual_scale must be non-negative")
+        validate_split_indices(TRAIN_INDICES, VALIDATION_INDICES)
+
+
+def validate_split_indices(train: Sequence[int], validation: Sequence[int]) -> None:
+    if tuple(train) != TRAIN_INDICES:
+        raise ValueError("training indices must be exactly 0-319")
+    if tuple(validation) != VALIDATION_INDICES:
+        raise ValueError("validation indices must be exactly 320-383")
+    if set(train) & set(validation):
+        raise ValueError("training and validation indices overlap")
+    if max((*train, *validation)) >= FORBIDDEN_FINAL_START:
+        raise ValueError("final indices 384-454 must never be opened")
+
+
+def residual_spec() -> dict[str, object]:
+    return {
+        "base_mode": "ridge",
+        "feature_mode": FEATURE_MODE,
+        "residual_kind": RESIDUAL_KIND,
+        "key_rank": KEY_RANK,
+        "value_rank": VALUE_RANK,
+        "source_layers": SOURCE_LAYERS,
+        "target_layers": TARGET_LAYERS,
+        "kv_heads": KV_HEADS,
+        "head_dim": HEAD_DIM,
+        "train_indices": [0, 319],
+        "validation_indices": [320, 383],
+        "forbidden_final_indices": [384, 454],
+        "objective": "native70_teacher_kl_plus_native8_anchor",
+    }
+
+
+def config_payload(config: ExperimentConfig) -> dict[str, object]:
+    """Return stable JSON-safe experiment configuration metadata."""
+
+    payload = asdict(config)
+    for name in ("campaign_root", "output_dir", "mapper_path", "teacher_dir"):
+        payload[name] = str(payload[name])
+    return payload
+
+
+def build_residual(
+    torch: Any,
+    *,
+    layers: int = TARGET_LAYERS,
+    heads: int = KV_HEADS,
+    head_dim: int = HEAD_DIM,
+    input_dim: int = HEAD_DIM * 3,
+    key_rank: int = KEY_RANK,
+    value_rank: int = VALUE_RANK,
+    scale: float = 0.3,
+) -> SameLayerLowRankKVResidual:
+    return SameLayerLowRankKVResidual(
+        torch=torch,
+        layers=layers,
+        heads=heads,
+        head_dim=head_dim,
+        input_dim=input_dim,
+        rank=value_rank,
+        key_rank=key_rank,
+        value_rank=value_rank,
+        kind="gated",
+        scale=scale,
+    )
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def atomic_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    os.replace(temporary, path)
+
+
+def append_jsonl(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as handle:
+        handle.write(json.dumps(payload, sort_keys=True) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _legacy(cache: Any) -> tuple[tuple[Any, Any], ...]:
+    if hasattr(cache, "to_legacy_cache"):
+        return tuple(cache.to_legacy_cache())
+    if hasattr(cache, "layers"):
+        return tuple((layer.keys, layer.values) for layer in cache.layers)
+    return tuple(cache)
+
+
+def _clone_dynamic(cache: Any) -> Any:
+    return create_dynamic_cache(
+        tuple((key.clone(), value.clone()) for key, value in _legacy(cache))
+    )
+
+
+def _extract_choice(text: str) -> str | None:
+    match = re.search(r"(?:^|\b)([ABCD])(?:\b|[.)])", text.strip().upper())
+    return match.group(1) if match else None
+
+
+def _load_content_cache(
+    path: Path, layer_count: int, device: str
+) -> tuple[tuple[CacheLayer, ...], Any]:
+    from safetensors.torch import load_file
+
+    tensors = load_file(path, device="cpu")
+    layers = tuple(
+        CacheLayer(
+            tensors[f"layers.{index}.key_content"].to(device, non_blocking=True),
+            tensors[f"layers.{index}.value"].to(device, non_blocking=True),
+        )
+        for index in range(layer_count)
+    )
+    return layers, tensors["boundary_token_id"].to(device)
+
+
+def _target_post_rope_cache(
+    content_layers: Sequence[CacheLayer], adapter: QwenRotaryAdapter, positions: Any
+) -> tuple[CacheLayer, ...]:
+    return tuple(
+        CacheLayer(adapter.apply_keys(layer.keys, positions, index), layer.values)
+        for index, layer in enumerate(content_layers)
+    )
+
+
+def _teacher_path(config: ExperimentConfig, index: int) -> Path:
+    if index >= FORBIDDEN_FINAL_START:
+        raise ValueError("refusing to address a final sample")
+    return config.teacher_dir / f"sample-{index:03d}.safetensors"
+
+
+def _load_teacher(config: ExperimentConfig, index: int, device: str) -> tuple[Any, Any]:
+    from safetensors import safe_open
+    from safetensors.torch import load_file
+
+    path = _teacher_path(config, index)
+    tensors = load_file(path, device=device)
+    with safe_open(path, framework="pt") as handle:
+        metadata = dict(handle.metadata() or {})
+    if int(metadata.get("sample_index", "-1")) != index:
+        raise ValueError(f"teacher sample metadata mismatch for {index}")
+    logits = tensors["teacher_logits"]
+    tokens = tensors["teacher_token_ids"]
+    if logits.ndim != 3 or logits.shape[0] != 1:
+        raise ValueError("teacher_logits must have shape [1, steps, vocab]")
+    if tuple(tokens.shape) != (1, logits.shape[1]):
+        raise ValueError("teacher_token_ids shape does not match teacher logits")
+    if not tokens.equal(logits.argmax(dim=-1)):
+        raise ValueError("teacher token IDs do not match teacher-logit argmax")
+    return logits, tokens
+
+
+def _lr(step: int, config: ExperimentConfig) -> float:
+    if config.warmup_steps and step <= config.warmup_steps:
+        return config.lr * step / config.warmup_steps
+    decay_steps = max(1, config.steps - config.warmup_steps)
+    phase = min(1.0, max(0.0, (step - config.warmup_steps) / decay_steps))
+    return config.min_lr + 0.5 * (config.lr - config.min_lr) * (
+        1 + math.cos(math.pi * phase)
+    )
+
+
+def _forced_logits(
+    model: Any,
+    cache: Sequence[CacheLayer],
+    boundary: Any,
+    forced_tokens: Any,
+    *,
+    requires_grad: bool,
+) -> Any:
+    import torch
+
+    dynamic = create_dynamic_cache(tuple((layer.keys, layer.values) for layer in cache))
+    prefix = int(cache[0].keys.shape[2])
+    logits = []
+    token = boundary
+    context = torch.enable_grad() if requires_grad else torch.no_grad()
+    with context:
+        for step in range(int(forced_tokens.shape[1])):
+            position = token.new_full((1,), prefix + step)
+            output = model(
+                input_ids=token,
+                past_key_values=dynamic,
+                cache_position=position,
+                position_ids=position.unsqueeze(0),
+                use_cache=True,
+                return_dict=True,
+            )
+            logits.append(output.logits[:, -1, :])
+            dynamic = output.past_key_values
+            token = forced_tokens[:, step : step + 1]
+    return torch.stack(logits, dim=1)
+
+
+def _greedy_tokens(
+    model: Any,
+    cache: Sequence[CacheLayer],
+    boundary: Any,
+    *,
+    max_new_tokens: int,
+    eos_token_id: int,
+) -> list[int]:
+    import torch
+
+    dynamic = create_dynamic_cache(tuple((layer.keys, layer.values) for layer in cache))
+    prefix = int(cache[0].keys.shape[2])
+    token = boundary
+    result: list[int] = []
+    with torch.no_grad():
+        for step in range(max_new_tokens):
+            position = token.new_full((1,), prefix + step)
+            output = model(
+                input_ids=token,
+                past_key_values=dynamic,
+                cache_position=position,
+                position_ids=position.unsqueeze(0),
+                use_cache=True,
+                return_dict=True,
+            )
+            dynamic = output.past_key_values
+            token = output.logits[:, -1, :].argmax(dim=-1, keepdim=True)
+            token_id = int(token.item())
+            result.append(token_id)
+            if token_id == eos_token_id:
+                break
+    return result
+
+
+def capture_teacher(config: ExperimentConfig) -> None:
+    import io
+
+    import numpy as np
+    import pyarrow.parquet as pq
+    import soundfile as sf
+    import torch
+    import transformers
+    from safetensors.torch import save_file
+
+    config.validate()
+    config.teacher_dir.mkdir(parents=True, exist_ok=True)
+    model_path = str(config.campaign_root / "patched-70b")
+    data_path = config.campaign_root / "data/openbookqa/test-00000-of-00001.parquet"
+    progress(2, "loading pinned sharded Ultravox 70B teacher")
+    model = transformers.AutoModel.from_pretrained(
+        model_path,
+        trust_remote_code=True,
+        local_files_only=True,
+        torch_dtype=torch.bfloat16,
+        device_map="balanced",
+        max_memory={0: "78GiB", 1: "78GiB", "cpu": "400GiB"},
+        attn_implementation="sdpa",
+        low_cpu_mem_usage=True,
+    ).eval()
+    processor = transformers.AutoProcessor.from_pretrained(
+        model_path, trust_remote_code=True, local_files_only=True
+    )
+    rows = pq.read_table(data_path).slice(0, FORBIDDEN_FINAL_START).to_pylist()
+    turns = [
+        {
+            "role": "system",
+            "content": "Answer the spoken multiple-choice question with only the option letter: A, B, C, or D.",
+        },
+        {"role": "user", "content": "<|audio|>"},
+    ]
+    text = processor.tokenizer.apply_chat_template(
+        turns, add_generation_prompt=True, tokenize=False
+    )
+    rows_written = []
+    for index, row in enumerate(rows):
+        output_path = _teacher_path(config, index)
+        if output_path.exists():
+            rows_written.append(
+                {
+                    "index": index,
+                    "path": str(output_path),
+                    "sha256": sha256(output_path),
+                }
+            )
+            continue
+        audio, sampling_rate = sf.read(
+            io.BytesIO(row["audio"]["bytes"]), dtype="float32", always_2d=False
+        )
+        if audio.ndim == 2:
+            audio = np.mean(audio, axis=1)
+        inputs = processor(
+            text=text, audio=audio, sampling_rate=sampling_rate, return_tensors="pt"
+        )
+        inputs = {
+            name: value.to("cuda:0") if hasattr(value, "to") else value
+            for name, value in inputs.items()
+        }
+        if "audio_values" in inputs:
+            inputs["audio_values"] = inputs["audio_values"].to(model.dtype)
+        sequence = int(inputs["input_ids"].shape[-1])
+        with torch.inference_mode():
+            full = model(**inputs, use_cache=True, return_dict=True)
+            dynamic = _clone_dynamic(full.past_key_values)
+            next_logits = full.logits[:, -1, :]
+            logits = []
+            tokens = []
+            for step in range(config.rollout_steps):
+                logits.append(next_logits.detach().to("cpu", dtype=torch.bfloat16))
+                next_token = next_logits.argmax(dim=-1, keepdim=True)
+                tokens.append(next_token.detach().cpu())
+                if step + 1 == config.rollout_steps:
+                    break
+                position = next_token.new_full((1,), sequence + step)
+                next_output = model.language_model(
+                    input_ids=next_token,
+                    past_key_values=dynamic,
+                    cache_position=position,
+                    position_ids=position.unsqueeze(0),
+                    use_cache=True,
+                    return_dict=True,
+                )
+                dynamic = next_output.past_key_values
+                next_logits = next_output.logits[:, -1, :]
+        temporary = output_path.with_suffix(".safetensors.tmp")
+        save_file(
+            {
+                "teacher_logits": torch.stack(logits, dim=1).contiguous(),
+                "teacher_token_ids": torch.cat(tokens, dim=1).contiguous(),
+            },
+            temporary,
+            metadata={
+                "sample_index": str(index),
+                "source_pin": SOURCE_PIN,
+                "rollout_steps": str(config.rollout_steps),
+                "prefix_positions": str(sequence - 1),
+                "boundary_token_id": str(int(inputs["input_ids"][0, -1].item())),
+            },
+        )
+        os.replace(temporary, output_path)
+        rows_written.append(
+            {"index": index, "path": str(output_path), "sha256": sha256(output_path)}
+        )
+        del full, dynamic, inputs, logits, tokens
+        torch.cuda.empty_cache()
+        if index % 8 == 0 or index + 1 == len(rows):
+            progress(
+                5 + int(94 * (index + 1) / len(rows)),
+                f"captured teacher {index + 1}/{len(rows)}",
+            )
+    atomic_json(
+        config.teacher_dir / "manifest.json",
+        {
+            "schema_version": "ultravox-frozen-teacher-trajectories/v1",
+            "source_pin": SOURCE_PIN,
+            "rollout_steps": config.rollout_steps,
+            "indices": [0, FORBIDDEN_FINAL_START - 1],
+            "forbidden_final_indices": [384, 454],
+            "rows": rows_written,
+        },
+    )
+
+
+def _prepare_sample(
+    config: ExperimentConfig,
+    artifact: Any,
+    target_adapter: QwenRotaryAdapter,
+    index: int,
+) -> tuple[
+    tuple[CacheLayer, ...],
+    tuple[CacheLayer, ...],
+    tuple[CacheLayer, ...],
+    Any,
+    Any,
+    Any,
+]:
+    import torch
+
+    if index >= FORBIDDEN_FINAL_START:
+        raise ValueError("final indices 384-454 must never be opened")
+    source, source_boundary = _load_content_cache(
+        config.campaign_root
+        / "source-70b-openbookqa-dev"
+        / f"sample-{index:03d}.safetensors",
+        SOURCE_LAYERS,
+        config.device,
+    )
+    target_content, target_boundary = _load_content_cache(
+        config.campaign_root
+        / "target-8b-openbookqa-dev"
+        / f"sample-{index:03d}.safetensors",
+        TARGET_LAYERS,
+        config.device,
+    )
+    if int(source_boundary.item()) != int(target_boundary.item()):
+        raise ValueError(f"boundary token mismatch for sample {index}")
+    if source[0].keys.shape[2] != target_content[0].keys.shape[2]:
+        raise ValueError(f"prefix length mismatch for sample {index}")
+    positions = torch.arange(source[0].keys.shape[2], device=config.device)
+    ridge = map_source_cache_to_target_cache(
+        source, artifact, positions=positions, target_rope=target_adapter
+    )
+    native = _target_post_rope_cache(target_content, target_adapter, positions)
+    teacher_logits, teacher_tokens = _load_teacher(config, index, config.device)
+    return source, ridge, native, target_boundary, teacher_logits, teacher_tokens
+
+
+def _candidate_cache(
+    source: Sequence[CacheLayer],
+    ridge: Sequence[CacheLayer],
+    residual: SameLayerLowRankKVResidual,
+    artifact: Any,
+    adapter: QwenRotaryAdapter,
+) -> tuple[CacheLayer, ...]:
+    import torch
+
+    positions = torch.arange(ridge[0].keys.shape[2], device=ridge[0].keys.device)
+    return _apply_residual_to_base(
+        ridge,
+        residual,
+        positions=positions,
+        base_mode="ridge",
+        source_rope=None,
+        target_rope=adapter,
+        source_cache=source,
+        target_cache=None,
+        feature_mode=FEATURE_MODE,
+        artifact=artifact,
+    )
+
+
+def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
+    import torch
+    import transformers
+
+    config.validate()
+    random.seed(config.seed)
+    torch.manual_seed(config.seed)
+    torch.cuda.manual_seed_all(config.seed)
+    config.output_dir.mkdir(parents=True, exist_ok=True)
+    atomic_json(
+        config.output_dir / "config.json",
+        {**config_payload(config), **residual_spec()},
+    )
+    teacher_manifest = json.loads((config.teacher_dir / "manifest.json").read_text())
+    if teacher_manifest["indices"] != [0, 383]:
+        raise ValueError("teacher manifest must contain only samples 0-383")
+    progress(3, "loading frozen Ultravox 8B and ridge mapper")
+    model = transformers.AutoModel.from_pretrained(
+        str(config.campaign_root / "patched-8b"),
+        trust_remote_code=True,
+        local_files_only=True,
+        torch_dtype=torch.bfloat16,
+        device_map={"": 0},
+        attn_implementation="sdpa",
+    ).eval()
+    model.requires_grad_(False)
+    tokenizer = transformers.AutoProcessor.from_pretrained(
+        str(config.campaign_root / "patched-8b"),
+        trust_remote_code=True,
+        local_files_only=True,
+    ).tokenizer
+    target_model = model.language_model
+    adapter = QwenRotaryAdapter(target_model)
+    artifact = load_mapper_artifact(
+        config.mapper_path, device=config.device, dtype=torch.bfloat16
+    )
+    residual = build_residual(torch, scale=config.residual_scale).to(
+        config.device, torch.float32
+    )
+    optimizer = torch.optim.AdamW(
+        residual.parameters(), lr=config.lr, weight_decay=config.weight_decay
+    )
+    training_config = {
+        **residual_spec(),
+        "steps": config.steps,
+        "rollout_steps": config.rollout_steps,
+        "lr": config.lr,
+        "min_lr": config.min_lr,
+        "warmup_steps": config.warmup_steps,
+        "weight_decay": config.weight_decay,
+        "native_8b_anchor_weight": config.native_anchor_weight,
+        "residual_scale": config.residual_scale,
+        "seed": config.seed,
+    }
+    atomic_json(
+        config.output_dir / "sample_manifest.json",
+        {
+            "train": list(TRAIN_INDICES),
+            "validation": list(VALIDATION_INDICES),
+            "forbidden_final": [384, 454],
+            "teacher_manifest_sha256": sha256(config.teacher_dir / "manifest.json"),
+            "mapper_sha256": sha256(config.mapper_path),
+            "mapper_digest": artifact.digest(),
+        },
+    )
+    # Exact-zero identity is checked on an actual training cache before any update.
+    source, ridge, native, boundary, teacher_logits, teacher_tokens = _prepare_sample(
+        config, artifact, adapter, TRAIN_INDICES[0]
+    )
+    candidate = _candidate_cache(source, ridge, residual, artifact, adapter)
+    for base_layer, candidate_layer in zip(ridge, candidate, strict=True):
+        if not torch.equal(base_layer.keys, candidate_layer.keys) or not torch.equal(
+            base_layer.values, candidate_layer.values
+        ):
+            raise AssertionError("exact-zero gated residual does not reproduce ridge")
+    del source, ridge, native, boundary, teacher_logits, teacher_tokens, candidate
+    torch.cuda.empty_cache()
+
+    order = list(TRAIN_INDICES)
+    random.Random(config.seed).shuffle(order)
+    metrics_path = config.output_dir / "training.jsonl"
+    if metrics_path.exists():
+        metrics_path.unlink()
+    for step in range(1, config.steps + 1):
+        index = order[(step - 1) % len(order)]
+        source, ridge, native, boundary, teacher_logits, teacher_tokens = (
+            _prepare_sample(config, artifact, adapter, index)
+        )
+        candidate = _candidate_cache(source, ridge, residual, artifact, adapter)
+        optimizer.zero_grad(set_to_none=True)
+        candidate_logits = _forced_logits(
+            target_model,
+            candidate,
+            boundary,
+            teacher_tokens,
+            requires_grad=True,
+        )
+        native_logits = _forced_logits(
+            target_model,
+            native,
+            boundary,
+            teacher_tokens,
+            requires_grad=False,
+        )
+        loss, terms = source_teacher_objective_loss(
+            candidate_logits=candidate_logits.float(),
+            source_teacher_logits=teacher_logits.float(),
+            native_8b_logits=native_logits.float(),
+            native_8b_anchor_weight=config.native_anchor_weight,
+        )
+        loss.backward()
+        gradient_norm = float(
+            torch.nn.utils.clip_grad_norm_(residual.parameters(), 1.0).item()
+        )
+        learning_rate = _lr(step, config)
+        for group in optimizer.param_groups:
+            group["lr"] = learning_rate
+        optimizer.step()
+        row = {
+            "step": step,
+            "sample_index": index,
+            "lr": learning_rate,
+            "gradient_norm": gradient_norm,
+            **terms,
+        }
+        append_jsonl(metrics_path, row)
+        del (
+            source,
+            ridge,
+            native,
+            candidate,
+            candidate_logits,
+            native_logits,
+            teacher_logits,
+            teacher_tokens,
+            loss,
+        )
+        torch.cuda.empty_cache()
+        if step % 5 == 0 or step == config.steps:
+            progress(
+                8 + int(52 * step / config.steps),
+                f"trained residual step {step}/{config.steps}",
+                loss=row["loss"],
+            )
+
+    checkpoint = config.output_dir / "checkpoint.pt"
+    save_checkpoint(
+        checkpoint,
+        torch=torch,
+        residual=residual,
+        optimizer=optimizer,
+        step=config.steps,
+        base_mode="ridge",
+        feature_mode=FEATURE_MODE,
+        mapper_path=str(config.mapper_path),
+        mapper_digest=artifact.digest(),
+        source_device="frozen_teacher_artifacts",
+        target_device=config.device,
+        training_config=training_config,
+        objective="source_32b_teacher_kl",
+        source_teacher_pin=SOURCE_PIN,
+        target_decoder_pin=TARGET_PIN,
+        native_8b_anchor_weight=config.native_anchor_weight,
+    )
+
+    baseline = json.loads(
+        (config.campaign_root / "target-8b-cache-capture.json").read_text()
+    )
+    references = {int(row["index"]): row for row in baseline["results"]}
+    validation_rows = []
+    progress(62, "evaluating frozen validation indices 320-383")
+    for ordinal, index in enumerate(VALIDATION_INDICES):
+        source, ridge, native, boundary, teacher_logits, teacher_tokens = (
+            _prepare_sample(config, artifact, adapter, index)
+        )
+        candidate = _candidate_cache(source, ridge, residual, artifact, adapter)
+        with torch.no_grad():
+            residual_logits = _forced_logits(
+                target_model, candidate, boundary, teacher_tokens, requires_grad=False
+            )
+            ridge_logits = _forced_logits(
+                target_model, ridge, boundary, teacher_tokens, requires_grad=False
+            )
+            native_logits = _forced_logits(
+                target_model, native, boundary, teacher_tokens, requires_grad=False
+            )
+            _, residual_terms = source_teacher_objective_loss(
+                candidate_logits=residual_logits.float(),
+                source_teacher_logits=teacher_logits.float(),
+                native_8b_logits=native_logits.float(),
+                native_8b_anchor_weight=config.native_anchor_weight,
+            )
+            ridge_teacher_kl, _ = source_teacher_objective_loss(
+                candidate_logits=ridge_logits.float(),
+                source_teacher_logits=teacher_logits.float(),
+                native_8b_logits=native_logits.float(),
+                native_8b_anchor_weight=0.0,
+            )
+        ridge_tokens = _greedy_tokens(
+            target_model,
+            ridge,
+            boundary,
+            max_new_tokens=16,
+            eos_token_id=tokenizer.eos_token_id,
+        )
+        residual_tokens = _greedy_tokens(
+            target_model,
+            candidate,
+            boundary,
+            max_new_tokens=16,
+            eos_token_id=tokenizer.eos_token_id,
+        )
+        ridge_output = tokenizer.decode(ridge_tokens, skip_special_tokens=True).strip()
+        residual_output = tokenizer.decode(
+            residual_tokens, skip_special_tokens=True
+        ).strip()
+        reference = str(references[index]["reference"])
+        validation_rows.append(
+            {
+                "index": index,
+                "reference": reference,
+                "native_8b_predicted": references[index]["predicted"],
+                "native_8b_correct": bool(references[index]["correct"]),
+                "ridge_output": ridge_output,
+                "ridge_predicted": _extract_choice(ridge_output),
+                "ridge_correct": _extract_choice(ridge_output) == reference,
+                "residual_output": residual_output,
+                "residual_predicted": _extract_choice(residual_output),
+                "residual_correct": _extract_choice(residual_output) == reference,
+                "residual_source_teacher_kl": residual_terms["source_teacher_kl"],
+                "residual_native_8b_anchor_kl": residual_terms["native_8b_anchor_kl"],
+                "ridge_source_teacher_kl": float(ridge_teacher_kl.cpu()),
+            }
+        )
+        del source, ridge, native, candidate, teacher_logits, teacher_tokens
+        torch.cuda.empty_cache()
+        if ordinal % 4 == 0 or ordinal + 1 == len(VALIDATION_INDICES):
+            progress(
+                62 + int(36 * (ordinal + 1) / len(VALIDATION_INDICES)),
+                f"validated {ordinal + 1}/64",
+            )
+
+    count = len(validation_rows)
+    result: dict[str, object] = {
+        "schema_version": "ultravox-gated-residual-validation/v1",
+        "status": "complete",
+        "split": {
+            "train": [0, 319],
+            "validation": [320, 383],
+            "final_384_454_opened": False,
+        },
+        "configuration": training_config,
+        "source_pin": SOURCE_PIN,
+        "target_pin": TARGET_PIN,
+        "mapper_path": str(config.mapper_path),
+        "mapper_digest": artifact.digest(),
+        "mapper_sha256": sha256(config.mapper_path),
+        "checkpoint_path": str(checkpoint),
+        "checkpoint_sha256": sha256(checkpoint),
+        "count": count,
+        "native_8b_correct": sum(row["native_8b_correct"] for row in validation_rows),
+        "native_8b_accuracy": sum(row["native_8b_correct"] for row in validation_rows)
+        / count,
+        "ridge_correct": sum(row["ridge_correct"] for row in validation_rows),
+        "ridge_accuracy": sum(row["ridge_correct"] for row in validation_rows) / count,
+        "residual_correct": sum(row["residual_correct"] for row in validation_rows),
+        "residual_accuracy": sum(row["residual_correct"] for row in validation_rows)
+        / count,
+        "mean_ridge_source_teacher_kl": sum(
+            row["ridge_source_teacher_kl"] for row in validation_rows
+        )
+        / count,
+        "mean_residual_source_teacher_kl": sum(
+            row["residual_source_teacher_kl"] for row in validation_rows
+        )
+        / count,
+        "mean_residual_native_8b_anchor_kl": sum(
+            row["residual_native_8b_anchor_kl"] for row in validation_rows
+        )
+        / count,
+        "rows": validation_rows,
+    }
+    atomic_json(config.output_dir / "validation.json", result)
+    progress(
+        100,
+        "bounded Ultravox residual experiment complete",
+        residual_accuracy=result["residual_accuracy"],
+    )
+    return result
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    root = Path.home() / "ultravox_campaign"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("phase", choices=("capture-teacher", "train-eval"))
+    parser.add_argument("--campaign-root", type=Path, default=root)
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=root / "gated-residual-k4-v64-train0-319-val320-383",
+    )
+    parser.add_argument(
+        "--mapper",
+        type=Path,
+        default=root
+        / "ridge-arms/normalized-k2-ridge-10-train0-319-eval320-383.safetensors",
+    )
+    parser.add_argument(
+        "--teacher-dir", type=Path, default=root / "teacher-trajectories-0-383"
+    )
+    parser.add_argument("--steps", type=int, default=80)
+    parser.add_argument("--rollout-steps", type=int, default=4)
+    parser.add_argument("--lr", type=float, default=3e-4)
+    parser.add_argument("--min-lr", type=float, default=3e-5)
+    parser.add_argument("--warmup-steps", type=int, default=8)
+    parser.add_argument("--weight-decay", type=float, default=0.01)
+    parser.add_argument("--native-anchor-weight", type=float, default=0.05)
+    parser.add_argument("--residual-scale", type=float, default=0.3)
+    parser.add_argument("--seed", type=int, default=20260830)
+    parser.add_argument("--device", default="cuda:0")
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    config = ExperimentConfig(
+        campaign_root=args.campaign_root,
+        output_dir=args.output_dir,
+        mapper_path=args.mapper,
+        teacher_dir=args.teacher_dir,
+        steps=args.steps,
+        rollout_steps=args.rollout_steps,
+        lr=args.lr,
+        min_lr=args.min_lr,
+        warmup_steps=args.warmup_steps,
+        weight_decay=args.weight_decay,
+        native_anchor_weight=args.native_anchor_weight,
+        residual_scale=args.residual_scale,
+        seed=args.seed,
+        device=args.device,
+    )
+    config.validate()
+    if args.phase == "capture-teacher":
+        capture_teacher(config)
+    else:
+        train_and_evaluate(config)
+
+
+if __name__ == "__main__":
+    main()

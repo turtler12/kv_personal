@@ -1,0 +1,101 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+import torch
+
+from router.research.real_kv_transfer.ultravox_residual import (
+    ExperimentConfig,
+    TRAIN_INDICES,
+    VALIDATION_INDICES,
+    _lr,
+    _teacher_path,
+    build_residual,
+    config_payload,
+    parse_args,
+    residual_spec,
+    validate_split_indices,
+)
+
+
+def config(tmp_path: Path, **overrides: object) -> ExperimentConfig:
+    values: dict[str, object] = {
+        "campaign_root": tmp_path / "campaign",
+        "output_dir": tmp_path / "output",
+        "mapper_path": tmp_path / "mapper.safetensors",
+        "teacher_dir": tmp_path / "teachers",
+        "steps": 10,
+        "warmup_steps": 2,
+    }
+    values.update(overrides)
+    return ExperimentConfig(**values)  # type: ignore[arg-type]
+
+
+def test_experiment_split_is_immutable_and_never_opens_final() -> None:
+    validate_split_indices(TRAIN_INDICES, VALIDATION_INDICES)
+    with pytest.raises(ValueError, match="exactly 0-319"):
+        validate_split_indices(tuple(range(1, 320)), VALIDATION_INDICES)
+    with pytest.raises(ValueError, match="exactly 320-383"):
+        validate_split_indices(TRAIN_INDICES, tuple(range(321, 385)))
+
+
+def test_teacher_paths_fail_closed_at_final_boundary(tmp_path: Path) -> None:
+    experiment = config(tmp_path)
+    assert _teacher_path(experiment, 383).name == "sample-383.safetensors"
+    with pytest.raises(ValueError, match="final sample"):
+        _teacher_path(experiment, 384)
+
+
+def test_registered_residual_is_exact_zero_gated_k4_v64() -> None:
+    spec = residual_spec()
+    assert spec["residual_kind"] == "gated"
+    assert spec["feature_mode"] == "mapper_source_base"
+    assert spec["key_rank"] == 4
+    assert spec["value_rank"] == 64
+    residual = build_residual(
+        torch,
+        layers=2,
+        heads=2,
+        head_dim=3,
+        input_dim=9,
+        key_rank=2,
+        value_rank=4,
+        scale=0.3,
+    )
+    features = torch.randn(1, 2, 5, 9)
+    key_delta = residual.delta(features, layer_index=0, cache_kind="key")
+    value_delta = residual.delta(features, layer_index=0, cache_kind="value")
+    assert torch.equal(key_delta, torch.zeros_like(key_delta))
+    assert torch.equal(value_delta, torch.zeros_like(value_delta))
+    (key_delta.sum() + value_delta.sum()).backward()
+    assert residual.key_gate.grad is not None
+    assert residual.value_gate.grad is not None
+    assert torch.count_nonzero(residual.key_gate.grad) > 0
+    assert torch.count_nonzero(residual.value_gate.grad) > 0
+
+
+def test_config_metadata_is_json_safe_and_records_anchor(tmp_path: Path) -> None:
+    experiment = config(tmp_path, native_anchor_weight=0.05, residual_scale=0.3)
+    experiment.validate()
+    payload = config_payload(experiment)
+    assert payload["native_anchor_weight"] == 0.05
+    assert payload["residual_scale"] == 0.3
+    assert payload["campaign_root"] == str(tmp_path / "campaign")
+    json.dumps(payload)
+
+
+def test_learning_rate_warms_up_then_cosine_decays(tmp_path: Path) -> None:
+    experiment = config(tmp_path, lr=3e-4, min_lr=3e-5)
+    assert _lr(1, experiment) == pytest.approx(1.5e-4)
+    assert _lr(2, experiment) == pytest.approx(3e-4)
+    assert _lr(10, experiment) == pytest.approx(3e-5)
+
+
+def test_cli_exposes_no_split_override() -> None:
+    parsed = parse_args(["train-eval", "--steps", "7", "--rollout-steps", "2"])
+    assert parsed.steps == 7
+    assert parsed.rollout_steps == 2
+    assert not hasattr(parsed, "train_start")
+    assert not hasattr(parsed, "validation_start")
