@@ -33,6 +33,8 @@ def test_benchmark_fails_closed_on_final_indices_and_non_gpu0_execution() -> Non
     assert 'if visible != "0":' in source
     assert "torch.cuda.device_count() != 1" in source
     assert "MINIMUM_FREE_GPU_BYTES = 12 * 1024**3" in source
+    assert "def assert_exclusive_gpu0() -> None:" in source
+    assert "physical GPU0 has competing compute processes" in source
 
 
 def test_benchmark_preserves_raw_trials_and_excludes_loading_from_ttft() -> None:

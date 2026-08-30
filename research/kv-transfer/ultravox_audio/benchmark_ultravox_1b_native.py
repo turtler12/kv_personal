@@ -7,6 +7,7 @@ import json
 import os
 import platform
 import statistics
+import subprocess
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -66,6 +67,38 @@ def validate_gpu_contract() -> tuple[int, int]:
             f"at least {MINIMUM_FREE_GPU_BYTES} are required"
         )
     return int(free_bytes), int(total_bytes)
+
+
+def assert_exclusive_gpu0() -> None:
+    gpu_uuid = subprocess.check_output(
+        [
+            "nvidia-smi",
+            "-i",
+            "0",
+            "--query-gpu=uuid",
+            "--format=csv,noheader,nounits",
+        ],
+        text=True,
+    ).strip()
+    applications = subprocess.check_output(
+        [
+            "nvidia-smi",
+            "--query-compute-apps=gpu_uuid,pid",
+            "--format=csv,noheader,nounits",
+        ],
+        text=True,
+    )
+    competing: list[int] = []
+    for row in applications.splitlines():
+        application_uuid, separator, pid_text = row.partition(",")
+        if separator and application_uuid.strip() == gpu_uuid:
+            pid = int(pid_text.strip())
+            if pid != os.getpid():
+                competing.append(pid)
+    if competing:
+        raise RuntimeError(
+            f"physical GPU0 has competing compute processes: {sorted(competing)}"
+        )
 
 
 def progress(percent: int, message: str) -> None:
@@ -233,6 +266,7 @@ def main() -> None:
         str(patched), trust_remote_code=True, local_files_only=True
     )
     synchronize()
+    assert_exclusive_gpu0()
     load_seconds = time.perf_counter() - load_started
     runtime = LoadedRuntime(model, None, processor)
     audio, sampling_rate, sample_metadata = load_sample(sample_index)
@@ -240,8 +274,10 @@ def main() -> None:
 
     progress(30, f"running {warmups} paired warmups")
     for ordinal in range(warmups):
+        assert_exclusive_gpu0()
         request(runtime, audio, sampling_rate, text, 1)
         request(runtime, audio, sampling_rate, text, forced_tokens)
+        assert_exclusive_gpu0()
         progress(30 + int(15 * (ordinal + 1) / warmups), f"warmup {ordinal + 1}/{warmups}")
 
     ttft_seconds: list[float] = []
@@ -249,9 +285,11 @@ def main() -> None:
     prefix_lengths: list[int] = []
     progress(48, f"measuring audio-to-first-token TTFT for {repeats} repeats")
     for ordinal in range(repeats):
+        assert_exclusive_gpu0()
         (prefill, rollout), elapsed = timed(
             lambda: request(runtime, audio, sampling_rate, text, 1)
         )
+        assert_exclusive_gpu0()
         ttft_seconds.append(elapsed)
         ttft_first_token_ids.append(int(rollout.token_ids[0]))
         prefix_lengths.append(int(prefill.prefix_length))
@@ -263,9 +301,11 @@ def main() -> None:
     decode_first_token_ids: list[int] = []
     progress(70, f"measuring forced {forced_tokens}-token decode for {repeats} repeats")
     for ordinal in range(repeats):
+        assert_exclusive_gpu0()
         (_prefill, rollout), elapsed = timed(
             lambda: request(runtime, audio, sampling_rate, text, forced_tokens)
         )
+        assert_exclusive_gpu0()
         decode_tps.append(float(rollout.decode_tokens_per_second))
         decode_seconds.append(float(rollout.decode_seconds))
         fixed_length_total_seconds.append(elapsed)
