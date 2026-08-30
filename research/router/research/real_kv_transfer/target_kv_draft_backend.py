@@ -136,6 +136,13 @@ class TargetKVConditionedHfBackend(HfGreedyBackend):
     def _adapted_token(self) -> int:
         if self._latest_hidden is None:
             raise RuntimeError("draft hidden state is unavailable")
+        margin_threshold = self.adapter.config.inference_margin_threshold
+        if margin_threshold is not None:
+            if self._latest_native_logits is None:
+                raise RuntimeError("native draft logits are unavailable")
+            top = self._latest_native_logits[:, -1, :].topk(2, dim=-1)
+            if float((top.values[0, 0] - top.values[0, 1]).item()) > margin_threshold:
+                return int(top.indices[0, 0].item())
         target_kv = self._sync_target_kv()
         mask = self.torch.ones(
             (target_kv.shape[0], target_kv.shape[4]),
