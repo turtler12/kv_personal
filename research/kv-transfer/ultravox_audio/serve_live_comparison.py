@@ -435,6 +435,11 @@ class LiveComparison:
 class Handler(BaseHTTPRequestHandler):
     server_version = "UltravoxLiveComparison/1.0"
 
+    ALLOWED_ORIGINS = {
+        "http://localhost:4321",
+        "http://127.0.0.1:4321",
+    }
+
     def _send_json(self, status: HTTPStatus, payload: dict[str, Any]) -> None:
         body = json.dumps(payload, separators=(",", ":")).encode()
         self.send_response(status)
@@ -442,8 +447,25 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        origin = self.headers.get("Origin")
+        if origin in self.ALLOWED_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self) -> None:
+        origin = self.headers.get("Origin")
+        if origin not in self.ALLOWED_ORIGINS:
+            self._send_json(HTTPStatus.FORBIDDEN, {"error": "origin not allowed"})
+            return
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Vary", "Origin")
+        self.end_headers()
 
     def do_GET(self) -> None:
         if self.path != "/healthz":
