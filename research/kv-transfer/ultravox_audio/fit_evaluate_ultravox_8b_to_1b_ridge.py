@@ -185,8 +185,8 @@ for ordinal, index in enumerate(EVAL_INDICES):
         "reference": reference,
         "predicted": predicted,
         "correct": predicted == reference,
-        "native_8b_predicted": baseline["results"][index]["predicted"],
-        "native_8b_correct": baseline["results"][index]["correct"],
+        "native_1b_predicted": baseline["results"][index]["predicted"],
+        "native_1b_correct": baseline["results"][index]["correct"],
         "output": output,
         "token_ids": token_ids,
         "mapping_seconds": mapping_seconds,
@@ -206,8 +206,8 @@ artifact_json = {
     "mapper_path": str(MAPPER_PATH),
     "mapper_digest": artifact.digest(),
     "heldout_accuracy": sum(row["correct"] for row in results) / len(results),
-    "native_8b_heldout_accuracy": sum(row["native_8b_correct"] for row in results) / len(results),
+    "native_1b_heldout_accuracy": sum(row["native_1b_correct"] for row in results) / len(results),
     "results": results,
 }
 OUTPUT.write_text(json.dumps(artifact_json, indent=2, sort_keys=True) + "\n")
-print("JCODE_CHECKPOINT " + json.dumps({"message": f"{ARM} complete", "heldout_accuracy": artifact_json["heldout_accuracy"], "native": artifact_json["native_8b_heldout_accuracy"]}), flush=True)
+print("JCODE_CHECKPOINT " + json.dumps({"message": f"{ARM} complete", "heldout_accuracy": artifact_json["heldout_accuracy"], "native_1b": artifact_json["native_1b_heldout_accuracy"]}), flush=True)
