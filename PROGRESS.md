@@ -2,54 +2,64 @@
 
 ## Objective
 
-Test whether a Qwen3-8B draft model can bootstrap Qwen3-32B with a transferred approximate KV cache, while exact speculative verification recovers Qwen3-32B output behavior. Iterate on two H100 80GB GPUs until a useful result is found or the evidence establishes a no-go.
+Test whether Qwen3-8B can bootstrap Qwen3-32B with a transferred approximate KV cache while exact speculative verification recovers Qwen3-32B behavior. The experiment separates provisional first-token latency from committed, target-quality latency.
 
-## Host
+## Environment
 
 - Host: `ubuntu@68.209.74.213`
-- GPUs: 2 × NVIDIA H100 80GB HBM3
+- Hardware: 2 × NVIDIA H100 80GB HBM3
 - Draft/source: `Qwen/Qwen3-8B` on `cuda:0`
 - Target/verifier: `Qwen/Qwen3-32B` on `cuda:1`
-- Cached revisions: exact models already present on host
-- Existing mapper: `/home/ubuntu/kv_cache/artifacts/qwen3-8b-to-32b-20260819T030800Z/fit/mapper-k1.safetensors`
+- Runtime: Python 3.12.14, PyTorch 2.9.1+cu128, Transformers 4.57.3, NumPy 2.3.5
+- Mapper: `artifacts/qwen3-8b-to-32b-20260819T030800Z/fit/mapper-k1.safetensors`
+- Mapper SHA-256: `d6c31c552bfca511ac10fe5d0f31beae2b9e17e28d34a8ac6d905092ca3fa10a`
 
 ## Success definitions
 
-A result is reported as successful only if its exact claim passes:
+1. **Pipeline:** mapping, speculative block verification, rollback, correction, and cache resynchronization run end to end.
+2. **Quality:** committed greedy output equals native Qwen3-32B output for every case.
+3. **Latency:** committed TTFT or committed TPS beats native Qwen3-32B on equal hardware.
+4. **Cost:** active GPU time per committed token beats native Qwen3-32B.
 
-1. **Pipeline success:** transfer bootstrap, speculative block verification, rejection rollback, correction, and cache resynchronization run end to end.
-2. **Quality success:** exact verification output matches native target greedy output, or exact sampling preserves the target distribution.
-3. **Latency success:** committed TTFT or committed-token TPS beats the corresponding native 32B baseline on equal hardware.
-4. **Cost success:** total active GPU-seconds per committed token beats native 32B.
+Approximate mapped-cache output is never counted as target-quality output.
 
-Approximate-cache provisional output may be reported separately, but is not target-quality committed output.
+## Completed work
 
-## Prior evidence incorporated
+- [x] Verified both H100s and cached pinned checkpoints.
+- [x] Repaired the remote runtime and verified Qwen3/DynamicCache imports.
+- [x] Ran real 8B→32B KV mapping and injection.
+- [x] Implemented native 8B, native 32B, standard speculative, mapped approximate, and mapped-plus-exact hybrid arms.
+- [x] Added CPU state-machine tests, including mismatch, rollback, and exact revalidation.
+- [x] Passed 11 local and 11 remote tests.
+- [x] Swept proposal widths 1, 2, 4, and 8 on four short-to-long prompts, two measured repetitions, 24 tokens each.
+- [x] Captured rather than discarded BF16 output-equality counterexamples.
+- [x] Downloaded raw JSON artifacts under `results/kv-transfer-speculative-20260830/`.
 
-- Existing 8B→32B mapper: direct copy retained 41.7% top-1; ridge retained 27.6%; ridge+NN retained 28.1%. Deployment quality gate failed.
-- At long prefixes, transfer reduced raw TTFT, but did not preserve 32B behavior.
-- Existing 70B→8B warm TTFT was 341.0 ms versus 44.3 ms native 8B (7.69× slower).
-- Metadata/tokenizer identity alone does not establish injection compatibility.
+## Iteration log
 
-## Experiment sequence
+### Runtime and injection
 
-- [x] Confirm host, GPUs, cached models, and existing mapper artifact.
-- [ ] Audit current transfer runtime and cache API compatibility.
-- [ ] Implement native 8B and native 32B baselines.
-- [ ] Implement standard greedy speculative decoding (8B drafts, 32B verifies).
-- [ ] Implement mapped-cache target bootstrap.
-- [ ] Add exact target-prefill revalidation and takeover.
-- [ ] Sweep draft block sizes and prompt lengths.
-- [ ] Compare TTFT, acceptance, committed TPS, output equality, and GPU-seconds.
-- [ ] Record final reproducible commands and output samples.
+The initial environment mixed an old Transformers installation and failed importing `GenerationMixin`. A clean reinstall of Transformers 4.57.3, Tokenizers 0.22.1, Hugging Face Hub 0.36.0, and NumPy 2.3.5 fixed it. The real mapped-cache injection then completed on both H100s.
 
-## Live log
+### First four-arm smoke
 
-### 2026-08-30 00:25 PDT
+The first smoke produced all four requested paths. Approximate mapping reduced its first committed-by-that-arm token time, but generated `" The sun emits light ..."` instead of native target `" The sky appears blue ..."`. Exact hybrid output matched in this smoke, but was much slower.
 
-- Started the experiment on the user-provided 2×H100 host.
-- Confirmed both GPUs idle with 80GB HBM3 each.
-- Confirmed Qwen3-8B and Qwen3-32B are cached.
-- Confirmed the prior 8B→32B ridge mapper is present remotely.
-- Selected the existing exact model revisions and split-GPU placement to avoid new model downloads.
-- Began auditing the existing runtime and designing the speculative verifier.
+A timing-accounting bug was found because one reported speculative TTFT exceeded total latency. The target-prefill interval was being measured after generation due Python argument evaluation order. It was fixed before the full sweep.
+
+### Proposal-width sweep
+
+The first k=2 run stopped on a standard-speculative/native mismatch. The benchmark was changed to preserve the complete counterexample and continue, rather than hide the failed case. The mismatch was deterministic on the arithmetic prompt and depended on verifier block width, consistent with BF16 batched-versus-tokenwise near-tie sensitivity.
+
+### Native draft baseline
+
+A missing native Qwen3-8B arm was added and the k=1 suite was rerun. Median native 8B TTFT was 20.64 ms and TPS was 51.68, versus 37.22 ms and 28.86 TPS for native 32B.
+
+## Result
+
+- **Pipeline success: PASS.** Every cache path ran end to end on real models and GPUs.
+- **Quality success: FAIL overall.** Approximate mapped output matched native 0/32 times. Exact standard speculation matched 28/32 rows, and hybrid matched 26/32 rows under BF16.
+- **Latency success: FAIL.** Best exact standard arm, k=1, had 108.96 ms median TTFT and 12.14 TPS versus native target 36.93 ms and 29.22 TPS.
+- **Cost success: FAIL.** Exact speculative paths occupied both GPUs and took more wall time per committed token than the one-GPU native target path.
+
+The useful scientific result is a no-go for this implementation and mapper, not a deployment win. KV transfer can lower a provisional long-prompt boundary, but exact revalidation removes the benefit and adds substantial work.
