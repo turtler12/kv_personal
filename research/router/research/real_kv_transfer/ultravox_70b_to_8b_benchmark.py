@@ -140,6 +140,8 @@ def selected_cache_to_device(cache: Any, selected: Sequence[int], *, device: str
 
 
 def _tensor_digest(layers: Sequence[Any], selected: Sequence[int]) -> str:
+    import torch
+
     digest = hashlib.sha256()
     for index in selected:
         layer = layers[index]
@@ -147,7 +149,7 @@ def _tensor_digest(layers: Sequence[Any], selected: Sequence[int]) -> str:
             value = tensor.detach().contiguous().cpu()
             digest.update(str(tuple(value.shape)).encode())
             digest.update(str(value.dtype).encode())
-            digest.update(value.view("uint8").numpy().tobytes())
+            digest.update(value.view(torch.uint8).numpy().tobytes())
     return digest.hexdigest()
 
 
