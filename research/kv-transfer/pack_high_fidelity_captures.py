@@ -33,7 +33,7 @@ def pack(
         split_rows: list[dict[str, object]] = []
         for side, layers in (("source", 36), ("target", 64)):
             examples = []
-            for index in ids:
+            for offset, index in enumerate(ids):
                 path = root / side / "train" / f"{index:05d}.safetensors"
                 with safe_open(str(path), framework="pt", device="cpu") as handle:
                     metadata = handle.metadata() or {}
@@ -51,7 +51,7 @@ def pack(
                 }
                 if side == "source":
                     split_rows.append(identity)
-                elif split_rows[-1] != identity:
+                elif split_rows[offset] != identity:
                     raise ValueError(f"unpaired source/target capture at index {index}")
             packed = torch.stack(examples, dim=1).contiguous()
             path = output / f"{split}-{side}.safetensors"
