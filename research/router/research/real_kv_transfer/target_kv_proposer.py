@@ -299,6 +299,10 @@ def cli(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--batch-size", type=int, default=1, help="Streamed examples per optimizer step")
     parser.add_argument("--selected-layers", default="20,42,63")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--attention-size", type=int, default=768)
+    parser.add_argument("--attention-heads", type=int, default=6)
+    parser.add_argument("--kl-weight", type=float, default=1.0)
+    parser.add_argument("--top1-weight", type=float, default=1.0)
     args = parser.parse_args(argv)
     torch.manual_seed(args.seed)
     device = torch.device(args.device)
@@ -310,7 +314,12 @@ def cli(argv: Sequence[str] | None = None) -> int:
     selected_layers = tuple(int(item) for item in args.selected_layers.split(","))
     _validate_capture_manifest(args.capture_manifest)
     if args.mode == "train":
-        config = TargetKVProposerConfig(selected_target_layers=selected_layers)
+        config = TargetKVProposerConfig(
+            draft_hidden_size=first_bundle["draft_hidden"].shape[-1],
+            attention_size=args.attention_size,
+            num_attention_heads=args.attention_heads,
+            selected_target_layers=selected_layers,
+        )
         adapter = GatedTargetKVCrossAttention(config).to(device)
     else:
         adapter, _ = load_proposer_checkpoint(args.checkpoint, map_location=str(device))
@@ -340,7 +349,13 @@ def cli(argv: Sequence[str] | None = None) -> int:
                 bundle["kv_mask"],
             )
             logits = lm_head(adapted_hidden.to(head_dtype))
-            loss, _ = blockwise_teacher_loss(logits, bundle["teacher_logits"], block_mask=bundle["block_mask"])
+            loss, _ = blockwise_teacher_loss(
+                logits,
+                bundle["teacher_logits"],
+                block_mask=bundle["block_mask"],
+                kl_weight=args.kl_weight,
+                top1_weight=args.top1_weight,
+            )
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             optimizer.step()

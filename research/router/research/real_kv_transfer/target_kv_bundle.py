@@ -25,6 +25,14 @@ QWEN3_32B = PinnedCheckpoint(
     expected_kv_heads=8,
     expected_head_dim=128,
 )
+QWEN3_8B = PinnedCheckpoint(
+    model_id="Qwen/Qwen3-8B",
+    revision="b968826d9c46dd6066d109eabc6255188de91218",
+    expected_layers=36,
+    expected_kv_heads=8,
+    expected_head_dim=128,
+)
+_DRAFT_CHECKPOINTS = {"0.6b": QWEN3_0P6B, "8b": QWEN3_8B}
 BUNDLE_FORMAT_VERSION = 2
 
 
@@ -32,9 +40,9 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def read_samples(path: Path) -> list[dict[str, Any]]:
+def read_samples(path: Path, split: str = "selection") -> list[dict[str, Any]]:
     raw = json.loads(path.read_text())
-    samples = raw.get("selection", raw)
+    samples = raw.get(split, raw)
     if not isinstance(samples, list) or not samples:
         raise ValueError("sample_ids.json must contain a non-empty selection list")
     for sample in samples:
@@ -114,15 +122,16 @@ def build_bundles(
     draft_device: str, teacher_device: str, selected_layers: Sequence[int],
     capture_stride: int, capture_offset: int = 0, heldout_count: int = 1,
     dtype: str = "bfloat16", local_files_only: bool = False,
+    sample_split: str = "selection", draft_checkpoint: PinnedCheckpoint = QWEN3_0P6B,
 ) -> dict[str, Any]:
     """Capture immutable per-example bundles without retaining both LMs' outputs."""
-    samples = read_samples(sample_ids)
+    samples = read_samples(sample_ids, sample_split)
     if not 0 < heldout_count < len(samples):
         raise ValueError("heldout_count must leave at least one train example")
     if not selected_layers or min(selected_layers) < 0 or max(selected_layers) >= 64:
         raise ValueError("selected_layers must be valid Qwen3-32B layer indices")
     output_dir.mkdir(parents=True, exist_ok=True)
-    draft = load_pinned_checkpoint(QWEN3_0P6B, torch_dtype=dtype, device_map={"": draft_device}, local_files_only=local_files_only)
+    draft = load_pinned_checkpoint(draft_checkpoint, torch_dtype=dtype, device_map={"": draft_device}, local_files_only=local_files_only)
     teacher = load_pinned_checkpoint(QWEN3_32B, torch_dtype=dtype, device_map={"": teacher_device}, local_files_only=local_files_only)
     draft.model.eval().requires_grad_(False)
     teacher.model.eval().requires_grad_(False)
@@ -167,9 +176,9 @@ def build_bundles(
     manifest = {
         "format_version": BUNDLE_FORMAT_VERSION, "rope_stripped": True,
         "sample_ids": str(sample_ids), "sample_ids_sha256": _sha256(sample_ids),
-        "source_cache_dir": str(cache_dir), "capture_stride": capture_stride,
+        "source_cache_dir": str(cache_dir), "sample_split": sample_split, "capture_stride": capture_stride,
         "capture_offset": capture_offset, "selected_target_layers": list(selected_layers),
-        "draft": {"model_id": QWEN3_0P6B.model_id, "revision": QWEN3_0P6B.revision, "device": draft_device},
+        "draft": {"model_id": draft_checkpoint.model_id, "revision": draft_checkpoint.revision, "device": draft_device},
         "teacher": {"model_id": QWEN3_32B.model_id, "revision": QWEN3_32B.revision, "device": teacher_device},
         "examples": rows,
     }
@@ -191,6 +200,8 @@ def cli(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--capture-stride", type=int, default=8)
     p.add_argument("--capture-offset", type=int, default=0)
     p.add_argument("--heldout-count", type=int, default=1)
+    p.add_argument("--sample-split", choices=("selection", "train"), default="selection")
+    p.add_argument("--draft-size", choices=tuple(_DRAFT_CHECKPOINTS), default="0.6b")
     p.add_argument("--dtype", default="bfloat16")
     p.add_argument("--local-files-only", action="store_true")
     a = p.parse_args(argv)
@@ -198,7 +209,8 @@ def cli(argv: Sequence[str] | None = None) -> int:
         output_dir=a.output_dir, draft_device=a.draft_device, teacher_device=a.teacher_device,
         selected_layers=tuple(int(x) for x in a.selected_layers.split(",")), capture_stride=a.capture_stride,
         capture_offset=a.capture_offset, heldout_count=a.heldout_count, dtype=a.dtype,
-        local_files_only=a.local_files_only)
+        local_files_only=a.local_files_only, sample_split=a.sample_split,
+        draft_checkpoint=_DRAFT_CHECKPOINTS[a.draft_size])
     print(json.dumps({"manifest": str(a.output_dir / "manifest.json"), "examples": len(manifest["examples"])}))
     return 0
 

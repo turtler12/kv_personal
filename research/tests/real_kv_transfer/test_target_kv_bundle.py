@@ -16,8 +16,12 @@ from router.research.real_kv_transfer.target_kv_proposer import _bundle_rows, _c
 
 def test_sample_ids_and_exact_stride_positions(tmp_path) -> None:
     path = tmp_path / "sample_ids.json"
-    path.write_text(json.dumps({"selection": [{"exact_id": "a", "token_ids": list(range(10))}]}))
+    path.write_text(json.dumps({
+        "selection": [{"exact_id": "a", "token_ids": list(range(10))}],
+        "train": [{"exact_id": "b", "token_ids": [10, 11]}],
+    }))
     assert read_samples(path)[0]["token_ids"][-1] == 9
+    assert read_samples(path, "train")[0]["exact_id"] == "b"
     assert capture_positions(10, 3, 1).tolist() == [1, 4, 7]
     with pytest.raises(ValueError, match="stride"):
         capture_positions(10, 0)
