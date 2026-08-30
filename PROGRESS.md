@@ -486,3 +486,11 @@ A reproducible packer verified matching `exact_id` and token hashes before creat
 The k=1/rank-64 mapper reached only **0.3705** held-out mean per-vector cosine and **0.9101** NRMSE. The k=4/rank-32 mapper improved to **0.4064** cosine and **0.8926** NRMSE, with its weakest target layer at 0.2631. Both decisively fail the 0.90 gate.
 
 The failure identifies a concrete architecture error rather than merely a tuning miss: these models let each target KV head see only the corresponding source head and choose source layers by normalized depth. The established ridge implementation instead flattens **all eight source KV heads** and selects source layers per target layer. The next experiment therefore adds cross-head inputs and training-only source-layer selection before increasing capacity. No result from this stage is being promoted into speculative decoding.
+
+### 2026-08-30 14:13 PDT: 256-prompt capture improves generalization but not enough
+
+The full public pipeline (`doctor → stage0 → smoke → controls → capture`) passed on the two-H100 host for a new 256-prompt campaign. It captured 3.02 GB of 8B source cache and 4.30 GB of 32B target cache in 33.8 s and 40.5 s respectively. The packed split uses 224 training prompts and 32 held-out prompts; token-hash checks found zero train/evaluation overlap and zero overlap between the earlier 32-prompt selection set and the new evaluation set.
+
+A cross-head linear ridge baseline with normalized-depth source layers improved from **0.5129** cosine on the 24/8 split to **0.6122** on the 224/32 split. Reusing only source-layer identities selected on the disjoint earlier campaign improved k=1 to **0.6343**. Increasing selected source layers gave **0.6691** at k=2 and **0.6871** at k=4; k=4 NRMSE was **0.6970** and its weakest layer cosine was **0.5596**.
+
+This confirms that data scale, cross-head features, and layer selection all help, but linear reconstruction remains far below 0.90. The next branches are (1) a low-rank nonlinear cross-head mapper on this larger split and (2) the architecture-closer Qwen3-14B→32B pair if 8B information remains insufficient.
