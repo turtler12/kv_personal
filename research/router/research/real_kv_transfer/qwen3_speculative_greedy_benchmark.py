@@ -836,6 +836,36 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 started,
             )
 
+            mapped_native = None
+            if args.include_mapped_greedy_control:
+                started = time.perf_counter()
+                _, mapped_native_state, mapped_native_timing = _mapped_states(
+                    draft_backend=draft_backend,
+                    target_backend=target_backend,
+                    draft_ids=draft_ids,
+                    cache_source_backend=cache_source_backend,
+                    cache_source_ids=cache_source_ids,
+                    mapper=mapper,
+                    source_rope=mapping_source_rope,
+                    target_rope=target_rope,
+                    target_device=args.target_device,
+                    torch=torch,
+                    mapping_mode=args.mapping_mode,
+                    mapping_alpha=args.mapping_alpha,
+                    repair_suffix_tokens=args.repair_suffix_tokens,
+                    cache_calibration=cache_calibration,
+                )
+                mapped_native = _with_prefill(
+                    run_native_greedy(
+                        target=target_backend,
+                        state=mapped_native_state,
+                        max_new_tokens=args.max_new_tokens,
+                        eos_token_id=eos,
+                    ),
+                    mapped_native_timing,
+                    started,
+                )
+
             started = time.perf_counter()
             hybrid_draft, hybrid_mapped, hybrid_timing = _mapped_states(
                 draft_backend=draft_backend,
@@ -880,13 +910,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             # state machine is correct, so preserve the complete counterexample
             # in the result rows and let the acceptance report fail the arm.
             if repetition >= 0:
-                for arm, result in (
+                arm_results = [
                     ("native_draft_greedy", draft_native),
                     ("native_target_greedy", native),
                     ("cached_speculative_greedy", cached),
                     ("mapped_cache_approximate_speculative", approximate),
                     ("hybrid_exact_revalidation", hybrid),
-                ):
+                ]
+                if mapped_native is not None:
+                    arm_results.append(("mapped_cache_target_greedy", mapped_native))
+                for arm, result in arm_results:
                     row = result.to_dict()
                     row.update(
                         {
@@ -984,6 +1017,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--dtype", default="bfloat16")
     parser.add_argument("--local-files-only", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--stop-at-eos", action="store_true")
+    parser.add_argument(
+        "--include-mapped-greedy-control",
+        action="store_true",
+        help="also decode directly from the mapped target state to isolate speculative-loop effects",
+    )
     args = parser.parse_args(argv)
     if args.proposal_length <= 0:
         parser.error("--proposal-length must be positive")
