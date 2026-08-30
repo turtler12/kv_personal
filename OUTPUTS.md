@@ -10,7 +10,7 @@ The result therefore has four distinct verdicts:
 2. **Inference acceleration: pass.** Optimized 8B→32B speculation reduced decode-heavy request latency while preserving the vLLM target output.
 3. **Other raw online KV-transfer additions: fail.** The literal FP8-cache→8B-draft→BF16-target combination ran end to end and could preserve exact output through revalidation, but it took 1610.71 ms versus 584.54 ms native in the custom runtime.
 4. **Learned target-KV proposer: quality signal, latency no-go.** The 64-trajectory version raised weighted proposal acceptance from 75.54% to 76.26% and came within 0.9% of ordinary speculation. Scaling to 256 trajectories raised held-out target agreement from 71.29% to 80.60%, but the best real matrix accepted only 212/277 proposals versus 210/278 and was 2.66% slower.
-5. **High-fidelity cache campaign: tensor threshold pass, joint behavioral threshold fail.** Same-architecture Qwen3-32B-FP8→32B-BF16 direct transfer reached 0.9980 held-out value cosine, but transferred-cache generation matched only 1/32 native token positions and 0/2 complete outputs. Cross-scale 8B/14B→32B mappings reached only 0.6871/0.7020 on the held-out split.
+5. **High-fidelity cache campaign: tensor threshold pass, joint behavioral threshold fail.** Same-architecture Qwen3-32B-FP8→32B-BF16 direct transfer reached 0.9980 held-out value cosine, but transferred-cache generation matched only 2/64 native token positions in aggregate (1/32 in each identical repetition) and 0/2 complete outputs. Cross-scale 8B/14B→32B mappings reached only 0.6871/0.7020 on the held-out split.
 
 ## Corrected small-to-large mapped-verifier result
 
