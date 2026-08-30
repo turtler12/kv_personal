@@ -431,3 +431,11 @@ The repair frontier was extended through 4,096 of the roughly 8K prompt tokens. 
 It still failed the quality gate. Every repair width from 1 through 4,096 produced 0/2 exact native outputs. At widths 64 through 4,096, only the first generated token matched before divergence. Repairing 2,048 tokens raised draft/verifier agreement to 30/32 but became slower than native total latency; repairing 4,096 cost 2,555.5 ms total. Exact recent suffix states cannot erase erroneous attention to thousands of mapped distant-prefix entries.
 
 This falsifies bounded suffix repair as the missing fix for the 8B-to-32B mapper. The next branch tests the architecture-aligned variant: Qwen3-32B-FP8 performs the cheaper prefill and proposals on GPU 0, its shape-identical 64-layer KV cache transfers directly into BF16 Qwen3-32B on GPU 1, and BF16 verifies each chunk. This retains the cache-transfer mechanism while replacing the underdetermined 36-layer-to-64-layer representation map with same-architecture quantization.
+
+### 2026-08-30 13:10 PDT: same-architecture FP8 transfer is high-agreement but slower
+
+The FP8-to-BF16 branch achieved perfect draft/mapped-verifier agreement at k=1, k=2, and k=4, confirming that identical cache geometry removes the 8B-to-32B proposal disagreement. It did not preserve native BF16 behavior: each 32-token run shared only the first generated token with native BF16 and then diverged, so the mapped arm was 0/2 exact at every width.
+
+The available eager FP8 kernel was also substantially slower than BF16 on this host. At k=1, FP8 native TTFT was 1,873.2 ms versus 1,188.9 ms for BF16, while transferred mapped verification took 2,255.5 ms TTFT and 6,121.9 ms total versus 2,430.7 ms native-BF16 total. Wider blocks did not help. This closes the current eager same-architecture quantized branch; an optimized serving-engine FP8 cache export API would be required to retest its systems potential.
+
+The one-prompt width-256 result is now being challenged on four pinned, non-overlapping 8,192-token WikiText test chunks with 32-token generations. This broader run will determine whether the measured TTFT/TPS benefit generalizes and whether any native-target fidelity survives outside the synthetic long prompt.
