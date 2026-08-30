@@ -51,9 +51,15 @@ class LinearHeadMap:
         if _is_torch_tensor(features):
             import torch  # type: ignore
 
-            weights = torch.as_tensor(self.weights, dtype=features.dtype, device=features.device)
-            x_mean = torch.as_tensor(self.x_mean, dtype=features.dtype, device=features.device)
-            y_mean = torch.as_tensor(self.y_mean, dtype=features.dtype, device=features.device)
+            weights = torch.as_tensor(
+                self.weights, dtype=features.dtype, device=features.device
+            )
+            x_mean = torch.as_tensor(
+                self.x_mean, dtype=features.dtype, device=features.device
+            )
+            y_mean = torch.as_tensor(
+                self.y_mean, dtype=features.dtype, device=features.device
+            )
             return (features - x_mean) @ weights + y_mean
         return (np.asarray(features) - np.asarray(self.x_mean)) @ np.asarray(
             self.weights
@@ -114,7 +120,9 @@ class TransferMapArtifact:
 
         h = hashlib.sha256()
         h.update(
-            json.dumps(_artifact_json(self), sort_keys=True, separators=(",", ":")).encode("utf-8")
+            json.dumps(
+                _artifact_json(self), sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
         )
         for layer_map in self.layer_maps:
             for head_map in (*layer_map.key_maps, *layer_map.value_maps):
@@ -122,6 +130,73 @@ class TransferMapArtifact:
                 _update_tensor_hash(h, head_map.x_mean)
                 _update_tensor_hash(h, head_map.y_mean)
         return h.hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class PackedTargetLayerMap:
+    """Device-resident affine K/V maps for one target layer.
+
+    Each packed weight has shape ``features x (target_heads * head_dim)``. The
+    corresponding bias folds the centered-ridge means into the affine map, so a
+    request only needs one matrix multiplication per K/V kind and target layer.
+    """
+
+    target_layer: int
+    source_layers: tuple[int, ...]
+    key_weights: Any
+    key_bias: Any
+    value_weights: Any
+    value_bias: Any
+    target_kv_heads: int
+    head_dim: int
+
+    @property
+    def resident_bytes(self) -> int:
+        tensors = (self.key_weights, self.key_bias, self.value_weights, self.value_bias)
+        return sum(int(tensor.numel() * tensor.element_size()) for tensor in tensors)
+
+
+@dataclass(frozen=True, slots=True)
+class PackedLinearMapperRuntime:
+    """Prepacked linear mapper whose parameters stay on the execution device."""
+
+    layer_maps: tuple[PackedTargetLayerMap, ...]
+    source_kv_heads: int
+    head_dim: int
+
+    @property
+    def resident_bytes(self) -> int:
+        return sum(layer_map.resident_bytes for layer_map in self.layer_maps)
+
+    @property
+    def device(self) -> Any:
+        if not self.layer_maps:
+            raise ValueError("packed mapper must contain at least one target layer")
+        return self.layer_maps[0].key_weights.device
+
+    @property
+    def dtype(self) -> Any:
+        if not self.layer_maps:
+            raise ValueError("packed mapper must contain at least one target layer")
+        return self.layer_maps[0].key_weights.dtype
+
+    def map(
+        self,
+        source_cache: Any,
+        *,
+        positions: Any | None = None,
+        source_rope: Any | None = None,
+        target_rope: Any | None = None,
+        negative_control: NegativeControl = "none",
+    ) -> tuple[CacheLayer, ...]:
+        return map_source_cache_to_target_cache_packed(
+            source_cache,
+            self,
+            positions=positions,
+            source_rope=source_rope,
+            target_rope=target_rope,
+            negative_control=negative_control,
+        )
 
 
 def map_source_cache_to_target_cache(
@@ -143,7 +218,9 @@ def map_source_cache_to_target_cache(
     layers = normalise_cache_layers(source_cache)
     if not layers:
         raise ValueError("source_cache must contain at least one layer")
-    positions = positions if positions is not None else _default_positions(layers[0].keys)
+    positions = (
+        positions if positions is not None else _default_positions(layers[0].keys)
+    )
 
     mapped_layers: list[CacheLayer] = []
     for layer_map in sorted(artifact.layer_maps, key=lambda item: item.target_layer):
@@ -168,7 +245,125 @@ def map_source_cache_to_target_cache(
         keys = _apply_head_maps(features, layer_map.key_maps)
         values = _apply_head_maps(value_features, layer_map.value_maps)
         if target_rope is not None:
-            keys = _call_rope(target_rope, "apply", keys, positions, layer_map.target_layer)
+            keys = _call_rope(
+                target_rope, "apply", keys, positions, layer_map.target_layer
+            )
+        mapped_layers.append(CacheLayer(keys=keys, values=values))
+
+    result = tuple(mapped_layers)
+    if negative_control != "none":
+        return apply_negative_control(result, negative_control)
+    return result
+
+
+def pack_linear_mapper(
+    artifact: TransferMapArtifact,
+    *,
+    device: Any,
+    dtype: Any | None = None,
+) -> PackedLinearMapperRuntime:
+    """Move and prepack a linear mapper once for allocation-free parameter reuse.
+
+    Packing combines the target heads into one output dimension and rewrites
+    ``(x - x_mean) @ weights + y_mean`` as ``x @ weights + bias``. The rewrite
+    eliminates request-time mapper tensor transfers, stacking, and the expanded
+    centered feature tensor. Source-feature gathering and mapped-cache outputs
+    remain request-specific allocations.
+    """
+
+    import torch
+
+    if not artifact.layer_maps:
+        raise ValueError("artifact must contain at least one target layer")
+    target_device = torch.device(device)
+    packed_layers: list[PackedTargetLayerMap] = []
+    with torch.inference_mode():
+        for layer_map in sorted(
+            artifact.layer_maps, key=lambda item: item.target_layer
+        ):
+            key_weights, key_bias = _pack_head_maps(
+                layer_map.key_maps, device=target_device, dtype=dtype
+            )
+            value_weights, value_bias = _pack_head_maps(
+                layer_map.value_maps, device=target_device, dtype=dtype
+            )
+            packed_layers.append(
+                PackedTargetLayerMap(
+                    target_layer=layer_map.target_layer,
+                    source_layers=layer_map.source_layers,
+                    key_weights=key_weights,
+                    key_bias=key_bias,
+                    value_weights=value_weights,
+                    value_bias=value_bias,
+                    target_kv_heads=layer_map.kv_heads,
+                    head_dim=artifact.head_dim,
+                )
+            )
+    return PackedLinearMapperRuntime(
+        layer_maps=tuple(packed_layers),
+        source_kv_heads=artifact.source_kv_heads,
+        head_dim=artifact.head_dim,
+    )
+
+
+def map_source_cache_to_target_cache_packed(
+    source_cache: Any,
+    runtime: PackedLinearMapperRuntime,
+    *,
+    positions: Any | None = None,
+    source_rope: Any | None = None,
+    target_rope: Any | None = None,
+    negative_control: NegativeControl = "none",
+) -> tuple[CacheLayer, ...]:
+    """Map a torch cache with device-resident, prepacked affine transforms."""
+
+    layers = normalise_cache_layers(source_cache)
+    if not layers:
+        raise ValueError("source_cache must contain at least one layer")
+    if not _is_torch_tensor(layers[0].keys):
+        raise TypeError("packed mapper requires torch cache tensors")
+    positions = (
+        positions if positions is not None else _default_positions(layers[0].keys)
+    )
+
+    mapped_layers: list[CacheLayer] = []
+    for layer_map in runtime.layer_maps:
+        features = _concat_source_features(
+            layers,
+            layer_map.source_layers,
+            source_kv_heads=runtime.source_kv_heads,
+            head_dim=runtime.head_dim,
+            positions=positions,
+            source_rope=source_rope,
+            kind="key",
+        )
+        value_features = _concat_source_features(
+            layers,
+            layer_map.source_layers,
+            source_kv_heads=runtime.source_kv_heads,
+            head_dim=runtime.head_dim,
+            positions=positions,
+            source_rope=None,
+            kind="value",
+        )
+        keys = _apply_packed_map(
+            features,
+            layer_map.key_weights,
+            layer_map.key_bias,
+            target_kv_heads=layer_map.target_kv_heads,
+            head_dim=layer_map.head_dim,
+        )
+        values = _apply_packed_map(
+            value_features,
+            layer_map.value_weights,
+            layer_map.value_bias,
+            target_kv_heads=layer_map.target_kv_heads,
+            head_dim=layer_map.head_dim,
+        )
+        if target_rope is not None:
+            keys = _call_rope(
+                target_rope, "apply", keys, positions, layer_map.target_layer
+            )
         mapped_layers.append(CacheLayer(keys=keys, values=values))
 
     result = tuple(mapped_layers)
@@ -200,7 +395,9 @@ def normalise_cache_layers(cache: Any) -> tuple[CacheLayer, ...]:
     return tuple(layers)
 
 
-def nearest_layer_copy(source_cache: Any, target_layer_count: int) -> tuple[CacheLayer, ...]:
+def nearest_layer_copy(
+    source_cache: Any, target_layer_count: int
+) -> tuple[CacheLayer, ...]:
     """Copy a cache into a different decoder depth by normalized layer position.
 
     This is the deterministic no-fit baseline for unequal-depth siblings. It does
@@ -241,7 +438,10 @@ def apply_negative_control(
         return tuple(mutated)
     if control == "head":
         return tuple(
-            CacheLayer(keys=_roll_axis(layer.keys, axis=1), values=_roll_axis(layer.values, axis=1))
+            CacheLayer(
+                keys=_roll_axis(layer.keys, axis=1),
+                values=_roll_axis(layer.values, axis=1),
+            )
             for layer in mutated
         )
     if control == "position":
@@ -262,7 +462,10 @@ def save_mapper_artifact(artifact: TransferMapArtifact, path: str | Path) -> Non
 
     tensors: dict[str, Any] = {}
     for layer_map in artifact.layer_maps:
-        for prefix, maps in (("key", layer_map.key_maps), ("value", layer_map.value_maps)):
+        for prefix, maps in (
+            ("key", layer_map.key_maps),
+            ("value", layer_map.value_maps),
+        ):
             for head_map in maps:
                 base = f"layer.{layer_map.target_layer}.{prefix}.{head_map.target_head}"
                 tensors[f"{base}.weights"] = _to_torch_tensor(head_map.weights)
@@ -327,7 +530,9 @@ def fit_transfer_map(
     target_dim = int(target_keys.shape[4])
     layer_maps: list[TargetLayerMap] = []
     for target_layer in range(target_keys.shape[0]):
-        selected = select_top_k_source_layers(layer_scores, target_layer=target_layer, k=k)
+        selected = select_top_k_source_layers(
+            layer_scores, target_layer=target_layer, k=k
+        )
         key_maps = _fit_kind(
             source_keys,
             target_keys[target_layer],
@@ -393,7 +598,9 @@ def load_mapper_artifact(
     layer_maps: list[TargetLayerMap] = []
     for layer_description in description["layer_maps"]:
         target_layer = int(layer_description["target_layer"])
-        source_layers = tuple(int(index) for index in layer_description["source_layers"])
+        source_layers = tuple(
+            int(index) for index in layer_description["source_layers"]
+        )
         maps_by_kind: dict[str, tuple[LinearHeadMap, ...]] = {}
         for kind, metadata_key in (("key", "key_heads"), ("value", "value_heads")):
             head_maps: list[LinearHeadMap] = []
@@ -438,7 +645,10 @@ def load_mapper_artifact(
         layer_maps=tuple(layer_maps),
         source_kv_heads=int(description["source_kv_heads"]),
         head_dim=int(description["head_dim"]),
-        metadata={str(key): str(value) for key, value in description.get("metadata", {}).items()},
+        metadata={
+            str(key): str(value)
+            for key, value in description.get("metadata", {}).items()
+        },
         format_version=str(description["format_version"]),
     )
 
@@ -511,7 +721,9 @@ def _build_float32_design(source: Any, selected_layers: Sequence[int]) -> Any:
         device=source.device,
     )
     for offset, layer_index in enumerate(selected_layers):
-        layer = source[layer_index].permute(0, 2, 1, 3).reshape(samples, features_per_layer)
+        layer = (
+            source[layer_index].permute(0, 2, 1, 3).reshape(samples, features_per_layer)
+        )
         start = offset * features_per_layer
         design[:, start : start + features_per_layer].copy_(layer)
     return design
@@ -525,25 +737,85 @@ def _apply_head_maps(features: Any, maps: Sequence[LinearHeadMap]) -> Any:
 
         weights = torch.stack(
             [
-                torch.as_tensor(item.weights, device=features.device, dtype=features.dtype)
+                torch.as_tensor(
+                    item.weights, device=features.device, dtype=features.dtype
+                )
                 for item in maps
             ]
         )
         x_means = torch.stack(
             [
-                torch.as_tensor(item.x_mean, device=features.device, dtype=features.dtype)
+                torch.as_tensor(
+                    item.x_mean, device=features.device, dtype=features.dtype
+                )
                 for item in maps
             ]
         )
         y_means = torch.stack(
             [
-                torch.as_tensor(item.y_mean, device=features.device, dtype=features.dtype)
+                torch.as_tensor(
+                    item.y_mean, device=features.device, dtype=features.dtype
+                )
                 for item in maps
             ]
         )
         centered = features.unsqueeze(1) - x_means[None, :, None, :]
-        return torch.einsum("bhsf,hfd->bhsd", centered, weights) + y_means[None, :, None, :]
+        return (
+            torch.einsum("bhsf,hfd->bhsd", centered, weights)
+            + y_means[None, :, None, :]
+        )
     return _stack_heads([head_map.apply(features) for head_map in maps])
+
+
+def _pack_head_maps(
+    maps: Sequence[LinearHeadMap], *, device: Any, dtype: Any | None
+) -> tuple[Any, Any]:
+    if not maps:
+        raise ValueError("at least one head map is required")
+
+    import torch
+
+    weights = torch.stack(
+        [torch.as_tensor(item.weights, device=device, dtype=dtype) for item in maps]
+    )
+    x_means = torch.stack(
+        [torch.as_tensor(item.x_mean, device=device, dtype=dtype) for item in maps]
+    )
+    y_means = torch.stack(
+        [torch.as_tensor(item.y_mean, device=device, dtype=dtype) for item in maps]
+    )
+    if weights.ndim != 3 or x_means.ndim != 2 or y_means.ndim != 2:
+        raise ValueError("head map tensors have incompatible ranks")
+    if weights.shape[:2] != x_means.shape or weights.shape[::2] != y_means.shape:
+        raise ValueError("head map weights and means have incompatible shapes")
+    fused_bias = y_means - torch.bmm(x_means.unsqueeze(1), weights).squeeze(1)
+    feature_count = int(weights.shape[1])
+    packed_weights = weights.permute(1, 0, 2).reshape(feature_count, -1).contiguous()
+    return packed_weights, fused_bias.reshape(-1).contiguous()
+
+
+def _apply_packed_map(
+    features: Any,
+    weights: Any,
+    bias: Any,
+    *,
+    target_kv_heads: int,
+    head_dim: int,
+) -> Any:
+    if features.device != weights.device or features.dtype != weights.dtype:
+        raise ValueError(
+            "source cache must match packed mapper device and dtype: "
+            f"cache={features.device}/{features.dtype}, mapper={weights.device}/{weights.dtype}"
+        )
+    batch, sequence, feature_count = (int(value) for value in features.shape)
+    if tuple(weights.shape) != (feature_count, target_kv_heads * head_dim):
+        raise ValueError("packed mapper weight shape does not match source features")
+    mapped = features @ weights + bias
+    return (
+        mapped.reshape(batch, sequence, target_kv_heads, head_dim)
+        .permute(0, 2, 1, 3)
+        .contiguous()
+    )
 
 
 def _concat_source_features(
@@ -560,10 +832,14 @@ def _concat_source_features(
     for source_layer in source_layers:
         if source_layer >= len(layers):
             raise ValueError(f"source layer {source_layer} is not present in cache")
-        tensor = layers[source_layer].keys if kind == "key" else layers[source_layer].values
+        tensor = (
+            layers[source_layer].keys if kind == "key" else layers[source_layer].values
+        )
         if kind == "key" and source_rope is not None:
             tensor = _call_rope(source_rope, "strip", tensor, positions, source_layer)
-        _validate_cache_tensor(tensor, source_kv_heads=source_kv_heads, head_dim=head_dim)
+        _validate_cache_tensor(
+            tensor, source_kv_heads=source_kv_heads, head_dim=head_dim
+        )
         pieces.append(_flatten_heads(tensor))
     return _concat(pieces, axis=-1)
 
@@ -571,7 +847,9 @@ def _concat_source_features(
 def _validate_cache_tensor(tensor: Any, *, source_kv_heads: int, head_dim: int) -> None:
     shape = tuple(int(dim) for dim in tensor.shape)
     if len(shape) != 4:
-        raise ValueError(f"cache tensors must be rank 4 batch x heads x seq x dim, got {shape}")
+        raise ValueError(
+            f"cache tensors must be rank 4 batch x heads x seq x dim, got {shape}"
+        )
     if shape[1] != source_kv_heads or shape[3] != head_dim:
         raise ValueError(
             "cache tensor shape mismatch: "
@@ -608,7 +886,9 @@ def _concat(tensors: Sequence[Any], *, axis: int) -> Any:
 
 def _roll_axis(tensor: Any, *, axis: int) -> Any:
     if int(tensor.shape[axis]) < 2:
-        raise ValueError(f"axis {axis} must have length at least two for negative control")
+        raise ValueError(
+            f"axis {axis} must have length at least two for negative control"
+        )
     if _is_torch_tensor(tensor):
         import torch  # type: ignore
 
@@ -625,7 +905,9 @@ def _default_positions(keys: Any) -> Any:
     return np.arange(seq)
 
 
-def _call_rope(rope: Any, action: str, keys: Any, positions: Any, layer_index: int) -> Any:
+def _call_rope(
+    rope: Any, action: str, keys: Any, positions: Any, layer_index: int
+) -> Any:
     names = {
         "strip": ("strip_keys", "strip_rope", "strip"),
         "apply": ("apply_keys", "apply_rope", "apply"),
@@ -667,8 +949,12 @@ def _artifact_json(artifact: TransferMapArtifact) -> dict[str, Any]:
             {
                 "target_layer": layer_map.target_layer,
                 "source_layers": list(layer_map.source_layers),
-                "key_heads": [head_metadata(head_map) for head_map in layer_map.key_maps],
-                "value_heads": [head_metadata(head_map) for head_map in layer_map.value_maps],
+                "key_heads": [
+                    head_metadata(head_map) for head_map in layer_map.key_maps
+                ],
+                "value_heads": [
+                    head_metadata(head_map) for head_map in layer_map.value_maps
+                ],
             }
             for layer_map in artifact.layer_maps
         ],

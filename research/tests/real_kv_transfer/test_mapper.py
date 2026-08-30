@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pytest
 from router.research.real_kv_transfer.layer_selection import (
@@ -19,7 +21,9 @@ from router.research.real_kv_transfer.mapper import (
     fit_transfer_map,
     load_mapper_artifact,
     map_source_cache_to_target_cache,
+    map_source_cache_to_target_cache_packed,
     nearest_layer_copy,
+    pack_linear_mapper,
     save_mapper_artifact,
 )
 
@@ -58,12 +62,18 @@ def test_runtime_mapping_strips_source_rope_and_reapplies_target_rope() -> None:
     )
 
     assert len(mapped) == 2
-    np.testing.assert_allclose(mapped[0].keys[:, 0, :, 0], np.array([[0.0, 1.0, 2.0]]) + 1000.0)
+    np.testing.assert_allclose(
+        mapped[0].keys[:, 0, :, 0], np.array([[0.0, 1.0, 2.0]]) + 1000.0
+    )
     np.testing.assert_allclose(
         mapped[0].keys[:, 1, :, 0], np.array([[120.0, 121.0, 122.0]]) + 1000.0
     )
-    np.testing.assert_allclose(mapped[0].values[:, 0, :, 0], np.array([[200.0, 201.0, 202.0]]))
-    np.testing.assert_allclose(mapped[0].values[:, 1, :, 0], np.array([[320.0, 321.0, 322.0]]))
+    np.testing.assert_allclose(
+        mapped[0].values[:, 0, :, 0], np.array([[200.0, 201.0, 202.0]])
+    )
+    np.testing.assert_allclose(
+        mapped[0].values[:, 1, :, 0], np.array([[320.0, 321.0, 322.0]])
+    )
     assert source_rope.calls == [("strip", 0), ("strip", 1), ("strip", 0), ("strip", 1)]
     assert target_rope.calls == [("apply", 0), ("apply", 1)]
 
@@ -91,7 +101,9 @@ def test_negative_controls_permute_expected_axes() -> None:
 
 
 def test_mapper_rejects_shape_mismatch() -> None:
-    bad_cache = (CacheLayer(keys=np.zeros((1, 1, 3, 1)), values=np.zeros((1, 1, 3, 1))),)
+    bad_cache = (
+        CacheLayer(keys=np.zeros((1, 1, 3, 1)), values=np.zeros((1, 1, 3, 1))),
+    )
 
     with pytest.raises(ValueError, match="cache tensor shape mismatch"):
         map_source_cache_to_target_cache(bad_cache, _artifact())
@@ -99,7 +111,8 @@ def test_mapper_rejects_shape_mismatch() -> None:
 
 def test_nearest_layer_copy_preserves_endpoints_and_normalized_depth() -> None:
     source = tuple(
-        CacheLayer(keys=np.array([index]), values=np.array([-index])) for index in range(4)
+        CacheLayer(keys=np.array([index]), values=np.array([-index]))
+        for index in range(4)
     )
 
     copied = nearest_layer_copy(source, 7)
@@ -111,7 +124,9 @@ def test_nearest_layer_copy_preserves_endpoints_and_normalized_depth() -> None:
 
 
 @pytest.mark.parametrize("target_layers", [0, -1])
-def test_nearest_layer_copy_rejects_nonpositive_target_depth(target_layers: int) -> None:
+def test_nearest_layer_copy_rejects_nonpositive_target_depth(
+    target_layers: int,
+) -> None:
     with pytest.raises(ValueError, match="target_layer_count must be positive"):
         nearest_layer_copy(_source_cache(), target_layers)
 
@@ -164,7 +179,9 @@ def test_fit_and_serialization_recover_cross_layer_mapping(tmp_path: object) -> 
 
 def test_float32_design_preserves_selected_layer_head_feature_order() -> None:
     torch = pytest.importorskip("torch")
-    source = torch.arange(3 * 2 * 2 * 4 * 3, dtype=torch.bfloat16).reshape(3, 2, 2, 4, 3)
+    source = torch.arange(3 * 2 * 2 * 4 * 3, dtype=torch.bfloat16).reshape(
+        3, 2, 2, 4, 3
+    )
     selected_layers = (2, 0)
 
     actual = _build_float32_design(source, selected_layers)
@@ -175,11 +192,81 @@ def test_float32_design_preserves_selected_layer_head_feature_order() -> None:
     torch.testing.assert_close(actual, expected)
 
 
+def test_packed_mapper_matches_centered_bfloat16_runtime_and_reuses_parameters() -> (
+    None
+):
+    torch = pytest.importorskip("torch")
+    generator = torch.Generator().manual_seed(23)
+    source = torch.randn((2, 1, 2, 7, 3), generator=generator, dtype=torch.bfloat16)
+    source_cache = tuple(
+        CacheLayer(keys=layer, values=0.75 * layer) for layer in source
+    )
+    artifact = _random_artifact(torch, generator)
+
+    reference = map_source_cache_to_target_cache(source_cache, artifact)
+    packed = pack_linear_mapper(artifact, device="cpu", dtype=torch.bfloat16)
+    parameter_pointers = tuple(
+        tensor.data_ptr()
+        for layer in packed.layer_maps
+        for tensor in (
+            layer.key_weights,
+            layer.key_bias,
+            layer.value_weights,
+            layer.value_bias,
+        )
+    )
+    actual = map_source_cache_to_target_cache_packed(source_cache, packed)
+    repeated = packed.map(source_cache)
+
+    assert packed.device.type == "cpu"
+    assert packed.dtype == torch.bfloat16
+    assert packed.resident_bytes > 0
+    assert parameter_pointers == tuple(
+        tensor.data_ptr()
+        for layer in packed.layer_maps
+        for tensor in (
+            layer.key_weights,
+            layer.key_bias,
+            layer.value_weights,
+            layer.value_bias,
+        )
+    )
+    for expected_layer, actual_layer, repeated_layer in zip(
+        reference, actual, repeated, strict=True
+    ):
+        torch.testing.assert_close(
+            actual_layer.keys, expected_layer.keys, rtol=0.02, atol=0.01
+        )
+        torch.testing.assert_close(
+            actual_layer.values, expected_layer.values, rtol=0.02, atol=0.01
+        )
+        torch.testing.assert_close(
+            repeated_layer.keys, actual_layer.keys, rtol=0, atol=0
+        )
+        torch.testing.assert_close(
+            repeated_layer.values, actual_layer.values, rtol=0, atol=0
+        )
+
+
+def test_packed_mapper_rejects_numpy_cache() -> None:
+    torch = pytest.importorskip("torch")
+    packed = pack_linear_mapper(_artifact(), device="cpu", dtype=torch.float32)
+
+    with pytest.raises(TypeError, match="requires torch cache tensors"):
+        packed.map(_source_cache())
+
+
 def _source_cache() -> tuple[CacheLayer, CacheLayer]:
     canonical_layer0 = np.array([[[[0.0], [1.0], [2.0]], [[10.0], [11.0], [12.0]]]])
-    canonical_layer1 = np.array([[[[110.0], [111.0], [112.0]], [[120.0], [121.0], [122.0]]]])
-    values_layer0 = np.array([[[[200.0], [201.0], [202.0]], [[210.0], [211.0], [212.0]]]])
-    values_layer1 = np.array([[[[310.0], [311.0], [312.0]], [[320.0], [321.0], [322.0]]]])
+    canonical_layer1 = np.array(
+        [[[[110.0], [111.0], [112.0]], [[120.0], [121.0], [122.0]]]]
+    )
+    values_layer0 = np.array(
+        [[[[200.0], [201.0], [202.0]], [[210.0], [211.0], [212.0]]]]
+    )
+    values_layer1 = np.array(
+        [[[[310.0], [311.0], [312.0]], [[320.0], [321.0], [322.0]]]]
+    )
     return (
         CacheLayer(keys=canonical_layer0 + 100.0, values=values_layer0),
         CacheLayer(keys=canonical_layer1 + 100.0, values=values_layer1),
@@ -223,5 +310,51 @@ def _artifact(*, weight_delta: float = 0.0) -> TransferMapArtifact:
         layer_maps=(layer1, layer0),
         source_kv_heads=2,
         head_dim=1,
+        metadata={"k": "2"},
+    )
+
+
+def _random_artifact(torch: Any, generator: Any) -> TransferMapArtifact:
+    source_layers = (0, 1)
+    source_kv_heads = 2
+    head_dim = 3
+    feature_count = len(source_layers) * source_kv_heads * head_dim
+
+    def layer(target_layer: int) -> TargetLayerMap:
+        def maps(kind: str) -> tuple[LinearHeadMap, ...]:
+            result = []
+            for head in range(source_kv_heads):
+                result.append(
+                    LinearHeadMap(
+                        weights=torch.randn(
+                            (feature_count, head_dim), generator=generator
+                        ).mul_(0.125),
+                        x_mean=torch.randn(feature_count, generator=generator).mul_(
+                            0.25
+                        ),
+                        y_mean=torch.randn(head_dim, generator=generator).mul_(0.25),
+                        source_layers=source_layers,
+                        target_layer=target_layer,
+                        target_head=head,
+                        kind=kind,  # type: ignore[arg-type]
+                    )
+                )
+            return tuple(result)
+
+        return TargetLayerMap(
+            target_layer=target_layer,
+            source_layers=source_layers,
+            key_maps=maps("key"),
+            value_maps=maps("value"),
+        )
+
+    return TransferMapArtifact(
+        source_model_id="source",
+        source_revision="source-rev",
+        target_model_id="target",
+        target_revision="target-rev",
+        layer_maps=(layer(1), layer(0)),
+        source_kv_heads=source_kv_heads,
+        head_dim=head_dim,
         metadata={"k": "2"},
     )

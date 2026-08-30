@@ -19,7 +19,13 @@ from .cache_capture import (
     shard_cache_safetensors,
     strip_rope_from_cache,
 )
-from .mapper import load_mapper_artifact, map_source_cache_to_target_cache
+from .mapper import (
+    PackedLinearMapperRuntime,
+    load_mapper_artifact,
+    map_source_cache_to_target_cache,
+    map_source_cache_to_target_cache_packed,
+    pack_linear_mapper,
+)
 from .ultravox_transfer import (
     LoadedRuntime,
     SOURCE_CHECKPOINT,
@@ -35,6 +41,7 @@ __all__ = [
     "CacheLayer",
     "CaptureSpec",
     "LoadedRuntime",
+    "PackedLinearMapperRuntime",
     "SOURCE_CHECKPOINT",
     "TARGET_CHECKPOINT",
     "audio_prefill",
@@ -45,7 +52,9 @@ __all__ = [
     "load_mapper_artifact",
     "load_ultravox_checkpoint",
     "map_source_cache_to_target_cache",
+    "map_source_cache_to_target_cache_packed",
     "normalise_cache_layers",
+    "pack_linear_mapper",
     "shard_cache_safetensors",
     "strip_rope_from_cache",
     "verify_checksum_manifest",
