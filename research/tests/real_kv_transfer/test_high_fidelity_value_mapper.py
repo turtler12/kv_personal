@@ -5,13 +5,16 @@ from __future__ import annotations
 import pytest
 import torch
 from router.research.real_kv_transfer.high_fidelity_value_mapper import (
+    CrossHeadValueMLP,
     LayerHeadMLP,
     TrainConfig,
     evaluate_mapper,
     fit_mapper,
+    gather_cross_head_values,
     gather_source_values,
     load_value_pair,
     nearest_normalized_depth_indices,
+    main,
 )
 
 
@@ -115,3 +118,103 @@ def test_disjoint_train_eval_safetensors_and_leakage_guard(tmp_path) -> None:
     model = LayerHeadMLP(3, 1, 2, 2, rank=2)
     with pytest.raises(ValueError, match="must be disjoint"):
         fit_mapper(model, train_x, train_y, train_x, train_y)
+
+
+def test_cross_head_shapes_use_every_source_head() -> None:
+    indices = torch.tensor([[0, 2], [1, 0]])
+    source = torch.arange(3 * 2 * 3 * 4 * 5).reshape(3, 2, 3, 4, 5)
+    x = gather_cross_head_values(source, indices)
+    assert x.shape == (8, 2, 30)
+    torch.testing.assert_close(
+        x[1, 0], torch.cat((source[0, 0, :, 1].flatten(), source[2, 0, :, 1].flatten()))
+    )
+    model = CrossHeadValueMLP(2, 3, 5, 2, 4, indices, rank=7)
+    assert model(x.float()).shape == (8, 2, 8)
+    assert model.predict(x.float()).shape == (8, 2, 2, 4)
+
+
+def test_cross_head_round_trip_preserves_indices_and_prediction(tmp_path) -> None:
+    indices = torch.tensor([[2, 0], [1, 2]])
+    model = CrossHeadValueMLP(2, 2, 3, 3, 2, indices, rank=5)
+    x = torch.randn(12, 2, 12)
+    y = torch.randn(12, 2, 3, 2)
+    model.set_normalization(x, y)
+    path = tmp_path / "cross.safetensors"
+    model.save(path, {"selection": "prior"})
+    loaded = CrossHeadValueMLP.load(path)
+    torch.testing.assert_close(loaded.source_indices, indices)
+    torch.testing.assert_close(loaded.predict(x), model.predict(x))
+    assert loaded.metadata == {"selection": "prior"}
+
+
+def test_cross_head_synthetic_heldout_cosine_above_point_nine() -> None:
+    generator = torch.Generator().manual_seed(31)
+    x = torch.randn(360, 2, 12, generator=generator)
+    weight = torch.randn(2, 12, 6, generator=generator)
+    y = (torch.einsum("nli,lio->nlo", x, weight) + 0.1).reshape(360, 2, 2, 3)
+    model = CrossHeadValueMLP(2, 2, 3, 2, 3, torch.tensor([[0, 1], [2, 0]]), rank=24)
+    fit_mapper(
+        model,
+        x[:288].clone(),
+        y[:288].clone(),
+        x[288:].clone(),
+        y[288:].clone(),
+        config=TrainConfig(
+            epochs=100,
+            batch_size=72,
+            learning_rate=1e-2,
+            weight_decay=0.0,
+            patience=20,
+            seed=9,
+        ),
+    )
+    assert evaluate_mapper(model, x[288:], y[288:])["aggregate"]["cosine"] > 0.9
+
+
+def test_cli_device_and_prior_mapper_selection(tmp_path, capsys) -> None:
+    safetensors = pytest.importorskip("safetensors.torch")
+    indices = torch.tensor([[1], [0]])
+    prior = CrossHeadValueMLP(2, 2, 2, 1, 2, indices, rank=2)
+    prior_path = tmp_path / "prior.safetensors"
+    prior.save(prior_path)
+    paths = [tmp_path / f"{name}.safetensors" for name in ("ts", "tt", "es", "et")]
+    source = torch.randn(2, 1, 2, 4, 2)
+    target = torch.randn(2, 1, 1, 4, 2)
+    for path, value in zip(
+        paths, (source, target, source + 1, target + 1), strict=True
+    ):
+        safetensors.save_file({"values": value}, path)
+    output = tmp_path / "trained.safetensors"
+    assert (
+        main(
+            [
+                "train",
+                "--train-source",
+                str(paths[0]),
+                "--train-target",
+                str(paths[1]),
+                "--eval-source",
+                str(paths[2]),
+                "--eval-target",
+                str(paths[3]),
+                "--output",
+                str(output),
+                "--prior-mapper",
+                str(prior_path),
+                "--k",
+                "1",
+                "--device",
+                "cpu",
+                "--epochs",
+                "1",
+                "--batch-size",
+                "2",
+                "--rank",
+                "2",
+            ]
+        )
+        == 0
+    )
+    assert output.exists()
+    torch.testing.assert_close(CrossHeadValueMLP.load(output).source_indices, indices)
+    assert '"evaluation"' in capsys.readouterr().out

@@ -19,7 +19,8 @@ import torch
 from torch import Tensor, nn
 import torch.nn.functional as F
 
-FORMAT_VERSION = "high-fidelity-value-mapper-v1"
+FORMAT_VERSION = "high-fidelity-value-mapper-v2"
+LEGACY_FORMAT_VERSION = "high-fidelity-value-mapper-v1"
 
 
 def nearest_normalized_depth_indices(
@@ -55,6 +56,20 @@ def gather_source_values(source: Tensor, source_indices: Tensor) -> Tensor:
         source_indices.shape[0],
         source.shape[2],
         source_indices.shape[1] * source.shape[4],
+    )
+
+
+def gather_cross_head_values(source: Tensor, source_indices: Tensor) -> Tensor:
+    """Gather selected layers and flatten all heads to ``[B*S,T,k*H*D]``."""
+    if source.ndim != 5 or source_indices.ndim != 2:
+        raise ValueError("expected source [L,B,H,S,D] and indices [T,k]")
+    if source_indices.numel() and (
+        int(source_indices.min()) < 0 or int(source_indices.max()) >= source.shape[0]
+    ):
+        raise ValueError("source layer index out of range")
+    selected = source[source_indices.to(source.device)]  # T,K,B,H,S,D
+    return selected.permute(2, 4, 0, 1, 3, 5).reshape(
+        source.shape[1] * source.shape[3], source_indices.shape[0], -1
     )
 
 
@@ -161,7 +176,7 @@ class LayerHeadMLP(nn.Module):
 
         with safe_open(str(path), framework="pt", device="cpu") as handle:
             metadata = handle.metadata() or {}
-        if metadata.get("format") != FORMAT_VERSION:
+        if metadata.get("format") not in {FORMAT_VERSION, LEGACY_FORMAT_VERSION}:
             raise ValueError("unsupported mapper format")
         config = json.loads(metadata["config"])
         model = cls(**config)
@@ -169,6 +184,124 @@ class LayerHeadMLP(nn.Module):
         model.to(device)
         model.metadata = {
             k: v for k, v in metadata.items() if k not in {"format", "config"}
+        }
+        return model
+
+
+class CrossHeadValueMLP(nn.Module):
+    """Target-layer-specific MLP over selected layers and *all* source heads.
+
+    Inputs are ``[tokens, target_layers, k * source_heads * source_head_dim]``.
+    Raw predictions are returned as ``[tokens, target_layers, target_heads,
+    target_head_dim]``.  ``source_indices`` is an explicit, serialized part of
+    the model rather than an implicit property of the source/target depths.
+    """
+
+    def __init__(
+        self,
+        target_layers: int,
+        source_heads: int,
+        source_head_dim: int,
+        target_heads: int,
+        target_head_dim: int,
+        source_indices: Tensor,
+        rank: int = 32,
+    ) -> None:
+        super().__init__()
+        indices = torch.as_tensor(source_indices, dtype=torch.long)
+        if indices.ndim != 2 or indices.shape[0] != target_layers:
+            raise ValueError("source_indices must have shape [target_layers,k]")
+        if indices.numel() == 0 or int(indices.min()) < 0:
+            raise ValueError("source_indices must be non-empty and non-negative")
+        if min(source_heads, source_head_dim, target_heads, target_head_dim, rank) <= 0:
+            raise ValueError("all dimensions must be positive")
+        self.target_layers = target_layers
+        self.source_heads = source_heads
+        self.source_head_dim = source_head_dim
+        self.target_heads = target_heads
+        self.target_head_dim = target_head_dim
+        self.rank = rank
+        self.input_dim = indices.shape[1] * source_heads * source_head_dim
+        self.output_dim = target_heads * target_head_dim
+        self.register_buffer("source_indices", indices.clone())
+        self.down = nn.Parameter(torch.empty(target_layers, self.input_dim, rank))
+        self.down_bias = nn.Parameter(torch.zeros(target_layers, rank))
+        self.up = nn.Parameter(torch.empty(target_layers, rank, self.output_dim))
+        self.up_bias = nn.Parameter(torch.zeros(target_layers, self.output_dim))
+        nn.init.kaiming_uniform_(self.down, a=math.sqrt(5))
+        nn.init.zeros_(self.up)
+        self.register_buffer("x_mean", torch.zeros(target_layers, self.input_dim))
+        self.register_buffer("x_std", torch.ones(target_layers, self.input_dim))
+        self.register_buffer("y_mean", torch.zeros(target_layers, self.output_dim))
+        self.register_buffer("y_std", torch.ones(target_layers, self.output_dim))
+        self.metadata: dict[str, str] = {}
+
+    def forward(self, x: Tensor) -> Tensor:
+        expected = (self.target_layers, self.input_dim)
+        if x.ndim != 3 or tuple(x.shape[1:]) != expected:
+            raise ValueError(f"x must have shape [B,{expected[0]},{expected[1]}]")
+        hidden = torch.einsum("bli,lir->blr", x, self.down) + self.down_bias
+        return torch.einsum("blr,lro->blo", F.silu(hidden), self.up) + self.up_bias
+
+    def set_normalization(self, x: Tensor, y: Tensor, eps: float = 1e-6) -> None:
+        flat_y = y.reshape(y.shape[0], self.target_layers, self.output_dim)
+        if tuple(x.shape[1:]) != tuple(self.x_mean.shape):
+            raise ValueError("x normalization shape mismatch")
+        with torch.no_grad():
+            self.x_mean.copy_(x.mean(0))
+            self.x_std.copy_(x.std(0, unbiased=False).clamp_min(eps))
+            self.y_mean.copy_(flat_y.mean(0))
+            self.y_std.copy_(flat_y.std(0, unbiased=False).clamp_min(eps))
+
+    def predict(self, x: Tensor) -> Tensor:
+        flat = self((x - self.x_mean) / self.x_std) * self.y_std + self.y_mean
+        return flat.reshape(
+            x.shape[0], self.target_layers, self.target_heads, self.target_head_dim
+        )
+
+    def save(self, path: str | Path, metadata: dict[str, str] | None = None) -> None:
+        from safetensors.torch import save_file
+
+        config = {
+            "target_layers": self.target_layers,
+            "source_heads": self.source_heads,
+            "source_head_dim": self.source_head_dim,
+            "target_heads": self.target_heads,
+            "target_head_dim": self.target_head_dim,
+            "rank": self.rank,
+        }
+        safe_metadata = {
+            "format": FORMAT_VERSION,
+            "model_type": "cross_head_value_mlp",
+            "config": json.dumps(config, sort_keys=True),
+            **self.metadata,
+            **(metadata or {}),
+        }
+        save_file(
+            {k: v.detach().cpu().contiguous() for k, v in self.state_dict().items()},
+            str(path),
+            metadata=safe_metadata,
+        )
+
+    @classmethod
+    def load(
+        cls, path: str | Path, device: str | torch.device = "cpu"
+    ) -> "CrossHeadValueMLP":
+        from safetensors import safe_open
+        from safetensors.torch import load_file
+
+        tensors = load_file(str(path), device=str(device))
+        with safe_open(str(path), framework="pt", device="cpu") as handle:
+            metadata = handle.metadata() or {}
+        if metadata.get("format") != FORMAT_VERSION:
+            raise ValueError("unsupported mapper format")
+        config = json.loads(metadata["config"])
+        model = cls(source_indices=tensors["source_indices"].cpu(), **config).to(device)
+        model.load_state_dict(tensors)
+        model.metadata = {
+            k: v
+            for k, v in metadata.items()
+            if k not in {"format", "config", "model_type"}
         }
         return model
 
@@ -192,7 +325,7 @@ def _loss(prediction: Tensor, target: Tensor, cosine_weight: float) -> Tensor:
 
 
 def fit_mapper(
-    model: LayerHeadMLP,
+    model: LayerHeadMLP | CrossHeadValueMLP,
     train_x: Tensor,
     train_y: Tensor,
     eval_x: Tensor,
@@ -212,10 +345,13 @@ def fit_mapper(
     random.seed(config.seed)
     torch.manual_seed(config.seed)
     model.set_normalization(train_x, train_y)
-    train_xs = (train_x - model.x_mean) / model.x_std
-    train_ys = (train_y - model.y_mean) / model.y_std
-    eval_xs = (eval_x - model.x_mean) / model.x_std
-    eval_ys = (eval_y - model.y_mean) / model.y_std
+    cross_head = isinstance(model, CrossHeadValueMLP)
+
+    def standardized_y(y: Tensor) -> Tensor:
+        if cross_head:
+            y = y.reshape(y.shape[0], model.target_layers, model.output_dim)
+        return (y - model.y_mean) / model.y_std
+
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay
     )
@@ -224,19 +360,34 @@ def fit_mapper(
     best_state: dict[str, Tensor] = {}
     for epoch in range(config.epochs):
         model.train()
-        order = torch.randperm(len(train_xs), generator=generator, device="cpu").to(
+        order = torch.randperm(len(train_x), generator=generator, device="cpu").to(
             train_x.device
         )
         for start in range(0, len(order), config.batch_size):
             index = order[start : start + config.batch_size]
             optimizer.zero_grad(set_to_none=True)
-            loss = _loss(model(train_xs[index]), train_ys[index], config.cosine_weight)
+            batch_x = (train_x[index] - model.x_mean) / model.x_std
+            loss = _loss(
+                model(batch_x), standardized_y(train_y[index]), config.cosine_weight
+            )
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), config.gradient_clip)
             optimizer.step()
         model.eval()
         with torch.no_grad():
-            heldout = float(_loss(model(eval_xs), eval_ys, config.cosine_weight))
+            heldout_total = 0.0
+            heldout_count = 0
+            for start in range(0, len(eval_x), config.batch_size):
+                batch_x = eval_x[start : start + config.batch_size]
+                batch_y = eval_y[start : start + config.batch_size]
+                value = _loss(
+                    model((batch_x - model.x_mean) / model.x_std),
+                    standardized_y(batch_y),
+                    config.cosine_weight,
+                )
+                heldout_total += float(value) * len(batch_x)
+                heldout_count += len(batch_x)
+            heldout = heldout_total / heldout_count
         if heldout < best_loss - 1e-8:
             best_loss, best_epoch, stale = heldout, epoch, 0
             best_state = {
@@ -265,7 +416,9 @@ def fit_mapper(
     }
 
 
-def evaluate_mapper(model: LayerHeadMLP, x: Tensor, y: Tensor) -> dict[str, Any]:
+def evaluate_mapper(
+    model: LayerHeadMLP | CrossHeadValueMLP, x: Tensor, y: Tensor
+) -> dict[str, Any]:
     """Return held-out raw-value cosine and NRMSE by layer and aggregate."""
     model.eval()
     with torch.no_grad():
@@ -288,17 +441,63 @@ def evaluate_mapper(model: LayerHeadMLP, x: Tensor, y: Tensor) -> dict[str, Any]
 
 
 def load_value_pair(
-    source_path: str | Path, target_path: str | Path, k: int
+    source_path: str | Path,
+    target_path: str | Path,
+    k: int,
+    *,
+    source_indices: Tensor | None = None,
+    cross_head: bool = False,
 ) -> tuple[Tensor, Tensor, Tensor]:
     """Load paired value captures and construct mapper inputs and targets."""
     from safetensors.torch import load_file
 
     source = load_file(str(source_path))["values"].float()
     target = load_file(str(target_path))["values"].float()
-    if source.shape[1:4:2] != target.shape[1:4:2] or source.shape[2] != target.shape[2]:
-        raise ValueError("source and target batch/head/sequence dimensions must match")
-    indices = nearest_normalized_depth_indices(source.shape[0], target.shape[0], k)
-    return gather_source_values(source, indices), flatten_target_values(target), indices
+    if source.shape[1] != target.shape[1] or source.shape[3] != target.shape[3]:
+        raise ValueError("source and target batch/sequence dimensions must match")
+    indices = (
+        nearest_normalized_depth_indices(source.shape[0], target.shape[0], k)
+        if source_indices is None
+        else torch.as_tensor(source_indices, dtype=torch.long)
+    )
+    if tuple(indices.shape) != (target.shape[0], k):
+        raise ValueError("source_indices geometry does not match target layers and k")
+    gather = gather_cross_head_values if cross_head else gather_source_values
+    return gather(source, indices), flatten_target_values(target), indices
+
+
+def load_source_indices(path: str | Path) -> Tensor:
+    """Load explicit layer selection from any mapper artifact that contains it."""
+    try:
+        from safetensors.torch import load_file
+
+        tensors = load_file(str(path), device="cpu")
+        if "source_indices" in tensors:
+            return tensors["source_indices"].long()
+    except Exception:
+        # Established mapper artifacts are JSON, not safetensors.
+        pass
+    try:
+        from router.research.real_kv_transfer.mapper import load_mapper_artifact
+
+        prior = load_mapper_artifact(path)
+        return torch.tensor(
+            [layer.source_layers for layer in prior.layer_maps], dtype=torch.long
+        )
+    except Exception as error:
+        raise ValueError("could not load source indices from prior mapper") from error
+
+
+def _load_any_mapper(
+    path: str | Path, device: str | torch.device
+) -> LayerHeadMLP | CrossHeadValueMLP:
+    from safetensors import safe_open
+
+    with safe_open(str(path), framework="pt", device="cpu") as handle:
+        model_type = (handle.metadata() or {}).get("model_type")
+    if model_type == "cross_head_value_mlp":
+        return CrossHeadValueMLP.load(path, device=device)
+    return LayerHeadMLP.load(path, device=device)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -312,6 +511,12 @@ def _parser() -> argparse.ArgumentParser:
     train.add_argument("--device", default="cpu")
     train.add_argument("--k", type=int, default=2)
     train.add_argument("--rank", type=int, default=32)
+    train.add_argument(
+        "--source-indices-mapper",
+        "--prior-mapper",
+        dest="source_indices_mapper",
+        help="artifact supplying explicit source_indices (default: normalized depth)",
+    )
     for field, value in asdict(TrainConfig()).items():
         train.add_argument(
             f"--{field.replace('_', '-')}", type=type(value), default=value
@@ -320,7 +525,7 @@ def _parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--mapper", required=True)
     evaluate.add_argument("--source", required=True)
     evaluate.add_argument("--target", required=True)
-    evaluate.add_argument("--k", type=int, default=2)
+    evaluate.add_argument("--k", type=int, default=2, help="legacy mapper depth neighbors")
     evaluate.add_argument("--device", default="cpu")
     return parser
 
@@ -328,11 +533,24 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "train":
+        explicit_indices = (
+            load_source_indices(args.source_indices_mapper)[:, : args.k]
+            if args.source_indices_mapper
+            else None
+        )
         train_x, train_y, indices = load_value_pair(
-            args.train_source, args.train_target, args.k
+            args.train_source,
+            args.train_target,
+            args.k,
+            source_indices=explicit_indices,
+            cross_head=True,
         )
         eval_x, eval_y, eval_indices = load_value_pair(
-            args.eval_source, args.eval_target, args.k
+            args.eval_source,
+            args.eval_target,
+            args.k,
+            source_indices=indices,
+            cross_head=True,
         )
         if not torch.equal(indices, eval_indices):
             raise ValueError("train/eval layer geometries differ")
@@ -341,12 +559,18 @@ def main(argv: list[str] | None = None) -> int:
         train_y = train_y.to(device)
         eval_x = eval_x.to(device)
         eval_y = eval_y.to(device)
-        model = LayerHeadMLP(
-            train_y.shape[1],
-            train_y.shape[2],
-            train_x.shape[3],
-            train_y.shape[3],
-            args.rank,
+        from safetensors.torch import load_file
+
+        source_shape = load_file(args.train_source, device="cpu")["values"].shape
+        source_heads, source_head_dim = source_shape[2], source_shape[4]
+        model = CrossHeadValueMLP(
+            target_layers=train_y.shape[1],
+            source_heads=source_heads,
+            source_head_dim=source_head_dim,
+            target_heads=train_y.shape[2],
+            target_head_dim=train_y.shape[3],
+            source_indices=indices,
+            rank=args.rank,
         ).to(device)
         config = TrainConfig(
             **{name: getattr(args, name) for name in asdict(TrainConfig())}
@@ -370,8 +594,18 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
     else:
-        model = LayerHeadMLP.load(args.mapper, device=args.device)
-        x, y, _ = load_value_pair(args.source, args.target, args.k)
+        model = _load_any_mapper(args.mapper, device=args.device)
+        if isinstance(model, CrossHeadValueMLP):
+            x, y, _ = load_value_pair(
+                args.source,
+                args.target,
+                model.source_indices.shape[1],
+                source_indices=model.source_indices.cpu(),
+                cross_head=True,
+            )
+        else:
+            # Legacy evaluation retains normalized-depth behavior.
+            x, y, _ = load_value_pair(args.source, args.target, args.k)
         x = x.to(args.device)
         y = y.to(args.device)
         print(json.dumps(evaluate_mapper(model, x, y), indent=2))
