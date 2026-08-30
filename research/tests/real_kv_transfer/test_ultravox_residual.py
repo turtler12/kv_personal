@@ -10,6 +10,7 @@ from router.research.real_kv_transfer.ultravox_residual import (
     ExperimentConfig,
     TRAIN_INDICES,
     VALIDATION_INDICES,
+    _load_validation_references,
     _lr,
     _teacher_path,
     build_residual,
@@ -99,3 +100,32 @@ def test_cli_exposes_no_split_override() -> None:
     assert parsed.rollout_steps == 2
     assert not hasattr(parsed, "train_start")
     assert not hasattr(parsed, "validation_start")
+
+
+def test_validation_references_are_fail_closed_and_never_need_final(
+    tmp_path: Path,
+) -> None:
+    path = (
+        tmp_path / "ridge-arms" / "normalized-k2-ridge-10-train0-319-eval320-383.json"
+    )
+    path.parent.mkdir(parents=True)
+    rows = [
+        {
+            "index": index,
+            "reference": "A",
+            "native_8b_predicted": "A",
+            "native_8b_correct": True,
+        }
+        for index in VALIDATION_INDICES
+    ]
+    path.write_text(
+        json.dumps({"eval_indices": list(VALIDATION_INDICES), "results": rows})
+    )
+    assert tuple(_load_validation_references(tmp_path)) == VALIDATION_INDICES
+
+    rows.append({"index": 384, "reference": "A"})
+    path.write_text(
+        json.dumps({"eval_indices": list(VALIDATION_INDICES), "results": rows})
+    )
+    with pytest.raises(ValueError, match="ordered, unique validation"):
+        _load_validation_references(tmp_path)

@@ -47,6 +47,9 @@ SOURCE_PIN = (
 TARGET_PIN = (
     "fixie-ai/ultravox-v0_5-llama-3_1-8b@94aa77f70ca548e669ea61f737e159b2fddbb7f7"
 )
+RIDGE_VALIDATION_ARTIFACT = (
+    "ridge-arms/normalized-k2-ridge-10-train0-319-eval320-383.json"
+)
 
 
 def progress(percent: int, message: str, **extra: object) -> None:
@@ -97,6 +100,46 @@ def validate_split_indices(train: Sequence[int], validation: Sequence[int]) -> N
         raise ValueError("training and validation indices overlap")
     if max((*train, *validation)) >= FORBIDDEN_FINAL_START:
         raise ValueError("final indices 384-454 must never be opened")
+
+
+def _install_awq_transformers_compat() -> bool:
+    """Bridge the one symbol removed after AutoAWQ's last supported release.
+
+    The pinned Ultravox remote module imports ``peft``, which imports the now
+    deprecated AutoAWQ package even though this experiment does not quantize the
+    model. AutoAWQ 0.2.9 expects the old name for Transformers' GELU-tanh class.
+    Keeping this compatibility shim here avoids mutating the shared environment.
+    """
+
+    import transformers.activations as activations
+
+    if hasattr(activations, "PytorchGELUTanh"):
+        return False
+    if not hasattr(activations, "GELUTanh"):
+        raise RuntimeError("Transformers exposes neither GELUTanh compatibility class")
+    activations.PytorchGELUTanh = activations.GELUTanh
+    return True
+
+
+def _load_validation_references(campaign_root: Path) -> dict[int, dict[str, object]]:
+    """Load the validation-only ridge artifact, never the 455-row capture JSON."""
+
+    path = campaign_root / RIDGE_VALIDATION_ARTIFACT
+    payload = json.loads(path.read_text())
+    expected = list(VALIDATION_INDICES)
+    if payload.get("eval_indices") != expected:
+        raise ValueError(
+            "ridge reference artifact must contain exactly validation 320-383"
+        )
+    rows = payload.get("results")
+    if not isinstance(rows, list):
+        raise ValueError("ridge reference artifact has no results list")
+    references = {int(row["index"]): row for row in rows}
+    if list(references) != expected or len(rows) != len(expected):
+        raise ValueError(
+            "ridge reference rows must be ordered, unique validation 320-383"
+        )
+    return references
 
 
 def residual_spec() -> dict[str, object]:
@@ -242,7 +285,54 @@ def _load_teacher(config: ExperimentConfig, index: int, device: str) -> tuple[An
         raise ValueError("teacher_token_ids shape does not match teacher logits")
     if not tokens.equal(logits.argmax(dim=-1)):
         raise ValueError("teacher token IDs do not match teacher-logit argmax")
+    if not logits.isfinite().all():
+        raise ValueError("teacher logits contain non-finite values")
     return logits, tokens
+
+
+def _existing_teacher_metadata(
+    path: Path, config: ExperimentConfig, index: int
+) -> None:
+    """Fail closed instead of silently resuming an incompatible teacher artifact."""
+
+    from safetensors import safe_open
+
+    with safe_open(path, framework="pt") as handle:
+        metadata = dict(handle.metadata() or {})
+    expected = {
+        "sample_index": str(index),
+        "source_pin": SOURCE_PIN,
+        "rollout_steps": str(config.rollout_steps),
+    }
+    mismatches = {
+        key: (metadata.get(key), value)
+        for key, value in expected.items()
+        if metadata.get(key) != value
+    }
+    if mismatches:
+        raise ValueError(f"incompatible existing teacher artifact {path}: {mismatches}")
+
+
+def _load_sharded_source_prefix(model: Any, path: Path) -> tuple[Any, Any, int]:
+    """Load one bounded content-space source cache onto its owning 70B layers."""
+
+    import torch
+    from safetensors.torch import load_file
+
+    tensors = load_file(path, device="cpu")
+    language_model = model.language_model
+    adapter = QwenRotaryAdapter(language_model)
+    prefix = int(tensors["layers.0.key_content"].shape[2])
+    pairs = []
+    for layer_index, decoder_layer in enumerate(language_model.model.layers):
+        device = next(decoder_layer.parameters()).device
+        key_content = tensors[f"layers.{layer_index}.key_content"].to(device)
+        values = tensors[f"layers.{layer_index}.value"].to(device)
+        positions = torch.arange(prefix, device=device)
+        pairs.append((adapter.apply_keys(key_content, positions, layer_index), values))
+    embedding_device = language_model.model.embed_tokens.weight.device
+    boundary = tensors["boundary_token_id"].to(embedding_device)
+    return create_dynamic_cache(tuple(pairs)), boundary, prefix
 
 
 def _lr(step: int, config: ExperimentConfig) -> float:
@@ -322,19 +412,14 @@ def _greedy_tokens(
 
 
 def capture_teacher(config: ExperimentConfig) -> None:
-    import io
-
-    import numpy as np
-    import pyarrow.parquet as pq
-    import soundfile as sf
     import torch
     import transformers
     from safetensors.torch import save_file
 
     config.validate()
+    _install_awq_transformers_compat()
     config.teacher_dir.mkdir(parents=True, exist_ok=True)
     model_path = str(config.campaign_root / "patched-70b")
-    data_path = config.campaign_root / "data/openbookqa/test-00000-of-00001.parquet"
     progress(2, "loading pinned sharded Ultravox 70B teacher")
     model = transformers.AutoModel.from_pretrained(
         model_path,
@@ -346,24 +431,11 @@ def capture_teacher(config: ExperimentConfig) -> None:
         attn_implementation="sdpa",
         low_cpu_mem_usage=True,
     ).eval()
-    processor = transformers.AutoProcessor.from_pretrained(
-        model_path, trust_remote_code=True, local_files_only=True
-    )
-    rows = pq.read_table(data_path).slice(0, FORBIDDEN_FINAL_START).to_pylist()
-    turns = [
-        {
-            "role": "system",
-            "content": "Answer the spoken multiple-choice question with only the option letter: A, B, C, or D.",
-        },
-        {"role": "user", "content": "<|audio|>"},
-    ]
-    text = processor.tokenizer.apply_chat_template(
-        turns, add_generation_prompt=True, tokenize=False
-    )
     rows_written = []
-    for index, row in enumerate(rows):
+    for index in (*TRAIN_INDICES, *VALIDATION_INDICES):
         output_path = _teacher_path(config, index)
         if output_path.exists():
+            _existing_teacher_metadata(output_path, config, index)
             rows_written.append(
                 {
                     "index": index,
@@ -372,25 +444,24 @@ def capture_teacher(config: ExperimentConfig) -> None:
                 }
             )
             continue
-        audio, sampling_rate = sf.read(
-            io.BytesIO(row["audio"]["bytes"]), dtype="float32", always_2d=False
+        source_path = (
+            config.campaign_root
+            / "source-70b-openbookqa-dev"
+            / f"sample-{index:03d}.safetensors"
         )
-        if audio.ndim == 2:
-            audio = np.mean(audio, axis=1)
-        inputs = processor(
-            text=text, audio=audio, sampling_rate=sampling_rate, return_tensors="pt"
-        )
-        inputs = {
-            name: value.to("cuda:0") if hasattr(value, "to") else value
-            for name, value in inputs.items()
-        }
-        if "audio_values" in inputs:
-            inputs["audio_values"] = inputs["audio_values"].to(model.dtype)
-        sequence = int(inputs["input_ids"].shape[-1])
+        dynamic, boundary, prefix = _load_sharded_source_prefix(model, source_path)
         with torch.inference_mode():
-            full = model(**inputs, use_cache=True, return_dict=True)
-            dynamic = _clone_dynamic(full.past_key_values)
-            next_logits = full.logits[:, -1, :]
+            position = boundary.new_full((1,), prefix)
+            boundary_output = model.language_model(
+                input_ids=boundary,
+                past_key_values=dynamic,
+                cache_position=position,
+                position_ids=position.unsqueeze(0),
+                use_cache=True,
+                return_dict=True,
+            )
+            dynamic = boundary_output.past_key_values
+            next_logits = boundary_output.logits[:, -1, :]
             logits = []
             tokens = []
             for step in range(config.rollout_steps):
@@ -399,7 +470,7 @@ def capture_teacher(config: ExperimentConfig) -> None:
                 tokens.append(next_token.detach().cpu())
                 if step + 1 == config.rollout_steps:
                     break
-                position = next_token.new_full((1,), sequence + step)
+                position = next_token.new_full((1,), prefix + step + 1)
                 next_output = model.language_model(
                     input_ids=next_token,
                     past_key_values=dynamic,
@@ -421,20 +492,20 @@ def capture_teacher(config: ExperimentConfig) -> None:
                 "sample_index": str(index),
                 "source_pin": SOURCE_PIN,
                 "rollout_steps": str(config.rollout_steps),
-                "prefix_positions": str(sequence - 1),
-                "boundary_token_id": str(int(inputs["input_ids"][0, -1].item())),
+                "prefix_positions": str(prefix),
+                "boundary_token_id": str(int(boundary.item())),
             },
         )
         os.replace(temporary, output_path)
         rows_written.append(
             {"index": index, "path": str(output_path), "sha256": sha256(output_path)}
         )
-        del full, dynamic, inputs, logits, tokens
+        del boundary_output, dynamic, boundary, logits, tokens
         torch.cuda.empty_cache()
-        if index % 8 == 0 or index + 1 == len(rows):
+        if index % 8 == 0 or index + 1 == FORBIDDEN_FINAL_START:
             progress(
-                5 + int(94 * (index + 1) / len(rows)),
-                f"captured teacher {index + 1}/{len(rows)}",
+                5 + int(94 * (index + 1) / FORBIDDEN_FINAL_START),
+                f"captured teacher {index + 1}/{FORBIDDEN_FINAL_START}",
             )
     atomic_json(
         config.teacher_dir / "manifest.json",
@@ -522,6 +593,7 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
     import transformers
 
     config.validate()
+    _install_awq_transformers_compat()
     random.seed(config.seed)
     torch.manual_seed(config.seed)
     torch.cuda.manual_seed_all(config.seed)
@@ -682,10 +754,7 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
         native_8b_anchor_weight=config.native_anchor_weight,
     )
 
-    baseline = json.loads(
-        (config.campaign_root / "target-8b-cache-capture.json").read_text()
-    )
-    references = {int(row["index"]): row for row in baseline["results"]}
+    references = _load_validation_references(config.campaign_root)
     validation_rows = []
     progress(62, "evaluating frozen validation indices 320-383")
     for ordinal, index in enumerate(VALIDATION_INDICES):
@@ -738,8 +807,8 @@ def train_and_evaluate(config: ExperimentConfig) -> dict[str, object]:
             {
                 "index": index,
                 "reference": reference,
-                "native_8b_predicted": references[index]["predicted"],
-                "native_8b_correct": bool(references[index]["correct"]),
+                "native_8b_predicted": references[index]["native_8b_predicted"],
+                "native_8b_correct": bool(references[index]["native_8b_correct"]),
                 "ridge_output": ridge_output,
                 "ridge_predicted": _extract_choice(ridge_output),
                 "ridge_correct": _extract_choice(ridge_output) == reference,
