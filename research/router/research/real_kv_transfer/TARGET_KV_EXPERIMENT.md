@@ -11,7 +11,7 @@ From `research/kv-transfer`, on the two-H100 campaign host:
 
 ```bash
 uv run python -m router.research.real_kv_transfer.target_kv_bundle \
-  --sample-ids ../../results/qwen3-8b-to-32b-20260819T030800Z/ridge/sample_ids.json \
+  --sample-ids artifacts/qwen3-32b-to-8b-20260825T212500Z-amended001/sample_ids.json \
   --source-train-kv artifacts/qwen3-32b-to-8b-20260825T212500Z-amended001/captures/source/selection \
   --output-dir artifacts/target-kv-proposer/bundles --teacher-device cuda:0 \
   --draft-device cuda:1 --capture-stride 4 --heldout-count 4 --local-files-only
