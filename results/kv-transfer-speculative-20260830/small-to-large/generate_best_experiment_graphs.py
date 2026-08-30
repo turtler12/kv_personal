@@ -14,6 +14,8 @@ import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 
+plt.rcParams["svg.hashsalt"] = "kv-transfer-best-experiment-v1"
+
 ROOT = Path(__file__).resolve().parent
 INPUT = ROOT / "direct-wikitext-8k-4prompt-repair256-k1.json"
 
@@ -58,7 +60,12 @@ def load() -> tuple[dict, list[dict], dict[tuple[int, str], list[dict]]]:
 
 
 def save(fig: plt.Figure, stem: str) -> None:
-    fig.savefig(ROOT / f"{stem}.svg", bbox_inches="tight", facecolor=fig.get_facecolor())
+    fig.savefig(
+        ROOT / f"{stem}.svg",
+        bbox_inches="tight",
+        facecolor=fig.get_facecolor(),
+        metadata={"Date": None},
+    )
     fig.savefig(ROOT / f"{stem}.png", dpi=180, bbox_inches="tight", facecolor=fig.get_facecolor())
     plt.close(fig)
 
@@ -289,6 +296,12 @@ def gallery() -> None:
         f"""<!doctype html><html><head><meta charset="utf-8"><title>Best mapped-verifier experiment</title>
 <style>body{{margin:0;background:#080d14;color:#edf3f8;font-family:Inter,system-ui,sans-serif}}main{{max-width:1500px;margin:auto;padding:56px 34px}}h1{{font-size:46px;margin:0}}header p{{color:#aebdca;font-size:18px;max-width:900px}}section{{margin-top:58px;border-top:1px solid #283746;padding-top:28px;display:grid;grid-template-columns:72px 1fr;gap:0 18px}}.num{{font-size:42px;color:#ff5d8f;font-weight:800}}h2{{font-size:28px;margin:4px 0}}section p{{color:#aebdca;margin-top:7px}}img{{grid-column:1/3;width:100%;margin-top:22px;border-radius:13px;box-shadow:0 22px 60px #0009}}</style></head><body><main><header><h1>Best small-to-large KV experiment</h1><p>Qwen3-8B prompt prefill, direct KV expansion into Qwen3-32B, 256-token target repair, proposal width 1. Four held-out 8K WikiText prompts, two measured repetitions.</p></header>{body}</main></body></html>"""
     )
+    for num, title, desc, src in cards:
+        standalone = ROOT / f"best_experiment_{num}_standalone.html"
+        standalone.write_text(
+            f"""<!doctype html><html><head><meta charset="utf-8"><title>{title}</title>
+<style>html,body{{margin:0;min-height:100%;background:#080d14;color:#edf3f8;font-family:Inter,system-ui,sans-serif}}main{{max-width:1600px;margin:auto;padding:36px}}a{{color:#ff87aa}}h1{{margin:6px 0;font-size:36px}}p{{color:#aebdca;font-size:17px}}img{{display:block;width:100%;margin-top:24px;border-radius:13px;box-shadow:0 22px 60px #0009}}</style></head><body><main><a href="best_experiment_graph_gallery.html">← All three graphs</a><h1>{num}. {title}</h1><p>{desc}</p><img src="{src}" alt="{title}"></main></body></html>"""
+        )
 
 
 def main() -> None:
