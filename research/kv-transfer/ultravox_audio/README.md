@@ -63,5 +63,18 @@ leaving the immutable downloaded snapshot unchanged.
    cache to a 32-layer target cache, reinjects it, and asserts native `B` versus
    transferred `C` against reference `C`.
 
+8. Measure warm-model audio-to-first-token latency in separate source and target
+   processes, excluding model loading:
+
+   ```bash
+   PHASE=source REPEATS=5 WARMUPS=1 \
+     python ~/ultravox_campaign/benchmark_ultravox_end_to_end_ttft.py
+   PHASE=target REPEATS=5 WARMUPS=1 \
+     python ~/ultravox_campaign/benchmark_ultravox_end_to_end_ttft.py
+   ```
+
+   This uses local safetensors serialization as a transport proxy and explicitly
+   reports that network transport is not measured.
+
 The full result, per-example outputs, statistics, graphs, and large-artifact
 hash manifest are under `results/ultravox-70b-to-8b-audio-20260830/`.

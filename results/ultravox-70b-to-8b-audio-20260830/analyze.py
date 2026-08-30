@@ -94,6 +94,7 @@ tps = json.loads((RAW / "selected-mapper-decode-tps.json").read_text())
 public_acceptance = json.loads(
     (RAW / "public-acceptance/acceptance.json").read_text()
 )
+ttft = json.loads((RAW / "end-to-end-ttft/end-to-end-ttft.json").read_text())
 heldout_indices = set(range(384, 455))
 source_heldout = [row for row in source["results"] if row["index"] in heldout_indices]
 if len(source_heldout) != 71 or target["count"] != 455:
@@ -127,7 +128,7 @@ throughput = {
 }
 summary = {
     "campaign": "ultravox-v05-70b-to-8b-audio-20260830",
-    "status": "acceptance_criteria_met",
+    "status": "quality_and_decode_acceptance_met_end_to_end_latency_not_met",
     "selected_mapper": {
         "architecture": "normalized-depth two-source-layer per target layer ridge map",
         "ridge_lambda": 10,
@@ -138,6 +139,7 @@ summary = {
     "selection_validation": validation_stats,
     "untouched_heldout": quality,
     "decode_throughput": throughput,
+    "end_to_end_ttft": ttft,
     "public_interface_acceptance": public_acceptance,
     "acceptance": {
         "quality_better_than_native_8b": quality["absolute_gain"] > 0,
@@ -147,6 +149,9 @@ summary = {
             public_acceptance["status"] == "passed"
             and all(public_acceptance["acceptance"].values())
         ),
+        "transferred_end_to_end_faster_than_native_8b": ttft["acceptance"][
+            "transferred_end_to_end_faster_than_native_8b"
+        ],
     },
 }
 (ROOT / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")

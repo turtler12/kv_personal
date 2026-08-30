@@ -43,8 +43,30 @@ The paired median ratio was 99.85%, with a paired-bootstrap 95% interval of
 from decode-only TPS.
 
 This result establishes a quality and decode-throughput win on this benchmark.
-It does not establish lower end-to-end latency because 70B audio prefill,
-transport, and the mapper must be included in an end-to-end deployment study.
+
+## Warm-model end-to-end TTFT
+
+A follow-up benchmark timed sample 386 from audio input to the first generated
+token. It used five measured repetitions after one warmup. Model loading was
+excluded. The transferred pipeline includes 70B audio prefill, cache
+canonicalization, 63.3 MB safetensors serialization, receiver verification and
+loading, mapping, and the first 8B token. Local disk is used as the serialized
+transport proxy. Network transfer time is not included, so the transferred
+number is an optimistic lower bound for this implementation.
+
+| Path | Median or component-median-sum TTFT | Relative to native |
+|---|---:|---:|
+| Native 8B audio to first token | **44.3 ms** | 1.00x |
+| Serialized 70B to 8B transfer | 341.0 ms | **7.69x slower** |
+
+The transferred component medians were 101.5 ms for 70B audio prefill, 20.0 ms
+for cache canonicalization, 56.8 ms for serialization, 59.7 ms for verification
+and loading, 86.2 ms for mapping, and 16.7 ms for the first 8B token. Native and
+transferred first-token IDs were stable across all five trials. Therefore this
+campaign demonstrates better quality at native 8B decode TPS, but **does not
+demonstrate lower end-to-end TTFT**. A production in-memory transport and a much
+faster mapper would reduce overhead, but the measured 70B prefill alone is still
+more than twice the complete native 8B TTFT.
 
 ## Public-interface integration acceptance
 
@@ -94,6 +116,8 @@ target-cache construction, reinjection, and EOS-decoding integration boundaries.
 - Pinned wrapper and BF16 mirror revisions are in `raw/model_snapshots.json` and
   `raw/patched_snapshots.json`.
 - `summary.json` is the machine-readable final report.
+- `raw/end-to-end-ttft/` contains the five-repeat warm-model component timings
+  and the serialized-pipeline TTFT result.
 - `heldout_quality.svg` and `decode_throughput.svg` are generated figures.
 - `paired_outputs.md` shows every heldout quality gain and regression side by
   side, while the raw JSON retains all 71 outputs and token lists.
