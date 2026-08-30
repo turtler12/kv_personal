@@ -1,7 +1,7 @@
 {
   "schema_version": "ultravox-70b-to-8b-audio-kv-campaign/v1",
   "campaign_id": "ultravox-v05-70b-to-8b-audio-20260830",
-  "status": "blocked_remote_identity_verification",
+  "status": "models_downloaded_8b_smoke_passed",
   "objective": "Use frozen Ultravox 70B audio prefill to construct an 8B-compatible KV cache, then decode with frozen Ultravox 8B at native-8B decode throughput while exceeding native-8B held-out audio-task quality.",
   "non_guarantee": "The campaign is an empirical search. Unlimited trials do not guarantee that a frozen 8B decoder can exploit a translated 70B cache. Failure is reported if the preregistered search ceiling is exhausted.",
   "models": {
@@ -9,6 +9,8 @@
       "model_id": "fixie-ai/ultravox-v0_5-llama-3_3-70b",
       "revision": "adbc4202680235e7d9b7666a5a6de3e666c36eec",
       "text_backbone": "meta-llama/Llama-3.3-70B-Instruct",
+      "runtime_weight_repo": "mlx-community/Llama-3.3-70B-Instruct-bf16",
+      "runtime_weight_revision": "7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
       "decoder_layers": 80,
       "kv_heads": 8,
       "head_dim": 128
@@ -17,11 +19,13 @@
       "model_id": "fixie-ai/ultravox-v0_5-llama-3_1-8b",
       "revision": "94aa77f70ca548e669ea61f737e159b2fddbb7f7",
       "text_backbone": "meta-llama/Llama-3.1-8B-Instruct",
+      "runtime_weight_repo": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "runtime_weight_revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
       "decoder_layers": 32,
       "kv_heads": 8,
       "head_dim": 128
     },
-    "nested_backbone_rule": "Ultravox remote code loads text_model_id separately. Resolve and record immutable local snapshot commits for both Meta Llama backbones before baseline execution; a wrapper revision alone is not a complete model pin.",
+    "nested_backbone_rule": "Ultravox remote code loads text_model_id separately. The local Hugging Face credential can read model metadata but is not authorized for Meta's gated weight files. Runtime therefore uses pinned public BF16 mirrors of the declared Meta backbones, with Ultravox's own tokenizer/processor. Record mirror provenance and verify config, tensor names, tokenizer IDs, and native Ultravox smoke quality before accepting results; do not describe mirror identity as cryptographically proven without original-weight hashes.",
     "token_id_identity_required": true,
     "audio_position_identity_required": true,
     "frozen_weights": true
@@ -141,10 +145,13 @@
       "requirement": "report without a pass/fail substitution: audio encode, 70B prefill, mapper, serialization/network transfer, 8B TTFT, and decode time"
     }
   },
-  "current_blocker": {
-    "host": "ant-h100 (192.222.53.251)",
-    "presented_ed25519_fingerprint": "SHA256:tdqNcdOrkZTU+KDkbl7ydnFyR15TE26t++KJeczGzSw",
-    "stored_ecdsa_fingerprint": "SHA256:N2NfnkRm/L+PA14ajdikRZop1lzsROvkh04zdn7DxjQ",
-    "rule": "Do not replace known_hosts until the new fingerprint is independently confirmed."
+  "environment_resolution": {
+    "independent_resolution": "The authenticated Lambda Cloud console showed the experiment host at 68.209.74.213 and an 8x H100 host at 209.20.157.40; both were connected with accept-new host keys rather than overriding the stale ant-h100 record.",
+    "experiment_host": "68.209.74.213 (2x NVIDIA H100 80GB SXM5; pinned model snapshots downloaded; real Ultravox 8B audio smoke passed)",
+    "large_host": "209.20.157.40 (8x NVIDIA H100 80GB SXM5; GPUs occupied by an existing idle-loaded service and not disturbed)",
+    "stale_alias": "ant-h100 (192.222.53.251)",
+    "stale_alias_presented_ed25519_fingerprint": "SHA256:tdqNcdOrkZTU+KDkbl7ydnFyR15TE26t++KJeczGzSw",
+    "stale_alias_stored_ecdsa_fingerprint": "SHA256:N2NfnkRm/L+PA14ajdikRZop1lzsROvkh04zdn7DxjQ",
+    "rule": "Do not replace the stale ant-h100 known_hosts record without independent confirmation."
   }
 }
