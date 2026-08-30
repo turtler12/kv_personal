@@ -800,7 +800,7 @@ def train_and_evaluate(
         base_mode="ridge",
         feature_mode=FEATURE_MODE,
         mapper_path=str(config.mapper_path),
-        mapper_digest=artifact.digest(),
+        mapper_digest=mapper_digest,
         source_device=(
             "frozen_teacher_artifacts" if uses_teacher else "existing_content_caches"
         ),
@@ -936,7 +936,7 @@ def train_and_evaluate(
         "source_pin": SOURCE_PIN,
         "target_pin": TARGET_PIN,
         "mapper_path": str(config.mapper_path),
-        "mapper_digest": artifact.digest(),
+        "mapper_digest": mapper_digest,
         "mapper_sha256": sha256(config.mapper_path),
         "checkpoint_path": str(checkpoint),
         "checkpoint_sha256": sha256(checkpoint),
