@@ -159,6 +159,8 @@ class GatedTargetKVCrossAttention(nn.Module):
             raise ValueError("target_kv H_kv*D_h does not equal target_kv_width")
         if mask is not None and (mask.dtype != torch.bool or mask.shape != (kv.shape[0], kv.shape[4])):
             raise ValueError("kv_mask must be bool [B,S]")
+        if hidden.shape[1] > 1 and hidden.shape[1] != kv.shape[4]:
+            raise ValueError("multi-query training requires position-aligned draft hidden and target KV")
 
 
 def blockwise_teacher_loss(
@@ -234,6 +236,32 @@ def load_proposer_checkpoint(path: str | Path, *, map_location: str = "cpu") -> 
     model = GatedTargetKVCrossAttention(TargetKVProposerConfig(**config_data))
     model.load_state_dict(payload["state_dict"], strict=True)
     return model, dict(payload["metadata"])
+
+
+def validate_proposer_metadata(
+    metadata: Mapping[str, Any],
+    *,
+    draft_model_id: str,
+    draft_revision: str,
+    target_model_id: str,
+    target_revision: str,
+    capture_manifest: str | Path | None = None,
+    data_manifest: str | Path | None = None,
+) -> None:
+    """Fail closed when a learned adapter is paired with different models or data."""
+    expected = {
+        "draft_model_id": draft_model_id,
+        "draft_revision": draft_revision,
+        "target_model_id": target_model_id,
+        "target_revision": target_revision,
+    }
+    if capture_manifest is not None:
+        expected["capture_manifest_hash"] = _sha256(Path(capture_manifest))
+    if data_manifest is not None:
+        expected["data_manifest_hash"] = _sha256(Path(data_manifest))
+    mismatches = [key for key, value in expected.items() if metadata.get(key) != value]
+    if mismatches:
+        raise ValueError(f"proposer checkpoint provenance mismatch: {', '.join(sorted(mismatches))}")
 
 
 def _sha256(path: Path) -> str:
@@ -365,7 +393,16 @@ def cli(argv: Sequence[str] | None = None) -> int:
         )
         adapter = GatedTargetKVCrossAttention(config).to(device)
     else:
-        adapter, _ = load_proposer_checkpoint(args.checkpoint, map_location=str(device))
+        adapter, checkpoint_metadata = load_proposer_checkpoint(args.checkpoint, map_location=str(device))
+        validate_proposer_metadata(
+            checkpoint_metadata,
+            draft_model_id=args.assistant_model,
+            draft_revision=args.assistant_revision,
+            target_model_id=args.target_model,
+            target_revision=args.target_revision,
+            capture_manifest=args.capture_manifest,
+            data_manifest=args.data_manifest,
+        )
         adapter.to(device)
     # A tiny bundled head permits offline CPU smoke tests. Real runs load the
     # pinned assistant's frozen tied head instead of copying it into artifacts.

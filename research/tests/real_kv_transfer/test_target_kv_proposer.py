@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
@@ -12,6 +13,7 @@ from router.research.real_kv_transfer.target_kv_proposer import (
     cli,
     load_proposer_checkpoint,
     save_proposer_checkpoint,
+    validate_proposer_metadata,
 )
 
 
@@ -27,7 +29,7 @@ def small_config() -> TargetKVProposerConfig:
 
 def inputs():
     torch.manual_seed(7)
-    return torch.randn(2, 3, 16), torch.randn(2, 2, 2, 2, 5, 4)
+    return torch.randn(2, 3, 16), torch.randn(2, 2, 2, 2, 3, 4)
 
 
 def test_default_adapter_is_near_five_million_parameters() -> None:
@@ -52,6 +54,8 @@ def test_tensor_contract_fails_closed() -> None:
         model(hidden, kv[:, :1])
     with pytest.raises(ValueError, match="kv_mask"):
         model(hidden, kv, torch.ones(2, 5))
+    with pytest.raises(ValueError, match="position-aligned"):
+        model(hidden[:, :2], kv)
 
 
 def test_aligned_sequence_attention_is_causal() -> None:
@@ -143,6 +147,34 @@ def test_checkpoint_requires_and_round_trips_provenance(tmp_path) -> None:
     loaded, loaded_metadata = load_proposer_checkpoint(path)
     assert loaded.config == model.config
     assert loaded_metadata == metadata
+    capture = tmp_path / "capture.json"
+    data = tmp_path / "data.json"
+    capture.write_text("capture")
+    data.write_text("data")
+    checked = {
+        **metadata,
+        "capture_manifest_hash": hashlib.sha256(capture.read_bytes()).hexdigest(),
+        "data_manifest_hash": hashlib.sha256(data.read_bytes()).hexdigest(),
+    }
+    validate_proposer_metadata(
+        checked,
+        draft_model_id="draft",
+        draft_revision="abc",
+        target_model_id="target",
+        target_revision="def",
+        capture_manifest=capture,
+        data_manifest=data,
+    )
+    with pytest.raises(ValueError, match="draft_revision"):
+        validate_proposer_metadata(
+            checked,
+            draft_model_id="draft",
+            draft_revision="wrong",
+            target_model_id="target",
+            target_revision="def",
+            capture_manifest=capture,
+            data_manifest=data,
+        )
     with pytest.raises(ValueError, match="data_manifest_hash"):
         save_proposer_checkpoint(path, model, metadata={k: v for k, v in metadata.items() if k != "data_manifest_hash"})
 
@@ -154,7 +186,7 @@ def test_offline_cpu_cli_train_and_eval(tmp_path, capsys) -> None:
     torch.save(
         {
             "draft_hidden": torch.randn(1, 2, 1024),
-            "target_kv": torch.randn(1, 1, 2, 8, 3, 128),
+            "target_kv": torch.randn(1, 1, 2, 8, 2, 128),
             "teacher_logits": torch.randn(1, 2, 17),
             "lm_head_weight": torch.randn(17, 1024),
             "block_mask": torch.ones(1, 2, dtype=torch.bool),

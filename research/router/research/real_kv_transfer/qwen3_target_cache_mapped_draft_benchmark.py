@@ -31,7 +31,7 @@ from .config import load_config
 from .mapper import load_mapper_artifact, map_source_cache_to_target_cache
 from .modeling import QwenRotaryAdapter, load_pinned_checkpoint
 from .target_kv_draft_backend import TargetKVConditionedHfBackend
-from .target_kv_proposer import load_proposer_checkpoint
+from .target_kv_proposer import load_proposer_checkpoint, validate_proposer_metadata
 from .qwen3_speculative_greedy_benchmark import (
     DecodeState,
     GenerationResult,
@@ -355,18 +355,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         proposer, proposer_metadata = load_proposer_checkpoint(
             args.proposer_checkpoint, map_location="cpu"
         )
-        expected_proposer = {
-            "draft_model_id": cfg.target.model_id,
-            "draft_revision": cfg.target.revision,
-            "target_model_id": cfg.source.model_id,
-            "target_revision": cfg.source.revision,
-        }
-        mismatches = [
-            key for key, value in expected_proposer.items()
-            if proposer_metadata.get(key) != value
-        ]
-        if mismatches:
-            raise ValueError("proposer checkpoint model pins differ: " + ", ".join(mismatches))
+        validate_proposer_metadata(
+            proposer_metadata,
+            draft_model_id=cfg.target.model_id,
+            draft_revision=cfg.target.revision,
+            target_model_id=cfg.source.model_id,
+            target_revision=cfg.source.revision,
+        )
         conditioned_backend = TargetKVConditionedHfBackend(
             draft_bundle.model,
             proposer,
@@ -540,6 +535,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "proposer_checkpoint_sha256": (
             sha256_file(args.proposer_checkpoint) if args.proposer_checkpoint else None
         ),
+        "proposer_metadata": proposer_metadata,
         "target_model": {
             "model_id": cfg.source.model_id,
             "revision": cfg.source.revision,
