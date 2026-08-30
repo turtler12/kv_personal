@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+from router.research.real_kv_transfer.mapper import CacheLayer
+from router.research.real_kv_transfer.residual_rollout import SameLayerLowRankKVResidual
+
+MODULE_PATH = (
+    Path(__file__).parents[2]
+    / "kv-transfer"
+    / "ultravox_audio"
+    / "train_ultravox_8b_to_1b_residual.py"
+)
+spec = importlib.util.spec_from_file_location("train_ultravox_residual", MODULE_PATH)
+assert spec is not None and spec.loader is not None
+trainer = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = trainer
+spec.loader.exec_module(trainer)
+
+
+def test_split_is_fixed_disjoint_and_stops_before_final_partition() -> None:
+    assert trainer.TRAIN_INDICES == tuple(range(320))
+    assert trainer.VALIDATION_INDICES == tuple(range(320, 384))
+    assert not set(trainer.TRAIN_INDICES) & set(trainer.VALIDATION_INDICES)
+    with pytest.raises(ValueError, match="forbidden"):
+        trainer.validate_indices((384,), split="test")
+    with pytest.raises(ValueError, match="forbidden"):
+        trainer.source_cache_path(Path("caches"), 454)
+
+
+def test_bounded_references_never_requests_a_seventh_batch() -> None:
+    requested: list[int] = []
+
+    def batches():
+        for batch_index in range(7):
+            requested.append(batch_index)
+            if batch_index == 6:
+                raise AssertionError("read crossed into final-test labels")
+            yield [trainer.CHOICES[index % 4] for index in range(64)]
+
+    references = trainer.bounded_references(batches())
+
+    assert len(references) == 384
+    assert requested == list(range(6))
+
+
+def test_bounded_references_rejects_crossing_batch() -> None:
+    with pytest.raises(ValueError, match="crosses"):
+        trainer.bounded_references([["A"] * 320, ["B"] * 65])
+
+
+def test_mapper_filename_must_prove_development_split() -> None:
+    trainer.verify_mapper_split_name(
+        Path("normalized-k2-ridge-10-train0-319-eval320-383.safetensors")
+    )
+    with pytest.raises(ValueError, match="fit/selection split"):
+        trainer.verify_mapper_split_name(Path("selected.safetensors"))
+
+
+def test_cli_exposes_no_split_or_final_test_override() -> None:
+    config = trainer.parse_args(
+        [
+            "--mapper",
+            "normalized-k2-ridge-10-train0-319-eval320-383.safetensors",
+            "--epochs",
+            "2",
+            "--rank",
+            "4",
+        ]
+    )
+
+    assert config.epochs == 2
+    assert config.rank == 4
+    with pytest.raises(SystemExit):
+        trainer.parse_args(
+            [
+                "--mapper",
+                "normalized-k2-ridge-10-train0-319-eval320-383.safetensors",
+                "--eval-start",
+                "384",
+            ]
+        )
+
+
+def test_exact_zero_mlp_is_bitwise_ridge_identity() -> None:
+    torch.manual_seed(7)
+    residual = SameLayerLowRankKVResidual(
+        torch=torch,
+        layers=2,
+        heads=2,
+        head_dim=4,
+        rank=3,
+        kind="mlp",
+    )
+    base = tuple(
+        CacheLayer(
+            keys=torch.randn(1, 2, 5, 4),
+            values=torch.randn(1, 2, 5, 4),
+        )
+        for _ in range(2)
+    )
+
+    candidate = trainer.apply_candidate(
+        base, residual, torch.arange(5), target_rope=None
+    )
+    trainer.assert_exact_zero_identity(base, candidate)
+
+    loss = sum(layer.keys.sum() + layer.values.sum() for layer in candidate)
+    loss.backward()
+    assert residual.key_b.grad is not None and residual.key_b.grad.abs().sum() > 0
+    assert residual.value_b.grad is not None and residual.value_b.grad.abs().sum() > 0
+
+
+def test_choice_tokens_require_unique_single_token_labels() -> None:
+    class Tokenizer:
+        def encode(self, text: str, *, add_special_tokens: bool):
+            assert not add_special_tokens
+            return [ord(text)]
+
+    assert trainer.choice_token_ids(Tokenizer()) == (65, 66, 67, 68)
