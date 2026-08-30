@@ -70,7 +70,6 @@ def generation_kwargs(max_new_tokens: int) -> dict[str, Any]:
     return {
         "do_sample": False,
         "max_new_tokens": max_new_tokens,
-        "min_new_tokens": max_new_tokens,
         "use_cache": True,
     }
 

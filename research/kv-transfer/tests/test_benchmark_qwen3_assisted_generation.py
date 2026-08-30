@@ -27,7 +27,6 @@ def test_fixed_greedy_generation_kwargs():
     assert benchmark.generation_kwargs(17) == {
         "do_sample": False,
         "max_new_tokens": 17,
-        "min_new_tokens": 17,
         "use_cache": True,
     }
 
