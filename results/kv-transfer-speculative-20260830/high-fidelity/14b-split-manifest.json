@@ -1,6 +1,6 @@
 {
   "format": "high-fidelity-value-split-v1",
-  "source": "Qwen/Qwen3-8B",
+  "source": "Qwen/Qwen3-14B",
   "target": "Qwen/Qwen3-32B",
   "train_indices": [
     0,
@@ -1595,5 +1595,12 @@
         "sha256": "fc2a6d0bceed18f66ae2a96b2c73c34c99798abad5f3bf1c94854fcbd7a9c0d9"
       }
     }
+  },
+  "source_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+  "target_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+  "metadata_correction": {
+    "reason": "original packer hardcoded Qwen3-8B source identity",
+    "original_manifest": "14b-split-manifest.raw.json",
+    "original_sha256": "dd8a1228599f54b3644f869f1581768c4aecd129cbd5eeec506ac9a2298a2be1"
   }
 }

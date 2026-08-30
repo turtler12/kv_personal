@@ -517,7 +517,7 @@ Adding inverse-RoPE source keys to source values did not help linear prediction:
 
 ### 2026-08-30 14:41 PDT: richer cross-scale features fail; same-architecture cache passes cosine but not behavior
 
-The full normalized source residual streams were captured for the same 256 prompts: `[36, 256, 1, 64, 4096]` for Qwen3-8B and `[40, 256, 1, 64, 5120]` for Qwen3-14B. Single-layer hidden-state ridge reached only **0.6501/0.6691** validation cosine for 8B/14B. Combining two source hidden layers improved this to **0.6722/0.7031**, still no better than the k=4 value-cache baselines by enough to justify the much larger transfer payload. The cross-scale 8B/14B-to-32B branch therefore remains far below the preregistered 0.90 cache gate.
+The full normalized source residual streams were captured for the same 256 prompts: `[36, 256, 1, 64, 4096]` for Qwen3-8B and `[40, 256, 1, 64, 5120]` for Qwen3-14B. Single-layer hidden-state ridge reached only **0.6501/0.6691** validation cosine for 8B/14B. Combining two source hidden layers improved this to **0.6722/0.7031**, still no better than the k=4 value-cache baselines by enough to justify the much larger transfer payload. The cross-scale 8B/14B-to-32B branch therefore remains far below the declared 0.90 cache gate.
 
 An architecture-aligned control produced the first cache-fidelity pass. Directly copying paired Qwen3-32B-FP8 cache tensors into Qwen3-32B-BF16 geometry reached **0.9980 aggregate value cosine**, **0.9959 minimum-layer cosine**, and **0.0571 mean layer NRMSE** on 32 held-out prompts. Keys reached similarly high fidelity. A train-24/eval-8 per-layer/head affine calibration slightly worsened both key and value metrics, so direct transfer remains the selected cache map.
 

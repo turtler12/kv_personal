@@ -13,13 +13,18 @@ from safetensors.torch import save_file
 
 
 def pack(
-    root: Path, output: Path, train_count: int = 24, total_count: int = 32
+    root: Path,
+    output: Path,
+    train_count: int = 24,
+    total_count: int = 32,
+    source_model: str = "Qwen/Qwen3-8B",
+    target_model: str = "Qwen/Qwen3-32B",
 ) -> Path:
     output.mkdir(parents=True, exist_ok=True)
     manifest: dict[str, object] = {
         "format": "high-fidelity-value-split-v1",
-        "source": "Qwen/Qwen3-8B",
-        "target": "Qwen/Qwen3-32B",
+        "source": source_model,
+        "target": target_model,
         "train_indices": list(range(train_count)),
         "eval_indices": list(range(train_count, total_count)),
         "splits": {},
@@ -96,8 +101,17 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--train-count", type=int, default=24)
     parser.add_argument("--total-count", type=int, default=32)
+    parser.add_argument("--source-model", default="Qwen/Qwen3-8B")
+    parser.add_argument("--target-model", default="Qwen/Qwen3-32B")
     args = parser.parse_args()
-    path = pack(args.root, args.output, args.train_count, args.total_count)
+    path = pack(
+        args.root,
+        args.output,
+        args.train_count,
+        args.total_count,
+        args.source_model,
+        args.target_model,
+    )
     print(json.dumps({"manifest": str(path), "status": "complete"}))
     return 0
 
