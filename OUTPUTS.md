@@ -110,9 +110,13 @@ No tested variant met that inequality:
 
 ## Recommendation
 
-Deploy or continue tuning **prewarmed vLLM 8B-draft, 32B-target speculation with k=2** for decode-heavy traffic. Route long-prefill or short-output traffic to native generation because speculation worsened TTFT and did not improve the long-context case.
+Use **prewarmed vLLM 8B-draft, 32B-target speculation with k=2** as a limited-scope candidate for decode-heavy traffic, then validate it under representative load and concurrency before deployment. Route long-prefill or short-output traffic to native generation because speculation worsened TTFT and did not improve the long-context case.
 
-Do not deploy raw online KV transfer in this form. The learned branch demonstrated a real, held-out target-KV signal and reached near break-even after window-1 transfer and top-32 fused scoring, but the scaled data experiment falsified data scarcity as the immediate blocker. A production continuation should fuse that proposer into the serving engine, eliminate Python-level cross-device synchronization, and gate promotion on end-to-end latency rather than offline teacher agreement. Do not spend another training sweep on the same eager-runtime architecture without first reducing its measured online cost.
+Do not deploy raw online KV transfer in this form. The learned branch demonstrated a real, held-out target-KV signal and reached near break-even after window-1 transfer and top-32 fused scoring, but the scaled data experiment showed that data scaling alone was insufficient. A production continuation should fuse that proposer into the serving engine, eliminate Python-level cross-device synchronization, and gate promotion on representative end-to-end latency rather than offline teacher agreement. Do not spend another training sweep on the same eager-runtime architecture without first reducing its measured online cost.
+
+## Artifact reproducibility boundary
+
+The committed result bundle contains all metrics, logs, split manifests, identities, and SHA-256 references needed to audit the reported numbers. The five proposer checkpoints and 256 `example-*.pt` capture tensors remain on the experiment host under `artifacts/target-kv-proposer-8b-instruction-256-v1/` and are intentionally not committed because of their size. Consequently, the repository result is auditable but the scaled training run is not self-contained without those remote tensors. The primary vLLM result is also a four-prompt, batch-one study rather than a load or concurrency qualification.
 
 ## Reproduction
 
