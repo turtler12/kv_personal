@@ -553,6 +553,20 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         for repetition in range(-args.warmups, args.repetitions):
             # Each arm receives fresh caches because DynamicCache is mutable.
             started = time.perf_counter()
+            draft_native_state = draft_backend.prefill(draft_ids)
+            draft_native_prefill_ms = (time.perf_counter() - started) * 1000.0
+            draft_native = _with_prefill(
+                run_native_greedy(
+                    target=draft_backend,
+                    state=draft_native_state,
+                    max_new_tokens=args.max_new_tokens,
+                    eos_token_id=eos,
+                ),
+                {"draft_prefill_ms": draft_native_prefill_ms},
+                started,
+            )
+
+            started = time.perf_counter()
             target_state = target_backend.prefill(target_ids)
             native_prefill_ms = (time.perf_counter() - started) * 1000.0
             native = _with_prefill(
@@ -648,6 +662,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             # in the result rows and let the acceptance report fail the arm.
             if repetition >= 0:
                 for arm, result in (
+                    ("native_draft_greedy", draft_native),
                     ("native_target_greedy", native),
                     ("cached_speculative_greedy", cached),
                     ("mapped_cache_approximate_speculative", approximate),
