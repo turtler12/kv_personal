@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from threading import Barrier
 
 import pytest
 import torch
@@ -83,6 +84,27 @@ class SequenceBackend:
     def crop(self, state: DecodeState, length: int) -> DecodeState:
         self.crop_calls += 1
         return DecodeState(list(state.cache)[:length], self.sequence[length], length)
+
+
+class FirstAdvanceBarrierBackend(SequenceBackend):
+    def __init__(self, sequence: list[int], barrier: Barrier) -> None:
+        super().__init__(sequence)
+        self.barrier = barrier
+
+    def advance(self, state: DecodeState, token: int) -> DecodeState:
+        if self.advance_calls == 0:
+            self.barrier.wait(timeout=2.0)
+        return super().advance(state, token)
+
+
+class CropBarrierBackend(SequenceBackend):
+    def __init__(self, sequence: list[int], barrier: Barrier) -> None:
+        super().__init__(sequence)
+        self.barrier = barrier
+
+    def crop(self, state: DecodeState, length: int) -> DecodeState:
+        self.barrier.wait(timeout=2.0)
+        return super().crop(state, length)
 
 
 class StepClock:
@@ -242,6 +264,53 @@ def test_known_next_token_mismatch_fast_path_skips_proposal_and_verification() -
     assert result.phase_timings_ms["known_next_token_fast_path"] > 0
 
 
+def test_parallel_fast_path_advances_both_states_and_remains_exact() -> None:
+    barrier = Barrier(2)
+    draft = FirstAdvanceBarrierBackend([9, 2, 3, 4], barrier)
+    target = FirstAdvanceBarrierBackend([1, 2, 3, 4], barrier)
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=3,
+        proposal_length=2,
+        known_next_token_fast_path=True,
+        parallel_state_sync=True,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == (1, 2, 3)
+    assert draft.advance_calls >= 1
+    assert target.advance_calls == 1
+    assert result.parallel_state_sync_count == 1
+
+
+def test_parallel_correction_sync_advances_both_states_and_remains_exact() -> None:
+    barrier = Barrier(2)
+    draft = CropBarrierBackend([9, 2, 3, 4], barrier)
+    target = CropBarrierBackend([1, 2, 3, 4], barrier)
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=3,
+        proposal_length=2,
+        parallel_state_sync=True,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == (1, 2, 3)
+    assert draft.crop_calls == target.crop_calls == 1
+    assert draft.advance_calls > 2
+    assert target.advance_calls == 1
+    assert result.parallel_state_sync_count == 1
+    assert result.phase_timings_ms["parallel_state_sync"] > 0
+
+
 def test_hybrid_fast_path_uses_exact_next_token_and_advances_all_states() -> None:
     draft = SequenceBackend([9, 2, 3, 4])
     approximate = SequenceBackend([9, 2, 3, 4])
@@ -257,6 +326,7 @@ def test_hybrid_fast_path_uses_exact_next_token_and_advances_all_states() -> Non
         max_new_tokens=3,
         proposal_length=2,
         known_next_token_fast_path=True,
+        parallel_state_sync=True,
         clock=StepClock(),
     )
 
@@ -266,6 +336,7 @@ def test_hybrid_fast_path_uses_exact_next_token_and_advances_all_states() -> Non
     assert approximate.advance_calls >= 1
     assert exact.advance_calls >= 1
     assert approximate.verify_calls == exact.verify_calls == 1
+    assert result.parallel_state_sync_count == 0
 
 
 def test_bonus_token_is_exact_and_reduces_fully_accepted_blocks() -> None:
@@ -447,6 +518,7 @@ def test_parse_args_defaults_to_qwen8b_32b_and_split_h100s(tmp_path: Path) -> No
     assert args.minimum_proposal_length == 1
     assert args.known_next_token_fast_path is False
     assert args.bonus_token is False
+    assert args.parallel_state_sync is False
     assert args.repair_suffix_tokens == 0
     assert args.local_files_only is True
 

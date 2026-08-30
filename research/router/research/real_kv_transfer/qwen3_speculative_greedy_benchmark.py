@@ -206,6 +206,7 @@ class GenerationResult:
     correction_calls: int = 0
     known_next_token_fast_path_count: int = 0
     bonus_tokens: int = 0
+    parallel_state_sync_count: int = 0
     accepted_prefix_lengths: tuple[int, ...] = ()
     committed_tokens_per_verifier_call: float | None = None
     committed_tokens_per_authoritative_call: float | None = None
@@ -255,6 +256,7 @@ def run_speculative_greedy(
     exact_state: DecodeState | None = None,
     known_next_token_fast_path: bool = False,
     bonus_token: bool = False,
+    parallel_state_sync: bool = False,
     clock: Callable[[], float] = time.perf_counter,
 ) -> GenerationResult:
     """Generate with cached greedy speculation.
@@ -281,169 +283,221 @@ def run_speculative_greedy(
     approximate_proposed = approximate_accepted = 0
     verifier_forward_calls = authoritative_verifier_calls = 0
     all_accepted_calls = correction_calls = 0
-    known_next_token_fast_path_count = bonus_tokens = 0
+    known_next_token_fast_path_count = bonus_tokens = parallel_state_sync_count = 0
     accepted_prefix_lengths: list[int] = []
     current_width = proposal_length if proposal_schedule == "constant" else minimum_proposal_length
     started = clock()
     first_commit_at: float | None = None
 
-    while len(output) < max_new_tokens:
-        authoritative_next = (
-            exact_state.next_token if exact_state is not None else verifier_state.next_token
-        )
-        if known_next_token_fast_path and draft_state.next_token != authoritative_next:
-            output.append(authoritative_next)
-            known_next_token_fast_path_count += 1
-            if first_commit_at is None:
-                first_commit_at = clock()
-            if (
-                (eos_token_id is not None and authoritative_next == eos_token_id)
-                or len(output) >= max_new_tokens
-            ):
-                break
-
-            def advance_mismatched_states() -> None:
-                nonlocal draft_state, verifier_state, exact_state
-                draft_state = draft.advance(draft_state, authoritative_next)
-                verifier_state = verifier.advance(verifier_state, authoritative_next)
-                if exact_verifier is not None:
-                    assert exact_state is not None
-                    exact_state = exact_verifier.advance(exact_state, authoritative_next)
-
-            _timed(
-                clock,
-                phases,
-                "known_next_token_fast_path",
-                advance_mismatched_states,
+    state_sync_executor = (
+        ThreadPoolExecutor(max_workers=2, thread_name_prefix="speculative-state-sync")
+        if parallel_state_sync and exact_verifier is None
+        else None
+    )
+    try:
+        while len(output) < max_new_tokens:
+            authoritative_next = (
+                exact_state.next_token if exact_state is not None else verifier_state.next_token
             )
-            continue
+            if known_next_token_fast_path and draft_state.next_token != authoritative_next:
+                output.append(authoritative_next)
+                known_next_token_fast_path_count += 1
+                if first_commit_at is None:
+                    first_commit_at = clock()
+                if (
+                    (eos_token_id is not None and authoritative_next == eos_token_id)
+                    or len(output) >= max_new_tokens
+                ):
+                    break
 
-        width = min(current_width, max_new_tokens - len(output))
-        draft_base = draft_state.length
-        verifier_base = verifier_state.length
-        bind_target_cache = getattr(draft, "bind_target_cache", None)
-        if callable(bind_target_cache):
-            bind_target_cache(verifier_state.cache)
-        proposals = _timed(
-            clock, phases, "draft_proposal", lambda: draft.propose(draft_state, width)
-        )
-        draft_proposed += len(proposals.tokens)
-        verified = _timed(
-            clock,
-            phases,
-            "mapped_verification" if exact_verifier is not None else "target_verification",
-            lambda: verifier.verify(verifier_state, proposals.tokens),
-        )
-        verifier_forward_calls += 1
-        approximate_decision = greedy_accept(proposals.tokens, verified.predictions)
+                def advance_mismatched_states() -> None:
+                    nonlocal draft_state, verifier_state, exact_state
+                    if state_sync_executor is not None:
+                        draft_future = state_sync_executor.submit(
+                            draft.advance, draft_state, authoritative_next
+                        )
+                        verifier_future = state_sync_executor.submit(
+                            verifier.advance, verifier_state, authoritative_next
+                        )
+                        draft_state = draft_future.result()
+                        verifier_state = verifier_future.result()
+                    else:
+                        draft_state = draft.advance(draft_state, authoritative_next)
+                        verifier_state = verifier.advance(verifier_state, authoritative_next)
+                    if exact_verifier is not None:
+                        assert exact_state is not None
+                        exact_state = exact_verifier.advance(exact_state, authoritative_next)
 
-        if exact_verifier is None:
-            decision = approximate_decision
-            authoritative_verifier_calls += 1
-            authoritative_state = verified.state
-            authoritative_backend = verifier
-            authoritative_base = verifier_base
-        else:
-            approximate_proposed += len(proposals.tokens)
-            approximate_accepted += approximate_decision.accepted
-            candidate = approximate_decision.committed
-            assert exact_state is not None
-            exact_base = exact_state.length
-            exact_batch = _timed(
+                _timed(
+                    clock,
+                    phases,
+                    "known_next_token_fast_path",
+                    advance_mismatched_states,
+                )
+                if state_sync_executor is not None:
+                    parallel_state_sync_count += 1
+                continue
+
+            width = min(current_width, max_new_tokens - len(output))
+            draft_base = draft_state.length
+            verifier_base = verifier_state.length
+            bind_target_cache = getattr(draft, "bind_target_cache", None)
+            if callable(bind_target_cache):
+                bind_target_cache(verifier_state.cache)
+            proposals = _timed(
+                clock, phases, "draft_proposal", lambda: draft.propose(draft_state, width)
+            )
+            draft_proposed += len(proposals.tokens)
+            verified = _timed(
                 clock,
                 phases,
-                "exact_revalidation",
-                lambda: exact_verifier.verify(exact_state, candidate),
+                "mapped_verification" if exact_verifier is not None else "target_verification",
+                lambda: verifier.verify(verifier_state, proposals.tokens),
             )
             verifier_forward_calls += 1
-            authoritative_verifier_calls += 1
-            decision = greedy_accept(candidate, exact_batch.predictions)
-            authoritative_state = exact_batch.state
-            authoritative_backend = exact_verifier
-            authoritative_base = exact_base
+            approximate_decision = greedy_accept(proposals.tokens, verified.predictions)
 
-        commit = decision.committed[: max_new_tokens - len(output)]
-        full_draft_block_accepted = (
-            approximate_decision.all_accepted
-            and decision.all_accepted
-            and len(decision.committed) == len(proposals.tokens)
-        )
-        if bonus_token and full_draft_block_accepted and len(commit) < max_new_tokens - len(output):
-            commit += (authoritative_state.next_token,)
-            bonus_tokens += 1
-        # Count original draft tokens in the committed prefix, not an approximate
-        # correction that happened to pass exact revalidation.
-        accepted_original = 0
-        for committed, proposed in zip(commit, proposals.tokens, strict=False):
-            if committed != proposed:
+            if exact_verifier is None:
+                decision = approximate_decision
+                authoritative_verifier_calls += 1
+                authoritative_state = verified.state
+                authoritative_backend = verifier
+                authoritative_base = verifier_base
+            else:
+                approximate_proposed += len(proposals.tokens)
+                approximate_accepted += approximate_decision.accepted
+                candidate = approximate_decision.committed
+                assert exact_state is not None
+                exact_base = exact_state.length
+                exact_batch = _timed(
+                    clock,
+                    phases,
+                    "exact_revalidation",
+                    lambda: exact_verifier.verify(exact_state, candidate),
+                )
+                verifier_forward_calls += 1
+                authoritative_verifier_calls += 1
+                decision = greedy_accept(candidate, exact_batch.predictions)
+                authoritative_state = exact_batch.state
+                authoritative_backend = exact_verifier
+                authoritative_base = exact_base
+
+            commit = decision.committed[: max_new_tokens - len(output)]
+            full_draft_block_accepted = (
+                approximate_decision.all_accepted
+                and decision.all_accepted
+                and len(decision.committed) == len(proposals.tokens)
+            )
+            if bonus_token and full_draft_block_accepted and len(commit) < max_new_tokens - len(output):
+                commit += (authoritative_state.next_token,)
+                bonus_tokens += 1
+            # Count original draft tokens in the committed prefix, not an approximate
+            # correction that happened to pass exact revalidation.
+            accepted_original = 0
+            for committed, proposed in zip(commit, proposals.tokens, strict=False):
+                if committed != proposed:
+                    break
+                accepted_original += 1
+            draft_accepted += accepted_original
+            accepted_prefix_lengths.append(accepted_original)
+            if decision.all_accepted:
+                all_accepted_calls += 1
+            else:
+                correction_calls += 1
+            output.extend(commit)
+            if first_commit_at is None:
+                first_commit_at = clock()
+
+            reached_eos = eos_token_id is not None and eos_token_id in commit
+            reached_limit = len(output) >= max_new_tokens
+            if reached_eos or reached_limit:
+                if reached_eos:
+                    eos_index = output.index(eos_token_id)
+                    output = output[: eos_index + 1]
                 break
-            accepted_original += 1
-        draft_accepted += accepted_original
-        accepted_prefix_lengths.append(accepted_original)
-        if decision.all_accepted:
-            all_accepted_calls += 1
-        else:
-            correction_calls += 1
-        output.extend(commit)
-        if first_commit_at is None:
-            first_commit_at = clock()
 
-        reached_eos = eos_token_id is not None and eos_token_id in commit
-        reached_limit = len(output) >= max_new_tokens
-        if reached_eos or reached_limit:
-            if reached_eos:
-                eos_index = output.index(eos_token_id)
-                output = output[: eos_index + 1]
-            break
+            authoritative_sync_needed = not (
+                decision.all_accepted and len(commit) == len(decision.committed)
+            )
 
-        if decision.all_accepted and len(commit) == len(decision.committed):
-            new_authoritative = authoritative_state
-        else:
-            new_authoritative = _timed(
-                clock,
-                phases,
-                "target_rollback_replay" if exact_verifier is None else "exact_rollback_replay",
-                lambda: _synchronize_backend(
+            if state_sync_executor is not None and authoritative_sync_needed:
+                sync_started = clock()
+                verifier_future = state_sync_executor.submit(
+                    _synchronize_backend,
                     authoritative_backend,
                     authoritative_state,
                     authoritative_base,
-                    proposals.tokens if exact_verifier is None else candidate,
+                    proposals.tokens,
                     commit,
-                ),
-            )
-
-        if exact_verifier is None:
-            verifier_state = new_authoritative
-        else:
-            exact_state = new_authoritative
-            verifier_state = _timed(
-                clock,
-                phases,
-                "mapped_state_sync",
-                lambda: _synchronize_backend(
-                    verifier, verified.state, verifier_base, proposals.tokens, commit
-                ),
-            )
-
-        draft_state = _timed(
-            clock,
-            phases,
-            "draft_state_sync",
-            lambda: _synchronize_backend(
-                draft, proposals.state, draft_base, proposals.tokens, commit
-            ),
-        )
-
-        if proposal_schedule == "adaptive":
-            if accepted_original == width:
-                current_width = min(proposal_length, max(width + 1, width * 2))
-            elif accepted_original == 0:
-                current_width = max(minimum_proposal_length, width // 2)
-            else:
-                current_width = max(
-                    minimum_proposal_length,
-                    min(proposal_length, accepted_original + 1),
                 )
+                draft_future = state_sync_executor.submit(
+                    _synchronize_backend,
+                    draft,
+                    proposals.state,
+                    draft_base,
+                    proposals.tokens,
+                    commit,
+                )
+                new_authoritative = verifier_future.result()
+                draft_state = draft_future.result()
+                phases.add("parallel_state_sync", clock() - sync_started)
+                parallel_state_sync_count += 1
+            else:
+                if authoritative_sync_needed:
+                    new_authoritative = _timed(
+                        clock,
+                        phases,
+                        "target_rollback_replay"
+                        if exact_verifier is None
+                        else "exact_rollback_replay",
+                        lambda: _synchronize_backend(
+                            authoritative_backend,
+                            authoritative_state,
+                            authoritative_base,
+                            proposals.tokens if exact_verifier is None else candidate,
+                            commit,
+                        ),
+                    )
+                else:
+                    new_authoritative = authoritative_state
+
+            if exact_verifier is None:
+                verifier_state = new_authoritative
+            else:
+                exact_state = new_authoritative
+                verifier_state = _timed(
+                    clock,
+                    phases,
+                    "mapped_state_sync",
+                    lambda: _synchronize_backend(
+                        verifier, verified.state, verifier_base, proposals.tokens, commit
+                    ),
+                )
+
+            if not (state_sync_executor is not None and authoritative_sync_needed):
+                draft_state = _timed(
+                    clock,
+                    phases,
+                    "draft_state_sync",
+                    lambda: _synchronize_backend(
+                        draft, proposals.state, draft_base, proposals.tokens, commit
+                    ),
+                )
+
+            if proposal_schedule == "adaptive":
+                if accepted_original == width:
+                    current_width = min(proposal_length, max(width + 1, width * 2))
+                elif accepted_original == 0:
+                    current_width = max(minimum_proposal_length, width // 2)
+                else:
+                    current_width = max(
+                        minimum_proposal_length,
+                        min(proposal_length, accepted_original + 1),
+                    )
+
+    finally:
+        if state_sync_executor is not None:
+            state_sync_executor.shutdown(wait=True)
 
     finished = clock()
     total_seconds = max(finished - started, 0.0)
@@ -467,6 +521,7 @@ def run_speculative_greedy(
         correction_calls=correction_calls,
         known_next_token_fast_path_count=known_next_token_fast_path_count,
         bonus_tokens=bonus_tokens,
+        parallel_state_sync_count=parallel_state_sync_count,
         accepted_prefix_lengths=tuple(accepted_prefix_lengths),
         committed_tokens_per_verifier_call=(
             len(output) / verifier_forward_calls if verifier_forward_calls else None
@@ -900,6 +955,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     minimum_proposal_length=args.minimum_proposal_length,
                     known_next_token_fast_path=args.known_next_token_fast_path,
                     bonus_token=args.bonus_token,
+                    parallel_state_sync=args.parallel_state_sync,
                     eos_token_id=eos,
                 ),
                 {
@@ -937,6 +993,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     minimum_proposal_length=args.minimum_proposal_length,
                     known_next_token_fast_path=args.known_next_token_fast_path,
                     bonus_token=args.bonus_token,
+                    parallel_state_sync=args.parallel_state_sync,
                     eos_token_id=eos,
                 ),
                 mapped_timing,
@@ -1009,6 +1066,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     minimum_proposal_length=args.minimum_proposal_length,
                     known_next_token_fast_path=args.known_next_token_fast_path,
                     bonus_token=args.bonus_token,
+                    parallel_state_sync=args.parallel_state_sync,
                     eos_token_id=eos,
                 ),
                 hybrid_timing,
@@ -1066,6 +1124,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "minimum_proposal_length": args.minimum_proposal_length,
         "known_next_token_fast_path": args.known_next_token_fast_path,
         "bonus_token": args.bonus_token,
+        "parallel_state_sync": args.parallel_state_sync,
         "mapping_mode": args.mapping_mode,
         "mapping_alpha": args.mapping_alpha,
         "cache_calibration": (
@@ -1121,6 +1180,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action=argparse.BooleanOptionalAction,
         default=False,
         help="commit a known authoritative mismatch before proposing a draft block",
+    )
+    parser.add_argument(
+        "--parallel-state-sync",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help=(
+            "overlap independent draft and verifier cache synchronization on separate devices; "
+            "hybrid same-model state updates remain serial"
+        ),
     )
     parser.add_argument(
         "--bonus-token",
