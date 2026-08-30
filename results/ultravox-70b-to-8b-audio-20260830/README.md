@@ -44,6 +44,31 @@ from decode-only TPS.
 
 This result establishes a quality and decode-throughput win on this benchmark.
 
+## Normalized three-way comparison
+
+A follow-up comparison ran native 70B, transferred 70B to 8B, and native 8B
+under one timing protocol on the same 2 x H100 host. Timing used real audio sample
+386, five measured repetitions after one warmup, and 128 forced output tokens.
+Model loading was excluded.
+
+| Arm | Heldout accuracy | Median TTFT | Median decode TPS | Audio + 128 tokens |
+|---|---:|---:|---:|---:|
+| Native Ultravox 8B | 49/71, 69.0% | **44.2 ms** | **63.82** | **2.035 s** |
+| 70B KV mapped into 8B | 58/71, **81.7%** | 339.9 ms | 63.64 | 2.335 s |
+| Native Ultravox 70B | 64/71, **90.1%** | 169.6 ms | 14.63 | 8.853 s |
+
+Transfer recovers 12.7 accuracy points over native 8B and retains 99.72% of its
+decode TPS. For a 128-token response it is 3.79x faster than native 70B, but it
+remains 8.5 accuracy points behind 70B and takes 14.8% longer than native 8B.
+Its TTFT is 7.69x native 8B and 2.00x native 70B because cache verification,
+loading, and mapping dominate the first-token path.
+
+The transfer timing combines the measured source-stage component medians with
+each measured target-stage repetition. It uses local safetensors as the transport
+proxy and excludes real network time, so it is an optimistic serialized-pipeline
+result rather than a production serving latency claim. Raw trials and checksums
+are in `raw/three-way-benchmark/`; `three_way_summary.json` is the derived result.
+
 ## Warm-model end-to-end TTFT
 
 A follow-up benchmark timed sample 386 from audio input to the first generated
@@ -127,6 +152,9 @@ production endpoint behavior remain unvalidated.
   `raw/patched_snapshots.json`.
 - `dashboard.html` presents quality, paired outputs, TPS, TTFT, component latency,
   and estimated cost in one visual report. Regenerate it with `python3 visualize.py`.
+- `three_way_accuracy.png`, `three_way_ttft.png`, `three_way_tps.png`, and
+  `three_way_total_128_tokens.png` compare the three arms under the normalized
+  protocol. Regenerate them with `python3 three_way_report.py`.
 - `cost_estimate.json` uses Lambda's public 2026-08-30 H100 SXM prices and
   records all allocation and exclusion assumptions.
 - `summary.json` is the machine-readable final report.

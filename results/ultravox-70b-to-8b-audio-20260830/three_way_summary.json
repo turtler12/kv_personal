@@ -1,0 +1,47 @@
+{
+  "arms": {
+    "native_70b": {
+      "accuracy": 0.9014084507042254,
+      "correct": 64,
+      "count": 71,
+      "median_audio_plus_128_tokens_seconds": 8.852734715037514,
+      "median_decode_tps": 14.62796334322709,
+      "median_ttft_seconds": 0.16964775300584733
+    },
+    "native_8b": {
+      "accuracy": 0.6901408450704225,
+      "correct": 49,
+      "count": 71,
+      "median_audio_plus_128_tokens_seconds": 2.035071224963758,
+      "median_decode_tps": 63.816064013446564,
+      "median_ttft_seconds": 0.04419889999553561
+    },
+    "transferred_70b_to_8b": {
+      "accuracy": 0.8169014084507042,
+      "correct": 58,
+      "count": 71,
+      "median_audio_plus_128_tokens_seconds": 2.335341389058158,
+      "median_decode_tps": 63.6392373716938,
+      "median_ttft_seconds": 0.3399059160728939
+    }
+  },
+  "comparisons": {
+    "transfer_128_token_speedup_vs_70b": 3.7907668474148943,
+    "transfer_128_token_time_vs_8b": 1.147547742020551,
+    "transfer_accuracy_gain_over_8b_points": 12.676056338028175,
+    "transfer_accuracy_gap_to_70b_points": 8.450704225352112,
+    "transfer_tps_retained_vs_8b": 0.9972291202146923,
+    "transfer_ttft_vs_70b": 2.0035981028359284,
+    "transfer_ttft_vs_8b": 7.690370486759324
+  },
+  "protocol": {
+    "forced_output_tokens": 128,
+    "model_loading_excluded": true,
+    "quality": "VoiceBench OpenBookQA untouched heldout indices 384-454",
+    "repeats": 5,
+    "timing_sample_index": 386,
+    "transfer_source_timing": "sum of source-stage component medians from the serialized public workflow",
+    "transfer_transport": "local safetensors disk proxy; network time not measured",
+    "warmups": 1
+  }
+}

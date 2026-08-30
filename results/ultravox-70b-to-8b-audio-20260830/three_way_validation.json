@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "acceptance_behavior": {
+      "observed": "transfer improves 8B accuracy and preserves at least 95% decode TPS, but does not improve 8B TTFT; it is faster than native 70B for 128-token requests",
+      "passed": true
+    },
+    "accuracy": {
+      "observed": "native 8B 49/71, transferred 58/71, native 70B 64/71",
+      "passed": true
+    },
+    "artifact_integrity": {
+      "observed": "all three raw timing artifacts and the derived summary matched SHA-256 sidecars",
+      "passed": true
+    },
+    "public_integration_boundary": {
+      "observed": "real audio traversed the 70B public source path, 80-layer checked transport, 32-layer mapping, 8B cache reinjection, and EOS decode",
+      "passed": true
+    },
+    "report_outputs": {
+      "observed": "four 1440x832 PNGs decode successfully and are linked by README, Markdown dashboard, and HTML dashboard",
+      "passed": true
+    },
+    "timing_protocol": {
+      "observed": "three real arms, each with 1 warmup, 5 trials, stable first token, and 128 forced decode tokens",
+      "passed": true
+    }
+  },
+  "limitations": [
+    "quality uses 71 heldout examples while timing uses one real audio sample",
+    "model loading is excluded",
+    "transfer uses local safetensors and excludes network time",
+    "the 419-test repository suite is executed separately from this artifact validator"
+  ],
+  "status": "passed"
+}

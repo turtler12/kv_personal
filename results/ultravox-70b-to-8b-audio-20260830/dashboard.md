@@ -4,6 +4,26 @@
 |---:|---:|---:|---:|
 | **+12.7 points** | **99.81%** | **7.69× slower** | **11.53× higher** |
 
+## Normalized three-way benchmark
+
+| Arm | Accuracy | TTFT | Decode TPS | Audio + 128 tokens |
+|---|---:|---:|---:|---:|
+| Native 8B | 69.0% | 44.2 ms | 63.82 | 2.035 s |
+| 70B→8B KV | 81.7% | 339.9 ms | 63.64 | 2.335 s |
+| Native 70B | 90.1% | 169.6 ms | 14.63 | 8.853 s |
+
+![Three-way accuracy](three_way_accuracy.png)
+
+![Three-way TTFT](three_way_ttft.png)
+
+![Three-way decode TPS](three_way_tps.png)
+
+![Three-way 128-token total time](three_way_total_128_tokens.png)
+
+> Timing is the median of five runs after one warmup on real audio sample 386.
+> Model loading is excluded. Transfer includes the serialized source and target
+> pipeline but uses local disk as a transport proxy, with network time excluded.
+
 ## Quality
 
 ![Heldout quality](quality_comparison.png)

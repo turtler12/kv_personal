@@ -206,6 +206,10 @@ card_html = "".join(
     for label, value, css in cards
 )
 charts = [
+    ("Three-way accuracy", "three_way_accuracy.png"),
+    ("Three-way time to first token", "three_way_ttft.png"),
+    ("Three-way decode throughput", "three_way_tps.png"),
+    ("Three-way 128-token request time", "three_way_total_128_tokens.png"),
     ("Quality", "quality_comparison.png"),
     ("Paired outputs", "paired_output_outcomes.png"),
     ("Decode throughput", "latency_tps.png"),
