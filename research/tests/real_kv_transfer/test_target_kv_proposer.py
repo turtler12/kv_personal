@@ -66,6 +66,31 @@ def test_aligned_sequence_attention_is_causal() -> None:
     assert torch.allclose(output[:, :2], changed_output[:, :2], atol=1e-5, rtol=1e-5)
 
 
+def test_aligned_sequence_attention_respects_bounded_window() -> None:
+    config = TargetKVProposerConfig(
+        draft_hidden_size=16,
+        target_kv_width=8,
+        attention_size=8,
+        num_attention_heads=2,
+        selected_target_layers=(1, 3),
+        kv_window=1,
+    )
+    model = GatedTargetKVCrossAttention(config)
+    model.gate.data.fill_(1.0)
+    hidden = torch.randn(1, 3, 16)
+    kv = torch.randn(1, 2, 2, 2, 3, 4)
+    changed = kv.clone()
+    changed[:, :, :, :, 0, :] += 1000
+    output = model(hidden, kv)
+    changed_output = model(hidden, changed)
+    assert torch.allclose(output[:, 1:], changed_output[:, 1:], atol=1e-5, rtol=1e-5)
+
+
+def test_config_rejects_nonpositive_window() -> None:
+    with pytest.raises(ValueError, match="kv_window"):
+        TargetKVProposerConfig(kv_window=0)
+
+
 def test_blockwise_teacher_objective_masks_and_backpropagates() -> None:
     student = torch.randn(2, 3, 11, requires_grad=True)
     teacher = torch.randn_like(student)
@@ -117,8 +142,10 @@ def test_offline_cpu_cli_train_and_eval(tmp_path, capsys) -> None:
     data.write_text(json.dumps({"selector": "pinned"}))
     checkpoint = tmp_path / "adapter.pt"
     common = ["--bundle", str(bundle), "--checkpoint", str(checkpoint), "--capture-manifest", str(capture), "--data-manifest", str(data), "--device", "cpu", "--selected-layers", "0"]
-    assert cli(["train", *common, "--steps", "1"]) == 0
+    assert cli(["train", *common, "--steps", "1", "--kv-window", "1"]) == 0
     assert checkpoint.exists()
+    adapter, _ = load_proposer_checkpoint(checkpoint)
+    assert adapter.config.kv_window == 1
     assert cli(["eval", *common]) == 0
     lines = capsys.readouterr().out.strip().splitlines()
     assert all("teacher_kl" in json.loads(line) for line in lines)

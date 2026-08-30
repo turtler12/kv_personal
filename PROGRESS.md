@@ -307,3 +307,18 @@ The initial 0.6B adapter did not promote: causal held-out KL worsened from 1.240
 The best 8B adapter (96 steps, learning rate 1e-4, equal KL and teacher-top-1 weights) improved held-out 32B top-1 agreement from **74.90% to 77.44%** and reduced teacher KL from **0.4020 to 0.3976**. Two alternatives improved top-1 less and worsened KL. This is a genuine held-out promotion, not a train-only result. The adapter is now integrated into the exact speculative loop: it incrementally mirrors only selected newly committed 32B KV layers, inverse-RoPE normalizes them, conditions 8B logits, and leaves the 32B verifier authoritative.
 
 The first end-to-end smoke preserved exact 32B output, but on that prompt acceptance remained 82.35% for both ordinary and conditioned drafting; adapter overhead increased 16-token latency from 854.10 ms to 892.00 ms. A four-prompt, two-repetition matrix is running to determine whether the held-out agreement gain converts to enough additional accepted tokens to repay the online KV transfer and adapter cost.
+### 2026-08-30 03:08 PDT: full learned-proposer matrix fails the online gate
+
+Recomputed the complete four-prompt, two-repetition matrix from its raw JSON. The full-prefix target-KV-conditioned 8B proposer did not convert its offline held-out improvement into real speculative acceptance:
+
+| Arm | Median total | Median TTFT | Median TPS | Proposal acceptance | Strict native equality |
+|---|---:|---:|---:|---:|---:|
+| Native 32B target | **2220.44 ms** | **37.42 ms** | **28.82** | n/a | 8/8 |
+| Ordinary independent 8B speculation | **3374.48 ms** | 137.89 ms | 18.97 | **420/556 (75.5%)** | 6/8 |
+| Full-prefix target-KV-conditioned speculation | 3614.54 ms | 142.76 ms | 17.71 | 418/560 (74.6%) | 6/8 |
+
+The learned arm was slower than ordinary speculation in every paired measurement. Its median paired latency ratio was 1.050, or 5.0% overhead, and it reduced rather than increased weighted acceptance. The two equality failures were the same known BF16 block-verification near-tie case seen in the ordinary custom arm. This rejects the full-prefix adapter despite the separate FineWeb held-out top-1 increase from 74.90% to 77.44%.
+
+An on-policy target-greedy dataset also failed to bridge the offline/online gap. Its best small held-out change was only +0.39 percentage points, and the real k=2 smoke produced exactly the ordinary arm's 52/70 accepted proposals while adding 182 ms (3562 ms versus 3380 ms). The likely problem is that full-prefix cross-attention is both expensive and too weakly coupled to the draft argmax.
+
+Next experiment: bound conditioning to the most recent one or eight target-KV positions. This reduces cross-device data and attention work by up to the full-prefix length, makes training and serving context identical for the latest committed token, and provides a falsifiable test of whether local target state carries useful proposal information. Bounded causal attention, rolling cache extraction, checkpointed configuration, and CPU tests are now implemented. Eleven focused tests and Ruff pass. Promotion still requires held-out improvement followed by higher real proposal acceptance without net latency regression.

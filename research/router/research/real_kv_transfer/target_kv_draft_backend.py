@@ -18,16 +18,34 @@ def update_target_kv_mirror(
     torch: Any,
     device: str,
     dtype: Any,
+    window: int | None = None,
 ) -> Any:
     """Incrementally mirror selected exact-target KV in inverse-RoPE space.
 
     Returned geometry is ``[B,L,2,H,S,D]``. A shorter authoritative cache
     truncates the mirror, while newly committed positions alone are transferred.
+    With a finite window, the latest positions are rebuilt because a rolling
+    mirror cannot infer the absolute offset from tensor shape alone.
     """
     layers = to_legacy_cache(cache)
     if not selected_layers or max(selected_layers) >= len(layers):
         raise ValueError("selected target layer is outside the exact cache")
     target_length = int(layers[selected_layers[0]][0].shape[2])
+    if window is not None:
+        if window <= 0:
+            raise ValueError("window must be positive when specified")
+        start = max(0, target_length - window)
+        positions = torch.arange(
+            start, target_length, device=layers[selected_layers[0]][0].device, dtype=torch.long
+        )
+        selected = []
+        for layer_index in selected_layers:
+            keys, values = layers[layer_index]
+            keys = rope.strip_keys(keys[:, :, start:target_length, :], positions, layer_index)
+            keys = keys.to(device=device, dtype=dtype)
+            values = values[:, :, start:target_length, :].to(device=device, dtype=dtype)
+            selected.append(torch.stack((keys, values), dim=1))
+        return torch.stack(selected, dim=1)
     mirrored_length = 0 if existing is None else int(existing.shape[4])
     if existing is not None and mirrored_length > target_length:
         existing = existing[:, :, :, :, :target_length, :]
@@ -72,16 +90,24 @@ class TargetKVConditionedHfBackend(HfGreedyBackend):
         self.selected_layers = tuple(adapter.config.selected_target_layers)
         self._target_cache: Any | None = None
         self._target_kv: Any | None = None
+        self._target_kv_length: int | None = None
         self._latest_hidden: Any | None = None
 
     def bind_target_cache(self, cache: Any) -> None:
         if cache is not self._target_cache:
             self._target_cache = cache
             self._target_kv = None
+            self._target_kv_length = None
 
     def _sync_target_kv(self) -> Any:
         if self._target_cache is None:
             raise RuntimeError("exact target cache must be bound before proposing")
+        window = self.adapter.config.kv_window
+        if window is not None:
+            layers = to_legacy_cache(self._target_cache)
+            target_length = int(layers[self.selected_layers[0]][0].shape[2])
+            if self._target_kv is not None and target_length == self._target_kv_length:
+                return self._target_kv
         self._target_kv = update_target_kv_mirror(
             self._target_cache,
             selected_layers=self.selected_layers,
@@ -90,7 +116,10 @@ class TargetKVConditionedHfBackend(HfGreedyBackend):
             torch=self.torch,
             device=self.device,
             dtype=next(self.adapter.parameters()).dtype,
+            window=window,
         )
+        if window is not None:
+            self._target_kv_length = target_length
         return self._target_kv
 
     def _adapted_token(self) -> int:

@@ -43,6 +43,7 @@ class TargetKVProposerConfig:
     num_attention_heads: int = 6
     selected_target_layers: tuple[int, ...] = (20, 42, 63)
     gate_init: float = 0.0
+    kv_window: int | None = None
 
     def __post_init__(self) -> None:
         if self.attention_size % self.num_attention_heads:
@@ -51,6 +52,8 @@ class TargetKVProposerConfig:
             raise ValueError("at least one target layer must be selected")
         if min(self.draft_hidden_size, self.target_kv_width, self.attention_size) <= 0:
             raise ValueError("all widths must be positive")
+        if self.kv_window is not None and self.kv_window <= 0:
+            raise ValueError("kv_window must be positive when specified")
 
 
 class GatedTargetKVCrossAttention(nn.Module):
@@ -110,6 +113,9 @@ class GatedTargetKVCrossAttention(nn.Module):
         # where the whole supplied cache is valid context.
         if t == s and t > 1:
             causal = torch.ones(t, s, dtype=torch.bool, device=draft_hidden.device).tril()
+            if self.config.kv_window is not None:
+                positions = torch.arange(t, device=draft_hidden.device)
+                causal &= positions[None, :] >= (positions[:, None] - self.config.kv_window + 1)
             attention_mask = causal[None, None] if attention_mask is None else attention_mask & causal[None, None]
         attended = F.scaled_dot_product_attention(q, k, v, attn_mask=attention_mask)
         delta = self.out_proj(attended.transpose(1, 2).reshape(b, t, -1))
@@ -301,6 +307,7 @@ def cli(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--attention-size", type=int, default=768)
     parser.add_argument("--attention-heads", type=int, default=6)
+    parser.add_argument("--kv-window", type=int, help="Attend to and transfer only the most recent target KV positions")
     parser.add_argument("--kl-weight", type=float, default=1.0)
     parser.add_argument("--top1-weight", type=float, default=1.0)
     args = parser.parse_args(argv)
@@ -319,6 +326,7 @@ def cli(argv: Sequence[str] | None = None) -> int:
             attention_size=args.attention_size,
             num_attention_heads=args.attention_heads,
             selected_target_layers=selected_layers,
+            kv_window=args.kv_window,
         )
         adapter = GatedTargetKVCrossAttention(config).to(device)
     else:
