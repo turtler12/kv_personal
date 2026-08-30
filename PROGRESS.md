@@ -439,3 +439,11 @@ The FP8-to-BF16 branch achieved perfect draft/mapped-verifier agreement at k=1, 
 The available eager FP8 kernel was also substantially slower than BF16 on this host. At k=1, FP8 native TTFT was 1,873.2 ms versus 1,188.9 ms for BF16, while transferred mapped verification took 2,255.5 ms TTFT and 6,121.9 ms total versus 2,430.7 ms native-BF16 total. Wider blocks did not help. This closes the current eager same-architecture quantized branch; an optimized serving-engine FP8 cache export API would be required to retest its systems potential.
 
 The one-prompt width-256 result is now being challenged on four pinned, non-overlapping 8,192-token WikiText test chunks with 32-token generations. This broader run will determine whether the measured TTFT/TPS benefit generalizes and whether any native-target fidelity survives outside the synthetic long prompt.
+
+### 2026-08-30 13:14 PDT: the TTFT win generalizes, but total latency and quality do not
+
+Across four pinned held-out 8K WikiText chunks and two repetitions each, width-256 direct mapping reduced TTFT on every prompt. Per-prompt speedups were **2.085x, 2.091x, 2.088x, and 2.093x**, for a 2.089x median. The mechanism is therefore reproducibly avoiding most native 32B prompt-prefill latency.
+
+At proposal width one, it was slower end to end on all four prompts. Per-prompt native/mapped total-latency ratios were 0.969x, 0.747x, 0.899x, and 0.807x, with a **0.851x geometric mean**. Aggregate draft/mapped-verifier agreement was 194/256 (75.8%). Native-32B equality was **0/8**, with common prefixes of only 0, 0, 2, and 1 tokens on the four prompts.
+
+The next ablation holds the 8B prefill, direct mapping, 256-token target repair, prompts, and output length fixed while sweeping proposal widths 2, 4, and 8. The goal is to amortize target verification enough to convert the robust TTFT gain into an end-to-end latency/TPS gain. Quality remains explicitly approximate unless every output equals native 32B.
