@@ -52,11 +52,14 @@ class SequenceBackend:
         self.sequence = sequence
         self.advance_calls = 0
         self.verify_calls = 0
+        self.proposal_widths: list[int] = []
+        self.crop_calls = 0
 
     def state(self, length: int = 0) -> DecodeState:
         return DecodeState(cache=list(range(length)), next_token=self.sequence[length], length=length)
 
     def propose(self, state: DecodeState, count: int) -> ProposalBatch:
+        self.proposal_widths.append(count)
         current = state
         tokens: list[int] = []
         for _ in range(count):
@@ -77,6 +80,7 @@ class SequenceBackend:
         return DecodeState(list(state.cache) + [int(token)], self.sequence[length], length)
 
     def crop(self, state: DecodeState, length: int) -> DecodeState:
+        self.crop_calls += 1
         return DecodeState(list(state.cache)[:length], self.sequence[length], length)
 
 
@@ -204,6 +208,13 @@ def test_standard_cached_speculation_is_exact_and_tracks_acceptance() -> None:
     assert result.total_latency_ms >= result.ttft_ms
     assert "target_verification" in result.phase_timings_ms
     assert "target_rollback_replay" in result.phase_timings_ms
+    assert result.verifier_forward_calls == target.verify_calls
+    assert result.authoritative_verifier_calls == target.verify_calls
+    assert result.all_accepted_calls + result.correction_calls == target.verify_calls
+    assert len(result.accepted_prefix_lengths) == target.verify_calls
+    assert result.committed_tokens_per_verifier_call == pytest.approx(
+        len(result.token_ids) / target.verify_calls
+    )
 
 
 def test_approximate_mapped_cache_arm_may_differ_from_native() -> None:
@@ -263,6 +274,53 @@ def test_native_greedy_does_not_advance_after_final_committed_token() -> None:
     assert result.token_ids == (1, 2, 3)
     assert target.advance_calls == 2
     assert result.draft_acceptance_rate is None
+    assert result.verifier_forward_calls == 0
+    assert result.committed_tokens_per_verifier_call is None
+
+
+def test_adaptive_schedule_grows_after_fully_accepted_blocks() -> None:
+    draft = SequenceBackend(list(range(1, 12)))
+    target = SequenceBackend(list(range(1, 12)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=7,
+        proposal_length=4,
+        proposal_schedule="adaptive",
+        minimum_proposal_length=1,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == tuple(range(1, 8))
+    assert draft.proposal_widths == [1, 2, 4]
+    assert result.accepted_prefix_lengths == (1, 2, 4)
+    assert result.verifier_forward_calls == 3
+    assert result.all_accepted_calls == 3
+    assert result.correction_calls == 0
+    assert result.committed_tokens_per_verifier_call == pytest.approx(7 / 3)
+
+
+def test_terminal_block_skips_unobservable_cache_synchronization() -> None:
+    draft = SequenceBackend([1, 9, 3, 4, 5, 6])
+    target = SequenceBackend([1, 2, 3, 4, 5, 6])
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=2,
+        proposal_length=2,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == (1, 2)
+    assert result.correction_calls == 1
+    assert draft.crop_calls == 0
+    assert target.crop_calls == 0
 
 
 def test_eos_stops_native_generation() -> None:
@@ -288,6 +346,8 @@ def test_parse_args_defaults_to_qwen8b_32b_and_split_h100s(tmp_path: Path) -> No
     assert args.draft_device == "cuda:0"
     assert args.target_device == "cuda:1"
     assert args.proposal_length == 4
+    assert args.proposal_schedule == "constant"
+    assert args.minimum_proposal_length == 1
     assert args.repair_suffix_tokens == 0
     assert args.local_files_only is True
 
@@ -304,6 +364,24 @@ def test_parse_args_rejects_nonpositive_proposal_length(tmp_path: Path) -> None:
                 "hello",
                 "--proposal-length",
                 "0",
+            ]
+        )
+
+
+def test_parse_args_rejects_minimum_above_maximum_proposal_length(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        parse_args(
+            [
+                "--mapper",
+                "mapper.safetensors",
+                "--output",
+                str(tmp_path / "result.json"),
+                "--prompt",
+                "hello",
+                "--proposal-length",
+                "4",
+                "--minimum-proposal-length",
+                "5",
             ]
         )
 
