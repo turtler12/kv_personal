@@ -30,6 +30,8 @@ from .cache_adapter import create_dynamic_cache
 from .config import load_config
 from .mapper import load_mapper_artifact, map_source_cache_to_target_cache
 from .modeling import QwenRotaryAdapter, load_pinned_checkpoint
+from .target_kv_draft_backend import TargetKVConditionedHfBackend
+from .target_kv_proposer import load_proposer_checkpoint
 from .qwen3_speculative_greedy_benchmark import (
     DecodeState,
     GenerationResult,
@@ -347,6 +349,31 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     draft_backend = HfGreedyBackend(
         draft_bundle.model, torch=torch, device=args.draft_device
     )
+    conditioned_backend = None
+    proposer_metadata = None
+    if args.proposer_checkpoint is not None:
+        proposer, proposer_metadata = load_proposer_checkpoint(
+            args.proposer_checkpoint, map_location="cpu"
+        )
+        expected_proposer = {
+            "draft_model_id": cfg.target.model_id,
+            "draft_revision": cfg.target.revision,
+            "target_model_id": cfg.source.model_id,
+            "target_revision": cfg.source.revision,
+        }
+        mismatches = [
+            key for key, value in expected_proposer.items()
+            if proposer_metadata.get(key) != value
+        ]
+        if mismatches:
+            raise ValueError("proposer checkpoint model pins differ: " + ", ".join(mismatches))
+        conditioned_backend = TargetKVConditionedHfBackend(
+            draft_bundle.model,
+            proposer,
+            target_bundle.model,
+            torch=torch,
+            device=args.draft_device,
+        )
     target_rope = QwenRotaryAdapter(target_bundle.model)
     draft_rope = QwenRotaryAdapter(draft_bundle.model)
     mapping_source_rope = _source_cache_rope_for_device(
@@ -418,6 +445,31 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 end_to_end_wall_ms=_elapsed_ms(ordinary_started, time.perf_counter),
             )
 
+            conditioned = None
+            if conditioned_backend is not None:
+                conditioned_started = time.perf_counter()
+                conditioned_setup = initialize_independent_states(
+                    draft_backend=conditioned_backend,
+                    target_backend=target_backend,
+                    draft_ids=draft_ids,
+                    target_ids=target_ids,
+                )
+                conditioned_generation = run_speculative_greedy(
+                    draft=conditioned_backend,
+                    draft_state=conditioned_setup.draft,
+                    verifier=target_backend,
+                    verifier_state=conditioned_setup.target,
+                    max_new_tokens=args.max_new_tokens,
+                    proposal_length=args.proposal_length,
+                    eos_token_id=eos,
+                )
+                conditioned = include_setup(
+                    conditioned_generation,
+                    phase_timings_ms=conditioned_setup.phase_timings_ms,
+                    setup_wall_ms=conditioned_setup.setup_wall_ms,
+                    end_to_end_wall_ms=_elapsed_ms(conditioned_started, time.perf_counter),
+                )
+
             mapped_started = time.perf_counter()
             mapped_setup = initialize_mapped_draft_states(
                 target_backend=target_backend,
@@ -447,11 +499,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             )
 
             if repetition >= 0:
-                for arm, result, eliminated in (
+                compared = [
                     ("native_target", native, False),
                     ("ordinary_independent_cache_speculation", ordinary, False),
                     ("mapped_draft_exact_speculation", mapped, True),
-                ):
+                ]
+                if conditioned is not None:
+                    compared.append(("target_kv_conditioned_speculation", conditioned, False))
+                for arm, result, eliminated in compared:
                     rows.append(
                         BenchmarkRow(
                             arm=arm,
@@ -481,6 +536,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "config": str(args.config),
         "mapper": str(args.mapper),
         "mapper_sha256": sha256_file(args.mapper),
+        "proposer_checkpoint": str(args.proposer_checkpoint) if args.proposer_checkpoint else None,
+        "proposer_checkpoint_sha256": (
+            sha256_file(args.proposer_checkpoint) if args.proposer_checkpoint else None
+        ),
         "target_model": {
             "model_id": cfg.source.model_id,
             "revision": cfg.source.revision,
@@ -516,6 +575,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--mapper", type=Path, required=True)
+    parser.add_argument("--proposer-checkpoint", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--prompt", action="append")
     parser.add_argument("--prompts-file", type=Path)

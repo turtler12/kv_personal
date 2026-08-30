@@ -212,6 +212,30 @@ def test_mapped_draft_speculation_commits_only_exact_target_tokens() -> None:
     assert "target_verification" in result.phase_timings_ms
 
 
+def test_speculative_loop_rebinds_authoritative_cache_before_each_proposal() -> None:
+    target = FakeBackend("target", [0, 0, 0, 11, 12, 13, 14, 15, 16, 17])
+    draft = FakeBackend("draft", [0, 0, 0, 11, 12, 13, 14, 15, 16, 17])
+    bound: list[Any] = []
+    draft.bind_target_cache = bound.append  # type: ignore[attr-defined]
+    ids = torch.tensor([[7, 8, 9]])
+    target_state = target.prefill(ids)
+    draft_state = draft.prefill(ids)
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft_state,
+        verifier=target,
+        verifier_state=target_state,
+        max_new_tokens=4,
+        proposal_length=2,
+    )
+
+    assert result.token_ids == (11, 12, 13, 14)
+    assert len(bound) == 2
+    assert len(bound[0]) == 3
+    assert len(bound[1]) == 5
+
+
 def test_mapped_setup_rejects_short_or_token_mismatched_prompts() -> None:
     target = FakeBackend("target", range(20))
     draft = FakeBackend("draft", range(20))

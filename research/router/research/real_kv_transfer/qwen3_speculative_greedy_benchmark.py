@@ -190,6 +190,9 @@ def run_speculative_greedy(
         width = min(proposal_length, max_new_tokens - len(output))
         draft_base = draft_state.length
         verifier_base = verifier_state.length
+        bind_target_cache = getattr(draft, "bind_target_cache", None)
+        if callable(bind_target_cache):
+            bind_target_cache(verifier_state.cache)
         proposals = _timed(
             clock, phases, "draft_proposal", lambda: draft.propose(draft_state, width)
         )
