@@ -43,6 +43,7 @@ def test_supported_qwen3_checkpoints_use_their_real_decoder_depths() -> None:
     assert _expected_qwen3_layer_count("Qwen/Qwen3-0.6B") == 28
     assert _expected_qwen3_layer_count("Qwen/Qwen3-1.7B") == 28
     assert _expected_qwen3_layer_count("Qwen/Qwen3-4B") == 36
+    assert _expected_qwen3_layer_count("Qwen/Qwen3-14B") == 40
     assert _expected_qwen3_layer_count("Qwen/Qwen3-4B-Instruct-2507") == 36
     assert _expected_qwen3_layer_count("Qwen/Qwen3-4B-Thinking-2507") == 36
     assert _expected_qwen3_layer_count("Qwen/Qwen3-30B-A3B-Instruct-2507") == 48
@@ -53,6 +54,7 @@ def test_supported_qwen3_checkpoints_use_their_real_decoder_depths() -> None:
 
 def test_supported_qwen3_checkpoints_pin_real_kv_head_counts() -> None:
     assert _expected_qwen3_kv_head_count("Qwen/Qwen3-0.6B") == 8
+    assert _expected_qwen3_kv_head_count("Qwen/Qwen3-14B") == 8
     assert _expected_qwen3_kv_head_count("Qwen/Qwen3-4B-Instruct-2507") == 8
     assert _expected_qwen3_kv_head_count("Qwen/Qwen3-30B-A3B-Instruct-2507") == 4
     assert _expected_qwen3_kv_head_count("Qwen/Qwen3-30B-A3B-Thinking-2507") == 4
@@ -61,7 +63,14 @@ def test_supported_qwen3_checkpoints_pin_real_kv_head_counts() -> None:
 
 
 def test_supported_qwen3_checkpoints_pin_real_positional_geometry() -> None:
-    assert _expected_qwen3_positional_config("Qwen/Qwen3-4B") == (1_000_000.0, 40_960)
+    assert _expected_qwen3_positional_config("Qwen/Qwen3-4B") == (
+        1_000_000.0,
+        40_960,
+    )
+    assert _expected_qwen3_positional_config("Qwen/Qwen3-14B") == (
+        1_000_000.0,
+        40_960,
+    )
     expected_2507 = (5_000_000.0, 262_144)
     assert _expected_qwen3_positional_config("Qwen/Qwen3-4B-Instruct-2507") == expected_2507
     assert _expected_qwen3_positional_config("Qwen/Qwen3-4B-Thinking-2507") == expected_2507
