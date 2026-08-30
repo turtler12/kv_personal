@@ -16,6 +16,7 @@ from router.research.real_kv_transfer.mapper import (
     LinearHeadMap,
     TargetLayerMap,
     TransferMapArtifact,
+    _all_finite_chunked,
     _build_float32_design,
     apply_negative_control,
     fit_transfer_map,
@@ -26,6 +27,20 @@ from router.research.real_kv_transfer.mapper import (
     pack_linear_mapper,
     save_mapper_artifact,
 )
+
+
+def test_all_finite_chunked_checks_every_chunk() -> None:
+    torch = pytest.importorskip("torch")
+    tensor = torch.arange(10, dtype=torch.float32)
+    assert _all_finite_chunked(tensor, chunk_elements=3)
+    tensor[7] = float("nan")
+    assert not _all_finite_chunked(tensor, chunk_elements=3)
+
+
+def test_all_finite_chunked_rejects_nonpositive_chunk_size() -> None:
+    torch = pytest.importorskip("torch")
+    with pytest.raises(ValueError, match="chunk_elements must be positive"):
+        _all_finite_chunked(torch.zeros(1), chunk_elements=0)
 
 
 class OffsetRope:

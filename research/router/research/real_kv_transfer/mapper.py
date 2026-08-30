@@ -515,7 +515,7 @@ def fit_transfer_map(
     ):
         if tensor.ndim != 5:
             raise ValueError(f"{name} must be [layers, batch, heads, sequence, dim]")
-        if not torch.isfinite(tensor).all():
+        if not _all_finite_chunked(tensor):
             raise ValueError(f"{name} contains non-finite values")
     if source_keys.shape != source_values.shape:
         raise ValueError("source key and value cache shapes differ")
@@ -697,6 +697,24 @@ def _fit_kind(
             )
         )
     return tuple(result)
+
+
+def _all_finite_chunked(tensor: Any, *, chunk_elements: int = 64 * 1024 * 1024) -> bool:
+    """Check a tensor without allocating a full-size boolean temporary.
+
+    A single ``torch.isfinite`` over a paper-scale BF16 cache can allocate several
+    GiB.  Chunking bounds the temporary to 64 MiB while preserving exact validation.
+    """
+
+    import torch
+
+    if chunk_elements <= 0:
+        raise ValueError("chunk_elements must be positive")
+    flat = tensor.reshape(-1)
+    for start in range(0, int(flat.numel()), chunk_elements):
+        if not bool(torch.isfinite(flat[start : start + chunk_elements]).all().item()):
+            return False
+    return True
 
 
 def _build_float32_design(source: Any, selected_layers: Sequence[int]) -> Any:
