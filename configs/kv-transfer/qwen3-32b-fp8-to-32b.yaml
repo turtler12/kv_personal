@@ -1,0 +1,83 @@
+# Same-architecture quantized-draft speculative decoding experiment.
+source:
+  model_id: Qwen/Qwen3-32B-FP8
+  revision: aa55da1ecc13d006e8b8e4f54579b1ea8c3db2df
+
+target:
+  model_id: Qwen/Qwen3-32B
+  revision: 9216db5781bf21249d130ec9da846c4624c16137
+
+runtime:
+  device: cuda
+  dtype: bfloat16
+  attention_implementation: sdpa
+  seed: 20260830
+  local_files_only: true
+
+transfer:
+  k: 1
+  k_candidates: [1]
+  lambda: 0.0
+  solve_dtype: float32
+  standardize: false
+  capture_stride: 1
+  shared_layers: 64
+
+sequence:
+  lengths: [128, 512, 2048, 4096, 8192]
+  max_length: 40960
+
+counts:
+  train_prompts: 1
+  calibration_prompts: 1
+  eval_prompts: 4
+
+data:
+  calibration:
+    dataset_id: HuggingFaceFW/fineweb-edu
+    name: sample-10BT
+    revision: 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9
+    split: train
+    text_key: text
+    id_key: id
+  wikitext:
+    dataset_id: Salesforce/wikitext
+    name: wikitext-2-raw-v1
+    revision: b08601e04326c79dfdd32d625aee71d232d685c3
+    split: test
+    text_key: text
+  hellaswag:
+    dataset_id: Rowan/hellaswag
+    revision: 218ec52e09a7e7462a5400043bb9a69a41d06b76
+    split: validation
+    text_key: ctx
+    id_key: ind
+  piqa:
+    dataset_id: nthngdy/piqa
+    revision: 467437b6dc793b01c07946dd3e800b9bd3199993
+    split: validation
+    text_key: goal
+  calibration_sequence_length: 256
+  selection_prompts: 1
+  scan_limit: 1
+  wikitext_prefix_length: 256
+  wikitext_continuation_length: 64
+  wikitext_chunk_offset: 0
+  hellaswag_examples: 1
+  piqa_examples: 1
+  next_token_prompts: 4
+  rollout_prompts: 4
+  rollout_tokens: 64
+
+thresholds:
+  same_model_max_logit_error: 0.02
+  same_model_cache_nrmse: 0.20
+  cache_nrmse: 0.50
+  logit_nrmse: 0.50
+  kl_divergence: 0.20
+  top_token_agreement: 0.80
+  perplexity_ratio: 1.25
+  floor_normalized_retention: 0.90
+  transfer_p50_ms: 1000.0
+  transfer_p95_ms: 1500.0
+  speedup: 1.0

@@ -460,6 +460,8 @@ def _mapped_states(
     draft_backend: HfGreedyBackend,
     target_backend: HfGreedyBackend,
     draft_ids: Any,
+    cache_source_backend: HfGreedyBackend | None = None,
+    cache_source_ids: Any | None = None,
     mapper: Any,
     source_rope: Any,
     target_rope: Any,
@@ -472,14 +474,24 @@ def _mapped_states(
 
     if int(draft_ids.shape[-1]) < 2:
         raise ValueError("mapped-cache arms require at least two prompt tokens")
+    cache_source_backend = cache_source_backend or draft_backend
+    cache_source_ids = cache_source_ids if cache_source_ids is not None else draft_ids
+    if _token_ids(cache_source_ids) != _token_ids(draft_ids):
+        raise ValueError("cache source and draft token IDs differ")
     timings: dict[str, float] = {}
     started = time.perf_counter()
-    draft_prefix = draft_backend.prefill(draft_ids[:, :-1])
-    timings["draft_prefill_ms"] = (time.perf_counter() - started) * 1000.0
-    positions = torch.arange(draft_prefix.length, device=target_device, dtype=torch.long)
+    source_prefix = cache_source_backend.prefill(cache_source_ids[:, :-1])
+    timings["cache_source_prefill_ms"] = (time.perf_counter() - started) * 1000.0
+    if cache_source_backend is draft_backend:
+        draft_prefix = source_prefix
+    else:
+        started = time.perf_counter()
+        draft_prefix = draft_backend.prefill(draft_ids[:, :-1])
+        timings["draft_prefill_ms"] = (time.perf_counter() - started) * 1000.0
+    positions = torch.arange(source_prefix.length, device=target_device, dtype=torch.long)
     started = time.perf_counter()
     source_cache = _cache_to_device(
-        draft_prefix.cache,
+        source_prefix.cache,
         target_device,
         dtype=getattr(target_backend.model, "dtype", None),
     )
@@ -567,8 +579,18 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         device_map={"": args.target_device},
         local_files_only=args.local_files_only,
     )
+    cache_source_cfg = load_config(args.cache_source_config) if args.cache_source_config else None
+    cache_source_bundle = draft_bundle
+    if cache_source_cfg is not None:
+        cache_source_bundle = load_pinned_checkpoint(
+            _model_pin(cache_source_cfg.source),
+            torch_dtype=args.dtype,
+            device_map={"": args.draft_device},
+            local_files_only=args.local_files_only,
+        )
     draft_bundle.model.eval().requires_grad_(False)
     target_bundle.model.eval().requires_grad_(False)
+    cache_source_bundle.model.eval().requires_grad_(False)
     mapper_dtype = {
         "bfloat16": torch.bfloat16,
         "bf16": torch.bfloat16,
@@ -580,10 +602,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     mapper = load_mapper_artifact(args.mapper, device=args.target_device, dtype=mapper_dtype)
     draft_backend = HfGreedyBackend(draft_bundle.model, torch=torch, device=args.draft_device)
     target_backend = HfGreedyBackend(target_bundle.model, torch=torch, device=args.target_device)
-    source_rope = QwenRotaryAdapter(draft_bundle.model)
+    cache_source_backend = (
+        draft_backend
+        if cache_source_bundle is draft_bundle
+        else HfGreedyBackend(cache_source_bundle.model, torch=torch, device=args.draft_device)
+    )
+    source_rope = QwenRotaryAdapter(cache_source_bundle.model)
     target_rope = QwenRotaryAdapter(target_bundle.model)
     mapping_source_rope = _source_cache_rope_for_device(
-        source_model=draft_bundle.model,
+        source_model=cache_source_bundle.model,
         target_model=target_bundle.model,
         source_rope=source_rope,
         target_rope=target_rope,
@@ -595,9 +622,17 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
     for prompt_index, prompt in enumerate(prompts):
         draft_ids = _tokenize(draft_bundle.tokenizer, prompt, torch=torch, device=args.draft_device)
+        cache_source_ids = _tokenize(
+            cache_source_bundle.tokenizer,
+            prompt,
+            torch=torch,
+            device=args.draft_device,
+        )
         target_ids = _tokenize(target_bundle.tokenizer, prompt, torch=torch, device=args.target_device)
         if _token_ids(draft_ids) != _token_ids(target_ids):
             raise ValueError("draft and target token IDs differ")
+        if _token_ids(cache_source_ids) != _token_ids(target_ids):
+            raise ValueError("cache source and target token IDs differ")
         eos = target_bundle.tokenizer.eos_token_id if args.stop_at_eos else None
         for repetition in range(-args.warmups, args.repetitions):
             # Each arm receives fresh caches because DynamicCache is mutable.
@@ -652,6 +687,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 draft_backend=draft_backend,
                 target_backend=target_backend,
                 draft_ids=draft_ids,
+                cache_source_backend=cache_source_backend,
+                cache_source_ids=cache_source_ids,
                 mapper=mapper,
                 source_rope=mapping_source_rope,
                 target_rope=target_rope,
@@ -679,6 +716,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 draft_backend=draft_backend,
                 target_backend=target_backend,
                 draft_ids=draft_ids,
+                cache_source_backend=cache_source_backend,
+                cache_source_ids=cache_source_ids,
                 mapper=mapper,
                 source_rope=mapping_source_rope,
                 target_rope=target_rope,
@@ -744,6 +783,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "mapper": str(args.mapper),
         "mapper_sha256": sha256_file(args.mapper),
         "draft_model": {"model_id": cfg.source.model_id, "revision": cfg.source.revision},
+        "cache_source_model": {
+            "model_id": cache_source_bundle.spec.model_id,
+            "revision": cache_source_bundle.spec.revision,
+        },
         "target_model": {"model_id": cfg.target.model_id, "revision": cfg.target.revision},
         "draft_device": args.draft_device,
         "target_device": args.target_device,
@@ -777,6 +820,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--mapper", type=Path, required=True)
+    parser.add_argument(
+        "--cache-source-config",
+        type=Path,
+        help="optional config whose source model supplies target-shaped prompt KV",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--prompt", action="append")
     parser.add_argument("--prompts-file", type=Path)

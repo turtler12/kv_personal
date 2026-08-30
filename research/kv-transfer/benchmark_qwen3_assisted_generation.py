@@ -81,6 +81,13 @@ def is_awq_model(model_id: str) -> bool:
     return model_id.upper().endswith("-AWQ")
 
 
+def requires_quantized_device_map(model_id: str) -> bool:
+    """Return whether a pre-quantized checkpoint should load directly on CUDA."""
+
+    upper = model_id.upper()
+    return upper.endswith("-AWQ") or upper.endswith("-FP8")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -138,12 +145,12 @@ def main(argv: list[str] | None = None) -> int:
         local_files_only=runtime["local_files_only"],
     )
     assistant_load = dict(common)
-    if is_awq_model(assistant_spec.model_id):
+    if requires_quantized_device_map(assistant_spec.model_id):
         assistant_load["device_map"] = {"": assistant_spec.device}
     assistant = AutoModelForCausalLM.from_pretrained(
         assistant_spec.model_id, revision=assistant_spec.revision, **assistant_load
     )
-    if not is_awq_model(assistant_spec.model_id):
+    if not requires_quantized_device_map(assistant_spec.model_id):
         assistant = assistant.to(assistant_spec.device)
     assistant = assistant.eval()
     target = (
@@ -187,13 +194,12 @@ def main(argv: list[str] | None = None) -> int:
         for _ in range(args.warmup_runs):
             invoke(proposals)
         samples: list[float] = []
-        token_ids: list[int] = []
+        token_id_runs: list[list[int]] = []
         for _ in range(args.repetitions):
             elapsed, generated = invoke(proposals)
             samples.append(elapsed)
-            if token_ids and generated != token_ids:
-                raise RuntimeError(f"non-deterministic greedy output in {name}")
-            token_ids = generated
+            token_id_runs.append(generated)
+        token_ids = token_id_runs[0]
         results.append(
             {
                 "name": name,
@@ -202,6 +208,10 @@ def main(argv: list[str] | None = None) -> int:
                 else {"type": "constant", "tokens": proposals},
                 "generated_tokens": len(token_ids),
                 "token_ids": token_ids,
+                "token_id_runs": token_id_runs,
+                "deterministic_within_case": all(
+                    generated == token_ids for generated in token_id_runs
+                ),
                 **summarize_ms(samples),
             }
         )
@@ -211,6 +221,9 @@ def main(argv: list[str] | None = None) -> int:
     for result in results:
         result["speedup_vs_native"] = native_median / result["median_ms"]
         result["exact_output_match_native"] = result["token_ids"] == native_tokens
+        result["exact_all_repetitions_match_native"] = all(
+            generated == native_tokens for generated in result["token_id_runs"]
+        )
     payload = {
         "schema_version": 1,
         "transformers_version": transformers.__version__,

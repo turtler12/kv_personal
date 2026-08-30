@@ -183,3 +183,79 @@ Immediate experiments:
 2. Measure exact token equality and proposal acceptance across the same prompt strata.
 3. Directly transfer the geometry-compatible AWQ prompt cache into BF16 verification, then compare provisional TTFT and exact hybrid latency against ordinary AWQ-assisted decoding.
 4. Retain the method only if the combined cache-transfer path improves a committed metric without weakening the explicit quality classification.
+
+### 2026-08-30 01:43 PDT: same-architecture cache quality improves, speed does not
+
+The first four-prompt AWQ→BF16 direct-cache experiment completed successfully. Directly transferred AWQ prompt caches produced the full native BF16 greedy sequence on 3/4 prompts, a major quality improvement over the 0/8 cross-model direct and ridge paths. Ordinary AWQ-assisted speculation accepted 90.1% of proposals and matched all 4 native outputs. The mapped-cache approximate path accepted 89.2% and the exact-revalidation hybrid matched all 4.
+
+| Arm | Median TTFT | Median total | Median TPS | Native equality |
+|---|---:|---:|---:|---:|
+| Native BF16 target | **103.44 ms** | **628.80 ms** | **25.69** | 4/4 |
+| AWQ-assisted exact | 272.32 ms | 1530.18 ms | 10.62 | 4/4 |
+| AWQ-cache approximate | 389.54 ms | 1628.55 ms | 10.12 | 3/4 |
+| AWQ-cache + exact revalidation | 378.18 ms | 2253.06 ms | 7.21 | 4/4 |
+
+AutoAWQ's deprecated Transformers kernels make the 4-bit 32B model slower than expected on H100, so this implementation fails the online speed gate despite solving most of the cache-compatibility problem. The one-prompt upstream smoke agrees: every AWQ-assisted width was slower than native BF16, while preserving exact output.
+
+Next experiments from this result:
+
+1. Test real 2K and 8K-token prefixes. Cache transfer is only potentially useful where avoided BF16 prefill can outweigh AWQ prefill and device-copy cost.
+2. Separate the cache mechanism from the deprecated kernel implementation by testing an optimized AWQ backend if the long-context crossover is promising.
+3. If no prefill crossover exists, retain the scientific finding that same-architecture quantization fixes cache fidelity but not cost, and redirect the final optimization to a cheaper draft plus exact target prefill overlap.
+
+### 2026-08-30 01:45 PDT: AWQ has no long-context prefill crossover
+
+Measured actual 2,057-token and 8,201-token prefixes after one warmup, with two repetitions and eight output tokens. At 2K, native BF16 target TTFT was 271.33 ms versus 576.40 ms for direct AWQ-cache continuation. At 8K, native BF16 was 1192.08 ms versus 1591.49 ms. AWQ prefill itself was slightly slower than BF16 at both lengths, and cache transfer plus boundary decode added another 116-174 ms. The transferred output also failed strict full-sequence equality in these repetitive-context cases.
+
+Conclusion: there is no prompt-length crossover to rescue the AutoAWQ implementation. The same-architecture representation is much more faithful, but its kernel is not a useful prefill producer on H100.
+
+Next experiment: replace deprecated INT4 AutoAWQ kernels with the official `Qwen3-32B-FP8` checkpoint. FP8 is native to H100, retains the exact 64-layer cache geometry, and should have materially lower draft/prefill overhead. The pinned revision `aa55da1ecc13d006e8b8e4f54579b1ea8c3db2df` loaded successfully, occupied 34.33 GB on GPU 0, produced BF16 KV tensors, and completed a real forward pass. This is a stronger hardware-aligned test of the same cache-transfer mechanism.
+
+### 2026-08-30 01:51 PDT: FP8 cache fidelity is high, Transformers FP8 execution is not viable
+
+The FP8 draft improved direct-cache agreement again. The mapped-cache path accepted 97.1% of proposals and matched the native BF16 full sequence on 3/4 prompts. The ordinary FP8-assisted path accepted 93.1% and matched 3/4 under the strict tokenwise-BF16 reference. This confirms that same-architecture quantized KV is a strong approximation and that representation geometry was the dominant cross-model failure.
+
+However, the Transformers fine-grained FP8 path was slower than both AWQ and BF16 in this environment. Median direct-cache latency was 2096.47 ms versus 591.72 ms for native BF16, and mapped TTFT was 640.59 ms versus 70.23 ms. Upstream assisted k=2 took 4793.19 ms for 64 tokens versus 2177.94 ms native. Wider FP8 speculation also exposed repeat-level numerical instability, now retained in the artifact rather than aborting the run.
+
+Decision: the cache-transfer mechanism passes a fidelity screen but the generic Transformers FP8 kernel fails the cost screen. The next test moves both baseline and speculation to vLLM 0.28.0, whose H100 FP8 and speculative kernels are production optimized. Native and speculative measurements use the same two-GPU tensor-parallel target allocation so the comparison is resource matched.
+
+### 2026-08-30 01:59 PDT: optimized speculation succeeds
+
+After installing vLLM 0.28.0 in an isolated environment and repairing its worker compiler PATH, a real two-H100 tensor-parallel benchmark completed. For 64 greedy output tokens after warmup:
+
+- Native Qwen3-32B: **984.06 ms** median.
+- Qwen3-8B draft, constant k=2: **673.06 ms** median.
+- Speedup: **1.462×**, or 31.6% lower latency.
+- Output: deterministic across all repetitions and exactly equal to the native vLLM token sequence.
+
+This is the first robust inference win. It also explains the earlier failure: the custom and generic Transformers loops were dominated by unfused scheduling and verification overhead. The remaining requirement is to determine whether the high-fidelity same-architecture FP8 cache/draft can improve this optimized result and whether a transferred prompt cache can be integrated without erasing the gain.
+
+### 2026-08-30 02:06 PDT: the literal three-model combination works, but loses
+
+Implemented the requested composition directly: Qwen3-32B-FP8 produces a target-shaped prompt cache, Qwen3-8B remains the fast proposer, and Qwen3-32B-BF16 verifies. The exact hybrid matched native target output on all four prompts, proving the mechanisms can coexist. It was not a speed improvement:
+
+| Arm | Median TTFT | Median total | Native equality |
+|---|---:|---:|---:|
+| Native BF16 target | **64.39 ms** | **584.54 ms** | 4/4 |
+| Ordinary 8B speculation | 151.17 ms | 1058.82 ms | 3/4 strict BF16 match |
+| FP8 cache + 8B approximate | 405.58 ms | 1262.37 ms | 2/4 |
+| FP8 cache + 8B + exact revalidation | 316.93 ms | 1610.71 ms | **4/4** |
+
+The transferred cache slightly raised proposal acceptance, from 68.5% to 72.2%, but cache-source prefill, transfer, boundary reconstruction, and exact revalidation cost far more than the saved verification work. This is the decisive test of the literal KV-transfer-plus-speculation design in the current Transformers implementation. It succeeds functionally and fails economically.
+
+I also tested the official FP8 model as the vLLM draft. At k=4 it took about 1040 ms versus 984 ms for native target generation, so high cache fidelity did not offset the cost of drafting with another 32B model. The deployment candidate remains the much cheaper 8B draft.
+
+### 2026-08-30 02:14 PDT: four-prompt optimized acceptance matrix
+
+Reran the production-oriented vLLM comparison with prefix caching disabled, target tensor parallelism fixed at two H100s in both arms, one warmup per prompt, three measured repetitions, and 64 greedy output tokens. This removes the cached-prompt shortcut and tests the public engine boundary.
+
+| Prompt | Native total | 8B k=2 total | Speedup | Native TTFT | Spec TTFT | Exact output |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 983.61 ms | 754.85 ms | 1.303x | 21.23 ms | 35.14 ms | yes |
+| 1 | 983.69 ms | 842.60 ms | 1.167x | 21.49 ms | 35.06 ms | yes |
+| 2 | 984.07 ms | 697.08 ms | 1.412x | 21.53 ms | 34.56 ms | yes |
+| 3, long context | 1216.39 ms | 1231.90 ms | 0.987x | 237.89 ms | 325.03 ms | yes |
+
+All repetitions were deterministic and every speculative output exactly matched its native vLLM counterpart. Speculation improved total latency on three of four prompts. Median paired speedup was 1.235x, geometric-mean speedup was 1.207x, and the ratio of summed per-prompt medians was 1.182x. TTFT worsened on every prompt because both target and draft must prefill before a verified token can be emitted.
+
+Final research conclusion: optimized conventional speculation is useful for decode-heavy requests, but no tested online KV-transfer variant improves it. Raw cross-model ridge KV lacks fidelity; same-architecture quantized KV has high fidelity but costs too much to produce and move; exact revalidation compounds that cost. The next technically distinct research direction is a fused KV-conditioned proposer trained and scheduled inside the inference engine, not another raw-cache interpolation or Python-level verification loop.

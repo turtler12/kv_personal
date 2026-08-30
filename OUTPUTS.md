@@ -1,118 +1,154 @@
-# KV-transfer + speculative-decoding experiment outputs
+# KV-cache transfer + speculative-decoding results
 
-## Final status
+## Executive result
 
-**Pipeline works, deployment hypothesis fails.** The real Qwen3-8B→Qwen3-32B mapped cache can be injected and used for speculative screening, but the mapped output is not target quality. Exact revalidation is slower and more expensive than native Qwen3-32B.
+**We made the requested mechanisms work together, but KV-cache transfer did not improve inference speed.** The best deployable result was optimized conventional speculative decoding in vLLM with an 8B draft and 32B target: exact target output, 1.235× median paired speedup across four prompts, and faster total latency on 3/4 prompts. Adding a ridge, direct, AWQ, or FP8 transferred prompt cache was slower.
 
-## Setup
+The result therefore has two distinct verdicts:
 
-- 2 × H100 80GB, one model per GPU
-- Qwen3-8B draft on `cuda:0`
-- Qwen3-32B target on `cuda:1`
-- BF16 greedy decoding, fixed 24 output tokens
-- Four prompts, including one long repeated-context prompt
-- Two measured repetitions after one warmup
-- Proposal widths `k ∈ {1,2,4,8}`
-- Raw results: `results/kv-transfer-speculative-20260830/`
+1. **Inference acceleration: pass.** Optimized 8B→32B speculation reduced decode-heavy request latency while preserving the vLLM target output.
+2. **Online KV-transfer addition: fail.** The literal FP8-cache→8B-draft→BF16-target combination ran end to end and could preserve exact output through revalidation, but it took 1610.71 ms versus 584.54 ms native in the custom runtime.
 
-## Investigation graphs
+## Hardware and acceptance contract
 
-![TTFT and throughput by proposal width](results/kv-transfer-speculative-20260830/latency_throughput.svg)
+- 2 × NVIDIA H100 80GB
+- Greedy, batch-one generation
+- Pinned Qwen3-8B and Qwen3-32B checkpoints
+- Optimized acceptance run: vLLM 0.28.0, target tensor parallelism 2 in both arms, prefix caching disabled, 64 output tokens, one warmup and three repetitions per prompt
+- Correctness: speculative token sequence must equal the native target sequence for each prompt
+- Performance: compare warmed TTFT and end-to-end latency under the same target GPU allocation
+- Custom cache experiments: Transformers 4.57.3 with explicit cache injection, rollback, and exact-revalidation arms
 
-![Acceptance and native-output equality](results/kv-transfer-speculative-20260830/acceptance_quality.svg)
+## Best optimized result
 
-## Main results
+### Four-prompt vLLM acceptance matrix
 
-Values are medians over eight prompt/repetition rows per width. Acceptance is token weighted.
+| Prompt | Native total | 8B k=2 spec total | Speedup | Native TTFT | Spec TTFT | Exact |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 983.61 ms | 754.85 ms | 1.303× | 21.23 ms | 35.14 ms | yes |
+| 1 | 983.69 ms | 842.60 ms | 1.167× | 21.49 ms | 35.06 ms | yes |
+| 2 | 984.07 ms | 697.08 ms | 1.412× | 21.53 ms | 34.56 ms | yes |
+| 3, long context | 1216.39 ms | 1231.90 ms | 0.987× | 237.89 ms | 325.03 ms | yes |
 
-| k | Arm | TTFT ms | Total ms | TPS | Draft accept | Native-output equality |
-|---:|---|---:|---:|---:|---:|---:|
-| 1 | Native 32B | 36.93 | 821.39 | 29.22 | n/a | 100% |
-| 1 | Standard exact speculative | 108.96 | 1976.87 | 12.14 | 78.1% | 100% |
-| 1 | Mapped approximate | 175.83 | 2280.17 | 10.53 | 39.6% | **0%** |
-| 1 | Hybrid exact revalidation | 245.89 | 3884.40 | 6.18 | 79.2% | 100% |
-| 2 | Native 32B | 37.43 | 844.29 | 28.43 | n/a | 100% |
-| 2 | Standard exact speculative | 135.17 | 1886.20 | 12.75 | 67.9% | 75% |
-| 2 | Mapped approximate | 204.34 | 2522.92 | 9.52 | 25.3% | **0%** |
-| 2 | Hybrid exact revalidation | 278.80 | 3818.34 | 6.32 | 54.3% | 75% |
-| 4 | Native 32B | 36.82 | 833.17 | 28.81 | n/a | 100% |
-| 4 | Standard exact speculative | 171.85 | 1946.32 | 12.40 | 53.2% | 75% |
-| 4 | Mapped approximate | 241.78 | 2846.70 | 8.44 | 15.8% | **0%** |
-| 4 | Hybrid exact revalidation | 310.94 | 4103.49 | 5.92 | 32.3% | 75% |
-| 8 | Native 32B | 37.15 | 836.18 | 28.70 | n/a | 100% |
-| 8 | Standard exact speculative | 251.08 | 2348.12 | 10.36 | 39.9% | 100% |
-| 8 | Mapped approximate | 320.08 | 3885.65 | 6.19 | 8.6% | **0%** |
-| 8 | Hybrid exact revalidation | 389.78 | 4794.57 | 5.10 | 19.2% | 75% |
+- Exact native equality: **4/4 prompts**
+- Deterministic within all measured cases: **yes**
+- Faster total latency: **3/4 prompts**
+- Median paired speedup: **1.235×**
+- Geometric-mean speedup: **1.207×**
+- Ratio of summed per-prompt medians: **1.182×**
+- TTFT: worse on every prompt because verified output waits for both prefills
 
-### Native 8B reference
+A one-prompt resource-matched run was stronger at 1.463×, but the four-prompt matrix is the primary result because it exposes workload sensitivity.
 
-| Arm | Median TTFT | Median total latency | Median TPS | Long-prompt TTFT |
+![Optimized per-prompt latency and speedup](results/kv-transfer-speculative-20260830/final_comparison.svg)
+
+## Literal KV-transfer + speculation result
+
+The strongest literal composition used three roles:
+
+1. Qwen3-32B-FP8 produced a geometry-compatible prompt KV cache.
+2. Qwen3-8B proposed tokens cheaply.
+3. Qwen3-32B-BF16 verified or exactly revalidated output.
+
+| Arm | Median TTFT | Median total | TPS | Native equality |
 |---|---:|---:|---:|---:|
-| Native Qwen3-8B | **20.64 ms** | **464.40 ms** | **51.68** | **75.87 ms** |
-| Native Qwen3-32B | 37.22 ms | 831.52 ms | 28.86 | 298.13 ms |
+| Native BF16 target | **64.39 ms** | **584.54 ms** | **27.41** | 4/4 |
+| Ordinary 8B speculative | 151.17 ms | 1058.82 ms | 15.18 | 3/4 strict BF16 match |
+| FP8 cache + 8B approximate | 405.58 ms | 1262.37 ms | 12.68 | 2/4 |
+| FP8 cache + 8B + exact revalidation | 316.93 ms | 1610.71 ms | 10.21 | **4/4** |
 
-## Long-prompt finding
+The transferred cache increased token-weighted proposal acceptance from 68.5% to 72.2%. That gain was too small to pay for quantized prefill, cache movement, boundary reconstruction, and exact revalidation. The exact hybrid was 2.76× slower than native.
 
-At k=1, the mapped approximate arm reached its first token in 245.08 ms on the long prompt versus 299.24 ms for native 32B, an 18.1% provisional improvement. It did **not** preserve native output. The exact hybrid took 578.40 ms, 93.3% slower than native 32B. This directly shows why provisional TTFT and committed target-quality TTFT must not be conflated.
+This validates the integration idea but rejects the performance hypothesis for this implementation.
 
-## Quality and correctness
+## What each experiment taught us
 
-- Mapped approximate output equality: **0/32** across the full width sweep.
-- Standard speculative equality: **28/32**.
-- Hybrid exact-revalidation equality: **26/32**.
-- Width-1 standard and hybrid paths matched 8/8, but the same arithmetic prompt produced deterministic BF16 counterexamples at wider verifier blocks.
-- Example first mismatch at k=2, token 14: native token `18`, block-verified token `23`.
-- The disagreement changes with block width, indicating batched-versus-tokenwise BF16 numerical sensitivity around close logits. Therefore this implementation cannot claim bitwise native-greedy equivalence for all widths.
+| Experiment | Fidelity result | Performance result | Decision |
+|---|---|---|---|
+| 8B→32B ridge KV | Mapped output equal on 0/32 matrix cases | Approximate k=1 total 2280 ms vs 821 ms native | reject raw ridge injection |
+| Direct 8B→32B layer mapping | Better proposal acceptance than ridge, still below native 8B draft | Mapping/screening overhead remained large | reject direct mapping |
+| Ridge/direct interpolation | Best positive blend 71.9% acceptance vs 75.0% native draft | No mapped output equality | close interpolation branch |
+| Ridge/direct scheduling gate | Did not rank useful prefixes correctly | Added 197–317 ms | reject online gate |
+| Accepted-prefix cache cropping | Same algorithmic behavior | Custom k=2 improved 1886→1407 ms | retain implementation optimization |
+| Parallel draft/target prefill | Correct | Long-prompt TTFT 463→389 ms | useful, not sufficient |
+| Same-architecture AWQ cache | 3/4 approximate, 4/4 exact hybrid | 1629 ms approximate, 2253 ms hybrid vs 629 ms native | fidelity pass, cost fail |
+| Same-architecture FP8 cache | 3/4 approximate, 97.1% proposal agreement | 2096 ms vs 592 ms native | fidelity pass, generic-kernel cost fail |
+| FP8 source + 8B draft + BF16 verifier | 4/4 after exact revalidation | 1611 ms vs 585 ms native | functional pass, speed fail |
+| Optimized vLLM 8B→32B speculation | 4/4 exact and deterministic | 1.235× median paired speedup | deployment candidate |
 
-## Representative output
+## Why cache transfer lost
 
-Prompt: `Explain in one sentence why the sky appears blue.`
+A transferred cache helps only if avoided target prefill and improved proposal acceptance exceed all new costs:
 
-- Native Qwen3-32B: `The sky appears blue due to Rayleigh...`
-- Standard speculative: same native sequence in the smoke.
-- Mapped approximate: `The sun emits light in a wide range...`
-- Hybrid exact revalidation: same native sequence in the smoke, but slower.
+\[
+T_{saved\ target\ work} > T_{cache\ source\ prefill} + T_{map/copy} + T_{boundary} + T_{extra\ verification}.
+\]
 
-## Cost interpretation
+No tested variant met that inequality:
 
-Native 32B uses one H100 during generation. Standard speculation and the hybrid use both H100s. Their wall latency is already 2.3× to 5.7× native in the median rows above, so GPU-seconds per committed token are necessarily worse even before charging for cache transfer. The hybrid also performs mapped target work and exact target work on the same target GPU, which serializes the supposed shortcut.
+- Cross-model 8B→32B caches were cheap enough but not faithful enough.
+- Same-architecture 32B AWQ/FP8 caches were faithful but expensive to produce and transfer.
+- Exact revalidation restored quality but duplicated target work.
+- Long prompts did not produce an AWQ crossover. At about 8K input tokens, native TTFT was 1192 ms versus 1591 ms with direct AWQ cache continuation.
+- Optimized conventional speculation won because vLLM fused scheduling and verification without inserting another online cache producer.
+
+## Quality caveat
+
+“Exact” here means equality to the corresponding native greedy run in the same runtime. Custom Transformers block verification exposed BF16 numerical sensitivity on one arithmetic prompt at some proposal widths, so those arms are not claimed bitwise-equivalent to tokenwise Transformers generation. The final vLLM acceptance matrix was deterministic and exactly matched its native vLLM baseline on every prompt and repetition.
+
+## Recommendation
+
+Deploy or continue tuning **prewarmed vLLM 8B-draft, 32B-target speculation with k=2** for decode-heavy traffic. Route long-prefill or short-output traffic to native generation because speculation worsened TTFT and did not improve the long-context case.
+
+Do not deploy online raw KV transfer in this form. The next credible KV-based design is a fused, trained KV-conditioned proposer inside the serving engine, similar in spirit to KVSpec, where transferred state replaces draft prefill rather than adding a separate Python-level producer and verifier.
 
 ## Reproduction
 
+### Source and unit checks
+
 ```bash
 cd /home/ubuntu/kv_cache
-export PYTHONPATH=$PWD/research/router:$PWD/research
-export HF_HOME=/home/ubuntu/.cache/huggingface
-export PYTORCH_ALLOC_CONF=expandable_segments:True
-PY=$PWD/research/kv-transfer/.venv/bin/python
-
-$PY -m router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark \
-  --config configs/kv-transfer/qwen3-8b-to-32b.yaml \
-  --mapper artifacts/qwen3-8b-to-32b-20260819T030800Z/fit/mapper-k1.safetensors \
-  --output results/kv-transfer-speculative-20260830/matrix-k4.json \
-  --prompts-file results/kv-transfer-speculative-20260830/prompts.txt \
-  --proposal-length 4 --max-new-tokens 24 \
-  --warmups 1 --repetitions 2 \
-  --draft-device cuda:0 --target-device cuda:1 --dtype bfloat16
+uv run --project research/kv-transfer python -m pytest -q \
+  research/tests/real_kv_transfer/test_qwen3_speculative_greedy_benchmark.py \
+  research/kv-transfer/tests/test_benchmark_qwen3_assisted_generation.py \
+  research/kv-transfer/tests/test_benchmark_vllm_speculative.py
 ```
 
-Tests:
+### Optimized vLLM native arm
 
 ```bash
-python3 -m pytest -q \
-  research/tests/real_kv_transfer/test_qwen3_speculative_greedy_benchmark.py
-# 11 passed locally and remotely
+cd /home/ubuntu/kv_cache
+.venv-vllm/bin/python research/kv-transfer/benchmark_vllm_speculative.py \
+  --model /home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137 \
+  --prompts-file results/kv-transfer-speculative-20260830/prompts.txt \
+  --tensor-parallel-size 2 --max-new-tokens 64 --warmups 1 --repetitions 3 \
+  --no-enable-prefix-caching \
+  --output results/kv-transfer-speculative-20260830/vllm/native-matrix.json
+```
+
+### Optimized vLLM speculative arm
+
+```bash
+.venv-vllm/bin/python research/kv-transfer/benchmark_vllm_speculative.py \
+  --model /home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137 \
+  --spec-model /home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 \
+  --spec-tokens 2 \
+  --prompts-file results/kv-transfer-speculative-20260830/prompts.txt \
+  --tensor-parallel-size 2 --max-new-tokens 64 --warmups 1 --repetitions 3 \
+  --no-enable-prefix-caching \
+  --output results/kv-transfer-speculative-20260830/vllm/draft8b-k2-matrix.json
 ```
 
 ## Artifact index
 
-- `aggregate.json`: matrix aggregates
-- `matrix-k{1,2,4,8}.json`: full measured result rows
-- `native-draft-baseline.json`: five-arm rerun including native 8B
-- `four-arm-smoke.json`: first end-to-end hybrid smoke
-- `injection-smoke.json`: real mapped-cache injection check
-- `prompts.txt`: exact prompt suite
-
-## Recommendation
-
-Do not deploy this Qwen3-8B→32B mapper plus exact-revalidation design. The only measured TTFT gain is provisional and wrong-quality. For an exact system, use native Qwen3-32B or optimize conventional speculation independently. Revisit KV transfer only after a mapper substantially improves next-token fidelity and the target runtime can build the exact cache concurrently without contending with mapped verification.
+- `PROGRESS.md`: chronological research log and next-experiment decisions
+- `results/kv-transfer-speculative-20260830/vllm/native-matrix.json`: primary native acceptance artifact
+- `results/kv-transfer-speculative-20260830/vllm/draft8b-k2-matrix.json`: primary speculative acceptance artifact
+- `results/kv-transfer-speculative-20260830/fp8/cache-fp8-draft8b-k2.json`: literal three-model combined run
+- `results/kv-transfer-speculative-20260830/fp8/direct-cache-k2.json`: same-architecture FP8 cache run
+- `results/kv-transfer-speculative-20260830/awq/direct-cache-k2.json`: same-architecture AWQ cache run
+- `results/kv-transfer-speculative-20260830/{matrix-k1,matrix-k2,matrix-k4,matrix-k8}.json`: original ridge-cache matrix
+- `results/kv-transfer-speculative-20260830/{kv-gate-ridge,kv-gate-direct}.json`: mapped-cache scheduling gates
+- `results/kv-transfer-speculative-20260830/blend/`: ridge/direct interpolation sweep
+- `results/kv-transfer-speculative-20260830/upstream-matrix/`: Transformers assisted-generation baseline
+- `results/kv-transfer-speculative-20260830/final_comparison.svg`: final optimized comparison graph

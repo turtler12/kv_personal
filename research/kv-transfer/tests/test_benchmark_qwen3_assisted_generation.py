@@ -35,6 +35,9 @@ def test_detects_only_awq_model_suffix():
     assert benchmark.is_awq_model("Qwen/Qwen3-32B-AWQ") is True
     assert benchmark.is_awq_model("vendor/model-awq") is True
     assert benchmark.is_awq_model("Qwen/Qwen3-32B") is False
+    assert benchmark.requires_quantized_device_map("Qwen/Qwen3-32B-AWQ") is True
+    assert benchmark.requires_quantized_device_map("Qwen/Qwen3-32B-FP8") is True
+    assert benchmark.requires_quantized_device_map("Qwen/Qwen3-32B") is False
 
 
 def test_proposal_parser_and_summary():
