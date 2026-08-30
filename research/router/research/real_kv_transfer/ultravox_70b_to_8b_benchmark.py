@@ -180,7 +180,10 @@ def _load_wrapper(spec: ModelSpec, *, torch: Any, quantized: bool, args: argpars
     wrapper = _snapshot(spec.model, spec.revision, local_files_only=args.local_files_only)
     backbone = _snapshot(spec.backbone, spec.backbone_revision, local_files_only=args.local_files_only)
     patched = materialize_patched_wrapper_config(
-        wrapper, backbone, output_dir=Path(tempfile.mkdtemp(prefix="ultravox-70b-8b-wrapper-"))
+        wrapper,
+        backbone,
+        output_dir=Path(tempfile.mkdtemp(prefix="ultravox-70b-8b-wrapper-")),
+        patch_nested_quantization=quantized,
     )
     kwargs: dict[str, Any] = {
         "trust_remote_code": True,

@@ -75,6 +75,23 @@ _NESTED_DEVICE_MAP_FROM_PRETRAINED = """    @classmethod
         return model
 """
 
+_NESTED_QUANTIZATION_FROM_PRETRAINED = """    @classmethod
+    def from_pretrained(cls, *args, **kwargs):
+        global FROM_PRETRAINED_KWARGS
+        FROM_PRETRAINED_KWARGS = {
+            k: v for k, v in kwargs.items() if k in SHARED_PRETRAINED_KWARGS
+        }
+        # Quantize the nested language model, not the outer multimodal wrapper.
+        # Ultravox v0.5 does not include quantization_config in its shared allowlist.
+        outer_kwargs = dict(kwargs)
+        nested_quantization = outer_kwargs.pop("quantization_config", None)
+        if nested_quantization is not None:
+            FROM_PRETRAINED_KWARGS["quantization_config"] = nested_quantization
+        model = super().from_pretrained(*args, **outer_kwargs)
+        FROM_PRETRAINED_KWARGS = {}
+        return model
+"""
+
 
 @dataclass(frozen=True, slots=True)
 class LoadedRuntime:
@@ -156,6 +173,7 @@ def materialize_patched_wrapper_config(
     *,
     output_dir: str | Path | None = None,
     patch_nested_device_map: bool = False,
+    patch_nested_quantization: bool = False,
 ) -> Path:
     """Copy an Ultravox wrapper snapshot and pin its dynamic text model locally.
 
@@ -181,6 +199,8 @@ def materialize_patched_wrapper_config(
     copied_config.write_text(json.dumps(config, indent=2, sort_keys=True) + "\n")
     if patch_nested_device_map:
         patch_ultravox_nested_device_map(destination)
+    if patch_nested_quantization:
+        patch_ultravox_nested_quantization(destination)
     return destination
 
 
@@ -209,6 +229,37 @@ def patch_ultravox_nested_device_map(wrapper_path: str | Path) -> Path:
         source.replace(
             _ORIGINAL_FROM_PRETRAINED,
             _NESTED_DEVICE_MAP_FROM_PRETRAINED,
+            1,
+        )
+    )
+    return model_path
+
+
+def patch_ultravox_nested_quantization(wrapper_path: str | Path) -> Path:
+    """Forward quantization exclusively to the nested v0.5 language model.
+
+    Applying ``quantization_config`` only to the outer remote-code loader leaves
+    the separately loaded 70B Llama in BF16. Applying it to both loaders risks
+    quantizing an already-quantized nested module. This fail-closed patch captures
+    the option for ``_create_language_model`` and removes it from the outer load.
+    """
+
+    model_path = Path(wrapper_path).expanduser().resolve() / "ultravox_model.py"
+    if not model_path.is_file():
+        raise FileNotFoundError(f"Ultravox remote-code file not found: {model_path}")
+    source = model_path.read_text()
+    if _NESTED_QUANTIZATION_FROM_PRETRAINED in source:
+        return model_path
+    occurrences = source.count(_ORIGINAL_FROM_PRETRAINED)
+    if occurrences != 1:
+        raise ValueError(
+            "pinned Ultravox from_pretrained implementation did not match exactly; "
+            f"found {occurrences} patchable methods"
+        )
+    model_path.write_text(
+        source.replace(
+            _ORIGINAL_FROM_PRETRAINED,
+            _NESTED_QUANTIZATION_FROM_PRETRAINED,
             1,
         )
     )
