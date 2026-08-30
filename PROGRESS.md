@@ -361,3 +361,21 @@ Next experiment: scale domain-matched target trajectories from 64 to 256 example
 The larger on-policy instruction capture completed despite the outer command reaching its ten-minute timeout at shutdown. Its immutable manifest contains all **256** requested examples, split into **224 train and 32 held out**, with 65 aligned causal positions per example. No generation process remains resident on either H100.
 
 The active sweep compares global-fusion and layer-preserving window-1 adapters at 224 and 448 optimizer steps while holding the 8B draft, exact 32B teacher, candidate-top-32 scoring, model revisions, and split fixed. Each checkpoint is evaluated only on the 32 held-out trajectories. The best checkpoint will advance to the same four-prompt end-to-end speculative matrix used for the 64-example result. Promotion still requires strict target-output equality and an actual latency improvement, not offline agreement alone.
+
+### 2026-08-30 11:35 PDT: scaled learned branch closes without a latency win
+
+The 256-trajectory sweep completed five pinned checkpoints. The best global-fusion checkpoint, 448 steps at learning rate 1e-4, improved the 32-trajectory held-out target top-1 agreement from **71.29% to 80.60%** and reduced teacher KL from **1.8208 to 0.7277**. This is a larger and stronger held-out signal than the 64-trajectory study.
+
+The signal still did not pay for itself in the real four-prompt speculative workflow:
+
+| Variant | Ordinary acceptance | KV-conditioned acceptance | KV-conditioned / ordinary latency | Strict equality |
+|---|---:|---:|---:|---:|
+| Global fusion, k=2 | 210/278 | **212/277** | **1.0266×** | 3/4 vs 3/4 |
+| Global fusion, native-margin gate 3.2, k=2 | 210/278 | **212/277** | **1.0237×** | 3/4 vs 3/4 |
+| Global fusion, native-margin gate 6.4, k=2 | 210/278 | **212/277** | **1.0281×** | 3/4 vs 3/4 |
+| Layer-preserving, k=2 | 210/278 | 211/277 | **1.0344×** | 3/4 vs 3/4 |
+| Global fusion, k=4 | 210/341 | 211/341 | **1.0356×** | 3/4 vs 3/4 |
+
+The best gate made one of four prompts faster but remained 2.37% slower at the paired median. Wider proposal blocks also failed to amortize the proposer. The shared strict mismatch is the previously isolated BF16 block-verification near-tie, not a learned-cache-only regression; the production vLLM result remains the exact 4/4 acceptance path.
+
+Decision: the eager Python learned branch is no longer data-starved. It has a real target-KV signal, but only a roughly one-percentage-point proposal-acceptance benefit and a 2–4% online cost in this scaled run. Additional training on the same architecture is not justified. The next technically credible step is a fused serving-engine implementation that removes per-step Python and cross-device synchronization overhead. Until that exists, the deployment recommendation remains prewarmed ordinary vLLM 8B→32B speculation at k=2, which achieved a 1.235× median paired speedup and exact 4/4 target equality.

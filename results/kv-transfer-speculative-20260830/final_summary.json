@@ -1,0 +1,48 @@
+{
+  "schema_version": "kv-transfer-speculative-final-summary/v1",
+  "primary_deployable_result": {
+    "runtime": "vLLM 0.28.0",
+    "target": "Qwen3-32B",
+    "draft": "Qwen3-8B",
+    "proposal_length": 2,
+    "prompts": 4,
+    "exact_native_output_prompts": 4,
+    "median_paired_speedup": 1.235,
+    "geometric_mean_speedup": 1.207,
+    "summed_median_speedup": 1.182,
+    "faster_prompts": 3,
+    "ttft_improved_prompts": 0
+  },
+  "literal_kv_transfer_verdict": "functional_but_slower",
+  "scaled_learned_kv_proposer": {
+    "dataset": {
+      "examples": 256,
+      "train": 224,
+      "heldout": 32,
+      "causal_positions_per_example": 65
+    },
+    "best_offline_checkpoint": "global-s448-lr1e4",
+    "heldout_baseline_top1_agreement": 0.712921142578125,
+    "heldout_adapted_top1_agreement": 0.8060302734375,
+    "heldout_baseline_teacher_kl": 1.82080078125,
+    "heldout_adapted_teacher_kl": 0.7277069091796875,
+    "end_to_end_k2": {
+      "ordinary_accepted": 210,
+      "ordinary_proposed": 278,
+      "conditioned_accepted": 212,
+      "conditioned_proposed": 277,
+      "ordinary_exact_prompts": 3,
+      "conditioned_exact_prompts": 3,
+      "prompts": 4,
+      "conditioned_over_ordinary_median_latency_ratio": 1.0265827703252592
+    },
+    "best_confidence_gate": {
+      "native_margin_threshold": 3.2,
+      "conditioned_over_ordinary_median_latency_ratio": 1.0237,
+      "faster_prompts": 1,
+      "prompts": 4
+    },
+    "k4_conditioned_over_ordinary_median_latency_ratio": 1.0355921999427786,
+    "verdict": "real_heldout_signal_but_no_end_to_end_latency_win"
+  }
+}

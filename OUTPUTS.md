@@ -2,13 +2,13 @@
 
 ## Executive result
 
-**We made the requested mechanisms work together, but KV-cache transfer has not yet improved end-to-end inference latency.** The best deployable result was optimized conventional speculative decoding in vLLM with an 8B draft and 32B target: exact target output, 1.235× median paired speedup across four prompts, and faster total latency on 3/4 prompts. Adding raw ridge, direct, AWQ, or FP8 transferred prompt caches was slower. A learned 32B-KV-conditioned 8B proposer improved acceptance and strict custom-runtime equality, but its best measured version remained 0.9% slower than ordinary speculation.
+**We made the requested mechanisms work together, but KV-cache transfer has not yet improved end-to-end inference latency.** The best deployable result was optimized conventional speculative decoding in vLLM with an 8B draft and 32B target: exact target output, 1.235× median paired speedup across four prompts, and faster total latency on 3/4 prompts. Adding raw ridge, direct, AWQ, or FP8 transferred prompt caches was slower. A learned 32B-KV-conditioned 8B proposer recovered a strong held-out signal and slightly improved proposal acceptance, but neither the original nor the scaled 256-trajectory version beat ordinary speculation end to end.
 
 The result therefore has two distinct verdicts:
 
 1. **Inference acceleration: pass.** Optimized 8B→32B speculation reduced decode-heavy request latency while preserving the vLLM target output.
 2. **Raw online KV-transfer addition: fail.** The literal FP8-cache→8B-draft→BF16-target combination ran end to end and could preserve exact output through revalidation, but it took 1610.71 ms versus 584.54 ms native in the custom runtime.
-3. **Learned target-KV proposer: quality signal, latency no-go so far.** Instruction-domain training raised held-out target agreement as high as 80.47%. The best integrated global-fusion arm raised weighted proposal acceptance from 75.54% to 76.26% and strict equality from 3/4 to 4/4, but median paired latency remained 0.9% worse.
+3. **Learned target-KV proposer: quality signal, latency no-go.** The 64-trajectory version raised weighted proposal acceptance from 75.54% to 76.26% and came within 0.9% of ordinary speculation. Scaling to 256 trajectories raised held-out target agreement from 71.29% to 80.60%, but the best real matrix accepted only 212/277 proposals versus 210/278 and was 2.66% slower.
 
 ## Hardware and acceptance contract
 
@@ -79,8 +79,11 @@ This validates the integration idea but rejects the performance hypothesis for t
 | Reverse 32B-ridge-KV→8B draft, k=1 | 3/4 exact vs 4/4 ordinary | 11.8% slower than ordinary, acceptance 69.1% vs 82.4% | close raw reverse mapping |
 | LMCache exact target-cache reuse | Replay became nondeterministic after cache load | Apparent long-prompt gain invalidated | integration blocker |
 | FineWeb learned KV proposer | Held-out top-1 74.90→77.44% | Acceptance 75.5→74.6%, 5.0% slower | reject domain-mismatched model |
-| Instruction learned KV proposer, top-32 fused scoring | Held-out top-1 64.90→71.09%; real strict equality 3/4→4/4 | Acceptance 75.54→76.26%; 0.9% median overhead | promising signal, not a speed win |
-| Layer-preserving learned KV proposer | Held-out top-1 reached 80.47% | Only 211/277 accepted; 3.3% slower | offline score did not generalize |
+| Instruction learned KV proposer, 64 trajectories | Held-out top-1 64.90→71.09%; one real run changed strict equality 3/4→4/4 | Acceptance 75.54→76.26%; 0.9% median overhead | promising signal, not a speed win |
+| Scaled instruction learned proposer, 256 trajectories | Held-out top-1 71.29→80.60%; KL 1.8208→0.7277 | Acceptance 210/278→212/277; 2.66% slower; both arms 3/4 strict | data scaling improved offline quality, not latency |
+| Scaled proposer with native-margin gate | Same frozen checkpoint and target authority | Best gate was 2.37% slower; 1/4 prompts faster | runtime overhead remains dominant |
+| Scaled proposer at k=4 | 211/341 accepted vs 210/341 ordinary | 3.56% slower | wider blocks did not amortize overhead |
+| Layer-preserving learned KV proposer | Held-out top-1 reached 80.47% in the 64-trajectory study | Only 211/277 accepted; 3.3% slower | offline score did not generalize |
 
 ## Why cache transfer lost
 
@@ -98,7 +101,7 @@ No tested variant met that inequality:
 - Long prompts did not produce an AWQ crossover. At about 8K input tokens, native TTFT was 1192 ms versus 1591 ms with direct AWQ cache continuation.
 - Raw 32B→8B mapped state reduced rather than improved draft acceptance, even at k=1.
 - Exact external target-cache reuse showed attractive latency but failed deterministic replay in the installed LMCache/vLLM/Qwen3 integration.
-- Learned target-KV conditioning recovered a small acceptance gain, but Python-level adapter and synchronization costs still exceeded the saved verifier work.
+- Learned target-KV conditioning recovered a small acceptance gain, but Python-level adapter and synchronization costs still exceeded the saved verifier work. Scaling from 64 to 256 on-policy trajectories improved held-out agreement but increased the real median overhead from 0.9% to 2.66%; confidence gating and k=4 did not reverse it.
 - Optimized conventional speculation won because vLLM fused scheduling and verification without inserting another online cache producer.
 
 ## Quality caveat
@@ -109,7 +112,7 @@ No tested variant met that inequality:
 
 Deploy or continue tuning **prewarmed vLLM 8B-draft, 32B-target speculation with k=2** for decode-heavy traffic. Route long-prefill or short-output traffic to native generation because speculation worsened TTFT and did not improve the long-context case.
 
-Do not deploy raw online KV transfer in this form. The learned branch demonstrated a real, held-out target-KV signal and reached near break-even after window-1 transfer and top-32 fused scoring, but it is still a research prototype. A production continuation should fuse that proposer into the serving engine, preserve per-layer features only if real acceptance justifies them, and gate promotion on end-to-end latency rather than offline teacher agreement.
+Do not deploy raw online KV transfer in this form. The learned branch demonstrated a real, held-out target-KV signal and reached near break-even after window-1 transfer and top-32 fused scoring, but the scaled data experiment falsified data scarcity as the immediate blocker. A production continuation should fuse that proposer into the serving engine, eliminate Python-level cross-device synchronization, and gate promotion on end-to-end latency rather than offline teacher agreement. Do not spend another training sweep on the same eager-runtime architecture without first reducing its measured online cost.
 
 ## Reproduction
 
@@ -166,5 +169,7 @@ cd /home/ubuntu/kv_cache
 - `results/kv-transfer-speculative-20260830/reverse/`: exact-target-cache to mapped-8B reverse-transfer diagnostics
 - `results/kv-transfer-speculative-20260830/lmcache/`: exact external target-cache reuse and replay diagnostics
 - `results/kv-transfer-speculative-20260830/learned/`: FineWeb, bounded-window, instruction-domain, and integrated learned-proposer evidence
+- `results/kv-transfer-speculative-20260830/learned/instruction-256/`: scaled 224-train/32-heldout training, evaluation, gating, k=2, and k=4 artifacts
+- `results/kv-transfer-speculative-20260830/final_summary.json`: machine-readable aggregate verdict and primary metrics
 - `results/kv-transfer-speculative-20260830/upstream-matrix/`: Transformers assisted-generation baseline
 - `results/kv-transfer-speculative-20260830/final_comparison.svg`: final optimized comparison graph
