@@ -641,10 +641,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 started,
             )
 
-            if cached.token_ids != native.token_ids:
-                raise AssertionError("standard speculative output differs from native target greedy")
-            if hybrid.token_ids != native.token_ids:
-                raise AssertionError("hybrid exact-revalidation output differs from native target greedy")
+            # Equality is an experimental outcome, not a reason to discard the
+            # remainder of a long GPU campaign. Batched and tokenwise BF16
+            # forwards can disagree at near-tied logits even when the cache
+            # state machine is correct, so preserve the complete counterexample
+            # in the result rows and let the acceptance report fail the arm.
             if repetition >= 0:
                 for arm, result in (
                     ("native_target_greedy", native),
