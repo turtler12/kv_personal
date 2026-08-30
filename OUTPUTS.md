@@ -55,7 +55,7 @@ Qwen3-32B-FP8 → Qwen3-32B-BF16 direct cache transfer removed the dimensional m
 
 ## High-fidelity cache campaign
 
-The follow-up campaign preregistered two separate gates: held-out mean per-vector value-cache cosine above 0.90 and genuine autoregressive proposal agreement above 90% against an authoritative native-32B verifier. Training reconstruction and teacher-forced one-step agreement did not count.
+The follow-up campaign declared two separate gates before running its promoted experiments: held-out mean per-vector value-cache cosine above 0.90 and genuine autoregressive proposal agreement above 90% against an authoritative native-32B verifier. Training reconstruction and teacher-forced one-step agreement did not count.
 
 ### Cache reconstruction frontier
 
@@ -75,10 +75,10 @@ The FP8→BF16 pair isolates the key failure. Its cache tensors pass 0.99 cosine
 | FP8/BF16 arm, 8K prompt, k=1 | Proposal acceptance | Native positional agreement | Native equality | Median total |
 |---|---:|---:|---:|---:|
 | FP8 draft + exact native-BF16 cache | **60/64 (93.75%)** | 32/32 | 2/2 | 6032.3 ms |
-| Affine-calibrated FP8 cache in BF16 verifier | 62/64 (96.88%) against mapped state | **1/32 (3.13%)** | **0/2** | 6101.1 ms |
+| Affine-calibrated FP8 cache in BF16 verifier | 62/64 (96.88%) against mapped state | **2/64 aggregate; 1/32 each run (3.13%)** | **0/2** | 6101.1 ms |
 | Native BF16 | n/a | 32/32 | 2/2 | **2372.4 ms** |
 
-The 96.88% number is agreement between the FP8 drafter and the approximate mapped verifier, not agreement with native BF16. Native agreement remained one token. Per-layer/head calibration slightly worsened offline cache cosine and did not repair runtime behavior.
+The 96.88% number is agreement between the FP8 drafter and the approximate mapped verifier, not agreement with native BF16. Native agreement remained one token per repetition, or 2/64 positions in aggregate. Per-layer/head calibration slightly worsened offline cache cosine and did not repair runtime behavior.
 
 A partial-native-prefill control crossed 0.90 aggregate cache cosine only after computing 56 of 64 target layers exactly. Its eight mapped tail layers averaged just 0.3830 cosine, so the aggregate was dominated by the exact prefix and the design avoided too little target work to be useful.
 

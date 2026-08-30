@@ -467,7 +467,7 @@ Final corrected-direction verdict: **success under the user's explicit TTFT crit
 
 ### 2026-08-30 13:57 PDT: target and acceptance contract
 
-The next campaign targets the measured bottleneck directly: held-out value-cache cosine **above 0.90** and native-32B token agreement **above 90%**, followed by promotion into the real 8B-prefill → mapped-32B-verifier speculative path. Training-set reconstruction does not count. Evaluation examples, token positions, and model revisions must be disjoint from fitting decisions and recorded in immutable manifests.
+The next campaign declares the measured bottleneck directly: held-out value-cache cosine **above 0.90** and native-32B token agreement **above 90%**, followed by promotion into the real 8B-prefill → mapped-32B-verifier speculative path. Training-set reconstruction does not count. Evaluation examples, token positions, and model revisions must be disjoint from fitting decisions and recorded in immutable manifests.
 
 The existing paired capture is reusable: 32 pinned FineWeb prompts, 256 original tokens sampled at stride 4, with aligned content-space source tensors `[36, 8, 64, 128]` and target tensors `[64, 8, 64, 128]`. The original ridge mapper independently transformed one source layer/head at a time. That reached strong key alignment but only 0.504 value cosine and did not recover target logits.
 
