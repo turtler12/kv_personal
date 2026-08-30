@@ -103,7 +103,14 @@ class GatedTargetKVCrossAttention(nn.Module):
         v = self.v_proj(fused_kv).view(b, s, heads, head_dim).transpose(1, 2)
         attention_mask = None
         if kv_mask is not None:
-            attention_mask = kv_mask[:, None, None, :]
+            attention_mask = kv_mask[:, None, None, :].expand(b, 1, t, s)
+        # Offline bundles contain an aligned query and KV position for every
+        # captured token. Prevent a query from reading future target states.
+        # Autoregressive serving passes T=1 against an already committed prefix,
+        # where the whole supplied cache is valid context.
+        if t == s and t > 1:
+            causal = torch.ones(t, s, dtype=torch.bool, device=draft_hidden.device).tril()
+            attention_mask = causal[None, None] if attention_mask is None else attention_mask & causal[None, None]
         attended = F.scaled_dot_product_attention(q, k, v, attn_mask=attention_mask)
         delta = self.out_proj(attended.transpose(1, 2).reshape(b, t, -1))
         return draft_hidden + self.gate.tanh() * delta
@@ -291,7 +298,9 @@ def cli(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--batch-size", type=int, default=1, help="Streamed examples per optimizer step")
     parser.add_argument("--selected-layers", default="20,42,63")
+    parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args(argv)
+    torch.manual_seed(args.seed)
     device = torch.device(args.device)
     if args.batch_size <= 0:
         parser.error("--batch-size must be positive")

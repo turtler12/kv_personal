@@ -54,6 +54,18 @@ def test_tensor_contract_fails_closed() -> None:
         model(hidden, kv, torch.ones(2, 5))
 
 
+def test_aligned_sequence_attention_is_causal() -> None:
+    model = GatedTargetKVCrossAttention(small_config())
+    model.gate.data.fill_(1.0)
+    hidden = torch.randn(1, 3, 16)
+    kv = torch.randn(1, 2, 2, 2, 3, 4)
+    changed = kv.clone()
+    changed[:, :, :, :, 2, :] += 1000
+    output = model(hidden, kv)
+    changed_output = model(hidden, changed)
+    assert torch.allclose(output[:, :2], changed_output[:, :2], atol=1e-5, rtol=1e-5)
+
+
 def test_blockwise_teacher_objective_masks_and_backpropagates() -> None:
     student = torch.randn(2, 3, 11, requires_grad=True)
     teacher = torch.randn_like(student)
