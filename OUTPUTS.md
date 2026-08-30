@@ -2,13 +2,55 @@
 
 ## Executive result
 
-**We made the requested mechanisms work together, but KV-cache transfer has not yet improved end-to-end inference latency.** The best deployable result was optimized conventional speculative decoding in vLLM with an 8B draft and 32B target: exact target output, 1.235× median paired speedup across four prompts, and faster total latency on 3/4 prompts. Adding raw ridge, direct, AWQ, or FP8 transferred prompt caches was slower. A learned 32B-KV-conditioned 8B proposer recovered a strong held-out signal and slightly improved proposal acceptance, but neither the original nor the scaled 256-trajectory version beat ordinary speculation end to end.
+**The corrected 8B-prefill → mapped-32B-verifier mechanism now has a reproducible TTFT win, but not a target-quality or aggregate end-to-end win.** On four held-out 8K prompts, direct transfer plus 256-token target suffix repair reduced mapped-verifier TTFT by 2.089× on every prompt. It remained 14.9% slower by geometric-mean total latency and matched native-32B output 0/8 times. The best deployable result is still optimized conventional speculative decoding in vLLM with an 8B draft and 32B target: exact target output, 1.235× median paired speedup across four prompts, and faster total latency on 3/4 prompts.
 
-The result therefore has two distinct verdicts:
+The result therefore has four distinct verdicts:
 
-1. **Inference acceleration: pass.** Optimized 8B→32B speculation reduced decode-heavy request latency while preserving the vLLM target output.
-2. **Raw online KV-transfer addition: fail.** The literal FP8-cache→8B-draft→BF16-target combination ran end to end and could preserve exact output through revalidation, but it took 1610.71 ms versus 584.54 ms native in the custom runtime.
-3. **Learned target-KV proposer: quality signal, latency no-go.** The 64-trajectory version raised weighted proposal acceptance from 75.54% to 76.26% and came within 0.9% of ordinary speculation. Scaling to 256 trajectories raised held-out target agreement from 71.29% to 80.60%, but the best real matrix accepted only 212/277 proposals versus 210/278 and was 2.66% slower.
+1. **Corrected small-to-large mapped verifier: TTFT pass, quality/total fail.** Direct 8B→32B transfer with 256-token target repair delivered a 2.089× median TTFT improvement on four 8K prompts, but 0/8 native-target equality and 0.851× geometric-mean total-latency speedup.
+2. **Inference acceleration: pass.** Optimized 8B→32B speculation reduced decode-heavy request latency while preserving the vLLM target output.
+3. **Other raw online KV-transfer additions: fail.** The literal FP8-cache→8B-draft→BF16-target combination ran end to end and could preserve exact output through revalidation, but it took 1610.71 ms versus 584.54 ms native in the custom runtime.
+4. **Learned target-KV proposer: quality signal, latency no-go.** The 64-trajectory version raised weighted proposal acceptance from 75.54% to 76.26% and came within 0.9% of ordinary speculation. Scaling to 256 trajectories raised held-out target agreement from 71.29% to 80.60%, but the best real matrix accepted only 212/277 proposals versus 210/278 and was 2.66% slower.
+
+## Corrected small-to-large mapped-verifier result
+
+This is the direction the user requested: **Qwen3-8B prefills the full prompt, its prompt KV is mapped upward into Qwen3-32B, and the mapped 32B state verifies 8B proposal chunks without a native 32B prompt prefill.** The authoritative large-model state is approximate because the 36-layer 8B KV does not uniquely determine the 64-layer 32B KV.
+
+### Fundamental 8K result
+
+| Arm | Median TTFT | Median total | TPS | Draft/verifier agreement | Native-32B equality |
+|---|---:|---:|---:|---:|---:|
+| Native 8B | 310.83 ms | 594.28 ms | 26.92 | n/a | 0/3 |
+| Native 32B | 1188.26 ms | 1763.55 ms | 9.07 | n/a | 3/3 |
+| Ordinary exact custom speculation | 1254.20 ms | 2172.56 ms | 7.36 | 45/48 | 3/3 |
+| Direct mapped 32B verifier | **470.94 ms** | 1997.21 ms | 8.01 | 15/48 | **0/3** |
+| Ridge mapped 32B verifier | 603.48 ms | 2455.27 ms | 6.52 | 0/48 | **0/3** |
+
+Direct transfer delivered a genuine **2.52× TTFT improvement** because it replaced the native 32B prompt prefill with 8B prefill, a 45 ms cache transfer/map, and one 32B boundary step. Ridge was slower and less faithful than direct mapping.
+
+### Partial target repair
+
+The large model recomputed the newest `W` prompt tokens as one causal chunk after mapping the older prefix. Width 256 was the best one-prompt point: 582.6 ms TTFT, 1642.8 ms total, and 9.74 TPS versus about 1200 ms, 1783 ms, and 8.97 TPS for native 32B. This is a 2.06× TTFT gain and 8.5% total-latency gain on that prompt.
+
+The result was not target-quality output. Every repair width from 1 to 4096 was 0/2 exact. Even recomputing half the prompt left the first mismatch after one generated token because all later target queries still attended to erroneous mapped distant-prefix KV.
+
+### Held-out four-prompt validation
+
+Four pinned, non-overlapping 8192-token WikiText test chunks, two repetitions each, 32 generated tokens:
+
+| Proposal width | Median TTFT speedup | Geometric-mean total speedup | Faster prompts | Agreement | Native equality |
+|---:|---:|---:|---:|---:|---:|
+| 1 | **2.089×** | **0.851×** | 0/4 | 194/256 | 0/8 |
+| 2 | 1.886× | 0.759× | 0/4 | 194/296 | 0/8 |
+| 4 | 1.781× | 0.833× | 1/4 | 194/380 | 0/8 |
+| 8 | 1.599× | 0.774× | 1/4 | 194/604 | 0/8 |
+
+The TTFT result reproduced on every prompt with per-prompt speedups from 2.085× to 2.093×. Wider speculative blocks could make one high-agreement prompt faster end to end, but did not produce an aggregate total-latency win. Native 8B itself tracked native 32B better than the mapped verifier on these continuations: native-8B common prefixes were 5–11 tokens versus 0–2 for the repaired mapped arm.
+
+### Architecture-aligned control
+
+Qwen3-32B-FP8 → Qwen3-32B-BF16 direct cache transfer removed the dimensional map and reached 100% FP8-draft/mapped-verifier agreement. It still diverged from native BF16 after the first generated token and the installed eager FP8 kernel was slower than BF16. At k=1, mapped TTFT/total were 2255.5/6121.9 ms versus native BF16 at 1188.9/2430.7 ms.
+
+**Verdict:** the requested mechanism succeeds under the explicit TTFT criterion but is not deployable as native-32B inference. It robustly halves provisional mapped-verifier TTFT, while cross-size cache error destroys target authority and custom verification overhead erases aggregate total-latency gains. Exact quality requires native 32B prefill/revalidation, which removes the saved-prefill advantage.
 
 ## Hardware and acceptance contract
 
@@ -178,6 +220,7 @@ cd /home/ubuntu/kv_cache
 
 - `PROGRESS.md`: chronological research log and next-experiment decisions
 - `results/kv-transfer/qwen3-32b-to-8b-three-arm-20260825T212500Z/`: registered real two-H100 large-prefill/small-decode quality, TTFT, TPS, and cost evidence
+- `results/kv-transfer-speculative-20260830/small-to-large/`: corrected 8B-prefill → mapped-32B-verifier baselines, repair sweeps, held-out proposal-width matrix, FP8 control, and machine-readable `summary.json`
 - `results/kv-transfer-speculative-20260830/vllm/native-matrix.json`: primary native acceptance artifact
 - `results/kv-transfer-speculative-20260830/vllm/draft8b-k2-matrix.json`: primary speculative acceptance artifact
 - `results/kv-transfer-speculative-20260830/fp8/cache-fp8-draft8b-k2.json`: literal three-model combined run

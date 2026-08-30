@@ -447,3 +447,18 @@ Across four pinned held-out 8K WikiText chunks and two repetitions each, width-2
 At proposal width one, it was slower end to end on all four prompts. Per-prompt native/mapped total-latency ratios were 0.969x, 0.747x, 0.899x, and 0.807x, with a **0.851x geometric mean**. Aggregate draft/mapped-verifier agreement was 194/256 (75.8%). Native-32B equality was **0/8**, with common prefixes of only 0, 0, 2, and 1 tokens on the four prompts.
 
 The next ablation holds the 8B prefill, direct mapping, 256-token target repair, prompts, and output length fixed while sweeping proposal widths 2, 4, and 8. The goal is to amortize target verification enough to convert the robust TTFT gain into an end-to-end latency/TPS gain. Quality remains explicitly approximate unless every output equals native 32B.
+
+### 2026-08-30 13:28 PDT: block-width frontier complete; corrected campaign closes at a TTFT-only success
+
+The full held-out block-width sweep completed:
+
+| Proposal width | Median TTFT speedup | Geometric-mean total speedup | Faster prompts | Draft/verifier agreement | Native equality |
+|---:|---:|---:|---:|---:|---:|
+| 1 | **2.089x** | **0.851x** | 0/4 | 194/256 | 0/8 |
+| 2 | 1.886x | 0.759x | 0/4 | 194/296 | 0/8 |
+| 4 | 1.781x | 0.833x | 1/4 | 194/380 | 0/8 |
+| 8 | 1.599x | 0.774x | 1/4 | 194/604 | 0/8 |
+
+Wider proposals helped only the one prompt with consistently high agreement; k=8 made that prompt 1.181x faster end to end. Rejections caused excess drafted work on the other prompts, so even an oracle choice among the tested widths would not produce an aggregate win. The timed-out outer k=8 command left its remote Python process running; it completed and wrote a valid 40-row artifact. Two self-matching shell wait loops were then removed, and no model process remained.
+
+Final corrected-direction verdict: **success under the user's explicit TTFT criterion, failure under target-quality and aggregate total-latency criteria**. Small-to-large direct KV transfer with 256-token repair reproducibly halves provisional 32B-verifier TTFT on all four 8K prompts, but its cache is an approximate model state, not native 32B. Exact native quality still requires native 32B prompt computation or revalidation, which removes the saved-prefill benefit. Raw artifacts are in `results/kv-transfer-speculative-20260830/small-to-large/`; the complete result is summarized in `OUTPUTS.md` and `small-to-large/summary.json`.

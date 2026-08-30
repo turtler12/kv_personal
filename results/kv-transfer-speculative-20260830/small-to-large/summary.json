@@ -1,0 +1,82 @@
+{
+  "schema_version": "small-to-large-mapped-verifier-summary/v1",
+  "status": "complete",
+  "direction": "Qwen3-8B prompt KV to Qwen3-32B mapped verifier",
+  "hardware": "2x NVIDIA H100 80GB",
+  "success_criterion_result": {
+    "ttft": "pass",
+    "aggregate_total_latency": "fail",
+    "native_32b_quality": "fail",
+    "deployable": false
+  },
+  "fundamental_8k": {
+    "native_target_ttft_ms": 1188.26,
+    "native_target_total_ms": 1763.55,
+    "direct_mapped_ttft_ms": 470.94,
+    "direct_mapped_total_ms": 1997.21,
+    "direct_ttft_speedup": 2.52,
+    "direct_native_equal": "0/3",
+    "ridge_mapped_ttft_ms": 603.48,
+    "ridge_mapped_total_ms": 2455.27,
+    "ridge_native_equal": "0/3"
+  },
+  "best_single_prompt_repair": {
+    "repair_suffix_tokens": 256,
+    "proposal_length": 1,
+    "mapped_ttft_ms": 582.6,
+    "mapped_total_ms": 1642.8,
+    "mapped_tps": 9.74,
+    "native_target_ttft_ms_approx": 1200.0,
+    "native_target_total_ms_approx": 1783.0,
+    "native_target_tps": 8.97,
+    "ttft_speedup": 2.06,
+    "total_speedup": 1.085,
+    "draft_verifier_agreement": "26/32",
+    "native_equal": "0/2"
+  },
+  "held_out_wikitext_8k": {
+    "prompts": 4,
+    "repetitions_per_prompt": 2,
+    "new_tokens": 32,
+    "repair_suffix_tokens": 256,
+    "proposal_widths": {
+      "1": {
+        "median_ttft_speedup": 2.089,
+        "geometric_mean_total_speedup": 0.851,
+        "faster_total_prompts": "0/4",
+        "draft_verifier_agreement": "194/256",
+        "native_equal": "0/8"
+      },
+      "2": {
+        "median_ttft_speedup": 1.886,
+        "geometric_mean_total_speedup": 0.759,
+        "faster_total_prompts": "0/4",
+        "draft_verifier_agreement": "194/296",
+        "native_equal": "0/8"
+      },
+      "4": {
+        "median_ttft_speedup": 1.781,
+        "geometric_mean_total_speedup": 0.833,
+        "faster_total_prompts": "1/4",
+        "draft_verifier_agreement": "194/380",
+        "native_equal": "0/8"
+      },
+      "8": {
+        "median_ttft_speedup": 1.599,
+        "geometric_mean_total_speedup": 0.774,
+        "faster_total_prompts": "1/4",
+        "draft_verifier_agreement": "194/604",
+        "native_equal": "0/8"
+      }
+    }
+  },
+  "architecture_aligned_fp8_control": {
+    "draft_and_mapped_verifier_agreement": "100% at k=1,2,4",
+    "native_bf16_equal": "0/2 at each width",
+    "k1_mapped_ttft_ms": 2255.5,
+    "k1_mapped_total_ms": 6121.9,
+    "k1_native_bf16_ttft_ms": 1188.9,
+    "k1_native_bf16_total_ms": 2430.7
+  },
+  "conclusion": "Mapped small-model KV robustly reduces provisional large-verifier TTFT at 8K, but the approximate cache is not the native 32B state. It fails target-output equality and is slower in aggregate total latency on the held-out four-prompt set."
+}
