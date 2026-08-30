@@ -9,6 +9,16 @@ from .qwen3_speculative_greedy_benchmark import DecodeState, HfGreedyBackend, Pr
 from .target_kv_proposer import GatedTargetKVCrossAttention
 
 
+def score_candidate_tokens(lm_head: Any, hidden: Any, token_ids: Any) -> Any:
+    """Apply a tied linear LM head only to selected vocabulary rows."""
+    weights = lm_head.weight.index_select(0, token_ids).to(hidden.dtype)
+    logits = hidden[:, -1, :] @ weights.transpose(0, 1)
+    bias = getattr(lm_head, "bias", None)
+    if bias is not None:
+        logits = logits + bias.index_select(0, token_ids).to(logits.dtype)
+    return logits
+
+
 def update_target_kv_mirror(
     cache: Any,
     *,
@@ -92,6 +102,7 @@ class TargetKVConditionedHfBackend(HfGreedyBackend):
         self._target_kv: Any | None = None
         self._target_kv_length: int | None = None
         self._latest_hidden: Any | None = None
+        self._latest_native_logits: Any | None = None
 
     def bind_target_cache(self, cache: Any) -> None:
         if cache is not self._target_cache:
@@ -135,8 +146,19 @@ class TargetKVConditionedHfBackend(HfGreedyBackend):
             hidden = self.adapter(
                 self._latest_hidden.to(next(self.adapter.parameters()).dtype), target_kv, mask
             )
-            logits = self.model.get_output_embeddings()(hidden.to(self.model.dtype))
-        return int(logits[:, -1, :].argmax(dim=-1).item())
+            candidate_topk = self.adapter.config.inference_candidate_topk
+            if candidate_topk is None:
+                logits = self.model.get_output_embeddings()(hidden.to(self.model.dtype))[:, -1, :]
+                return int(logits.argmax(dim=-1).item())
+            if self._latest_native_logits is None:
+                raise RuntimeError("native draft logits are unavailable")
+            candidate_ids = self._latest_native_logits[:, -1, :].topk(
+                min(candidate_topk, self._latest_native_logits.shape[-1]), dim=-1
+            ).indices[0]
+            logits = score_candidate_tokens(
+                self.model.get_output_embeddings(), hidden.to(self.model.dtype), candidate_ids
+            )
+        return int(candidate_ids[logits.argmax(dim=-1)].item())
 
     def prefill(self, input_ids: Any) -> DecodeState:
         self._synchronize()
@@ -150,6 +172,7 @@ class TargetKVConditionedHfBackend(HfGreedyBackend):
             )
         self._synchronize()
         self._latest_hidden = output.hidden_states[-1][:, -1:, :]
+        self._latest_native_logits = output.logits[:, -1:, :]
         return DecodeState(
             cache=output.past_key_values,
             next_token=int(output.logits[:, -1, :].argmax(dim=-1).item()),
@@ -172,6 +195,7 @@ class TargetKVConditionedHfBackend(HfGreedyBackend):
             )
         self._synchronize()
         self._latest_hidden = output.hidden_states[-1][:, -1:, :]
+        self._latest_native_logits = output.logits[:, -1:, :]
         return DecodeState(
             output.past_key_values,
             int(output.logits[:, -1, :].argmax(dim=-1).item()),

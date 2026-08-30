@@ -89,6 +89,8 @@ def test_aligned_sequence_attention_respects_bounded_window() -> None:
 def test_config_rejects_nonpositive_window() -> None:
     with pytest.raises(ValueError, match="kv_window"):
         TargetKVProposerConfig(kv_window=0)
+    with pytest.raises(ValueError, match="inference_candidate_topk"):
+        TargetKVProposerConfig(inference_candidate_topk=0)
 
 
 def test_blockwise_teacher_objective_masks_and_backpropagates() -> None:

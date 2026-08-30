@@ -44,6 +44,7 @@ class TargetKVProposerConfig:
     selected_target_layers: tuple[int, ...] = (20, 42, 63)
     gate_init: float = 0.0
     kv_window: int | None = None
+    inference_candidate_topk: int | None = None
 
     def __post_init__(self) -> None:
         if self.attention_size % self.num_attention_heads:
@@ -54,6 +55,8 @@ class TargetKVProposerConfig:
             raise ValueError("all widths must be positive")
         if self.kv_window is not None and self.kv_window <= 0:
             raise ValueError("kv_window must be positive when specified")
+        if self.inference_candidate_topk is not None and self.inference_candidate_topk <= 0:
+            raise ValueError("inference_candidate_topk must be positive when specified")
 
 
 class GatedTargetKVCrossAttention(nn.Module):
@@ -101,23 +104,28 @@ class GatedTargetKVCrossAttention(nn.Module):
         s = keys.shape[1]
         heads = self.config.num_attention_heads
         head_dim = self.config.attention_size // heads
-        q = self.q_proj(self.query_norm(draft_hidden)).view(b, t, heads, head_dim).transpose(1, 2)
-        k = self.k_proj(fused_kv).view(b, s, heads, head_dim).transpose(1, 2)
         v = self.v_proj(fused_kv).view(b, s, heads, head_dim).transpose(1, 2)
-        attention_mask = None
-        if kv_mask is not None:
-            attention_mask = kv_mask[:, None, None, :].expand(b, 1, t, s)
-        # Offline bundles contain an aligned query and KV position for every
-        # captured token. Prevent a query from reading future target states.
-        # Autoregressive serving passes T=1 against an already committed prefix,
-        # where the whole supplied cache is valid context.
-        if t == s and t > 1:
-            causal = torch.ones(t, s, dtype=torch.bool, device=draft_hidden.device).tril()
-            if self.config.kv_window is not None:
-                positions = torch.arange(t, device=draft_hidden.device)
-                causal &= positions[None, :] >= (positions[:, None] - self.config.kv_window + 1)
-            attention_mask = causal[None, None] if attention_mask is None else attention_mask & causal[None, None]
-        attended = F.scaled_dot_product_attention(q, k, v, attn_mask=attention_mask)
+        if s == 1:
+            # A one-element softmax is exactly one. Skip query/key projection and
+            # SDPA in the latency-critical window-1 serving path.
+            attended = v.expand(b, heads, t, head_dim)
+        else:
+            q = self.q_proj(self.query_norm(draft_hidden)).view(b, t, heads, head_dim).transpose(1, 2)
+            k = self.k_proj(fused_kv).view(b, s, heads, head_dim).transpose(1, 2)
+            attention_mask = None
+            if kv_mask is not None:
+                attention_mask = kv_mask[:, None, None, :].expand(b, 1, t, s)
+            # Offline bundles contain an aligned query and KV position for every
+            # captured token. Prevent a query from reading future target states.
+            # Autoregressive serving passes T=1 against an already committed prefix,
+            # where the whole supplied cache is valid context.
+            if t == s and t > 1:
+                causal = torch.ones(t, s, dtype=torch.bool, device=draft_hidden.device).tril()
+                if self.config.kv_window is not None:
+                    positions = torch.arange(t, device=draft_hidden.device)
+                    causal &= positions[None, :] >= (positions[:, None] - self.config.kv_window + 1)
+                attention_mask = causal[None, None] if attention_mask is None else attention_mask & causal[None, None]
+            attended = F.scaled_dot_product_attention(q, k, v, attn_mask=attention_mask)
         delta = self.out_proj(attended.transpose(1, 2).reshape(b, t, -1))
         return draft_hidden + self.gate.tanh() * delta
 
@@ -308,6 +316,7 @@ def cli(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--attention-size", type=int, default=768)
     parser.add_argument("--attention-heads", type=int, default=6)
     parser.add_argument("--kv-window", type=int, help="Attend to and transfer only the most recent target KV positions")
+    parser.add_argument("--inference-candidate-topk", type=int, help="At inference, rerank only this many native draft candidates")
     parser.add_argument("--kl-weight", type=float, default=1.0)
     parser.add_argument("--top1-weight", type=float, default=1.0)
     args = parser.parse_args(argv)
@@ -327,6 +336,7 @@ def cli(argv: Sequence[str] | None = None) -> int:
             num_attention_heads=args.attention_heads,
             selected_target_layers=selected_layers,
             kv_window=args.kv_window,
+            inference_candidate_topk=args.inference_candidate_topk,
         )
         adapter = GatedTargetKVCrossAttention(config).to(device)
     else:

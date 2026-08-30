@@ -3,7 +3,10 @@ from __future__ import annotations
 import pytest
 import torch
 
-from router.research.real_kv_transfer.target_kv_draft_backend import update_target_kv_mirror
+from router.research.real_kv_transfer.target_kv_draft_backend import (
+    score_candidate_tokens,
+    update_target_kv_mirror,
+)
 
 
 class IdentityRope:
@@ -87,3 +90,13 @@ def test_target_kv_mirror_transfers_only_latest_window() -> None:
             dtype=torch.float32,
             window=0,
         )
+
+
+def test_candidate_scoring_matches_full_linear_head() -> None:
+    torch.manual_seed(4)
+    head = torch.nn.Linear(6, 11, bias=True)
+    hidden = torch.randn(1, 1, 6)
+    token_ids = torch.tensor([1, 4, 9])
+    selected = score_candidate_tokens(head, hidden, token_ids)
+    full = head(hidden)[:, -1, :].index_select(1, token_ids)
+    assert torch.allclose(selected, full)
