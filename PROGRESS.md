@@ -63,3 +63,27 @@ A missing native Qwen3-8B arm was added and the k=1 suite was rerun. Median nati
 - **Cost success: FAIL.** Exact speculative paths occupied both GPUs and took more wall time per committed token than the one-GPU native target path.
 
 The useful scientific result is a no-go for this implementation and mapper, not a deployment win. KV transfer can lower a provisional long-prompt boundary, but exact revalidation removes the benefit and adds substantial work.
+
+## Extended campaign: making KV-assisted speculation useful
+
+### 2026-08-30 01:12 PDT: restart from fundamentals
+
+The initial custom loop established that naive serialized composition is not viable, but it did not exhaust the idea. The next campaign starts by removing implementation overhead before judging the mechanism.
+
+Prior-art directions reviewed:
+
+- Hugging Face assisted generation provides an optimized correctness reference with dynamic speculation lookahead.
+- TriForce gets long-context wins by using a retrieval-compressed target KV cache as an intermediate drafter, then exact hierarchical verification.
+- KVSpec feeds target KV semantic information into a trained draft model through cross-attention after inverse RoPE. This is materially different from injecting an inaccurate cross-model cache directly into the target.
+- EAGLE predicts target features rather than only tokens, suggesting that the regression artifact is more promising as draft conditioning than as an authoritative target cache.
+- QuantSpec uses the same target architecture with quantized weights/cache, avoiding cross-model representation mismatch.
+
+Immediate hypotheses and next experiments:
+
+1. **Optimized conventional baseline:** run upstream `assistant_model` generation and establish whether Qwen3-8B is a useful draft when framework overhead, rollback replay, and missing bonus-token optimization are removed.
+2. **One-pass suffix revalidation:** have the draft propose a suffix, then run exact Qwen3-32B once on `prompt || suffix`. This avoids separately prefilling the exact target cache before verification and is the cleanest chance to turn long-prompt prefill parallelism into a win.
+3. **Mapped-target proposer:** compare direct-layer and ridge mapped caches as provisional target-shaped proposers. Promote only if they improve accepted tokens per target verification over native 8B drafting.
+4. **Agreement gating:** use native 8B and mapped-target agreement to choose a longer draft block only when confidence is high, without treating mapped KV as exact.
+5. **Target-KV-conditioned drafter:** if simple mechanisms fail, train a small cross-attention/adapter draft head on de-RoPE target KV, following the KVSpec direction rather than direct cache injection.
+
+Success remains exact committed output plus better committed latency/TPS. Provisional rendering is measured separately and cannot satisfy the quality gate.
