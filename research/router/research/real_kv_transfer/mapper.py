@@ -134,25 +134,43 @@ class TransferMapArtifact:
 
 @dataclass(frozen=True, slots=True)
 class PackedTargetLayerMap:
-    """Device-resident affine K/V maps for one target layer.
+    """Device-resident K/V maps for one target layer.
 
-    Each packed weight has shape ``features x (target_heads * head_dim)``. The
-    corresponding bias folds the centered-ridge means into the affine map, so a
-    request only needs one matrix multiplication per K/V kind and target layer.
+    The affine weights and fused biases are precomputed for callers that can
+    certify the algebraic rewrite in their execution dtype.  The contiguous
+    head weights and means preserve the original centered BF16 operation, which
+    avoids catastrophic cancellation for production mapper artifacts.
     """
 
     target_layer: int
     source_layers: tuple[int, ...]
     key_weights: Any
     key_bias: Any
+    key_head_weights: Any
+    key_x_means: Any
+    key_y_means: Any
     value_weights: Any
     value_bias: Any
+    value_head_weights: Any
+    value_x_means: Any
+    value_y_means: Any
     target_kv_heads: int
     head_dim: int
 
     @property
     def resident_bytes(self) -> int:
-        tensors = (self.key_weights, self.key_bias, self.value_weights, self.value_bias)
+        tensors = (
+            self.key_weights,
+            self.key_bias,
+            self.key_head_weights,
+            self.key_x_means,
+            self.key_y_means,
+            self.value_weights,
+            self.value_bias,
+            self.value_head_weights,
+            self.value_x_means,
+            self.value_y_means,
+        )
         return sum(int(tensor.numel() * tensor.element_size()) for tensor in tensors)
 
 
@@ -264,11 +282,11 @@ def pack_linear_mapper(
 ) -> PackedLinearMapperRuntime:
     """Move and prepack a linear mapper once for allocation-free parameter reuse.
 
-    Packing combines the target heads into one output dimension and rewrites
-    ``(x - x_mean) @ weights + y_mean`` as ``x @ weights + bias``. The rewrite
-    eliminates request-time mapper tensor transfers, stacking, and the expanded
-    centered feature tensor. Source-feature gathering and mapped-cache outputs
-    remain request-specific allocations.
+    Packing materializes both fused affine parameters and the original centered
+    parameters on the execution device. Mapping uses the centered form because
+    the algebraically equivalent fused form can suffer catastrophic cancellation
+    in BF16. This still eliminates request-time parameter transfers and stacking.
+    Source-feature gathering and mapped-cache outputs remain request allocations.
     """
 
     import torch
@@ -281,20 +299,30 @@ def pack_linear_mapper(
         for layer_map in sorted(
             artifact.layer_maps, key=lambda item: item.target_layer
         ):
-            key_weights, key_bias = _pack_head_maps(
-                layer_map.key_maps, device=target_device, dtype=dtype
+            key_weights, key_bias, key_head_weights, key_x_means, key_y_means = (
+                _pack_head_maps(layer_map.key_maps, device=target_device, dtype=dtype)
             )
-            value_weights, value_bias = _pack_head_maps(
-                layer_map.value_maps, device=target_device, dtype=dtype
-            )
+            (
+                value_weights,
+                value_bias,
+                value_head_weights,
+                value_x_means,
+                value_y_means,
+            ) = _pack_head_maps(layer_map.value_maps, device=target_device, dtype=dtype)
             packed_layers.append(
                 PackedTargetLayerMap(
                     target_layer=layer_map.target_layer,
                     source_layers=layer_map.source_layers,
                     key_weights=key_weights,
                     key_bias=key_bias,
+                    key_head_weights=key_head_weights,
+                    key_x_means=key_x_means,
+                    key_y_means=key_y_means,
                     value_weights=value_weights,
                     value_bias=value_bias,
+                    value_head_weights=value_head_weights,
+                    value_x_means=value_x_means,
+                    value_y_means=value_y_means,
                     target_kv_heads=layer_map.kv_heads,
                     head_dim=artifact.head_dim,
                 )
@@ -348,15 +376,17 @@ def map_source_cache_to_target_cache_packed(
         )
         keys = _apply_packed_map(
             features,
-            layer_map.key_weights,
-            layer_map.key_bias,
+            layer_map.key_head_weights,
+            layer_map.key_x_means,
+            layer_map.key_y_means,
             target_kv_heads=layer_map.target_kv_heads,
             head_dim=layer_map.head_dim,
         )
         values = _apply_packed_map(
             value_features,
-            layer_map.value_weights,
-            layer_map.value_bias,
+            layer_map.value_head_weights,
+            layer_map.value_x_means,
+            layer_map.value_y_means,
             target_kv_heads=layer_map.target_kv_heads,
             head_dim=layer_map.head_dim,
         )
@@ -787,7 +817,7 @@ def _apply_head_maps(features: Any, maps: Sequence[LinearHeadMap]) -> Any:
 
 def _pack_head_maps(
     maps: Sequence[LinearHeadMap], *, device: Any, dtype: Any | None
-) -> tuple[Any, Any]:
+) -> tuple[Any, Any, Any, Any, Any]:
     if not maps:
         raise ValueError("at least one head map is required")
 
@@ -809,30 +839,43 @@ def _pack_head_maps(
     fused_bias = y_means - torch.bmm(x_means.unsqueeze(1), weights).squeeze(1)
     feature_count = int(weights.shape[1])
     packed_weights = weights.permute(1, 0, 2).reshape(feature_count, -1).contiguous()
-    return packed_weights, fused_bias.reshape(-1).contiguous()
+    return (
+        packed_weights,
+        fused_bias.reshape(-1).contiguous(),
+        weights,
+        x_means,
+        y_means,
+    )
 
 
 def _apply_packed_map(
     features: Any,
-    weights: Any,
-    bias: Any,
+    head_weights: Any,
+    x_means: Any,
+    y_means: Any,
     *,
     target_kv_heads: int,
     head_dim: int,
 ) -> Any:
-    if features.device != weights.device or features.dtype != weights.dtype:
+    import torch
+
+    if features.device != head_weights.device or features.dtype != head_weights.dtype:
         raise ValueError(
             "source cache must match packed mapper device and dtype: "
-            f"cache={features.device}/{features.dtype}, mapper={weights.device}/{weights.dtype}"
+            f"cache={features.device}/{features.dtype}, "
+            f"mapper={head_weights.device}/{head_weights.dtype}"
         )
     batch, sequence, feature_count = (int(value) for value in features.shape)
-    if tuple(weights.shape) != (feature_count, target_kv_heads * head_dim):
+    if tuple(head_weights.shape) != (target_kv_heads, feature_count, head_dim):
         raise ValueError("packed mapper weight shape does not match source features")
-    mapped = features @ weights + bias
+    if tuple(x_means.shape) != (target_kv_heads, feature_count) or tuple(
+        y_means.shape
+    ) != (target_kv_heads, head_dim):
+        raise ValueError("packed mapper mean shape does not match source features")
+    centered = features.unsqueeze(1) - x_means[None, :, None, :]
     return (
-        mapped.reshape(batch, sequence, target_kv_heads, head_dim)
-        .permute(0, 2, 1, 3)
-        .contiguous()
+        torch.einsum("bhsf,hfd->bhsd", centered, head_weights)
+        + y_means[None, :, None, :]
     )
 
 

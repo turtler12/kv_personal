@@ -226,8 +226,14 @@ def test_packed_mapper_matches_centered_bfloat16_runtime_and_reuses_parameters()
         for tensor in (
             layer.key_weights,
             layer.key_bias,
+            layer.key_head_weights,
+            layer.key_x_means,
+            layer.key_y_means,
             layer.value_weights,
             layer.value_bias,
+            layer.value_head_weights,
+            layer.value_x_means,
+            layer.value_y_means,
         )
     )
     actual = map_source_cache_to_target_cache_packed(source_cache, packed)
@@ -242,18 +248,24 @@ def test_packed_mapper_matches_centered_bfloat16_runtime_and_reuses_parameters()
         for tensor in (
             layer.key_weights,
             layer.key_bias,
+            layer.key_head_weights,
+            layer.key_x_means,
+            layer.key_y_means,
             layer.value_weights,
             layer.value_bias,
+            layer.value_head_weights,
+            layer.value_x_means,
+            layer.value_y_means,
         )
     )
     for expected_layer, actual_layer, repeated_layer in zip(
         reference, actual, repeated, strict=True
     ):
         torch.testing.assert_close(
-            actual_layer.keys, expected_layer.keys, rtol=0.02, atol=0.01
+            actual_layer.keys, expected_layer.keys, rtol=0, atol=0
         )
         torch.testing.assert_close(
-            actual_layer.values, expected_layer.values, rtol=0.02, atol=0.01
+            actual_layer.values, expected_layer.values, rtol=0, atol=0
         )
         torch.testing.assert_close(
             repeated_layer.keys, actual_layer.keys, rtol=0, atol=0
