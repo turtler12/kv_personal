@@ -15,19 +15,17 @@ from router.research.real_kv_transfer.high_fidelity_value_mapper import (
 )
 
 
-def _gather_all_heads(source: torch.Tensor, indices: torch.Tensor) -> torch.Tensor:
-    """Return [target_layers, examples*sequence, k*heads*dim]."""
-    selected = source[indices.to(source.device)]  # target,k,batch,heads,seq,dim
-    target, k, batch, heads, sequence, dim = selected.shape
-    return selected.permute(0, 2, 4, 1, 3, 5).reshape(
-        target, batch * sequence, k * heads * dim
-    )
+def _gather_one_layer(source: torch.Tensor, indices: torch.Tensor) -> torch.Tensor:
+    """Return one target layer's design as [examples*sequence, k*heads*dim]."""
+    selected = source[indices.to(source.device)]  # k,batch,heads,seq,dim
+    k, batch, heads, sequence, dim = selected.shape
+    return selected.permute(1, 3, 0, 2, 4).reshape(batch * sequence, k * heads * dim)
 
 
-def _targets(target: torch.Tensor) -> torch.Tensor:
-    """Return [target_layers, examples*sequence, heads*dim]."""
-    layers, batch, heads, sequence, dim = target.shape
-    return target.permute(0, 1, 3, 2, 4).reshape(layers, batch * sequence, heads * dim)
+def _one_target(target: torch.Tensor) -> torch.Tensor:
+    """Return one target layer as [examples*sequence, heads*dim]."""
+    batch, heads, sequence, dim = target.shape
+    return target.permute(0, 2, 1, 3).reshape(batch * sequence, heads * dim)
 
 
 def fit_and_evaluate(
@@ -38,28 +36,39 @@ def fit_and_evaluate(
     *,
     regularization: float,
     source_indices: torch.Tensor,
+    device: torch.device,
 ) -> tuple[dict[str, object], dict[str, torch.Tensor]]:
-    train_x = _gather_all_heads(train_source, source_indices).float()
-    train_y = _targets(train_target).float()
-    eval_x = _gather_all_heads(eval_source, source_indices).float()
-    eval_y = _targets(eval_target).float()
-    layers, _, features = train_x.shape
-    outputs = train_y.shape[-1]
-    weights = torch.empty(layers, features, outputs, device=train_x.device)
-    x_mean = train_x.mean(1)
-    x_std = train_x.std(1, unbiased=False).clamp_min(1e-6)
-    y_mean = train_y.mean(1)
+    layers = train_target.shape[0]
+    features = source_indices.shape[1] * train_source.shape[2] * train_source.shape[4]
+    outputs = train_target.shape[2] * train_target.shape[4]
+    weights = torch.empty(layers, features, outputs)
+    x_mean = torch.empty(layers, features)
+    x_std = torch.empty(layers, features)
+    y_mean = torch.empty(layers, outputs)
     layer_metrics = []
     for layer in range(layers):
-        x = (train_x[layer] - x_mean[layer]) / x_std[layer]
-        y = train_y[layer] - y_mean[layer]
+        train_x = _gather_one_layer(train_source, source_indices[layer]).to(
+            device=device, dtype=torch.float32
+        )
+        train_y = _one_target(train_target[layer]).to(
+            device=device, dtype=torch.float32
+        )
+        eval_x = _gather_one_layer(eval_source, source_indices[layer]).to(
+            device=device, dtype=torch.float32
+        )
+        eval_y = _one_target(eval_target[layer]).to(device=device, dtype=torch.float32)
+        layer_x_mean = train_x.mean(0)
+        layer_x_std = train_x.std(0, unbiased=False).clamp_min(1e-6)
+        layer_y_mean = train_y.mean(0)
+        x = (train_x - layer_x_mean) / layer_x_std
+        y = train_y - layer_y_mean
         covariance = x.T @ x
         covariance.diagonal().add_(regularization)
-        weights[layer] = torch.linalg.solve(covariance, x.T @ y)
-        prediction = ((eval_x[layer] - x_mean[layer]) / x_std[layer]) @ weights[
-            layer
-        ] + y_mean[layer]
-        target = eval_y[layer]
+        layer_weights = torch.linalg.solve(covariance, x.T @ y)
+        prediction = (
+            (eval_x - layer_x_mean) / layer_x_std
+        ) @ layer_weights + layer_y_mean
+        target = eval_y
         vectors = prediction.reshape(-1, eval_target.shape[2], eval_target.shape[4])
         target_vectors = target.reshape_as(vectors)
         cosine = F.cosine_similarity(vectors, target_vectors, dim=-1)
@@ -72,6 +81,10 @@ def fit_and_evaluate(
                 "nrmse": float(rmse / scale),
             }
         )
+        weights[layer].copy_(layer_weights.cpu())
+        x_mean[layer].copy_(layer_x_mean.cpu())
+        x_std[layer].copy_(layer_x_std.cpu())
+        y_mean[layer].copy_(layer_y_mean.cpu())
         print(
             "JCODE_PROGRESS "
             + json.dumps(
@@ -95,10 +108,10 @@ def fit_and_evaluate(
         },
     }
     tensors = {
-        "weights": weights.cpu().contiguous(),
-        "x_mean": x_mean.cpu().contiguous(),
-        "x_std": x_std.cpu().contiguous(),
-        "y_mean": y_mean.cpu().contiguous(),
+        "weights": weights.contiguous(),
+        "x_mean": x_mean.contiguous(),
+        "x_std": x_std.contiguous(),
+        "y_mean": y_mean.contiguous(),
         "source_indices": source_indices.cpu().contiguous(),
     }
     return result, tensors
@@ -116,10 +129,10 @@ def main() -> int:
     parser.add_argument("--checkpoint", type=Path, required=True)
     args = parser.parse_args()
     device = torch.device(args.device)
-    train_source = load_file(args.train_source)["values"].to(device)
-    train_target = load_file(args.train_target)["values"].to(device)
-    eval_source = load_file(args.eval_source)["values"].to(device)
-    eval_target = load_file(args.eval_target)["values"].to(device)
+    train_source = load_file(args.train_source)["values"]
+    train_target = load_file(args.train_target)["values"]
+    eval_source = load_file(args.eval_source)["values"]
+    eval_target = load_file(args.eval_target)["values"]
     indices = nearest_normalized_depth_indices(
         train_source.shape[0], train_target.shape[0], args.k
     )
@@ -130,6 +143,7 @@ def main() -> int:
         eval_target,
         regularization=args.regularization,
         source_indices=indices,
+        device=device,
     )
     args.checkpoint.parent.mkdir(parents=True, exist_ok=True)
     save_file(
