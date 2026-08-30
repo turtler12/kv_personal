@@ -34,7 +34,8 @@
       }
     },
     "fp8_calibration": {
-      "remote_artifact": "results/kv-transfer-speculative-20260830/high-fidelity-fp8-direct/calibration.safetensors",
+      "bundled_artifact": "calibration.safetensors",
+      "source_remote_artifact": "results/kv-transfer-speculative-20260830/high-fidelity-fp8-direct/calibration.safetensors",
       "sha256": "8c42bbc709273e6a5dbcb6fb6735030c9046f8cc593525e339148db9ae114cf6"
     }
   },
