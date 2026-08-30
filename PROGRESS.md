@@ -494,3 +494,13 @@ The full public pipeline (`doctor → stage0 → smoke → controls → capture`
 A cross-head linear ridge baseline with normalized-depth source layers improved from **0.5129** cosine on the 24/8 split to **0.6122** on the 224/32 split. Reusing only source-layer identities selected on the disjoint earlier campaign improved k=1 to **0.6343**. Increasing selected source layers gave **0.6691** at k=2 and **0.6871** at k=4; k=4 NRMSE was **0.6970** and its weakest layer cosine was **0.5596**.
 
 This confirms that data scale, cross-head features, and layer selection all help, but linear reconstruction remains far below 0.90. The next branches are (1) a low-rank nonlinear cross-head mapper on this larger split and (2) the architecture-closer Qwen3-14B→32B pair if 8B information remains insufficient.
+
+### 2026-08-30 14:24 PDT: 14B architecture control helps modestly; nonlinear sweep launched
+
+The full public Qwen3-14B→32B capture and fit path now passes after adding the pinned 14B geometry to the checkpoint registry. The source checkpoint has 40 layers, eight KV heads, 128-dimensional heads, and the same tokenizer family as the 64-layer 32B target. It captured 3.36 GB of source values with 27.67 GiB peak VRAM; the target capture remained 4.30 GB with 61.23 GiB peak VRAM. The packed split is the same 224-train/32-held-out prompt split used for 8B.
+
+On the leak-free per-vector metric, normalized-depth cross-head ridge reached **0.6334** cosine at k=1 and **0.7020** at k=4; k=4 NRMSE was **0.6775** and its weakest target layer cosine was **0.5365**. This is only +0.0149 aggregate cosine over the best 8B k=4 result, so source scale and closer hidden geometry do not by themselves close the 0.90 gap.
+
+The production pipeline's own layer-selection fits also completed for both pairs. On its selection set, 8B selected k=4 with mean attention-output cosine 0.6571 and prefix NLL 2.4648; 14B selected k=1 with attention-output cosine 0.7482 and prefix NLL 2.5372. These fits used the full campaign capture and are therefore diagnostics, not held-out value-cache acceptance evidence.
+
+The next controlled experiment is running concurrently on both H100s: a target-layer-specific cross-head SiLU residual mapper with four source layers and rank 64. The 8B run uses source-layer identities selected on the earlier disjoint campaign; the 14B run uses normalized-depth layers to avoid selecting on the held-out vectors. Both train only on the 224 training prompts and early-stop on the 32 held-out prompts. Promotion still requires held-out cosine above 0.90 before any autoregressive token-agreement claim.
