@@ -6,6 +6,11 @@ import random
 import statistics
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "raw"
 VALIDATION = RAW / "ridge-arms/normalized-k2-ridge-10-train0-319-eval320-383.json"
@@ -60,30 +65,27 @@ def paired_quality(rows: list[dict[str, object]]) -> dict[str, object]:
     }
 
 
-def svg_bar(path: Path, title: str, labels: list[str], values: list[float], suffix: str) -> None:
+def png_bar(path: Path, title: str, labels: list[str], values: list[float], suffix: str) -> None:
     colors = ["#8a94a6", "#1f77b4", "#2ca02c"]
-    width, height = 800, 500
-    plot_top, plot_bottom = 80, 410
-    bar_width = 150
-    gap = 70
-    start = (width - (len(values) * bar_width + (len(values) - 1) * gap)) / 2
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
-        '<rect width="100%" height="100%" fill="white"/>',
-        f'<text x="400" y="38" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="bold">{title}</text>',
-        f'<line x1="70" y1="{plot_bottom}" x2="760" y2="{plot_bottom}" stroke="#333"/>',
-    ]
-    for index, (label, value) in enumerate(zip(labels, values, strict=True)):
-        x = start + index * (bar_width + gap)
-        bar_height = value * (plot_bottom - plot_top)
-        y = plot_bottom - bar_height
-        parts += [
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_width}" height="{bar_height:.1f}" rx="4" fill="{colors[index]}"/>',
-            f'<text x="{x + bar_width / 2:.1f}" y="{y - 12:.1f}" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold">{value * 100:.1f}{suffix}</text>',
-            f'<text x="{x + bar_width / 2:.1f}" y="445" text-anchor="middle" font-family="sans-serif" font-size="17">{label}</text>',
-        ]
-    parts.append("</svg>\n")
-    path.write_text("\n".join(parts))
+    figure, axis = plt.subplots(figsize=(8, 5), dpi=160)
+    bars = axis.bar(labels, values, color=colors[: len(values)], width=0.62)
+    axis.set_ylim(0, max(values) * 1.18)
+    axis.set_title(title, fontsize=16, fontweight="bold", pad=16)
+    axis.grid(axis="y", alpha=0.25)
+    axis.set_axisbelow(True)
+    for bar, value in zip(bars, values, strict=True):
+        axis.text(
+            bar.get_x() + bar.get_width() / 2,
+            value + max(values) * 0.025,
+            f"{value * 100:.1f}{suffix}",
+            ha="center",
+            va="bottom",
+            fontsize=12,
+            fontweight="bold",
+        )
+    figure.tight_layout()
+    figure.savefig(path, format="png")
+    plt.close(figure)
 
 
 source = json.loads((RAW / "source-70b-openbookqa-dev.json").read_text())
@@ -155,15 +157,15 @@ summary = {
     },
 }
 (ROOT / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-svg_bar(
-    ROOT / "heldout_quality.svg",
+png_bar(
+    ROOT / "heldout_quality.png",
     "Untouched VoiceBench OpenBookQA audio quality (n=71)",
     ["Native 8B", "70B→8B KV", "Native 70B"],
     [quality["native_accuracy"], quality["transfer_accuracy"], quality["source_70b_accuracy"]],
     "%",
 )
-svg_bar(
-    ROOT / "decode_throughput.svg",
+png_bar(
+    ROOT / "decode_throughput.png",
     "8B decoder throughput relative to native (12 × 128 tokens)",
     ["Native 8B", "70B→8B KV"],
     [1.0, tps["transferred_over_native_ratio"]],
