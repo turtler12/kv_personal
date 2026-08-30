@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import types
+import json
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -81,9 +82,96 @@ class FakeProcessor:
 
 def test_checkpoint_constants_are_frozen_and_architecture_is_explicit() -> None:
     assert subject.SOURCE_CHECKPOINT.model_id == "fixie-ai/ultravox-v0_5-llama-3_3-70b"
+    assert subject.SOURCE_CHECKPOINT.revision == "adbc4202680235e7d9b7666a5a6de3e666c36eec"
+    assert subject.TARGET_CHECKPOINT == subject.Checkpoint(
+        "fixie-ai/ultravox-v0_5-llama-3_1-8b",
+        "94aa77f70ca548e669ea61f737e159b2fddbb7f7",
+    )
     assert (subject.SOURCE_LAYERS, subject.TARGET_LAYERS, subject.KV_HEADS, subject.HEAD_DIM) == (80, 32, 8, 128)
     with pytest.raises(FrozenInstanceError):
         subject.SOURCE_CHECKPOINT.revision = "moving"  # type: ignore[misc]
+
+
+def test_materialize_patched_wrapper_does_not_mutate_snapshot(tmp_path: object) -> None:
+    root = tmp_path  # pytest's fake filesystem fixture is sufficient; no model is loaded.
+    wrapper = root / "wrapper"  # type: ignore[operator]
+    wrapper.mkdir()
+    original = {"text_model_id": "remote/backbone", "auto_map": {"AutoModel": "model.X"}}
+    (wrapper / "config.json").write_text(json.dumps(original))
+    (wrapper / "model.py").write_text("# fake remote code\n")
+    backbone = root / "backbone"  # type: ignore[operator]
+    backbone.mkdir()
+
+    patched = subject.materialize_patched_wrapper_config(wrapper, backbone, output_dir=root / "patched")  # type: ignore[operator]
+
+    assert json.loads((wrapper / "config.json").read_text()) == original
+    patched_config = json.loads((patched / "config.json").read_text())
+    assert patched_config["text_model_id"] == str(backbone.resolve())
+    assert (patched / "model.py").is_file()
+
+
+def test_load_ultravox_checkpoint_is_single_pinned_fake_load(tmp_path: object) -> None:
+    root = tmp_path
+    wrapper = root / "downloaded"  # type: ignore[operator]
+    wrapper.mkdir()
+    (wrapper / "config.json").write_text('{"text_model_id": "remote"}')
+    backbone = root / "backbone"  # type: ignore[operator]
+    backbone.mkdir()
+    download_calls: list[dict[str, object]] = []
+    model_calls: list[tuple[str, dict[str, object]]] = []
+    processor_calls: list[tuple[str, dict[str, object]]] = []
+
+    class AutoModel:
+        @staticmethod
+        def from_pretrained(path: str, **kwargs: object) -> FakeModel:
+            model_calls.append((path, kwargs))
+            return FakeModel(80, nested=True)
+
+    class AutoProcessor:
+        @staticmethod
+        def from_pretrained(path: str, **kwargs: object) -> FakeProcessor:
+            processor_calls.append((path, kwargs))
+            return FakeProcessor()
+
+    loaded = subject.load_ultravox_checkpoint(
+        "source",
+        subject.SOURCE_CHECKPOINT,
+        subject.SOURCE_CHECKPOINT.model_id,
+        backbone_path=backbone,
+        device_map="auto",
+        max_memory={0: "40GiB"},
+        model_auto_class=AutoModel,
+        processor_auto_class=AutoProcessor,
+        snapshot_download=lambda **kwargs: download_calls.append(kwargs) or str(wrapper),
+    )
+
+    assert loaded.role == "source"
+    assert download_calls == [{"repo_id": subject.SOURCE_CHECKPOINT.model_id, "revision": subject.SOURCE_CHECKPOINT.revision}]
+    assert len(model_calls) == len(processor_calls) == 1
+    assert model_calls[0][1]["device_map"] == "auto"
+    assert model_calls[0][1]["max_memory"] == {0: "40GiB"}
+    assert json.loads((loaded.patched_wrapper_path / "config.json").read_text())["text_model_id"] == str(backbone.resolve())
+
+
+def test_load_ultravox_checkpoint_accepts_already_patched_local_wrapper(tmp_path: object) -> None:
+    patched = tmp_path / "patched"  # type: ignore[operator]
+    patched.mkdir()
+    (patched / "config.json").write_text('{"text_model_id": "/pinned/backbone"}')
+    calls: list[str] = []
+
+    class Auto:
+        @staticmethod
+        def from_pretrained(path: str, **kwargs: object) -> object:
+            calls.append(path)
+            return FakeModel(32) if "torch_dtype" in kwargs else FakeProcessor()
+
+    loaded = subject.load_ultravox_checkpoint(
+        "target", subject.TARGET_CHECKPOINT, patched,
+        local_patched_wrapper=patched, backbone_path="/unused",
+        model_auto_class=Auto, processor_auto_class=Auto,
+    )
+    assert loaded.patched_wrapper_path == patched.resolve()
+    assert calls == [str(patched.resolve()), str(patched.resolve())]
 
 
 def test_load_runtime_uses_auto_classes_remote_code_and_nested_config() -> None:
@@ -153,6 +241,39 @@ def test_conversion_reuses_adapter_and_requires_32_layers(monkeypatch: pytest.Mo
     assert captured == [mapped]
     with pytest.raises(ValueError, match="32 target layers"):
         subject.convert_to_target_cache(source_cache, lambda cache: mapped[:-1])
+
+
+def test_conversion_forwards_nested_rotary_adapters(monkeypatch: pytest.MonkeyPatch) -> None:
+    from router.research.real_kv_transfer import mapper as mapper_module
+
+    rotary = object()
+    nested = types.SimpleNamespace(
+        model=types.SimpleNamespace(
+            language_model=types.SimpleNamespace(
+                model=types.SimpleNamespace(rotary_emb=rotary)
+            )
+        )
+    )
+    assert subject.language_model_rotary_adapter(nested) is rotary
+
+    captured: dict[str, object] = {}
+    mapped = tuple((f"k{i}", f"v{i}") for i in range(32))
+
+    def fake_map(cache: object, artifact: object, **kwargs: object) -> object:
+        captured.update(kwargs)
+        return mapped
+
+    monkeypatch.setattr(mapper_module, "map_source_cache_to_target_cache", fake_map)
+    monkeypatch.setattr(subject, "create_dynamic_cache", FakeDynamicCache.from_legacy_cache)
+    artifact = object()
+    subject.convert_to_target_cache(
+        FakeDynamicCache((("k", "v"),)), artifact,
+        positions="positions", source_rotary_adapter="source-rope",
+        target_rotary_adapter="target-rope",
+    )
+    assert captured == {
+        "positions": "positions", "source_rope": "source-rope", "target_rope": "target-rope"
+    }
 
 
 def test_target_boundary_decode_passes_no_audio_inputs() -> None:

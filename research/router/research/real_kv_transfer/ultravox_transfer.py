@@ -11,9 +11,13 @@ the Ultravox audio tower again.
 from __future__ import annotations
 
 import time
+import json
+import shutil
+import tempfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from importlib import import_module
+from pathlib import Path
 from typing import Any
 
 from .cache_adapter import create_dynamic_cache, slice_cache, to_legacy_cache
@@ -27,8 +31,14 @@ class Checkpoint:
 
 # Revisions are intentionally explicit and immutable. Replace them only after
 # validating a new campaign, rather than silently following a moving branch.
-SOURCE_CHECKPOINT = Checkpoint("fixie-ai/ultravox-v0_5-llama-3_3-70b", "main")
-TARGET_CHECKPOINT = Checkpoint("meta-llama/Llama-3.1-8B-Instruct", "main")
+SOURCE_CHECKPOINT = Checkpoint(
+    "fixie-ai/ultravox-v0_5-llama-3_3-70b",
+    "adbc4202680235e7d9b7666a5a6de3e666c36eec",
+)
+TARGET_CHECKPOINT = Checkpoint(
+    "fixie-ai/ultravox-v0_5-llama-3_1-8b",
+    "94aa77f70ca548e669ea61f737e159b2fddbb7f7",
+)
 SOURCE_LAYERS = 80
 TARGET_LAYERS = 32
 KV_HEADS = 8
@@ -41,6 +51,22 @@ class LoadedRuntime:
     target_model: Any
     processor: Any
     target_tokenizer: Any | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedCheckpoint:
+    """One independently loaded Ultravox checkpoint.
+
+    Keeping this separate from ``LoadedRuntime`` lets callers prefill with the
+    70B source, release it, and only then load the 8B target.
+    """
+
+    role: str
+    checkpoint: Checkpoint
+    model: Any
+    processor: Any
+    wrapper_path: Path
+    patched_wrapper_path: Path
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +117,86 @@ def load_runtime(
     validate_architectures(source, target)
     assert_tokenizer_identity(processor.tokenizer, target_processor.tokenizer)
     return LoadedRuntime(source, target, processor, target_processor.tokenizer)
+
+
+def materialize_patched_wrapper_config(
+    wrapper_path: str | Path,
+    backbone_path: str | Path,
+    *,
+    output_dir: str | Path | None = None,
+) -> Path:
+    """Copy an Ultravox wrapper snapshot and pin its dynamic text model locally.
+
+    The downloaded snapshot is never edited.  The returned directory owns a
+    copied ``config.json`` whose ``text_model_id`` points at ``backbone_path``.
+    """
+
+    source = Path(wrapper_path).expanduser().resolve()
+    config_path = source / "config.json"
+    if not config_path.is_file():
+        raise FileNotFoundError(f"Ultravox wrapper config not found: {config_path}")
+    destination = (
+        Path(output_dir).expanduser().resolve()
+        if output_dir is not None
+        else Path(tempfile.mkdtemp(prefix="ultravox-wrapper-"))
+    )
+    if destination.exists() and any(destination.iterdir()):
+        raise FileExistsError(f"patched wrapper destination is not empty: {destination}")
+    shutil.copytree(source, destination, dirs_exist_ok=True)
+    copied_config = destination / "config.json"
+    config = json.loads(copied_config.read_text())
+    config["text_model_id"] = str(Path(backbone_path).expanduser().resolve())
+    copied_config.write_text(json.dumps(config, indent=2, sort_keys=True) + "\n")
+    return destination
+
+
+def load_ultravox_checkpoint(
+    role: str,
+    checkpoint: Checkpoint,
+    wrapper_path_or_id: str | Path,
+    *,
+    local_patched_wrapper: str | Path | None = None,
+    backbone_path: str | Path,
+    device_map: Any = None,
+    max_memory: Mapping[Any, Any] | None = None,
+    torch_dtype: Any = "auto",
+    model_auto_class: Any | None = None,
+    processor_auto_class: Any | None = None,
+    snapshot_download: Callable[..., str] | None = None,
+) -> LoadedCheckpoint:
+    """Load exactly one pinned Ultravox wrapper for sequential source/target use."""
+
+    if role not in {"source", "target"}:
+        raise ValueError("role must be 'source' or 'target'")
+    if checkpoint != (SOURCE_CHECKPOINT if role == "source" else TARGET_CHECKPOINT):
+        raise ValueError(f"{role} checkpoint must use the pinned model id and revision")
+
+    wrapper = Path(wrapper_path_or_id).expanduser()
+    if not wrapper.is_dir():
+        downloader = snapshot_download
+        if downloader is None:
+            downloader = import_module("huggingface_hub").snapshot_download
+        wrapper = Path(downloader(repo_id=str(wrapper_path_or_id), revision=checkpoint.revision))
+    wrapper = wrapper.resolve()
+    patched = (
+        Path(local_patched_wrapper).expanduser().resolve()
+        if local_patched_wrapper is not None
+        else materialize_patched_wrapper_config(wrapper, backbone_path)
+    )
+
+    transformers = None
+    if model_auto_class is None or processor_auto_class is None:
+        transformers = import_module("transformers")
+    model_cls = model_auto_class or transformers.AutoModel
+    processor_cls = processor_auto_class or transformers.AutoProcessor
+    load_kwargs: dict[str, Any] = {"trust_remote_code": True, "torch_dtype": torch_dtype}
+    if device_map is not None:
+        load_kwargs["device_map"] = device_map
+    if max_memory is not None:
+        load_kwargs["max_memory"] = max_memory
+    model = model_cls.from_pretrained(str(patched), **load_kwargs).eval()
+    processor = processor_cls.from_pretrained(str(patched), trust_remote_code=True)
+    return LoadedCheckpoint(role, checkpoint, model, processor, wrapper, patched)
 
 
 def language_model_config(model: Any) -> Any:
@@ -172,19 +278,39 @@ def convert_to_target_cache(
     mapper: Any | Callable[[Any], Any],
     *,
     positions: Any | None = None,
+    source_rotary_adapter: Any | None = None,
+    target_rotary_adapter: Any | None = None,
 ) -> Any:
     """Map source layers and materialize a target ``DynamicCache``."""
 
     if not callable(mapper):
         from .mapper import map_source_cache_to_target_cache
 
-        mapped = map_source_cache_to_target_cache(source_cache, mapper, positions=positions)
+        mapped = map_source_cache_to_target_cache(
+            source_cache,
+            mapper,
+            positions=positions,
+            source_rope=source_rotary_adapter,
+            target_rope=target_rotary_adapter,
+        )
     else:
         mapped = mapper(source_cache)
     pairs = tuple((layer.keys, layer.values) if hasattr(layer, "keys") else (layer[0], layer[1]) for layer in mapped)
     if len(pairs) != TARGET_LAYERS:
         raise ValueError(f"mapped cache must contain {TARGET_LAYERS} target layers")
     return create_dynamic_cache(pairs)
+
+
+def language_model_rotary_adapter(model: Any) -> Any:
+    """Return Ultravox's nested ``model.language_model.model.rotary_emb``."""
+
+    current = model
+    for name in ("model", "language_model", "model", "rotary_emb"):
+        try:
+            current = getattr(current, name)
+        except AttributeError as error:
+            raise ValueError("model has no nested language-model rotary adapter") from error
+    return current
 
 
 def target_boundary_decode(target_model: Any, boundary_token_id: Any, target_cache: Any, prefix_length: int) -> Any:
