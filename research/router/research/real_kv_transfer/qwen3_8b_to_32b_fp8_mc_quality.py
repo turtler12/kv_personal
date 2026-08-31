@@ -40,6 +40,7 @@ DEFAULT_CONFIG = Path("configs/kv-transfer/qwen3-8b-to-32b-fp8.yaml")
 ARMS = ("native_8b", "mapped_32b_fp8", "native_32b_fp8")
 TASKS = ("hellaswag", "piqa")
 DatasetLoader = Callable[..., Iterable[Mapping[str, Any]]]
+ExclusionsByTask = Mapping[str, set[str] | frozenset[str]]
 
 
 def stable_sha256(value: Any) -> str:
@@ -47,6 +48,56 @@ def stable_sha256(value: Any) -> str:
         value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
     ).encode()
     return hashlib.sha256(encoded).hexdigest()
+
+
+def load_excluded_cases(
+    path: Path,
+) -> tuple[dict[str, frozenset[str]], dict[str, Any]]:
+    """Load task-scoped content hashes from a prior result or frozen-case file."""
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        raise ValueError(f"unable to read exclusion cases file {path}: {exc}") from exc
+    try:
+        document = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"invalid exclusion cases file {path}: expected JSON") from exc
+
+    if isinstance(document, list):
+        records = document
+    elif isinstance(document, dict) and isinstance(document.get("rows"), list):
+        records = document["rows"]
+    elif isinstance(document, dict) and isinstance(document.get("cases"), list):
+        records = document["cases"]
+    elif isinstance(document, dict) and "task" in document:
+        records = [document]
+    else:
+        raise ValueError(
+            f"invalid exclusion cases file {path}: expected cases, rows, or a case list"
+        )
+    if not records:
+        raise ValueError(f"invalid exclusion cases file {path}: no cases found")
+
+    by_task: dict[str, set[str]] = {task: set() for task in TASKS}
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            raise ValueError(f"invalid exclusion case at index {index}: expected object")
+        task = record.get("task")
+        content_hash = record.get("content_hash")
+        if task not in TASKS or not isinstance(content_hash, str) or not content_hash:
+            raise ValueError(
+                f"invalid exclusion case at index {index}: task/content_hash required"
+            )
+        by_task[str(task)].add(content_hash)
+
+    frozen = {task: frozenset(hashes) for task, hashes in by_task.items()}
+    provenance = {
+        "path": str(path),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "count": sum(len(hashes) for hashes in frozen.values()),
+        "count_by_task": {task: len(frozen[task]) for task in TASKS},
+    }
+    return frozen, provenance
 
 
 def _case_prompt(task: str, stem: str) -> str:
@@ -64,6 +115,7 @@ def freeze_task_cases(
     *,
     count: int,
     selection_namespace: str = "qwen3-8b-to-32b-fp8-full-choice",
+    exclude_content_hashes: set[str] | frozenset[str] | None = None,
 ) -> list[dict[str, Any]]:
     if task not in TASKS:
         raise ValueError(f"unsupported task: {task}")
@@ -79,6 +131,7 @@ def freeze_task_cases(
         id_key=pin.id_key,
         namespace=f"{selection_namespace}-{task}-v1",
         metadata_keys=metadata_keys,
+        exclude_content_hashes=exclude_content_hashes,
     )
     output: list[dict[str, Any]] = []
     for sample in selected.samples:
@@ -120,6 +173,7 @@ def freeze_cases(
     piqa_examples: int | None = None,
     selection_namespace: str = "qwen3-8b-to-32b-fp8-full-choice",
     dataset_loader: DatasetLoader | None = None,
+    exclude_content_hashes_by_task: ExclusionsByTask | None = None,
 ) -> list[dict[str, Any]]:
     if dataset_loader is None:
         from datasets import load_dataset  # type: ignore
@@ -146,6 +200,7 @@ def freeze_cases(
                 rows,
                 count=int(count),
                 selection_namespace=selection_namespace,
+                exclude_content_hashes=(exclude_content_hashes_by_task or {}).get(task),
             )
         )
     validate_cases(cases)
@@ -356,11 +411,17 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
     validate_args(args)
     cfg = load_config(args.config)
+    exclude_cases_file = getattr(args, "exclude_cases_file", None)
+    exclusions: dict[str, frozenset[str]] | None = None
+    exclusion_provenance: dict[str, Any] | None = None
+    if exclude_cases_file is not None:
+        exclusions, exclusion_provenance = load_excluded_cases(exclude_cases_file)
     cases = freeze_cases(
         cfg,
         hellaswag_examples=args.hellaswag_examples,
         piqa_examples=args.piqa_examples,
         selection_namespace=args.selection_namespace,
+        exclude_content_hashes_by_task=exclusions,
     )
     kwargs: dict[str, Any] = {
         "torch_dtype": args.dtype,
@@ -526,6 +587,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "target_device": args.target_device,
         },
     }
+    if exclusion_provenance is not None:
+        payload["excluded_cases"] = exclusion_provenance
     atomic_write_json(args.output, payload)
     return payload
 
@@ -553,6 +616,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--mapper", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--exclude-cases-file",
+        type=Path,
+        default=None,
+        help="prior quality artifact or case JSON whose task cases must be excluded",
+    )
     parser.add_argument(
         "--mapping-mode", choices=("direct", "ridge", "blend"), default="ridge"
     )
