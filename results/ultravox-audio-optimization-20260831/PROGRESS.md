@@ -2,7 +2,7 @@
 
 **Started:** 2026-08-31 06:56 UTC  
 **Budget:** 10 hours on two NVIDIA H100 80GB GPUs  
-**Goal:** preserve large-model audio quality while decoding near the small model's speed, then reproduce the approach for two practical smaller-model pairs.
+**Goal:** preserve large-model audio quality while decoding near the small model's speed, then reproduce the approach for the practical official Ultravox v0.5 8B → 1B pair. If time remains, repeat the smaller-pair result on pinned v0.3 checkpoints as a robustness check.
 
 ## Rules
 
@@ -15,7 +15,7 @@
 
 ## Starting 70B → 8B result
 
-VoiceBench OpenBookQA untouched indices 384–454, 71 examples:
+VoiceBench OpenBookQA indices 384–454, 71 examples. These were untouched for the historical launch result but have since been reused, so they are now historical evidence rather than tonight's final set:
 
 | Arm | Accuracy | Audio + 128-token latency | Decode throughput |
 | --- | ---: | ---: | ---: |
@@ -25,32 +25,61 @@ VoiceBench OpenBookQA untouched indices 384–454, 71 examples:
 
 The current ridge map uses normalized-depth two-source-layer features, separate key/value affine maps, ridge λ=10, and 320 training samples. It recovers 12.7 accuracy points over native 8B while retaining 99.7% of native-8B decode throughput. The remaining quality gap is 8.5 points. The main latency penalty is transferred TTFT, not autoregressive decode.
 
+## Evaluation correction and frozen plan
+
+The audit found that OpenBookQA rows 384–454 were reused by NF4 optimization, latency work, public acceptance, and the intermediate-model comparison after the original result. They must not select or confirm new candidates. `EVALUATION_PLAN.json` was frozen at 07:05 UTC before downloading or inspecting the still-unused VoiceBench MMSU, BBH, and IFEval subsets. It defines:
+
+- OpenBookQA 0–319 for training and 320–383 for reusable selection.
+- OpenBookQA 384–454 as burned historical evidence.
+- A deterministic, one-shot 64-row sample from each of MMSU, BBH, and IFEval for overnight confirmation after candidates are frozen.
+- Full provenance, per-example rows, paired bootstrap deltas, Wilson intervals, and 16/64/128/256-token latency measurements.
+- An explicit caveat that the 192-row nightly confirmation does not replace the preregistered full final evaluation.
+
+The apparent 54/64 versus 56/64 ridge discrepancy was rechecked directly on the H100 host. The canonical BF16 ridge artifact is 56/64. The NF4-unaware runtime collapses to 30/64, while the separately fitted NF4-aware mapper restores 56/64. The reconstruction-residual validator also recomputes ridge at 56/64. The prior 54/64 report is not supported by the canonical artifacts and will not be used.
+
 ## Candidate smaller-model work
 
-Existing same-family Ultravox v0.5 infrastructure supports 8B → 1B and 70B → 1B, including native 1B benchmarking, cache capture, ridge fitting, a leakage-safe nonlinear residual trainer, and 1B-draft/8B-verifier speculation. Final pair selection will follow compatibility and deployment relevance review rather than convenience alone.
+The primary practical pair is official Ultravox v0.5 Llama 3.1 8B → v0.5 Llama 3.2 1B. It uses compatible tokenization and KV geometry and fits easily on the two H100s. Existing selection evidence is weak but gives a clear optimization baseline:
+
+| 8B → 1B arm | OpenBookQA selection accuracy |
+| --- | ---: |
+| Native 1B | 17/64 (26.6%) |
+| Best direct ridge, K=4 λ=10 | 22/64 (34.4%) |
+| Native 8B source | 48/64 (75.0%) |
+
+Direct 70B → 1B reached only 19/64. Manual 1B-draft/8B-verifier speculation accepted 64% of proposed tokens but delivered 38.5 tok/s versus native 8B's 60.8 tok/s, so it was 1.58× slower and is not being rerun unchanged. The highest-information remaining smaller-pair experiment is supervised nonlinear residual training on the fixed development split.
 
 ## Experiment queue
 
-1. Audit current mapper and residual artifacts, then rank quality bottlenecks.
-2. Screen 70B → 8B mapper improvements on selection data: layer neighborhoods, K/V-specific regularization, residual rank/gating, token weighting, and boundary repair.
-3. Promote the best 70B → 8B candidate to the untouched final set once.
-4. Train and evaluate practical smaller pair A.
-5. Train and evaluate practical smaller pair B.
-6. Run paired quality, latency, and robustness confirmation for finalists.
+1. Capture four frozen 70B teacher steps for development rows 0–383.
+2. Train two NF4-aware 70B → 8B teacher-KL residuals: the registered scale/anchor and a conservative high-anchor variant.
+3. In parallel on the next GPU wave, train rank-8 and rank-32 8B → 1B supervised residuals.
+4. Select at most one candidate for each pair using OpenBookQA 320–383.
+5. Run the frozen one-shot nightly final and multi-length latency only for promoted candidates.
+6. If time remains, test fused/batched mapping and the pinned v0.3 8B → 1B replication.
 
 ## Live log
 
 - **06:56 UTC:** Campaign initialized. A pre-existing two-GPU Qwen speculative-decoding job (PID 266679) currently owns both H100s, using about 21.4 GiB and 44.2 GiB. It is unrelated to this audio campaign and will not be interrupted. CPU-side audit and experiment preparation continue while the audio jobs queue.
 - **06:58 UTC:** Confirmed the frozen 70B → 8B baseline and found reusable same-family 8B → 1B and 70B → 1B capture, ridge, residual, native, and speculative tooling.
+- **07:01 UTC:** Four independent read-only audits completed. They verified model pins and artifact hashes, identified the burned OpenBookQA final set, ranked bounded experiments, and recommended the v0.5 8B → 1B pair. Twenty-five CPU-only protocol tests passed in the methodology audit.
+- **07:03 UTC:** Re-ran the focused residual suite in the repository environment: 16/16 tests passed. Added an explicit `--source-cache-dir` option so NF4-aware residual training uses NF4 captures rather than silently training on BF16 source caches; the expanded suite is 17/17 and Ruff passes. Commit `63343ea`.
+- **07:04 UTC:** The unrelated two-GPU job is still active as PID 267493, using 23.9 GiB on GPU 0 and 51.9 GiB on GPU 1. It remains untouched. Prepared a durable driver that waits for zero compute PIDs before claiming both H100s, then runs the teacher capture and two parallel experiment waves.
+- **07:05 UTC:** Froze `EVALUATION_PLAN.json` before opening the prospective VoiceBench subsets.
+- **07:07 UTC:** Synchronized the exact scripts and manifests to the H100 host, verified all four development cache inventories, matched local/remote SHA256 values, and passed the remote CLI smoke test. Launched durable driver PID 268928. It is safely queued behind unrelated compute PID 268497 and will begin teacher capture only when both GPUs have no compute owners.
 
 ## Current lessons
 
 - The existing large-to-small audio transfer already achieves the primary decode-speed goal. Quality and TTFT are the optimization targets.
 - Repeatedly tuning against the 71-example untouched set would invalidate the result. Screens must use the existing development/selection split or a newly frozen tuning split.
 - Smaller-pair work should reuse compatible tokenizers, RoPE handling, and same-family Ultravox checkpoints whenever possible.
+- NF4 distribution shift is material: applying the BF16 mapper in an NF4 source runtime scored 30/64, while the NF4-aware fit restored 56/64. Residual training must therefore consume the NF4 source-cache captures explicitly.
+- Lower cache reconstruction error did not imply better task quality: the prior rank-4-key/rank-64-value reconstruction residual reduced MSE but fell from ridge 56/64 to 55/64. Teacher-logit or task-level objectives are required.
+- A 1B draft does not automatically accelerate an 8B verifier. The measured speculative path was slower than native 8B and should remain stopped unless a new acceptance/overlap design changes the bottleneck.
 
 ## Next experiments
 
-1. Wait for exclusive access to both GPUs without killing PID 266679.
-2. Inventory existing 70B → 8B nonlinear residual validation and reconstruction artifacts.
-3. Freeze promotion thresholds and launch the cheapest high-information mapper ablations first.
+1. Launch the durable queue behind PID 267493 and capture the frozen teacher trajectories when both H100s are free.
+2. Compare the two NF4-aware teacher-KL residuals against the exact 56/64 ridge baseline, including stability and KL, not cache MSE alone.
+3. Compare rank-8 and rank-32 8B → 1B residuals against 17/64 native 1B and 22/64 ridge.
+4. Freeze the winners, materialize the deterministic prospective sample IDs, and open the nightly final once.
