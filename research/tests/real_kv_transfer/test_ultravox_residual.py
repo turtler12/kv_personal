@@ -77,8 +77,15 @@ def test_module_execution_device_finds_nested_sequential_hook() -> None:
 def test_module_execution_device_rejects_unmanaged_meta_module() -> None:
     module = torch.nn.Linear(2, 2, device="meta")
 
-    with pytest.raises(RuntimeError, match="meta parameters"):
+    with pytest.raises(RuntimeError, match="only meta tensors"):
         _module_execution_device(module)
+
+
+def test_module_execution_device_supports_parameterless_rotary_buffer() -> None:
+    module = torch.nn.Module()
+    module.register_buffer("inv_freq", torch.ones(2), persistent=False)
+
+    assert _module_execution_device(module) == torch.device("cpu")
 
 
 def test_registered_residual_is_exact_zero_gated_k4_v64() -> None:
