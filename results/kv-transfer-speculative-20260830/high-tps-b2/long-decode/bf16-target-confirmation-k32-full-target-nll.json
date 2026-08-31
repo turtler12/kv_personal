@@ -1,0 +1,229 @@
+{
+  "definition": "Mean per-token negative log likelihood of each saved continuation under the pinned native target; lower is better.",
+  "input": {
+    "path": "results/kv-transfer-speculative-20260830/high-tps-b2/long-decode/bf16-target-confirmation-k32-full.json",
+    "sha256": "a396e69b4276af5364b80433ef4b7eb83efe1436eec1d797f62f39f4b6474fa2"
+  },
+  "limitation": "Native-target likelihood is an objective model-relative proxy, not a human quality judgment.",
+  "prompts": {
+    "path": "results/kv-transfer-speculative-20260830/high-tps-b2/prompts/long-confirmation-8k-prompts.txt",
+    "sha256": "178d1bfdd09ff0f8a6746a3a3433438bcbd9ffec27648467b7fef1015188150b"
+  },
+  "rows": [
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 0,
+      "repetition": 0,
+      "target_nll": 0.6119330525398254,
+      "target_perplexity": 1.843992490150893,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 0,
+      "repetition": 0,
+      "target_nll": 0.3130238652229309,
+      "target_perplexity": 1.3675541676232443,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 0,
+      "repetition": 0,
+      "target_nll": 0.6133304834365845,
+      "target_perplexity": 1.8465711435553556,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 1,
+      "repetition": 0,
+      "target_nll": 0.5320537090301514,
+      "target_perplexity": 1.7024250065073714,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 1,
+      "repetition": 0,
+      "target_nll": 0.39825621247291565,
+      "target_perplexity": 1.4892255391895972,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 1,
+      "repetition": 0,
+      "target_nll": 0.4969780445098877,
+      "target_perplexity": 1.6437464290654091,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 2,
+      "repetition": 0,
+      "target_nll": 0.20742665231227875,
+      "target_perplexity": 1.2305074586532023,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 2,
+      "repetition": 0,
+      "target_nll": 0.11638590693473816,
+      "target_perplexity": 1.1234293276593608,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 2,
+      "repetition": 0,
+      "target_nll": 0.21249477565288544,
+      "target_perplexity": 1.236759652286686,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 3,
+      "repetition": 0,
+      "target_nll": 0.4734675884246826,
+      "target_perplexity": 1.605551944990233,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 3,
+      "repetition": 0,
+      "target_nll": 0.15210078656673431,
+      "target_perplexity": 1.1642775740584,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 3,
+      "repetition": 0,
+      "target_nll": 0.4522692561149597,
+      "target_perplexity": 1.5718751285935157,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 4,
+      "repetition": 0,
+      "target_nll": 0.19547566771507263,
+      "target_perplexity": 1.2158892081995745,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 4,
+      "repetition": 0,
+      "target_nll": 0.24473203718662262,
+      "target_perplexity": 1.2772790040684772,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 4,
+      "repetition": 0,
+      "target_nll": 0.19547566771507263,
+      "target_perplexity": 1.2158892081995745,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 5,
+      "repetition": 0,
+      "target_nll": 0.36470240354537964,
+      "target_perplexity": 1.4400853800698228,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 5,
+      "repetition": 0,
+      "target_nll": 0.2250211536884308,
+      "target_perplexity": 1.2523492077166132,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 5,
+      "repetition": 0,
+      "target_nll": 0.36470240354537964,
+      "target_perplexity": 1.4400853800698228,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 6,
+      "repetition": 0,
+      "target_nll": 0.4759240448474884,
+      "target_perplexity": 1.6095007614397625,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 6,
+      "repetition": 0,
+      "target_nll": 0.6699542999267578,
+      "target_perplexity": 1.954148013887932,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 6,
+      "repetition": 0,
+      "target_nll": 0.4318685233592987,
+      "target_perplexity": 1.5401326103872468,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 7,
+      "repetition": 0,
+      "target_nll": 0.5679766535758972,
+      "target_perplexity": 1.7646928517597997,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 7,
+      "repetition": 0,
+      "target_nll": 0.4813101887702942,
+      "target_perplexity": 1.6181931524048876,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 7,
+      "repetition": 0,
+      "target_nll": 0.5621985197067261,
+      "target_perplexity": 1.754525622318373,
+      "token_count": 256
+    }
+  ],
+  "schema_version": "kv-transfer-continuation-target-nll/v1",
+  "status": "complete",
+  "summary": {
+    "mapped_cache_approximate_speculative": {
+      "macro_mean_target_nll": 0.4161647092550993,
+      "macro_mean_target_perplexity": 1.5161355698663141,
+      "runs": 8
+    },
+    "native_draft_greedy": {
+      "macro_mean_target_nll": 0.428619971498847,
+      "macro_mean_target_perplexity": 1.5351375275161034,
+      "runs": 8
+    },
+    "native_target_greedy": {
+      "macro_mean_target_nll": 0.32509805634617805,
+      "macro_mean_target_perplexity": 1.3841663656228722,
+      "runs": 8
+    }
+  },
+  "target_model": {
+    "model_id": "Qwen/Qwen3-32B",
+    "revision": "9216db5781bf21249d130ec9da846c4624c16137"
+  }
+}
