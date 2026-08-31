@@ -78,4 +78,21 @@ Cached targets include Qwen3 0.6B, 4B, 8B, 8B-FP8, 14B, 14B-FP8, 32B, and 32B-AW
 - Preserved the pre-existing Ultravox live process.
 - Froze exact and approximate promotion gates above.
 - Started independent audits for public DFlash integration, baseline reproduction, and hybrid design.
-- Next action: create isolated remote DFlash environment and run a real Qwen3-8B smoke in remaining GPU memory.
+- The system Python environment failed because extensions built against NumPy 1.x were imported under NumPy 2.2.6. A first isolated environment also inherited the incompatible system packages.
+- Reused the repository's pinned `~/kv_cache/.venv-vllm` environment, bootstrapped its missing `pip`, and installed `dflash`, `datasets`, and `accelerate`. Validation reported Torch 2.13.0+cu130, Transformers 5.16.1, two visible GPUs, and a successful `DFlashDraftModel` import.
+
+### 2026-08-31 22:50–22:52 UTC: first real DFlash runs
+
+Public checkpoint: `z-lab/Qwen3-8B-DFlash-b16`. Target: `Qwen/Qwen3-8B`. Both runs used the Transformers DFlash benchmark on one H100 while the pre-existing Ultravox service remained resident, so absolute timings are potentially contended.
+
+| Configuration | Native target | DFlash | Speedup | Mean acceptance |
+|---|---:|---:|---:|---:|
+| GSM8K 2, 64 tokens, block 8, default reasoning | 38.62 tok/s | 42.89 tok/s | 1.11× | 2.30 |
+| GSM8K 4, 128 tokens, block 16, `--reasoning off` | 39.65 tok/s | 97.29 tok/s | **2.45×** | **6.47** |
+
+Observations:
+
+- Disabling Qwen3 reasoning was decisive: the measured speedup rose from 1.11× to 2.45× and average acceptance from 2.30 to 6.47. This is a required configuration control, not a minor prompt-format choice.
+- The 2.45× result is already substantially above the repository's 1.235× exact speculative speedup number, but it is a **separate compatible-Qwen3-8B frontier**. It does not yet beat the frozen Qwen3-8B→Qwen3-32B exact frontier on matched models and prompts.
+- The public benchmark does not provide repeated paired per-prompt measurements or verify emitted token IDs against native target outputs. The result is therefore promising smoke evidence, not a promoted claim.
+- Next: run the reusable matched harness over block sizes 1/4/8/12/16, record per-prompt exactness and repeated timing, then use the strongest configuration as the inner parallel drafter in an 8B→32B hierarchical or mapped-cache verifier.
