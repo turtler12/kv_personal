@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -123,3 +124,21 @@ def test_choice_tokens_require_unique_single_token_labels() -> None:
             return [ord(text)]
 
     assert trainer.choice_token_ids(Tokenizer()) == (65, 66, 67, 68)
+
+
+def test_transformers_activation_compatibility_restores_removed_alias() -> None:
+    gelu_tanh = object()
+    activations = SimpleNamespace(GELUTanh=gelu_tanh)
+
+    trainer.install_transformers_activation_compatibility(activations)
+
+    assert activations.PytorchGELUTanh is gelu_tanh
+
+
+def test_transformers_activation_compatibility_preserves_existing_alias() -> None:
+    existing = object()
+    activations = SimpleNamespace(GELUTanh=object(), PytorchGELUTanh=existing)
+
+    trainer.install_transformers_activation_compatibility(activations)
+
+    assert activations.PytorchGELUTanh is existing

@@ -188,6 +188,22 @@ def progress(percent: int, message: str) -> None:
     )
 
 
+def install_transformers_activation_compatibility(activations: Any | None = None) -> None:
+    """Restore the activation alias required by pinned AutoAWQ through PEFT.
+
+    The Ultravox remote module imports PEFT while Transformers checks its imports.
+    In the campaign environment, PEFT then imports AutoAWQ 0.2.9, whose import
+    still references the pre-4.57 ``PytorchGELUTanh`` name.  The implementation
+    is identical to Transformers' current ``GELUTanh`` class.
+    """
+
+    if activations is None:
+        import transformers.activations as activations
+
+    if not hasattr(activations, "PytorchGELUTanh"):
+        activations.PytorchGELUTanh = activations.GELUTanh
+
+
 def load_content_cache(path: Path, layer_count: int, device: str):
     import torch
     from safetensors.torch import load_file
@@ -487,6 +503,9 @@ def train(config: TrainingConfig) -> dict[str, Any]:
         SameLayerLowRankKVResidual,
     )
 
+    # Must run before loading the trust_remote_code Ultravox model. Its import
+    # chain reaches pinned AutoAWQ through PEFT even though this target is BF16.
+    install_transformers_activation_compatibility()
     config.validate()
     for path, description in (
         (config.model_path, "model"),
@@ -549,7 +568,7 @@ def train(config: TrainingConfig) -> dict[str, Any]:
         str(config.model_path),
         trust_remote_code=True,
         local_files_only=True,
-        torch_dtype=torch.bfloat16,
+        dtype=torch.bfloat16,
         device_map={"": config.device},
         attn_implementation="sdpa",
     ).eval()
