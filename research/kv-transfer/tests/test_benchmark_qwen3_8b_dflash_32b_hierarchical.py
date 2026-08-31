@@ -1,0 +1,237 @@
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).parents[1] / "benchmark_qwen3_8b_dflash_32b_hierarchical.py"
+SPEC = importlib.util.spec_from_file_location(
+    "benchmark_qwen3_8b_dflash_32b_hierarchical", SCRIPT
+)
+assert SPEC and SPEC.loader
+benchmark = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = benchmark
+SPEC.loader.exec_module(benchmark)
+
+DecodeState = benchmark.DecodeState
+VerificationBatch = benchmark.VerificationBatch
+
+
+class SequenceBackend:
+    """Mutable-cache CPU fake with predictions fixed by absolute position."""
+
+    def __init__(self, sequence: list[int]) -> None:
+        self.sequence = sequence
+        self.crop_history: list[tuple[int, int]] = []
+        self.verify_inputs: list[tuple[int, ...]] = []
+
+    def state(self, length: int) -> DecodeState:
+        return DecodeState(list(range(length)), self.sequence[length], length)
+
+    def verify(self, state: DecodeState, tokens: tuple[int, ...]) -> VerificationBatch:
+        self.verify_inputs.append(tuple(tokens))
+        predictions = tuple(
+            self.sequence[state.length + offset] for offset in range(len(tokens))
+        )
+        state.cache.extend(tokens)
+        length = state.length + len(tokens)
+        return VerificationBatch(
+            predictions=predictions,
+            state=DecodeState(state.cache, self.sequence[length], length),
+        )
+
+    def crop(self, state: DecodeState, length: int) -> DecodeState:
+        self.crop_history.append((len(state.cache), length))
+        del state.cache[length:]
+        return DecodeState(state.cache, self.sequence[length], length)
+
+
+class ContextSequenceBackend(SequenceBackend):
+    def verify_context(
+        self, state: DecodeState, tokens: tuple[int, ...]
+    ) -> benchmark.ContextBlock:
+        verification = self.verify(state, tokens)
+        # One CPU-only stand-in feature per consumed token.
+        return benchmark.ContextBlock(verification, list(tokens))
+
+
+class ScriptedDFlash:
+    def __init__(self, proposals: list[tuple[int, ...]]) -> None:
+        self.proposals = list(proposals)
+        self.propose_context_lengths: list[int] = []
+        self.crop_history: list[tuple[int, int]] = []
+
+    def propose(
+        self,
+        state: benchmark.DFlashState,
+        context_hidden: list[int],
+        anchor: int,
+        count: int,
+    ) -> benchmark.DFlashProposal:
+        self.propose_context_lengths.append(len(context_hidden))
+        tokens = self.proposals.pop(0)
+        assert len(tokens) == count
+        # Match the official cache shape: pending context followed by anchor/noise.
+        state.cache.extend(context_hidden)
+        state.cache.extend([anchor] + [-1] * count)
+        return benchmark.DFlashProposal(
+            tokens, benchmark.DFlashState(state.cache, len(state.cache))
+        )
+
+    def crop(
+        self, state: benchmark.DFlashState, length: int
+    ) -> benchmark.DFlashState:
+        self.crop_history.append((len(state.cache), length))
+        del state.cache[length:]
+        return benchmark.DFlashState(state.cache, length)
+
+
+def test_step_plan_reuses_exact_acceptance_and_excludes_pending_anchor() -> None:
+    corrected = benchmark.plan_greedy_step(
+        [10, 99, 98], [10, 20, 30], bonus_token=40
+    )
+    assert corrected == benchmark.StepPlan(
+        accepted_candidates=1,
+        accepted_dflash=0,
+        consumed_candidates=1,
+        new_tokens=(20,),
+        all_accepted=False,
+        correction=20,
+    )
+
+    full = benchmark.plan_greedy_step([20, 30], [20, 30], bonus_token=40)
+    assert full == benchmark.StepPlan(
+        accepted_candidates=2,
+        accepted_dflash=1,
+        consumed_candidates=2,
+        new_tokens=(30, 40),
+        all_accepted=True,
+        correction=None,
+    )
+
+    with pytest.raises(RuntimeError, match="anchor mismatch"):
+        benchmark.plan_greedy_step([10, 20], [11, 20], bonus_token=30)
+
+
+def test_target_correction_crops_8b_and_dflash_then_resynchronizes() -> None:
+    # Absolute target tokens after a two-token prompt are 10, 20, 30, 40.
+    target = SequenceBackend([0, 0, 10, 20, 30, 40, 50])
+    context = ContextSequenceBackend([0, 0, 70, 71, 72, 73, 74])
+    dflash = ScriptedDFlash([(99, 98), (30,)])
+
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(2),
+        initial_context_hidden=[100, 101],
+        dflash=dflash,
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(2),
+        max_new_tokens=4,
+        block_size=3,
+        parallel_verifiers=False,
+    )
+
+    assert result.token_ids == (10, 20, 30, 40)
+    assert result.dflash_proposed == 3
+    assert result.dflash_accepted == 1
+    assert result.correction_calls == 1
+    assert result.all_accepted_calls == 1
+    assert target.crop_history == [(5, 3)]
+    assert context.crop_history == [(5, 3)]
+    # Each DFlash block discards every noisy query position.  The second block
+    # first incorporates only the single native-8B hidden state accepted before
+    # the prior correction.
+    assert dflash.crop_history == [(5, 2), (5, 3)]
+    assert dflash.propose_context_lengths == [2, 1]
+
+    first, second = result.steps
+    assert first["correction_token_id"] == 20
+    assert first["accepted_dflash"] == 0
+    assert first["cache_lengths"] == {
+        "transient_dflash": 5,
+        "transient_native_8b": 5,
+        "transient_target_32b": 5,
+        "synchronized_dflash": 2,
+        "pending_8b_context": 1,
+        "synchronized_native_8b": 3,
+        "synchronized_target_32b": 3,
+    }
+    assert second["all_accepted"] is True
+    assert second["new_token_ids"] == [30, 40]
+
+
+def test_repeated_corrections_and_authoritative_tail_remain_exact() -> None:
+    target = SequenceBackend([0, 10, 20, 30, 40, 50])
+    context = ContextSequenceBackend([0, 91, 92, 93, 94, 95])
+    dflash = ScriptedDFlash([(99, 98), (88,)])
+
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=dflash,
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=4,
+        block_size=3,
+    )
+
+    assert result.token_ids == (10, 20, 30, 40)
+    assert result.correction_calls == 2
+    assert [step["kind"] for step in result.steps] == [
+        "dflash_block",
+        "dflash_block",
+        "authoritative_tail",
+    ]
+    assert target.crop_history == [(4, 2), (4, 3)]
+    assert context.crop_history == [(4, 2), (4, 3)]
+    assert dflash.crop_history == [(4, 1), (4, 2)]
+
+
+def test_stop_token_and_max_one_need_no_speculative_forward() -> None:
+    target = SequenceBackend([0, 10, 20])
+    context = ContextSequenceBackend([0, 70, 71])
+    dflash = ScriptedDFlash([])
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=dflash,
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=1,
+        block_size=2,
+        stop_token_ids=[10],
+    )
+    assert result.token_ids == (10,)
+    assert result.steps == []
+    assert result.target_forward_calls == 0
+
+
+def test_cli_pins_public_models_and_comparison_is_json_ready(tmp_path: Path) -> None:
+    args = benchmark.build_parser().parse_args(["--output", str(tmp_path / "out.json")])
+    assert (args.context_model, args.context_revision) == (
+        "Qwen/Qwen3-8B",
+        "b968826d9c46dd6066d109eabc6255188de91218",
+    )
+    assert (args.draft_model, args.draft_revision) == (
+        "z-lab/Qwen3-8B-DFlash-b16",
+        "9b41424b7109f9c5413454f481b09a82b85333f4",
+    )
+    assert (args.target_model, args.target_revision) == (
+        "Qwen/Qwen3-32B",
+        "9216db5781bf21249d130ec9da846c4624c16137",
+    )
+    benchmark.validate_args(args)
+    assert benchmark.compare_token_ids([1, 2, 4], [1, 2, 3]) == {
+        "exact_match": False,
+        "common_prefix_tokens": 2,
+        "candidate_tokens": 3,
+        "native_tokens": 3,
+        "first_mismatch_index": 2,
+    }
