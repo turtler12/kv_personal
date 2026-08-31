@@ -82,8 +82,8 @@ def main() -> None:
         results.append(
             {
                 "name": name,
-                "minimum_proposal_length": int(payload["configuration"]["minimum_proposal_length"]),
-                "maximum_proposal_length": int(payload["configuration"]["proposal_length"]),
+                "minimum_proposal_length": int(payload["minimum_proposal_length"]),
+                "maximum_proposal_length": int(payload["proposal_length"]),
                 "artifact": {
                     "path": str(path),
                     "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
