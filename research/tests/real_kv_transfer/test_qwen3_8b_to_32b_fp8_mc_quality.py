@@ -109,6 +109,20 @@ def test_cli_defaults_and_validation(tmp_path: Path) -> None:
     assert blend.mapping_alpha == 0.25
 
 
+def test_arm_semantics_resolve_legacy_keys_from_configured_models() -> None:
+    cfg = SimpleNamespace(
+        source=SimpleNamespace(model_id="Qwen/Qwen3-4B"),
+        target=SimpleNamespace(model_id="Qwen/Qwen3-32B"),
+    )
+
+    semantics = quality.arm_semantics(cfg)
+
+    assert semantics["native_8b"]["role"] == "native_source"
+    assert semantics["native_8b"]["model_id"] == "Qwen/Qwen3-4B"
+    assert semantics["mapped_32b_fp8"]["cache_source_model_id"] == "Qwen/Qwen3-4B"
+    assert semantics["native_32b_fp8"]["model_id"] == "Qwen/Qwen3-32B"
+
+
 def test_effective_repair_suffix_supports_absolute_and_fractional_policies() -> None:
     assert (
         quality.effective_repair_suffix(

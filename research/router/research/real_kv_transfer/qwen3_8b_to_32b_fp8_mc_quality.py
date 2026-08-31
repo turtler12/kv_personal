@@ -1,5 +1,5 @@
 # pyright: reportMissingImports=false
-"""Evaluate mapped Qwen3 8B -> 32B-FP8 caches on frozen MC tasks.
+"""Evaluate a configured mapped Qwen3 cache pair on frozen MC tasks.
 
 Example:
   python -m router.research.real_kv_transfer.qwen3_8b_to_32b_fp8_mc_quality \
@@ -312,6 +312,29 @@ def _package_version(name: str) -> str:
         return "unknown"
 
 
+def arm_semantics(cfg: Any) -> dict[str, dict[str, str]]:
+    """Describe legacy arm keys using the configured source and target models."""
+    note = "The arm key is retained for schema compatibility."
+    return {
+        "native_8b": {
+            "role": "native_source",
+            "model_id": cfg.source.model_id,
+            "note": note,
+        },
+        "mapped_32b_fp8": {
+            "role": "mapped_target_cache",
+            "model_id": cfg.target.model_id,
+            "cache_source_model_id": cfg.source.model_id,
+            "note": note,
+        },
+        "native_32b_fp8": {
+            "role": "native_target",
+            "model_id": cfg.target.model_id,
+            "note": note,
+        },
+    }
+
+
 def effective_repair_suffix(
     *,
     prompt_tokens: int,
@@ -477,6 +500,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "native_8b": cfg.source.to_dict(),
             "native_32b_fp8": cfg.target.to_dict(),
         },
+        "arm_semantics": arm_semantics(cfg),
         "mapper": {
             "path": str(args.mapper),
             "sha256": file_sha256(args.mapper),
