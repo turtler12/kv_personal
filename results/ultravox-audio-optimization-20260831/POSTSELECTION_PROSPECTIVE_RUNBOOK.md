@@ -178,10 +178,14 @@ or recycle them.
    profile-aware call before materializing the manifest. Any lock created before
    this fix pins the old evaluator hash and must not be used. Freeze, separately
    review, and explicitly approve a new lock before irreversible execution.
-2. **The pinned latency CLI has no residual input.** It measures the locked
-   profile mapper's `native_small/transfer/native_large` path, not incremental
-   residual-checkpoint overhead. The lock records this scope explicitly. Quality
-   evaluation and official scoring remain bound to both mapper and residual.
+2. **Residual-aware latency still requires H100 validation.** The pinned latency
+   CLI now receives the exact locked mapper and residual paths and hashes, rejects
+   profile, mapper-digest, model-pin, architecture, and geometry mismatches before
+   model or data execution, and includes residual compute in the `transfer` arm.
+   Its arm names remain `native_small/transfer/native_large`, and standalone use
+   remains mapper-only unless both residual path and hash are supplied. The code
+   and non-GPU integration tests are reviewed, but the complete path has not yet
+   run on the required exclusive physical H100 GPUs 0 and 1.
 3. The 70B→8B evaluator deliberately forbids a promotion-record argument because
    it retains its direct-candidate contract. The control plane still creates and
    verifies an exact 70B→8B promotion record, but passes only its mapper/residual

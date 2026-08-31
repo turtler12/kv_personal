@@ -1301,7 +1301,10 @@ def freeze(args: argparse.Namespace) -> dict[str, Any]:
             "lengths": list(TOKEN_LENGTHS),
             "warmups": WARMUPS,
             "repetitions": REPETITIONS,
-            "candidate_scope": "profile mapper path; the pinned latency CLI has no residual-checkpoint input",
+            "candidate_scope": (
+                "locked mapper plus residual checkpoint; residual compute included "
+                "in transfer timing"
+            ),
         },
     }
     lock_path = lock_dir / "promotion-lock.json"
@@ -1505,14 +1508,69 @@ def validate_manifest(path: Path) -> tuple[dict[str, Any], str]:
 
 
 def validate_runtime_compatibility(lock: Mapping[str, Any]) -> None:
-    """Reject a known profile/loader mismatch before materializing any rows.
+    """Require reviewed profile-aware evaluator and latency capabilities."""
 
-    The current evaluator exposes 8B-to-1B at its CLI but its residual loader has
-    no profile/campaign input and validates only the 70B-to-8B pins and geometry.
-    A future reviewed evaluator can satisfy this gate by making that loader
-    explicitly profile-aware. Its new source hash will then be captured by a new
-    promotion lock.
-    """
+    latency = Path(lock["source_files"]["latency"]["path"])
+    latency_tree = ast.parse(latency.read_text(), filename=str(latency))
+    latency_capability = [
+        node.value.value
+        for node in latency_tree.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name)
+            and target.id == "LATENCY_RESIDUAL_PROFILE_SCHEMA"
+            for target in node.targets
+        )
+        and isinstance(node.value, ast.Constant)
+        and isinstance(node.value.value, str)
+    ]
+    latency_functions = {
+        node.name: node
+        for node in latency_tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    parse = latency_functions.get("parse_args")
+    run = latency_functions.get("run")
+    transfer = latency_functions.get("_transfer_trial")
+    cli_flags = {
+        call.args[0].value
+        for call in ast.walk(parse) if parse is not None
+        if isinstance(call, ast.Call)
+        and isinstance(call.func, ast.Attribute)
+        and call.func.attr == "add_argument"
+        and call.args
+        and isinstance(call.args[0], ast.Constant)
+        and isinstance(call.args[0].value, str)
+    }
+    run_calls = [
+        node
+        for node in ast.walk(run) if run is not None
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    ]
+    residual_preflight = [
+        node.lineno for node in run_calls if node.func.id == "load_validated_residual"
+    ]
+    data_access = [node.lineno for node in run_calls if node.func.id == "_load_audio"]
+    timed_residual_calls = [
+        node
+        for node in ast.walk(transfer) if transfer is not None
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_apply_residual"
+    ]
+    if (
+        latency_capability != ["ultravox-latency-residual-profiles/v1"]
+        or not {"--mapper-sha256", "--residual", "--residual-sha256"}.issubset(
+            cli_flags
+        )
+        or len(residual_preflight) != 1
+        or len(data_access) != 1
+        or residual_preflight[0] >= data_access[0]
+        or len(timed_residual_calls) != 1
+    ):
+        raise FailClosed(
+            "locked latency runner lacks reviewed profile-aware residual support"
+        )
 
     if "8b-to-1b" not in lock["profiles"]:
         return
@@ -1823,13 +1881,35 @@ def validate_latency(path: Path, profile: str, candidate: Mapping[str, Any]) -> 
         contract.get("generated_token_lengths") != list(TOKEN_LENGTHS)
         or contract.get("warmups_per_arm_and_length") != WARMUPS
         or contract.get("repetitions_per_arm_and_length") != REPETITIONS
+        or contract.get("transfer_residual_enabled") is not True
+        or contract.get("residual_compute_included_in_transfer_timing") is not True
     ):
         raise FailClosed(f"{profile} latency replication contract mismatch")
-    if (
-        result.get("pins", {}).get("mapper_file_sha256")
-        != candidate["mapper"]["sha256"]
-    ):
+    pins = result.get("pins", {})
+    if pins.get("mapper_file_sha256") != candidate["mapper"]["sha256"]:
         raise FailClosed(f"{profile} latency run used a different mapper")
+    if pins.get("residual_file_sha256") != candidate["residual"]["sha256"]:
+        raise FailClosed(f"{profile} latency run used a different residual")
+    metadata = pins.get("residual_metadata")
+    expected_geometry = (32, 8, 128) if profile == "70b-to-8b" else (16, 8, 64)
+    mapper_digest = metadata.get("mapper_digest") if isinstance(metadata, dict) else None
+    if (
+        not isinstance(metadata, dict)
+        or metadata.get("format_version")
+        != "real-kv-residual-rollout-checkpoint-v5"
+        or metadata.get("base_mode") != "ridge"
+        or metadata.get("source_teacher_pin") != pinned_model(profile, "source")
+        or metadata.get("target_decoder_pin") != pinned_model(profile, "target")
+        or not isinstance(mapper_digest, str)
+        or len(mapper_digest) != 64
+        or any(character not in "0123456789abcdef" for character in mapper_digest)
+        or tuple(
+            metadata.get("architecture", {}).get(field)
+            for field in ("layers", "heads", "head_dim")
+        )
+        != expected_geometry
+    ):
+        raise FailClosed(f"{profile} latency residual provenance mismatch")
     if (
         integrity.get("actual_warmup_trial_count") != 36
         or integrity.get("actual_measured_trial_count") != 144
@@ -2026,6 +2106,12 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
                 str(audio),
                 "--mapper",
                 candidate["mapper"]["path"],
+                "--mapper-sha256",
+                candidate["mapper"]["sha256"],
+                "--residual",
+                candidate["residual"]["path"],
+                "--residual-sha256",
+                candidate["residual"]["sha256"],
                 "--output",
                 str(latency_path),
                 "--profile",

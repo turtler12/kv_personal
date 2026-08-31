@@ -4,8 +4,9 @@
 The runner measures three real public paths under one co-resident model load:
 small-model native audio generation, source-to-target KV transfer, and large-model
 native audio generation. Every request includes a fresh audio prefill and forced
-greedy generation. Model and mapper loading are timed separately and excluded
-from request latency.
+greedy generation. Model, mapper, and optional residual loading are timed
+separately and excluded from request latency. When a residual is supplied, its
+per-request computation is part of the transfer arm's measured latency.
 
 No network transport or remote job control is performed by this module. It fails
 closed when exactly physical H100 GPUs 0 and 1 are not exclusively available.
@@ -21,9 +22,9 @@ import platform
 import statistics
 import subprocess
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from .artifacts import sha256_file, write_artifact_json
 from .cache_adapter import create_dynamic_cache
@@ -52,6 +53,7 @@ from .ultravox_speculative_greedy_benchmark import (
 from .ultravox_transfer import assert_tokenizer_identity
 
 SCHEMA_VERSION = "ultravox-multi-length-three-arm-latency/v1"
+LATENCY_RESIDUAL_PROFILE_SCHEMA = "ultravox-latency-residual-profiles/v1"
 TOKEN_LENGTHS = (16, 64, 128, 256)
 ARMS = ("native_small", "transfer", "native_large")
 DEFAULT_WARMUPS = 3
@@ -81,7 +83,11 @@ class Profile:
     target_backbone: str
     target_backbone_revision: str
     target_layers: int
+    target_kv_heads: int
     target_head_dim: int
+    residual_feature_modes: tuple[str, ...]
+    residual_kinds: tuple[str, ...]
+    residual_pair: str | None
 
     def source_spec(self) -> ModelSpec:
         return ModelSpec(
@@ -117,7 +123,11 @@ PROFILES = {
         target_backbone="NousResearch/Meta-Llama-3.1-8B-Instruct",
         target_backbone_revision="d10aef7999a2b5ba950ab3974312feeedbfe0b77",
         target_layers=32,
+        target_kv_heads=8,
         target_head_dim=128,
+        residual_feature_modes=("mapper_source_base",),
+        residual_kinds=("gated",),
+        residual_pair=None,
     ),
     "8b-to-1b": Profile(
         name="8b-to-1b",
@@ -133,7 +143,11 @@ PROFILES = {
         target_backbone="unsloth/Llama-3.2-1B-Instruct",
         target_backbone_revision="5a8abab4a5d6f164389b1079fb721cfab8d7126c",
         target_layers=16,
+        target_kv_heads=8,
         target_head_dim=64,
+        residual_feature_modes=("base",),
+        residual_kinds=("mlp",),
+        residual_pair="v05",
     ),
 }
 
@@ -168,7 +182,10 @@ class RuntimeContext:
     source_backend: HfGreedyBackend
     target_backend: HfGreedyBackend
     packed_mapper: Any
+    mapper: Any
     selected_layers: tuple[int, ...]
+    residual: Any | None
+    residual_feature_mode: str | None
     source_rope: Any
     target_rope: Any
     audio: Any
@@ -186,6 +203,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--allow-final-split", action="store_true")
     parser.add_argument("--text")
     parser.add_argument("--mapper", type=Path, required=True)
+    parser.add_argument("--mapper-sha256")
+    parser.add_argument("--residual", type=Path)
+    parser.add_argument("--residual-sha256")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--profile", choices=tuple(PROFILES), default="70b-to-8b")
     parser.add_argument(
@@ -206,6 +226,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--dataset-parquet requires --dataset-index")
     if args.audio_file is not None and args.dataset_index is not None:
         parser.error("--dataset-index is only valid with --dataset-parquet")
+    if (args.residual is None) != (args.residual_sha256 is None):
+        parser.error("--residual and --residual-sha256 must be supplied together")
+    for name in ("mapper_sha256", "residual_sha256"):
+        value = getattr(args, name)
+        if value is not None and (
+            len(value) != 64
+            or any(character not in "0123456789abcdef" for character in value)
+        ):
+            parser.error(
+                f"--{name.replace('_', '-')} must be 64 lowercase hexadecimal characters"
+            )
     if args.dataset_index in LEGACY_HELDOUT_SPLIT and not args.allow_final_split:
         parser.error(
             "OpenBookQA indices 384-454 are burned legacy heldout data; "
@@ -314,21 +345,196 @@ def validate_mapper(mapper: Any, profile: Profile) -> tuple[int, ...]:
             mismatches.append(f"{label}: mapper={actual!r}, profile={expected!r}")
     if mismatches:
         raise ValueError("mapper/model pin mismatch: " + "; ".join(mismatches))
-    if len(mapper.layer_maps) != profile.target_layers:
+    ordered = sorted(mapper.layer_maps, key=lambda layer: layer.target_layer)
+    if len(ordered) != profile.target_layers:
         raise ValueError(
             f"mapper must produce {profile.target_layers} target layers, "
-            f"got {len(mapper.layer_maps)}"
+            f"got {len(ordered)}"
         )
     if mapper.source_kv_heads != 8 or mapper.head_dim != profile.source_head_dim:
         raise ValueError("mapper source KV geometry does not match the profile")
+    if [layer.target_layer for layer in ordered] != list(range(profile.target_layers)):
+        raise ValueError("mapper target layers must be contiguous and profile-complete")
+    for layer in ordered:
+        if not layer.source_layers:
+            raise ValueError("mapper target layers must select at least one source layer")
+        feature_dim = (
+            len(layer.source_layers) * mapper.source_kv_heads * mapper.head_dim
+        )
+        for kind, maps in (("key", layer.key_maps), ("value", layer.value_maps)):
+            if len(maps) != profile.target_kv_heads:
+                raise ValueError(
+                    f"mapper target {kind} head count does not match the profile"
+                )
+            for target_head, head_map in enumerate(maps):
+                if (
+                    head_map.target_layer != layer.target_layer
+                    or head_map.target_head != target_head
+                    or head_map.kind != kind
+                    or tuple(head_map.source_layers) != tuple(layer.source_layers)
+                    or tuple(head_map.weights.shape)
+                    != (feature_dim, profile.target_head_dim)
+                    or tuple(head_map.x_mean.shape) != (feature_dim,)
+                    or tuple(head_map.y_mean.shape) != (profile.target_head_dim,)
+                ):
+                    raise ValueError("mapper layer/head geometry does not match the profile")
     selected = tuple(
-        sorted({index for layer in mapper.layer_maps for index in layer.source_layers})
+        sorted({index for layer in ordered for index in layer.source_layers})
     )
     if not selected or selected[0] < 0 or selected[-1] >= profile.source_layers:
         raise ValueError(
             "mapper selected source layers are outside the profile geometry"
         )
     return selected
+
+
+def _mapper_source_count(mapper: Any) -> int:
+    counts = {len(layer.source_layers) for layer in mapper.layer_maps}
+    if len(counts) != 1:
+        raise ValueError(
+            "mapper_source_base residuals require a uniform source-layer count"
+        )
+    return counts.pop()
+
+
+def validate_residual_metadata(
+    metadata: Mapping[str, Any],
+    *,
+    profile: Profile,
+    mapper: Any,
+    mapper_digest: str,
+) -> None:
+    """Validate a loaded residual against the selected campaign before data/model work."""
+
+    if metadata.get("format_version") != "real-kv-residual-rollout-checkpoint-v5":
+        raise ValueError("residual checkpoint schema is not the registered v5 schema")
+    if metadata.get("base_mode") != "ridge":
+        raise ValueError("residual checkpoint must use the locked ridge mapper base")
+    feature_mode = metadata.get("feature_mode")
+    if feature_mode not in profile.residual_feature_modes:
+        raise ValueError(
+            f"residual checkpoint feature mode does not match {profile.name} campaign"
+        )
+    if metadata.get("mapper_digest") != mapper_digest:
+        raise ValueError("residual checkpoint mapper digest mismatch")
+    expected_source = f"{profile.source_model}@{profile.source_revision}"
+    expected_target = f"{profile.target_model}@{profile.target_revision}"
+    if metadata.get("source_teacher_pin") != expected_source:
+        raise ValueError("residual checkpoint source pin mismatch")
+    if metadata.get("target_decoder_pin") != expected_target:
+        raise ValueError("residual checkpoint target pin mismatch")
+
+    architecture = metadata.get("architecture")
+    if not isinstance(architecture, Mapping):
+        raise ValueError("residual checkpoint architecture metadata is missing")
+    required = {
+        "kind",
+        "layers",
+        "heads",
+        "head_dim",
+        "input_dim",
+        "rank",
+        "key_rank",
+        "value_rank",
+    }
+    if set(architecture) != required:
+        raise ValueError("residual checkpoint architecture schema is incomplete")
+    if architecture["kind"] not in profile.residual_kinds:
+        raise ValueError("residual checkpoint architecture kind does not match campaign")
+    if tuple(architecture[field] for field in ("layers", "heads", "head_dim")) != (
+        profile.target_layers,
+        profile.target_kv_heads,
+        profile.target_head_dim,
+    ):
+        raise ValueError("residual checkpoint layer/head geometry does not match profile")
+    for field in ("rank", "key_rank", "value_rank"):
+        value = architecture[field]
+        if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+            raise ValueError(f"residual checkpoint {field} must be a positive integer")
+    expected_input_dim = profile.target_head_dim
+    if feature_mode == "mapper_source_base":
+        expected_input_dim = profile.source_head_dim * (_mapper_source_count(mapper) + 1)
+    if architecture["input_dim"] != expected_input_dim:
+        raise ValueError("residual checkpoint input geometry does not match mapper features")
+
+    training = metadata.get("training_config")
+    if not isinstance(training, Mapping):
+        raise ValueError("residual checkpoint campaign metadata is missing")
+    if profile.residual_pair is not None:
+        if (
+            training.get("pair_key") != profile.residual_pair
+            or architecture["rank"] != training.get("rank")
+            or architecture["key_rank"] != training.get("rank")
+            or architecture["value_rank"] != training.get("rank")
+        ):
+            raise ValueError("residual checkpoint campaign does not match official v0.5")
+    else:
+        mapper_k = _mapper_source_count(mapper)
+        expected_training = {
+            "base_mode": "ridge",
+            "feature_mode": "mapper_source_base",
+            "residual_kind": "gated",
+            "key_rank": 4,
+            "value_rank": 64,
+            "source_layers": profile.source_layers,
+            "target_layers": profile.target_layers,
+            "kv_heads": profile.target_kv_heads,
+            "head_dim": profile.target_head_dim,
+            "mapper_k": mapper_k,
+            "residual_input_dim": expected_input_dim,
+        }
+        if (
+            (architecture["rank"], architecture["key_rank"], architecture["value_rank"])
+            != (64, 4, 64)
+            or any(
+                training.get(key) != value for key, value in expected_training.items()
+            )
+        ):
+            raise ValueError("residual checkpoint training campaign geometry mismatch")
+
+
+def pack_profile_mapper(mapper: Any, profile: Profile, *, torch: Any) -> Any:
+    """Pack a mapper while retaining distinct source and target head widths."""
+
+    packed = pack_linear_mapper(mapper, device="cuda:1", dtype=torch.bfloat16)
+    if profile.source_head_dim == profile.target_head_dim:
+        return packed
+    return replace(
+        packed,
+        layer_maps=tuple(
+            replace(layer, head_dim=profile.target_head_dim)
+            for layer in packed.layer_maps
+        ),
+    )
+
+
+def load_validated_residual(
+    path: Path,
+    *,
+    torch: Any,
+    profile: Profile,
+    mapper: Any,
+    mapper_digest: str,
+) -> tuple[Any, dict[str, Any]]:
+    """Load residual state on CPU and validate it before any model or data execution."""
+
+    from .residual_rollout import load_residual_for_inference
+
+    residual, metadata = load_residual_for_inference(
+        path,
+        torch=torch,
+        device="cpu",
+        dtype=torch.float32,
+        base_mode="ridge",
+        mapper_digest=mapper_digest,
+    )
+    validate_residual_metadata(
+        metadata,
+        profile=profile,
+        mapper=mapper,
+        mapper_digest=mapper_digest,
+    )
+    return residual, metadata
 
 
 def _rotated_arms(iteration: int) -> tuple[str, ...]:
@@ -463,6 +669,39 @@ def _native_trial(
     )
 
 
+def _apply_residual(context: RuntimeContext, mapped: Any, transferred: Any, positions: Any) -> Any:
+    if context.residual is None:
+        return mapped
+    from .residual_rollout import _residual_feature_cache, apply_residual
+
+    feature_cache = None
+    if context.residual_feature_mode == "mapper_source_base":
+        feature_cache = _residual_feature_cache(
+            mapped,
+            source_cache=transferred,
+            target_cache=None,
+            positions=positions,
+            base_mode="ridge",
+            feature_mode="mapper_source_base",
+            source_rope=context.source_rope,
+            target_rope=context.target_rope,
+            artifact=context.mapper,
+        )
+    elif context.residual_feature_mode != "base":
+        raise ValueError(
+            f"unsupported residual feature mode: {context.residual_feature_mode!r}"
+        )
+    with context.torch.inference_mode():
+        return apply_residual(
+            mapped,
+            context.residual,
+            positions=positions,
+            source_rope=context.target_rope,
+            target_rope=context.target_rope,
+            feature_cache=feature_cache,
+        )
+
+
 def _transfer_trial(
     context: RuntimeContext,
     *,
@@ -508,6 +747,13 @@ def _transfer_trial(
             target_rope=context.target_rope,
         ),
     )
+    residual_ms = None
+    if context.residual is not None:
+        mapped, residual_ms = _timed(
+            torch,
+            ("cuda:1",),
+            lambda: _apply_residual(context, mapped, transferred, positions),
+        )
     mapped_cache, materialize_ms = _timed(
         torch,
         ("cuda:1",),
@@ -541,6 +787,8 @@ def _transfer_trial(
             "target_boundary_decode": boundary_ms,
         }
     )
+    if residual_ms is not None:
+        phases["learned_residual_correction"] = residual_ms
     # Keep source tensors alive through the synchronized decode, then release references.
     _ = transferred, mapped
     return _finish_trial(
@@ -627,10 +875,21 @@ def progress(percent: int, message: str) -> None:
     )
 
 
-def validate_mapper_file_hash(path: Path, profile: str) -> str:
+def validate_mapper_file_hash(
+    path: Path, profile: str, expected_sha256: str | None = None
+) -> str:
     digest = sha256_file(path)
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise ValueError("mapper file does not match the locked candidate hash")
     if profile == "8b-to-1b" and digest != ULTRAVOX_8B_TO_1B_MAPPER_SHA256:
         raise ValueError("8b-to-1b mapper file does not match the frozen candidate hash")
+    return digest
+
+
+def validate_residual_file_hash(path: Path, expected_sha256: str) -> str:
+    digest = sha256_file(path)
+    if digest != expected_sha256:
+        raise ValueError("residual checkpoint does not match the locked candidate hash")
     return digest
 
 
@@ -641,21 +900,57 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise FileExistsError(f"refusing to overwrite raw artifact: {args.output}")
     if not args.mapper.is_file():
         raise FileNotFoundError(f"mapper artifact not found: {args.mapper}")
-    mapper_file_sha256 = validate_mapper_file_hash(args.mapper, args.profile)
-    inventory = validate_gpu_contract(torch)
     profile = PROFILES[args.profile]
-    audio, sampling_rate, reference, sample = _load_audio(args)
-    progress(2, "validated exclusive physical H100 GPUs 0 and 1")
+    mapper_file_sha256 = validate_mapper_file_hash(
+        args.mapper, args.profile, args.mapper_sha256
+    )
+    residual_file_sha256 = None
+    if args.residual is not None:
+        if not args.residual.is_file():
+            raise FileNotFoundError(
+                f"residual checkpoint not found: {args.residual}"
+            )
+        residual_file_sha256 = validate_residual_file_hash(
+            args.residual, args.residual_sha256
+        )
 
     mapper_started = time.perf_counter()
     mapper = load_mapper_artifact(args.mapper, device="cpu")
     selected = validate_mapper(mapper, profile)
+    mapper_digest = mapper.digest()
     mapper_artifact_load_ms = (time.perf_counter() - mapper_started) * 1000.0
+    residual = None
+    residual_metadata = None
+    residual_artifact_load_ms = None
+    if args.residual is not None:
+        residual_started = time.perf_counter()
+        residual, residual_metadata = load_validated_residual(
+            args.residual,
+            torch=torch,
+            profile=profile,
+            mapper=mapper,
+            mapper_digest=mapper_digest,
+        )
+        residual_artifact_load_ms = (time.perf_counter() - residual_started) * 1000.0
+
+    # Candidate identity and compatibility are now fully checked. Only after that
+    # may hardware, model loading, or the latency input be touched.
+    inventory = validate_gpu_contract(torch)
+    progress(2, "validated locked candidate and exclusive physical H100 GPUs 0 and 1")
     packed, mapper_pack_ms = _timed(
         torch,
         ("cuda:1",),
-        lambda: pack_linear_mapper(mapper, device="cuda:1", dtype=torch.bfloat16),
+        lambda: pack_profile_mapper(mapper, profile, torch=torch),
     )
+    residual_gpu_load_ms = None
+    if residual is not None:
+        residual, residual_gpu_load_ms = _timed(
+            torch,
+            ("cuda:1",),
+            lambda: residual.to(device="cuda:1", dtype=torch.bfloat16),
+        )
+
+    audio, sampling_rate, reference, sample = _load_audio(args)
 
     source_spec = profile.source_spec()
     target_spec = profile.target_spec()
@@ -706,7 +1001,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             target.model.language_model, torch=torch, device="cuda:1"
         ),
         packed_mapper=packed,
+        mapper=mapper,
         selected_layers=selected,
+        residual=residual,
+        residual_feature_mode=(
+            residual_metadata["feature_mode"] if residual_metadata is not None else None
+        ),
         source_rope=RotaryModuleAdapter(
             source.model.language_model.model.rotary_emb,
             torch=torch,
@@ -778,6 +1078,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "audio_processing_included_in_ttft": True,
             "fresh_audio_prefill_per_request": True,
             "forced_greedy_output": True,
+            "transfer_residual_enabled": residual is not None,
+            "residual_compute_included_in_transfer_timing": residual is not None,
             "transport": "in-memory selected-layer cuda:0-to-cuda:1 copy",
             "network_transport_measured": False,
             "source_precision": (
@@ -798,12 +1100,17 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "target": asdict(target_spec),
             "mapper_path": str(args.mapper),
             "mapper_file_sha256": mapper_file_sha256,
-            "mapper_digest": mapper.digest(),
+            "mapper_digest": mapper_digest,
             "selected_source_layers": list(selected),
+            "residual_path": str(args.residual) if args.residual is not None else None,
+            "residual_file_sha256": residual_file_sha256,
+            "residual_metadata": residual_metadata,
         },
         "load_timings_ms": {
             "mapper_artifact_cpu_load": mapper_artifact_load_ms,
             "mapper_gpu_pack": mapper_pack_ms,
+            "residual_artifact_cpu_load": residual_artifact_load_ms,
+            "residual_gpu_load": residual_gpu_load_ms,
             "source_model_and_processor_load": source_model_load_ms,
             "target_model_and_processor_load": target_model_load_ms,
         },

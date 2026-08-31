@@ -919,8 +919,25 @@ def fake_execution_outputs(
                 "generated_token_lengths": [16, 64, 128, 256],
                 "warmups_per_arm_and_length": 3,
                 "repetitions_per_arm_and_length": 12,
+                "transfer_residual_enabled": True,
+                "residual_compute_included_in_transfer_timing": True,
             },
-            "pins": {"mapper_file_sha256": candidate["mapper"]["sha256"]},
+            "pins": {
+                "mapper_file_sha256": candidate["mapper"]["sha256"],
+                "residual_file_sha256": candidate["residual"]["sha256"],
+                "residual_metadata": {
+                    "format_version": "real-kv-residual-rollout-checkpoint-v5",
+                    "base_mode": "ridge",
+                    "mapper_digest": "d" * 64,
+                    "source_teacher_pin": control.pinned_model(profile, "source"),
+                    "target_decoder_pin": control.pinned_model(profile, "target"),
+                    "architecture": {
+                        "layers": 32 if profile == "70b-to-8b" else 16,
+                        "heads": 8,
+                        "head_dim": 128 if profile == "70b-to-8b" else 64,
+                    },
+                },
+            },
             "integrity": {
                 "actual_warmup_trial_count": 36,
                 "actual_measured_trial_count": 144,
@@ -998,6 +1015,17 @@ def test_execute_materializes_then_runs_each_profile_once_with_exact_cli_contrac
         == lock["profiles"]["8b-to-1b"]["promotion_record"]["sha256"]
     )
     for command in (commands[3], commands[6]):
+        profile = command[command.index("--profile") + 1]
+        candidate = lock["profiles"][profile]
+        assert (
+            command[command.index("--mapper-sha256") + 1]
+            == candidate["mapper"]["sha256"]
+        )
+        assert command[command.index("--residual") + 1] == candidate["residual"]["path"]
+        assert (
+            command[command.index("--residual-sha256") + 1]
+            == candidate["residual"]["sha256"]
+        )
         assert command[command.index("--lengths") + 1 : command.index("--warmups")] == [
             "16",
             "64",
@@ -1108,6 +1136,39 @@ def test_reviewed_evaluator_passes_profile_compatibility_gate(
     control.validate_runtime_compatibility(lock)
 
     assert {path for path in tmp_path.rglob("*") if path.is_file()} == files_before
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    (
+        (
+            'LATENCY_RESIDUAL_PROFILE_SCHEMA = "ultravox-latency-residual-profiles/v1"',
+            'LATENCY_RESIDUAL_PROFILE_SCHEMA = "unreviewed"',
+        ),
+        (
+            '    parser.add_argument("--residual", type=Path)\n',
+            "",
+        ),
+        (
+            "            lambda: _apply_residual(context, mapped, transferred, positions),\n",
+            "            lambda: mapped,\n",
+        ),
+    ),
+)
+def test_latency_profile_compatibility_gate_rejects_mutations(
+    old: str, new: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _paths, lock_path, _lock_sha = freeze_fixture(tmp_path, monkeypatch)
+    lock = json.loads(lock_path.read_text())
+    latency = Path(lock["source_files"]["latency"]["path"])
+    source = latency.read_text()
+    assert source.count(old) == 1
+    mutated = tmp_path / "mutated_latency.py"
+    mutated.write_text(source.replace(old, new))
+    lock["source_files"]["latency"]["path"] = str(mutated)
+
+    with pytest.raises(control.FailClosed, match="latency runner lacks reviewed"):
+        control.validate_runtime_compatibility(lock)
 
 
 @pytest.mark.parametrize(
