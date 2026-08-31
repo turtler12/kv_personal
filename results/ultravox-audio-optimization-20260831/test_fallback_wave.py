@@ -342,6 +342,7 @@ def test_driver_preserves_exact_gpu_and_experiment_contract() -> None:
         'gpu_dual_lease.py',
         'LEASE_HELPER="${ULTRAVOX_GPU_LEASE_HELPER:-$BASE_RUN/gpu_dual_lease.py}"',
         'CONTROL="$SCRIPT_DIR/fallback_wave_control.py"',
+        'export PYTHONPATH="$REPO/research${PYTHONPATH:+:$PYTHONPATH}"',
         '--devices 0,1',
         '--poll-seconds 1',
         'kill -TERM -- "-$owner_pgid"',

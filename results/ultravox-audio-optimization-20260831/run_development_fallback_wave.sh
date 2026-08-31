@@ -13,6 +13,7 @@ BASE_RUN="${ULTRAVOX_BASELINE_RUN:-$ROOT/overnight-audio-20260831}"
 FALLBACK_RUN="${ULTRAVOX_FALLBACK_RUN:-$ROOT/development-fallback-wave-20260831}"
 REPO="${KV_CACHE_REPO:-$HOME/kv_cache}"
 PY="${ULTRAVOX_PYTHON:-$REPO/research/kv-transfer/.venv/bin/python}"
+export PYTHONPATH="$REPO/research${PYTHONPATH:+:$PYTHONPATH}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONTROL="$SCRIPT_DIR/fallback_wave_control.py"
 # Reuse the hash-captured helper deployed beside the baseline driver. Never use
