@@ -39,6 +39,14 @@ from .residual_rollout import _source_cache_rope_for_device
 SCHEMA_VERSION = "qwen3-speculative-greedy-benchmark/v1"
 DEFAULT_CONFIG = Path("configs/kv-transfer/qwen3-8b-to-32b.yaml")
 CACHE_CALIBRATION_FORMAT = "fp8-bf16-cache-calibration-v1"
+DEFAULT_ARMS = (
+    "native_draft_greedy",
+    "native_target_greedy",
+    "cached_speculative_greedy",
+    "mapped_cache_approximate_speculative",
+    "hybrid_exact_revalidation",
+)
+CANONICAL_ARMS = (*DEFAULT_ARMS, "mapped_cache_target_greedy")
 
 
 @dataclass(frozen=True, slots=True)
@@ -1258,7 +1266,7 @@ def _prompt_hash(prompt: str) -> str:
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
-    """Load pinned models lazily and execute every arm on each prompt."""
+    """Load pinned models lazily and execute the selected arms on each prompt."""
 
     import torch
 
@@ -1331,6 +1339,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         target_device=args.target_device,
     )
     prompts = _load_prompts(args)
+    selected_arms = tuple(args.arms)
+    selected_arm_set = set(selected_arms)
     rows: list[dict[str, Any]] = []
 
     for prompt_index, prompt in enumerate(prompts):
@@ -1353,109 +1363,113 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         eos = target_bundle.tokenizer.eos_token_id if args.stop_at_eos else None
         for repetition in range(-args.warmups, args.repetitions):
             # Each arm receives fresh caches because DynamicCache is mutable.
-            started = time.perf_counter()
-            draft_native_state = draft_backend.prefill(draft_ids)
-            draft_native_prefill_ms = (time.perf_counter() - started) * 1000.0
-            draft_native = _with_prefill(
-                run_native_greedy(
-                    target=draft_backend,
-                    state=draft_native_state,
-                    max_new_tokens=args.max_new_tokens,
-                    eos_token_id=eos,
-                ),
-                {"draft_prefill_ms": draft_native_prefill_ms},
-                started,
-            )
-
-            started = time.perf_counter()
-            target_state = target_backend.prefill(target_ids)
-            native_prefill_ms = (time.perf_counter() - started) * 1000.0
-            native = _with_prefill(
-                run_native_greedy(
-                    target=target_backend,
-                    state=target_state,
-                    max_new_tokens=args.max_new_tokens,
-                    eos_token_id=eos,
-                ),
-                {"target_prefill_ms": native_prefill_ms},
-                started,
-            )
-
-            started = time.perf_counter()
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                draft_future = pool.submit(draft_backend.prefill, draft_ids)
-                target_future = pool.submit(target_backend.prefill, target_ids)
-                draft_state = draft_future.result()
-                target_state = target_future.result()
-            parallel_prefill_ms = (time.perf_counter() - started) * 1000.0
-            cached = _with_prefill(
-                run_speculative_greedy(
-                    draft=draft_backend,
-                    draft_state=draft_state,
-                    verifier=target_backend,
-                    verifier_state=target_state,
-                    max_new_tokens=args.max_new_tokens,
-                    proposal_length=args.proposal_length,
-                    proposal_schedule=args.proposal_schedule,
-                    minimum_proposal_length=args.minimum_proposal_length,
-                    known_next_token_fast_path=args.known_next_token_fast_path,
-                    bonus_token=args.bonus_token,
-                    parallel_state_sync=args.parallel_state_sync,
-                    optimistic_next_block=args.optimistic_next_block,
-                    eos_token_id=eos,
-                ),
-                {
-                    "parallel_prefill_ms": parallel_prefill_ms,
-                },
-                started,
-            )
-
-            started = time.perf_counter()
-            mapped_draft, mapped_target, mapped_timing = _mapped_states(
-                draft_backend=draft_backend,
-                target_backend=target_backend,
-                draft_ids=draft_ids,
-                cache_source_backend=cache_source_backend,
-                cache_source_ids=cache_source_ids,
-                mapper=mapper,
-                source_rope=mapping_source_rope,
-                target_rope=target_rope,
-                target_device=args.target_device,
-                torch=torch,
-                mapping_mode=args.mapping_mode,
-                mapping_alpha=args.mapping_alpha,
-                mapping_key_alpha=args.mapping_key_alpha,
-                mapping_value_alpha=args.mapping_value_alpha,
-                repair_suffix_tokens=args.repair_suffix_tokens,
-                cache_calibration=cache_calibration,
-            )
-            approximate = _with_prefill(
-                run_speculative_greedy(
-                    draft=draft_backend,
-                    draft_state=mapped_draft,
-                    verifier=target_backend,
-                    verifier_state=mapped_target,
-                    max_new_tokens=args.max_new_tokens,
-                    proposal_length=args.proposal_length,
-                    proposal_schedule=args.proposal_schedule,
-                    minimum_proposal_length=args.minimum_proposal_length,
-                    known_next_token_fast_path=args.known_next_token_fast_path,
-                    bonus_token=args.bonus_token,
-                    parallel_state_sync=args.parallel_state_sync,
-                    optimistic_next_block=args.optimistic_next_block,
-                    verifier_logit_weight=args.verifier_logit_weight,
-                    verifier_override_margin_ratio=args.verifier_override_margin_ratio,
-                    verifier_override_max_draft_rank=(
-                        args.verifier_override_max_draft_rank
+            arm_results: dict[str, GenerationResult] = {}
+            if "native_draft_greedy" in selected_arm_set:
+                started = time.perf_counter()
+                draft_native_state = draft_backend.prefill(draft_ids)
+                draft_native_prefill_ms = (time.perf_counter() - started) * 1000.0
+                arm_results["native_draft_greedy"] = _with_prefill(
+                    run_native_greedy(
+                        target=draft_backend,
+                        state=draft_native_state,
+                        max_new_tokens=args.max_new_tokens,
+                        eos_token_id=eos,
                     ),
-                    eos_token_id=eos,
-                ),
-                mapped_timing,
-                started,
-            )
+                    {"draft_prefill_ms": draft_native_prefill_ms},
+                    started,
+                )
 
-            mapped_native = None
-            if args.include_mapped_greedy_control:
+            if "native_target_greedy" in selected_arm_set:
+                started = time.perf_counter()
+                target_state = target_backend.prefill(target_ids)
+                native_prefill_ms = (time.perf_counter() - started) * 1000.0
+                arm_results["native_target_greedy"] = _with_prefill(
+                    run_native_greedy(
+                        target=target_backend,
+                        state=target_state,
+                        max_new_tokens=args.max_new_tokens,
+                        eos_token_id=eos,
+                    ),
+                    {"target_prefill_ms": native_prefill_ms},
+                    started,
+                )
+
+            if "cached_speculative_greedy" in selected_arm_set:
+                started = time.perf_counter()
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    draft_future = pool.submit(draft_backend.prefill, draft_ids)
+                    target_future = pool.submit(target_backend.prefill, target_ids)
+                    draft_state = draft_future.result()
+                    target_state = target_future.result()
+                parallel_prefill_ms = (time.perf_counter() - started) * 1000.0
+                arm_results["cached_speculative_greedy"] = _with_prefill(
+                    run_speculative_greedy(
+                        draft=draft_backend,
+                        draft_state=draft_state,
+                        verifier=target_backend,
+                        verifier_state=target_state,
+                        max_new_tokens=args.max_new_tokens,
+                        proposal_length=args.proposal_length,
+                        proposal_schedule=args.proposal_schedule,
+                        minimum_proposal_length=args.minimum_proposal_length,
+                        known_next_token_fast_path=args.known_next_token_fast_path,
+                        bonus_token=args.bonus_token,
+                        parallel_state_sync=args.parallel_state_sync,
+                        optimistic_next_block=args.optimistic_next_block,
+                        eos_token_id=eos,
+                    ),
+                    {"parallel_prefill_ms": parallel_prefill_ms},
+                    started,
+                )
+
+            if "mapped_cache_approximate_speculative" in selected_arm_set:
+                started = time.perf_counter()
+                mapped_draft, mapped_target, mapped_timing = _mapped_states(
+                    draft_backend=draft_backend,
+                    target_backend=target_backend,
+                    draft_ids=draft_ids,
+                    cache_source_backend=cache_source_backend,
+                    cache_source_ids=cache_source_ids,
+                    mapper=mapper,
+                    source_rope=mapping_source_rope,
+                    target_rope=target_rope,
+                    target_device=args.target_device,
+                    torch=torch,
+                    mapping_mode=args.mapping_mode,
+                    mapping_alpha=args.mapping_alpha,
+                    mapping_key_alpha=args.mapping_key_alpha,
+                    mapping_value_alpha=args.mapping_value_alpha,
+                    repair_suffix_tokens=args.repair_suffix_tokens,
+                    cache_calibration=cache_calibration,
+                )
+                arm_results["mapped_cache_approximate_speculative"] = _with_prefill(
+                    run_speculative_greedy(
+                        draft=draft_backend,
+                        draft_state=mapped_draft,
+                        verifier=target_backend,
+                        verifier_state=mapped_target,
+                        max_new_tokens=args.max_new_tokens,
+                        proposal_length=args.proposal_length,
+                        proposal_schedule=args.proposal_schedule,
+                        minimum_proposal_length=args.minimum_proposal_length,
+                        known_next_token_fast_path=args.known_next_token_fast_path,
+                        bonus_token=args.bonus_token,
+                        parallel_state_sync=args.parallel_state_sync,
+                        optimistic_next_block=args.optimistic_next_block,
+                        verifier_logit_weight=args.verifier_logit_weight,
+                        verifier_override_margin_ratio=(
+                            args.verifier_override_margin_ratio
+                        ),
+                        verifier_override_max_draft_rank=(
+                            args.verifier_override_max_draft_rank
+                        ),
+                        eos_token_id=eos,
+                    ),
+                    mapped_timing,
+                    started,
+                )
+
+            if "mapped_cache_target_greedy" in selected_arm_set:
                 started = time.perf_counter()
                 _, mapped_native_state, mapped_native_timing = _mapped_states(
                     draft_backend=draft_backend,
@@ -1475,7 +1489,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     repair_suffix_tokens=args.repair_suffix_tokens,
                     cache_calibration=cache_calibration,
                 )
-                mapped_native = _with_prefill(
+                arm_results["mapped_cache_target_greedy"] = _with_prefill(
                     run_native_greedy(
                         target=target_backend,
                         state=mapped_native_state,
@@ -1486,50 +1500,51 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     started,
                 )
 
-            started = time.perf_counter()
-            hybrid_draft, hybrid_mapped, hybrid_timing = _mapped_states(
-                draft_backend=draft_backend,
-                target_backend=target_backend,
-                draft_ids=draft_ids,
-                cache_source_backend=cache_source_backend,
-                cache_source_ids=cache_source_ids,
-                mapper=mapper,
-                source_rope=mapping_source_rope,
-                target_rope=target_rope,
-                target_device=args.target_device,
-                torch=torch,
-                mapping_mode=args.mapping_mode,
-                mapping_alpha=args.mapping_alpha,
-                mapping_key_alpha=args.mapping_key_alpha,
-                mapping_value_alpha=args.mapping_value_alpha,
-                repair_suffix_tokens=args.repair_suffix_tokens,
-                cache_calibration=cache_calibration,
-            )
-            exact_prefill_started = time.perf_counter()
-            exact_state = target_backend.prefill(target_ids)
-            hybrid_timing["exact_target_prefill_ms"] = (
-                time.perf_counter() - exact_prefill_started
-            ) * 1000.0
-            hybrid = _with_prefill(
-                run_speculative_greedy(
-                    draft=draft_backend,
-                    draft_state=hybrid_draft,
-                    verifier=target_backend,
-                    verifier_state=hybrid_mapped,
-                    exact_verifier=target_backend,
-                    exact_state=exact_state,
-                    max_new_tokens=args.max_new_tokens,
-                    proposal_length=args.proposal_length,
-                    proposal_schedule=args.proposal_schedule,
-                    minimum_proposal_length=args.minimum_proposal_length,
-                    known_next_token_fast_path=args.known_next_token_fast_path,
-                    bonus_token=args.bonus_token,
-                    parallel_state_sync=args.parallel_state_sync,
-                    eos_token_id=eos,
-                ),
-                hybrid_timing,
-                started,
-            )
+            if "hybrid_exact_revalidation" in selected_arm_set:
+                started = time.perf_counter()
+                hybrid_draft, hybrid_mapped, hybrid_timing = _mapped_states(
+                    draft_backend=draft_backend,
+                    target_backend=target_backend,
+                    draft_ids=draft_ids,
+                    cache_source_backend=cache_source_backend,
+                    cache_source_ids=cache_source_ids,
+                    mapper=mapper,
+                    source_rope=mapping_source_rope,
+                    target_rope=target_rope,
+                    target_device=args.target_device,
+                    torch=torch,
+                    mapping_mode=args.mapping_mode,
+                    mapping_alpha=args.mapping_alpha,
+                    mapping_key_alpha=args.mapping_key_alpha,
+                    mapping_value_alpha=args.mapping_value_alpha,
+                    repair_suffix_tokens=args.repair_suffix_tokens,
+                    cache_calibration=cache_calibration,
+                )
+                exact_prefill_started = time.perf_counter()
+                exact_state = target_backend.prefill(target_ids)
+                hybrid_timing["exact_target_prefill_ms"] = (
+                    time.perf_counter() - exact_prefill_started
+                ) * 1000.0
+                arm_results["hybrid_exact_revalidation"] = _with_prefill(
+                    run_speculative_greedy(
+                        draft=draft_backend,
+                        draft_state=hybrid_draft,
+                        verifier=target_backend,
+                        verifier_state=hybrid_mapped,
+                        exact_verifier=target_backend,
+                        exact_state=exact_state,
+                        max_new_tokens=args.max_new_tokens,
+                        proposal_length=args.proposal_length,
+                        proposal_schedule=args.proposal_schedule,
+                        minimum_proposal_length=args.minimum_proposal_length,
+                        known_next_token_fast_path=args.known_next_token_fast_path,
+                        bonus_token=args.bonus_token,
+                        parallel_state_sync=args.parallel_state_sync,
+                        eos_token_id=eos,
+                    ),
+                    hybrid_timing,
+                    started,
+                )
 
             # Equality is an experimental outcome, not a reason to discard the
             # remainder of a long GPU campaign. Batched and tokenwise BF16
@@ -1537,16 +1552,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             # state machine is correct, so preserve the complete counterexample
             # in the result rows and let the acceptance report fail the arm.
             if repetition >= 0:
-                arm_results = [
-                    ("native_draft_greedy", draft_native),
-                    ("native_target_greedy", native),
-                    ("cached_speculative_greedy", cached),
-                    ("mapped_cache_approximate_speculative", approximate),
-                    ("hybrid_exact_revalidation", hybrid),
-                ]
-                if mapped_native is not None:
-                    arm_results.append(("mapped_cache_target_greedy", mapped_native))
-                for arm, result in arm_results:
+                native = arm_results.get("native_target_greedy")
+                for arm in CANONICAL_ARMS:
+                    if arm not in arm_results:
+                        continue
+                    result = arm_results[arm]
                     row = result.to_dict()
                     row.update(
                         {
@@ -1557,7 +1567,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                             "output_text": target_bundle.tokenizer.decode(
                                 result.token_ids, skip_special_tokens=True
                             ),
-                            "output_equal_native": result.token_ids == native.token_ids,
+                            "output_equal_native": (
+                                result.token_ids == native.token_ids
+                                if native is not None
+                                else None
+                            ),
                         }
                     )
                     rows.append(row)
@@ -1566,6 +1580,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 {
                     "schema_version": SCHEMA_VERSION,
                     "status": "running",
+                    "arms": list(selected_arms),
                     "results": rows,
                 },
             )
@@ -1573,6 +1588,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     payload = {
         "schema_version": SCHEMA_VERSION,
         "status": "complete",
+        "arms": list(selected_arms),
         "config": str(args.config),
         "mapper": str(args.mapper),
         "mapper_sha256": sha256_file(args.mapper),
@@ -1646,6 +1662,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--prompt", action="append")
     parser.add_argument("--prompts-file", type=Path)
     parser.add_argument("--prefix", default="")
+    parser.add_argument(
+        "--arms",
+        nargs="+",
+        choices=CANONICAL_ARMS,
+        default=list(DEFAULT_ARMS),
+        help="benchmark arms to execute (default: the original full arm set)",
+    )
     parser.add_argument("--proposal-length", type=int, default=4)
     parser.add_argument(
         "--proposal-schedule",
@@ -1771,6 +1794,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         )
     if args.mapping_mode == "calibrated" and args.cache_calibration is None:
         parser.error("--cache-calibration is required for --mapping-mode calibrated")
+    if (
+        args.include_mapped_greedy_control
+        and "mapped_cache_target_greedy" not in args.arms
+    ):
+        args.arms.append("mapped_cache_target_greedy")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     return args
 

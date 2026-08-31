@@ -3,17 +3,21 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 from threading import Barrier
+from types import SimpleNamespace
 
 import pytest
 import torch
 from safetensors.torch import save_file
 
 from router.research.real_kv_transfer.mapper import CacheLayer
+from router.research.real_kv_transfer import qwen3_speculative_greedy_benchmark as benchmark
 from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import (
     CACHE_CALIBRATION_FORMAT,
+    DEFAULT_ARMS,
     CacheCalibration,
     DEFAULT_CONFIG,
     DecodeState,
+    GenerationResult,
     ProposalBatch,
     VerificationBatch,
     _load_prompts,
@@ -786,6 +790,123 @@ def test_parse_args_defaults_to_qwen8b_32b_and_split_h100s(tmp_path: Path) -> No
     assert args.optimistic_next_block is False
     assert args.repair_suffix_tokens == 0
     assert args.local_files_only is True
+    assert args.arms == list(DEFAULT_ARMS)
+
+
+def test_parse_args_accepts_selected_arms_and_rejects_unknown_or_empty(
+    tmp_path: Path,
+) -> None:
+    base = [
+        "--mapper",
+        "mapper.safetensors",
+        "--output",
+        str(tmp_path / "result.json"),
+        "--prompt",
+        "hello",
+    ]
+
+    args = parse_args(
+        [*base, "--arms", "mapped_cache_approximate_speculative"]
+    )
+    assert args.arms == ["mapped_cache_approximate_speculative"]
+    with pytest.raises(SystemExit):
+        parse_args([*base, "--arms", "not_an_arm"])
+    with pytest.raises(SystemExit):
+        parse_args([*base, "--arms"])
+
+
+def test_run_approximate_arm_alone_skips_other_arm_compute_and_nulls_native_equality(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mapper_path = tmp_path / "mapper.safetensors"
+    mapper_path.write_bytes(b"mapper")
+    args = parse_args(
+        [
+            "--mapper",
+            str(mapper_path),
+            "--output",
+            str(tmp_path / "result.json"),
+            "--prompt",
+            "hello",
+            "--arms",
+            "mapped_cache_approximate_speculative",
+        ]
+    )
+    draft_spec = SimpleNamespace(model_id="draft", revision="draft-revision")
+    target_spec = SimpleNamespace(model_id="target", revision="target-revision")
+    config = SimpleNamespace(source=draft_spec, target=target_spec)
+
+    class FakeModel:
+        def eval(self) -> FakeModel:
+            return self
+
+        def requires_grad_(self, enabled: bool) -> FakeModel:
+            assert enabled is False
+            return self
+
+    class FakeTokenizer:
+        eos_token_id = 0
+
+        def decode(self, token_ids: tuple[int, ...], **_: object) -> str:
+            return "decoded"
+
+    class NoPrefillBackend:
+        def __init__(self, model: FakeModel, **_: object) -> None:
+            self.model = model
+
+        def prefill(self, _token_ids: object) -> DecodeState:
+            raise AssertionError("an unselected arm performed a native prefill")
+
+    draft_bundle = SimpleNamespace(
+        model=FakeModel(), tokenizer=FakeTokenizer(), spec=draft_spec
+    )
+    target_bundle = SimpleNamespace(
+        model=FakeModel(), tokenizer=FakeTokenizer(), spec=target_spec
+    )
+    bundles = iter((draft_bundle, target_bundle))
+    mapped_calls = 0
+    speculative_calls = 0
+
+    def fake_mapped_states(**_: object) -> tuple[DecodeState, DecodeState, dict[str, float]]:
+        nonlocal mapped_calls
+        mapped_calls += 1
+        return DecodeState([], 1, 2), DecodeState([], 1, 2), {"map_ms": 1.0}
+
+    def fake_speculative(**_: object) -> GenerationResult:
+        nonlocal speculative_calls
+        speculative_calls += 1
+        return GenerationResult(
+            token_ids=(7,),
+            ttft_ms=1.0,
+            total_latency_ms=2.0,
+            committed_tokens_per_second=500.0,
+            draft_proposed=1,
+            draft_accepted=1,
+            draft_acceptance_rate=1.0,
+            approximate_proposed=1,
+            approximate_accepted=1,
+            approximate_acceptance_rate=1.0,
+        )
+
+    monkeypatch.setattr(benchmark, "load_config", lambda _: config)
+    monkeypatch.setattr(benchmark, "load_pinned_checkpoint", lambda *_, **__: next(bundles))
+    monkeypatch.setattr(benchmark, "load_mapper_artifact", lambda *_, **__: object())
+    monkeypatch.setattr(benchmark, "HfGreedyBackend", NoPrefillBackend)
+    monkeypatch.setattr(benchmark, "QwenRotaryAdapter", lambda _: object())
+    monkeypatch.setattr(benchmark, "_source_cache_rope_for_device", lambda **_: object())
+    monkeypatch.setattr(benchmark, "_tokenize", lambda *_, **__: torch.tensor([[1, 2]]))
+    monkeypatch.setattr(benchmark, "_mapped_states", fake_mapped_states)
+    monkeypatch.setattr(benchmark, "run_speculative_greedy", fake_speculative)
+
+    payload = benchmark.run(args)
+
+    assert mapped_calls == 2  # one warmup and one recorded repetition
+    assert speculative_calls == 2
+    assert payload["arms"] == ["mapped_cache_approximate_speculative"]
+    assert [row["arm"] for row in payload["results"]] == [
+        "mapped_cache_approximate_speculative"
+    ]
+    assert payload["results"][0]["output_equal_native"] is None
 
 
 def test_parse_args_rejects_nonpositive_proposal_length(tmp_path: Path) -> None:
