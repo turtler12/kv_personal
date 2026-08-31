@@ -1,0 +1,125 @@
+{
+  "dataset": "HuggingFaceFW/fineweb-edu/sample-10BT",
+  "dataset_revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "format": "kv-transfer-b2-prompt-split/v1",
+  "offset_end_inclusive": 90068,
+  "offset_start": 90000,
+  "prompt_count": 8,
+  "prompt_file": "results/kv-transfer-speculative-20260830/high-tps-b2/prompts/4b-confirmation-8k-prompts.txt",
+  "prompt_sha256": "8fd8823f6bd7d5a79c2adc220d37bac5065f0f452da3075ec8b837d9452ebf04",
+  "realized_tokens_per_prompt_without_special": [
+    7891,
+    7891,
+    7888,
+    7893,
+    7891,
+    7900,
+    7893,
+    7889
+  ],
+  "requested_max_tokens_per_prompt_without_special": 7900,
+  "roundtrip_exact_ids": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+  ],
+  "source_documents_consumed": 69,
+  "source_indices": [
+    [
+      90000,
+      90001,
+      90002,
+      90003,
+      90004,
+      90005,
+      90006,
+      90007,
+      90008
+    ],
+    [
+      90009,
+      90010,
+      90011,
+      90012,
+      90013,
+      90014,
+      90015,
+      90016,
+      90017
+    ],
+    [
+      90018,
+      90019,
+      90020,
+      90021,
+      90022,
+      90023,
+      90024,
+      90025,
+      90026,
+      90027,
+      90028,
+      90029,
+      90030
+    ],
+    [
+      90031,
+      90032,
+      90033,
+      90034,
+      90035,
+      90036,
+      90037
+    ],
+    [
+      90038,
+      90039,
+      90040,
+      90041,
+      90042,
+      90043,
+      90044,
+      90045,
+      90046,
+      90047
+    ],
+    [
+      90048
+    ],
+    [
+      90049,
+      90050,
+      90051,
+      90052,
+      90053,
+      90054,
+      90055,
+      90056
+    ],
+    [
+      90057,
+      90058,
+      90059,
+      90060,
+      90061,
+      90062,
+      90063,
+      90064,
+      90065,
+      90066,
+      90067,
+      90068
+    ]
+  ],
+  "split": "4b-confirmation",
+  "tokenizer": {
+    "model": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+  },
+  "whitespace_normalization": "unicode_split_join_single_space"
+}
