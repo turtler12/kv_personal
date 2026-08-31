@@ -246,10 +246,13 @@ def confidence_gated_predictions(
     proposals: ProposalBatch,
     verified: VerificationBatch,
     minimum_target_to_draft_margin_ratio: float,
+    maximum_draft_rank: int | None = None,
 ) -> tuple[int, ...]:
     """Use a mapped-verifier override only when its top-two margin dominates."""
     if minimum_target_to_draft_margin_ratio <= 0:
         raise ValueError("minimum margin ratio must be positive")
+    if maximum_draft_rank is not None and maximum_draft_rank <= 0:
+        raise ValueError("maximum draft rank must be positive")
     if proposals.prediction_logits is None or verified.prediction_logits is None:
         raise ValueError("confidence gating requires backend prediction logits")
     predictions: list[int] = []
@@ -258,14 +261,20 @@ def confidence_gated_predictions(
     ):
         target = target_logits.float()
         draft = draft_logits.to(device=target.device).float()
-        draft_values, draft_indices = draft.topk(2, dim=-1)
+        draft_values, draft_indices = draft.topk(
+            max(2, maximum_draft_rank or 2), dim=-1
+        )
         target_values, target_indices = target.topk(2, dim=-1)
         draft_top = int(draft_indices[0, 0].item())
         target_top = int(target_indices[0, 0].item())
         draft_margin = float((draft_values[0, 0] - draft_values[0, 1]).item())
         target_margin = float((target_values[0, 0] - target_values[0, 1]).item())
+        target_within_draft_rank = maximum_draft_rank is None or target_top in {
+            int(token) for token in draft_indices[0, :maximum_draft_rank].tolist()
+        }
         if (
             target_top != draft_top
+            and target_within_draft_rank
             and target_margin / max(draft_margin, 1e-6)
             >= minimum_target_to_draft_margin_ratio
         ):
@@ -276,7 +285,10 @@ def confidence_gated_predictions(
 
 
 def confidence_gated_next_token(
-    draft_state: DecodeState, target_state: DecodeState, minimum_margin_ratio: float
+    draft_state: DecodeState,
+    target_state: DecodeState,
+    minimum_margin_ratio: float,
+    maximum_draft_rank: int | None = None,
 ) -> int:
     if draft_state.next_logits is None or target_state.next_logits is None:
         raise ValueError("confidence-gated next-token selection requires state logits")
@@ -286,7 +298,9 @@ def confidence_gated_next_token(
     verified = VerificationBatch(
         (target_state.next_token,), target_state, (target_state.next_logits,)
     )
-    return confidence_gated_predictions(proposal, verified, minimum_margin_ratio)[0]
+    return confidence_gated_predictions(
+        proposal, verified, minimum_margin_ratio, maximum_draft_rank
+    )[0]
 
 
 @dataclass(slots=True)
@@ -375,6 +389,7 @@ def run_speculative_greedy(
     parallel_state_sync: bool = False,
     verifier_logit_weight: float | None = None,
     verifier_override_margin_ratio: float | None = None,
+    verifier_override_max_draft_rank: int | None = None,
     clock: Callable[[], float] = time.perf_counter,
 ) -> GenerationResult:
     """Generate with cached greedy speculation.
@@ -404,6 +419,13 @@ def run_speculative_greedy(
             raise ValueError("confidence gating is unsupported with exact revalidation")
         if verifier_logit_weight is not None:
             raise ValueError("choose either interpolation or confidence gating")
+    elif verifier_override_max_draft_rank is not None:
+        raise ValueError("draft-rank guard requires confidence gating")
+    if (
+        verifier_override_max_draft_rank is not None
+        and verifier_override_max_draft_rank <= 0
+    ):
+        raise ValueError("verifier override maximum draft rank must be positive")
 
     phases = PhaseAccumulator()
     output: list[int] = []
@@ -437,7 +459,10 @@ def run_speculative_greedy(
                 )
             elif verifier_override_margin_ratio is not None:
                 authoritative_next = confidence_gated_next_token(
-                    draft_state, verifier_state, verifier_override_margin_ratio
+                    draft_state,
+                    verifier_state,
+                    verifier_override_margin_ratio,
+                    verifier_override_max_draft_rank,
                 )
             if (
                 known_next_token_fast_path
@@ -513,7 +538,10 @@ def run_speculative_greedy(
                 )
             elif verifier_override_margin_ratio is not None:
                 decision_predictions = confidence_gated_predictions(
-                    proposals, verified, verifier_override_margin_ratio
+                    proposals,
+                    verified,
+                    verifier_override_margin_ratio,
+                    verifier_override_max_draft_rank,
                 )
             approximate_decision = greedy_accept(proposals.tokens, decision_predictions)
 
@@ -565,6 +593,7 @@ def run_speculative_greedy(
                         proposals.state,
                         authoritative_state,
                         verifier_override_margin_ratio,
+                        verifier_override_max_draft_rank,
                     )
                 commit += (bonus,)
                 bonus_tokens += 1
@@ -1256,6 +1285,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     parallel_state_sync=args.parallel_state_sync,
                     verifier_logit_weight=args.verifier_logit_weight,
                     verifier_override_margin_ratio=args.verifier_override_margin_ratio,
+                    verifier_override_max_draft_rank=(
+                        args.verifier_override_max_draft_rank
+                    ),
                     eos_token_id=eos,
                 ),
                 mapped_timing,
@@ -1406,6 +1438,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "parallel_state_sync": args.parallel_state_sync,
         "verifier_logit_weight": args.verifier_logit_weight,
         "verifier_override_margin_ratio": args.verifier_override_margin_ratio,
+        "verifier_override_max_draft_rank": args.verifier_override_max_draft_rank,
         "mapping_mode": args.mapping_mode,
         "mapping_alpha": args.mapping_alpha,
         "mapping_key_alpha": args.mapping_key_alpha,
@@ -1488,6 +1521,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="let mapped logits override the draft only at this confidence ratio",
     )
     parser.add_argument(
+        "--verifier-override-max-draft-rank",
+        type=int,
+        default=None,
+        help="also require an override token to be within this draft-logit rank",
+    )
+    parser.add_argument(
         "--bonus-token",
         action=argparse.BooleanOptionalAction,
         default=False,
@@ -1540,6 +1579,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--warmups must be non-negative")
     if args.repetitions <= 0:
         parser.error("--repetitions must be positive")
+    if (
+        args.verifier_override_max_draft_rank is not None
+        and args.verifier_override_max_draft_rank <= 0
+    ):
+        parser.error("--verifier-override-max-draft-rank must be positive")
+    if (
+        args.verifier_override_max_draft_rank is not None
+        and args.verifier_override_margin_ratio is None
+    ):
+        parser.error(
+            "--verifier-override-max-draft-rank requires "
+            "--verifier-override-margin-ratio"
+        )
     if args.mapping_mode == "calibrated" and args.cache_calibration is None:
         parser.error("--cache-calibration is required for --mapping-mode calibrated")
     args.output.parent.mkdir(parents=True, exist_ok=True)

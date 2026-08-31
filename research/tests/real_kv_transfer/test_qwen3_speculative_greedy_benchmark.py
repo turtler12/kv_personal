@@ -232,6 +232,17 @@ def test_confidence_gate_requires_dominant_target_margin() -> None:
     assert confidence_gated_predictions(proposals, weak, 10.0) == (1,)
 
 
+def test_confidence_gate_can_restrict_override_to_draft_top_k() -> None:
+    draft = torch.tensor([[0.0, 1.0, 0.9, 0.8]])
+    target = torch.tensor([[0.0, 1.0, 0.9, 4.0]])
+    proposals = ProposalBatch((1,), DecodeState(None, 1, 1), (draft,))
+    verified = VerificationBatch((3,), DecodeState(None, 3, 1), (target,))
+
+    assert confidence_gated_predictions(proposals, verified, 10.0) == (3,)
+    assert confidence_gated_predictions(proposals, verified, 10.0, 2) == (1,)
+    assert confidence_gated_predictions(proposals, verified, 10.0, 3) == (3,)
+
+
 def test_cache_sync_crops_to_common_prefix_and_only_advances_correction() -> None:
     backend = SequenceBackend([1, 2, 3, 4, 5, 6, 7, 8])
     verified = DecodeState(cache=[10, 11, 1, 9, 8], next_token=6, length=5)
