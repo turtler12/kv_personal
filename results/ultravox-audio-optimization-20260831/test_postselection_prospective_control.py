@@ -34,6 +34,8 @@ def candidate_fixture(
     large_mapper.write_bytes(b"large mapper")
     small_mapper.write_bytes(b"small mapper")
     monkeypatch.setattr(control, "SMALL_MAPPER_SHA256", control.sha256(small_mapper))
+    teacher = root / "teacher" / "manifest.json"
+    write_json(teacher, {"indices": [0, 383]})
 
     large_candidates = []
     for ordinal, (name, correct, residual_kl) in enumerate(
@@ -47,6 +49,8 @@ def candidate_fixture(
             {
                 "count": 64,
                 "residual_correct": correct,
+                "mean_residual_source_teacher_kl": residual_kl,
+                "mean_ridge_source_teacher_kl": 1.0,
                 "rows": [
                     {
                         "row": index,
@@ -61,6 +65,7 @@ def candidate_fixture(
             directory / "sample_manifest.json",
             {
                 "mapper_sha256": control.sha256(large_mapper),
+                "teacher_manifest_sha256": control.sha256(teacher),
                 "objective": "teacher_kl",
                 "train": list(range(320)),
                 "validation": list(range(320, 384)),
@@ -99,6 +104,8 @@ def candidate_fixture(
                 "best_epoch": 1,
                 "best_checkpoint": str(checkpoint),
                 "mapper_sha256": control.sha256(small_mapper),
+                "train_indices": [0, 319],
+                "validation_indices": [320, 383],
             },
         )
         write_json(
@@ -154,6 +161,7 @@ def candidate_fixture(
         "summary_path": summary_path,
         "large_mapper": large_mapper,
         "small_mapper": small_mapper,
+        "teacher": teacher,
     }
 
 
@@ -183,6 +191,7 @@ def test_freeze_creates_exact_hash_bound_records_without_manifest(
     assert control.sha256(lock_path) == lock_sha
     lock = json.loads(lock_path.read_text())
     assert set(lock["profiles"]) == {"70b-to-8b", "8b-to-1b"}
+    assert {"control", "shell", "lease_helper"} <= set(lock["source_files"])
     assert lock["prospective"] == {
         "materialized": False,
         "content_opened": False,
@@ -217,6 +226,12 @@ def test_freeze_rejects_ambiguous_winners(
     source = Path(section["candidates"][0]["path"])
     tied_path = tied_dir / "validation.json"
     tied_path.write_bytes(source.read_bytes())
+    (tied_dir / "sample_manifest.json").write_bytes(
+        (source.parent / "sample_manifest.json").read_bytes()
+    )
+    (tied_dir / "checkpoint.pt").write_bytes(
+        (source.parent / "checkpoint.pt").read_bytes()
+    )
     tied["path"] = str(tied_path)
     tied["sha256"] = control.sha256(tied_path)
     section["candidates"][1] = tied
@@ -243,6 +258,20 @@ def test_freeze_rejects_missing_hash_and_incomplete_gate(
         control.freeze(freeze_args(paths, tmp_path / "lock-b"))
 
 
+def test_freeze_reconciles_nonwinner_artifacts_before_ranking(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = candidate_fixture(tmp_path, monkeypatch)
+    loser = paths["summary"]["70b_to_8b"]["candidates"][1]
+    payload = json.loads(Path(loser["path"]).read_text())
+    payload["residual_correct"] = 60
+    write_json(Path(loser["path"]), payload)
+    loser["sha256"] = control.sha256(Path(loser["path"]))
+    write_json(paths["summary_path"], paths["summary"])
+    with pytest.raises(control.FailClosed, match="complete matching 64-row gate"):
+        control.freeze(freeze_args(paths, tmp_path / "lock"))
+
+
 def test_lock_detects_changed_candidate_after_freeze(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -253,20 +282,250 @@ def test_lock_detects_changed_candidate_after_freeze(
         control.verify_lock(lock_path, lock_sha)
 
 
+def test_same_baseline_cannot_mint_a_second_promotion_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths, _lock_path, _lock_sha = freeze_fixture(tmp_path, monkeypatch)
+    with pytest.raises(control.FailClosed, match="already minted"):
+        control.freeze(freeze_args(paths, tmp_path / "second-lock"))
+    assert not (tmp_path / "second-lock").exists()
+
+
 def test_freeze_accepts_hash_sealed_completed_fallback_summary(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     paths = candidate_fixture(tmp_path, monkeypatch)
-    seal_path = paths["root"] / "fallback" / "baseline-seal.json"
+    large_first = paths["summary"]["70b_to_8b"]["candidates"][0]
+    large_first.update({"correct": 55, "accuracy": 55 / 64, "promotable": False})
+    large_payload = json.loads(Path(large_first["path"]).read_text())
+    large_payload["residual_correct"] = 55
+    write_json(Path(large_first["path"]), large_payload)
+    large_first["sha256"] = control.sha256(Path(large_first["path"]))
+    paths["summary"]["70b_to_8b"]["winner"] = None
+    small_first = paths["summary"]["8b_to_1b"]["candidates"][0]
+    small_first.update({"correct": 22, "accuracy": 22 / 64, "promotable": False})
+    small_payload = json.loads(Path(small_first["path"]).read_text())
+    small_payload["best_validation_actual_greedy_accuracy"] = 22 / 64
+    write_json(Path(small_first["path"]), small_payload)
+    small_first["sha256"] = control.sha256(Path(small_first["path"]))
+    paths["summary"]["8b_to_1b"]["winner"] = None
+    write_json(paths["summary_path"], paths["summary"])
+
+    fallback_root = paths["root"] / "fallback"
+    fallback_dir = fallback_root / control.FALLBACK_OUTPUT_NAMES["70b-to-8b"]
+    fallback_dir.mkdir(parents=True)
+    fallback_validation = fallback_dir / "validation.json"
+    write_json(
+        fallback_validation,
+        {
+            "count": 64,
+            "residual_correct": 57,
+            "mean_residual_source_teacher_kl": 0.6,
+            "mean_ridge_source_teacher_kl": 1.0,
+            "rows": [
+                {"residual_predicted": "A", "residual_output": "A"}
+                for _index in range(64)
+            ],
+        },
+    )
+    write_json(
+        fallback_dir / "sample_manifest.json",
+        {
+            "mapper_sha256": control.sha256(paths["large_mapper"]),
+            "mapper_digest": "synthetic-large-mapper-digest",
+            "teacher_manifest_sha256": control.sha256(paths["teacher"]),
+            "objective": "task_aligned",
+            "train": list(range(320)),
+            "validation": list(range(320, 384)),
+            "forbidden_final": [384, 454],
+        },
+    )
+    (fallback_dir / "checkpoint.pt").write_bytes(b"fallback residual")
+    fallback_candidate = {
+        "name": control.FALLBACK_OUTPUT_NAMES["70b-to-8b"],
+        "path": str(fallback_validation),
+        "sha256": control.sha256(fallback_validation),
+        "correct": 57,
+        "accuracy": 57 / 64,
+        "stable": True,
+        "mean_residual_source_teacher_kl": 0.6,
+        "mean_ridge_source_teacher_kl": 1.0,
+        "promotable": True,
+        "origin": "development_fallback",
+    }
+    small_fallback_dir = fallback_root / control.FALLBACK_OUTPUT_NAMES["8b-to-1b"]
+    small_fallback_dir.mkdir()
+    write_json(
+        small_fallback_dir / "early-stop.json",
+        {"status": "stopped", "stop_reason": "synthetic bounded stop"},
+    )
+    write_json(fallback_root / "run-config.json", control.FALLBACK_RUN_CONFIG)
+    seal_path = fallback_root / "baseline-seal.json"
+    teacher = paths["teacher"]
+    data = paths["root"] / "openbookqa.parquet"
+    data.write_bytes(b"development only")
+    large_training = {
+        "base_mode": "ridge",
+        "feature_mode": "mapper_source_base",
+        "residual_kind": "gated",
+        "key_rank": 4,
+        "value_rank": 64,
+        "source_layers": 80,
+        "target_layers": 32,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "train_indices": [0, 319],
+        "validation_indices": [320, 383],
+        "forbidden_final_indices": [384, 454],
+        "steps": 320,
+        "rollout_steps": 4,
+        "lr": 0.0003,
+        "min_lr": 0.00003,
+        "warmup_steps": 8,
+        "weight_decay": 0.01,
+        "native_8b_anchor_weight": 0.05,
+        "residual_scale": 0.3,
+        "mapper_k": 2,
+        "residual_input_dim": 384,
+        "seed": 20260831,
+        "objective": "task_aligned",
+        "task_aligned_cycles": 1,
+        "teacher_aux_weight": 0.1,
+        "checkpoint_policy": (
+            "every_80_steps: stop <=54/64, added invalid outputs, nonfinite, or "
+            "<57/64 with <5% teacher-KL improvement"
+        ),
+    }
+    persisted_validation = json.loads(fallback_validation.read_text())
+    persisted_validation.update(
+        {
+            "schema_version": "ultravox-gated-residual-validation/v1",
+            "status": "complete",
+            "split": {
+                "train": [0, 319],
+                "validation": [320, 383],
+                "final_384_454_opened": False,
+            },
+            "configuration": large_training,
+            "source_pin": control.pinned_model("70b-to-8b", "source"),
+            "target_pin": control.pinned_model("70b-to-8b", "target"),
+            "mapper_path": str(paths["large_mapper"]),
+            "mapper_digest": "synthetic-large-mapper-digest",
+            "mapper_sha256": control.sha256(paths["large_mapper"]),
+            "checkpoint_path": str(fallback_dir / "checkpoint.pt"),
+            "checkpoint_sha256": control.sha256(fallback_dir / "checkpoint.pt"),
+        }
+    )
+    write_json(fallback_validation, persisted_validation)
+    fallback_candidate["sha256"] = control.sha256(fallback_validation)
+    write_json(
+        fallback_dir / "config.json",
+        {
+            "campaign_root": str(paths["root"]),
+            "output_dir": str(fallback_dir),
+            "mapper_path": str(paths["large_mapper"]),
+            "teacher_dir": str(teacher.parent),
+            "source_cache_dir": str(paths["root"] / "source-70b-nf4-openbookqa-dev"),
+            "data_path": str(data),
+            "steps": 80,
+            "rollout_steps": 4,
+            "lr": 0.0003,
+            "min_lr": 0.00003,
+            "warmup_steps": 8,
+            "weight_decay": 0.01,
+            "native_anchor_weight": 0.05,
+            "residual_scale": 0.3,
+            "seed": 20260831,
+            "device": "cuda:0",
+            "task_aligned_cycles": 1,
+            "teacher_aux_weight": 0.1,
+            "base_mode": "ridge",
+            "feature_mode": "mapper_source_base",
+            "residual_kind": "gated",
+            "key_rank": 4,
+            "value_rank": 64,
+            "source_layers": 80,
+            "target_layers": 32,
+            "kv_heads": 8,
+            "head_dim": 128,
+            "train_indices": [0, 319],
+            "validation_indices": [320, 383],
+            "forbidden_final_indices": [384, 454],
+            "objective": "task_aligned",
+            "mapper_k": 2,
+            "residual_input_dim": 384,
+        },
+    )
+    monkeypatch.setattr(
+        control,
+        "checkpoint_metadata",
+        lambda _path, _label: {
+            "format_version": "real-kv-residual-rollout-checkpoint-v5",
+            "step": 320,
+            "base_mode": "ridge",
+            "feature_mode": "mapper_source_base",
+            "mapper_path": str(paths["large_mapper"]),
+            "mapper_digest": "synthetic-large-mapper-digest",
+            "source_device": "frozen_teacher_artifacts",
+            "target_device": "cuda:0",
+            "objective": "task_aligned",
+            "source_teacher_pin": control.pinned_model("70b-to-8b", "source"),
+            "target_decoder_pin": control.pinned_model("70b-to-8b", "target"),
+            "native_8b_anchor_weight": 0.05,
+            "residual_scale": 0.3,
+            "training_config": large_training,
+            "architecture": {
+                "kind": "gated",
+                "layers": 32,
+                "heads": 8,
+                "head_dim": 128,
+                "input_dim": 384,
+                "rank": 64,
+                "key_rank": 4,
+                "value_rank": 64,
+            },
+        },
+    )
     write_json(
         seal_path,
         {
             "schema_version": control.FALLBACK_SEAL_SCHEMA,
+            "selection_only": True,
             "prospective_final_opened": False,
+            "baseline_run_root": str(paths["root"]),
             "baseline_summary": {
                 "path": str(paths["summary_path"]),
                 "sha256": control.sha256(paths["summary_path"]),
             },
+            "candidate_artifacts": {
+                key: [
+                    {
+                        "name": candidate["name"],
+                        "path": str(Path(candidate["path"]).resolve()),
+                        "sha256": candidate["sha256"],
+                    }
+                    for candidate in paths["summary"][key]["candidates"]
+                ]
+                for key in ("70b_to_8b", "8b_to_1b")
+            },
+            "selected_nf4_mapper": {
+                "path": str(paths["large_mapper"]),
+                "sha256": control.sha256(paths["large_mapper"]),
+            },
+            "small_pair_mapper": {
+                "path": str(paths["small_mapper"]),
+                "sha256": control.sha256(paths["small_mapper"]),
+            },
+            "teacher_manifest": {
+                "path": str(teacher),
+                "sha256": control.sha256(teacher),
+            },
+            "development_data": {
+                "path": str(data),
+                "sha256": control.sha256(data),
+            },
+            "stalled_pairs": ["70b_to_8b", "8b_to_1b"],
+            "decision": "run_parallel_fallback",
         },
     )
     fallback: dict[str, Any] = {
@@ -281,16 +540,30 @@ def test_freeze_accepts_hash_sealed_completed_fallback_summary(
             dict(item, origin="baseline")
             for item in paths["summary"][key]["candidates"]
         ]
+        if key == "70b_to_8b":
+            candidates.append(fallback_candidate)
         fallback[key] = {
             "baseline_correct": threshold,
             "minimum_baseline_candidates": 2,
             "registered_candidate_capacity": "unbounded",
-            "complete_candidates": 2,
+            "complete_candidates": len(candidates),
             "candidates": candidates,
-            "winner": candidates[0],
+            "winner": fallback_candidate if key == "70b_to_8b" else None,
             "fallback_outcome": {
+                "schema_version": control.FALLBACK_OUTCOME_SCHEMA,
+                "lane": key,
+                "state": "complete" if key == "70b_to_8b" else "bounded_early_stop",
                 "bounded_outcome": True,
+                "exit_code": 0 if key == "70b_to_8b" else 1,
+                "reason": None if key == "70b_to_8b" else "synthetic bounded stop",
+                "development_rows_only": True,
                 "prospective_final_opened": False,
+                "output_dir": str(
+                    fallback_dir if key == "70b_to_8b" else small_fallback_dir
+                ),
+                "artifacts": control.directory_records(
+                    fallback_dir if key == "70b_to_8b" else small_fallback_dir
+                ),
             },
         }
     fallback_path = seal_path.parent / "selection-summary.json"
@@ -302,6 +575,238 @@ def test_freeze_accepts_hash_sealed_completed_fallback_summary(
     assert lock["selection_summary"]["baseline_summary"]["sha256"] == control.sha256(
         paths["root"] / "selection-summary.json"
     )
+    assert lock["selection_summary"]["fallback_run_config"]["sha256"] == control.sha256(
+        fallback_root / "run-config.json"
+    )
+
+    changed_config = json.loads((fallback_root / "run-config.json").read_text())
+    changed_config["parallel_lanes"]["gpu1_8b_to_1b"]["rank"] = 16
+    write_json(fallback_root / "run-config.json", changed_config)
+    with pytest.raises(control.FailClosed, match="run configuration differs"):
+        control.validate_selection_summary(fallback_path)
+
+    write_json(fallback_root / "run-config.json", control.FALLBACK_RUN_CONFIG)
+    large_config_path = fallback_dir / "config.json"
+    changed_large_config = json.loads(large_config_path.read_text())
+    changed_large_config["steps"] = 79
+    write_json(large_config_path, changed_large_config)
+    with pytest.raises(control.FailClosed, match="persisted configuration mismatch"):
+        control.validate_selection_summary(fallback_path)
+
+    changed_large_config["steps"] = 80
+    write_json(large_config_path, changed_large_config)
+    valid_checkpoint = control.checkpoint_metadata(
+        fallback_dir / "checkpoint.pt", "synthetic"
+    )
+    valid_checkpoint["target_decoder_pin"] = "wrong@pin"
+    monkeypatch.setattr(
+        control, "checkpoint_metadata", lambda _path, _label: valid_checkpoint
+    )
+    with pytest.raises(control.FailClosed, match="checkpoint metadata mismatch"):
+        control.validate_selection_summary(fallback_path)
+
+
+def test_small_fallback_candidate_enforces_observed_zero_invalid_outputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = candidate_fixture(tmp_path, monkeypatch)
+    candidate = paths["summary"]["8b_to_1b"]["candidates"][0]
+    candidate["origin"] = "development_fallback"
+    candidate["stable"] = False
+    candidate["invalid_output_rate"] = 1 / 64
+    summary_path = Path(candidate["path"])
+    summary = json.loads(summary_path.read_text())
+    summary["objective"] = {"name": "full_vocab_ce"}
+    summary["promotion_bounds"] = {
+        "max_invalid_rate": 0.0,
+        "min_accuracy_gain_from_ridge": 1 / 64,
+    }
+    write_json(summary_path, summary)
+    candidate["sha256"] = control.sha256(summary_path)
+    validation_path = summary_path.parent / "validation-epoch-001.json"
+    validation = json.loads(validation_path.read_text())
+    validation["invalid_output_rate"] = 1 / 64
+    validation["results"][0]["invalid_output"] = True
+    for row in validation["results"][1:]:
+        row["invalid_output"] = False
+    write_json(validation_path, validation)
+    with pytest.raises(control.FailClosed, match="zero bound"):
+        control.validate_candidate_artifact("8b-to-1b", candidate)
+
+
+def test_small_fallback_reconciles_persisted_config_pins_and_checkpoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    campaign = tmp_path / "campaign"
+    output = (
+        campaign
+        / "development-fallback-wave-20260831"
+        / control.FALLBACK_OUTPUT_NAMES["8b-to-1b"]
+    )
+    output.mkdir(parents=True)
+    mapper = (
+        campaign
+        / "8b-to-1b-ridge-arms"
+        / "normalized-k4-ridge-10-train0-319-eval320-383.safetensors"
+    )
+    mapper.parent.mkdir()
+    mapper.write_bytes(b"small mapper")
+    data = campaign / "data" / "openbookqa" / "test-00000-of-00001.parquet"
+    data.parent.mkdir(parents=True)
+    data.write_bytes(b"development")
+    residual = output / "best.pt"
+    residual.write_bytes(b"synthetic checkpoint")
+    config = {
+        "model_path": str(campaign / "patched-1b"),
+        "source_root": str(campaign / "target-8b-openbookqa-dev"),
+        "data_path": str(data),
+        "mapper_path": str(mapper),
+        "output_dir": str(output),
+        "device": "cuda:0",
+        "epochs": 5,
+        "rank": 8,
+        "learning_rate": 0.0003,
+        "weight_decay": 0.0001,
+        "gradient_accumulation": 8,
+        "max_grad_norm": 1.0,
+        "patience": 2,
+        "max_new_tokens": 16,
+        "seed": 20260831,
+        "objective": "full_vocab_ce",
+        "nonchoice_margin": 0.0,
+        "stability_anchor_weight": 0.01,
+        "max_invalid_rate": 0.0,
+        "min_promotion_accuracy_gain": 1 / 64,
+        "pair_key": "v05",
+    }
+    manifest = {
+        "format_version": "ultravox-8b-to-1b-residual-run-v1",
+        "created_at_utc": "synthetic",
+        "train_indices": [0, 319],
+        "validation_indices": [320, 383],
+        "final_test_access": "forbidden; no final-test CLI or code path exists",
+        "mapper_path": str(mapper),
+        "mapper_digest": "synthetic-small-mapper-digest",
+        "mapper_sha256": control.sha256(mapper),
+        "mapper_metadata": {},
+        "pair": "v05",
+        "source_pin": control.pinned_model("8b-to-1b", "source"),
+        "target_pin": control.pinned_model("8b-to-1b", "target"),
+        "objective": {
+            "name": "full_vocab_ce",
+            "nonchoice_margin": 0.0,
+            "stability_anchor_weight": 0.01,
+        },
+        "selection_metric": "validation actual greedy OpenBookQA accuracy; CE tie-break",
+        "promotion_bounds": {
+            "max_invalid_rate": 0.0,
+            "min_accuracy_gain_from_ridge": 1 / 64,
+            "patience_epochs": 2,
+        },
+        "architecture": {
+            "kind": "mlp",
+            "layers": 16,
+            "heads": 8,
+            "head_dim": 64,
+            "rank": 8,
+            "initialization": "exact-zero output projections",
+        },
+        "config": config,
+    }
+    write_json(output / "run_manifest.json", manifest)
+    validation = {
+        "actual_greedy_accuracy": 24 / 64,
+        "choice_cross_entropy": 0.7,
+        "invalid_output_count": 0,
+        "invalid_output_rate": 0.0,
+        "count": 64,
+        "indices": [320, 383],
+        "results": [
+            {"invalid_output": False, "predicted": "A", "output": "A"}
+            for _index in range(64)
+        ],
+    }
+    write_json(output / "validation-epoch-001.json", validation)
+    summary = {
+        **manifest,
+        "completed_at_utc": "synthetic",
+        "best_epoch": 1,
+        "best_step": 40,
+        "best_validation_actual_greedy_accuracy": 24 / 64,
+        "best_validation_choice_cross_entropy": 0.7,
+        "epochs_completed": 1,
+        "optimizer_steps": 40,
+        "best_checkpoint": str(residual),
+        "last_checkpoint": str(output / "last.pt"),
+    }
+    summary_path = output / "summary.json"
+    write_json(summary_path, summary)
+    checkpoint_config = {
+        **config,
+        "train_indices": [0, 319],
+        "validation_indices": [320, 383],
+        "epoch": 1,
+        "validation": {
+            key: value for key, value in validation.items() if key != "results"
+        },
+    }
+    checkpoint = {
+        "format_version": "real-kv-residual-rollout-checkpoint-v5",
+        "step": 40,
+        "base_mode": "ridge",
+        "feature_mode": "base",
+        "mapper_path": str(mapper),
+        "mapper_digest": "synthetic-small-mapper-digest",
+        "target_device": "cuda:0",
+        "objective": "full_vocab_ce",
+        "source_teacher_pin": control.pinned_model("8b-to-1b", "source"),
+        "target_decoder_pin": control.pinned_model("8b-to-1b", "target"),
+        "native_8b_anchor_weight": 0.01,
+        "residual_scale": 1.0,
+        "training_config": checkpoint_config,
+        "architecture": {
+            "kind": "mlp",
+            "layers": 16,
+            "heads": 8,
+            "head_dim": 64,
+            "input_dim": 64,
+            "rank": 8,
+            "key_rank": 8,
+            "value_rank": 8,
+        },
+    }
+    monkeypatch.setattr(
+        control, "checkpoint_metadata", lambda _path, _label: checkpoint
+    )
+    candidate = {
+        "name": output.name,
+        "path": str(summary_path),
+        "sha256": control.sha256(summary_path),
+        "best_epoch": 1,
+        "correct": 24,
+        "choice_cross_entropy": 0.7,
+        "invalid_output_rate": 0.0,
+        "stable": True,
+        "promotable": True,
+        "origin": "development_fallback",
+    }
+    reconciled = control.validate_candidate_artifact("8b-to-1b", candidate)
+    assert reconciled["fallback_contract"]["development_data"][
+        "sha256"
+    ] == control.sha256(data)
+
+    checkpoint["target_decoder_pin"] = "wrong@pin"
+    with pytest.raises(control.FailClosed, match="checkpoint metadata mismatch"):
+        control.validate_candidate_artifact("8b-to-1b", candidate)
+    checkpoint["target_decoder_pin"] = control.pinned_model("8b-to-1b", "target")
+
+    manifest["config"]["rank"] = 16
+    summary["config"]["rank"] = 16
+    write_json(output / "run_manifest.json", manifest)
+    write_json(summary_path, summary)
+    candidate["sha256"] = control.sha256(summary_path)
+    with pytest.raises(control.FailClosed, match="persisted configuration mismatch"):
+        control.validate_candidate_artifact("8b-to-1b", candidate)
 
 
 def manifest_payload() -> dict[str, Any]:
@@ -439,6 +944,14 @@ def test_execute_materializes_then_runs_each_profile_once_with_exact_cli_contrac
     audio.write_bytes(b"not prospective audio")
     commands: list[list[str]] = []
     monkeypatch.setattr(control, "validate_runtime_compatibility", lambda _lock: None)
+    monkeypatch.setattr(
+        control, "validate_official_checkout", lambda _lock, _checkout: None
+    )
+    monkeypatch.setattr(
+        control,
+        "validate_active_lease",
+        lambda _lock, _ready, _guard: {"devices": [0, 1], "synthetic": True},
+    )
 
     def fake_run(command, *, cwd, env, log_path):
         assert cwd == REPO
@@ -456,6 +969,8 @@ def test_execute_materializes_then_runs_each_profile_once_with_exact_cli_contrac
         latency_audio_file=audio,
         voicebench_checkout=checkout,
         run_root=run_root,
+        lease_ready=tmp_path / "synthetic-lease-ready.json",
+        lease_guard_pid=12345,
         python=Path("/usr/bin/python3"),
         local_files_only=True,
     )
@@ -494,6 +1009,11 @@ def test_execute_materializes_then_runs_each_profile_once_with_exact_cli_contrac
     with pytest.raises(FileExistsError):
         control.execute(args)
     assert len(commands) == 7
+    args.run_root = tmp_path / "different-run-root"
+    with pytest.raises(control.FailClosed, match="already been consumed"):
+        control.execute(args)
+    assert not args.run_root.exists()
+    assert len(commands) == 7
 
 
 def test_execute_failure_is_persisted_and_never_reused(
@@ -507,6 +1027,14 @@ def test_execute_failure_is_persisted_and_never_reused(
     audio = tmp_path / "latency.wav"
     audio.write_bytes(b"audio")
     monkeypatch.setattr(control, "validate_runtime_compatibility", lambda _lock: None)
+    monkeypatch.setattr(
+        control, "validate_official_checkout", lambda _lock, _checkout: None
+    )
+    monkeypatch.setattr(
+        control,
+        "validate_active_lease",
+        lambda _lock, _ready, _guard: {"devices": [0, 1], "synthetic": True},
+    )
 
     def fail_materializer(command, *, cwd, env, log_path):
         log_path.touch(exist_ok=False)
@@ -521,6 +1049,8 @@ def test_execute_failure_is_persisted_and_never_reused(
         latency_audio_file=audio,
         voicebench_checkout=checkout,
         run_root=tmp_path / "failed-run",
+        lease_ready=tmp_path / "synthetic-lease-ready.json",
+        lease_guard_pid=12345,
         python=Path("/usr/bin/python3"),
         local_files_only=False,
     )
@@ -547,6 +1077,9 @@ def test_execute_rejects_latency_audio_inside_prospective_root_before_creating_r
     audio.parent.mkdir()
     audio.write_bytes(b"prospective")
     monkeypatch.setattr(control, "validate_runtime_compatibility", lambda _lock: None)
+    monkeypatch.setattr(
+        control, "validate_official_checkout", lambda _lock, _checkout: None
+    )
     args = SimpleNamespace(
         lock=lock_path,
         lock_sha256=lock_sha,
@@ -555,6 +1088,8 @@ def test_execute_rejects_latency_audio_inside_prospective_root_before_creating_r
         latency_audio_file=audio,
         voicebench_checkout=checkout,
         run_root=tmp_path / "must-not-exist",
+        lease_ready=tmp_path / "unused-lease-ready.json",
+        lease_guard_pid=12345,
         python=Path("/usr/bin/python3"),
         local_files_only=False,
     )
@@ -581,9 +1116,88 @@ def test_current_evaluator_blocks_8b_residual_before_manifest_or_run_directory(
         latency_audio_file=audio,
         voicebench_checkout=checkout,
         run_root=tmp_path / "blocked-before-materialization",
+        lease_ready=tmp_path / "unused-lease-ready.json",
+        lease_guard_pid=12345,
         python=Path("/usr/bin/python3"),
         local_files_only=False,
     )
-    with pytest.raises(control.FailClosed, match="cannot profile-validate"):
+    with pytest.raises(control.FailClosed, match="lacks the reviewed profile-aware"):
+        control.execute(args)
+    assert not args.run_root.exists()
+
+
+def test_active_lease_and_shell_guard_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _paths, lock_path, _lock_sha = freeze_fixture(tmp_path, monkeypatch)
+    lock = json.loads(lock_path.read_text())
+    ready = tmp_path / "lease-ready.json"
+    write_json(
+        ready,
+        {
+            "devices": [0, 1],
+            "allocation_bytes_per_gpu": 1,
+            "pid": 111,
+            "owner_pgid": 222,
+            "parent_pid": 222,
+        },
+    )
+    monkeypatch.setattr(control.os, "getpgrp", lambda: 222)
+    monkeypatch.setattr(control.os, "getppid", lambda: 222)
+    monkeypatch.setattr(control.os, "kill", lambda _pid, _signal: None)
+    monkeypatch.setattr(control.os, "getpgid", lambda _pid: 222)
+    ps_queries: list[list[str]] = []
+
+    def fake_ps(command, **_kwargs):
+        ps_queries.append(command)
+        return SimpleNamespace(stdout="222\n")
+
+    monkeypatch.setattr(control.subprocess, "run", fake_ps)
+    assert control.validate_active_lease(lock, ready, 333)["pid"] == 111
+    assert [command[-1] for command in ps_queries] == ["111", "333"]
+    shell = (CAMPAIGN / "run_postselection_prospective.sh").read_text()
+    assert "validate_quiet_window" in shell
+    assert "for check in 1 2 3 4" in shell
+    assert "stop_group_on_contention" in shell
+    assert '--lease-guard-pid "$GUARD_PID"' in shell
+    assert 'kill -TERM -- "-$OWNER_PGID"' in shell
+    assert "abort_group" in shell
+    assert "trap abort_group TERM INT HUP" in shell
+
+    monkeypatch.setattr(control.os, "getpgid", lambda pid: 999 if pid == 111 else 222)
+    with pytest.raises(control.FailClosed, match="lease process ancestry mismatch"):
+        control.validate_active_lease(lock, ready, 333)
+
+
+def test_official_checkout_mismatch_blocks_before_manifest_or_run_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _paths, lock_path, lock_sha = freeze_fixture(tmp_path, monkeypatch)
+    data_root = tmp_path / "prospective-data"
+    checkout = tmp_path / "checkout"
+    data_root.mkdir()
+    checkout.mkdir()
+    audio = tmp_path / "latency.wav"
+    audio.write_bytes(b"audio")
+    monkeypatch.setattr(control, "validate_runtime_compatibility", lambda _lock: None)
+    monkeypatch.setattr(
+        control.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(stdout="wrong-commit\n"),
+    )
+    args = SimpleNamespace(
+        lock=lock_path,
+        lock_sha256=lock_sha,
+        execute_final=control.EXECUTION_CONFIRMATION,
+        data_root=data_root,
+        latency_audio_file=audio,
+        voicebench_checkout=checkout,
+        run_root=tmp_path / "blocked-bad-scorer",
+        lease_ready=tmp_path / "unused-lease-ready.json",
+        lease_guard_pid=12345,
+        python=Path("/usr/bin/python3"),
+        local_files_only=False,
+    )
+    with pytest.raises(control.FailClosed, match="checkout commit mismatch"):
         control.execute(args)
     assert not args.run_root.exists()

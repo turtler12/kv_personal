@@ -30,6 +30,7 @@ STATE_SCHEMA = "ultravox-postselection-prospective-execution/v1"
 BASELINE_SCHEMA = "ultravox-audio-overnight-selection/v1"
 FALLBACK_SCHEMA = "ultravox-audio-development-fallback-selection/v1"
 FALLBACK_SEAL_SCHEMA = "ultravox-audio-development-fallback-baseline/v1"
+FALLBACK_OUTCOME_SCHEMA = "ultravox-audio-development-fallback-outcome/v1"
 MANIFEST_SCHEMA = "ultravox-audio-prospective-sample/v1"
 RUN_SCHEMA = "ultravox-voicebench-prospective-run/v1"
 SCORE_SCHEMA = "ultravox-voicebench-official-scores/v1"
@@ -81,6 +82,50 @@ PROFILE_SPECS: dict[str, dict[str, Any]] = {
     },
 }
 
+FALLBACK_RUN_CONFIG: dict[str, Any] = {
+    "development_only": True,
+    "parallel_lanes": {
+        "gpu0_70b_to_8b": {
+            "phase": "train-task-aligned-eval",
+            "train_rows": [0, 319],
+            "validation_rows": [320, 383],
+            "task_aligned_cycles": 1,
+            "effective_training_steps": 320,
+            "checkpoint_gate_interval_steps": 80,
+            "rollout_steps": 4,
+            "learning_rate": 0.0003,
+            "minimum_learning_rate": 0.00003,
+            "warmup_steps": 8,
+            "weight_decay": 0.01,
+            "native_8b_anchor_weight": 0.05,
+            "teacher_aux_weight": 0.1,
+            "residual_scale": 0.3,
+            "seed": 20260831,
+        },
+        "gpu1_8b_to_1b": {
+            "objective": "full_vocab_ce",
+            "rank": 8,
+            "epochs": 5,
+            "patience": 2,
+            "learning_rate": 0.0003,
+            "weight_decay": 0.0001,
+            "gradient_accumulation": 8,
+            "max_gradient_norm": 1.0,
+            "stability_anchor_weight": 0.01,
+            "max_invalid_output_rate": 0.0,
+            "minimum_accuracy_gain_from_ridge": 0.015625,
+            "max_new_tokens": 16,
+            "seed": 20260831,
+        },
+    },
+    "prospective_final_opened": False,
+}
+
+FALLBACK_OUTPUT_NAMES = {
+    "70b-to-8b": "70b-8b-task-aligned-full-train",
+    "8b-to-1b": "8b-1b-r8-full-vocab-ce",
+}
+
 TOOL_PATHS = {
     "materializer": "research/kv-transfer/ultravox_audio/freeze_voicebench_sample.py",
     "evaluator": "research/kv-transfer/ultravox_audio/evaluate_prospective_voicebench.py",
@@ -88,6 +133,9 @@ TOOL_PATHS = {
     "latency": "research/router/research/real_kv_transfer/ultravox_multi_length_latency.py",
     "evaluation_plan": "results/ultravox-audio-optimization-20260831/EVALUATION_PLAN.json",
     "evaluation_amendment": "results/ultravox-audio-optimization-20260831/EVALUATION_AMENDMENT_001.json",
+    "lease_helper": "results/ultravox-audio-optimization-20260831/gpu_dual_lease.py",
+    "control": "results/ultravox-audio-optimization-20260831/postselection_prospective_control.py",
+    "shell": "results/ultravox-audio-optimization-20260831/run_postselection_prospective.sh",
 }
 
 
@@ -158,6 +206,353 @@ def exact_file(path: Path, expected: Any, label: str) -> dict[str, Any]:
     return {"path": str(resolved), "sha256": observed, "bytes": resolved.stat().st_size}
 
 
+def directory_records(path: Path) -> list[dict[str, Any]]:
+    if not path.is_dir():
+        return []
+    return [
+        {
+            "path": str(item.resolve()),
+            "bytes": item.stat().st_size,
+            "sha256": sha256(item),
+        }
+        for item in sorted(path.rglob("*"))
+        if item.is_file()
+    ]
+
+
+def pinned_model(profile: str, role: str) -> str:
+    model = PROFILE_SPECS[profile]["models"][role]
+    return f"{model['model']}@{model['revision']}"
+
+
+def require_subset(
+    actual: Mapping[str, Any], expected: Mapping[str, Any], label: str
+) -> None:
+    mismatched = [key for key, value in expected.items() if actual.get(key) != value]
+    if mismatched:
+        raise FailClosed(f"{label} mismatch: {', '.join(sorted(mismatched))}")
+
+
+def checkpoint_metadata(path: Path, label: str) -> dict[str, Any]:
+    try:
+        import torch
+
+        payload = torch.load(path, map_location="cpu", weights_only=True)
+    except (ImportError, OSError, RuntimeError, TypeError, ValueError) as error:
+        raise FailClosed(f"cannot safely read {label} metadata") from error
+    if not isinstance(payload, dict):
+        raise FailClosed(f"{label} is not a checkpoint object")
+    return payload
+
+
+def validate_large_fallback_contract(
+    *,
+    validation_path: Path,
+    validation: Mapping[str, Any],
+    sample: Mapping[str, Any],
+    residual: Path,
+    mapper_sha: str,
+    teacher_sha: str,
+) -> dict[str, Any]:
+    output_dir = validation_path.parent.resolve()
+    config_path = output_dir / "config.json"
+    config = load_object(config_path, "70b-to-8b fallback persisted configuration")
+    expected_config = {
+        "output_dir": str(output_dir),
+        "steps": 80,
+        "rollout_steps": 4,
+        "lr": 0.0003,
+        "min_lr": 0.00003,
+        "warmup_steps": 8,
+        "weight_decay": 0.01,
+        "native_anchor_weight": 0.05,
+        "residual_scale": 0.3,
+        "seed": 20260831,
+        "device": "cuda:0",
+        "task_aligned_cycles": 1,
+        "teacher_aux_weight": 0.1,
+        "base_mode": "ridge",
+        "feature_mode": "mapper_source_base",
+        "residual_kind": "gated",
+        "key_rank": 4,
+        "value_rank": 64,
+        "source_layers": 80,
+        "target_layers": 32,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "train_indices": [0, 319],
+        "validation_indices": [320, 383],
+        "forbidden_final_indices": [384, 454],
+        "objective": "task_aligned",
+    }
+    require_subset(
+        config, expected_config, "70b-to-8b fallback persisted configuration"
+    )
+    campaign_root = Path(str(config.get("campaign_root", ""))).expanduser().resolve()
+    mapper_path = Path(str(config.get("mapper_path", ""))).expanduser().resolve()
+    teacher_dir = Path(str(config.get("teacher_dir", ""))).expanduser().resolve()
+    data_path = Path(str(config.get("data_path", ""))).expanduser().resolve()
+    source_cache = Path(str(config.get("source_cache_dir", ""))).expanduser().resolve()
+    if (
+        campaign_root != output_dir.parent.parent
+        or source_cache != campaign_root / "source-70b-nf4-openbookqa-dev"
+    ):
+        raise FailClosed("70b-to-8b fallback campaign or source-cache path mismatch")
+    exact_file(mapper_path, mapper_sha, "70b-to-8b fallback configured mapper")
+    exact_file(
+        teacher_dir / "manifest.json",
+        teacher_sha,
+        "70b-to-8b fallback configured teacher",
+    )
+    data_record = (
+        {
+            "path": str(data_path),
+            "sha256": sha256(data_path),
+            "bytes": data_path.stat().st_size,
+        }
+        if data_path.is_file()
+        else None
+    )
+    if data_record is None:
+        raise FailClosed("70b-to-8b fallback configured development data is missing")
+
+    mapper_digest = sample.get("mapper_digest")
+    mapper_k = config.get("mapper_k")
+    input_dim = config.get("residual_input_dim")
+    if (
+        not isinstance(mapper_digest, str)
+        or not mapper_digest
+        or not isinstance(mapper_k, int)
+        or isinstance(mapper_k, bool)
+        or mapper_k <= 0
+        or input_dim != 128 * (mapper_k + 1)
+    ):
+        raise FailClosed("70b-to-8b fallback mapper geometry metadata is invalid")
+    training = validation.get("configuration")
+    if not isinstance(training, dict):
+        raise FailClosed("70b-to-8b fallback validation omitted training configuration")
+    expected_training = {
+        "base_mode": "ridge",
+        "feature_mode": "mapper_source_base",
+        "residual_kind": "gated",
+        "key_rank": 4,
+        "value_rank": 64,
+        "source_layers": 80,
+        "target_layers": 32,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "train_indices": [0, 319],
+        "validation_indices": [320, 383],
+        "forbidden_final_indices": [384, 454],
+        "steps": 320,
+        "rollout_steps": 4,
+        "lr": 0.0003,
+        "min_lr": 0.00003,
+        "warmup_steps": 8,
+        "weight_decay": 0.01,
+        "native_8b_anchor_weight": 0.05,
+        "residual_scale": 0.3,
+        "mapper_k": mapper_k,
+        "residual_input_dim": input_dim,
+        "seed": 20260831,
+        "objective": "task_aligned",
+        "task_aligned_cycles": 1,
+        "teacher_aux_weight": 0.1,
+        "checkpoint_policy": (
+            "every_80_steps: stop <=54/64, added invalid outputs, nonfinite, or "
+            "<57/64 with <5% teacher-KL improvement"
+        ),
+    }
+    require_subset(
+        training, expected_training, "70b-to-8b fallback validation configuration"
+    )
+    require_subset(
+        validation,
+        {
+            "schema_version": "ultravox-gated-residual-validation/v1",
+            "status": "complete",
+            "split": {
+                "train": [0, 319],
+                "validation": [320, 383],
+                "final_384_454_opened": False,
+            },
+            "source_pin": pinned_model("70b-to-8b", "source"),
+            "target_pin": pinned_model("70b-to-8b", "target"),
+            "mapper_path": str(mapper_path),
+            "mapper_digest": mapper_digest,
+            "mapper_sha256": mapper_sha,
+            "checkpoint_path": str(residual),
+            "checkpoint_sha256": sha256(residual),
+        },
+        "70b-to-8b fallback validation pins",
+    )
+    checkpoint = checkpoint_metadata(residual, "70b-to-8b fallback checkpoint")
+    require_subset(
+        checkpoint,
+        {
+            "format_version": "real-kv-residual-rollout-checkpoint-v5",
+            "step": 320,
+            "base_mode": "ridge",
+            "feature_mode": "mapper_source_base",
+            "mapper_path": str(mapper_path),
+            "mapper_digest": mapper_digest,
+            "source_device": "frozen_teacher_artifacts",
+            "target_device": "cuda:0",
+            "objective": "task_aligned",
+            "source_teacher_pin": pinned_model("70b-to-8b", "source"),
+            "target_decoder_pin": pinned_model("70b-to-8b", "target"),
+            "native_8b_anchor_weight": 0.05,
+            "residual_scale": 0.3,
+            "training_config": training,
+            "architecture": {
+                "kind": "gated",
+                "layers": 32,
+                "heads": 8,
+                "head_dim": 128,
+                "input_dim": input_dim,
+                "rank": 64,
+                "key_rank": 4,
+                "value_rank": 64,
+            },
+        },
+        "70b-to-8b fallback checkpoint metadata",
+    )
+    return {
+        "config": {"path": str(config_path), "sha256": sha256(config_path)},
+        "development_data": data_record,
+    }
+
+
+def validate_small_fallback_contract(
+    *,
+    summary_path: Path,
+    summary: Mapping[str, Any],
+    validation: Mapping[str, Any],
+    residual: Path,
+    mapper_sha: str,
+) -> dict[str, Any]:
+    output_dir = summary_path.parent.resolve()
+    manifest_path = output_dir / "run_manifest.json"
+    manifest = load_object(manifest_path, "8b-to-1b fallback run manifest")
+    if any(summary.get(key) != value for key, value in manifest.items()):
+        raise FailClosed("8b-to-1b fallback summary differs from its run manifest")
+    config = manifest.get("config")
+    if not isinstance(config, dict):
+        raise FailClosed("8b-to-1b fallback run manifest omitted configuration")
+    campaign_root = output_dir.parent.parent
+    mapper_path = Path(str(config.get("mapper_path", ""))).expanduser().resolve()
+    data_path = Path(str(config.get("data_path", ""))).expanduser().resolve()
+    expected_config = {
+        "model_path": str(campaign_root / "patched-1b"),
+        "source_root": str(campaign_root / "target-8b-openbookqa-dev"),
+        "mapper_path": str(mapper_path),
+        "output_dir": str(output_dir),
+        "device": "cuda:0",
+        "epochs": 5,
+        "rank": 8,
+        "learning_rate": 0.0003,
+        "weight_decay": 0.0001,
+        "gradient_accumulation": 8,
+        "max_grad_norm": 1.0,
+        "patience": 2,
+        "max_new_tokens": 16,
+        "seed": 20260831,
+        "objective": "full_vocab_ce",
+        "nonchoice_margin": 0.0,
+        "stability_anchor_weight": 0.01,
+        "max_invalid_rate": 0.0,
+        "min_promotion_accuracy_gain": 1 / 64,
+        "pair_key": "v05",
+    }
+    require_subset(config, expected_config, "8b-to-1b fallback persisted configuration")
+    exact_file(mapper_path, mapper_sha, "8b-to-1b fallback configured mapper")
+    if not data_path.is_file():
+        raise FailClosed("8b-to-1b fallback configured development data is missing")
+    require_subset(
+        manifest,
+        {
+            "format_version": "ultravox-8b-to-1b-residual-run-v1",
+            "train_indices": [0, 319],
+            "validation_indices": [320, 383],
+            "final_test_access": "forbidden; no final-test CLI or code path exists",
+            "mapper_path": str(mapper_path),
+            "mapper_sha256": mapper_sha,
+            "pair": "v05",
+            "source_pin": pinned_model("8b-to-1b", "source"),
+            "target_pin": pinned_model("8b-to-1b", "target"),
+            "objective": {
+                "name": "full_vocab_ce",
+                "nonchoice_margin": 0.0,
+                "stability_anchor_weight": 0.01,
+            },
+            "promotion_bounds": {
+                "max_invalid_rate": 0.0,
+                "min_accuracy_gain_from_ridge": 1 / 64,
+                "patience_epochs": 2,
+            },
+            "architecture": {
+                "kind": "mlp",
+                "layers": 16,
+                "heads": 8,
+                "head_dim": 64,
+                "rank": 8,
+                "initialization": "exact-zero output projections",
+            },
+        },
+        "8b-to-1b fallback run manifest",
+    )
+    mapper_digest = manifest.get("mapper_digest")
+    if not isinstance(mapper_digest, str) or not mapper_digest:
+        raise FailClosed("8b-to-1b fallback mapper digest is missing")
+    expected_checkpoint_config = {
+        **config,
+        "train_indices": [0, 319],
+        "validation_indices": [320, 383],
+        "epoch": summary.get("best_epoch"),
+        "validation": {
+            key: value for key, value in validation.items() if key != "results"
+        },
+    }
+    checkpoint = checkpoint_metadata(residual, "8b-to-1b fallback checkpoint")
+    require_subset(
+        checkpoint,
+        {
+            "format_version": "real-kv-residual-rollout-checkpoint-v5",
+            "step": summary.get("best_step"),
+            "base_mode": "ridge",
+            "feature_mode": "base",
+            "mapper_path": str(mapper_path),
+            "mapper_digest": mapper_digest,
+            "target_device": "cuda:0",
+            "objective": "full_vocab_ce",
+            "source_teacher_pin": pinned_model("8b-to-1b", "source"),
+            "target_decoder_pin": pinned_model("8b-to-1b", "target"),
+            "native_8b_anchor_weight": 0.01,
+            "residual_scale": 1.0,
+            "training_config": expected_checkpoint_config,
+            "architecture": {
+                "kind": "mlp",
+                "layers": 16,
+                "heads": 8,
+                "head_dim": 64,
+                "input_dim": 64,
+                "rank": 8,
+                "key_rank": 8,
+                "value_rank": 8,
+            },
+        },
+        "8b-to-1b fallback checkpoint metadata",
+    )
+    return {
+        "run_manifest": {"path": str(manifest_path), "sha256": sha256(manifest_path)},
+        "development_data": {
+            "path": str(data_path),
+            "sha256": sha256(data_path),
+            "bytes": data_path.stat().st_size,
+        },
+    }
+
+
 def is_number(value: Any) -> bool:
     return (
         isinstance(value, (int, float))
@@ -214,30 +609,36 @@ def validate_candidate_artifact(
     payload = load_object(path, f"{profile} candidate artifact")
     correct = candidate.get("correct")
     evidence = [artifact]
+    origin = candidate.get("origin", "baseline")
     if profile == "70b-to-8b":
         if payload.get("count") != 64 or payload.get("residual_correct") != correct:
             raise FailClosed(
                 "70b-to-8b candidate does not contain a complete matching 64-row gate"
             )
         rows = payload.get("rows")
-        if (
-            not isinstance(rows, list)
-            or len(rows) != 64
-            or any(
-                not isinstance(row, dict)
-                or row.get("residual_predicted") not in {"A", "B", "C", "D"}
-                or not isinstance(row.get("residual_output"), str)
-                or not row["residual_output"].strip()
-                for row in rows
-            )
-        ):
+        if not isinstance(rows, list) or len(rows) != 64:
             raise FailClosed("70b-to-8b candidate gate rows are incomplete")
+        observed_stable = all(
+            isinstance(row, dict)
+            and row.get("residual_predicted") in {"A", "B", "C", "D"}
+            and isinstance(row.get("residual_output"), str)
+            and bool(row["residual_output"].strip())
+            for row in rows
+        )
+        if (
+            candidate.get("stable") is not observed_stable
+            or candidate.get("mean_residual_source_teacher_kl")
+            != payload.get("mean_residual_source_teacher_kl")
+            or candidate.get("mean_ridge_source_teacher_kl")
+            != payload.get("mean_ridge_source_teacher_kl")
+        ):
+            raise FailClosed(
+                "70b-to-8b summary fields disagree with candidate artifact"
+            )
         sample_manifest = path.parent / "sample_manifest.json"
         sample_payload = load_object(sample_manifest, "70b-to-8b sample manifest")
         expected_objective = (
-            "task_aligned"
-            if candidate.get("origin") == "development_fallback"
-            else "teacher_kl"
+            "task_aligned" if origin == "development_fallback" else "teacher_kl"
         )
         if (
             sample_payload.get("train") != list(range(320))
@@ -250,6 +651,10 @@ def validate_candidate_artifact(
             )
         mapper_sha = require_sha(
             sample_payload.get("mapper_sha256"), "candidate mapper hash"
+        )
+        teacher_sha = require_sha(
+            sample_payload.get("teacher_manifest_sha256"),
+            "candidate teacher manifest hash",
         )
         evidence.append(
             {
@@ -271,7 +676,6 @@ def validate_candidate_artifact(
         validation = path.parent / f"validation-epoch-{epoch:03d}.json"
         validation_payload = load_object(validation, "8b-to-1b selected validation")
         rows = validation_payload.get("results")
-        origin = candidate.get("origin", "baseline")
         stable_rows = (
             all(isinstance(row, dict) and not row.get("invalid_output") for row in rows)
             if isinstance(rows, list) and origin == "development_fallback"
@@ -289,11 +693,40 @@ def validate_candidate_artifact(
             validation_payload.get("count") != 64
             or not isinstance(rows, list)
             or len(rows) != 64
-            or not stable_rows
         ):
             raise FailClosed(
                 "8b-to-1b selected validation is not a complete 64-row gate"
             )
+        if (
+            candidate.get("stable") is not stable_rows
+            or candidate.get("best_epoch") != epoch
+            or candidate.get("choice_cross_entropy")
+            != payload.get("best_validation_choice_cross_entropy")
+        ):
+            raise FailClosed(
+                "8b-to-1b summary fields disagree with candidate artifacts"
+            )
+        if origin == "development_fallback":
+            bounds = payload.get("promotion_bounds")
+            objective = payload.get("objective")
+            observed_invalid_rate = validation_payload.get("invalid_output_rate")
+            if (
+                not isinstance(bounds, dict)
+                or not isinstance(objective, dict)
+                or objective.get("name") != "full_vocab_ce"
+                or bounds.get("max_invalid_rate") != 0.0
+                or bounds.get("min_accuracy_gain_from_ridge") != 1 / 64
+                or candidate.get("invalid_output_rate") != observed_invalid_rate
+            ):
+                raise FailClosed(
+                    "8b-to-1b fallback objective or promotion bounds changed"
+                )
+            if observed_invalid_rate != 0.0 or any(
+                row.get("invalid_output") is not False for row in rows
+            ):
+                raise FailClosed(
+                    "8b-to-1b fallback invalid-output observations violate its zero bound"
+                )
         evidence.append(
             {
                 "path": str(validation),
@@ -302,6 +735,11 @@ def validate_candidate_artifact(
             }
         )
         mapper_sha = require_sha(payload.get("mapper_sha256"), "candidate mapper hash")
+        if payload.get("train_indices") != [0, 319] or payload.get(
+            "validation_indices"
+        ) != [320, 383]:
+            raise FailClosed("8b-to-1b candidate changed its frozen development split")
+        teacher_sha = None
         best_checkpoint = (
             Path(str(payload.get("best_checkpoint", ""))).expanduser().resolve()
         )
@@ -312,12 +750,43 @@ def validate_candidate_artifact(
             )
     if not residual.is_file():
         raise FailClosed(f"missing promoted residual checkpoint: {residual}")
+    fallback_contract = None
+    if origin == "development_fallback":
+        if profile == "70b-to-8b":
+            fallback_contract = validate_large_fallback_contract(
+                validation_path=path,
+                validation=payload,
+                sample=sample_payload,
+                residual=residual.resolve(),
+                mapper_sha=mapper_sha,
+                teacher_sha=teacher_sha,
+            )
+            config_record = fallback_contract["config"]
+        else:
+            fallback_contract = validate_small_fallback_contract(
+                summary_path=path,
+                summary=payload,
+                validation=validation_payload,
+                residual=residual.resolve(),
+                mapper_sha=mapper_sha,
+            )
+            config_record = fallback_contract["run_manifest"]
+        config_path = Path(config_record["path"])
+        evidence.append(
+            {
+                "path": str(config_path),
+                "sha256": config_record["sha256"],
+                "bytes": config_path.stat().st_size,
+            }
+        )
     return {
         "name": name,
-        "origin": candidate.get("origin", "baseline"),
+        "origin": origin,
         "selection": dict(candidate),
         "selection_evidence": evidence,
         "mapper_sha256": mapper_sha,
+        "teacher_manifest_sha256": teacher_sha,
+        "fallback_contract": fallback_contract,
         "residual": {
             "path": str(residual.resolve()),
             "sha256": sha256(residual),
@@ -348,7 +817,7 @@ def choose_unambiguous(
             raise FailClosed(
                 f"{profile} candidate artifact is outside its named directory"
             )
-        exact_file(path, candidate.get("sha256"), f"{profile} candidate {name}")
+        validate_candidate_artifact(profile, candidate)
         gate = candidate_gate(profile, candidate)
         if candidate.get("promotable") is not gate:
             raise FailClosed(
@@ -431,6 +900,16 @@ def validate_selection_summary(path: Path) -> tuple[dict[str, Any], dict[str, An
         raise FailClosed("fallback summary is not sealed development-only evidence")
     if summary.get("fallback_wave_complete") is not True:
         raise FailClosed("fallback wave lacks bounded outcomes")
+    fallback_root = path.resolve().parent
+    run_config_path = fallback_root / "run-config.json"
+    run_config = load_object(run_config_path, "fallback run configuration")
+    if run_config != FALLBACK_RUN_CONFIG:
+        raise FailClosed("fallback run configuration differs from the registered lanes")
+    run_config_record = {
+        "path": str(run_config_path),
+        "sha256": sha256(run_config_path),
+        "bytes": run_config_path.stat().st_size,
+    }
     seal_ref = summary.get("baseline_seal")
     if not isinstance(seal_ref, dict):
         raise FailClosed("fallback summary omitted its baseline seal")
@@ -441,7 +920,10 @@ def validate_selection_summary(path: Path) -> tuple[dict[str, Any], dict[str, An
     seal = load_object(seal_path, "fallback baseline seal")
     if (
         seal.get("schema_version") != FALLBACK_SEAL_SCHEMA
+        or seal.get("selection_only") is not True
         or seal.get("prospective_final_opened") is not False
+        or set(seal.get("stalled_pairs", [])) != {"70b_to_8b", "8b_to_1b"}
+        or seal.get("decision") != "run_parallel_fallback"
     ):
         raise FailClosed("fallback baseline seal contract mismatch")
     baseline_ref = seal.get("baseline_summary")
@@ -451,7 +933,52 @@ def validate_selection_summary(path: Path) -> tuple[dict[str, Any], dict[str, An
     baseline_record = exact_file(
         baseline_path, baseline_ref.get("sha256"), "sealed baseline summary"
     )
-    validate_baseline_summary(baseline_path)
+    baseline = validate_baseline_summary(baseline_path)
+    stalled_pairs = [
+        key for key in ("70b_to_8b", "8b_to_1b") if baseline[key].get("winner") is None
+    ]
+    if (
+        set(stalled_pairs) != {"70b_to_8b", "8b_to_1b"}
+        or seal.get("stalled_pairs") != stalled_pairs
+    ):
+        raise FailClosed(
+            "fallback seal does not reproduce the jointly stalled baseline"
+        )
+    if (
+        Path(str(seal.get("baseline_run_root", ""))).resolve()
+        != Path(str(baseline.get("run_root", ""))).resolve()
+    ):
+        raise FailClosed("fallback seal baseline run root mismatch")
+    for field in (
+        "selected_nf4_mapper",
+        "small_pair_mapper",
+        "teacher_manifest",
+        "development_data",
+    ):
+        record = seal.get(field)
+        if not isinstance(record, dict):
+            raise FailClosed(f"fallback seal omitted {field}")
+        exact_file(Path(str(record.get("path", ""))), record.get("sha256"), field)
+    teacher_record = seal["teacher_manifest"]
+    teacher_payload = load_object(
+        Path(str(teacher_record["path"])), "sealed teacher manifest"
+    )
+    if teacher_payload.get("indices") != [0, 383]:
+        raise FailClosed("fallback teacher manifest is not bounded to rows 0-383")
+    expected_artifacts = {
+        key: [
+            {
+                "name": candidate["name"],
+                "path": str(Path(candidate["path"]).resolve()),
+                "sha256": candidate["sha256"],
+            }
+            for candidate in baseline[key]["candidates"]
+        ]
+        for key in ("70b_to_8b", "8b_to_1b")
+    }
+    if seal.get("candidate_artifacts") != expected_artifacts:
+        raise FailClosed("fallback seal candidate set differs from sealed baseline")
+    verified_outcomes: dict[str, dict[str, Any]] = {}
     for profile, spec in PROFILE_SPECS.items():
         section = summary.get(spec["summary_key"])
         if not isinstance(section, dict):
@@ -463,19 +990,127 @@ def validate_selection_summary(path: Path) -> tuple[dict[str, Any], dict[str, An
             raise FailClosed(f"fallback {profile} registration contract changed")
         if section.get("baseline_correct") != spec["baseline_correct"]:
             raise FailClosed(f"fallback {profile} threshold changed")
+        candidates = section.get("candidates")
+        if (
+            not isinstance(candidates, list)
+            or section.get("complete_candidates") != len(candidates)
+            or len(candidates) < 2
+        ):
+            raise FailClosed(f"fallback {profile} candidate set is incomplete")
+        baseline_candidates = [
+            dict(candidate, origin="baseline")
+            for candidate in baseline[spec["summary_key"]]["candidates"]
+        ]
+        if candidates[:2] != baseline_candidates or any(
+            candidate.get("origin") != "development_fallback"
+            for candidate in candidates[2:]
+            if isinstance(candidate, dict)
+        ):
+            raise FailClosed(
+                f"fallback {profile} does not preserve the sealed baseline set"
+            )
+        fallback_candidates = candidates[2:]
+        if len(fallback_candidates) > 1:
+            raise FailClosed(
+                f"fallback {profile} registered more than its one fixed lane"
+            )
+        expected_output = (fallback_root / FALLBACK_OUTPUT_NAMES[profile]).resolve()
+        for candidate in fallback_candidates:
+            candidate_path = Path(str(candidate.get("path", ""))).expanduser().resolve()
+            if candidate_path.parent != expected_output:
+                raise FailClosed(
+                    f"fallback {profile} candidate is outside its registered output"
+                )
+        candidate_file = expected_output / (
+            "validation.json" if profile == "70b-to-8b" else "summary.json"
+        )
+        if bool(fallback_candidates) is not candidate_file.is_file():
+            raise FailClosed(
+                f"fallback {profile} candidate set disagrees with its persisted output"
+            )
+        expected_mapper = seal[
+            "selected_nf4_mapper" if profile == "70b-to-8b" else "small_pair_mapper"
+        ]["sha256"]
+        for candidate in candidates:
+            reconciled = validate_candidate_artifact(profile, candidate)
+            if reconciled["mapper_sha256"] != expected_mapper:
+                raise FailClosed(
+                    f"fallback {profile} candidate changed its sealed mapper"
+                )
+            if (
+                profile == "70b-to-8b"
+                and reconciled["teacher_manifest_sha256"] != teacher_record["sha256"]
+            ):
+                raise FailClosed(
+                    "fallback 70b-to-8b candidate changed its sealed teacher manifest"
+                )
+            fallback_contract = reconciled.get("fallback_contract")
+            fallback_data = (
+                fallback_contract.get("development_data", {})
+                if isinstance(fallback_contract, dict)
+                else {}
+            )
+            if candidate.get("origin") == "development_fallback" and (
+                not isinstance(fallback_contract, dict)
+                or Path(str(fallback_data.get("path", ""))).resolve()
+                != Path(str(seal["development_data"]["path"])).resolve()
+                or fallback_data.get("sha256") != seal["development_data"]["sha256"]
+            ):
+                raise FailClosed(
+                    f"fallback {profile} candidate changed its sealed development data"
+                )
         outcome = section.get("fallback_outcome")
         if (
             not isinstance(outcome, dict)
+            or outcome.get("schema_version") != FALLBACK_OUTCOME_SCHEMA
+            or outcome.get("lane") != spec["summary_key"]
             or outcome.get("bounded_outcome") is not True
+            or outcome.get("development_rows_only") is not True
             or outcome.get("prospective_final_opened") is not False
         ):
             raise FailClosed(f"fallback {profile} outcome is not bounded and sealed")
+        output_dir = Path(str(outcome.get("output_dir", ""))).expanduser().resolve()
+        if output_dir != expected_output:
+            raise FailClosed(
+                f"fallback {profile} outcome changed its registered output"
+            )
+        if outcome.get("artifacts") != directory_records(output_dir):
+            raise FailClosed(f"fallback {profile} outcome artifact seal is incomplete")
+        state = outcome.get("state")
+        exit_code = outcome.get("exit_code")
+        if state == "complete":
+            if (
+                exit_code != 0
+                or outcome.get("reason") is not None
+                or not candidate_file.is_file()
+            ):
+                raise FailClosed(f"fallback {profile} complete outcome is inconsistent")
+        elif state == "bounded_early_stop":
+            marker = load_object(
+                output_dir / "early-stop.json", f"fallback {profile} early stop"
+            )
+            if (
+                not isinstance(exit_code, int)
+                or isinstance(exit_code, bool)
+                or exit_code == 0
+                or marker.get("status") != "stopped"
+                or not marker.get("stop_reason")
+                or outcome.get("reason") != marker.get("stop_reason")
+            ):
+                raise FailClosed(
+                    f"fallback {profile} early-stop outcome is inconsistent"
+                )
+        else:
+            raise FailClosed(f"fallback {profile} outcome state is not bounded")
+        verified_outcomes[profile] = dict(outcome)
     provenance = {
         "kind": "fallback",
         "path": str(path.resolve()),
         "sha256": sha256(path),
         "baseline_seal": seal_record,
         "baseline_summary": baseline_record,
+        "fallback_run_config": run_config_record,
+        "fallback_outcomes": verified_outcomes,
     }
     return summary, provenance
 
@@ -601,6 +1236,33 @@ def freeze(args: argparse.Namespace) -> dict[str, Any]:
         )
 
     lock_dir = args.lock_dir.expanduser().resolve()
+    if lock_dir.exists():
+        raise FileExistsError(f"refusing to reuse lock directory: {lock_dir}")
+    baseline_path = Path(
+        summary_provenance.get("baseline_summary", summary_provenance)["path"]
+    )
+    freeze_marker = baseline_path.with_name("prospective-promotion-freeze.json")
+    try:
+        write_new_json(
+            freeze_marker,
+            {
+                "schema_version": "ultravox-postselection-promotion-freeze/v1",
+                "status": "selection_consumed_before_prospective_materialization",
+                "frozen_at_utc": utc_now(),
+                "baseline_summary": {
+                    "path": str(baseline_path),
+                    "sha256": sha256(baseline_path),
+                },
+                "selection_summary": summary_provenance,
+                "profiles": sorted(selected),
+                "intended_lock_dir": str(lock_dir),
+                "prospective_content_opened": False,
+            },
+        )
+    except FileExistsError as error:
+        raise FailClosed(
+            "this baseline campaign has already minted a promotion lock"
+        ) from error
     lock_dir.mkdir(parents=True, exist_ok=False)
     promotion_records: dict[str, dict[str, Any]] = {}
     for profile, payload in promotion_payloads.items():
@@ -617,6 +1279,10 @@ def freeze(args: argparse.Namespace) -> dict[str, Any]:
         "status": "locked_before_prospective_materialization",
         "locked_at_utc": utc_now(),
         "selection_summary": summary_provenance,
+        "selection_freeze": {
+            "path": str(freeze_marker),
+            "sha256": sha256(freeze_marker),
+        },
         "governance": governance,
         "source_files": sources,
         "profiles": selected,
@@ -691,6 +1357,48 @@ def verify_lock(lock_path: Path, expected_sha: str) -> dict[str, Any]:
         summary.get("sha256"),
         "locked selection summary",
     )
+    if summary.get("kind") == "fallback":
+        for key in ("baseline_seal", "baseline_summary", "fallback_run_config"):
+            record = summary.get(key)
+            if not isinstance(record, dict):
+                raise FailClosed(f"locked fallback provenance omitted {key}")
+            exact_file(
+                Path(str(record.get("path", ""))),
+                record.get("sha256"),
+                f"locked fallback {key}",
+            )
+        outcomes = summary.get("fallback_outcomes")
+        if not isinstance(outcomes, dict) or set(outcomes) != set(PROFILE_SPECS):
+            raise FailClosed("locked fallback outcome provenance is incomplete")
+        for profile, outcome in outcomes.items():
+            if not isinstance(outcome, dict) or not isinstance(
+                outcome.get("artifacts"), list
+            ):
+                raise FailClosed(f"locked fallback {profile} outcome is malformed")
+            for artifact in outcome["artifacts"]:
+                if not isinstance(artifact, dict):
+                    raise FailClosed(f"locked fallback {profile} artifact is malformed")
+                exact_file(
+                    Path(str(artifact.get("path", ""))),
+                    artifact.get("sha256"),
+                    f"locked fallback {profile} artifact",
+                )
+    freeze_ref = lock.get("selection_freeze", {})
+    freeze_path = Path(str(freeze_ref.get("path", "")))
+    exact_file(freeze_path, freeze_ref.get("sha256"), "selection freeze marker")
+    freeze_marker = load_object(freeze_path, "selection freeze marker")
+    if (
+        freeze_marker.get("schema_version")
+        != "ultravox-postselection-promotion-freeze/v1"
+        or freeze_marker.get("status")
+        != "selection_consumed_before_prospective_materialization"
+        or freeze_marker.get("selection_summary") != summary
+        or freeze_marker.get("profiles") != sorted(profiles)
+        or Path(str(freeze_marker.get("intended_lock_dir", ""))).resolve()
+        != lock_path.parent
+        or freeze_marker.get("prospective_content_opened") is not False
+    ):
+        raise FailClosed("selection freeze marker does not match the promotion lock")
     for profile, candidate in profiles.items():
         spec = PROFILE_SPECS[profile]
         exact_file(
@@ -708,6 +1416,18 @@ def verify_lock(lock_path: Path, expected_sha: str) -> dict[str, Any]:
                 Path(evidence["path"]),
                 evidence["sha256"],
                 f"{profile} selection evidence",
+            )
+        fallback_contract = candidate.get("fallback_contract")
+        if isinstance(fallback_contract, dict):
+            development_data = fallback_contract.get("development_data")
+            if not isinstance(development_data, dict):
+                raise FailClosed(
+                    f"{profile} fallback contract omitted development data"
+                )
+            exact_file(
+                Path(str(development_data.get("path", ""))),
+                development_data.get("sha256"),
+                f"{profile} fallback development data",
             )
         promotion_ref = candidate.get("promotion_record", {})
         exact_file(
@@ -798,21 +1518,168 @@ def validate_runtime_compatibility(lock: Mapping[str, Any]) -> None:
         return
     evaluator = Path(lock["source_files"]["evaluator"]["path"])
     tree = ast.parse(evaluator.read_text(), filename=str(evaluator))
+    capability = [
+        node.value.value
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name)
+            and target.id == "PROSPECTIVE_RESIDUAL_PROFILE_SCHEMA"
+            for target in node.targets
+        )
+        and isinstance(node.value, ast.Constant)
+        and isinstance(node.value.value, str)
+    ]
     loaders = [
         node
         for node in ast.walk(tree)
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
         and node.name == "_load_residual"
     ]
-    if len(loaders) != 1:
+    run_finals = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name == "run_final"
+    ]
+    if len(loaders) != 1 or len(run_finals) != 1:
         raise FailClosed("locked evaluator has an ambiguous residual-loader contract")
     parameters = {argument.arg for argument in loaders[0].args.args}
     parameters.update(argument.arg for argument in loaders[0].args.kwonlyargs)
-    if not ({"profile", "campaign"} & parameters):
-        raise FailClosed(
-            "locked evaluator cannot profile-validate the promoted 8b-to-1b "
-            "residual; refusing before prospective manifest materialization"
+    profile_calls = [
+        node
+        for node in ast.walk(run_finals[0])
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_load_residual"
+        and any(
+            keyword.arg == "campaign"
+            and isinstance(keyword.value, ast.Name)
+            and keyword.value.id == "campaign"
+            for keyword in node.keywords
         )
+    ]
+    if (
+        capability != ["ultravox-prospective-residual-profiles/v1"]
+        or "campaign" not in parameters
+        or len(profile_calls) != 1
+    ):
+        raise FailClosed(
+            "locked evaluator lacks the reviewed profile-aware 8b-to-1b residual "
+            "capability; refusing before prospective manifest materialization"
+        )
+
+
+def validate_official_checkout(lock: Mapping[str, Any], checkout: Path) -> None:
+    official = lock.get("governance", {}).get("official_scorer", {})
+    expected_commit = official.get("commit")
+    source_hashes = official.get("source_sha256")
+    if not isinstance(expected_commit, str) or not isinstance(source_hashes, dict):
+        raise FailClosed("promotion lock lacks official scorer provenance")
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(checkout), "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise FailClosed("cannot verify the official VoiceBench checkout") from error
+    if completed.stdout.strip() != expected_commit:
+        raise FailClosed("official VoiceBench checkout commit mismatch")
+    for relative, expected_sha in source_hashes.items():
+        if not isinstance(relative, str):
+            raise FailClosed("official scorer path is not a string")
+        exact_file(
+            checkout / relative,
+            expected_sha,
+            f"official scorer source {relative}",
+        )
+
+
+def process_parent_pid(pid: int, label: str) -> int:
+    try:
+        completed = subprocess.run(
+            ["ps", "-o", "ppid=", "-p", str(pid)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        parent = int(completed.stdout.strip())
+    except (OSError, subprocess.CalledProcessError, TypeError, ValueError) as error:
+        raise FailClosed(f"cannot verify {label} parent process") from error
+    if parent <= 0:
+        raise FailClosed(f"invalid {label} parent process")
+    return parent
+
+
+def validate_active_lease(
+    lock: Mapping[str, Any], ready_path: Path, guard_pid: int
+) -> dict[str, Any]:
+    ready_path = ready_path.expanduser().resolve()
+    record = load_object(ready_path, "active dual-GPU lease")
+    lease_pid = record.get("pid")
+    owner_pgid = record.get("owner_pgid")
+    parent_pid = record.get("parent_pid")
+    if (
+        record.get("devices") != [0, 1]
+        or record.get("allocation_bytes_per_gpu") != 1
+        or not isinstance(lease_pid, int)
+        or lease_pid <= 0
+        or owner_pgid != os.getpgrp()
+        or parent_pid != os.getppid()
+        or owner_pgid != parent_pid
+    ):
+        raise FailClosed("active dual-GPU lease ancestry or device contract mismatch")
+    if not isinstance(guard_pid, int) or isinstance(guard_pid, bool) or guard_pid <= 0:
+        raise FailClosed("continuous lease guard PID is invalid")
+    if guard_pid in {lease_pid, parent_pid, os.getpid()}:
+        raise FailClosed("continuous lease guard must be a distinct witness process")
+    try:
+        os.kill(lease_pid, 0)
+        os.kill(guard_pid, 0)
+    except OSError as error:
+        raise FailClosed(
+            "dual-GPU lease or continuous guard process is not alive"
+        ) from error
+    try:
+        lease_pgid = os.getpgid(lease_pid)
+        guard_pgid = os.getpgid(guard_pid)
+    except OSError as error:
+        raise FailClosed("cannot verify lease and guard process groups") from error
+    lease_parent = process_parent_pid(lease_pid, "dual-GPU lease")
+    guard_parent = process_parent_pid(guard_pid, "continuous lease guard")
+    if lease_pgid != owner_pgid or lease_parent != parent_pid:
+        raise FailClosed("live dual-GPU lease process ancestry mismatch")
+    if guard_pgid != owner_pgid or guard_parent != parent_pid:
+        raise FailClosed("continuous lease guard process ancestry mismatch")
+    helper = lock.get("source_files", {}).get("lease_helper")
+    if not isinstance(helper, dict):
+        raise FailClosed("promotion lock omitted the dual-GPU lease helper")
+    exact_file(Path(str(helper.get("path", ""))), helper.get("sha256"), "lease helper")
+    return record
+
+
+def consume_lock_once(lock_path: Path, lock_sha: str, run_root: Path) -> Path:
+    consumption = lock_path.with_name("promotion-lock.consumed.json")
+    try:
+        write_new_json(
+            consumption,
+            {
+                "schema_version": "ultravox-postselection-lock-consumption/v1",
+                "status": "consumed_before_manifest_materialization",
+                "consumed_at_utc": utc_now(),
+                "lock": {"path": str(lock_path), "sha256": lock_sha},
+                "run_root": str(run_root),
+                "owner_pid": os.getpid(),
+                "owner_pgid": os.getpgrp(),
+            },
+        )
+    except FileExistsError as error:
+        raise FailClosed(
+            "promotion lock has already been consumed; refusing every second run root"
+        ) from error
+    return consumption
 
 
 def update_state(path: Path, state: dict[str, Any]) -> None:
@@ -986,6 +1853,7 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         raise FailClosed(
             "data root, non-prospective latency audio, and VoiceBench checkout must exist"
         )
+    validate_official_checkout(lock, checkout)
     try:
         audio.relative_to(data_root)
     except ValueError:
@@ -994,23 +1862,6 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         raise FailClosed(
             "latency audio must be outside the prospective VoiceBench data root"
         )
-    run_root = args.run_root.expanduser().resolve()
-    run_root.mkdir(parents=True, exist_ok=False)
-    state_path = run_root / "execution-state.json"
-    state: dict[str, Any] = {
-        "schema_version": STATE_SCHEMA,
-        "status": "started_non_resumable",
-        "started_at_utc": utc_now(),
-        "lock": {"path": str(lock_path), "sha256": args.lock_sha256},
-        "phases": [],
-        "prospective_content_opened": False,
-    }
-    write_new_json(state_path, state)
-    env = dict(os.environ)
-    research_path = str(repo / "research")
-    env["PYTHONPATH"] = research_path + (
-        os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
-    )
     python_argument = str(args.python.expanduser())
     python_resolved = (
         shutil.which(python_argument)
@@ -1020,6 +1871,32 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
     if python_resolved is None or not Path(python_resolved).is_file():
         raise FailClosed(f"Python executable not found: {python_argument}")
     python = python_resolved
+    run_root = args.run_root.expanduser().resolve()
+    if run_root.exists():
+        raise FileExistsError(f"refusing to reuse run root: {run_root}")
+    lease = validate_active_lease(lock, args.lease_ready, args.lease_guard_pid)
+    consumption = consume_lock_once(lock_path, args.lock_sha256, run_root)
+    run_root.mkdir(parents=True, exist_ok=False)
+    state_path = run_root / "execution-state.json"
+    state: dict[str, Any] = {
+        "schema_version": STATE_SCHEMA,
+        "status": "started_non_resumable",
+        "started_at_utc": utc_now(),
+        "lock": {"path": str(lock_path), "sha256": args.lock_sha256},
+        "lock_consumption": {
+            "path": str(consumption),
+            "sha256": sha256(consumption),
+        },
+        "gpu_lease": lease,
+        "phases": [],
+        "prospective_content_opened": False,
+    }
+    write_new_json(state_path, state)
+    env = dict(os.environ)
+    research_path = str(repo / "research")
+    env["PYTHONPATH"] = research_path + (
+        os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+    )
     manifest_path = run_root / "voicebench-192-manifest.json"
     materializer = lock["source_files"]["materializer"]["path"]
     try:
@@ -1223,6 +2100,8 @@ def build_parser() -> argparse.ArgumentParser:
     execute_parser.add_argument("--voicebench-checkout", type=Path, required=True)
     execute_parser.add_argument("--latency-audio-file", type=Path, required=True)
     execute_parser.add_argument("--run-root", type=Path, required=True)
+    execute_parser.add_argument("--lease-ready", type=Path, required=True)
+    execute_parser.add_argument("--lease-guard-pid", type=int, required=True)
     execute_parser.add_argument("--python", type=Path, default=Path(sys.executable))
     execute_parser.add_argument("--local-files-only", action="store_true")
     execute_parser.add_argument("--execute-final", required=True)

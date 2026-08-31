@@ -17,6 +17,14 @@ The `freeze` action reads development-only evidence. It fails closed unless:
 - a baseline summary reports both frozen two-candidate waves complete, or a
   fallback summary reports bounded completion and hash-verifies its seal and
   original completed baseline summary;
+- a fallback summary exactly matches the persisted `run-config.json` for both
+  registered lanes, uses the two canonical output directories, and its embedded
+  outcome records hash every file currently present in those directories;
+- every fallback candidate reproduces the actual producer metadata: the large
+  lane's `config.json`, validation configuration, model pins, mapper identity,
+  and `checkpoint.pt` metadata, or the small lane's `run_manifest.json`, copied
+  summary fields, model pins, mapper identity, geometry, and `best.pt` metadata.
+  Checkpoints are read with PyTorch `weights_only=True` on CPU during `freeze`;
 - every summarized candidate path exists and matches its lowercase SHA-256;
 - every summary promotion flag reproduces the frozen gate: 70B→8B must beat
   56/64, or tie at 56/64 with lower teacher KL and stability; 8B→1B must beat
@@ -27,7 +35,9 @@ The `freeze` action reads development-only evidence. It fails closed unless:
   supplied mapper through `sample_manifest.json`;
 - the selected 8B→1B summary and selected-epoch validation are complete, bind
   `best.pt`, and bind the campaign's fixed mapper SHA-256
-  `a4450f3628b31f47aaf0209717bd14c10a40f3fee5a756293cc53e0a90282cfa`;
+  `a4450f3628b31f47aaf0209717bd14c10a40f3fee5a756293cc53e0a90282cfa`.
+  A fallback 8B→1B candidate must additionally reproduce a zero aggregate
+  invalid-output rate and an explicit `invalid_output: false` on every row;
 - the evaluation plan, amendment, materializer, evaluator, scorer, and latency
   source files exist. The amendment must hash-bind the plan, pin the official
   scorer, and require lengths 16/64/128/256 with 3 warmups and 12 repetitions.
@@ -39,9 +49,16 @@ It writes at most one record per profile:
 - `promotion-lock.json`
 - `promotion-lock.json.sha256`
 
+It also atomically creates `prospective-promotion-freeze.json` beside the sealed
+baseline summary. That marker prevents either the baseline summary or a later
+fallback summary over the same baseline from minting a second promotion lock.
+
 Each record binds the summary, gate artifact, mapper, residual checkpoint,
 model revisions, and profile-specific quality arms. `promotion-lock.json`
-additionally hashes every runner and governance source file. The lock directory
+additionally hashes every runner and governance source file, including the
+control plane, shell entry point, and reused dual-GPU lease helper. For fallback
+selection it also binds the registered configuration, baseline seal, bounded
+outcomes, every lane artifact, and sealed development data. The lock directory
 must not already exist. No manifest is created by `freeze`.
 
 If neither profile has a candidate that passes all gates, `freeze` exits without
@@ -52,21 +69,36 @@ still be locked.
 
 `execute` requires the explicit lock SHA-256 and a new `RUN_ROOT`. Before creating
 that directory it rehashes the lock, every promotion record, every source file,
-the selection summary, both selected artifacts, and all selected evidence.
+the selection summary, both selected artifacts, and all selected evidence. The
+shell acquires the campaign's one-byte dual-H100 lease, proves four exclusive
+checks over 90 seconds, and runs a continuous same-process-group ownership
+witness. Query failure, lease loss, a foreign scheduler, or a foreign compute
+PID terminates only the dedicated prospective process group. Immediately before
+lock consumption, the control plane verifies that the live lease and witness
+PIDs both have the dedicated shell as their actual parent and share its PGID.
+The shell relays TERM, INT, and HUP to the complete PGID, including an active
+evaluator child, before releasing the guard and lease.
+
+After all non-prospective preflights pass, `execute` atomically creates
+`promotion-lock.consumed.json` beside the lock before `RUN_ROOT` or the manifest.
+That non-overwritable record makes the lock one-shot globally, not merely once
+per output directory. A second execution with any other `RUN_ROOT` is rejected.
 
 It then performs, in order:
 
-1. Run `freeze_voicebench_sample.py` exactly once and validate that the result is
+1. Before creating `RUN_ROOT`, verify the official VoiceBench checkout commit and
+   every pinned evaluator source hash. The official scorer repeats this check.
+2. Run `freeze_voicebench_sample.py` exactly once and validate that the result is
    metadata-only, contains only MMSU/BBH/IFEval, contains exactly 64 rows per
    subset and 192 unique identities total, and reproduces the preregistered
    selection hash for every identity.
-2. For each locked profile, run `evaluate_prospective_voicebench.py` once with
+3. For each locked profile, run `evaluate_prospective_voicebench.py` once with
    the exact manifest, mapper, residual, and hashes. The quality arms remain
    `native70/native8/transfer70to8` for 70B→8B and
    `native8/native1/transferred8to1` for 8B→1B.
-3. Run `score_prospective_voicebench.py` once. That scorer independently verifies
+4. Run `score_prospective_voicebench.py` once. That scorer independently verifies
    the official VoiceBench checkout commit and pinned evaluator source hashes.
-4. Run `ultravox_multi_length_latency.py` once with the profile, the locked
+5. Run `ultravox_multi_length_latency.py` once with the profile, the locked
    mapper, `--lengths 16 64 128 256 --warmups 3 --repetitions 12`. Its arms remain
    `native_small/transfer/native_large`.
 
@@ -127,7 +159,7 @@ export RUN_ROOT="$HOME/ultravox_campaign/prospective-one-shot-20260831"
 export LOCAL_FILES_ONLY=1
 export ENABLE_PROSPECTIVE_OPEN_ONCE=1
 
-bash "$REPO/results/ultravox-audio-optimization-20260831/run_postselection_prospective.sh" execute
+setsid bash "$REPO/results/ultravox-audio-optimization-20260831/run_postselection_prospective.sh" execute
 ```
 
 `RUN_ROOT`, `LOCK_DIR`, and every per-profile output must be new. Never precreate
@@ -141,10 +173,12 @@ or recycle them.
    and 32-layer, 128-head-dimension target geometry unconditionally. A promoted
    8B→1B `best.pt` uses different pins and 1B geometry, so the evaluator will
    fail before the selected-row loop. The control plane detects the non-profile-
-   aware loader and refuses **before creating `RUN_ROOT` or materializing the
-   manifest**. Do not perform the irreversible execution when the lock contains
-   8B→1B until the evaluator receives a separately reviewed profile-aware fix
-   and a new lock hashes that fixed source.
+   aware loader and refuses **before consuming the lock, creating `RUN_ROOT`, or
+   materializing the manifest**. Unblocking requires an explicit reviewed
+   capability marker, a `campaign` argument on the loader, and a profile-aware
+   call from `run_final`; a parameter name alone cannot bypass the gate. Do not
+   perform the irreversible execution when the lock contains 8B→1B until the
+   evaluator receives that separately reviewed fix and a new lock hashes it.
 2. **The pinned latency CLI has no residual input.** It measures the locked
    profile mapper's `native_small/transfer/native_large` path, not incremental
    residual-checkpoint overhead. The lock records this scope explicitly. Quality
