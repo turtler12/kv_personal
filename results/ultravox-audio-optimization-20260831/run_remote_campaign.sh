@@ -42,8 +42,92 @@ export PYTHONPATH="$REPO/research"
     "$ROOT/ridge-arms-nf4/normalized-k2-ridge-10-train0-319-eval320-383.safetensors" \
     "$ROOT/8b-to-1b-ridge-arms/normalized-k4-ridge-10-train0-319-eval320-383.safetensors"
   nvidia-smi --query-gpu=index,name,uuid,memory.total,driver_version --format=csv
-  "$PY" -m pip freeze
+  "$PY" - <<'PY'
+import importlib.metadata
+for distribution in sorted(importlib.metadata.distributions(), key=lambda item: item.metadata["Name"].lower()):
+    print(f'{distribution.metadata["Name"]}=={distribution.version}')
+PY
 } > "$RUN/environment.txt"
+
+progress "screening eight additional NF4-aware ridge configurations on rows 320-383"
+SWEEP="$RUN/nf4-ridge-sweep"
+mkdir -p "$SWEEP"
+SPECS=("1 1" "1 10" "1 100" "2 1" "2 100" "4 1" "4 10" "4 100")
+SWEEP_RC=0
+for ((offset=0; offset<${#SPECS[@]}; offset+=2)); do
+  PIDS=()
+  for lane in 0 1; do
+    item=$((offset + lane))
+    (( item < ${#SPECS[@]} )) || continue
+    read -r K_VALUE LAMBDA_VALUE <<< "${SPECS[$item]}"
+    CUDA_VISIBLE_DEVICES="$lane" \
+      SOURCE_ROOT="$ROOT/source-70b-nf4-openbookqa-dev" \
+      TARGET_ROOT="$ROOT/target-8b-openbookqa-dev" \
+      BASELINE_PATH="$ROOT/native-8b-openbookqa-dev.json" \
+      OUT_ROOT="$SWEEP" \
+      TRAIN_START=0 TRAIN_COUNT=320 EVAL_START=320 EVAL_COUNT=64 \
+      K="$K_VALUE" RIDGE_LAMBDA="$LAMBDA_VALUE" \
+      "$PY" "$REPO/research/kv-transfer/ultravox_audio/fit_evaluate_ultravox_ridge.py" \
+      > "$SWEEP/k${K_VALUE}-lambda${LAMBDA_VALUE}.log" 2>&1 &
+    PIDS+=("$!")
+  done
+  set +e
+  for pid in "${PIDS[@]}"; do
+    wait "$pid" || SWEEP_RC=1
+  done
+  set -e
+done
+echo "NF4 ridge sweep aggregate exit code: $SWEEP_RC"
+
+"$PY" - <<'PY'
+import json, shutil
+from pathlib import Path
+
+root = Path.home() / "ultravox_campaign"
+run = root / "overnight-audio-20260831"
+paths = [root / "ridge-arms-nf4/normalized-k2-ridge-10-train0-319-eval320-383.json"]
+paths.extend(sorted((run / "nf4-ridge-sweep").glob("*.json")))
+candidates = []
+for path in paths:
+    try:
+        payload = json.loads(path.read_text())
+        rows = payload["results"]
+        accuracy = sum(bool(row["correct"]) for row in rows) / len(rows)
+        mapping = sum(float(row["mapping_seconds"]) for row in rows) / len(rows)
+        mapper = Path(payload["mapper_path"])
+        if len(rows) == 64 and mapper.is_file():
+            candidates.append((accuracy, -mapping, path, mapper, payload))
+    except (KeyError, OSError, ValueError, ZeroDivisionError):
+        continue
+if not candidates:
+    raise RuntimeError("NF4 ridge screen produced no valid 64-row candidate")
+accuracy, neg_mapping, source_json, source_mapper, payload = max(
+    candidates, key=lambda item: (item[0], item[1])
+)
+selected_mapper = run / "selected-nf4-mapper.safetensors"
+selected_json = run / "selected-nf4-mapper.json"
+shutil.copy2(source_mapper, selected_mapper)
+selection = {
+    "selection_metric": "accuracy_then_mean_mapping_seconds",
+    "candidate_count": len(candidates),
+    "selected_accuracy": accuracy,
+    "selected_mean_mapping_seconds": -neg_mapping,
+    "source_json": str(source_json),
+    "source_mapper": str(source_mapper),
+    "selected_mapper": str(selected_mapper),
+    "all_candidates": [
+        {
+            "json": str(item[2]),
+            "accuracy": item[0],
+            "mean_mapping_seconds": -item[1],
+        }
+        for item in sorted(candidates, key=lambda item: (-item[0], -item[1]))
+    ],
+}
+selected_json.write_text(json.dumps(selection, indent=2, sort_keys=True) + "\n")
+print(json.dumps(selection, sort_keys=True))
+PY
+MAPPER="$RUN/selected-nf4-mapper.safetensors"
 
 TEACHERS="$RUN/teacher-trajectories-r4"
 progress "capturing frozen four-step 70B teacher trajectories for development rows 0-383"
@@ -62,7 +146,7 @@ CUDA_VISIBLE_DEVICES=0 "$PY" -m router.research.real_kv_transfer.ultravox_residu
   train-eval \
   --campaign-root "$ROOT" \
   --output-dir "$RUN/70b-8b-kl-anchor005-scale030" \
-  --mapper "$ROOT/ridge-arms-nf4/normalized-k2-ridge-10-train0-319-eval320-383.safetensors" \
+  --mapper "$MAPPER" \
   --source-cache-dir "$ROOT/source-70b-nf4-openbookqa-dev" \
   --teacher-dir "$TEACHERS" \
   --steps 80 --rollout-steps 4 \
@@ -74,7 +158,7 @@ CUDA_VISIBLE_DEVICES=1 "$PY" -m router.research.real_kv_transfer.ultravox_residu
   train-eval \
   --campaign-root "$ROOT" \
   --output-dir "$RUN/70b-8b-kl-anchor020-scale015" \
-  --mapper "$ROOT/ridge-arms-nf4/normalized-k2-ridge-10-train0-319-eval320-383.safetensors" \
+  --mapper "$MAPPER" \
   --source-cache-dir "$ROOT/source-70b-nf4-openbookqa-dev" \
   --teacher-dir "$TEACHERS" \
   --steps 80 --rollout-steps 4 \

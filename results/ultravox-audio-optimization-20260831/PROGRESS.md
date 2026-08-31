@@ -67,6 +67,8 @@ Direct 70B → 1B reached only 19/64. Manual 1B-draft/8B-verifier speculation ac
 - **07:04 UTC:** The unrelated two-GPU job is still active as PID 267493, using 23.9 GiB on GPU 0 and 51.9 GiB on GPU 1. It remains untouched. Prepared a durable driver that waits for zero compute PIDs before claiming both H100s, then runs the teacher capture and two parallel experiment waves.
 - **07:05 UTC:** Froze `EVALUATION_PLAN.json` before opening the prospective VoiceBench subsets.
 - **07:07 UTC:** Synchronized the exact scripts and manifests to the H100 host, verified all four development cache inventories, matched local/remote SHA256 values, and passed the remote CLI smoke test. Launched durable driver PID 268928. It is safely queued behind unrelated compute PID 268497 and will begin teacher capture only when both GPUs have no compute owners.
+- **07:09 UTC:** The unrelated job released both GPUs. The first driver attempt immediately failed before GPU work because the lean experiment virtualenv has no `pip` module and environment capture called `python -m pip freeze`. No experiment was lost. Replaced this with `importlib.metadata`, preserved the failed environment artifact, and relaunched as PID 269945.
+- **07:10 UTC:** Expanded the first wave to eight additional NF4-aware ridge configurations (K ∈ {1,2,4}, λ ∈ {1,10,100}, excluding the completed K=2 λ=10) in paired GPU lanes. Selection is accuracy first, then mean mapping time, against the canonical 56/64 arm. The winning mapper feeds both teacher-KL trials. The frozen prospective MMSU, BBH, and IFEval files also finished downloading without row inspection: 36 Parquet files, 6.2 GiB, with a sealed SHA256 manifest.
 
 ## Current lessons
 
