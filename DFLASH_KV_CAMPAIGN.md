@@ -96,3 +96,43 @@ Observations:
 - The 2.45× result is already substantially above the repository's 1.235× exact speculative speedup number, but it is a **separate compatible-Qwen3-8B frontier**. It does not yet beat the frozen Qwen3-8B→Qwen3-32B exact frontier on matched models and prompts.
 - The public benchmark does not provide repeated paired per-prompt measurements or verify emitted token IDs against native target outputs. The result is therefore promising smoke evidence, not a promoted claim.
 - Next: run the reusable matched harness over block sizes 1/4/8/12/16, record per-prompt exactness and repeated timing, then use the strongest configuration as the inner parallel drafter in an 8B→32B hierarchical or mapped-cache verifier.
+
+### 2026-08-31 22:54–23:00 UTC: public block-size screen
+
+Eight GSM8K prompts, 256 maximum output tokens, greedy non-thinking mode, one H100. Each public CLI arm reloads the models and reports an aggregate native control, so compare its paired speedup rather than raw throughput across rows.
+
+| Block | Native | DFlash | Speedup | Mean acceptance |
+|---:|---:|---:|---:|---:|
+| 4 | 39.70 tok/s | 62.05 tok/s | 1.56× | 3.34 |
+| 8 | 41.03 tok/s | 89.74 tok/s | 2.19× | 5.29 |
+| 12 | 38.38 tok/s | 98.69 tok/s | **2.57×** | 6.23 |
+| 16 | 41.30 tok/s | **105.61 tok/s** | 2.56× | **6.85** |
+
+Interpretation:
+
+- Width 12 had the best reported speedup by 0.01×, while width 16 had the highest absolute DFlash throughput. This is effectively a tie under a one-pass aggregate screen and motivates a repeated paired comparison rather than premature tuning.
+- Acceptance increases monotonically through width 16, but accepted tokens per proposed slot decline. Width selection therefore needs to trade target-call amortization against wasted parallel positions.
+- A first vLLM 0.28 native-DFlash smoke was accidentally overlapped with this Transformers sweep and failed during engine initialization with a Triton CUDA illegal-memory-access error. The shell pipeline masked the failure as exit zero. No performance claim is drawn from it. Retry serially with `pipefail`, the documented vLLM width of 15 speculative tokens for a block-16 checkpoint, and the FlashAttention backend before deciding that serving integration is incompatible.
+- A new repository harness now uses true `target.generate` as the native baseline, labels DFlash width 1 only as an algorithmic control, performs paired prompt/repetition timings, and compares emitted token IDs. Its CPU contract tests pass.
+
+### 2026-08-31 23:01–23:05 UTC: matched frozen-prompt benchmark
+
+Ran the true-native harness on the same four prompt texts and 64-token output length as the frozen exact frontier, with one warmup and three repetitions. This comparison is still a same-target Qwen3-8B control, not the 32B promotion test.
+
+| Block | Median paired speedup | Geometric mean | Median latency | Mean accepted/step | Canonical exactness |
+|---:|---:|---:|---:|---:|---:|
+| 1 control | 1.092× | 1.091× | 1353.7 ms | 1.00 | 12/12 |
+| 4 | 2.098× | 2.024× | 725.5 ms | 2.60 | 12/12 |
+| 8 | 2.392× | 2.522× | 643.9 ms | 3.47 | 12/12 |
+| 12 | 2.708× | 2.712× | 590.5 ms | 3.83 | 12/12 |
+| 16 | **3.202×** | **2.984×** | **542.6 ms** | **4.25** | **12/12** |
+
+Width-16 per-prompt geometric-mean speedups were 1.861×, 4.780×, 4.358×, and 2.046×. Thus every prompt improved materially, including the long-context case.
+
+Exactness diagnosis:
+
+- All three DFlash repetitions at every width were internally deterministic and matched the first and majority native output on all four prompts, giving 12/12 canonical matches for each width.
+- One of three native `target.generate` repetitions on the long prompt diverged at token 20, while every DFlash width remained identical to the other two native repetitions. Consequently the original paired accounting showed 11/12 rather than 12/12 for every width. This is native BF16 near-tie instability, not a DFlash-width-specific divergence.
+- The harness schema was revised to report canonical native equality, paired equality, and native determinism separately so this failure mode cannot be mistaken for speculative-decoding corruption.
+
+Result: DFlash establishes a new compatible-Qwen3-8B exact control frontier at 3.202× median paired speedup, versus the repository's prior exact shared-trunk Qwen3-8B result below 1× aggregate. The next meaningful gate remains an authoritative Qwen3-32B hybrid.

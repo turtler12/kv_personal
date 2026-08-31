@@ -1,0 +1,9 @@
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 62/399 [00:00<00:00, 607.21it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 3089.87it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/58 [00:00<?, ?it/s]Loading weights: 100%|██████████| 58/58 [00:00<00:00, 11370.93it/s]
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:06<00:48,  6.98s/it] 25%|██▌       | 2/8 [00:13<00:41,  6.91s/it] 38%|███▊      | 3/8 [00:24<00:43,  8.71s/it] 50%|█████     | 4/8 [00:31<00:31,  7.79s/it] 62%|██████▎   | 5/8 [00:39<00:23,  7.87s/it] 75%|███████▌  | 6/8 [00:45<00:14,  7.37s/it] 88%|████████▊ | 7/8 [00:53<00:07,  7.57s/it]100%|██████████| 8/8 [01:00<00:00,  7.46s/it]100%|██████████| 8/8 [01:00<00:00,  7.59s/it]
+Baseline throughput: 41.30 tok/s
+DFlash throughput:  105.61 tok/s
+Decoding speedup: 2.56
+Average Acceptance length: 6.85
+Acceptance length histogram: ['0.0%', '6.8%', '17.4%', '10.2%', '9.4%', '4.5%', '7.2%', '6.4%', '4.5%', '4.9%', '4.2%', '4.9%', '3.4%', '3.8%', '1.5%', '1.5%', '9.4%']
