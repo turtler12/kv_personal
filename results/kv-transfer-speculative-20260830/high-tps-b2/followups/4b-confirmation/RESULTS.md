@@ -45,7 +45,7 @@ The mapped continuation's target NLL was 0.2578, compared with 0.5504 for native
 
 This NLL result is **not evidence that mapped output is better than native 32B**. Each arm generated different text, and easier-to-predict text can receive lower target NLL. It is a target-model likelihood proxy only.
 
-The public 128-case multiple-choice acceptance test gives the opposite quality signal:
+The public 128-case multiple-choice acceptance test gives the opposite quality signal. Predictions maximize unnormalized full-choice log likelihood, so the HellaSwag values are not canonical length-normalized `acc_norm` scores:
 
 | Arm | HellaSwag (64) | PIQA (64) | Overall (128) |
 |---|---:|---:|---:|
@@ -74,11 +74,13 @@ The result is viable only where approximate generation is acceptable. For applic
 
 ## Reproduction
 
-From this directory:
+From this directory, regenerate source/command provenance first, then the aggregate and figures:
 
 ```bash
+python3 make_provenance.py
 python3 analyze.py
 python3 make_figures.py
+python3 validate.py
 ```
 
 Expected outputs are `summary-v2.json` and exactly three 900×520 white-background SVG files in `figures/`.

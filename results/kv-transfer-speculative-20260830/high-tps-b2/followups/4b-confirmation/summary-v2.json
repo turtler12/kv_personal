@@ -369,6 +369,11 @@
   },
   "prompt_count": 8,
   "provenance": {
+    "execution_provenance": {
+      "bytes": 5174,
+      "path": "followups/4b-confirmation/provenance.json",
+      "sha256": "f2cbd77487b3231616f21241a302105ec2beb68ea81dd078e644ef8503d4c2bc"
+    },
     "matched_8b_nll": {
       "bytes": 4760,
       "path": "followups/4b-confirmation/8b-two-arm-target-nll.json",

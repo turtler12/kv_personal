@@ -1,0 +1,130 @@
+{
+  "files": {
+    "benchmark_source": {
+      "bytes": 92019,
+      "path": "research/router/research/real_kv_transfer/qwen3_speculative_greedy_benchmark.py",
+      "sha256": "e59357ae986444be7a741b739371118a6ec9dcfb3c47e6254c5d7c22a31fe993"
+    },
+    "config": {
+      "bytes": 2059,
+      "path": "configs/kv-transfer/qwen3-4b-to-32b.yaml",
+      "sha256": "2a0d4bdf3ae8df6e90c50b17287c851163b73d44b400bd0a4d77f61fcdfab939"
+    },
+    "nll_scorer": {
+      "bytes": 5492,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b1/score_continuations.py",
+      "sha256": "514416a3d9996a24b256935ad3ba16f1855bf8c71f9ddcac274bb43d8dfa2d98"
+    },
+    "prompt_file": {
+      "bytes": 302593,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/prompts/4b-confirmation-8k-prompts.txt",
+      "sha256": "8fd8823f6bd7d5a79c2adc220d37bac5065f0f452da3075ec8b837d9452ebf04"
+    },
+    "prompt_manifest": {
+      "bytes": 2018,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/prompts/4b-confirmation-manifest.json",
+      "sha256": "ba501400a868657ece9e288066165341f084b51b6f708dd887081d62741f16d5"
+    },
+    "quality_runner": {
+      "bytes": 2119,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/run_4b_quality.sh",
+      "sha256": "b52bf3c1dbc0691cd32e9dfeb5abb38add5da432322466782fa79a309abb34e5"
+    },
+    "quality_source": {
+      "bytes": 21119,
+      "path": "research/router/research/real_kv_transfer/qwen3_8b_to_32b_fp8_mc_quality.py",
+      "sha256": "2da5dcc925b5dbb35d6c47721b4af6746f9941fd8279a26d9f938172565026aa"
+    },
+    "repeated_nll": {
+      "bytes": 16907,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-confirmation/4b-three-arm-r3-target-nll.json",
+      "sha256": "ae52b3d8dc1415650779ff94c823df1f1b8e787d0b966e8b7132badc9b4c1b6d"
+    },
+    "repeated_run": {
+      "bytes": 257740,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-confirmation/4b-three-arm-r3.json",
+      "sha256": "6cd4f4dc6fc3e7704a14c79f9937bb79cdfcc599d9df3cb61992959c21f7f201"
+    },
+    "repeated_runner": {
+      "bytes": 2642,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/run_4b_repeated_confirmation.sh",
+      "sha256": "5b084bac9fcbc29e8c6809b2424b9ba60178a4f022448c14034cef9c445ebd2d"
+    },
+    "task_quality": {
+      "bytes": 211247,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-confirmation/4b-mc-quality-128.json",
+      "sha256": "8404f37ad1f81c7fe41857bd78cdaec6204eda5fe03d2542532a5644e9f81935"
+    }
+  },
+  "hardware": {
+    "devices": {
+      "draft": {
+        "available": true,
+        "configured_device": "cuda:0",
+        "index": 0,
+        "name": "NVIDIA H100 80GB HBM3 MIG 7g.80gb",
+        "total_memory_bytes": 85017624576,
+        "type": "cuda"
+      },
+      "target": {
+        "available": true,
+        "configured_device": "cuda:1",
+        "index": 1,
+        "name": "NVIDIA H100 80GB HBM3 MIG 7g.80gb",
+        "total_memory_bytes": 85017624576,
+        "type": "cuda"
+      }
+    },
+    "platform": "Linux-6.8.0-1046-nvidia-x86_64-with-glibc2.35",
+    "python": "3.12.14",
+    "torch": "2.9.1+cu128"
+  },
+  "models": {
+    "draft": {
+      "model_id": "Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+    },
+    "target": {
+      "model_id": "Qwen/Qwen3-32B",
+      "revision": "9216db5781bf21249d130ec9da846c4624c16137"
+    },
+    "task_quality_arm_semantics": {
+      "mapped_32b_fp8": {
+        "cache_source_model_id": "Qwen/Qwen3-4B",
+        "model_id": "Qwen/Qwen3-32B",
+        "note": "The arm key is retained for schema compatibility.",
+        "role": "mapped_target_cache"
+      },
+      "native_32b_fp8": {
+        "model_id": "Qwen/Qwen3-32B",
+        "note": "The arm key is retained for schema compatibility.",
+        "role": "native_target"
+      },
+      "native_8b": {
+        "model_id": "Qwen/Qwen3-4B",
+        "note": "The arm key is retained for schema compatibility.",
+        "role": "native_source"
+      }
+    }
+  },
+  "notes": [
+    "The NLL and task-quality raw schemas predate native command/source-hash fields; this sidecar binds them to the retained source and exact runners.",
+    "The quality CLI retains legacy 8B/FP8 arm keys for schema compatibility; arm_semantics records the actual configured 4B/BF16 models.",
+    "HellaSwag and PIQA predictions maximize unnormalized full-choice log likelihood and are not canonical length-normalized acc_norm scores."
+  ],
+  "result_generation": {
+    "first_package_commit": "520b088",
+    "fixed_arm_order": [
+      "native_draft_greedy",
+      "native_target_greedy",
+      "mapped_cache_approximate_speculative"
+    ],
+    "quality_interface_commit": "4b3ad23",
+    "repeated_benchmark_code_revision": "06e5dd5",
+    "repeated_command": "results/kv-transfer-speculative-20260830/high-tps-b2/run_4b_repeated_confirmation.sh",
+    "repetitions": 3,
+    "task_quality_command": "results/kv-transfer-speculative-20260830/high-tps-b2/run_4b_quality.sh",
+    "warmups": 1
+  },
+  "schema_version": "kv-transfer-4b-confirmation-provenance/v1"
+}

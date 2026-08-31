@@ -68,6 +68,15 @@ def main() -> None:
     assert quality["aggregate"]["overall"]["native_8b"]["correct"] == 86
     assert quality["aggregate"]["overall"]["mapped_32b_fp8"]["correct"] == 78
     assert quality["aggregate"]["overall"]["native_32b_fp8"]["correct"] == 96
+    provenance = json.loads((HERE / "provenance.json").read_text())
+    assert provenance["result_generation"]["repeated_benchmark_code_revision"] == run["code_revision"]
+    assert provenance["result_generation"]["quality_interface_commit"] == "4b3ad23"
+    assert "unnormalized full-choice log likelihood" in provenance["notes"][2]
+    for record in provenance["files"].values():
+        path = HERE.parents[4] / record["path"]
+        assert path.is_file(), path
+        assert path.stat().st_size == record["bytes"], path
+        assert sha256(path) == record["sha256"], path
 
     figures = sorted((HERE / "figures").glob("figure*.svg"))
     assert len(figures) == 3

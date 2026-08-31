@@ -22,6 +22,7 @@ FILES = {
     "matched_8b_run": HERE / "8b-two-arm.json",
     "matched_8b_nll": HERE / "8b-two-arm-target-nll.json",
     "task_quality": HERE / "4b-mc-quality-128.json",
+    "execution_provenance": HERE / "provenance.json",
     "prompts": ROOT / "prompts/4b-confirmation-8k-prompts.txt",
     "prompt_manifest": ROOT / "prompts/4b-confirmation-manifest.json",
 }
