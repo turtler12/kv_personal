@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+<rect width="1200" height="360" fill="#fff"/>
+<title>KV-transfer speculative decoding method</title>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#171717}.t{font-size:22px;font-weight:600}.h{font-size:16px;font-weight:600}.b{font-size:13px}.s{font-size:12px;fill:#555}.box{fill:#fafafa;stroke:#bbb;stroke-width:1.4}.arrow{stroke:#555;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#555"/></marker></defs>
+<text x="600" y="30" text-anchor="middle" class="t">Mapped-cache speculative decoding</text>
+<text x="600" y="50" text-anchor="middle" class="s">Two GPUs, direct KV transfer, bounded target repair, adaptive proposals</text>
+<rect x="45" y="105" width="210" height="135" rx="5" class="box"/>
+<text x="150" y="135" text-anchor="middle" class="h">1. Draft prefill</text>
+<text x="150" y="164" text-anchor="middle" class="b">Qwen3-4B on GPU 0</text>
+<text x="150" y="187" text-anchor="middle" class="b">Build prompt KV cache</text>
+<text x="150" y="216" text-anchor="middle" class="s">Fast small-model TTFT</text>
+<rect x="330" y="105" width="230" height="135" rx="5" class="box"/>
+<text x="445" y="135" text-anchor="middle" class="h">2. Direct mapping</text>
+<text x="445" y="164" text-anchor="middle" class="b">36 → 64 layers</text>
+<text x="445" y="187" text-anchor="middle" class="b">Nearest normalized depth</text>
+<text x="445" y="216" text-anchor="middle" class="s">No learned mapper weights</text>
+<rect x="635" y="105" width="230" height="135" rx="5" class="box"/>
+<text x="750" y="135" text-anchor="middle" class="h">3. Target repair</text>
+<text x="750" y="164" text-anchor="middle" class="b">Qwen3-32B on GPU 1</text>
+<text x="750" y="187" text-anchor="middle" class="b">Recompute latest 32 tokens</text>
+<text x="750" y="216" text-anchor="middle" class="s">Restores short-task quality</text>
+<rect x="940" y="105" width="215" height="135" rx="5" class="box"/>
+<text x="1048" y="135" text-anchor="middle" class="h">4. Speculate</text>
+<text x="1048" y="164" text-anchor="middle" class="b">Adaptive blocks: 4 → 24</text>
+<text x="1048" y="187" text-anchor="middle" class="b">Fast mismatch + bonus token</text>
+<text x="1048" y="216" text-anchor="middle" class="s">84.1% mapped agreement</text>
+<path d="M255 172 L330 172" class="arrow"/><path d="M560 172 L635 172" class="arrow"/><path d="M865 172 L940 172" class="arrow"/>
+<rect x="300" y="280" width="600" height="42" rx="4" fill="#f6f6f6" stroke="#ddd"/>
+<text x="600" y="306" text-anchor="middle" class="b">Output is approximate: the mapped verifier does not reproduce native-32B tokens exactly.</text>
+</svg>

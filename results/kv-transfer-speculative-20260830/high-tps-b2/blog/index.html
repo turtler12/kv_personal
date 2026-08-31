@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV Cache Transfer Results</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: #171717; font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.65; }
+main { width: min(940px, calc(100% - 40px)); margin: 64px auto 96px; }
+h1 { max-width: 850px; margin: 0 0 24px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(38px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.025em; }
+h2 { margin-top: 64px; font-family: Georgia, "Times New Roman", serif; font-size: 31px; line-height: 1.2; }
+p, li { font-size: 18px; }
+ul:first-of-type { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; padding: 1px; background: #d8d8d8; list-style: none; margin: 34px 0 48px; }
+ul:first-of-type li { margin: 0; padding: 20px 22px; background: #fff; }
+img { display: block; width: 100%; height: auto; margin: 36px 0 12px; border: 1px solid #e2e2e2; }
+strong { font-weight: 650; }
+hr { border: 0; border-top: 1px solid #ddd; margin: 48px 0; }
+@media (max-width: 680px) { ul:first-of-type { grid-template-columns: 1fr; } p, li { font-size: 17px; } main { margin-top: 36px; } }
+</style>
+</head>
+<body><main><h1>KV Cache Transfer: 32B-Level Task Accuracy at 19% Higher Throughput</h1>
+<p>We tested whether a small model could prefill quickly, transfer its KV cache into a larger model, and preserve useful quality while accelerating generation. Our best <strong>Qwen3-4B → Qwen3-32B BF16</strong> configuration produced a real, independently audited operating point:</p>
+<ul>
+<li><strong>75.0% task accuracy</strong>, versus 74.2% for native 32B and 69.5% for native 4B</li>
+<li><strong>399 ms TTFT</strong>, 62.1% lower than native 32B</li>
+<li><strong>28.21 tokens/s</strong>, 19.0% higher than native 32B</li>
+<li><strong>9.08 s total latency</strong>, 15.1% lower than native 32B</li>
+</ul>
+<p><img alt="Results overview" src="assets/results-overview.png" /></p>
+<h2>The method</h2>
+<p>The 4B model prefills the prompt on GPU 0. We map its 36 KV layers into the 32B model's 64 layers using nearest normalized depth. The 32B model on GPU 1 then recomputes the latest 32 prompt tokens, repairing the most behaviorally important recent context. During decoding, the 4B model proposes adaptive blocks that grow from 4 to 24 tokens; fast mismatch handling and bonus-token commits reduce wasted verifier work.</p>
+<p><img alt="Method overview" src="assets/method.svg" /></p>
+<p>The key result was not a more complex learned mapper. Direct layer copying was faster than ridge and blended mappings. The quality recovery came from <strong>small, fixed target repair</strong>, while the throughput recovery came from <strong>shorter adaptive proposal blocks</strong>. This raised mapped-verifier agreement from 64.4% in the earlier repair-32 baseline to 84.1%.</p>
+<h2>Quality retained, but not exact behavior</h2>
+<p>On 128 strictly disjoint HellaSwag and PIQA cases, mapped inference scored 96/128, native 32B scored 95/128, and native 4B scored 89/128. The mapped-versus-32B difference is statistically inconclusive, so the correct claim is <strong>32B-level task-score retention</strong>, not superiority.</p>
+<p><img alt="Quality retention" src="assets/quality-retention.png" /></p>
+<p>The method remains approximate. Across eight disjoint long-context prompts, mapped output matched native 32B exactly on 0/8 prompts, and native-32B NLL remained better. This is therefore a fast quality-retaining operating point, not exact 32B inference.</p>
+<h2>What we learned</h2>
+<ol>
+<li>High cache cosine does not guarantee behavioral equivalence.</li>
+<li>Learned ridge maps and K/V blends did not beat direct depth mapping.</li>
+<li>Recomputing a fixed 32-token target suffix restored short-task quality without paying for full target prefill.</li>
+<li>Proposal scheduling mattered: adaptive 4→24 blocks were more effective than simply increasing block size.</li>
+</ol>
+<p>The experiment used two H100s, eight disjoint approximately 8K-token prompts with three measured repetitions, and a separate 128-case task evaluation. All reported aggregates, hashes, split checks, and figures passed independent read-only audit.</p></main></body>
+</html>
