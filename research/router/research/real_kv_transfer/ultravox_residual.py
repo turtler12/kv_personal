@@ -466,6 +466,39 @@ def _existing_teacher_metadata(
         raise ValueError(f"incompatible existing teacher artifact {path}: {mismatches}")
 
 
+def _module_execution_device(module: Any) -> Any:
+    """Return the concrete device used by an Accelerate-dispatched module.
+
+    CPU-offloaded modules intentionally leave their parameters on ``meta`` and
+    materialize them on the hook's execution device for each forward. Cache
+    tensors must follow that execution device, not the placeholder parameter.
+    """
+
+    import torch
+
+    pending = [getattr(module, "_hf_hook", None)]
+    while pending:
+        hook = pending.pop()
+        if hook is None:
+            continue
+        execution_device = getattr(hook, "execution_device", None)
+        if execution_device is not None:
+            device = torch.device(execution_device)
+            if device.type != "meta":
+                return device
+        pending.extend(getattr(hook, "hooks", ()))
+
+    try:
+        device = next(module.parameters()).device
+    except StopIteration as exc:
+        raise RuntimeError("module has no parameters or Accelerate execution device") from exc
+    if device.type == "meta":
+        raise RuntimeError(
+            "Accelerate-dispatched module has meta parameters but no concrete execution device"
+        )
+    return device
+
+
 def _load_sharded_source_prefix(model: Any, path: Path) -> tuple[Any, Any, int]:
     """Load one bounded content-space source cache onto its owning 70B layers."""
 
@@ -475,15 +508,19 @@ def _load_sharded_source_prefix(model: Any, path: Path) -> tuple[Any, Any, int]:
     tensors = load_file(path, device="cpu")
     language_model = model.language_model
     adapter = QwenRotaryAdapter(language_model)
+    rotary_device = _module_execution_device(language_model.model.rotary_emb)
     prefix = int(tensors["layers.0.key_content"].shape[2])
     pairs = []
     for layer_index, decoder_layer in enumerate(language_model.model.layers):
-        device = next(decoder_layer.parameters()).device
-        key_content = tensors[f"layers.{layer_index}.key_content"].to(device)
-        values = tensors[f"layers.{layer_index}.value"].to(device)
-        positions = torch.arange(prefix, device=device)
-        pairs.append((adapter.apply_keys(key_content, positions, layer_index), values))
-    embedding_device = language_model.model.embed_tokens.weight.device
+        execution_device = _module_execution_device(decoder_layer)
+        key_content = tensors[f"layers.{layer_index}.key_content"].to(rotary_device)
+        positions = torch.arange(prefix, device=rotary_device)
+        rotated_keys = adapter.apply_keys(key_content, positions, layer_index).to(
+            execution_device
+        )
+        values = tensors[f"layers.{layer_index}.value"].to(execution_device)
+        pairs.append((rotated_keys, values))
+    embedding_device = _module_execution_device(language_model.model.embed_tokens)
     boundary = tensors["boundary_token_id"].to(embedding_device)
     return create_dynamic_cache(tuple(pairs)), boundary, prefix
 

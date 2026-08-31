@@ -11,6 +11,7 @@ from router.research.real_kv_transfer.ultravox_residual import (
     ExperimentConfig,
     TRAIN_INDICES,
     VALIDATION_INDICES,
+    _module_execution_device,
     _load_validation_references,
     _lr,
     _teacher_path,
@@ -54,6 +55,30 @@ def test_teacher_paths_fail_closed_at_final_boundary(tmp_path: Path) -> None:
     assert _teacher_path(experiment, 383).name == "sample-383.safetensors"
     with pytest.raises(ValueError, match="final sample"):
         _teacher_path(experiment, 384)
+
+
+def test_module_execution_device_uses_accelerate_hook_for_meta_parameters() -> None:
+    module = torch.nn.Linear(2, 2, device="meta")
+    module._hf_hook = SimpleNamespace(execution_device="cpu")  # type: ignore[attr-defined]
+
+    assert _module_execution_device(module) == torch.device("cpu")
+
+
+def test_module_execution_device_finds_nested_sequential_hook() -> None:
+    module = torch.nn.Linear(2, 2, device="meta")
+    module._hf_hook = SimpleNamespace(  # type: ignore[attr-defined]
+        execution_device=None,
+        hooks=(SimpleNamespace(execution_device="cpu"),),
+    )
+
+    assert _module_execution_device(module) == torch.device("cpu")
+
+
+def test_module_execution_device_rejects_unmanaged_meta_module() -> None:
+    module = torch.nn.Linear(2, 2, device="meta")
+
+    with pytest.raises(RuntimeError, match="meta parameters"):
+        _module_execution_device(module)
 
 
 def test_registered_residual_is_exact_zero_gated_k4_v64() -> None:
