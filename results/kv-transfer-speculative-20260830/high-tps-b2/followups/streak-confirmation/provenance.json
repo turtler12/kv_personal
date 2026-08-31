@@ -70,6 +70,18 @@
     "path": "results/kv-transfer-speculative-20260830/high-tps-b2/prompts/streak-confirmation-8k-prompts.txt",
     "sha256": "7e8040c746e9636bbafe8195ae04ac8e6dbdd2399218ebdd9c4aa0e183e4bed2"
   },
+  "request_fingerprints": [
+    {
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/streak-confirmation/k32-streak1-r3.json.request.sha256",
+      "request_sha256": "2244709440596a2ff800c03618487e1a19c48e1ffba73007fedc4fae46b94926",
+      "sha256": "b3cfadf903eddef8874e8b71b6c7148f6c0b8f6f4452ec28c8131b7a4e10eb34"
+    },
+    {
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/streak-confirmation/k64-streak2-r3.json.request.sha256",
+      "request_sha256": "0f42a8d441c25cea8f503814827b16eb0536d696d3ee082017b42ae8829e069b",
+      "sha256": "25a978631944d202a7253138d0ea5aac70a0358cd577109c21bd985afba89199"
+    }
+  ],
   "runner": {
     "executed_commit": "7c4d48f",
     "executed_sha256": "3bee942c61dc2b43566ff88ae2d2914df713a07831ab6f988bd3d285ac06a342",

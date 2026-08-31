@@ -40,14 +40,36 @@ raise SystemExit(0 if ready else 1)
 PY
 }
 
+request_fingerprint() {
+  "$PY" - "$MODULE" "$@" <<'PY'
+import hashlib
+import sys
+
+digest = hashlib.sha256()
+for item in sys.argv[1:]:
+    digest.update(item.encode())
+    digest.update(b"\0")
+print(digest.hexdigest())
+PY
+}
+
 run_if_missing() {
   local output=$1
   shift
-  if complete "$output"; then
+  local request_hash
+  request_hash=$(request_fingerprint "$@")
+  local request_sidecar="$output.request.sha256"
+  if complete "$output" && [[ -f "$request_sidecar" ]] && \
+    [[ $(<"$request_sidecar") == "$request_hash" ]]; then
     echo "skip complete $output"
     return
   fi
+  if complete "$output"; then
+    echo "Refusing to reuse or overwrite $output without its matching request fingerprint." >&2
+    exit 76
+  fi
   "$PY" -m "$MODULE" "$@" --output "$output"
+  printf '%s\n' "$request_hash" > "$request_sidecar"
 }
 
 common=(
