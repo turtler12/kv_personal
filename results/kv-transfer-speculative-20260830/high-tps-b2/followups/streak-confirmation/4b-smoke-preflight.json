@@ -1,7 +1,7 @@
 {
   "files": {
     "benchmark_source_sha256": "e59357ae986444be7a741b739371118a6ec9dcfb3c47e6254c5d7c22a31fe993",
-    "config_sha256": "f0442325db566dfc5e713b56dd84348f4884fa710fec23236658d1bc4079e9dd",
+    "config_sha256": "2a0d4bdf3ae8df6e90c50b17287c851163b73d44b400bd0a4d77f61fcdfab939",
     "prompts_sha256": "e8f5bba1116b3a7c2aed5f22e3ec07e21c665b9a024cbfd6d173855d852fd38a"
   },
   "prompts": [
@@ -33,5 +33,5 @@
     "revision": "9216db5781bf21249d130ec9da846c4624c16137"
   },
   "tokenizer_vocab_equal": true,
-  "validation": "CPU-only AutoConfig and AutoTokenizer load from pinned local snapshots; exact token-ID parity asserted on both smoke prompts. No GPU model weights were allocated."
+  "validation": "CPU-only AutoConfig and AutoTokenizer load from pinned local snapshots; exact token-ID parity asserted on both smoke prompts. No GPU model weights were allocated. The strict public config loader also passed after adding schema-required inference metadata fields."
 }
