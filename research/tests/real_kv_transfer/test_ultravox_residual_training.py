@@ -77,6 +77,9 @@ def test_cli_exposes_no_split_or_final_test_override() -> None:
 
     assert config.epochs == 2
     assert config.rank == 4
+    assert config.objective == "choice_ce"
+    assert config.stability_anchor_weight == 0.0
+    assert config.max_invalid_rate == 1.0
     with pytest.raises(SystemExit):
         trainer.parse_args(
             [
@@ -86,6 +89,72 @@ def test_cli_exposes_no_split_or_final_test_override() -> None:
                 "384",
             ]
         )
+
+
+def test_cli_records_opt_in_greedy_objective_and_bounds_immutably() -> None:
+    config = trainer.parse_args(
+        [
+            "--mapper",
+            "normalized-k2-ridge-10-train0-319-eval320-383.safetensors",
+            "--objective",
+            "choice_nonchoice_margin",
+            "--nonchoice-margin",
+            "0.5",
+            "--stability-anchor-weight",
+            "0.001",
+            "--max-invalid-rate",
+            "0.1",
+            "--min-promotion-accuracy-gain",
+            "0.02",
+        ]
+    )
+
+    assert config.objective == "choice_nonchoice_margin"
+    assert config.nonchoice_margin == 0.5
+    assert config.stability_anchor_weight == 0.001
+    assert config.max_invalid_rate == 0.1
+    assert config.min_promotion_accuracy_gain == 0.02
+    with pytest.raises(Exception):
+        config.objective = "choice_ce"
+
+
+def test_full_vocab_ce_penalizes_greedy_nonchoice_winner() -> None:
+    logits = torch.tensor([[0.0, 3.0, 2.0, 1.0, 0.0, 8.0]])
+    choice_ids = (1, 2, 3, 4)
+
+    choice_loss = trainer.objective_loss(
+        logits, correct_token_id=1, choice_ids=choice_ids, objective="choice_ce"
+    )
+    full_loss = trainer.objective_loss(
+        logits, correct_token_id=1, choice_ids=choice_ids, objective="full_vocab_ce"
+    )
+
+    assert full_loss > choice_loss
+
+
+def test_nonchoice_margin_has_gradient_against_invalid_token() -> None:
+    logits = torch.tensor([[0.0, 4.0, 1.0, 0.0, -1.0, 6.0]], requires_grad=True)
+    loss = trainer.objective_loss(
+        logits,
+        correct_token_id=1,
+        choice_ids=(1, 2, 3, 4),
+        objective="choice_nonchoice_margin",
+        nonchoice_margin=0.5,
+    )
+    loss.backward()
+
+    assert logits.grad is not None
+    assert logits.grad[0, 1] < 0
+    assert logits.grad[0, 5] > 0
+
+
+def test_stability_anchor_is_zero_at_ridge_and_positive_after_drift() -> None:
+    base = (CacheLayer(keys=torch.zeros(1, 1, 2, 2), values=torch.zeros(1, 1, 2, 2)),)
+    same = (CacheLayer(keys=base[0].keys.clone(), values=base[0].values.clone()),)
+    drifted = (CacheLayer(keys=base[0].keys + 1, values=base[0].values.clone()),)
+
+    assert trainer.stability_anchor(same, base).item() == 0.0
+    assert trainer.stability_anchor(drifted, base).item() > 0.0
 
 
 def test_exact_zero_mlp_is_bitwise_ridge_identity() -> None:

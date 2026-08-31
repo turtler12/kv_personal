@@ -22,6 +22,7 @@ TRAIN_INDICES = tuple(range(0, 320))
 VALIDATION_INDICES = tuple(range(320, 384))
 FIRST_FORBIDDEN_INDEX = 384
 CHOICES = ("A", "B", "C", "D")
+OBJECTIVES = ("choice_ce", "full_vocab_ce", "choice_nonchoice_margin")
 SOURCE_ID = "fixie-ai/ultravox-v0_5-llama-3_1-8b"
 SOURCE_REVISION = "94aa77f70ca548e669ea61f737e159b2fddbb7f7"
 TARGET_ID = "fixie-ai/ultravox-v0_5-llama-3_2-1b"
@@ -46,6 +47,11 @@ class TrainingConfig:
     patience: int
     max_new_tokens: int
     seed: int
+    objective: str = "choice_ce"
+    nonchoice_margin: float = 0.0
+    stability_anchor_weight: float = 0.0
+    max_invalid_rate: float = 1.0
+    min_promotion_accuracy_gain: float = 0.0
 
     def validate(self) -> None:
         if self.epochs <= 0:
@@ -64,6 +70,16 @@ class TrainingConfig:
             raise ValueError("patience must be positive")
         if self.max_new_tokens <= 0:
             raise ValueError("max new tokens must be positive")
+        if self.objective not in OBJECTIVES:
+            raise ValueError(f"objective must be one of {OBJECTIVES}")
+        if self.nonchoice_margin < 0:
+            raise ValueError("nonchoice margin must be non-negative")
+        if self.stability_anchor_weight < 0:
+            raise ValueError("stability anchor weight must be non-negative")
+        if not 0 <= self.max_invalid_rate <= 1:
+            raise ValueError("max invalid rate must be between zero and one")
+        if self.min_promotion_accuracy_gain < 0:
+            raise ValueError("minimum promotion accuracy gain must be non-negative")
         validate_indices(TRAIN_INDICES, split="train")
         validate_indices(VALIDATION_INDICES, split="validation")
         if set(TRAIN_INDICES) & set(VALIDATION_INDICES):
@@ -152,6 +168,49 @@ def choice_token_ids(tokenizer: Any) -> tuple[int, ...]:
     if len(set(ids)) != len(ids):
         raise ValueError("choice token IDs are not unique")
     return tuple(ids)
+
+
+def objective_loss(
+    logits: Any,
+    *,
+    correct_token_id: int,
+    choice_ids: Sequence[int],
+    objective: str,
+    nonchoice_margin: float = 0.0,
+):
+    """Score the first token, preserving the historical four-choice default."""
+
+    import torch
+
+    if objective not in OBJECTIVES:
+        raise ValueError(f"unknown objective {objective!r}")
+    correct_choice_index = list(choice_ids).index(correct_token_id)
+    target = torch.tensor([correct_choice_index], device=logits.device)
+    choice_ce = torch.nn.functional.cross_entropy(logits[:, list(choice_ids)].float(), target)
+    if objective == "choice_ce":
+        return choice_ce
+    if objective == "full_vocab_ce":
+        token_target = torch.tensor([correct_token_id], device=logits.device)
+        return torch.nn.functional.cross_entropy(logits.float(), token_target)
+
+    # Keep the existing A/B/C/D ranking term and additionally force the correct
+    # label above the aggregate mass of every token outside the choice set.
+    mask = torch.ones(logits.shape[-1], dtype=torch.bool, device=logits.device)
+    mask[list(choice_ids)] = False
+    nonchoice_lse = torch.logsumexp(logits[:, mask].float(), dim=-1)
+    correct = logits[:, correct_token_id].float()
+    margin_loss = torch.relu(nonchoice_lse + nonchoice_margin - correct).mean()
+    return choice_ce + margin_loss
+
+
+def stability_anchor(candidate: Any, base: Any):
+    """Mean squared cache drift from the frozen ridge/native baseline."""
+
+    terms = []
+    for after, before in zip(candidate, base, strict=True):
+        terms.extend(((after.keys - before.keys).float().square().mean(),
+                      (after.values - before.values).float().square().mean()))
+    return sum(terms) / len(terms)
 
 
 def extract_choice(text: str) -> str | None:
@@ -407,10 +466,10 @@ def save_training_checkpoint(
         mapper_digest=mapper_digest,
         target_device=config.device,
         training_config=training_config,
-        objective="openbookqa_label_choice_ce",
+        objective=config.objective,
         source_teacher_pin=f"{SOURCE_ID}@{SOURCE_REVISION}",
         target_decoder_pin=f"{TARGET_ID}@{TARGET_REVISION}",
-        native_8b_anchor_weight=0.0,
+        native_8b_anchor_weight=config.stability_anchor_weight,
     )
 
 
@@ -433,6 +492,7 @@ def validate(
     ce_total = 0.0
     actual_correct = 0
     constrained_correct = 0
+    invalid_outputs = 0
     with torch.no_grad():
         for ordinal, index in enumerate(VALIDATION_INDICES):
             base, boundary, positions = map_base_cache(
@@ -464,11 +524,13 @@ def validate(
             ce_total += float(ce.item())
             actual_correct += int(is_actual_correct)
             constrained_correct += int(is_constrained_correct)
+            invalid_outputs += int(actual is None)
             rows.append(
                 {
                     "index": index,
                     "reference": references[index],
                     "predicted": actual,
+                    "invalid_output": actual is None,
                     "correct": is_actual_correct,
                     "constrained_predicted": constrained,
                     "constrained_correct": is_constrained_correct,
@@ -487,6 +549,8 @@ def validate(
         "actual_greedy_accuracy": actual_correct / count,
         "constrained_choice_accuracy": constrained_correct / count,
         "choice_cross_entropy": ce_total / count,
+        "invalid_output_count": invalid_outputs,
+        "invalid_output_rate": invalid_outputs / count,
         "count": count,
         "indices": [VALIDATION_INDICES[0], VALIDATION_INDICES[-1]],
         "results": rows,
@@ -542,8 +606,17 @@ def train(config: TrainingConfig) -> dict[str, Any]:
         "mapper_metadata": dict(artifact.metadata),
         "source_pin": f"{SOURCE_ID}@{SOURCE_REVISION}",
         "target_pin": f"{TARGET_ID}@{TARGET_REVISION}",
-        "objective": "label cross-entropy over A/B/C/D first-token logits",
+        "objective": {
+            "name": config.objective,
+            "nonchoice_margin": config.nonchoice_margin,
+            "stability_anchor_weight": config.stability_anchor_weight,
+        },
         "selection_metric": "validation actual greedy OpenBookQA accuracy; CE tie-break",
+        "promotion_bounds": {
+            "max_invalid_rate": config.max_invalid_rate,
+            "min_accuracy_gain_from_ridge": config.min_promotion_accuracy_gain,
+            "patience_epochs": config.patience,
+        },
         "architecture": {
             "kind": "mlp",
             "layers": layers,
@@ -635,6 +708,7 @@ def train(config: TrainingConfig) -> dict[str, Any]:
     best_ce = float(initial_validation["choice_cross_entropy"])
     best_epoch = 0
     best_step = 0
+    initial_accuracy = best_accuracy
     save_training_checkpoint(
         config.output_dir / "best.pt",
         residual=residual,
@@ -655,6 +729,7 @@ def train(config: TrainingConfig) -> dict[str, Any]:
         optimizer.zero_grad(set_to_none=True)
         train_loss = 0.0
         train_correct = 0
+        train_anchor = 0.0
         accumulated = 0
         for ordinal, index in enumerate(order):
             base, boundary, positions = map_base_cache(
@@ -671,9 +746,19 @@ def train(config: TrainingConfig) -> dict[str, Any]:
             target = torch.tensor(
                 [CHOICES.index(references[index])], device=config.device
             )
-            loss = torch.nn.functional.cross_entropy(selected, target)
+            correct_token_id = choice_ids[int(target.item())]
+            task_loss = objective_loss(
+                logits,
+                correct_token_id=correct_token_id,
+                choice_ids=choice_ids,
+                objective=config.objective,
+                nonchoice_margin=config.nonchoice_margin,
+            )
+            anchor = stability_anchor(candidate, base)
+            loss = task_loss + config.stability_anchor_weight * anchor
             loss.backward()
             train_loss += float(loss.detach().item())
+            train_anchor += float(anchor.detach().item())
             train_correct += int(
                 int(selected.argmax(dim=-1).item()) == int(target.item())
             )
@@ -715,6 +800,8 @@ def train(config: TrainingConfig) -> dict[str, Any]:
             "epoch": epoch,
             "step": step,
             "train_choice_cross_entropy": train_loss / len(order),
+            "train_objective_loss": train_loss / len(order),
+            "train_stability_anchor": train_anchor / len(order),
             "train_constrained_choice_accuracy": train_correct / len(order),
             "validation": {k: v for k, v in validation.items() if k != "results"},
         }
@@ -732,9 +819,15 @@ def train(config: TrainingConfig) -> dict[str, Any]:
 
         accuracy = float(validation["actual_greedy_accuracy"])
         validation_ce = float(validation["choice_cross_entropy"])
-        improved = accuracy > best_accuracy or (
+        invalid_rate = float(validation["invalid_output_rate"])
+        within_bounds = (
+            invalid_rate <= config.max_invalid_rate
+            and accuracy >= initial_accuracy + config.min_promotion_accuracy_gain
+        )
+        metric_improved = accuracy > best_accuracy or (
             accuracy == best_accuracy and validation_ce < best_ce
         )
+        improved = within_bounds and metric_improved
         if improved:
             best_accuracy = accuracy
             best_ce = validation_ce
@@ -760,6 +853,23 @@ def train(config: TrainingConfig) -> dict[str, Any]:
                     "message": f"epoch {epoch} complete",
                     "validation_actual_accuracy": accuracy,
                     "validation_choice_ce": validation_ce,
+                    "validation_invalid_output_rate": invalid_rate,
+                    "promotion_eligible": within_bounds,
+                    "promotion_rejection_reasons": [
+                        reason
+                        for condition, reason in (
+                            (invalid_rate > config.max_invalid_rate, "invalid_rate_bound"),
+                            (
+                                accuracy
+                                < initial_accuracy + config.min_promotion_accuracy_gain,
+                                "minimum_accuracy_gain",
+                            ),
+                            (not metric_improved, "no_metric_improvement"),
+                        )
+                        if condition
+                    ],
+                    "stale_epochs": stale_epochs,
+                    "patience": config.patience,
                     "best_epoch": best_epoch,
                 }
             ),
@@ -819,6 +929,11 @@ def parse_args(argv: Sequence[str] | None = None) -> TrainingConfig:
     parser.add_argument("--patience", type=int, default=3)
     parser.add_argument("--max-new-tokens", type=int, default=16)
     parser.add_argument("--seed", type=int, default=20260830)
+    parser.add_argument("--objective", choices=OBJECTIVES, default="choice_ce")
+    parser.add_argument("--nonchoice-margin", type=float, default=0.0)
+    parser.add_argument("--stability-anchor-weight", type=float, default=0.0)
+    parser.add_argument("--max-invalid-rate", type=float, default=1.0)
+    parser.add_argument("--min-promotion-accuracy-gain", type=float, default=0.0)
     args = parser.parse_args(argv)
     config = TrainingConfig(
         model_path=args.model_path.expanduser(),
@@ -836,6 +951,11 @@ def parse_args(argv: Sequence[str] | None = None) -> TrainingConfig:
         patience=args.patience,
         max_new_tokens=args.max_new_tokens,
         seed=args.seed,
+        objective=args.objective,
+        nonchoice_margin=args.nonchoice_margin,
+        stability_anchor_weight=args.stability_anchor_weight,
+        max_invalid_rate=args.max_invalid_rate,
+        min_promotion_accuracy_gain=args.min_promotion_accuracy_gain,
     )
     config.validate()
     return config
