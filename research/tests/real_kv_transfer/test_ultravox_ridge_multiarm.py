@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -17,6 +18,7 @@ SCRIPT = (
     / "ultravox_audio"
     / "run_ultravox_ridge_multiarm.py"
 )
+REFERENCE_SCRIPT = SCRIPT.with_name("fit_evaluate_ultravox_ridge.py")
 spec = importlib.util.spec_from_file_location("run_ultravox_ridge_multiarm", SCRIPT)
 assert spec is not None and spec.loader is not None
 module = importlib.util.module_from_spec(spec)
@@ -56,6 +58,40 @@ def stage_file(tmp_path: Path, name: str, value: bytes) -> Path:
     return path
 
 
+def write_cache(path: Path, *, index: int, role: str, sequence_length: int = 12) -> None:
+    if role == "source":
+        metadata = {
+            "source_model": module.SOURCE_MODEL_ID,
+            "source_revision": module.SOURCE_REVISION,
+            "source_quantization": "nf4",
+            "sample_index": str(index),
+            "key_space": "content_pre_rope",
+            "sequence_length": str(sequence_length),
+        }
+    else:
+        metadata = {
+            "target_model": module.TARGET_MODEL_ID,
+            "target_revision": module.TARGET_REVISION,
+            "sample_index": str(index),
+            "key_space": "content_pre_rope",
+            "sequence_length": str(sequence_length),
+        }
+    header = json.dumps({"__metadata__": metadata}).encode()
+    path.write_bytes(len(header).to_bytes(8, "little") + header)
+
+
+def write_baseline(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "wrapper_revision": module.TARGET_REVISION,
+                "runtime_backbone_revision": module.TARGET_BACKBONE_REVISION,
+                "results": [{"index": index} for index in range(384)],
+            }
+        )
+    )
+
+
 def test_protocol_is_fixed_to_development_rows_and_loads_evaluator_once() -> None:
     module.validate_frozen_protocol()
     assert module.TRAIN_INDICES == tuple(range(320))
@@ -83,6 +119,74 @@ def test_protocol_is_fixed_to_development_rows_and_loads_evaluator_once() -> Non
     }
     assert "torch" not in top_level_imports
     assert "transformers" not in top_level_imports
+
+
+def test_fit_and_evaluation_semantics_match_reference_script() -> None:
+    class Score:
+        def __init__(self, *values):
+            self.values = values
+
+        def __eq__(self, other):
+            return isinstance(other, Score) and self.values == other.values
+
+    reference_tree = ast.parse(REFERENCE_SCRIPT.read_text())
+    reference_scores = next(
+        node
+        for node in reference_tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "normalized_scores"
+    )
+    namespace = {"LayerPairScore": Score}
+    exec(compile(ast.Module(body=[reference_scores], type_ignores=[]), "<reference>", "exec"), namespace)
+    assert module.normalized_scores(Score) == namespace["normalized_scores"]()
+
+    runner_tree = ast.parse(SCRIPT.read_text())
+
+    def fit_call(tree: ast.AST) -> ast.Call:
+        return next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and getattr(node.func, "id", None) == "fit_transfer_map"
+        )
+
+    runner_fit = fit_call(runner_tree)
+    reference_fit = fit_call(reference_tree)
+    runner_keywords = {item.arg: item.value for item in runner_fit.keywords}
+    reference_keywords = {item.arg: item.value for item in reference_fit.keywords}
+    for name in ("solve_dtype", "standardize"):
+        assert ast.dump(runner_keywords[name]) == ast.dump(reference_keywords[name])
+    def runner_value(name: str):
+        value = runner_keywords[name]
+        if isinstance(value, ast.Name):
+            return getattr(module, value.id)
+        return ast.literal_eval(value)
+
+    assert runner_value("source_model_id") == ast.literal_eval(
+        reference_keywords["source_model_id"]
+    )
+    assert runner_value("source_revision") == ast.literal_eval(
+        reference_keywords["source_revision"]
+    )
+    assert runner_value("target_model_id") == ast.literal_eval(
+        reference_keywords["target_model_id"]
+    )
+    assert runner_value("target_revision") == ast.literal_eval(
+        reference_keywords["target_revision"]
+    )
+
+    def mapping_keywords(tree: ast.AST) -> set[str | None]:
+        call = next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and getattr(node.func, "id", None) == "map_source_cache_to_target_cache"
+        )
+        return {item.arg for item in call.keywords}
+
+    assert mapping_keywords(runner_tree) == mapping_keywords(reference_tree) == {
+        "positions",
+        "target_rope",
+    }
 
 
 def test_guard_witness_requires_clean_observations_and_latches_marker(
@@ -163,6 +267,28 @@ def test_system_probe_rejects_foreign_compute_pid(
         module.system_probe(parent_guard_pid=10, owner_pgid=100)
 
 
+def test_system_probe_fails_closed_when_compute_pid_disappears(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(module.os, "getpid", lambda: 50)
+
+    def getpgid(pid: int) -> int:
+        if pid == 200:
+            raise ProcessLookupError
+        return 100
+
+    monkeypatch.setattr(module.os, "getpgid", getpgid)
+    calls = iter(
+        (
+            subprocess.CompletedProcess([], 0, stdout="200\n", stderr=""),
+            subprocess.CompletedProcess([], 1, stdout="", stderr=""),
+        )
+    )
+    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: next(calls))
+    with pytest.raises(module.SafetyViolation, match="disappeared"):
+        module.system_probe(parent_guard_pid=10, owner_pgid=100)
+
+
 def test_stage_commit_is_atomic_checksummed_and_corruption_fails_closed(
     tmp_path: Path,
 ) -> None:
@@ -202,7 +328,7 @@ def test_unsealed_attempt_is_never_resumable(tmp_path: Path) -> None:
 
 
 def test_evaluation_must_bind_fit_seal_before_atomic_materialization(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     arm = module.arm_name(1, 1.0)
     fit_staging = tmp_path / "fit-staging"
@@ -249,6 +375,7 @@ def test_evaluation_must_bind_fit_seal_before_atomic_materialization(
         output_root=output_root,
         arm=arm,
         config_sha256="config",
+        contention_marker=tmp_path / "contention",
     )
     assert output_mapper.read_bytes() == b"mapper"
     assert json.loads((output_root / f"{arm}.json").read_text())[
@@ -266,7 +393,46 @@ def test_evaluation_must_bind_fit_seal_before_atomic_materialization(
             output_root=output_root,
             arm=arm,
             config_sha256="config",
+            contention_marker=tmp_path / "contention",
         )
+
+    seal["metadata"]["fit_seal_sha256"] = module.sha256_file(fit_dir / "seal.json")
+    seal_path.write_text(json.dumps(seal))
+    marker = tmp_path / "contention"
+    marker.write_text("foreign compute\n")
+    output_mapper.unlink()
+    (output_root / f"{arm}.json").unlink()
+    with pytest.raises(module.SafetyViolation, match="after contention"):
+        module.materialize_completed_arm(
+            fit_dir=fit_dir,
+            evaluation_dir=evaluation_dir,
+            output_root=output_root,
+            arm=arm,
+            config_sha256="config",
+            contention_marker=marker,
+        )
+    assert not output_mapper.exists()
+
+    marker.unlink()
+    real_atomic_copy = module.atomic_copy
+
+    def copy_and_contend(source: Path, destination: Path) -> None:
+        real_atomic_copy(source, destination)
+        if destination.suffix == ".safetensors":
+            marker.write_text("foreign compute during materialization\n")
+
+    monkeypatch.setattr(module, "atomic_copy", copy_and_contend)
+    with pytest.raises(module.SafetyViolation, match="during output materialization"):
+        module.materialize_completed_arm(
+            fit_dir=fit_dir,
+            evaluation_dir=evaluation_dir,
+            output_root=output_root,
+            arm=arm,
+            config_sha256="config",
+            contention_marker=marker,
+        )
+    assert output_mapper.is_file()
+    assert not (output_root / f"{arm}.json").exists()
 
 
 def test_result_validator_rejects_any_nonselection_row(tmp_path: Path) -> None:
@@ -295,12 +461,12 @@ def test_input_manifest_hashes_only_rows_zero_through_383_and_detects_drift(
     source.mkdir()
     target.mkdir()
     for index in range(384):
-        (source / f"sample-{index:03d}.safetensors").write_bytes(f"s{index}".encode())
-        (target / f"sample-{index:03d}.safetensors").write_bytes(f"t{index}".encode())
+        write_cache(source / f"sample-{index:03d}.safetensors", index=index, role="source")
+        write_cache(target / f"sample-{index:03d}.safetensors", index=index, role="target")
     # A sentinel outside the frozen split must not enter the manifest.
     (source / "sample-384.safetensors").write_bytes(b"forbidden")
     baseline = tmp_path / "baseline.json"
-    baseline.write_text("{}\n")
+    write_baseline(baseline)
     manifest_path = tmp_path / "input-manifest.json"
 
     manifest = module.build_or_validate_input_manifest(
@@ -310,9 +476,64 @@ def test_input_manifest_hashes_only_rows_zero_through_383_and_detects_drift(
     assert all("sample-384" not in item["path"] for item in manifest["cache_files"])
     module.build_or_validate_input_manifest(manifest_path, source, target, baseline)
 
-    (target / "sample-383.safetensors").write_bytes(b"changed-size")
+    changed = target / "sample-383.safetensors"
+    changed.write_bytes(changed.read_bytes() + b"changed-size")
     with pytest.raises(module.SafetyViolation, match="frozen cache changed"):
         module.build_or_validate_input_manifest(manifest_path, source, target, baseline)
+
+
+def test_input_manifest_rejects_wrong_cache_and_baseline_model_pins(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "source"
+    target = tmp_path / "target"
+    source.mkdir()
+    target.mkdir()
+    for index in range(384):
+        write_cache(source / f"sample-{index:03d}.safetensors", index=index, role="source")
+        write_cache(target / f"sample-{index:03d}.safetensors", index=index, role="target")
+    baseline = tmp_path / "baseline.json"
+    write_baseline(baseline)
+
+    wrong = source / "sample-007.safetensors"
+    write_cache(wrong, index=8, role="source")
+    with pytest.raises(module.SafetyViolation, match="source cache provenance"):
+        module.build_or_validate_input_manifest(
+            tmp_path / "manifest.json", source, target, baseline
+        )
+
+    write_cache(wrong, index=7, role="source")
+    payload = json.loads(baseline.read_text())
+    payload["wrapper_revision"] = "wrong"
+    baseline.write_text(json.dumps(payload))
+    with pytest.raises(module.SafetyViolation, match="baseline model pins"):
+        module.build_or_validate_input_manifest(
+            tmp_path / "manifest.json", source, target, baseline
+        )
+
+
+def test_loaded_mapper_must_preserve_fit_semantics_pins_and_digest() -> None:
+    artifact = SimpleNamespace(
+        source_model_id=module.SOURCE_MODEL_ID,
+        source_revision=module.SOURCE_REVISION,
+        target_model_id=module.TARGET_MODEL_ID,
+        target_revision=module.TARGET_REVISION,
+        metadata={
+            "k": "2",
+            "ridge_lambda": "100.0",
+            "solve_dtype": "float32",
+            "standardize": "true",
+        },
+        digest=lambda: "digest",
+    )
+    module.validate_loaded_mapper_artifact(
+        artifact, k=2, ridge_lambda=100.0, expected_digest="digest"
+    )
+    artifact.target_revision = "wrong"
+    with pytest.raises(module.SafetyViolation, match="model pins"):
+        module.validate_loaded_mapper_artifact(
+            artifact, k=2, ridge_lambda=100.0, expected_digest="digest"
+        )
 
 
 def test_cli_rejects_a_guard_poll_slower_than_existing_three_second_guard(
@@ -343,10 +564,10 @@ def test_preflight_returns_before_guard_check_or_gpu_import(
     target.mkdir()
     model.mkdir()
     for index in range(384):
-        (source / f"sample-{index:03d}.safetensors").write_bytes(b"source")
-        (target / f"sample-{index:03d}.safetensors").write_bytes(b"target")
+        write_cache(source / f"sample-{index:03d}.safetensors", index=index, role="source")
+        write_cache(target / f"sample-{index:03d}.safetensors", index=index, role="target")
     baseline = tmp_path / "baseline.json"
-    baseline.write_text("{}\n")
+    write_baseline(baseline)
     (model / "config.json").write_text("{}\n")
 
     real_import = builtins.__import__
@@ -382,4 +603,9 @@ def test_preflight_returns_before_guard_check_or_gpu_import(
     )
     module.run(args)
     assert (tmp_path / "checkpoints" / "input-manifest.json").is_file()
-    assert (tmp_path / "checkpoints" / "campaign-config.json").is_file()
+    config = json.loads(
+        (tmp_path / "checkpoints" / "campaign-config.json").read_text()
+    )
+    assert config["contention_marker"] == str((tmp_path / "marker").resolve())
+    assert config["output_root"] == str((tmp_path / "out").resolve())
+    assert config["guard_poll_seconds"] == 1.0

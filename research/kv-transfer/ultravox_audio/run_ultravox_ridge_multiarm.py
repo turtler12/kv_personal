@@ -51,6 +51,7 @@ SOURCE_MODEL_ID = "fixie-ai/ultravox-v0_5-llama-3_3-70b"
 SOURCE_REVISION = "adbc4202680235e7d9b7666a5a6de3e666c36eec"
 TARGET_MODEL_ID = "fixie-ai/ultravox-v0_5-llama-3_1-8b"
 TARGET_REVISION = "94aa77f70ca548e669ea61f737e159b2fddbb7f7"
+TARGET_BACKBONE_REVISION = "d10aef7999a2b5ba950ab3974312feeedbfe0b77"
 
 
 class SafetyViolation(RuntimeError):
@@ -198,6 +199,87 @@ def _required_cache_paths(
     return records
 
 
+def safetensors_metadata(path: Path) -> dict[str, str]:
+    """Read only a safetensors header and return its string metadata."""
+
+    with path.open("rb") as handle:
+        encoded_length = handle.read(8)
+        if len(encoded_length) != 8:
+            raise SafetyViolation(f"cache is not a safetensors file: {path}")
+        header_length = int.from_bytes(encoded_length, "little")
+        if header_length <= 0 or header_length > 100 * 1024 * 1024:
+            raise SafetyViolation(f"cache has an invalid safetensors header: {path}")
+        header = handle.read(header_length)
+    try:
+        payload = json.loads(header)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SafetyViolation(f"cache has malformed safetensors metadata: {path}") from exc
+    metadata = payload.get("__metadata__")
+    if not isinstance(metadata, dict) or not all(
+        isinstance(key, str) and isinstance(value, str)
+        for key, value in metadata.items()
+    ):
+        raise SafetyViolation(f"cache has no string safetensors metadata: {path}")
+    return metadata
+
+
+def validate_cache_provenance(source_root: Path, target_root: Path) -> None:
+    """Prove every allowed cache row has the expected role, pin, and pairing."""
+
+    for index in (*TRAIN_INDICES, *EVAL_INDICES):
+        source_path = source_root / f"sample-{index:03d}.safetensors"
+        target_path = target_root / f"sample-{index:03d}.safetensors"
+        source = safetensors_metadata(source_path)
+        target = safetensors_metadata(target_path)
+        expected_source = {
+            "source_model": SOURCE_MODEL_ID,
+            "source_revision": SOURCE_REVISION,
+            "source_quantization": "nf4",
+            "sample_index": str(index),
+            "key_space": "content_pre_rope",
+        }
+        expected_target = {
+            "target_model": TARGET_MODEL_ID,
+            "target_revision": TARGET_REVISION,
+            "sample_index": str(index),
+            "key_space": "content_pre_rope",
+        }
+        if any(source.get(key) != value for key, value in expected_source.items()):
+            raise SafetyViolation(f"source cache provenance is invalid: {source_path}")
+        if any(target.get(key) != value for key, value in expected_target.items()):
+            raise SafetyViolation(f"target cache provenance is invalid: {target_path}")
+        try:
+            source_length = int(source["sequence_length"])
+            target_length = int(target["sequence_length"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise SafetyViolation(
+                f"cache sequence-length metadata is invalid for row {index}"
+            ) from exc
+        if source_length <= 0 or source_length != target_length:
+            raise SafetyViolation(
+                f"source and target cache metadata do not pair for row {index}"
+            )
+
+
+def validate_baseline_provenance(baseline_path: Path) -> None:
+    try:
+        baseline = json.loads(baseline_path.read_text())
+    except json.JSONDecodeError as exc:
+        raise SafetyViolation("native 8B baseline JSON is malformed") from exc
+    if (
+        baseline.get("wrapper_revision") != TARGET_REVISION
+        or baseline.get("runtime_backbone_revision") != TARGET_BACKBONE_REVISION
+    ):
+        raise SafetyViolation("native 8B baseline model pins do not match the target")
+    rows = baseline.get("results")
+    if not isinstance(rows, list) or len(rows) < len(TRAIN_INDICES) + len(EVAL_INDICES):
+        raise SafetyViolation("native 8B baseline does not cover rows 0 through 383")
+    for index in (*TRAIN_INDICES, *EVAL_INDICES):
+        row = rows[index]
+        if not isinstance(row, dict) or row.get("index") != index:
+            raise SafetyViolation(f"native 8B baseline row {index} is misindexed")
+
+
 def build_or_validate_input_manifest(
     manifest_path: Path, source_root: Path, target_root: Path, baseline_path: Path
 ) -> dict[str, Any]:
@@ -209,6 +291,9 @@ def build_or_validate_input_manifest(
         missing.append(str(baseline_path))
     if missing:
         raise SafetyViolation(f"required frozen inputs are missing: {missing[:3]}")
+
+    validate_cache_provenance(source_root, target_root)
+    validate_baseline_provenance(baseline_path)
 
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text())
@@ -300,6 +385,11 @@ def campaign_config(
     baseline_path: Path,
     model_path: Path,
     input_manifest_path: Path,
+    output_root: Path,
+    checkpoint_root: Path,
+    contention_marker: Path,
+    guard_poll_seconds: float,
+    device: str,
 ) -> dict[str, Any]:
     script_path = Path(__file__).resolve()
     return {
@@ -310,6 +400,11 @@ def campaign_config(
         "baseline_path": str(baseline_path.resolve()),
         "input_manifest_path": str(input_manifest_path.resolve()),
         "input_manifest_sha256": sha256_file(input_manifest_path),
+        "output_root": str(output_root.resolve()),
+        "checkpoint_root": str(checkpoint_root.resolve()),
+        "contention_marker": str(contention_marker.resolve()),
+        "guard_poll_seconds": guard_poll_seconds,
+        "device": device,
         "train_indices": list(TRAIN_INDICES),
         "eval_indices": list(EVAL_INDICES),
         "arms": [{"k": k, "ridge_lambda": ridge_lambda} for k, ridge_lambda in ARMS],
@@ -372,8 +467,10 @@ def system_probe(parent_guard_pid: int, owner_pgid: int) -> ProbeObservation:
     for pid in compute_pids:
         try:
             process_pgid = os.getpgid(pid)
-        except ProcessLookupError:
-            continue
+        except ProcessLookupError as exc:
+            raise SafetyViolation(
+                f"compute PID {pid} disappeared before ownership verification"
+            ) from exc
         if process_pgid != owner_pgid:
             raise SafetyViolation(
                 f"foreign compute PID {pid} entered the guarded window"
@@ -399,6 +496,12 @@ def system_probe(parent_guard_pid: int, owner_pgid: int) -> ProbeObservation:
         raise SafetyViolation(
             f"external scheduler PIDs entered the guarded window: {scheduler_pids}"
         )
+
+    try:
+        if os.getpgid(parent_guard_pid) != owner_pgid:
+            raise SafetyViolation("parent guard left the campaign process group")
+    except ProcessLookupError as exc:
+        raise SafetyViolation("parent exclusivity guard died during ownership query") from exc
 
     return ProbeObservation(
         observed_at_utc=utc_now(),
@@ -707,6 +810,35 @@ def validate_result_payload(
     return payload
 
 
+def validate_loaded_mapper_artifact(
+    artifact: Any, *, k: int, ridge_lambda: float, expected_digest: str
+) -> None:
+    identity = (
+        artifact.source_model_id,
+        artifact.source_revision,
+        artifact.target_model_id,
+        artifact.target_revision,
+    )
+    expected_identity = (
+        SOURCE_MODEL_ID,
+        SOURCE_REVISION,
+        TARGET_MODEL_ID,
+        TARGET_REVISION,
+    )
+    if identity != expected_identity:
+        raise SafetyViolation("loaded mapper source/target model pins are invalid")
+    expected_metadata = {
+        "k": str(k),
+        "ridge_lambda": str(ridge_lambda),
+        "solve_dtype": "float32",
+        "standardize": "true",
+    }
+    if artifact.metadata != expected_metadata:
+        raise SafetyViolation("loaded mapper fitting semantics do not match its arm")
+    if artifact.digest() != expected_digest:
+        raise SafetyViolation("serialized mapper digest differs from the fitted mapper")
+
+
 def materialize_completed_arm(
     *,
     fit_dir: Path,
@@ -714,7 +846,10 @@ def materialize_completed_arm(
     output_root: Path,
     arm: str,
     config_sha256: str,
+    contention_marker: Path,
 ) -> None:
+    if contention_marker.exists():
+        raise SafetyViolation("refusing output materialization after contention")
     validate_stage(
         fit_dir,
         arm=arm,
@@ -736,7 +871,11 @@ def materialize_completed_arm(
         evaluation_dir / "result.json", arm=arm, output_mapper=output_mapper
     )
     atomic_copy(fit_dir / "mapper.safetensors", output_mapper)
+    if contention_marker.exists():
+        raise SafetyViolation("contention appeared during output materialization")
     atomic_copy(evaluation_dir / "result.json", output_root / f"{arm}.json")
+    if contention_marker.exists():
+        raise SafetyViolation("contention appeared during output materialization")
 
 
 def progress(percent: int, message: str) -> None:
@@ -809,6 +948,11 @@ def run(args: argparse.Namespace) -> None:
         baseline_path=baseline_path,
         model_path=model_path,
         input_manifest_path=input_manifest_path,
+        output_root=output_root,
+        checkpoint_root=checkpoint_root,
+        contention_marker=contention_marker,
+        guard_poll_seconds=args.guard_poll_seconds,
+        device=args.device,
     )
     config_sha256 = install_or_validate_campaign_config(
         checkpoint_root / "campaign-config.json", config
@@ -819,6 +963,8 @@ def run(args: argparse.Namespace) -> None:
         progress(100, "CPU-only input manifest and campaign configuration verified")
         lock_handle.close()
         return
+    if contention_marker.exists():
+        raise SafetyViolation("contention marker predates checkpoint reuse")
 
     completed: set[str] = set()
     fits: set[str] = set()
@@ -849,6 +995,7 @@ def run(args: argparse.Namespace) -> None:
                 output_root=output_root,
                 arm=arm,
                 config_sha256=config_sha256,
+                contention_marker=contention_marker,
             )
             completed.add(arm)
         elif (output_root / f"{arm}.json").exists():
@@ -857,15 +1004,14 @@ def run(args: argparse.Namespace) -> None:
             )
 
     if len(completed) == len(ARMS):
+        if contention_marker.exists():
+            raise SafetyViolation("contention appeared during checkpoint reuse")
         progress(
             100,
             "all eight ridge arms verified and materialized from sealed checkpoints",
         )
         lock_handle.close()
         return
-    if contention_marker.exists():
-        raise SafetyViolation("contention marker predates multi-arm GPU work")
-
     owner_pgid = os.getpgrp()
     if os.getpgid(args.parent_guard_pid) != owner_pgid:
         raise SafetyViolation("parent guard is not in the campaign process group")
@@ -1055,6 +1201,12 @@ def run(args: argparse.Namespace) -> None:
             artifact = load_mapper_artifact(
                 fit_dir / "mapper.safetensors", device=device
             )
+            validate_loaded_mapper_artifact(
+                artifact,
+                k=k,
+                ridge_lambda=ridge_lambda,
+                expected_digest=fit_metadata["mapper_digest"],
+            )
             results = []
             for index in EVAL_INDICES:
                 source_k, source_v, boundary = load_one(
@@ -1147,6 +1299,7 @@ def run(args: argparse.Namespace) -> None:
                 output_root=output_root,
                 arm=arm,
                 config_sha256=config_sha256,
+                contention_marker=contention_marker,
             )
             completed.add(arm)
             del artifact

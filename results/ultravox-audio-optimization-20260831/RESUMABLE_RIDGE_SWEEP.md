@@ -9,6 +9,10 @@ lock, supervisor lock, contention marker, or quarantine behavior.
 - The candidate set is fixed to the eight registered `(K, lambda)` arms and the
   only readable cache rows are OpenBookQA train `0-319` and selection `320-383`.
   There is no CLI that can open burned row 384 or any prospective VoiceBench row.
+- Preflight reads only the safetensors headers for those 768 allowed cache files
+  and rejects the wrong sample index, key space, source/target revision, non-NF4
+  source cache, or mismatched source/target sequence length. It also requires the
+  native baseline's 8B wrapper and backbone revisions and rows `0-383` to match.
 - The runner requires the live `GUARD_PID` from `guard_exclusive_window`, checks
   that it remains in the runner's process group, and performs its own fail-closed
   `nvidia-smi` and `bash -s` ownership checks every second. The existing
@@ -17,7 +21,8 @@ lock, supervisor lock, contention marker, or quarantine behavior.
   query, pre-existing contention marker, or observation gap over three seconds
   latches a violation. The witness creates `.contention-abort` and terminates only
   its own runner, causing the existing driver and supervisor to quarantine and
-  retry normally.
+  retry normally. A compute PID that disappears before its process group can be
+  verified also fails closed instead of being treated as owned.
 - Fit and evaluation are separate atomic stages. Each seal records every clean
   ownership observation for that stage, exact configuration and input-manifest
   identity, artifact sizes and SHA-256 hashes. An evaluation seal binds the exact
@@ -27,10 +32,14 @@ lock, supervisor lock, contention marker, or quarantine behavior.
   existing quarantined `nf4-ridge-sweep`. On contention, completed sealed stages
   survive, partial hidden attempt directories are never resumable, and the next
   clean attempt verifies and rematerializes completed arms before doing GPU work.
+  A present or newly appearing contention marker blocks rematerialization and a
+  successful fast-path exit, so a contended attempt cannot republish a survivor.
 - The fixed input manifest hashes all 768 development cache files on first use.
   Later attempts verify the frozen file metadata and baseline digest. A code,
-  model inventory, path, input, candidate, or protocol change fails closed rather
-  than mixing stages.
+  model inventory, input, candidate, protocol, output/checkpoint path, contention
+  marker, guard interval, or device change fails closed rather than mixing stages.
+  Before each evaluation, the serialized mapper is reloaded and its exact digest,
+  model pins, `K`, lambda, solve dtype, and standardization mode are checked.
 
 ## Exact integration
 
@@ -62,7 +71,10 @@ CUDA_VISIBLE_DEVICES="" PYTHONPATH="$REPO/research" \
 
 The `--preflight-only` branch returns before checking the placeholder PID and
 before importing Torch, Transformers, safetensors, or any router runtime module.
-It does not initialize CUDA.
+It does not initialize CUDA. It does parse the allowed cache headers and native
+baseline JSON. Use a fresh, empty `CHECKPOINT` for this patched runner. A checkpoint
+configuration created by an older runner intentionally fails closed because the
+runner hash and safety configuration changed.
 
 In the latest `run_remote_campaign.sh`, replace exactly the block beginning with
 `progress "screening eight additional` and ending with
@@ -97,6 +109,13 @@ merged driver and compare its diff against the just-read remote owner copy.
 Existing selection code remains compatible because the runner materializes the
 same `normalized-k*-ridge-*-train0-319-eval320-383.{json,safetensors}` names and
 exits successfully only after all eight outputs verify.
+
+The local `patched-8b` directory is frozen by exact path and complete file
+inventory, but that inventory is a first-use campaign pin rather than an online
+Hugging Face revision lookup. Integration must therefore deploy the already
+validated local wrapper built from target revision
+`94aa77f70ca548e669ea61f737e159b2fddbb7f7`; do not point `--model-path` at a
+fresh or merely similarly named directory.
 
 After final campaign completion, archive the external checkpoint tree and its
 seals with the run artifacts. Do not delete it until the campaign manifest and
