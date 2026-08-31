@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Validate either the intentional blocked state or complete generated report."""
-import argparse,hashlib,json,re,subprocess,sys
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
 from pathlib import Path
 H=Path(__file__).resolve().parent
 def main():

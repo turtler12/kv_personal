@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Write exactly three deterministic, dependency-free 900x520 SVGs."""
-import html,json,math,shutil
+import html
+import json
+import shutil
 from pathlib import Path
 H=Path(__file__).resolve().parent; O=H/'figures'; W,HH=900,520
 BLUE,ORANGE,GRAY='#356a9a','#d8792d','#333333'
@@ -18,9 +20,9 @@ def lineplot(summary,path):
  s=start('Fixed-width task accuracy vs repair tokens','Selection datasets only; 128 multiple-choice cases per point','Accuracy'); axes(s,lo,hi)
  specs=[('native_source_accuracy','Native source',BLUE),('mapped_accuracy','Mapped',ORANGE),('native_target_accuracy','Native target',GRAY)]
  for key,label,color in specs:
-  xy=[(130+i*210,ypx(p[key],lo,hi)) for i,p in enumerate(pts)]; s.append('<polyline fill="none" stroke="%s" stroke-width="2.5" points="%s"/>'%(color,' '.join(f'{x},{y:.1f}' for x,y in xy)))
+  xy=[(130+i*690/(len(pts)-1),ypx(p[key],lo,hi)) for i,p in enumerate(pts)]; s.append('<polyline fill="none" stroke="%s" stroke-width="2.5" points="%s"/>'%(color,' '.join(f'{x:.1f},{y:.1f}' for x,y in xy)))
   for x,y in xy:s.append(f'<circle cx="{x}" cy="{y:.1f}" r="4" fill="{color}"/>')
- for i,p in enumerate(pts):s.append(f'<text x="{130+i*210}" y="462" text-anchor="middle" class="a">{p["repair_tokens"]}</text>')
+ for i,p in enumerate(pts):s.append(f'<text x="{130+i*690/(len(pts)-1):.1f}" y="462" text-anchor="middle" class="a">{p["repair_tokens"]}</text>')
  s += ['<text x="475" y="490" text-anchor="middle" class="l">Repaired suffix tokens</text>']+[f'<line x1="{235+i*190}" y1="505" x2="{255+i*190}" y2="505" stroke="{c}" stroke-width="3"/><text x="{262+i*190}" y="509" class="a">{esc(l)}</text>' for i,(_,l,c) in enumerate(specs)]+['</svg>']; path.write_text('\n'.join(s)+'\n')
 def operating(summary,path):
  arms=summary['long_context']['arms']; q=summary['task_quality']['strict_final']['overall']
