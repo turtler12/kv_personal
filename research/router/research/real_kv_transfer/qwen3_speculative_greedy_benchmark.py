@@ -27,7 +27,12 @@ from typing import Any, Callable, Protocol, Sequence
 from .artifacts import sha256_file, write_json_atomic
 from .cache_adapter import create_dynamic_cache, slice_cache, to_legacy_cache
 from .config import load_config
-from .mapper import CacheLayer, load_mapper_artifact, map_source_cache_to_target_cache, nearest_layer_copy
+from .mapper import (
+    CacheLayer,
+    load_mapper_artifact,
+    map_source_cache_to_target_cache,
+    nearest_layer_copy,
+)
 from .modeling import PinnedCheckpoint, QwenRotaryAdapter, load_pinned_checkpoint
 from .residual_rollout import _source_cache_rope_for_device
 
@@ -67,12 +72,16 @@ def load_cache_calibration(path: Path, *, device: str, dtype: Any) -> CacheCalib
     key_bias = tensors["key_bias"]
     value_bias = tensors["value_bias"]
     if key_weights.ndim != 4 or key_weights.shape[-1] != key_weights.shape[-2]:
-        raise ValueError("cache calibration weights must have shape [layers, heads, dim, dim]")
+        raise ValueError(
+            "cache calibration weights must have shape [layers, heads, dim, dim]"
+        )
     if value_weights.shape != key_weights.shape:
         raise ValueError("key/value calibration weight geometry differs")
     expected_bias = key_weights.shape[:2] + key_weights.shape[-1:]
     if key_bias.shape != expected_bias or value_bias.shape != expected_bias:
-        raise ValueError("cache calibration biases must have shape [layers, heads, dim]")
+        raise ValueError(
+            "cache calibration biases must have shape [layers, heads, dim]"
+        )
     if any(not bool(torch.isfinite(tensor).all()) for tensor in tensors.values()):
         raise ValueError("cache calibration tensors must be finite")
     return CacheCalibration(
@@ -87,7 +96,9 @@ def apply_cache_calibration(
 
     layer_count, head_count, input_dim, output_dim = calibration.key_weights.shape
     if input_dim != output_dim or len(direct) != layer_count:
-        raise ValueError("cache calibration layer/dimension geometry does not match direct cache")
+        raise ValueError(
+            "cache calibration layer/dimension geometry does not match direct cache"
+        )
     mapped: list[CacheLayer] = []
     for layer_index, layer in enumerate(direct):
         if (
@@ -96,7 +107,9 @@ def apply_cache_calibration(
             or layer.keys.shape[1] != head_count
             or layer.keys.shape[-1] != input_dim
         ):
-            raise ValueError("cache calibration head/dimension geometry does not match direct cache")
+            raise ValueError(
+                "cache calibration head/dimension geometry does not match direct cache"
+            )
         key_dtype = layer.keys.dtype
         value_dtype = layer.values.dtype
         key_weights = calibration.key_weights[layer_index].to(dtype=key_dtype)
@@ -119,12 +132,14 @@ class DecodeState:
     cache: Any
     next_token: int
     length: int
+    next_logits: Any | None = None
 
 
 @dataclass(slots=True)
 class ProposalBatch:
     tokens: tuple[int, ...]
     state: DecodeState
+    prediction_logits: tuple[Any, ...] | None = None
 
 
 @dataclass(slots=True)
@@ -133,11 +148,14 @@ class VerificationBatch:
 
     predictions: tuple[int, ...]
     state: DecodeState
+    prediction_logits: tuple[Any, ...] | None = None
 
 
 class GreedyBackend(Protocol):
     def propose(self, state: DecodeState, count: int) -> ProposalBatch: ...
-    def verify(self, state: DecodeState, tokens: Sequence[int]) -> VerificationBatch: ...
+    def verify(
+        self, state: DecodeState, tokens: Sequence[int]
+    ) -> VerificationBatch: ...
     def advance(self, state: DecodeState, token: int) -> DecodeState: ...
     def crop(self, state: DecodeState, length: int) -> DecodeState: ...
 
@@ -150,7 +168,9 @@ class AcceptanceDecision:
     correction: int | None
 
 
-def greedy_accept(proposals: Sequence[int], predictions: Sequence[int]) -> AcceptanceDecision:
+def greedy_accept(
+    proposals: Sequence[int], predictions: Sequence[int]
+) -> AcceptanceDecision:
     """Apply exact greedy speculative acceptance.
 
     ``predictions[i]`` is the verifier's greedy token before consuming
@@ -164,7 +184,9 @@ def greedy_accept(proposals: Sequence[int], predictions: Sequence[int]) -> Accep
         raise ValueError("proposals must not be empty")
     if len(proposed) != len(predicted):
         raise ValueError("proposals and predictions must have equal length")
-    for index, (draft_token, target_token) in enumerate(zip(proposed, predicted, strict=True)):
+    for index, (draft_token, target_token) in enumerate(
+        zip(proposed, predicted, strict=True)
+    ):
         if draft_token != target_token:
             return AcceptanceDecision(
                 accepted=index,
@@ -180,12 +202,101 @@ def greedy_accept(proposals: Sequence[int], predictions: Sequence[int]) -> Accep
     )
 
 
+def interpolated_greedy_predictions(
+    proposals: ProposalBatch, verified: VerificationBatch, target_weight: float
+) -> tuple[int, ...]:
+    """Mix draft and mapped-verifier logits before greedy acceptance."""
+    if not 0.0 <= target_weight <= 1.0:
+        raise ValueError("target_weight must be between zero and one")
+    if proposals.prediction_logits is None or verified.prediction_logits is None:
+        raise ValueError(
+            "logit interpolation requires backend prediction logits "
+            f"(draft={proposals.prediction_logits is not None}, "
+            f"verifier={verified.prediction_logits is not None})"
+        )
+    if len(proposals.prediction_logits) != len(verified.prediction_logits):
+        raise ValueError("draft and verifier logit counts differ")
+    predictions: list[int] = []
+    for draft_logits, target_logits in zip(
+        proposals.prediction_logits, verified.prediction_logits, strict=True
+    ):
+        target = target_logits.float()
+        draft = draft_logits.to(device=target.device).float()
+        mixed = (1.0 - target_weight) * draft + target_weight * target
+        predictions.append(int(mixed.argmax(dim=-1).item()))
+    return tuple(predictions)
+
+
+def interpolated_next_token(
+    draft_state: DecodeState, target_state: DecodeState, target_weight: float
+) -> int:
+    """Return the next greedy token of the interpolated policy."""
+    if draft_state.next_logits is None or target_state.next_logits is None:
+        raise ValueError("interpolated next-token selection requires state logits")
+    proposal = ProposalBatch(
+        (draft_state.next_token,), draft_state, (draft_state.next_logits,)
+    )
+    verified = VerificationBatch(
+        (target_state.next_token,), target_state, (target_state.next_logits,)
+    )
+    return interpolated_greedy_predictions(proposal, verified, target_weight)[0]
+
+
+def confidence_gated_predictions(
+    proposals: ProposalBatch,
+    verified: VerificationBatch,
+    minimum_target_to_draft_margin_ratio: float,
+) -> tuple[int, ...]:
+    """Use a mapped-verifier override only when its top-two margin dominates."""
+    if minimum_target_to_draft_margin_ratio <= 0:
+        raise ValueError("minimum margin ratio must be positive")
+    if proposals.prediction_logits is None or verified.prediction_logits is None:
+        raise ValueError("confidence gating requires backend prediction logits")
+    predictions: list[int] = []
+    for draft_logits, target_logits in zip(
+        proposals.prediction_logits, verified.prediction_logits, strict=True
+    ):
+        target = target_logits.float()
+        draft = draft_logits.to(device=target.device).float()
+        draft_values, draft_indices = draft.topk(2, dim=-1)
+        target_values, target_indices = target.topk(2, dim=-1)
+        draft_top = int(draft_indices[0, 0].item())
+        target_top = int(target_indices[0, 0].item())
+        draft_margin = float((draft_values[0, 0] - draft_values[0, 1]).item())
+        target_margin = float((target_values[0, 0] - target_values[0, 1]).item())
+        if (
+            target_top != draft_top
+            and target_margin / max(draft_margin, 1e-6)
+            >= minimum_target_to_draft_margin_ratio
+        ):
+            predictions.append(target_top)
+        else:
+            predictions.append(draft_top)
+    return tuple(predictions)
+
+
+def confidence_gated_next_token(
+    draft_state: DecodeState, target_state: DecodeState, minimum_margin_ratio: float
+) -> int:
+    if draft_state.next_logits is None or target_state.next_logits is None:
+        raise ValueError("confidence-gated next-token selection requires state logits")
+    proposal = ProposalBatch(
+        (draft_state.next_token,), draft_state, (draft_state.next_logits,)
+    )
+    verified = VerificationBatch(
+        (target_state.next_token,), target_state, (target_state.next_logits,)
+    )
+    return confidence_gated_predictions(proposal, verified, minimum_margin_ratio)[0]
+
+
 @dataclass(slots=True)
 class PhaseAccumulator:
     milliseconds: dict[str, float] = field(default_factory=dict)
 
     def add(self, name: str, elapsed_seconds: float) -> None:
-        self.milliseconds[name] = self.milliseconds.get(name, 0.0) + elapsed_seconds * 1000.0
+        self.milliseconds[name] = (
+            self.milliseconds.get(name, 0.0) + elapsed_seconds * 1000.0
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -216,7 +327,12 @@ class GenerationResult:
         return asdict(self)
 
 
-def _timed(clock: Callable[[], float], phases: PhaseAccumulator, name: str, fn: Callable[[], Any]) -> Any:
+def _timed(
+    clock: Callable[[], float],
+    phases: PhaseAccumulator,
+    name: str,
+    fn: Callable[[], Any],
+) -> Any:
     started = clock()
     value = fn()
     phases.add(name, clock() - started)
@@ -257,6 +373,8 @@ def run_speculative_greedy(
     known_next_token_fast_path: bool = False,
     bonus_token: bool = False,
     parallel_state_sync: bool = False,
+    verifier_logit_weight: float | None = None,
+    verifier_override_margin_ratio: float | None = None,
     clock: Callable[[], float] = time.perf_counter,
 ) -> GenerationResult:
     """Generate with cached greedy speculation.
@@ -276,6 +394,16 @@ def run_speculative_greedy(
         raise ValueError("minimum_proposal_length must be in [1, proposal_length]")
     if (exact_verifier is None) != (exact_state is None):
         raise ValueError("exact_verifier and exact_state must be supplied together")
+    if verifier_logit_weight is not None:
+        if exact_verifier is not None:
+            raise ValueError(
+                "logit interpolation is only supported without exact revalidation"
+            )
+    if verifier_override_margin_ratio is not None:
+        if exact_verifier is not None:
+            raise ValueError("confidence gating is unsupported with exact revalidation")
+        if verifier_logit_weight is not None:
+            raise ValueError("choose either interpolation or confidence gating")
 
     phases = PhaseAccumulator()
     output: list[int] = []
@@ -285,7 +413,9 @@ def run_speculative_greedy(
     all_accepted_calls = correction_calls = 0
     known_next_token_fast_path_count = bonus_tokens = parallel_state_sync_count = 0
     accepted_prefix_lengths: list[int] = []
-    current_width = proposal_length if proposal_schedule == "constant" else minimum_proposal_length
+    current_width = (
+        proposal_length if proposal_schedule == "constant" else minimum_proposal_length
+    )
     started = clock()
     first_commit_at: float | None = None
 
@@ -297,17 +427,29 @@ def run_speculative_greedy(
     try:
         while len(output) < max_new_tokens:
             authoritative_next = (
-                exact_state.next_token if exact_state is not None else verifier_state.next_token
+                exact_state.next_token
+                if exact_state is not None
+                else verifier_state.next_token
             )
-            if known_next_token_fast_path and draft_state.next_token != authoritative_next:
+            if verifier_logit_weight is not None:
+                authoritative_next = interpolated_next_token(
+                    draft_state, verifier_state, verifier_logit_weight
+                )
+            elif verifier_override_margin_ratio is not None:
+                authoritative_next = confidence_gated_next_token(
+                    draft_state, verifier_state, verifier_override_margin_ratio
+                )
+            if (
+                known_next_token_fast_path
+                and draft_state.next_token != authoritative_next
+            ):
                 output.append(authoritative_next)
                 known_next_token_fast_path_count += 1
                 if first_commit_at is None:
                     first_commit_at = clock()
                 if (
-                    (eos_token_id is not None and authoritative_next == eos_token_id)
-                    or len(output) >= max_new_tokens
-                ):
+                    eos_token_id is not None and authoritative_next == eos_token_id
+                ) or len(output) >= max_new_tokens:
                     break
 
                 def advance_mismatched_states() -> None:
@@ -323,10 +465,14 @@ def run_speculative_greedy(
                         verifier_state = verifier_future.result()
                     else:
                         draft_state = draft.advance(draft_state, authoritative_next)
-                        verifier_state = verifier.advance(verifier_state, authoritative_next)
+                        verifier_state = verifier.advance(
+                            verifier_state, authoritative_next
+                        )
                     if exact_verifier is not None:
                         assert exact_state is not None
-                        exact_state = exact_verifier.advance(exact_state, authoritative_next)
+                        exact_state = exact_verifier.advance(
+                            exact_state, authoritative_next
+                        )
 
                 _timed(
                     clock,
@@ -345,17 +491,31 @@ def run_speculative_greedy(
             if callable(bind_target_cache):
                 bind_target_cache(verifier_state.cache)
             proposals = _timed(
-                clock, phases, "draft_proposal", lambda: draft.propose(draft_state, width)
+                clock,
+                phases,
+                "draft_proposal",
+                lambda: draft.propose(draft_state, width),
             )
             draft_proposed += len(proposals.tokens)
             verified = _timed(
                 clock,
                 phases,
-                "mapped_verification" if exact_verifier is not None else "target_verification",
+                "mapped_verification"
+                if exact_verifier is not None
+                else "target_verification",
                 lambda: verifier.verify(verifier_state, proposals.tokens),
             )
             verifier_forward_calls += 1
-            approximate_decision = greedy_accept(proposals.tokens, verified.predictions)
+            decision_predictions = verified.predictions
+            if verifier_logit_weight is not None:
+                decision_predictions = interpolated_greedy_predictions(
+                    proposals, verified, verifier_logit_weight
+                )
+            elif verifier_override_margin_ratio is not None:
+                decision_predictions = confidence_gated_predictions(
+                    proposals, verified, verifier_override_margin_ratio
+                )
+            approximate_decision = greedy_accept(proposals.tokens, decision_predictions)
 
             if exact_verifier is None:
                 decision = approximate_decision
@@ -388,8 +548,25 @@ def run_speculative_greedy(
                 and decision.all_accepted
                 and len(decision.committed) == len(proposals.tokens)
             )
-            if bonus_token and full_draft_block_accepted and len(commit) < max_new_tokens - len(output):
-                commit += (authoritative_state.next_token,)
+            if (
+                bonus_token
+                and full_draft_block_accepted
+                and len(commit) < max_new_tokens - len(output)
+            ):
+                bonus = authoritative_state.next_token
+                if verifier_logit_weight is not None:
+                    bonus = interpolated_next_token(
+                        proposals.state,
+                        authoritative_state,
+                        verifier_logit_weight,
+                    )
+                elif verifier_override_margin_ratio is not None:
+                    bonus = confidence_gated_next_token(
+                        proposals.state,
+                        authoritative_state,
+                        verifier_override_margin_ratio,
+                    )
+                commit += (bonus,)
                 bonus_tokens += 1
             # Count original draft tokens in the committed prefix, not an approximate
             # correction that happened to pass exact revalidation.
@@ -470,7 +647,11 @@ def run_speculative_greedy(
                     phases,
                     "mapped_state_sync",
                     lambda: _synchronize_backend(
-                        verifier, verified.state, verifier_base, proposals.tokens, commit
+                        verifier,
+                        verified.state,
+                        verifier_base,
+                        proposals.tokens,
+                        commit,
                     ),
                 )
 
@@ -506,14 +687,20 @@ def run_speculative_greedy(
         token_ids=tuple(output),
         ttft_ms=ttft_ms,
         total_latency_ms=total_seconds * 1000.0,
-        committed_tokens_per_second=(len(output) / total_seconds if total_seconds > 0 else math.inf),
+        committed_tokens_per_second=(
+            len(output) / total_seconds if total_seconds > 0 else math.inf
+        ),
         draft_proposed=draft_proposed,
         draft_accepted=draft_accepted,
-        draft_acceptance_rate=(draft_accepted / draft_proposed if draft_proposed else None),
+        draft_acceptance_rate=(
+            draft_accepted / draft_proposed if draft_proposed else None
+        ),
         approximate_proposed=approximate_proposed,
         approximate_accepted=approximate_accepted,
         approximate_acceptance_rate=(
-            approximate_accepted / approximate_proposed if approximate_proposed else None
+            approximate_accepted / approximate_proposed
+            if approximate_proposed
+            else None
         ),
         verifier_forward_calls=verifier_forward_calls,
         authoritative_verifier_calls=authoritative_verifier_calls,
@@ -527,7 +714,9 @@ def run_speculative_greedy(
             len(output) / verifier_forward_calls if verifier_forward_calls else None
         ),
         committed_tokens_per_authoritative_call=(
-            len(output) / authoritative_verifier_calls if authoritative_verifier_calls else None
+            len(output) / authoritative_verifier_calls
+            if authoritative_verifier_calls
+            else None
         ),
         phase_timings_ms=dict(phases.milliseconds),
     )
@@ -552,16 +741,22 @@ def run_native_greedy(
         output.append(token)
         if first_commit_at is None:
             first_commit_at = clock()
-        if (eos_token_id is not None and token == eos_token_id) or len(output) == max_new_tokens:
+        if (eos_token_id is not None and token == eos_token_id) or len(
+            output
+        ) == max_new_tokens:
             break
-        state = _timed(clock, phases, "target_decode", lambda: target.advance(state, token))
+        state = _timed(
+            clock, phases, "target_decode", lambda: target.advance(state, token)
+        )
     finished = clock()
     elapsed = max(finished - started, 0.0)
     return GenerationResult(
         token_ids=tuple(output),
         ttft_ms=((first_commit_at or finished) - started) * 1000.0,
         total_latency_ms=elapsed * 1000.0,
-        committed_tokens_per_second=(len(output) / elapsed if elapsed > 0 else math.inf),
+        committed_tokens_per_second=(
+            len(output) / elapsed if elapsed > 0 else math.inf
+        ),
         draft_proposed=0,
         draft_accepted=0,
         draft_acceptance_rate=None,
@@ -602,23 +797,36 @@ class HfGreedyBackend:
             cache=output.past_key_values,
             next_token=int(output.logits[:, -1, :].argmax(dim=-1).item()),
             length=int(input_ids.shape[-1]),
+            next_logits=output.logits[:, -1, :].detach(),
         )
 
     def propose(self, state: DecodeState, count: int) -> ProposalBatch:
         tokens: list[int] = []
+        logits: list[Any] = []
         current = state
         for _ in range(count):
             token = current.next_token
             tokens.append(token)
+            if current.next_logits is not None:
+                logits.append(current.next_logits)
             current = self.advance(current, token)
-        return ProposalBatch(tuple(tokens), current)
+        return ProposalBatch(
+            tuple(tokens),
+            current,
+            tuple(logits) if len(logits) == len(tokens) else None,
+        )
 
     def verify(self, state: DecodeState, tokens: Sequence[int]) -> VerificationBatch:
         if not tokens:
             raise ValueError("verification tokens must not be empty")
-        tensor = self.torch.tensor([list(tokens)], device=self.device, dtype=self.torch.long)
+        tensor = self.torch.tensor(
+            [list(tokens)], device=self.device, dtype=self.torch.long
+        )
         positions = self.torch.arange(
-            state.length, state.length + len(tokens), device=self.device, dtype=self.torch.long
+            state.length,
+            state.length + len(tokens),
+            device=self.device,
+            dtype=self.torch.long,
         )
         self._synchronize()
         with self.torch.inference_mode():
@@ -634,14 +842,27 @@ class HfGreedyBackend:
         following = output.logits[:, :-1, :].argmax(dim=-1)[0].tolist()
         predictions = (state.next_token,) + tuple(int(token) for token in following)
         next_token = int(output.logits[:, -1, :].argmax(dim=-1).item())
+        prediction_logits = None
+        if state.next_logits is not None:
+            prediction_logits = (state.next_logits,) + tuple(
+                output.logits[:, index, :].detach() for index in range(len(tokens) - 1)
+            )
         return VerificationBatch(
             predictions=predictions,
-            state=DecodeState(output.past_key_values, next_token, state.length + len(tokens)),
+            state=DecodeState(
+                output.past_key_values,
+                next_token,
+                state.length + len(tokens),
+                output.logits[:, -1, :].detach(),
+            ),
+            prediction_logits=prediction_logits,
         )
 
     def advance(self, state: DecodeState, token: int) -> DecodeState:
         tensor = self.torch.tensor([[token]], device=self.device, dtype=self.torch.long)
-        position = self.torch.tensor([state.length], device=self.device, dtype=self.torch.long)
+        position = self.torch.tensor(
+            [state.length], device=self.device, dtype=self.torch.long
+        )
         self._synchronize()
         with self.torch.inference_mode():
             output = self.model(
@@ -657,6 +878,7 @@ class HfGreedyBackend:
             output.past_key_values,
             int(output.logits[:, -1, :].argmax(dim=-1).item()),
             state.length + 1,
+            output.logits[:, -1, :].detach(),
         )
 
     def crop(self, state: DecodeState, length: int) -> DecodeState:
@@ -668,9 +890,14 @@ class HfGreedyBackend:
             cache = state.cache
         else:
             cache = slice_cache(state.cache, end=length, preserve_type=True)
-        # next_token is valid only when no tokens were removed. Replay callers
-        # immediately overwrite it by advancing committed tokens.
-        return DecodeState(cache, state.next_token, length)
+        # next-token state remains valid only when no tokens were removed. Replay
+        # callers immediately overwrite it by advancing committed tokens otherwise.
+        return DecodeState(
+            cache,
+            state.next_token,
+            length,
+            state.next_logits if length == state.length else None,
+        )
 
 
 def _model_pin(pin: Any) -> PinnedCheckpoint:
@@ -690,7 +917,9 @@ def _cache_to_device(
 
 
 def _tokenize(tokenizer: Any, prompt: str, *, torch: Any, device: str) -> Any:
-    return tokenizer(prompt, return_tensors="pt", add_special_tokens=True).input_ids.to(device)
+    return tokenizer(prompt, return_tensors="pt", add_special_tokens=True).input_ids.to(
+        device
+    )
 
 
 def _token_ids(tensor: Any) -> tuple[int, ...]:
@@ -711,6 +940,8 @@ def _mapped_states(
     torch: Any,
     mapping_mode: str = "ridge",
     mapping_alpha: float = 0.5,
+    mapping_key_alpha: float | None = None,
+    mapping_value_alpha: float | None = None,
     repair_suffix_tokens: int = 0,
     cache_calibration: CacheCalibration | None = None,
 ) -> tuple[DecodeState, DecodeState, dict[str, float]]:
@@ -772,10 +1003,14 @@ def _mapped_states(
         mapped = ridge
     elif mapping_mode == "blend":
         assert direct is not None and ridge is not None
+        key_alpha = mapping_alpha if mapping_key_alpha is None else mapping_key_alpha
+        value_alpha = (
+            mapping_alpha if mapping_value_alpha is None else mapping_value_alpha
+        )
         mapped = tuple(
             CacheLayer(
-                keys=(1.0 - mapping_alpha) * d.keys + mapping_alpha * r.keys,
-                values=(1.0 - mapping_alpha) * d.values + mapping_alpha * r.values,
+                keys=(1.0 - key_alpha) * d.keys + key_alpha * r.keys,
+                values=(1.0 - value_alpha) * d.values + value_alpha * r.values,
             )
             for d, r in zip(direct, ridge, strict=True)
         )
@@ -786,7 +1021,9 @@ def _mapped_states(
         mapped = apply_cache_calibration(direct, cache_calibration, torch=torch)
     else:
         raise ValueError(f"unknown mapping mode: {mapping_mode}")
-    mapped_cache = create_dynamic_cache(tuple((layer.keys, layer.values) for layer in mapped))
+    mapped_cache = create_dynamic_cache(
+        tuple((layer.keys, layer.values) for layer in mapped)
+    )
     target_backend._synchronize()
     timings["cache_transfer_and_map_ms"] = (time.perf_counter() - started) * 1000.0
     placeholder = DecodeState(mapped_cache, 0, mapped_length)
@@ -811,7 +1048,9 @@ def _mapped_states(
     return draft_state, target_state, timings
 
 
-def _with_prefill(result: GenerationResult, timings: dict[str, float], prefill_start: float) -> GenerationResult:
+def _with_prefill(
+    result: GenerationResult, timings: dict[str, float], prefill_start: float
+) -> GenerationResult:
     merged = dict(timings)
     merged.update(result.phase_timings_ms)
     prefill_ms = sum(value for key, value in timings.items() if key.endswith("_ms"))
@@ -849,7 +1088,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         device_map={"": args.target_device},
         local_files_only=args.local_files_only,
     )
-    cache_source_cfg = load_config(args.cache_source_config) if args.cache_source_config else None
+    cache_source_cfg = (
+        load_config(args.cache_source_config) if args.cache_source_config else None
+    )
     cache_source_bundle = draft_bundle
     if cache_source_cfg is not None:
         cache_source_bundle = load_pinned_checkpoint(
@@ -869,7 +1110,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "float32": torch.float32,
         "fp32": torch.float32,
     }.get(args.dtype, torch.bfloat16)
-    mapper = load_mapper_artifact(args.mapper, device=args.target_device, dtype=mapper_dtype)
+    mapper = load_mapper_artifact(
+        args.mapper, device=args.target_device, dtype=mapper_dtype
+    )
     cache_calibration = (
         load_cache_calibration(
             args.cache_calibration, device=args.target_device, dtype=mapper_dtype
@@ -877,12 +1120,18 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         if args.cache_calibration is not None
         else None
     )
-    draft_backend = HfGreedyBackend(draft_bundle.model, torch=torch, device=args.draft_device)
-    target_backend = HfGreedyBackend(target_bundle.model, torch=torch, device=args.target_device)
+    draft_backend = HfGreedyBackend(
+        draft_bundle.model, torch=torch, device=args.draft_device
+    )
+    target_backend = HfGreedyBackend(
+        target_bundle.model, torch=torch, device=args.target_device
+    )
     cache_source_backend = (
         draft_backend
         if cache_source_bundle is draft_bundle
-        else HfGreedyBackend(cache_source_bundle.model, torch=torch, device=args.draft_device)
+        else HfGreedyBackend(
+            cache_source_bundle.model, torch=torch, device=args.draft_device
+        )
     )
     source_rope = QwenRotaryAdapter(cache_source_bundle.model)
     target_rope = QwenRotaryAdapter(target_bundle.model)
@@ -898,14 +1147,18 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
 
     for prompt_index, prompt in enumerate(prompts):
-        draft_ids = _tokenize(draft_bundle.tokenizer, prompt, torch=torch, device=args.draft_device)
+        draft_ids = _tokenize(
+            draft_bundle.tokenizer, prompt, torch=torch, device=args.draft_device
+        )
         cache_source_ids = _tokenize(
             cache_source_bundle.tokenizer,
             prompt,
             torch=torch,
             device=args.draft_device,
         )
-        target_ids = _tokenize(target_bundle.tokenizer, prompt, torch=torch, device=args.target_device)
+        target_ids = _tokenize(
+            target_bundle.tokenizer, prompt, torch=torch, device=args.target_device
+        )
         if _token_ids(draft_ids) != _token_ids(target_ids):
             raise ValueError("draft and target token IDs differ")
         if _token_ids(cache_source_ids) != _token_ids(target_ids):
@@ -931,7 +1184,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             target_state = target_backend.prefill(target_ids)
             native_prefill_ms = (time.perf_counter() - started) * 1000.0
             native = _with_prefill(
-                run_native_greedy(target=target_backend, state=target_state, max_new_tokens=args.max_new_tokens, eos_token_id=eos),
+                run_native_greedy(
+                    target=target_backend,
+                    state=target_state,
+                    max_new_tokens=args.max_new_tokens,
+                    eos_token_id=eos,
+                ),
                 {"target_prefill_ms": native_prefill_ms},
                 started,
             )
@@ -978,6 +1236,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 torch=torch,
                 mapping_mode=args.mapping_mode,
                 mapping_alpha=args.mapping_alpha,
+                mapping_key_alpha=args.mapping_key_alpha,
+                mapping_value_alpha=args.mapping_value_alpha,
                 repair_suffix_tokens=args.repair_suffix_tokens,
                 cache_calibration=cache_calibration,
             )
@@ -994,6 +1254,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     known_next_token_fast_path=args.known_next_token_fast_path,
                     bonus_token=args.bonus_token,
                     parallel_state_sync=args.parallel_state_sync,
+                    verifier_logit_weight=args.verifier_logit_weight,
+                    verifier_override_margin_ratio=args.verifier_override_margin_ratio,
                     eos_token_id=eos,
                 ),
                 mapped_timing,
@@ -1016,6 +1278,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     torch=torch,
                     mapping_mode=args.mapping_mode,
                     mapping_alpha=args.mapping_alpha,
+                    mapping_key_alpha=args.mapping_key_alpha,
+                    mapping_value_alpha=args.mapping_value_alpha,
                     repair_suffix_tokens=args.repair_suffix_tokens,
                     cache_calibration=cache_calibration,
                 )
@@ -1044,6 +1308,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 torch=torch,
                 mapping_mode=args.mapping_mode,
                 mapping_alpha=args.mapping_alpha,
+                mapping_key_alpha=args.mapping_key_alpha,
+                mapping_value_alpha=args.mapping_value_alpha,
                 repair_suffix_tokens=args.repair_suffix_tokens,
                 cache_calibration=cache_calibration,
             )
@@ -1103,7 +1369,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         }
                     )
                     rows.append(row)
-            write_json_atomic(args.output, {"schema_version": SCHEMA_VERSION, "status": "running", "results": rows})
+            write_json_atomic(
+                args.output,
+                {
+                    "schema_version": SCHEMA_VERSION,
+                    "status": "running",
+                    "results": rows,
+                },
+            )
 
     payload = {
         "schema_version": SCHEMA_VERSION,
@@ -1111,12 +1384,18 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "config": str(args.config),
         "mapper": str(args.mapper),
         "mapper_sha256": sha256_file(args.mapper),
-        "draft_model": {"model_id": cfg.source.model_id, "revision": cfg.source.revision},
+        "draft_model": {
+            "model_id": cfg.source.model_id,
+            "revision": cfg.source.revision,
+        },
         "cache_source_model": {
             "model_id": cache_source_bundle.spec.model_id,
             "revision": cache_source_bundle.spec.revision,
         },
-        "target_model": {"model_id": cfg.target.model_id, "revision": cfg.target.revision},
+        "target_model": {
+            "model_id": cfg.target.model_id,
+            "revision": cfg.target.revision,
+        },
         "draft_device": args.draft_device,
         "target_device": args.target_device,
         "proposal_length": args.proposal_length,
@@ -1125,8 +1404,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "known_next_token_fast_path": args.known_next_token_fast_path,
         "bonus_token": args.bonus_token,
         "parallel_state_sync": args.parallel_state_sync,
+        "verifier_logit_weight": args.verifier_logit_weight,
+        "verifier_override_margin_ratio": args.verifier_override_margin_ratio,
         "mapping_mode": args.mapping_mode,
         "mapping_alpha": args.mapping_alpha,
+        "mapping_key_alpha": args.mapping_key_alpha,
+        "mapping_value_alpha": args.mapping_value_alpha,
         "cache_calibration": (
             str(args.cache_calibration) if args.cache_calibration is not None else None
         ),
@@ -1148,7 +1431,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 def _load_prompts(args: argparse.Namespace) -> list[str]:
     prompts = list(args.prompt or [])
     if args.prompts_file is not None:
-        prompts.extend(line for line in args.prompts_file.read_text().splitlines() if line.strip())
+        prompts.extend(
+            line for line in args.prompts_file.read_text().splitlines() if line.strip()
+        )
     if not prompts:
         raise ValueError("provide at least one --prompt or --prompts-file")
     return [args.prefix + prompt for prompt in prompts]
@@ -1191,13 +1476,27 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--verifier-logit-weight",
+        type=float,
+        default=None,
+        help="interpolate draft and mapped-verifier logits before acceptance",
+    )
+    parser.add_argument(
+        "--verifier-override-margin-ratio",
+        type=float,
+        default=None,
+        help="let mapped logits override the draft only at this confidence ratio",
+    )
+    parser.add_argument(
         "--bonus-token",
         action=argparse.BooleanOptionalAction,
         default=False,
         help="commit the authoritative next token after a fully accepted draft block",
     )
     parser.add_argument(
-        "--mapping-mode", choices=("ridge", "direct", "blend", "calibrated"), default="ridge"
+        "--mapping-mode",
+        choices=("ridge", "direct", "blend", "calibrated"),
+        default="ridge",
     )
     parser.add_argument(
         "--cache-calibration",
@@ -1205,6 +1504,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="safetensors affine calibration artifact (required for calibrated mapping)",
     )
     parser.add_argument("--mapping-alpha", type=float, default=0.5)
+    parser.add_argument("--mapping-key-alpha", type=float, default=None)
+    parser.add_argument("--mapping-value-alpha", type=float, default=None)
     parser.add_argument(
         "--repair-suffix-tokens",
         type=int,
@@ -1217,7 +1518,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--draft-device", default="cuda:0")
     parser.add_argument("--target-device", default="cuda:1")
     parser.add_argument("--dtype", default="bfloat16")
-    parser.add_argument("--local-files-only", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--local-files-only", action=argparse.BooleanOptionalAction, default=True
+    )
     parser.add_argument("--stop-at-eos", action="store_true")
     parser.add_argument(
         "--include-mapped-greedy-control",
@@ -1246,7 +1549,16 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     payload = run(args)
-    print(json.dumps({"status": payload["status"], "rows": len(payload["results"]), "output": str(args.output)}, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                "status": payload["status"],
+                "rows": len(payload["results"]),
+                "output": str(args.output),
+            },
+            sort_keys=True,
+        )
+    )
     return 0
 
 

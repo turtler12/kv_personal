@@ -86,6 +86,8 @@ def test_cli_defaults_and_validation(tmp_path: Path) -> None:
             argparse.Namespace(
                 mapping_mode="ridge",
                 mapping_alpha=0.5,
+                mapping_key_alpha=None,
+                mapping_value_alpha=None,
                 repair_suffix_tokens=-1,
                 repair_suffix_fraction=None,
                 dtype="bfloat16",

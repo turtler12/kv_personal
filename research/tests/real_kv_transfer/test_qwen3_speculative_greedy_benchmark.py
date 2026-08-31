@@ -20,7 +20,10 @@ from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import 
     _synchronize_backend,
     _with_prefill,
     apply_cache_calibration,
+    confidence_gated_predictions,
     greedy_accept,
+    interpolated_greedy_predictions,
+    interpolated_next_token,
     load_cache_calibration,
     parse_args,
     run_native_greedy,
@@ -58,7 +61,9 @@ class SequenceBackend:
         self.crop_calls = 0
 
     def state(self, length: int = 0) -> DecodeState:
-        return DecodeState(cache=list(range(length)), next_token=self.sequence[length], length=length)
+        return DecodeState(
+            cache=list(range(length)), next_token=self.sequence[length], length=length
+        )
 
     def propose(self, state: DecodeState, count: int) -> ProposalBatch:
         self.proposal_widths.append(count)
@@ -69,17 +74,25 @@ class SequenceBackend:
             current = self.advance(current, current.next_token)
         return ProposalBatch(tuple(tokens), current)
 
-    def verify(self, state: DecodeState, tokens: list[int] | tuple[int, ...]) -> VerificationBatch:
+    def verify(
+        self, state: DecodeState, tokens: list[int] | tuple[int, ...]
+    ) -> VerificationBatch:
         self.verify_calls += 1
-        predictions = tuple(self.sequence[state.length + offset] for offset in range(len(tokens)))
+        predictions = tuple(
+            self.sequence[state.length + offset] for offset in range(len(tokens))
+        )
         cache = list(state.cache) + [int(token) for token in tokens]
         length = state.length + len(tokens)
-        return VerificationBatch(predictions, DecodeState(cache, self.sequence[length], length))
+        return VerificationBatch(
+            predictions, DecodeState(cache, self.sequence[length], length)
+        )
 
     def advance(self, state: DecodeState, token: int) -> DecodeState:
         self.advance_calls += 1
         length = state.length + 1
-        return DecodeState(list(state.cache) + [int(token)], self.sequence[length], length)
+        return DecodeState(
+            list(state.cache) + [int(token)], self.sequence[length], length
+        )
 
     def crop(self, state: DecodeState, length: int) -> DecodeState:
         self.crop_calls += 1
@@ -118,7 +131,9 @@ class StepClock:
         return current
 
 
-def test_cache_calibration_identity_preserves_shape_dtype_and_values(tmp_path: Path) -> None:
+def test_cache_calibration_identity_preserves_shape_dtype_and_values(
+    tmp_path: Path,
+) -> None:
     artifact = tmp_path / "identity.safetensors"
     _write_calibration(artifact, _calibration())
     calibration = load_cache_calibration(artifact, device="cpu", dtype=torch.float32)
@@ -187,6 +202,34 @@ def test_greedy_accept_rejects_invalid_batches() -> None:
         greedy_accept([], [])
     with pytest.raises(ValueError, match="equal length"):
         greedy_accept([1], [1, 2])
+
+
+def test_interpolated_greedy_predictions_switch_with_weight() -> None:
+    draft_logits = torch.tensor([[0.0, 3.0, 1.0]])
+    target_logits = torch.tensor([[0.0, 1.0, 4.0]])
+    proposals = ProposalBatch(
+        (1,), DecodeState(None, 1, 1, draft_logits), (draft_logits,)
+    )
+    verified = VerificationBatch(
+        (2,), DecodeState(None, 2, 1, target_logits), (target_logits,)
+    )
+
+    assert interpolated_greedy_predictions(proposals, verified, 0.1) == (1,)
+    assert interpolated_greedy_predictions(proposals, verified, 0.9) == (2,)
+    assert interpolated_next_token(proposals.state, verified.state, 0.1) == 1
+    assert interpolated_next_token(proposals.state, verified.state, 0.9) == 2
+
+
+def test_confidence_gate_requires_dominant_target_margin() -> None:
+    draft = torch.tensor([[0.0, 1.0, 0.9]])
+    strong_target = torch.tensor([[0.0, 1.0, 3.0]])
+    weak_target = torch.tensor([[0.0, 1.0, 1.5]])
+    proposals = ProposalBatch((1,), DecodeState(None, 1, 1), (draft,))
+    strong = VerificationBatch((2,), DecodeState(None, 2, 1), (strong_target,))
+    weak = VerificationBatch((2,), DecodeState(None, 2, 1), (weak_target,))
+
+    assert confidence_gated_predictions(proposals, strong, 10.0) == (2,)
+    assert confidence_gated_predictions(proposals, weak, 10.0) == (1,)
 
 
 def test_cache_sync_crops_to_common_prefix_and_only_advances_correction() -> None:
@@ -484,10 +527,16 @@ def test_with_prefill_preserves_verifier_efficiency_metrics() -> None:
 
     assert wrapped.verifier_forward_calls == result.verifier_forward_calls
     assert wrapped.authoritative_verifier_calls == result.authoritative_verifier_calls
-    assert wrapped.known_next_token_fast_path_count == result.known_next_token_fast_path_count
+    assert (
+        wrapped.known_next_token_fast_path_count
+        == result.known_next_token_fast_path_count
+    )
     assert wrapped.bonus_tokens == result.bonus_tokens
     assert wrapped.accepted_prefix_lengths == result.accepted_prefix_lengths
-    assert wrapped.committed_tokens_per_verifier_call == result.committed_tokens_per_verifier_call
+    assert (
+        wrapped.committed_tokens_per_verifier_call
+        == result.committed_tokens_per_verifier_call
+    )
     assert wrapped.phase_timings_ms["target_prefill_ms"] == 3.0
 
 
@@ -507,7 +556,14 @@ def test_eos_stops_native_generation() -> None:
 
 def test_parse_args_defaults_to_qwen8b_32b_and_split_h100s(tmp_path: Path) -> None:
     args = parse_args(
-        ["--mapper", "mapper.safetensors", "--output", str(tmp_path / "result.json"), "--prompt", "hello"]
+        [
+            "--mapper",
+            "mapper.safetensors",
+            "--output",
+            str(tmp_path / "result.json"),
+            "--prompt",
+            "hello",
+        ]
     )
 
     assert args.config == DEFAULT_CONFIG
@@ -539,7 +595,9 @@ def test_parse_args_rejects_nonpositive_proposal_length(tmp_path: Path) -> None:
         )
 
 
-def test_parse_args_rejects_minimum_above_maximum_proposal_length(tmp_path: Path) -> None:
+def test_parse_args_rejects_minimum_above_maximum_proposal_length(
+    tmp_path: Path,
+) -> None:
     with pytest.raises(SystemExit):
         parse_args(
             [

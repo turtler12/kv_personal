@@ -58,7 +58,12 @@ def _case_prompt(task: str, stem: str) -> str:
 
 
 def freeze_task_cases(
-    task: str, pin: Any, records: Iterable[Mapping[str, Any]], *, count: int
+    task: str,
+    pin: Any,
+    records: Iterable[Mapping[str, Any]],
+    *,
+    count: int,
+    selection_namespace: str = "qwen3-8b-to-32b-fp8-full-choice",
 ) -> list[dict[str, Any]]:
     if task not in TASKS:
         raise ValueError(f"unsupported task: {task}")
@@ -72,7 +77,7 @@ def freeze_task_cases(
         count=count,
         text_key=pin.text_key,
         id_key=pin.id_key,
-        namespace=f"qwen3-8b-to-32b-fp8-full-choice-{task}-v1",
+        namespace=f"{selection_namespace}-{task}-v1",
         metadata_keys=metadata_keys,
     )
     output: list[dict[str, Any]] = []
@@ -113,6 +118,7 @@ def freeze_cases(
     *,
     hellaswag_examples: int | None = None,
     piqa_examples: int | None = None,
+    selection_namespace: str = "qwen3-8b-to-32b-fp8-full-choice",
     dataset_loader: DatasetLoader | None = None,
 ) -> list[dict[str, Any]]:
     if dataset_loader is None:
@@ -133,7 +139,15 @@ def freeze_cases(
         rows = dataset_loader(
             pin.dataset_id, name=pin.name, split=pin.split, revision=pin.revision
         )
-        cases.extend(freeze_task_cases(task, pin, rows, count=int(count)))
+        cases.extend(
+            freeze_task_cases(
+                task,
+                pin,
+                rows,
+                count=int(count),
+                selection_namespace=selection_namespace,
+            )
+        )
     validate_cases(cases)
     return cases
 
@@ -323,6 +337,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         cfg,
         hellaswag_examples=args.hellaswag_examples,
         piqa_examples=args.piqa_examples,
+        selection_namespace=args.selection_namespace,
     )
     kwargs: dict[str, Any] = {
         "torch_dtype": args.dtype,
@@ -402,6 +417,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             torch=torch,
             mapping_mode=args.mapping_mode,
             mapping_alpha=args.mapping_alpha,
+            mapping_key_alpha=args.mapping_key_alpha,
+            mapping_value_alpha=args.mapping_value_alpha,
             repair_suffix_tokens=repair_suffix_tokens,
         )
         scores = {
@@ -465,11 +482,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "sha256": file_sha256(args.mapper),
             "mode": args.mapping_mode,
             "mapping_alpha": args.mapping_alpha,
+            "mapping_key_alpha": args.mapping_key_alpha,
+            "mapping_value_alpha": args.mapping_value_alpha,
             "repair_suffix_tokens": args.repair_suffix_tokens,
             "repair_suffix_fraction": args.repair_suffix_fraction,
         },
         "datasets": {task: getattr(cfg.data, task).to_dict() for task in TASKS},
         "case_ids_sha256": stable_sha256([case["exact_id"] for case in cases]),
+        "selection_namespace": args.selection_namespace,
         "cases_sha256": stable_sha256(cases),
         "case_count": len(cases),
         "rows": rows,
@@ -489,8 +509,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 def validate_args(args: argparse.Namespace) -> None:
     if args.mapping_mode not in {"direct", "ridge", "blend"}:
         raise ValueError("mapping mode must be direct, ridge, or blend")
-    if not 0.0 <= args.mapping_alpha <= 1.0:
-        raise ValueError("mapping alpha must be between zero and one")
+    for name in ("mapping_alpha", "mapping_key_alpha", "mapping_value_alpha"):
+        value = getattr(args, name)
+        if value is not None and not 0.0 <= value <= 1.0:
+            raise ValueError(f"{name} must be between zero and one")
     if args.repair_suffix_tokens < 0:
         raise ValueError("repair_suffix_tokens must be non-negative")
     if (
@@ -511,10 +533,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--mapping-mode", choices=("direct", "ridge", "blend"), default="ridge"
     )
     parser.add_argument("--mapping-alpha", type=float, default=0.5)
+    parser.add_argument("--mapping-key-alpha", type=float, default=None)
+    parser.add_argument("--mapping-value-alpha", type=float, default=None)
     parser.add_argument("--repair-suffix-tokens", type=int, default=0)
     parser.add_argument("--repair-suffix-fraction", type=float, default=None)
     parser.add_argument("--hellaswag-examples", type=int, default=None)
     parser.add_argument("--piqa-examples", type=int, default=None)
+    parser.add_argument(
+        "--selection-namespace",
+        default="qwen3-8b-to-32b-fp8-full-choice",
+    )
     parser.add_argument("--source-device", default="cuda:0")
     parser.add_argument("--target-device", default="cuda:1")
     parser.add_argument(
