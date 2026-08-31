@@ -167,18 +167,17 @@ or recycle them.
 
 ## Current CLI caveats and pre-deployment blocker
 
-1. **8B→1B residual loading is not currently profile-generic.** The inspected
-   `evaluate_prospective_voicebench.py` accepts the 8B→1B profile and promotion
-   record, but `_load_residual` currently checks the 70B→8B source/target pins
-   and 32-layer, 128-head-dimension target geometry unconditionally. A promoted
-   8B→1B `best.pt` uses different pins and 1B geometry, so the evaluator will
-   fail before the selected-row loop. The control plane detects the non-profile-
-   aware loader and refuses **before consuming the lock, creating `RUN_ROOT`, or
-   materializing the manifest**. Unblocking requires an explicit reviewed
-   capability marker, a `campaign` argument on the loader, and a profile-aware
-   call from `run_final`; a parameter name alone cannot bypass the gate. Do not
-   perform the irreversible execution when the lock contains 8B→1B until the
-   evaluator receives that separately reviewed fix and a new lock hashes it.
+1. **8B→1B residual loading is now profile-generic, but requires a new lock.**
+   The reviewed evaluator capability
+   `ultravox-prospective-residual-profiles/v1` dispatches `_load_residual` with
+   the selected campaign before the selected-row loop. It preserves the exact
+   mapper digest, source/target pins, checkpoint metadata, and 32-layer × 8-head
+   × 128-head-dimension checks for 70B→8B, while enforcing the official v0.5
+   8B→1B pins and 16-layer × 8-head × 64-head-dimension target geometry. The
+   control plane still verifies the explicit marker, loader argument, and
+   profile-aware call before materializing the manifest. Any lock created before
+   this fix pins the old evaluator hash and must not be used. Freeze, separately
+   review, and explicitly approve a new lock before irreversible execution.
 2. **The pinned latency CLI has no residual input.** It measures the locked
    profile mapper's `native_small/transfer/native_large` path, not incremental
    residual-checkpoint overhead. The lock records this scope explicitly. Quality

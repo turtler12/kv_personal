@@ -1098,32 +1098,46 @@ def test_execute_rejects_latency_audio_inside_prospective_root_before_creating_r
     assert not args.run_root.exists()
 
 
-def test_current_evaluator_blocks_8b_residual_before_manifest_or_run_directory(
+def test_reviewed_evaluator_passes_profile_compatibility_gate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _paths, lock_path, lock_sha = freeze_fixture(tmp_path, monkeypatch)
-    data_root = tmp_path / "prospective-data"
-    checkout = tmp_path / "checkout"
-    data_root.mkdir()
-    checkout.mkdir()
-    audio = tmp_path / "latency.wav"
-    audio.write_bytes(b"audio")
-    args = SimpleNamespace(
-        lock=lock_path,
-        lock_sha256=lock_sha,
-        execute_final=control.EXECUTION_CONFIRMATION,
-        data_root=data_root,
-        latency_audio_file=audio,
-        voicebench_checkout=checkout,
-        run_root=tmp_path / "blocked-before-materialization",
-        lease_ready=tmp_path / "unused-lease-ready.json",
-        lease_guard_pid=12345,
-        python=Path("/usr/bin/python3"),
-        local_files_only=False,
-    )
+    _paths, lock_path, _lock_sha = freeze_fixture(tmp_path, monkeypatch)
+    lock = json.loads(lock_path.read_text())
+    files_before = {path for path in tmp_path.rglob("*") if path.is_file()}
+
+    control.validate_runtime_compatibility(lock)
+
+    assert {path for path in tmp_path.rglob("*") if path.is_file()} == files_before
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    (
+        (
+            'PROSPECTIVE_RESIDUAL_PROFILE_SCHEMA = "ultravox-prospective-residual-profiles/v1"',
+            'PROSPECTIVE_RESIDUAL_PROFILE_SCHEMA = "unreviewed"',
+        ),
+        ("    campaign: Mapping[str, Any],\n", ""),
+        ("        campaign=campaign,\n", "        campaign=None,\n"),
+    ),
+)
+def test_profile_compatibility_gate_rejects_capability_mutations(
+    old: str,
+    new: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _paths, lock_path, _lock_sha = freeze_fixture(tmp_path, monkeypatch)
+    lock = json.loads(lock_path.read_text())
+    evaluator = Path(lock["source_files"]["evaluator"]["path"])
+    source = evaluator.read_text()
+    assert source.count(old) == 1
+    mutated = tmp_path / "mutated_evaluator.py"
+    mutated.write_text(source.replace(old, new))
+    lock["source_files"]["evaluator"]["path"] = str(mutated)
+
     with pytest.raises(control.FailClosed, match="lacks the reviewed profile-aware"):
-        control.execute(args)
-    assert not args.run_root.exists()
+        control.validate_runtime_compatibility(lock)
 
 
 def test_active_lease_and_shell_guard_contract(
