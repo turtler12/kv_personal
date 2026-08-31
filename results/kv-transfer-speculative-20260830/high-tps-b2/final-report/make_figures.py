@@ -1,42 +1,43 @@
 #!/usr/bin/env python3
-"""Generate exactly three deterministic, dependency-free SVG paper figures."""
-import html,json
+"""Write exactly three deterministic, dependency-free 900x520 SVGs."""
+import html,json,math,shutil
 from pathlib import Path
-HERE=Path(__file__).resolve().parent
-OUT=HERE/"figures"
-COLORS=["#4477AA","#EE7733","#333333"]
-ARMS=["native_draft_greedy","mapped_cache_approximate_speculative","native_target_greedy"]
-
-def svg_start(title,ylabel):
- return [f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">','<rect width="900" height="520" fill="white"/>',f'<title>{html.escape(title)}</title>','<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.title{font-size:20px;font-weight:bold}.axis{font-size:14px}.label{font-size:15px}.value{font-size:14px;font-weight:bold}.grid{stroke:#d8d8d8;stroke-width:1}.base{stroke:#222;stroke-width:1.5}</style>',f'<text x="450" y="32" text-anchor="middle" class="title">{html.escape(title)}</text>',f'<text x="18" y="260" text-anchor="middle" class="axis" transform="rotate(-90 18 260)">{html.escape(ylabel)}</text>']
-def bars(title,ylabel,labels,values,path,decimals=1):
- s=svg_start(title,ylabel); left,bottom,top=95,440,65; maxv=max(values)*1.18
+H=Path(__file__).resolve().parent; O=H/'figures'; W,HH=900,520
+BLUE,ORANGE,GRAY='#356a9a','#d8792d','#333333'
+def esc(x): return html.escape(str(x))
+def start(title,subtitle,ylabel):
+ return [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{HH}" viewBox="0 0 {W} {HH}">','<rect width="900" height="520" fill="#fff"/>',f'<title>{esc(title)}</title>','<style>text{font-family:Arial,Helvetica,sans-serif;fill:#171717}.t{font-size:20px;font-weight:600}.s{font-size:12px;fill:#555}.a{font-size:12px}.l{font-size:14px}.g{stroke:#ddd;stroke-width:1}.x{stroke:#222;stroke-width:1.2}.ci{stroke-width:2}</style>',f'<text x="450" y="28" text-anchor="middle" class="t">{esc(title)}</text>',f'<text x="450" y="48" text-anchor="middle" class="s">{esc(subtitle)}</text>',f'<text x="18" y="270" text-anchor="middle" class="l" transform="rotate(-90 18 270)">{esc(ylabel)}</text>']
+def axes(s,ymin,ymax,fmt='{:.2f}'):
  for i in range(6):
-  v=maxv*i/5; y=bottom-(bottom-top)*i/5; s += [f'<line x1="{left}" y1="{y:.1f}" x2="855" y2="{y:.1f}" class="grid"/>',f'<text x="85" y="{y+5:.1f}" text-anchor="end" class="axis">{v:.{decimals}f}</text>']
- s.append(f'<line x1="{left}" y1="{bottom}" x2="855" y2="{bottom}" class="base"/>')
- width=150; gap=(760-len(values)*width)/(len(values)+1)
- for i,(lab,v) in enumerate(zip(labels,values)):
-  x=left+gap*(i+1)+width*i; h=(bottom-top)*v/maxv; y=bottom-h
-  s += [f'<rect x="{x:.1f}" y="{y:.1f}" width="{width}" height="{h:.1f}" fill="{COLORS[i%len(COLORS)]}"/>',f'<text x="{x+width/2:.1f}" y="{y-9:.1f}" text-anchor="middle" class="value">{v:.{decimals}f}</text>',f'<text x="{x+width/2:.1f}" y="468" text-anchor="middle" class="label">{html.escape(lab)}</text>']
+  v=ymin+(ymax-ymin)*i/5; y=440-350*i/5
+  s += [f'<line x1="85" y1="{y}" x2="865" y2="{y}" class="g"/>',f'<text x="76" y="{y+4}" text-anchor="end" class="a">{fmt.format(v)}</text>']
+ s.append('<line x1="85" y1="440" x2="865" y2="440" class="x"/>')
+def ypx(v,lo,hi): return 440-350*(v-lo)/(hi-lo)
+def lineplot(summary,path):
+ pts=summary['task_quality']['selection_curve']; lo=min(min(p[k] for p in pts) for k in ('mapped_accuracy','native_source_accuracy','native_target_accuracy'))-.03; hi=max(max(p[k] for p in pts) for k in ('mapped_accuracy','native_source_accuracy','native_target_accuracy'))+.03
+ s=start('Fixed-width task accuracy vs repair tokens','Selection datasets only; 128 multiple-choice cases per point','Accuracy'); axes(s,lo,hi)
+ specs=[('native_source_accuracy','Native source',BLUE),('mapped_accuracy','Mapped',ORANGE),('native_target_accuracy','Native target',GRAY)]
+ for key,label,color in specs:
+  xy=[(130+i*210,ypx(p[key],lo,hi)) for i,p in enumerate(pts)]; s.append('<polyline fill="none" stroke="%s" stroke-width="2.5" points="%s"/>'%(color,' '.join(f'{x},{y:.1f}' for x,y in xy)))
+  for x,y in xy:s.append(f'<circle cx="{x}" cy="{y:.1f}" r="4" fill="{color}"/>')
+ for i,p in enumerate(pts):s.append(f'<text x="{130+i*210}" y="462" text-anchor="middle" class="a">{p["repair_tokens"]}</text>')
+ s += ['<text x="475" y="490" text-anchor="middle" class="l">Repaired suffix tokens</text>']+[f'<line x1="{235+i*190}" y1="505" x2="{255+i*190}" y2="505" stroke="{c}" stroke-width="3"/><text x="{262+i*190}" y="509" class="a">{esc(l)}</text>' for i,(_,l,c) in enumerate(specs)]+['</svg>']; path.write_text('\n'.join(s)+'\n')
+def operating(summary,path):
+ pts=summary['task_quality']['selection_curve']; arms=summary['long_context']['arms']; mapped=arms['mapped_cache_approximate_speculative']; tps=mapped['effective_tps']['median_of_prompt_medians']; acc=summary['task_quality']['strict_final']['overall']['mapped_32b_fp8']['accuracy']
+ s=start('Quality and throughput operating point','Accuracy and throughput are from separate datasets and are not paired','Normalized display coordinates')
+ s += ['<rect x="105" y="100" width="315" height="310" fill="#f7f7f7" stroke="#ccc"/>','<rect x="480" y="100" width="315" height="310" fill="#f7f7f7" stroke="#ccc"/>',f'<text x="262" y="145" text-anchor="middle" class="l">Strict-final task accuracy</text><text x="262" y="260" text-anchor="middle" class="t">{acc:.3f}</text>',f'<text x="637" y="145" text-anchor="middle" class="l">Long-context effective throughput</text><text x="637" y="260" text-anchor="middle" class="t">{tps:.2f} tok/s</text>','<text x="450" y="465" text-anchor="middle" class="s">Two independent measurements shown side by side. No joint frontier or correlation is claimed.</text>','</svg>']; path.write_text('\n'.join(s)+'\n')
+def latency(summary,path):
+ m=summary['long_context']['arms']['mapped_cache_approximate_speculative']; comps=[('vs_native_source','vs native source',BLUE),('vs_native_target','vs native target',GRAY)]; vals=[m[k]['latency_speedup']['geometric_mean'] for k,_,_ in comps]; cis=[m[k]['latency_speedup']['bootstrap_ci'] for k,_,_ in comps]; hi=max([c['high'] for c in cis]+[1.1])*1.12
+ s=start('Paired long-context latency speedups','Reference latency / mapped latency; 95% prompt-cluster bootstrap CI','Speedup (×)'); axes(s,0,hi,fmt='{:.1f}')
+ y=ypx(1,0,hi); s.append(f'<line x1="85" y1="{y:.1f}" x2="865" y2="{y:.1f}" stroke="#777" stroke-dasharray="5 4"/>')
+ for i,((_,label,color),v,ci) in enumerate(zip(comps,vals,cis)):
+  x=300+i*300; yl,yh=ypx(ci['low'],0,hi),ypx(ci['high'],0,hi); yy=ypx(v,0,hi)
+  s += [f'<line x1="{x}" y1="{yl:.1f}" x2="{x}" y2="{yh:.1f}" stroke="{color}" class="ci"/>',f'<line x1="{x-9}" y1="{yl:.1f}" x2="{x+9}" y2="{yl:.1f}" stroke="{color}" class="ci"/>',f'<line x1="{x-9}" y1="{yh:.1f}" x2="{x+9}" y2="{yh:.1f}" stroke="{color}" class="ci"/>',f'<circle cx="{x}" cy="{yy:.1f}" r="6" fill="{color}"/>',f'<text x="{x}" y="466" text-anchor="middle" class="l">{esc(label)}</text>',f'<text x="{x}" y="{yy-12:.1f}" text-anchor="middle" class="a">{v:.2f}×</text>']
  s.append('</svg>'); path.write_text('\n'.join(s)+'\n')
-def paired(summary,path):
- m=summary['headline']['arms']['mapped_cache_approximate_speculative']; a=m['comparison_to_native_8b']['paired_latency_ratio']['per_prompt']; b=m['comparison_to_native_32b']['paired_latency_ratio']['per_prompt']
- s=svg_start('Paired mapped latency ratios by prompt','Reference latency / mapped latency'); left,bottom,top=95,440,65; maxv=1.9
- for i in range(5):
-  v=maxv*i/4; y=bottom-(bottom-top)*i/4; s += [f'<line x1="{left}" y1="{y:.1f}" x2="855" y2="{y:.1f}" class="grid"/>',f'<text x="85" y="{y+5:.1f}" text-anchor="end" class="axis">{v:.1f}</text>']
- y1=bottom-(bottom-top)/maxv; s.append(f'<line x1="{left}" y1="{y1:.1f}" x2="855" y2="{y1:.1f}" stroke="#111" stroke-dasharray="6 5"/>')
- for i in range(8):
-  x=130+i*90
-  for val,c,dx in [(a[i],COLORS[0],-8),(b[i],COLORS[2],8)]:
-   y=bottom-(bottom-top)*val/maxv; s.append(f'<circle cx="{x+dx}" cy="{y:.1f}" r="6" fill="{c}"/>')
-  s.append(f'<text x="{x}" y="466" text-anchor="middle" class="axis">P{i}</text>')
- s += ['<circle cx="295" cy="495" r="6" fill="#4477AA"/><text x="308" y="500" class="axis">vs native 8B</text>','<circle cx="485" cy="495" r="6" fill="#333333"/><text x="498" y="500" class="axis">vs native 32B BF16</text>','</svg>']; path.write_text('\n'.join(s)+'\n')
 def main():
- s=json.loads((HERE/'summary.json').read_text()); h=s['headline']['arms']; labels=[h[a]['display_name'].replace('Native 32B','Native 32B BF16') for a in ARMS]
- OUT.mkdir(exist_ok=True)
- for old in OUT.glob('*'): old.unlink()
- bars('BF16 confirmation: end-to-end throughput','Effective tokens/s',labels,[h[a]['effective_tps']['median'] for a in ARMS],OUT/'figure1_throughput.svg',1)
- bars('BF16 confirmation: target-model NLL','Mean per-token NLL (lower is better)',labels,[h[a]['target_nll']['mean'] for a in ARMS],OUT/'figure2_target_nll.svg',3)
- paired(s,OUT/'figure3_paired_latency.svg')
- print('wrote exactly 3 SVG figures')
-if __name__=='__main__': main()
+ p=H/'summary.json'
+ if not p.is_file(): raise SystemExit('BLOCKED: summary.json absent; run analyze.py after mandatory artifacts arrive')
+ d=json.loads(p.read_text()); shutil.rmtree(O,ignore_errors=True); O.mkdir()
+ lineplot(d,O/'01_task_accuracy.svg'); operating(d,O/'02_operating_point.svg'); latency(d,O/'03_latency_speedup.svg')
+ print('wrote exactly 3 deterministic 900x520 SVGs')
+if __name__=='__main__':main()
