@@ -45,6 +45,10 @@
     "ttft_reduction_vs_native_32b": 0.2060519184333064
   },
   "inputs": {
+    "provenance": {
+      "path": "provenance.json",
+      "sha256": "27ab5133d37e72a9478a94622d298b11ea874e53f7b0e11b72bef3d1f2cb4d74"
+    },
     "target_nll": {
       "path": "rank2t100-target-nll.json",
       "sha256": "52f8a01cf2cbb13af64118e960abd0e67888aedd8ee25b46354ea4d41d453523"
@@ -52,6 +56,10 @@
     "timing": {
       "path": "final-rank2t100-repair256-k32-4prompt-r3.json",
       "sha256": "1888412c8a8d05b7ca31f0f092ff73c341f99be3c578dd08033d536040432582"
+    },
+    "validation": {
+      "path": "validation.log",
+      "sha256": "53f21be12f5b4bfd90dd89f5ba4657a56f51da5917976fd2597d9d1f11fd7742"
     }
   },
   "limitations": [
@@ -69,7 +77,7 @@
     "source_and_draft": "Qwen/Qwen3-8B"
   },
   "metric_definitions": {
-    "decode_compute_tps": "generated tokens divided by post-initialization speculative decode work; includes the first verified block",
+    "decode_compute_tps": "64 requested output tokens divided by post-initialization decode work; mapped decoding includes its first verified block, while each native arm performs 63 post-prefill decode advances",
     "effective_request_tps": "generated tokens divided by complete request wall time, including cache initialization",
     "target_nll": "mean per-token NLL of saved free-running continuations under the pinned native 32B-FP8 target; lower is better",
     "ttft": "wall time until the first k=32 proposal block is verified"

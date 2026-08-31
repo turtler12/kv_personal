@@ -31,9 +31,9 @@ The method is still 46.1% slower end to end than native 8B because cache mapping
 | Lower TTFT than native 32B | Same paired prompt matrix | 1,457 ms versus 1,836 ms, 20.6% lower |
 | Decode rate close to the small model | Phase-timed post-initialization decode | 42.42 versus 52.22 tokens/s, 81.2% retained |
 | High proposal acceptance | Saved verifier state-machine counters | 753/831, or 90.61% |
-| Quality above native 8B | Independent native-32B scoring of saved free-running outputs | NLL 0.7697 versus 0.8008, 3.89% lower |
+| Lower native-32B NLL on the selected sample | Independent native-32B scoring of saved free-running outputs | NLL 0.7697 versus 0.8008 on four policy-selected prompts, 3.89% lower; this is a model-relative proxy only |
 | Stable behavior | Token comparison across three repetitions per prompt | All arms deterministic, and mapped output matched native 8B on three of four prompts |
-| Auditable output | Recomputed summary hashes, figures, and complete real-KV suite | Input hashes matched, all figures regenerated, 554 tests passed |
+| Auditable output | Recomputed summary hashes, figures, and complete real-KV suite | Input hashes matched, all figures regenerated, 558 tests passed |
 
 ## Experiment
 
@@ -96,9 +96,12 @@ A separate 124-case selection-disjoint HellaSwag/PIQA analysis previously found 
 
 - Final timing rows: [`final-rank2t100-repair256-k32-4prompt-r3.json`](final-rank2t100-repair256-k32-4prompt-r3.json)
 - Target-NLL rows: [`rank2t100-target-nll.json`](rank2t100-target-nll.json)
+- Exact prompts: [`wikitext-8k-prompts.txt`](wikitext-8k-prompts.txt)
+- Hardware, command, warmup, code revision, model, config, and mapper provenance: [`provenance.json`](provenance.json)
 - Machine-readable aggregate: [`summary.json`](summary.json)
 - Reproducible aggregation and plotting: [`analyze.py`](analyze.py)
 - Reproducible continuation scorer: [`score_continuations.py`](score_continuations.py)
+- Retained complete CPU acceptance run: [`validation.log`](validation.log)
 - Full chronological experiment log: [`PROGRESS.md`](PROGRESS.md)
 - Rejected backoff ablation: [`backoff-rank2t100-repair256-k32-4prompt.json`](backoff-rank2t100-repair256-k32-4prompt.json)
 
@@ -117,3 +120,4 @@ uv run --project research/kv-transfer python \
 - The selected prompt set was reused while tuning the confidence policy. Repetitions validate timing and determinism, not out-of-distribution generalization.
 - The 32B target still has a substantial quality advantage by its own NLL metric.
 - The transferred state must not be described as exact native-32B KV. It is an approximate state whose output is separately measured.
+- The 517 MiB fitted mapper is hash-pinned and retained on the experiment host, but is not duplicated in this Git results folder; re-execution requires retrieving that artifact.

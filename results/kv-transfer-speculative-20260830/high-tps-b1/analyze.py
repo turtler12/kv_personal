@@ -13,6 +13,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent
 FINAL = ROOT / "final-rank2t100-repair256-k32-4prompt-r3.json"
 TARGET_NLL = ROOT / "rank2t100-target-nll.json"
+PROVENANCE = ROOT / "provenance.json"
+VALIDATION_LOG = ROOT / "validation.log"
 FIGURES = ROOT / "figures"
 SUMMARY = ROOT / "summary.json"
 
@@ -151,6 +153,14 @@ def aggregate() -> dict[str, Any]:
         "inputs": {
             "timing": {"path": FINAL.name, "sha256": sha256(FINAL)},
             "target_nll": {"path": TARGET_NLL.name, "sha256": sha256(TARGET_NLL)},
+            "provenance": {
+                "path": PROVENANCE.name,
+                "sha256": sha256(PROVENANCE),
+            },
+            "validation": {
+                "path": VALIDATION_LOG.name,
+                "sha256": sha256(VALIDATION_LOG),
+            },
         },
         "prompt_count": payload["prompt_count"],
         "repetitions": payload["repetitions"],
@@ -174,7 +184,7 @@ def aggregate() -> dict[str, Any]:
         "per_prompt": per_prompt,
         "metric_definitions": {
             "effective_request_tps": "generated tokens divided by complete request wall time, including cache initialization",
-            "decode_compute_tps": "generated tokens divided by post-initialization speculative decode work; includes the first verified block",
+            "decode_compute_tps": "64 requested output tokens divided by post-initialization decode work; mapped decoding includes its first verified block, while each native arm performs 63 post-prefill decode advances",
             "target_nll": "mean per-token NLL of saved free-running continuations under the pinned native 32B-FP8 target; lower is better",
             "ttft": "wall time until the first k=32 proposal block is verified",
         },
