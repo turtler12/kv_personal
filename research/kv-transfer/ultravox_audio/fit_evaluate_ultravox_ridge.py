@@ -56,6 +56,18 @@ def progress(percent: int, message: str) -> None:
     print("JCODE_PROGRESS " + json.dumps({"percent": percent, "message": message}), flush=True)
 
 
+def install_awq_transformers_compat() -> bool:
+    """Restore the Transformers symbol expected by pinned AutoAWQ 0.2.9."""
+
+    activations = transformers.activations
+    if hasattr(activations, "PytorchGELUTanh"):
+        return False
+    if not hasattr(activations, "GELUTanh"):
+        raise RuntimeError("Transformers exposes neither GELUTanh compatibility class")
+    activations.PytorchGELUTanh = activations.GELUTanh
+    return True
+
+
 def extract_choice(text: str) -> str | None:
     match = re.search(r"(?:^|\b)([ABCD])(?:\b|[.)])", text.strip().upper())
     return match.group(1) if match else None
@@ -151,6 +163,7 @@ save_mapper_artifact(artifact, MAPPER_PATH)
 del source_keys, source_values, target_keys, target_values
 torch.cuda.empty_cache()
 progress(65, "loading frozen Ultravox 8B decoder for held-out evaluation")
+install_awq_transformers_compat()
 model = transformers.AutoModel.from_pretrained(
     MODEL_PATH,
     trust_remote_code=True,
