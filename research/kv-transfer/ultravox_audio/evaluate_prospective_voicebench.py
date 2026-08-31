@@ -1,0 +1,715 @@
+# pyright: reportMissingImports=false
+"""One-shot prospective VoiceBench runner for the Ultravox 70B-to-8B campaign.
+
+``audit`` reads the frozen JSON manifest, file hashes, Parquet footers, and Arrow
+schemas only. ``run`` is deliberately hard to invoke: it requires pinned
+manifest/candidate hashes, creates a non-overwritable output directory, then
+opens each selected row once and evaluates native 70B, native 8B, and the
+promoted transfer candidate on the same real audio.
+
+The runner must not be imported or invoked by candidate-selection code.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import os
+import platform
+import time
+from dataclasses import asdict
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Mapping, Sequence
+
+from router.research.real_kv_transfer.cache_adapter import (
+    create_dynamic_cache,
+    to_legacy_cache,
+)
+from router.research.real_kv_transfer.mapper import CacheLayer
+from router.research.real_kv_transfer.prospective_voicebench import (
+    DATASET_ID,
+    DATASET_REVISION,
+    SUBSETS,
+    FrozenRow,
+    audit_dataset_metadata,
+    load_frozen_sample,
+    provisional_score,
+    read_selected_row,
+    sha256_file,
+)
+from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import (
+    DecodeState,
+    HfGreedyBackend,
+    run_native_greedy,
+)
+from router.research.real_kv_transfer.ultravox_70b_to_8b_benchmark import (
+    SOURCE_BACKBONE,
+    SOURCE_BACKBONE_REVISION,
+    SOURCE_MODEL,
+    SOURCE_REVISION,
+    TARGET_BACKBONE,
+    TARGET_BACKBONE_REVISION,
+    TARGET_MODEL,
+    TARGET_REVISION,
+    ModelSpec,
+    RotaryModuleAdapter,
+    _load_wrapper,
+    _source_prefix,
+    selected_cache_to_device,
+    validate_mapper,
+)
+from router.research.real_kv_transfer.ultravox_transfer import (
+    assert_tokenizer_identity,
+)
+
+SCHEMA_VERSION = "ultravox-voicebench-prospective-run/v1"
+EXECUTION_CONFIRMATION = "OPEN_FROZEN_VOICEBENCH_ROWS_ONCE"
+MAX_NEW_TOKENS = {"mmsu": 16, "bbh": 128, "ifeval": 512}
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--data-root", type=Path, required=True)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    audit = subparsers.add_parser("audit", help="metadata-only validation")
+    audit.add_argument(
+        "--skip-file-hashes",
+        action="store_true",
+        help="development convenience; row content is still never read",
+    )
+
+    run = subparsers.add_parser("run", help="irreversibly open and evaluate final rows")
+    run.add_argument("--execute-final", required=True)
+    run.add_argument("--manifest-sha256", required=True)
+    run.add_argument("--mapper", type=Path, required=True)
+    run.add_argument("--mapper-sha256", required=True)
+    run.add_argument("--residual", type=Path)
+    run.add_argument("--residual-sha256")
+    run.add_argument("--output-dir", type=Path, required=True)
+    run.add_argument("--source-device", default="cuda:0")
+    run.add_argument("--target-device", default="cuda:1")
+    run.add_argument("--source-quantization", choices=("nf4", "int8"), default="nf4")
+    run.add_argument("--attn-implementation", choices=("sdpa", "eager"), default="sdpa")
+    run.add_argument("--local-files-only", action="store_true")
+    run.add_argument("--forced-throughput-tokens", type=int, default=128)
+    args = parser.parse_args(argv)
+
+    if args.command == "run":
+        if args.execute_final != EXECUTION_CONFIRMATION:
+            parser.error(f"--execute-final must equal {EXECUTION_CONFIRMATION!r}")
+        if (args.residual is None) != (args.residual_sha256 is None):
+            parser.error("--residual and --residual-sha256 must be supplied together")
+        if (args.source_device, args.target_device) != ("cuda:0", "cuda:1"):
+            parser.error("the registered run requires source cuda:0 and target cuda:1")
+        if args.forced_throughput_tokens < 0:
+            parser.error("--forced-throughput-tokens must be non-negative")
+    return args
+
+
+def _write_json(path: Path, payload: Mapping[str, Any]) -> None:
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    temporary.replace(path)
+
+
+def _append_jsonl(path: Path, payload: Mapping[str, Any]) -> None:
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n"
+    with path.open("a") as handle:
+        handle.write(encoded)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _require_sha256(path: Path, expected: str, label: str) -> str:
+    if len(expected) != 64 or any(character not in "0123456789abcdef" for character in expected):
+        raise ValueError(f"{label} SHA-256 must be 64 lowercase hexadecimal characters")
+    observed = sha256_file(path.expanduser().resolve())
+    if observed != expected:
+        raise ValueError(f"{label} SHA-256 mismatch: expected {expected}, got {observed}")
+    return observed
+
+
+def task_prompt(tokenizer: Any, subset: str) -> str:
+    systems = {
+        "mmsu": "Answer the spoken multiple-choice question with only the option letter: A, B, C, or D.",
+        "bbh": "Solve the spoken reasoning problem. Return only the concise final answer, without explanation.",
+        "ifeval": "Follow every instruction in the spoken request exactly.",
+    }
+    if subset not in systems:
+        raise ValueError(f"unsupported subset: {subset}")
+    turns = [
+        {"role": "system", "content": systems[subset]},
+        {"role": "user", "content": "<|audio|>"},
+    ]
+    return tokenizer.apply_chat_template(
+        turns, add_generation_prompt=True, tokenize=False
+    )
+
+
+def _decode_audio(record: Mapping[str, Any]) -> tuple[Any, int, str]:
+    import numpy as np
+    import soundfile as sf
+
+    audio_field = record.get("audio")
+    if not isinstance(audio_field, dict) or not isinstance(audio_field.get("bytes"), bytes):
+        raise ValueError("selected row has no embedded audio bytes")
+    audio_bytes = audio_field["bytes"]
+    audio, sampling_rate = sf.read(
+        io.BytesIO(audio_bytes), dtype="float32", always_2d=False
+    )
+    if audio.ndim == 2:
+        audio = np.mean(audio, axis=1)
+    return audio, int(sampling_rate), hashlib.sha256(audio_bytes).hexdigest()
+
+
+def _clone_cache(cache: Any) -> Any:
+    return create_dynamic_cache(
+        tuple((key.clone(), value.clone()) for key, value in to_legacy_cache(cache))
+    )
+
+
+def _generate(
+    backend: HfGreedyBackend,
+    *,
+    cache: Any,
+    boundary: int,
+    length: int,
+    max_new_tokens: int,
+    eos_token_id: int | None,
+    tokenizer: Any,
+) -> dict[str, Any]:
+    started = time.perf_counter()
+    state = backend.advance(DecodeState(cache, boundary, length), boundary)
+    ttft_ms = (time.perf_counter() - started) * 1000.0
+    generation = run_native_greedy(
+        target=backend,
+        state=state,
+        max_new_tokens=max_new_tokens,
+        eos_token_id=eos_token_id,
+    )
+    return {
+        "token_ids": list(generation.token_ids),
+        "output": tokenizer.decode(
+            generation.token_ids, skip_special_tokens=True
+        ).strip(),
+        "token_count": len(generation.token_ids),
+        "boundary_decode_ms": ttft_ms,
+        "decode_ms": generation.total_latency_ms,
+        "decode_tokens_per_second": generation.committed_tokens_per_second,
+    }
+
+
+def _record_metadata(subset: str, record: Mapping[str, Any]) -> dict[str, Any]:
+    metadata: dict[str, Any] = {"prompt": str(record["prompt"])}
+    if subset == "mmsu":
+        metadata.update(
+            {
+                "reference": str(record["reference"]),
+                "question_id": int(record["question_id"]),
+            }
+        )
+    elif subset == "bbh":
+        metadata.update({"reference": str(record["reference"]), "id": str(record["id"])})
+    else:
+        metadata.update(
+            {
+                "key": int(record["key"]),
+                "instruction_id_list": record["instruction_id_list"],
+                "kwargs": record["kwargs"],
+            }
+        )
+    return metadata
+
+
+def _load_residual(
+    path: Path | None,
+    *,
+    torch: Any,
+    device: str,
+    mapper_digest: str,
+) -> tuple[Any | None, dict[str, Any] | None]:
+    if path is None:
+        return None, None
+    from router.research.real_kv_transfer.residual_rollout import (
+        load_residual_for_inference,
+    )
+
+    residual, metadata = load_residual_for_inference(
+        path,
+        torch=torch,
+        device=device,
+        dtype=torch.bfloat16,
+        base_mode="ridge",
+        mapper_digest=mapper_digest,
+    )
+    if metadata["mapper_digest"] != mapper_digest:
+        raise ValueError("residual checkpoint must pin the exact mapper digest")
+    expected_source_pin = f"{SOURCE_MODEL}@{SOURCE_REVISION}"
+    expected_target_pin = f"{TARGET_MODEL}@{TARGET_REVISION}"
+    if metadata["source_teacher_pin"] != expected_source_pin:
+        raise ValueError("residual checkpoint source teacher pin does not match")
+    if metadata["target_decoder_pin"] != expected_target_pin:
+        raise ValueError("residual checkpoint target decoder pin does not match")
+    if metadata["feature_mode"] not in {"base", "mapper_source_base"}:
+        raise ValueError(
+            "prospective runtime supports only deployable residual feature modes "
+            "'base' and 'mapper_source_base'; "
+            f"checkpoint requires {metadata['feature_mode']!r}"
+        )
+    architecture = metadata["architecture"]
+    if (
+        int(architecture["layers"]) != 32
+        or int(architecture["heads"]) != 8
+        or int(architecture["head_dim"]) != 128
+    ):
+        raise ValueError("residual architecture is not Ultravox 70B-to-8B target geometry")
+    return residual, metadata
+
+
+def _apply_residual(
+    mapped: tuple[CacheLayer, ...],
+    residual: Any | None,
+    *,
+    feature_mode: str | None,
+    transferred_source: tuple[CacheLayer, ...],
+    mapper: Any,
+    positions: Any,
+    source_rope: Any,
+    target_rope: Any,
+) -> tuple[CacheLayer, ...]:
+    if residual is None:
+        return mapped
+    from router.research.real_kv_transfer.residual_rollout import (
+        _residual_feature_cache,
+        apply_residual,
+    )
+
+    feature_cache = None
+    if feature_mode == "mapper_source_base":
+        feature_cache = _residual_feature_cache(
+            mapped,
+            source_cache=transferred_source,
+            target_cache=None,
+            positions=positions,
+            base_mode="ridge",
+            feature_mode="mapper_source_base",
+            source_rope=source_rope,
+            target_rope=target_rope,
+            artifact=mapper,
+        )
+    elif feature_mode != "base":
+        raise ValueError(f"unsupported residual feature mode: {feature_mode!r}")
+
+    return apply_residual(
+        mapped,
+        residual,
+        positions=positions,
+        source_rope=target_rope,
+        target_rope=target_rope,
+        feature_cache=feature_cache,
+    )
+
+
+def _arm_result(
+    backend: HfGreedyBackend,
+    *,
+    cache: Any,
+    boundary: int,
+    length: int,
+    quality_tokens: int,
+    throughput_tokens: int,
+    eos_token_id: int | None,
+    tokenizer: Any,
+) -> dict[str, Any]:
+    throughput_cache = _clone_cache(cache) if throughput_tokens else None
+    quality = _generate(
+        backend,
+        cache=cache,
+        boundary=boundary,
+        length=length,
+        max_new_tokens=quality_tokens,
+        eos_token_id=eos_token_id,
+        tokenizer=tokenizer,
+    )
+    throughput = None
+    if throughput_cache is not None:
+        throughput = _generate(
+            backend,
+            cache=throughput_cache,
+            boundary=boundary,
+            length=length,
+            max_new_tokens=throughput_tokens,
+            eos_token_id=None,
+            tokenizer=tokenizer,
+        )
+    return {"quality": quality, "forced_throughput": throughput}
+
+
+def _score_arms(subset: str, record: Mapping[str, Any], arms: dict[str, Any]) -> None:
+    for arm in arms.values():
+        arm["score"] = provisional_score(
+            subset, arm["quality"]["output"], record
+        )
+
+
+def _run_one(
+    row: FrozenRow,
+    record: Mapping[str, Any],
+    *,
+    source: Any,
+    target: Any,
+    packed_mapper: Any,
+    mapper: Any,
+    selected_layers: Sequence[int],
+    residual: Any | None,
+    residual_feature_mode: str | None,
+    source_rope: Any,
+    target_rope: Any,
+    source_backend: HfGreedyBackend,
+    target_backend: HfGreedyBackend,
+    torch: Any,
+    args: argparse.Namespace,
+) -> dict[str, Any]:
+    audio, sampling_rate, audio_sha256 = _decode_audio(record)
+    source_text = task_prompt(source.processor.tokenizer, row.subset)
+    target_text = task_prompt(target.processor.tokenizer, row.subset)
+    if source_text != target_text:
+        raise ValueError("source and target chat templates produced different prompts")
+
+    source_prefix, source_boundary, source_prompt_ids, source_phases = _source_prefix(
+        source.model,
+        source.processor,
+        audio=audio,
+        sampling_rate=sampling_rate,
+        text=source_text,
+        torch=torch,
+        device=args.source_device,
+    )
+    target_prefix, target_boundary, target_prompt_ids, target_phases = _source_prefix(
+        target.model,
+        target.processor,
+        audio=audio,
+        sampling_rate=sampling_rate,
+        text=target_text,
+        torch=torch,
+        device=args.target_device,
+    )
+    if source_prompt_ids != target_prompt_ids or source_boundary != target_boundary:
+        raise ValueError("source and target processor token IDs differ on selected audio")
+    if source_prefix.length != target_prefix.length:
+        raise ValueError("source and target audio prefix lengths differ")
+
+    transfer_started = time.perf_counter()
+    transferred = selected_cache_to_device(
+        source_prefix.cache,
+        selected_layers,
+        device=args.target_device,
+        dtype=torch.bfloat16,
+    )
+    torch.cuda.synchronize(args.target_device)
+    transfer_ms = (time.perf_counter() - transfer_started) * 1000.0
+    positions = torch.arange(
+        source_prefix.length, device=args.target_device, dtype=torch.long
+    )
+    mapping_started = time.perf_counter()
+    mapped = packed_mapper.map(
+        transferred,
+        positions=positions,
+        source_rope=source_rope,
+        target_rope=target_rope,
+    )
+    mapped = _apply_residual(
+        mapped,
+        residual,
+        feature_mode=residual_feature_mode,
+        transferred_source=transferred,
+        mapper=mapper,
+        positions=positions,
+        source_rope=source_rope,
+        target_rope=target_rope,
+    )
+    torch.cuda.synchronize(args.target_device)
+    mapping_ms = (time.perf_counter() - mapping_started) * 1000.0
+    if not all(
+        bool(torch.isfinite(layer.keys).all() and torch.isfinite(layer.values).all())
+        for layer in mapped
+    ):
+        raise FloatingPointError(f"non-finite mapped cache for {row.identity}")
+
+    transfer_cache = create_dynamic_cache(
+        tuple((layer.keys.clone(), layer.values.clone()) for layer in mapped)
+    )
+    eos = target.processor.tokenizer.eos_token_id
+    arms = {
+        "native70": _arm_result(
+            source_backend,
+            cache=source_prefix.cache,
+            boundary=source_boundary,
+            length=source_prefix.length,
+            quality_tokens=MAX_NEW_TOKENS[row.subset],
+            throughput_tokens=0,
+            eos_token_id=eos,
+            tokenizer=source.processor.tokenizer,
+        ),
+        "native8": _arm_result(
+            target_backend,
+            cache=target_prefix.cache,
+            boundary=target_boundary,
+            length=target_prefix.length,
+            quality_tokens=MAX_NEW_TOKENS[row.subset],
+            throughput_tokens=args.forced_throughput_tokens,
+            eos_token_id=eos,
+            tokenizer=target.processor.tokenizer,
+        ),
+        "transfer70to8": _arm_result(
+            target_backend,
+            cache=transfer_cache,
+            boundary=target_boundary,
+            length=target_prefix.length,
+            quality_tokens=MAX_NEW_TOKENS[row.subset],
+            throughput_tokens=args.forced_throughput_tokens,
+            eos_token_id=eos,
+            tokenizer=target.processor.tokenizer,
+        ),
+    }
+    _score_arms(row.subset, record, arms)
+    return {
+        "identity": row.identity,
+        "selection_sha256": row.selection_sha256,
+        "subset": row.subset,
+        "audio_sha256": audio_sha256,
+        "sampling_rate": sampling_rate,
+        "row": _record_metadata(row.subset, record),
+        "prompt_sha256": hashlib.sha256(source_text.encode()).hexdigest(),
+        "prompt_token_ids_sha256": hashlib.sha256(
+            json.dumps(source_prompt_ids).encode()
+        ).hexdigest(),
+        "prefix_tokens": source_prefix.length,
+        "timing_ms": {
+            "source": source_phases,
+            "target": target_phases,
+            "selected_cache_transfer": transfer_ms,
+            "mapping_and_optional_residual": mapping_ms,
+        },
+        "arms": arms,
+    }
+
+
+def _summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "row_count": len(rows),
+        "acceptance_metric_available": False,
+        "limitation": (
+            "No campaign macro is emitted until official BBH task-specific and "
+            "IFEval instruction scoring are integrated."
+        ),
+        "subsets": {},
+    }
+    for subset in SUBSETS:
+        selected = [row for row in rows if row["subset"] == subset]
+        subset_result: dict[str, Any] = {"row_count": len(selected), "arms": {}}
+        for arm_name in ("native70", "native8", "transfer70to8"):
+            scores = [row["arms"][arm_name]["score"] for row in selected]
+            successes = [score["success"] for score in scores if score["success"] is not None]
+            subset_result["arms"][arm_name] = {
+                "scored_rows": len(successes),
+                "provisional_success_rate": (
+                    sum(bool(value) for value in successes) / len(successes)
+                    if successes
+                    else None
+                ),
+            }
+        result["subsets"][subset] = subset_result
+    return result
+
+
+def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -> None:
+    import bitsandbytes
+    import torch
+    from router.research.real_kv_transfer.mapper import (
+        load_mapper_artifact,
+        pack_linear_mapper,
+    )
+    from router.research.real_kv_transfer.modeling import QwenRotaryAdapter
+
+    if not torch.cuda.is_available() or torch.cuda.device_count() < 2:
+        raise RuntimeError("two visible CUDA GPUs are required")
+    mapper_path = args.mapper.expanduser().resolve()
+    mapper_sha256 = _require_sha256(mapper_path, args.mapper_sha256, "mapper")
+    residual_path = args.residual.expanduser().resolve() if args.residual else None
+    residual_sha256 = (
+        _require_sha256(residual_path, args.residual_sha256, "residual")
+        if residual_path is not None
+        else None
+    )
+    mapper = load_mapper_artifact(mapper_path, device="cpu")
+    if (
+        mapper.source_model_id != SOURCE_MODEL
+        or mapper.target_model_id != TARGET_MODEL
+    ):
+        raise ValueError("mapper model IDs do not match the registered Ultravox pair")
+    selected_layers = validate_mapper(
+        mapper,
+        SimpleNamespace(
+            source_revision=SOURCE_REVISION,
+            target_revision=TARGET_REVISION,
+        ),
+    )
+    packed_mapper = pack_linear_mapper(
+        mapper, device=args.target_device, dtype=torch.bfloat16
+    )
+    residual, residual_metadata = _load_residual(
+        residual_path,
+        torch=torch,
+        device=args.target_device,
+        mapper_digest=mapper.digest(),
+    )
+
+    source_spec = ModelSpec(
+        SOURCE_MODEL,
+        SOURCE_REVISION,
+        SOURCE_BACKBONE,
+        SOURCE_BACKBONE_REVISION,
+        args.source_device,
+    )
+    target_spec = ModelSpec(
+        TARGET_MODEL,
+        TARGET_REVISION,
+        TARGET_BACKBONE,
+        TARGET_BACKBONE_REVISION,
+        args.target_device,
+    )
+    source = _load_wrapper(
+        source_spec,
+        torch=torch,
+        source_quantization=args.source_quantization,
+        args=args,
+    )
+    target = _load_wrapper(
+        target_spec, torch=torch, source_quantization=None, args=args
+    )
+    assert_tokenizer_identity(source.processor.tokenizer, target.processor.tokenizer)
+    source_backend = HfGreedyBackend(
+        source.model.language_model, torch=torch, device=args.source_device
+    )
+    target_backend = HfGreedyBackend(
+        target.model.language_model, torch=torch, device=args.target_device
+    )
+    source_rope = RotaryModuleAdapter(
+        source.model.language_model.model.rotary_emb,
+        torch=torch,
+        device=args.target_device,
+    )
+    target_rope = QwenRotaryAdapter(target.model.language_model)
+
+    output_dir = args.output_dir.expanduser().resolve()
+    output_dir.mkdir(parents=True, exist_ok=False)
+    rows_path = output_dir / "rows.jsonl"
+    run_metadata = {
+        "schema_version": SCHEMA_VERSION,
+        "status": "started_irreversible_open_once_run",
+        "dataset": {"id": DATASET_ID, "revision": DATASET_REVISION},
+        "manifest": {
+            "path": str(sample.manifest_path),
+            "sha256": sample.manifest_sha256,
+            "materialized_at_utc": sample.materialized_at_utc,
+        },
+        "audit": audit,
+        "candidate": {
+            "mapper_path": str(mapper_path),
+            "mapper_sha256": mapper_sha256,
+            "mapper_digest": mapper.digest(),
+            "residual_path": str(residual_path) if residual_path else None,
+            "residual_sha256": residual_sha256,
+            "residual_metadata": residual_metadata,
+        },
+        "models": {"source": asdict(source_spec), "target": asdict(target_spec)},
+        "environment": {
+            "python": platform.python_version(),
+            "torch": torch.__version__,
+            "cuda": torch.version.cuda,
+            "bitsandbytes": bitsandbytes.__version__,
+            "gpus": [torch.cuda.get_device_name(index) for index in (0, 1)],
+        },
+        "contract": {
+            "selected_identities_only": True,
+            "arms": ["native70", "native8", "transfer70to8"],
+            "source_quantization": args.source_quantization,
+            "target_precision": "bfloat16",
+            "forced_throughput_tokens": args.forced_throughput_tokens,
+            "cross_task_scoring_complete": False,
+        },
+    }
+    _write_json(output_dir / "RUN.json", run_metadata)
+
+    completed: list[dict[str, Any]] = []
+    for ordinal, row in enumerate(sample.rows, start=1):
+        record = read_selected_row(args.data_root, row)
+        result = _run_one(
+            row,
+            record,
+            source=source,
+            target=target,
+            packed_mapper=packed_mapper,
+            mapper=mapper,
+            selected_layers=selected_layers,
+            residual=residual,
+            residual_feature_mode=(
+                residual_metadata["feature_mode"] if residual_metadata else None
+            ),
+            source_rope=source_rope,
+            target_rope=target_rope,
+            source_backend=source_backend,
+            target_backend=target_backend,
+            torch=torch,
+            args=args,
+        )
+        _append_jsonl(rows_path, result)
+        completed.append(result)
+        print(
+            "JCODE_PROGRESS "
+            + json.dumps(
+                {
+                    "percent": int(100 * ordinal / len(sample.rows)),
+                    "message": f"completed {ordinal}/{len(sample.rows)} selected rows",
+                    "identity": row.identity,
+                }
+            ),
+            flush=True,
+        )
+
+    final = {
+        **run_metadata,
+        "status": "completed",
+        "rows_jsonl": str(rows_path),
+        "rows_jsonl_sha256": sha256_file(rows_path),
+        "summary": _summarize(completed),
+    }
+    _write_json(output_dir / "RESULT.json", final)
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = parse_args(argv)
+    sample = load_frozen_sample(args.manifest)
+    if args.command == "run" and sample.manifest_sha256 != args.manifest_sha256:
+        raise ValueError(
+            "frozen manifest SHA-256 does not match the explicitly promoted input"
+        )
+    audit = audit_dataset_metadata(
+        sample,
+        args.data_root,
+        verify_file_hashes=not getattr(args, "skip_file_hashes", False),
+    )
+    if args.command == "audit":
+        print(json.dumps(audit, indent=2, sort_keys=True))
+        return
+    run_final(args, sample, audit)
+
+
+if __name__ == "__main__":
+    main()
