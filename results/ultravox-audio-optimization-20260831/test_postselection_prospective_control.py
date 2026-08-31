@@ -1244,6 +1244,44 @@ def test_active_lease_and_shell_guard_contract(
         control.validate_active_lease(lock, ready, 333)
 
 
+def test_active_lease_accepts_handoff_readiness_schema(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _paths, lock_path, _lock_sha = freeze_fixture(tmp_path, monkeypatch)
+    lock = json.loads(lock_path.read_text())
+    ready = tmp_path / "lease-ready.json"
+    write_json(
+        ready,
+        {
+            "devices": [0, 1],
+            "allocation_initial_bytes_per_gpu": 1,
+            "allocation_current_bytes_per_gpu": 1,
+            "handoff_at_utc": None,
+            "same_pgid_worker_pids": [],
+            "pid": 111,
+            "owner_pgid": 222,
+            "parent_pid": 222,
+        },
+    )
+    monkeypatch.setattr(control.os, "getpgrp", lambda: 222)
+    monkeypatch.setattr(control.os, "getppid", lambda: 222)
+    monkeypatch.setattr(control.os, "kill", lambda _pid, _signal: None)
+    monkeypatch.setattr(control.os, "getpgid", lambda _pid: 222)
+    monkeypatch.setattr(
+        control.subprocess,
+        "run",
+        lambda _command, **_kwargs: SimpleNamespace(stdout="222\n"),
+    )
+
+    assert control.validate_active_lease(lock, ready, 333)["pid"] == 111
+
+    payload = json.loads(ready.read_text())
+    payload["allocation_current_bytes_per_gpu"] = 2
+    write_json(ready, payload)
+    with pytest.raises(control.FailClosed, match="ancestry or device contract"):
+        control.validate_active_lease(lock, ready, 333)
+
+
 def test_official_checkout_mismatch_blocks_before_manifest_or_run_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

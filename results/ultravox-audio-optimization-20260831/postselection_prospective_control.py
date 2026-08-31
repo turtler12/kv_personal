@@ -1679,9 +1679,18 @@ def validate_active_lease(
     lease_pid = record.get("pid")
     owner_pgid = record.get("owner_pgid")
     parent_pid = record.get("parent_pid")
+    # The lease handoff protocol replaced the original single allocation field
+    # with explicit initial/current fields.  At this pre-worker boundary the
+    # current allocation must still be the one-byte sentinel.  Retain support
+    # for already reviewed legacy readiness records, but fail closed if either
+    # schema reports any larger live reservation.
+    allocation_bytes = record.get(
+        "allocation_current_bytes_per_gpu",
+        record.get("allocation_bytes_per_gpu"),
+    )
     if (
         record.get("devices") != [0, 1]
-        or record.get("allocation_bytes_per_gpu") != 1
+        or allocation_bytes != 1
         or not isinstance(lease_pid, int)
         or lease_pid <= 0
         or owner_pgid != os.getpgrp()
