@@ -91,10 +91,11 @@ def main():
         [
             f'<path d="M {target_x:.1f} 158 C {target_x:.1f} 130, {mapped_x:.1f} 130, {mapped_x:.1f} 158" fill="none" stroke="{ORANGE}" stroke-width="1.5"/>',
             f'<text x="{(mapped_x + target_x) / 2:.1f}" y="125" text-anchor="middle" class="value" fill="{ORANGE}">{retention:.1f}% of 32B task accuracy</text>',
-            '<rect x="112" y="420" width="400" height="72" rx="4" fill="#f7f7f7" stroke="#ddd"/>',
-            f'<text x="312" y="446" text-anchor="middle" class="value">Mapped vs native 4B: {delta4:+.2f} percentage points</text>',
-            f'<text x="312" y="468" text-anchor="middle" class="note">95% paired case-bootstrap CI [{ci4["low"]:+.2f}, {ci4["high"]:+.2f}]</text>',
-            '<text x="312" y="486" text-anchor="middle" class="sub">Favorable point estimate; lower bound touches zero</text>',
+            '<text x="337" y="414" text-anchor="middle" class="label">Task accuracy (%)</text>',
+            '<rect x="112" y="432" width="400" height="72" rx="4" fill="#f7f7f7" stroke="#ddd"/>',
+            f'<text x="312" y="458" text-anchor="middle" class="value">Mapped vs native 4B: {delta4:+.2f} percentage points</text>',
+            f'<text x="312" y="480" text-anchor="middle" class="note">95% paired case-bootstrap CI [{ci4["low"]:+.2f}, {ci4["high"]:+.2f}]</text>',
+            '<text x="312" y="498" text-anchor="middle" class="sub">Favorable point estimate; lower bound touches zero</text>',
         ]
     )
 
@@ -128,9 +129,10 @@ def main():
     exact = mapped["vs_native_target"]
     svg.extend(
         [
-            '<text x="855" y="414" text-anchor="middle" class="label">Native-32B exact continuation match</text>',
-            f'<text x="855" y="462" text-anchor="middle" style="font-family:Arial;font-size:38px;font-weight:600;fill:{ORANGE}">{exact["exact_prompts"]}/{exact["total_prompts"]}</text>',
-            '<text x="855" y="487" text-anchor="middle" class="sub">Task-score retention does not imply native-state equivalence</text>',
+            '<text x="855" y="414" text-anchor="middle" class="label">Target negative log-likelihood (lower is better)</text>',
+            '<text x="855" y="443" text-anchor="middle" class="label">Native-32B exact continuation match</text>',
+            f'<text x="855" y="483" text-anchor="middle" style="font-family:Arial;font-size:38px;font-weight:600;fill:{ORANGE}">{exact["exact_prompts"]}/{exact["total_prompts"]}</text>',
+            '<text x="855" y="508" text-anchor="middle" class="sub">Task-score retention does not imply native-state equivalence</text>',
             '<line x1="165" y1="372" x2="510" y2="372" class="axis"/>',
             '<line x1="680" y1="372" x2="1030" y2="372" class="axis"/>',
             '<text x="550" y="555" text-anchor="middle" class="note">Separate evaluations: accuracy and continuation metrics must not be pooled into one quality score.</text>',

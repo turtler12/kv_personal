@@ -31,10 +31,11 @@
 <text x="422.3" y="325" class="value">74.2%</text>
 <path d="M 410.3 158 C 410.3 130, 423.8 130, 423.8 158" fill="none" stroke="#d8792d" stroke-width="1.5"/>
 <text x="417.0" y="125" text-anchor="middle" class="value" fill="#d8792d">101.1% of 32B task accuracy</text>
-<rect x="112" y="420" width="400" height="72" rx="4" fill="#f7f7f7" stroke="#ddd"/>
-<text x="312" y="446" text-anchor="middle" class="value">Mapped vs native 4B: +5.47 percentage points</text>
-<text x="312" y="468" text-anchor="middle" class="note">95% paired case-bootstrap CI [+0.00, +10.94]</text>
-<text x="312" y="486" text-anchor="middle" class="sub">Favorable point estimate; lower bound touches zero</text>
+<text x="337" y="414" text-anchor="middle" class="label">Task accuracy (%)</text>
+<rect x="112" y="432" width="400" height="72" rx="4" fill="#f7f7f7" stroke="#ddd"/>
+<text x="312" y="458" text-anchor="middle" class="value">Mapped vs native 4B: +5.47 percentage points</text>
+<text x="312" y="480" text-anchor="middle" class="note">95% paired case-bootstrap CI [+0.00, +10.94]</text>
+<text x="312" y="498" text-anchor="middle" class="sub">Favorable point estimate; lower bound touches zero</text>
 <text x="825" y="88" text-anchor="middle" class="panel">B. Long-context behavioral fidelity</text>
 <text x="825" y="108" text-anchor="middle" class="sub">Eight disjoint ~8K-token prompts; lower NLL is better</text>
 <line x1="680.0" y1="135" x2="680.0" y2="372" class="grid"/>
@@ -65,9 +66,10 @@
 <line x1="680" y1="320" x2="968.8" y2="320" stroke="#356a9a" stroke-width="3" opacity="0.55"/>
 <circle cx="968.8" cy="320" r="7" fill="#356a9a"/>
 <text x="980.8" y="325" class="value">0.589</text>
-<text x="855" y="414" text-anchor="middle" class="label">Native-32B exact continuation match</text>
-<text x="855" y="462" text-anchor="middle" style="font-family:Arial;font-size:38px;font-weight:600;fill:#d8792d">0/8</text>
-<text x="855" y="487" text-anchor="middle" class="sub">Task-score retention does not imply native-state equivalence</text>
+<text x="855" y="414" text-anchor="middle" class="label">Target negative log-likelihood (lower is better)</text>
+<text x="855" y="443" text-anchor="middle" class="label">Native-32B exact continuation match</text>
+<text x="855" y="483" text-anchor="middle" style="font-family:Arial;font-size:38px;font-weight:600;fill:#d8792d">0/8</text>
+<text x="855" y="508" text-anchor="middle" class="sub">Task-score retention does not imply native-state equivalence</text>
 <line x1="165" y1="372" x2="510" y2="372" class="axis"/>
 <line x1="680" y1="372" x2="1030" y2="372" class="axis"/>
 <text x="550" y="555" text-anchor="middle" class="note">Separate evaluations: accuracy and continuation metrics must not be pooled into one quality score.</text>
