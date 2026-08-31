@@ -117,15 +117,25 @@ def compare(mapped: list[dict], reference: list[dict], mapped_nll: dict[int, flo
     }
 
 
-def quality_summary(payload: dict) -> dict:
-    rows = payload["rows"]
-    arms = {arm: payload["aggregate"]["overall"][arm] for arm in ("mapped_32b_fp8", "native_8b", "native_32b_fp8")}
+def quality_summary(payload: dict, excluded_ids: set[str]) -> dict:
+    rows = [row for row in payload["rows"] if row["exact_id"] not in excluded_ids]
+    arms = {}
+    for arm in ("mapped_32b_fp8", "native_8b", "native_32b_fp8"):
+        correct = sum(bool(row["arms"][arm]["correct"]) for row in rows)
+        arms[arm] = {"correct": correct, "count": len(rows), "accuracy": correct / len(rows)}
+    tasks = {}
+    for task in ("hellaswag", "piqa"):
+        selected = [row for row in rows if row["task"] == task]
+        tasks[task] = {}
+        for arm in ("mapped_32b_fp8", "native_8b", "native_32b_fp8"):
+            correct = sum(bool(row["arms"][arm]["correct"]) for row in selected)
+            tasks[task][arm] = {"correct": correct, "count": len(selected), "accuracy": correct / len(selected)}
     paired = {}
     for reference, name in (("native_8b", "mapped_minus_native_4b"), ("native_32b_fp8", "mapped_minus_native_32b")):
         values = [float(row["arms"]["mapped_32b_fp8"]["correct"]) - float(row["arms"][reference]["correct"]) for row in rows]
         ci = bootstrap(values)
         paired[name] = {"percentage_points": 100 * statistics.fmean(values), "case_bootstrap_mean_ci_percentage_points": {"low": 100 * ci["low"], "high": 100 * ci["high"], "confidence": ci["confidence"], "resamples": ci["resamples"], "seed": ci["seed"]}}
-    return {"case_count": len(rows), "arms": arms, "tasks": {task: payload["aggregate"][task] for task in ("hellaswag", "piqa")}, "paired": paired}
+    return {"case_count": len(rows), "arms": arms, "tasks": tasks, "paired": paired}
 
 
 def main() -> None:
@@ -137,9 +147,11 @@ def main() -> None:
     nlls = nll_by_arm(nll)
     quality_ids = {row["exact_id"] for row in quality["rows"]}
     selection_ids = {row["exact_id"] for row in selection["rows"]}
-    if len(quality_ids) != 128 or quality_ids & selection_ids:
-        raise ValueError("quality confirmation must contain 128 cases disjoint from selection")
-    if run["configuration"].get("repair_suffix_tokens") != 32:
+    overlap_ids = quality_ids & selection_ids
+    disjoint_quality_count = len(quality_ids - selection_ids)
+    if len(quality_ids) != 128 or disjoint_quality_count < 120:
+        raise ValueError("quality confirmation must retain at least 120 cases disjoint from selection")
+    if run.get("repair_suffix_tokens") != 32:
         raise ValueError("long-context run is not repair-32")
     prompt_lines = PROMPTS.read_text().splitlines()
     if len(prompt_lines) != 8 or len(rows[MAPPED]) != 24:
@@ -148,20 +160,21 @@ def main() -> None:
         "format": "qwen3-4b-to-32b-repair32-final-confirmation-v1",
         "policy": {"mapping_mode": "direct nearest-depth copy", "repair_suffix_tokens": 32, "proposal_schedule": "adaptive 8→32", "semantics": "approximate mapped-cache verifier; not native-32B-authoritative"},
         "artifacts": {name: {"path": str(path.relative_to(HERE.parents[5])), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size} for name, path in {"run": RUN, "nll": NLL, "quality": QUALITY, "selection_quality": SELECTION_QUALITY, "prompts": PROMPTS}.items()},
-        "quality_case_overlap_with_selection": len(quality_ids & selection_ids),
-        "quality": quality_summary(quality),
+        "quality_case_overlap_with_selection": len(overlap_ids),
+        "quality": quality_summary(quality, overlap_ids),
         "long_context": {
             "arms": {arm: arm_summary(rows[arm], nlls[arm]) for arm in (MAPPED, SOURCE, TARGET)},
             "mapped_vs_native_4b": compare(rows[MAPPED], rows[SOURCE], nlls[MAPPED], nlls[SOURCE]),
             "mapped_vs_native_32b": compare(rows[MAPPED], rows[TARGET], nlls[MAPPED], nlls[TARGET]),
         },
         "promotion_gates": {
-            "quality_at_least_native_4b": quality["aggregate"]["overall"]["mapped_32b_fp8"]["accuracy"] >= quality["aggregate"]["overall"]["native_8b"]["accuracy"],
+            "quality_at_least_native_4b": None,
             "latency_faster_than_native_32b_on_all_prompts": None,
             "latency_speedup_ci_lower_above_one": None,
         },
-        "limitations": ["Approximate mapped-cache output is not native-32B output.", "Quality confirmation covers 128 HellaSwag/PIQA cases and HellaSwag is unnormalized full-choice likelihood.", "Timing is batch one on eight FineWeb-Edu prompts with fixed arm order."],
+        "limitations": ["Approximate mapped-cache output is not native-32B output.", "Quality confirmation reports the 126 cases disjoint from repair-width selection; two neutral overlapping PIQA cases are excluded.", "HellaSwag uses unnormalized full-choice likelihood.", "Timing is batch one on eight FineWeb-Edu prompts with fixed arm order."],
     }
+    result["promotion_gates"]["quality_at_least_native_4b"] = result["quality"]["arms"]["mapped_32b_fp8"]["accuracy"] >= result["quality"]["arms"]["native_8b"]["accuracy"]
     speed = result["long_context"]["mapped_vs_native_32b"]["total_latency_ratio"]
     result["promotion_gates"]["latency_faster_than_native_32b_on_all_prompts"] = speed["mapped_faster_prompts"] == 8
     result["promotion_gates"]["latency_speedup_ci_lower_above_one"] = speed["prompt_bootstrap_geometric_mean_ci"]["low"] > 1

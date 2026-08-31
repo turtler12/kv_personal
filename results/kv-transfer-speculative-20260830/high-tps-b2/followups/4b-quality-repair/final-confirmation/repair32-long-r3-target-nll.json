@@ -1,0 +1,613 @@
+{
+  "definition": "Mean per-token negative log likelihood of each saved continuation under the pinned native target; lower is better.",
+  "input": {
+    "path": "/home/ubuntu/kv_cache/results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/final-confirmation/repair32-long-r3.json",
+    "sha256": "2fc9d7000b4ff64044a5049d63f3041bbcf41730ef5ab7e3863d115aecb90bb8"
+  },
+  "limitation": "Native-target likelihood is an objective model-relative proxy, not a human quality judgment.",
+  "prompts": {
+    "path": "/home/ubuntu/kv_cache/results/kv-transfer-speculative-20260830/high-tps-b2/prompts/final-confirmation-8k-prompts.txt",
+    "sha256": "cf40c286a0349b2e83f1df3a0de5da3b763a4806f9fbdcf5cb82136255befd2e"
+  },
+  "rows": [
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 0,
+      "repetition": 0,
+      "target_nll": 0.7111965417861938,
+      "target_perplexity": 2.0364264708064845,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 0,
+      "repetition": 0,
+      "target_nll": 0.4991830289363861,
+      "target_perplexity": 1.6473748631928755,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 0,
+      "repetition": 0,
+      "target_nll": 0.3291582763195038,
+      "target_perplexity": 1.389797810262606,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 0,
+      "repetition": 1,
+      "target_nll": 0.7111965417861938,
+      "target_perplexity": 2.0364264708064845,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 0,
+      "repetition": 1,
+      "target_nll": 0.4991830289363861,
+      "target_perplexity": 1.6473748631928755,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 0,
+      "repetition": 1,
+      "target_nll": 0.3291582763195038,
+      "target_perplexity": 1.389797810262606,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 0,
+      "repetition": 2,
+      "target_nll": 0.7111965417861938,
+      "target_perplexity": 2.0364264708064845,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 0,
+      "repetition": 2,
+      "target_nll": 0.4991830289363861,
+      "target_perplexity": 1.6473748631928755,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 0,
+      "repetition": 2,
+      "target_nll": 0.3291582763195038,
+      "target_perplexity": 1.389797810262606,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 1,
+      "repetition": 0,
+      "target_nll": 0.5769132375717163,
+      "target_perplexity": 1.7805338544568858,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 1,
+      "repetition": 0,
+      "target_nll": 0.41046619415283203,
+      "target_perplexity": 1.5075204185227244,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 1,
+      "repetition": 0,
+      "target_nll": 0.39275097846984863,
+      "target_perplexity": 1.4810495301839997,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 1,
+      "repetition": 1,
+      "target_nll": 0.5769132375717163,
+      "target_perplexity": 1.7805338544568858,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 1,
+      "repetition": 1,
+      "target_nll": 0.41046619415283203,
+      "target_perplexity": 1.5075204185227244,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 1,
+      "repetition": 1,
+      "target_nll": 0.39275097846984863,
+      "target_perplexity": 1.4810495301839997,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 1,
+      "repetition": 2,
+      "target_nll": 0.5769132375717163,
+      "target_perplexity": 1.7805338544568858,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 1,
+      "repetition": 2,
+      "target_nll": 0.41046619415283203,
+      "target_perplexity": 1.5075204185227244,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 1,
+      "repetition": 2,
+      "target_nll": 0.39275097846984863,
+      "target_perplexity": 1.4810495301839997,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 2,
+      "repetition": 0,
+      "target_nll": 0.7803725004196167,
+      "target_perplexity": 2.182285016198072,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 2,
+      "repetition": 0,
+      "target_nll": 0.3157636523246765,
+      "target_perplexity": 1.3713061123104906,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 2,
+      "repetition": 0,
+      "target_nll": 0.26674845814704895,
+      "target_perplexity": 1.305711963812038,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 2,
+      "repetition": 1,
+      "target_nll": 0.7803725004196167,
+      "target_perplexity": 2.182285016198072,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 2,
+      "repetition": 1,
+      "target_nll": 0.3157636523246765,
+      "target_perplexity": 1.3713061123104906,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 2,
+      "repetition": 1,
+      "target_nll": 0.26674845814704895,
+      "target_perplexity": 1.305711963812038,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 2,
+      "repetition": 2,
+      "target_nll": 0.7803725004196167,
+      "target_perplexity": 2.182285016198072,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 2,
+      "repetition": 2,
+      "target_nll": 0.3157636523246765,
+      "target_perplexity": 1.3713061123104906,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 2,
+      "repetition": 2,
+      "target_nll": 0.26674845814704895,
+      "target_perplexity": 1.305711963812038,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 3,
+      "repetition": 0,
+      "target_nll": 0.6169838309288025,
+      "target_perplexity": 1.853329647676792,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 3,
+      "repetition": 0,
+      "target_nll": 0.3808566629886627,
+      "target_perplexity": 1.4635378112386108,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 3,
+      "repetition": 0,
+      "target_nll": 0.41335394978523254,
+      "target_perplexity": 1.5118800608634988,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 3,
+      "repetition": 1,
+      "target_nll": 0.6169838309288025,
+      "target_perplexity": 1.853329647676792,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 3,
+      "repetition": 1,
+      "target_nll": 0.3808566629886627,
+      "target_perplexity": 1.4635378112386108,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 3,
+      "repetition": 1,
+      "target_nll": 0.41335394978523254,
+      "target_perplexity": 1.5118800608634988,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 3,
+      "repetition": 2,
+      "target_nll": 0.6169838309288025,
+      "target_perplexity": 1.853329647676792,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 3,
+      "repetition": 2,
+      "target_nll": 0.3808566629886627,
+      "target_perplexity": 1.4635378112386108,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 3,
+      "repetition": 2,
+      "target_nll": 0.41335394978523254,
+      "target_perplexity": 1.5118800608634988,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 4,
+      "repetition": 0,
+      "target_nll": 0.3802935481071472,
+      "target_perplexity": 1.4627139033166194,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 4,
+      "repetition": 0,
+      "target_nll": 0.4333253800868988,
+      "target_perplexity": 1.542377998149079,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 4,
+      "repetition": 0,
+      "target_nll": 1.1206941604614258,
+      "target_perplexity": 3.066982442485253,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 4,
+      "repetition": 1,
+      "target_nll": 0.3802935481071472,
+      "target_perplexity": 1.4627139033166194,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 4,
+      "repetition": 1,
+      "target_nll": 0.4333253800868988,
+      "target_perplexity": 1.542377998149079,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 4,
+      "repetition": 1,
+      "target_nll": 1.1206941604614258,
+      "target_perplexity": 3.066982442485253,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 4,
+      "repetition": 2,
+      "target_nll": 0.3802935481071472,
+      "target_perplexity": 1.4627139033166194,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 4,
+      "repetition": 2,
+      "target_nll": 0.4333253800868988,
+      "target_perplexity": 1.542377998149079,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 4,
+      "repetition": 2,
+      "target_nll": 1.1206941604614258,
+      "target_perplexity": 3.066982442485253,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 5,
+      "repetition": 0,
+      "target_nll": 0.2509255111217499,
+      "target_perplexity": 1.2852143465905526,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 5,
+      "repetition": 0,
+      "target_nll": 0.37715229392051697,
+      "target_perplexity": 1.4581263562420037,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 5,
+      "repetition": 0,
+      "target_nll": 2.622091770172119,
+      "target_perplexity": 13.764485633275552,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 5,
+      "repetition": 1,
+      "target_nll": 0.2509255111217499,
+      "target_perplexity": 1.2852143465905526,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 5,
+      "repetition": 1,
+      "target_nll": 0.37715229392051697,
+      "target_perplexity": 1.4581263562420037,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 5,
+      "repetition": 1,
+      "target_nll": 2.622091770172119,
+      "target_perplexity": 13.764485633275552,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 5,
+      "repetition": 2,
+      "target_nll": 0.2509255111217499,
+      "target_perplexity": 1.2852143465905526,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 5,
+      "repetition": 2,
+      "target_nll": 0.37715229392051697,
+      "target_perplexity": 1.4581263562420037,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 5,
+      "repetition": 2,
+      "target_nll": 2.622091770172119,
+      "target_perplexity": 13.764485633275552,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 6,
+      "repetition": 0,
+      "target_nll": 0.1587846577167511,
+      "target_perplexity": 1.172085519930592,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 6,
+      "repetition": 0,
+      "target_nll": 0.10800307989120483,
+      "target_perplexity": 1.1140511765376042,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 6,
+      "repetition": 0,
+      "target_nll": 0.37219107151031494,
+      "target_perplexity": 1.4509101824095818,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 6,
+      "repetition": 1,
+      "target_nll": 0.1587846577167511,
+      "target_perplexity": 1.172085519930592,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 6,
+      "repetition": 1,
+      "target_nll": 0.10800307989120483,
+      "target_perplexity": 1.1140511765376042,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 6,
+      "repetition": 1,
+      "target_nll": 0.37219107151031494,
+      "target_perplexity": 1.4509101824095818,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 6,
+      "repetition": 2,
+      "target_nll": 0.1587846577167511,
+      "target_perplexity": 1.172085519930592,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 6,
+      "repetition": 2,
+      "target_nll": 0.10800307989120483,
+      "target_perplexity": 1.1140511765376042,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 6,
+      "repetition": 2,
+      "target_nll": 0.37219107151031494,
+      "target_perplexity": 1.4509101824095818,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 7,
+      "repetition": 0,
+      "target_nll": 0.2609456777572632,
+      "target_perplexity": 1.2981571447107598,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 7,
+      "repetition": 0,
+      "target_nll": 0.38712412118911743,
+      "target_perplexity": 1.472739278079498,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 7,
+      "repetition": 0,
+      "target_nll": 0.7611649632453918,
+      "target_perplexity": 2.140768685235213,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 7,
+      "repetition": 1,
+      "target_nll": 0.2609456777572632,
+      "target_perplexity": 1.2981571447107598,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 7,
+      "repetition": 1,
+      "target_nll": 0.38712412118911743,
+      "target_perplexity": 1.472739278079498,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 7,
+      "repetition": 1,
+      "target_nll": 0.7611649632453918,
+      "target_perplexity": 2.140768685235213,
+      "token_count": 256
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 7,
+      "repetition": 2,
+      "target_nll": 0.2609456777572632,
+      "target_perplexity": 1.2981571447107598,
+      "token_count": 256
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 7,
+      "repetition": 2,
+      "target_nll": 0.38712412118911743,
+      "target_perplexity": 1.472739278079498,
+      "token_count": 256
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 7,
+      "repetition": 2,
+      "target_nll": 0.7611649632453918,
+      "target_perplexity": 2.140768685235213,
+      "token_count": 256
+    }
+  ],
+  "schema_version": "kv-transfer-continuation-target-nll/v1",
+  "status": "complete",
+  "summary": {
+    "mapped_cache_approximate_speculative": {
+      "macro_mean_target_nll": 0.7847692035138607,
+      "macro_mean_target_perplexity": 2.191900999302105,
+      "runs": 24
+    },
+    "native_draft_greedy": {
+      "macro_mean_target_nll": 0.4670519381761551,
+      "macro_mean_target_perplexity": 1.5952842574201183,
+      "runs": 24
+    },
+    "native_target_greedy": {
+      "macro_mean_target_nll": 0.3639843016862869,
+      "macro_mean_target_perplexity": 1.4390516232968957,
+      "runs": 24
+    }
+  },
+  "target_model": {
+    "model_id": "Qwen/Qwen3-32B",
+    "revision": "9216db5781bf21249d130ec9da846c4624c16137"
+  }
+}
