@@ -14,6 +14,7 @@ cd "$ROOT"
 export PYTHONPATH="$ROOT/research:$ROOT/research/router"
 export HF_HOME=/home/ubuntu/.cache/huggingface
 export PYTORCH_ALLOC_CONF=expandable_segments:True
+export JCODE_CODE_REVISION=${JCODE_CODE_REVISION:-6405489e5f400babf3d01a21805c985683c5af17}
 mkdir -p "$OUT"
 
 # Respect the other long-running campaign. The lease helper itself is a CUDA
