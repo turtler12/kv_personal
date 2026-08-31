@@ -332,6 +332,10 @@ class GenerationResult:
     known_next_token_fast_path_count: int = 0
     bonus_tokens: int = 0
     parallel_state_sync_count: int = 0
+    optimistic_pipeline_hits: int = 0
+    optimistic_pipeline_discards: int = 0
+    optimistic_pipeline_overlap_count: int = 0
+    optimistic_pipeline_overlap_ms: float = 0.0
     accepted_prefix_lengths: tuple[int, ...] = ()
     committed_tokens_per_verifier_call: float | None = None
     committed_tokens_per_authoritative_call: float | None = None
@@ -371,6 +375,22 @@ def _synchronize_backend(
     return synchronized
 
 
+def _discard_prefetched_proposal(
+    backend: GreedyBackend,
+    base_state: DecodeState,
+    prefetched: ProposalBatch,
+) -> DecodeState:
+    """Crop a mutably extended cache while preserving the logical base prediction."""
+
+    cropped = backend.crop(prefetched.state, base_state.length)
+    return DecodeState(
+        cache=cropped.cache,
+        next_token=base_state.next_token,
+        length=base_state.length,
+        next_logits=base_state.next_logits,
+    )
+
+
 def run_speculative_greedy(
     *,
     draft: GreedyBackend,
@@ -387,6 +407,7 @@ def run_speculative_greedy(
     known_next_token_fast_path: bool = False,
     bonus_token: bool = False,
     parallel_state_sync: bool = False,
+    optimistic_next_block: bool = False,
     verifier_logit_weight: float | None = None,
     verifier_override_margin_ratio: float | None = None,
     verifier_override_max_draft_rank: int | None = None,
@@ -411,6 +432,32 @@ def run_speculative_greedy(
         raise ValueError("minimum_proposal_length must be in [1, proposal_length]")
     if (exact_verifier is None) != (exact_state is None):
         raise ValueError("exact_verifier and exact_state must be supplied together")
+    if optimistic_next_block and exact_verifier is not None:
+        raise ValueError(
+            "optimistic next-block proposals are unsupported with exact revalidation"
+        )
+    if optimistic_next_block and bonus_token:
+        raise ValueError(
+            "optimistic next-block proposals are unsupported with bonus tokens"
+        )
+    if optimistic_next_block and draft is verifier:
+        raise ValueError(
+            "optimistic next-block proposals require distinct draft and verifier backends"
+        )
+    draft_device = getattr(draft, "device", None)
+    verifier_device = getattr(verifier, "device", None)
+    if (
+        optimistic_next_block
+        and draft_device is not None
+        and draft_device == verifier_device
+    ):
+        raise ValueError(
+            "optimistic next-block proposals require distinct draft and verifier devices"
+        )
+    if optimistic_next_block and callable(getattr(draft, "bind_target_cache", None)):
+        raise ValueError(
+            "optimistic next-block proposals are unsupported for target-cache-bound drafts"
+        )
     if verifier_logit_weight is not None:
         if exact_verifier is not None:
             raise ValueError(
@@ -436,6 +483,9 @@ def run_speculative_greedy(
     verifier_forward_calls = authoritative_verifier_calls = 0
     all_accepted_calls = correction_calls = 0
     known_next_token_fast_path_count = bonus_tokens = parallel_state_sync_count = 0
+    optimistic_pipeline_hits = optimistic_pipeline_discards = 0
+    optimistic_pipeline_overlap_count = 0
+    optimistic_pipeline_overlap_seconds = 0.0
     accepted_prefix_lengths: list[int] = []
     current_width = (
         minimum_proposal_length if proposal_schedule == "adaptive" else proposal_length
@@ -443,11 +493,13 @@ def run_speculative_greedy(
     started = clock()
     first_commit_at: float | None = None
 
-    state_sync_executor = (
-        ThreadPoolExecutor(max_workers=2, thread_name_prefix="speculative-state-sync")
-        if parallel_state_sync and exact_verifier is None
+    parallel_sync_enabled = parallel_state_sync and exact_verifier is None
+    worker_executor = (
+        ThreadPoolExecutor(max_workers=2, thread_name_prefix="speculative-pipeline")
+        if parallel_sync_enabled or optimistic_next_block
         else None
     )
+    prefetched_proposal: ProposalBatch | None = None
     try:
         while len(output) < max_new_tokens:
             authoritative_next = (
@@ -470,6 +522,17 @@ def run_speculative_greedy(
                 known_next_token_fast_path
                 and draft_state.next_token != authoritative_next
             ):
+                if prefetched_proposal is not None:
+                    draft_state = _timed(
+                        clock,
+                        phases,
+                        "optimistic_pipeline_discard_sync",
+                        lambda: _discard_prefetched_proposal(
+                            draft, draft_state, prefetched_proposal
+                        ),
+                    )
+                    prefetched_proposal = None
+                    optimistic_pipeline_discards += 1
                 output.append(authoritative_next)
                 known_next_token_fast_path_count += 1
                 if first_commit_at is None:
@@ -481,11 +544,12 @@ def run_speculative_greedy(
 
                 def advance_mismatched_states() -> None:
                     nonlocal draft_state, verifier_state, exact_state
-                    if state_sync_executor is not None:
-                        draft_future = state_sync_executor.submit(
+                    if parallel_sync_enabled:
+                        assert worker_executor is not None
+                        draft_future = worker_executor.submit(
                             draft.advance, draft_state, authoritative_next
                         )
-                        verifier_future = state_sync_executor.submit(
+                        verifier_future = worker_executor.submit(
                             verifier.advance, verifier_state, authoritative_next
                         )
                         draft_state = draft_future.result()
@@ -507,31 +571,96 @@ def run_speculative_greedy(
                     "known_next_token_fast_path",
                     advance_mismatched_states,
                 )
-                if state_sync_executor is not None:
+                if parallel_sync_enabled:
                     parallel_state_sync_count += 1
                 continue
 
             width = min(current_width, max_new_tokens - len(output))
             draft_base = draft_state.length
             verifier_base = verifier_state.length
-            bind_target_cache = getattr(draft, "bind_target_cache", None)
-            if callable(bind_target_cache):
-                bind_target_cache(verifier_state.cache)
-            proposals = _timed(
-                clock,
-                phases,
-                "draft_proposal",
-                lambda: draft.propose(draft_state, width),
-            )
+            if prefetched_proposal is not None:
+                proposals = prefetched_proposal
+                prefetched_proposal = None
+                if (
+                    len(proposals.tokens) != width
+                    or proposals.state.length != draft_base + width
+                ):
+                    raise RuntimeError(
+                        "prefetched proposal does not match the current draft state"
+                    )
+                optimistic_pipeline_hits += 1
+            else:
+                bind_target_cache = getattr(draft, "bind_target_cache", None)
+                if callable(bind_target_cache):
+                    bind_target_cache(verifier_state.cache)
+                proposals = _timed(
+                    clock,
+                    phases,
+                    "draft_proposal",
+                    lambda: draft.propose(draft_state, width),
+                )
             draft_proposed += len(proposals.tokens)
-            verified = _timed(
-                clock,
-                phases,
+            verification_phase = (
                 "mapped_verification"
                 if exact_verifier is not None
-                else "target_verification",
-                lambda: verifier.verify(verifier_state, proposals.tokens),
+                else "target_verification"
             )
+            next_proposal: ProposalBatch | None = None
+            optimistic_remaining = max_new_tokens - (
+                len(output) + len(proposals.tokens)
+            )
+            if optimistic_next_block and optimistic_remaining > 0:
+                optimistic_width = current_width
+                if proposal_schedule in {"adaptive", "backoff"}:
+                    optimistic_width = min(
+                        proposal_length, max(width + 1, width * 2)
+                    )
+                optimistic_width = min(optimistic_width, optimistic_remaining)
+                assert worker_executor is not None
+
+                def timed_worker(fn: Callable[[], Any]) -> tuple[Any, float, float]:
+                    task_started = clock()
+                    value = fn()
+                    return value, task_started, clock()
+
+                verifier_future = worker_executor.submit(
+                    timed_worker,
+                    lambda: verifier.verify(verifier_state, proposals.tokens),
+                )
+                proposal_future = worker_executor.submit(
+                    timed_worker,
+                    lambda: draft.propose(proposals.state, optimistic_width),
+                )
+                verified, verify_started, verify_finished = verifier_future.result()
+                next_proposal, proposal_started, proposal_finished = (
+                    proposal_future.result()
+                )
+                phases.add(verification_phase, verify_finished - verify_started)
+                phases.add("draft_proposal", proposal_finished - proposal_started)
+                overlap_seconds = max(
+                    0.0,
+                    min(verify_finished, proposal_finished)
+                    - max(verify_started, proposal_started),
+                )
+                if overlap_seconds > 0:
+                    optimistic_pipeline_overlap_count += 1
+                    optimistic_pipeline_overlap_seconds += overlap_seconds
+                    phases.add("optimistic_pipeline_overlap", overlap_seconds)
+                if (
+                    len(next_proposal.tokens) != optimistic_width
+                    or next_proposal.state.length
+                    != proposals.state.length + optimistic_width
+                ):
+                    raise RuntimeError(
+                        "optimistic proposal returned an inconsistent state length"
+                    )
+            else:
+                verified = _timed(
+                    clock,
+                    phases,
+                    verification_phase,
+                    lambda: verifier.verify(verifier_state, proposals.tokens),
+                )
             verifier_forward_calls += 1
             decision_predictions = verified.predictions
             if verifier_logit_weight is not None:
@@ -619,6 +748,8 @@ def run_speculative_greedy(
             reached_eos = eos_token_id is not None and eos_token_id in commit
             reached_limit = len(output) >= max_new_tokens
             if reached_eos or reached_limit:
+                if next_proposal is not None:
+                    optimistic_pipeline_discards += 1
                 if reached_eos:
                     eos_index = output.index(eos_token_id)
                     output = output[: eos_index + 1]
@@ -628,9 +759,18 @@ def run_speculative_greedy(
                 decision.all_accepted and len(commit) == len(decision.committed)
             )
 
-            if state_sync_executor is not None and authoritative_sync_needed:
+            reuse_next_proposal = (
+                next_proposal is not None
+                and full_draft_block_accepted
+                and commit == proposals.tokens
+            )
+            if next_proposal is not None and not reuse_next_proposal:
+                optimistic_pipeline_discards += 1
+
+            if parallel_sync_enabled and authoritative_sync_needed:
                 sync_started = clock()
-                verifier_future = state_sync_executor.submit(
+                assert worker_executor is not None
+                verifier_future = worker_executor.submit(
                     _synchronize_backend,
                     authoritative_backend,
                     authoritative_state,
@@ -638,7 +778,7 @@ def run_speculative_greedy(
                     proposals.tokens,
                     commit,
                 )
-                draft_future = state_sync_executor.submit(
+                draft_future = worker_executor.submit(
                     _synchronize_backend,
                     draft,
                     proposals.state,
@@ -686,7 +826,13 @@ def run_speculative_greedy(
                     ),
                 )
 
-            if not (state_sync_executor is not None and authoritative_sync_needed):
+            if reuse_next_proposal:
+                # ``draft.propose`` may mutate the cache shared by both states. Keep
+                # the logical state at the end of the committed current block, and
+                # consume the already-extended ProposalBatch on the next iteration.
+                draft_state = proposals.state
+                prefetched_proposal = next_proposal
+            elif not (parallel_sync_enabled and authoritative_sync_needed):
                 draft_state = _timed(
                     clock,
                     phases,
@@ -708,8 +854,8 @@ def run_speculative_greedy(
                     )
 
     finally:
-        if state_sync_executor is not None:
-            state_sync_executor.shutdown(wait=True)
+        if worker_executor is not None:
+            worker_executor.shutdown(wait=True)
 
     finished = clock()
     total_seconds = max(finished - started, 0.0)
@@ -740,6 +886,10 @@ def run_speculative_greedy(
         known_next_token_fast_path_count=known_next_token_fast_path_count,
         bonus_tokens=bonus_tokens,
         parallel_state_sync_count=parallel_state_sync_count,
+        optimistic_pipeline_hits=optimistic_pipeline_hits,
+        optimistic_pipeline_discards=optimistic_pipeline_discards,
+        optimistic_pipeline_overlap_count=optimistic_pipeline_overlap_count,
+        optimistic_pipeline_overlap_ms=optimistic_pipeline_overlap_seconds * 1000.0,
         accepted_prefix_lengths=tuple(accepted_prefix_lengths),
         committed_tokens_per_verifier_call=(
             len(output) / verifier_forward_calls if verifier_forward_calls else None
@@ -1245,6 +1395,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     known_next_token_fast_path=args.known_next_token_fast_path,
                     bonus_token=args.bonus_token,
                     parallel_state_sync=args.parallel_state_sync,
+                    optimistic_next_block=args.optimistic_next_block,
                     eos_token_id=eos,
                 ),
                 {
@@ -1285,6 +1436,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     known_next_token_fast_path=args.known_next_token_fast_path,
                     bonus_token=args.bonus_token,
                     parallel_state_sync=args.parallel_state_sync,
+                    optimistic_next_block=args.optimistic_next_block,
                     verifier_logit_weight=args.verifier_logit_weight,
                     verifier_override_margin_ratio=args.verifier_override_margin_ratio,
                     verifier_override_max_draft_rank=(
@@ -1438,6 +1590,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "known_next_token_fast_path": args.known_next_token_fast_path,
         "bonus_token": args.bonus_token,
         "parallel_state_sync": args.parallel_state_sync,
+        "optimistic_next_block": args.optimistic_next_block,
         "verifier_logit_weight": args.verifier_logit_weight,
         "verifier_override_margin_ratio": args.verifier_override_margin_ratio,
         "verifier_override_max_draft_rank": args.verifier_override_max_draft_rank,
@@ -1514,6 +1667,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--optimistic-next-block",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help=(
+            "overlap target verification with the next draft proposal; only exact "
+            "fully accepted blocks reuse the optimistic proposal"
+        ),
+    )
+    parser.add_argument(
         "--verifier-logit-weight",
         type=float,
         default=None,
@@ -1584,6 +1746,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--warmups must be non-negative")
     if args.repetitions <= 0:
         parser.error("--repetitions must be positive")
+    if args.optimistic_next_block and args.bonus_token:
+        parser.error("--optimistic-next-block is incompatible with --bonus-token")
+    if args.optimistic_next_block and args.draft_device == args.target_device:
+        parser.error("--optimistic-next-block requires distinct draft and target devices")
     if (
         args.verifier_override_max_draft_rank is not None
         and args.verifier_override_max_draft_rank <= 0

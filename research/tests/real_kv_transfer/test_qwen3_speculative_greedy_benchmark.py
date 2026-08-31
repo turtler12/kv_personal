@@ -120,6 +120,52 @@ class CropBarrierBackend(SequenceBackend):
         return super().crop(state, length)
 
 
+class PipelineDraftBackend(SequenceBackend):
+    def __init__(self, sequence: list[int], barrier: Barrier) -> None:
+        super().__init__(sequence)
+        self.barrier = barrier
+        self.propose_calls = 0
+
+    def propose(self, state: DecodeState, count: int) -> ProposalBatch:
+        self.propose_calls += 1
+        if self.propose_calls == 2:
+            self.barrier.wait(timeout=2.0)
+        return super().propose(state, count)
+
+
+class PipelineVerifierBackend(SequenceBackend):
+    def __init__(self, sequence: list[int], barrier: Barrier) -> None:
+        super().__init__(sequence)
+        self.barrier = barrier
+
+    def verify(
+        self, state: DecodeState, tokens: list[int] | tuple[int, ...]
+    ) -> VerificationBatch:
+        if self.verify_calls == 0:
+            self.barrier.wait(timeout=2.0)
+        return super().verify(state, tokens)
+
+
+class MutableCacheBackend(SequenceBackend):
+    """Fake matching DynamicCache's in-place extension and crop behavior."""
+
+    def __init__(self, sequence: list[int]) -> None:
+        super().__init__(sequence)
+        self.crop_history: list[tuple[int, int]] = []
+
+    def advance(self, state: DecodeState, token: int) -> DecodeState:
+        self.advance_calls += 1
+        state.cache.append(int(token))
+        length = state.length + 1
+        return DecodeState(state.cache, self.sequence[length], length)
+
+    def crop(self, state: DecodeState, length: int) -> DecodeState:
+        self.crop_calls += 1
+        self.crop_history.append((len(state.cache), length))
+        del state.cache[length:]
+        return DecodeState(state.cache, self.sequence[length], length)
+
+
 class StepClock:
     def __init__(self, step: float = 0.001) -> None:
         self.value = 0.0
@@ -292,6 +338,134 @@ def test_standard_cached_speculation_is_exact_and_tracks_acceptance() -> None:
     assert result.committed_tokens_per_verifier_call == pytest.approx(
         len(result.token_ids) / target.verify_calls
     )
+    assert result.optimistic_pipeline_hits == 0
+    assert result.optimistic_pipeline_discards == 0
+    assert result.optimistic_pipeline_overlap_count == 0
+    assert result.optimistic_pipeline_overlap_ms == 0.0
+
+
+def test_optimistic_pipeline_overlaps_and_reuses_fully_accepted_block() -> None:
+    barrier = Barrier(2)
+    draft = PipelineDraftBackend(list(range(1, 8)), barrier)
+    target = PipelineVerifierBackend(list(range(1, 8)), barrier)
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=4,
+        proposal_length=2,
+        optimistic_next_block=True,
+    )
+
+    assert result.token_ids == (1, 2, 3, 4)
+    assert draft.proposal_widths == [2, 2]
+    assert target.verify_calls == 2
+    assert result.optimistic_pipeline_hits == 1
+    assert result.optimistic_pipeline_discards == 0
+    assert result.optimistic_pipeline_overlap_count == 1
+    assert result.optimistic_pipeline_overlap_ms > 0
+    assert result.phase_timings_ms["optimistic_pipeline_overlap"] > 0
+
+
+def test_optimistic_pipeline_prefetches_the_adaptive_success_width() -> None:
+    draft = SequenceBackend(list(range(1, 12)))
+    target = SequenceBackend(list(range(1, 12)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=7,
+        proposal_length=4,
+        proposal_schedule="adaptive",
+        minimum_proposal_length=1,
+        optimistic_next_block=True,
+    )
+
+    assert result.token_ids == tuple(range(1, 8))
+    assert draft.proposal_widths == [1, 2, 4]
+    assert result.optimistic_pipeline_hits == 2
+    assert result.optimistic_pipeline_discards == 0
+
+
+def test_optimistic_pipeline_discards_and_crops_mutable_cache_on_correction() -> None:
+    draft = MutableCacheBackend([1, 9, 3, 4, 5, 6, 7, 8])
+    target = SequenceBackend(list(range(1, 9)))
+    initial_draft_state = draft.state()
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=initial_draft_state,
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=5,
+        proposal_length=2,
+        optimistic_next_block=True,
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert result.optimistic_pipeline_discards == 1
+    assert result.optimistic_pipeline_hits == 1
+    assert draft.crop_history[0] == (4, 1)
+    assert initial_draft_state.cache == [1, 2, 3, 4, 5]
+
+
+def test_optimistic_pipeline_discards_before_known_token_fast_path() -> None:
+    draft = MutableCacheBackend([1, 2, 9, 4, 5, 6, 7, 8])
+    target = SequenceBackend(list(range(1, 9)))
+    initial_draft_state = draft.state()
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=initial_draft_state,
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=5,
+        proposal_length=2,
+        known_next_token_fast_path=True,
+        optimistic_next_block=True,
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert result.known_next_token_fast_path_count == 1
+    assert result.optimistic_pipeline_hits == 0
+    assert result.optimistic_pipeline_discards == 1
+    assert draft.crop_history[0] == (4, 2)
+    assert initial_draft_state.cache == [1, 2, 3, 4, 5]
+    assert result.phase_timings_ms["optimistic_pipeline_discard_sync"] > 0
+
+
+def test_optimistic_pipeline_rejects_exact_revalidation_and_bonus_tokens() -> None:
+    draft = SequenceBackend(list(range(1, 8)))
+    verifier = SequenceBackend(list(range(1, 8)))
+    exact = SequenceBackend(list(range(1, 8)))
+
+    with pytest.raises(ValueError, match="exact revalidation"):
+        run_speculative_greedy(
+            draft=draft,
+            draft_state=draft.state(),
+            verifier=verifier,
+            verifier_state=verifier.state(),
+            exact_verifier=exact,
+            exact_state=exact.state(),
+            max_new_tokens=2,
+            proposal_length=1,
+            optimistic_next_block=True,
+        )
+    with pytest.raises(ValueError, match="bonus tokens"):
+        run_speculative_greedy(
+            draft=draft,
+            draft_state=draft.state(),
+            verifier=verifier,
+            verifier_state=verifier.state(),
+            max_new_tokens=2,
+            proposal_length=1,
+            bonus_token=True,
+            optimistic_next_block=True,
+        )
 
 
 def test_known_next_token_mismatch_fast_path_skips_proposal_and_verification() -> None:
@@ -609,6 +783,7 @@ def test_parse_args_defaults_to_qwen8b_32b_and_split_h100s(tmp_path: Path) -> No
     assert args.known_next_token_fast_path is False
     assert args.bonus_token is False
     assert args.parallel_state_sync is False
+    assert args.optimistic_next_block is False
     assert args.repair_suffix_tokens == 0
     assert args.local_files_only is True
 
@@ -627,6 +802,26 @@ def test_parse_args_rejects_nonpositive_proposal_length(tmp_path: Path) -> None:
                 "0",
             ]
         )
+
+
+def test_parse_args_enables_optimistic_pipeline_and_rejects_incompatible_modes(
+    tmp_path: Path,
+) -> None:
+    base = [
+        "--mapper",
+        "mapper.safetensors",
+        "--output",
+        str(tmp_path / "result.json"),
+        "--prompt",
+        "hello",
+        "--optimistic-next-block",
+    ]
+
+    assert parse_args(base).optimistic_next_block is True
+    with pytest.raises(SystemExit):
+        parse_args([*base, "--bonus-token"])
+    with pytest.raises(SystemExit):
+        parse_args([*base, "--target-device", "cuda:0"])
 
 
 def test_parse_args_rejects_minimum_above_maximum_proposal_length(
