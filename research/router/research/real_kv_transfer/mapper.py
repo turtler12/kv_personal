@@ -535,8 +535,6 @@ def fit_transfer_map(
     equivalent to independent per-head ridge fits.
     """
 
-    import torch
-
     for name, tensor in (
         ("source_keys", source_keys),
         ("source_values", source_values),
