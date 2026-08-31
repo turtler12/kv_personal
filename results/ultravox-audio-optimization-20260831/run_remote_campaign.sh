@@ -70,6 +70,9 @@ guard_exclusive_window() {
       process_pgid="$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ' || true)"
       if [[ -n "$process_pgid" && "$process_pgid" != "$owner_pgid" ]]; then
         echo "$(date -u +%FT%TZ) foreign compute PID $pid entered during audio campaign; terminating only audio PGID $owner_pgid" >&2
+        printf '%s foreign_compute_pid=%s audio_pgid=%s\n' \
+          "$(date -u +%FT%TZ)" "$pid" "$owner_pgid" \
+          > "$RUN/.contention-abort"
         kill -TERM -- "-$owner_pgid"
         return
       fi
