@@ -27,10 +27,12 @@ do not share the audio campaign's lock protocol.
    0, recheck ownership, then do the same on GPU 1 and recheck again. The helper
    publishes `.gpu-lease.ready` with atomic `os.replace` only after its PID is
    visible through `nvidia-smi` on both requested GPU UUIDs.
-4. Start the existing outer process-group guard, now lease-aware, and retain the
-   original four checks with 30-second intervals. Thus campaign work still starts
-   only after a full 90-second quiet validation. The lease's one-second witness
-   and outer three-second guard run throughout validation and the entire campaign.
+4. Start the existing outer process-group guard, now lease-aware, validate atomic
+   readiness once, and immediately begin model loading. The first operational run
+   showed that the independent scheduler ignored a low-memory lease after 90
+   seconds, so waiting did not improve safety and left the GPUs looking idle. The
+   lease's one-second witness and outer three-second guard run throughout the
+   entire campaign and still stop only audio work on any later collision.
 5. Treat the lease PID and later campaign CUDA PIDs as owned only when their live
    PGID equals the audio driver's PGID. Any foreign compute PID, exact `bash -s`
    scheduler, PID that disappears between the `nvidia-smi` snapshot and PGID
@@ -76,8 +78,8 @@ lifecycle boundary, after confirming no audio driver owns `.driver.lock`:
    scheduler. Relaunch the audio supervisor normally. The first real lease is GPU
    work, so it is deliberately not part of local or remote preflight.
 7. Confirm logs show, in order, the zero-owner snapshot, atomic dual-GPU readiness,
-   checks `1/4` through `4/4` spanning 90 seconds, and only then the first campaign
-   stage. Preserve the helper SHA-256 already added to `environment.txt`.
+   one readiness validation, and immediate model loading under both continuous
+   guards. Preserve the helper SHA-256 already added to `environment.txt`.
 
 `RESUMABLE_RIDGE_SWEEP.md` remains compatible. Its proposed multi-arm runner and
 its own one-second witness accept same-PGID compute, so the lease is an owned PID,
@@ -89,7 +91,7 @@ and the outer guard.
 `test_gpu_dual_lease.py` is CPU-only. It covers strict CSV parsing, same-PGID versus
 foreign ownership, scheduler rejection, exact two-GPU coverage, one-byte
 allocations, reverse cleanup after full and partial acquisition, atomic readiness,
-first-witness contention markers, shell syntax, 90-second ordering, same-process-
+first-witness contention markers, shell syntax, immediate-start ordering, same-process-
 group launch, and the prohibition on signaling a foreign PID. It does not invoke
 `nvidia-smi`, load `libcuda`, or initialize CUDA.
 

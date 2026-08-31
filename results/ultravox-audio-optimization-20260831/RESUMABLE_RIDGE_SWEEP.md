@@ -1,8 +1,8 @@
 # Resumable NF4 ridge sweep integration
 
 `run_ultravox_ridge_multiarm.py` replaces only the eight-arm loop. It does not
-replace or relax the existing 90-second acquisition, process-group guard, driver
-lock, supervisor lock, contention marker, or quarantine behavior.
+replace or relax the atomic dual-GPU lease, continuous process-group guards,
+driver lock, supervisor lock, contention marker, or quarantine behavior.
 
 ## Safety and resume contract
 

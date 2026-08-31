@@ -152,7 +152,7 @@ class CampaignStaticSafetyTests(unittest.TestCase):
         for script in (DRIVER_PATH, SUPERVISOR_PATH):
             subprocess.run(["bash", "-n", str(script)], check=True)
 
-    def test_lease_precedes_guard_and_full_ninety_second_validation(self) -> None:
+    def test_atomic_lease_precedes_guard_and_immediate_campaign_start(self) -> None:
         start = self.driver.index("\nstart_gpu_lease\n")
         guard = self.driver.index("\nguard_exclusive_window &\n")
         validate = self.driver.index("\nvalidate_leased_quiet_window\n")
@@ -160,8 +160,8 @@ class CampaignStaticSafetyTests(unittest.TestCase):
         self.assertLess(start, guard)
         self.assertLess(guard, validate)
         self.assertLess(validate, campaign)
-        self.assertIn("local required_quiet_checks=4", self.driver)
-        self.assertIn("|| sleep 30", self.driver)
+        self.assertIn("local required_quiet_checks=1", self.driver)
+        self.assertIn("continuous guards remain active", self.driver)
 
     def test_cleanup_and_guards_include_lease_without_foreign_kills(self) -> None:
         self.assertIn('kill "$LEASE_PID"', self.driver)

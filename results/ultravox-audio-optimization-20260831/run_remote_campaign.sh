@@ -80,7 +80,7 @@ wait_for_initial_idle() {
       nvidia-smi --query-gpu=index,memory.free,memory.used --format=csv,noheader || true
     fi
     # Competing jobs leave only short handoff gaps. Poll frequently while idle
-    # acquisition is pending, then retain the full 90-second leased validation.
+    # acquisition is pending, then start model loading under continuous guards.
     sleep 2
   done
 }
@@ -134,9 +134,13 @@ start_gpu_lease() {
 
 validate_leased_quiet_window() {
   local quiet_checks=0
-  local required_quiet_checks=4
+  local required_quiet_checks=1
 
-  progress "validating the leased exclusive window for the required 90 seconds"
+  # The lease helper repeats ownership checks immediately before and after each
+  # CUDA context acquisition. Start real work as soon as that atomic handoff is
+  # visible so other cooperative schedulers see the model allocation, rather
+  # than leaving a 90-second low-memory lease that they may ignore.
+  progress "validating the atomically leased exclusive window"
   while (( quiet_checks < required_quiet_checks )); do
     kill -0 "$LEASE_PID" 2>/dev/null || {
       record_contention "gpu_lease_exited_during_quiet_validation lease_pid=$LEASE_PID"
@@ -152,7 +156,7 @@ validate_leased_quiet_window() {
     echo "$(date -u +%FT%TZ) leased exclusive-access quiet check ${quiet_checks}/${required_quiet_checks}"
     (( quiet_checks == required_quiet_checks )) || sleep 30
   done
-  progress "leased exclusive H100 window confirmed after four checks spanning 90 seconds"
+  progress "leased exclusive H100 window confirmed; continuous guards remain active"
 }
 
 guard_exclusive_window() {
