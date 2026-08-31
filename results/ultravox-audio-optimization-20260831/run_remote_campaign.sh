@@ -45,6 +45,7 @@ export PYTHONPATH="$REPO/research"
   sha256sum \
     "$REPO/research/router/research/real_kv_transfer/ultravox_residual.py" \
     "$REPO/research/kv-transfer/ultravox_audio/train_ultravox_8b_to_1b_residual.py" \
+    "$REPO/research/kv-transfer/ultravox_audio/summarize_overnight_results.py" \
     "$ROOT/ridge-arms-nf4/normalized-k2-ridge-10-train0-319-eval320-383.safetensors" \
     "$ROOT/8b-to-1b-ridge-arms/normalized-k4-ridge-10-train0-319-eval320-383.safetensors"
   nvidia-smi --query-gpu=index,name,uuid,memory.total,driver_version --format=csv
@@ -193,6 +194,11 @@ wait "$P0"; S0=$?
 wait "$P1"; S1=$?
 echo "8B-to-1B wave exit codes: $S0 $S1"
 set -e
+
+"$PY" "$REPO/research/kv-transfer/ultravox_audio/summarize_overnight_results.py" \
+  --run-root "$RUN" \
+  --output "$RUN/selection-summary.json" \
+  | tee "$RUN/selection-summary.log"
 
 "$PY" - <<'PY'
 import hashlib, json
