@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import ast
 import importlib.util
+import inspect
 import json
 import sys
+import textwrap
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -314,6 +317,162 @@ def test_8b_to_1b_promotion_record_pins_models_arms_and_candidate(tmp_path: Path
     args.promotion_record_sha256 = prospective.sha256_file(path)
     with pytest.raises(ValueError, match="does not exactly authorize"):
         runner._load_promotion(args, campaign)
+
+
+def _residual_metadata(profile: str, mapper_digest: str = "mapper-digest") -> dict[str, Any]:
+    campaign = runner.CAMPAIGNS[profile]
+    layers, heads, head_dim = campaign["residual_geometry"]
+    return {
+        "format_version": "real-kv-residual-rollout-checkpoint-v5",
+        "step": 7,
+        "base_mode": "ridge",
+        "feature_mode": "base",
+        "mapper_digest": mapper_digest,
+        "architecture": {
+            "kind": "mlp",
+            "layers": layers,
+            "heads": heads,
+            "head_dim": head_dim,
+            "rank": 8,
+        },
+        "residual_scale": 1.0,
+        "objective": "full_vocab_ce",
+        "source_teacher_pin": f"{campaign['source'][0]}@{campaign['source'][1]}",
+        "target_decoder_pin": f"{campaign['target'][0]}@{campaign['target'][1]}",
+        "training_config": {"profile": profile},
+    }
+
+
+def _install_residual_loader(
+    monkeypatch: pytest.MonkeyPatch, metadata: dict[str, Any]
+) -> dict[str, Any]:
+    from router.research.real_kv_transfer import residual_rollout
+
+    observed: dict[str, Any] = {}
+
+    def load(path: Path, **kwargs: Any) -> tuple[str, dict[str, Any]]:
+        observed.update({"path": path, **kwargs})
+        return "residual", metadata
+
+    monkeypatch.setattr(residual_rollout, "load_residual_for_inference", load)
+    return observed
+
+
+@pytest.mark.parametrize("profile", ("70b-to-8b", "8b-to-1b"))
+def test_residual_loader_dispatches_locked_profile_and_preserves_metadata(
+    profile: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    metadata = _residual_metadata(profile)
+    observed = _install_residual_loader(monkeypatch, metadata)
+    fake_torch = SimpleNamespace(bfloat16="bfloat16")
+    checkpoint = tmp_path / "checkpoint.pt"
+
+    residual, loaded_metadata = runner._load_residual(
+        checkpoint,
+        torch=fake_torch,
+        device="cuda:1",
+        mapper_digest="mapper-digest",
+        campaign=runner.CAMPAIGNS[profile],
+    )
+
+    assert residual == "residual"
+    assert loaded_metadata is metadata
+    assert observed == {
+        "path": checkpoint,
+        "torch": fake_torch,
+        "device": "cuda:1",
+        "dtype": "bfloat16",
+        "base_mode": "ridge",
+        "mapper_digest": "mapper-digest",
+    }
+
+
+@pytest.mark.parametrize("profile", ("70b-to-8b", "8b-to-1b"))
+def test_residual_loader_rejects_cross_profile_checkpoint(
+    profile: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    other = "8b-to-1b" if profile == "70b-to-8b" else "70b-to-8b"
+    _install_residual_loader(monkeypatch, _residual_metadata(other))
+
+    with pytest.raises(ValueError, match="source teacher pin"):
+        runner._load_residual(
+            tmp_path / "cross-profile.pt",
+            torch=SimpleNamespace(bfloat16="bfloat16"),
+            device="cuda:1",
+            mapper_digest="mapper-digest",
+            campaign=runner.CAMPAIGNS[profile],
+        )
+
+
+@pytest.mark.parametrize(
+    ("mutation", "message"),
+    (
+        (("mapper_digest",), "mapper digest"),
+        (("source_teacher_pin",), "source teacher pin"),
+        (("target_decoder_pin",), "target decoder pin"),
+        (("architecture", "layers"), "target geometry"),
+        (("architecture", "heads"), "target geometry"),
+        (("architecture", "head_dim"), "target geometry"),
+        (("feature_mode",), "deployable residual feature modes"),
+    ),
+)
+def test_residual_loader_rejects_mutated_profile_contract(
+    mutation: tuple[str, ...],
+    message: str,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    metadata = _residual_metadata("8b-to-1b")
+    if len(mutation) == 1:
+        metadata[mutation[0]] = "wrong"
+    else:
+        metadata[mutation[0]][mutation[1]] += 1
+    _install_residual_loader(monkeypatch, metadata)
+
+    with pytest.raises(ValueError, match=message):
+        runner._load_residual(
+            tmp_path / "mutated.pt",
+            torch=SimpleNamespace(bfloat16="bfloat16"),
+            device="cuda:1",
+            mapper_digest="mapper-digest",
+            campaign=runner.CAMPAIGNS["8b-to-1b"],
+        )
+
+
+def test_run_final_dispatches_profile_before_any_prospective_row_access() -> None:
+    tree = ast.parse(textwrap.dedent(inspect.getsource(runner.run_final)))
+    campaign_assignments = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "campaign" for target in node.targets)
+        and isinstance(node.value, ast.Subscript)
+        and isinstance(node.value.value, ast.Name)
+        and node.value.value.id == "CAMPAIGNS"
+    ]
+    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+    residual_calls = [
+        node
+        for node in calls
+        if isinstance(node.func, ast.Name) and node.func.id == "_load_residual"
+    ]
+    row_calls = [
+        node
+        for node in calls
+        if isinstance(node.func, ast.Name) and node.func.id == "read_selected_row"
+    ]
+
+    assert runner.PROSPECTIVE_RESIDUAL_PROFILE_SCHEMA == (
+        "ultravox-prospective-residual-profiles/v1"
+    )
+    assert len(campaign_assignments) == len(residual_calls) == len(row_calls) == 1
+    assert any(
+        keyword.arg == "campaign"
+        and isinstance(keyword.value, ast.Name)
+        and keyword.value.id == "campaign"
+        for keyword in residual_calls[0].keywords
+    )
+    assert campaign_assignments[0].lineno < residual_calls[0].lineno < row_calls[0].lineno
 
 
 def test_task_prompts_are_subset_specific_and_audio_only() -> None:

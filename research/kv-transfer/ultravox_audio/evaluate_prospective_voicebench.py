@@ -1,5 +1,5 @@
 # pyright: reportMissingImports=false
-"""One-shot prospective VoiceBench runner for the Ultravox 70B-to-8B campaign.
+"""One-shot prospective VoiceBench runner for the locked Ultravox campaigns.
 
 ``audit`` reads the frozen JSON manifest, file hashes, Parquet footers, and Arrow
 schemas only. ``run`` is deliberately hard to invoke: it requires pinned
@@ -66,6 +66,7 @@ from router.research.real_kv_transfer.ultravox_transfer import (
 )
 
 SCHEMA_VERSION = "ultravox-voicebench-prospective-run/v1"
+PROSPECTIVE_RESIDUAL_PROFILE_SCHEMA = "ultravox-prospective-residual-profiles/v1"
 EXECUTION_CONFIRMATION = "OPEN_FROZEN_VOICEBENCH_ROWS_ONCE"
 MAX_NEW_TOKENS = {"mmsu": 16, "bbh": 128, "ifeval": 512}
 PROMOTION_SCHEMA = "ultravox-voicebench-candidate-promotion/v1"
@@ -76,6 +77,7 @@ CAMPAIGNS = {
         "arms": ("native70", "native8", "transfer70to8"),
         "native_target_arm": "native8",
         "transfer_arm": "transfer70to8",
+        "residual_geometry": (32, 8, 128),
     },
     "8b-to-1b": {
         "source": (TARGET_MODEL, TARGET_REVISION, TARGET_BACKBONE, TARGET_BACKBONE_REVISION),
@@ -89,6 +91,7 @@ CAMPAIGNS = {
         "native_target_arm": "native1",
         "transfer_arm": "transferred8to1",
         "mapper_sha256": "a4450f3628b31f47aaf0209717bd14c10a40f3fee5a756293cc53e0a90282cfa",
+        "residual_geometry": (16, 8, 64),
     },
 }
 
@@ -294,6 +297,7 @@ def _load_residual(
     torch: Any,
     device: str,
     mapper_digest: str,
+    campaign: Mapping[str, Any],
 ) -> tuple[Any | None, dict[str, Any] | None]:
     if path is None:
         return None, None
@@ -311,8 +315,8 @@ def _load_residual(
     )
     if metadata["mapper_digest"] != mapper_digest:
         raise ValueError("residual checkpoint must pin the exact mapper digest")
-    expected_source_pin = f"{SOURCE_MODEL}@{SOURCE_REVISION}"
-    expected_target_pin = f"{TARGET_MODEL}@{TARGET_REVISION}"
+    expected_source_pin = f"{campaign['source'][0]}@{campaign['source'][1]}"
+    expected_target_pin = f"{campaign['target'][0]}@{campaign['target'][1]}"
     if metadata["source_teacher_pin"] != expected_source_pin:
         raise ValueError("residual checkpoint source teacher pin does not match")
     if metadata["target_decoder_pin"] != expected_target_pin:
@@ -324,12 +328,11 @@ def _load_residual(
             f"checkpoint requires {metadata['feature_mode']!r}"
         )
     architecture = metadata["architecture"]
-    if (
-        int(architecture["layers"]) != 32
-        or int(architecture["heads"]) != 8
-        or int(architecture["head_dim"]) != 128
-    ):
-        raise ValueError("residual architecture is not Ultravox 70B-to-8B target geometry")
+    observed_geometry = tuple(
+        int(architecture[field]) for field in ("layers", "heads", "head_dim")
+    )
+    if observed_geometry != campaign["residual_geometry"]:
+        raise ValueError("residual architecture does not match the registered target geometry")
     return residual, metadata
 
 
@@ -634,6 +637,7 @@ def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -
         torch=torch,
         device=args.target_device,
         mapper_digest=mapper.digest(),
+        campaign=campaign,
     )
 
     source_spec = ModelSpec(*campaign["source"], args.source_device)
