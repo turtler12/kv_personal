@@ -47,6 +47,27 @@ def test_spec_model_and_width_are_atomic(tmp_path):
                 ]
             )
         )
+
+
+def test_dflash_spec_method_is_accepted(tmp_path):
+    parser = benchmark.build_parser()
+    args = parser.parse_args(
+        [
+            "--model",
+            "target",
+            "--spec-method",
+            "dflash",
+            "--spec-model",
+            "draft",
+            "--spec-tokens",
+            "15",
+            "--output",
+            str(tmp_path / "result.json"),
+        ]
+    )
+    benchmark.validate_args(args)
+    assert args.spec_method == "dflash"
+    assert args.spec_tokens == 15
     with pytest.raises(ValueError):
         benchmark.validate_args(
             parser.parse_args(

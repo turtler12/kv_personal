@@ -41,6 +41,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
     parser.add_argument("--tokenizer")
+    parser.add_argument(
+        "--spec-method",
+        default="draft_model",
+        help="vLLM speculative method, for example draft_model or dflash",
+    )
     parser.add_argument("--spec-model")
     parser.add_argument("--spec-tokens", type=int, default=0)
     parser.add_argument("--prompt")
@@ -78,6 +83,8 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("token count and repetitions must be positive; warmups >= 1")
     if bool(args.spec_model) != (args.spec_tokens > 0):
         raise ValueError("spec-model and a positive spec-tokens value must be supplied together")
+    if not args.spec_method:
+        raise ValueError("spec-method must be non-empty")
     if args.lmcache_extra_config is not None and not args.enable_lmcache:
         raise ValueError("lmcache-extra-config requires --enable-lmcache")
 
@@ -184,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.spec_model:
         kwargs.update(
             {
-                "spec_method": "draft_model",
+                "spec_method": args.spec_method,
                 "spec_model": args.spec_model,
                 "spec_tokens": args.spec_tokens,
             }
@@ -250,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         "torch_version": torch.__version__,
         "model": args.model,
         "spec_model": args.spec_model,
+        "spec_method": args.spec_method if args.spec_model else None,
         "spec_tokens": args.spec_tokens,
         "tensor_parallel_size": args.tensor_parallel_size,
         "enable_prefix_caching": args.enable_prefix_caching,
