@@ -57,6 +57,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-model-len", type=int, default=4096)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.9)
     parser.add_argument(
+        "--enforce-eager",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Disable torch.compile and CUDA graphs in memory-constrained runs.",
+    )
+    parser.add_argument(
         "--enable-prefix-caching",
         action=argparse.BooleanOptionalAction,
         default=False,
@@ -181,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
         "seed": 20260830,
         "enable_prefix_caching": args.enable_prefix_caching,
         "disable_log_stats": False,
+        "enforce_eager": args.enforce_eager,
     }
     kv_transfer_config = None
     if args.enable_lmcache:
@@ -260,6 +267,7 @@ def main(argv: list[str] | None = None) -> int:
         "spec_method": args.spec_method if args.spec_model else None,
         "spec_tokens": args.spec_tokens,
         "tensor_parallel_size": args.tensor_parallel_size,
+        "enforce_eager": args.enforce_eager,
         "enable_prefix_caching": args.enable_prefix_caching,
         "kv_transfer_config": (
             {
