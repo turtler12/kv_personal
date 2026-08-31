@@ -215,6 +215,7 @@ export PYTHONPATH="$REPO/research"
   git -C "$REPO" rev-parse HEAD 2>/dev/null || true
   sha256sum \
     "$REPO/research/router/research/real_kv_transfer/ultravox_residual.py" \
+    "$REPO/research/kv-transfer/ultravox_audio/run_ultravox_ridge_multiarm.py" \
     "$REPO/research/kv-transfer/ultravox_audio/train_ultravox_8b_to_1b_residual.py" \
     "$REPO/research/kv-transfer/ultravox_audio/summarize_overnight_results.py" \
     "$LEASE_HELPER" \
@@ -228,35 +229,23 @@ for distribution in sorted(importlib.metadata.distributions(), key=lambda item: 
 PY
 } > "$RUN/environment.txt"
 
-progress "screening eight additional NF4-aware ridge configurations on rows 320-383"
+progress "running the sealed resumable eight-arm NF4 ridge sweep on rows 0-383"
 SWEEP="$RUN/nf4-ridge-sweep"
-mkdir -p "$SWEEP"
-SPECS=("1 1" "1 10" "1 100" "2 1" "2 100" "4 1" "4 10" "4 100")
-SWEEP_RC=0
-for ((offset=0; offset<${#SPECS[@]}; offset+=2)); do
-  PIDS=()
-  for lane in 0 1; do
-    item=$((offset + lane))
-    (( item < ${#SPECS[@]} )) || continue
-    read -r K_VALUE LAMBDA_VALUE <<< "${SPECS[$item]}"
-    CUDA_VISIBLE_DEVICES="$lane" \
-      SOURCE_ROOT="$ROOT/source-70b-nf4-openbookqa-dev" \
-      TARGET_ROOT="$ROOT/target-8b-openbookqa-dev" \
-      BASELINE_PATH="$ROOT/native-8b-openbookqa-dev.json" \
-      OUT_ROOT="$SWEEP" \
-      TRAIN_START=0 TRAIN_COUNT=320 EVAL_START=320 EVAL_COUNT=64 \
-      K="$K_VALUE" RIDGE_LAMBDA="$LAMBDA_VALUE" \
-      "$PY" "$REPO/research/kv-transfer/ultravox_audio/fit_evaluate_ultravox_ridge.py" \
-      > "$SWEEP/k${K_VALUE}-lambda${LAMBDA_VALUE}.log" 2>&1 &
-    PIDS+=("$!")
-  done
-  set +e
-  for pid in "${PIDS[@]}"; do
-    wait "$pid" || SWEEP_RC=1
-  done
-  set -e
-done
-echo "NF4 ridge sweep aggregate exit code: $SWEEP_RC"
+CHECKPOINT="$ROOT/resumable-checkpoints/overnight-audio-20260831/nf4-ridge-sweep-v2"
+mkdir -p "$SWEEP" "$CHECKPOINT"
+CUDA_VISIBLE_DEVICES=0 \
+  "$PY" "$REPO/research/kv-transfer/ultravox_audio/run_ultravox_ridge_multiarm.py" \
+  --source-root "$ROOT/source-70b-nf4-openbookqa-dev" \
+  --target-root "$ROOT/target-8b-openbookqa-dev" \
+  --baseline-path "$ROOT/target-8b-cache-capture.json" \
+  --model-path "$ROOT/patched-8b" \
+  --output-root "$SWEEP" \
+  --checkpoint-root "$CHECKPOINT" \
+  --contention-marker "$RUN/.contention-abort" \
+  --parent-guard-pid "$GUARD_PID" \
+  --guard-poll-seconds 1 \
+  --device cuda:0 \
+  > "$SWEEP/multiarm.log" 2>&1
 
 "$PY" - <<'PY'
 import json, shutil

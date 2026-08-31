@@ -62,6 +62,10 @@ CHECKPOINT="$ROOT/resumable-checkpoints/overnight-audio-20260831/nf4-ridge-sweep
 
 CUDA_VISIBLE_DEVICES="" PYTHONPATH="$REPO/research" \
   "$PY" "$REPO/research/kv-transfer/ultravox_audio/run_ultravox_ridge_multiarm.py" \
+  --source-root "$ROOT/source-70b-nf4-openbookqa-dev" \
+  --target-root "$ROOT/target-8b-openbookqa-dev" \
+  --baseline-path "$ROOT/target-8b-cache-capture.json" \
+  --model-path "$ROOT/patched-8b" \
   --output-root "$RUN/nf4-ridge-sweep" \
   --checkpoint-root "$CHECKPOINT" \
   --contention-marker "$RUN/.contention-abort" \
@@ -90,7 +94,7 @@ CUDA_VISIBLE_DEVICES=0 \
   "$PY" "$REPO/research/kv-transfer/ultravox_audio/run_ultravox_ridge_multiarm.py" \
   --source-root "$ROOT/source-70b-nf4-openbookqa-dev" \
   --target-root "$ROOT/target-8b-openbookqa-dev" \
-  --baseline-path "$ROOT/native-8b-openbookqa-dev.json" \
+  --baseline-path "$ROOT/target-8b-cache-capture.json" \
   --model-path "$ROOT/patched-8b" \
   --output-root "$SWEEP" \
   --checkpoint-root "$CHECKPOINT" \
