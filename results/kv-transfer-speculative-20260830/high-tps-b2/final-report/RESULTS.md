@@ -30,15 +30,15 @@ Target NLL is mean per-token negative log likelihood of each saved continuation 
 
 - Mapped decoding was faster than native 32B BF16 on every paired prompt. The aggregate paired latency advantage was 1.510×.
 - Proposal acceptance was high at 89.09%, and the mapped median throughput was 45.4% higher than native 32B BF16.
-- The mapped target NLL was slightly lower than native 8B on this sample (0.4162 versus 0.4286), while remaining above native 32B BF16 (0.3251).
-- All eight arms have target-NLL records, including the newly available BF16 target-NLL artifact.
+- The mapped target NLL was slightly lower than native 8B on this sample (0.4162 versus 0.4286). The paired native-8B-minus-mapped mean difference was +0.012455 NLL (95% fixed-seed prompt-bootstrap CI [0.001208, 0.025204]); equivalently, mapped minus native 8B was -0.012455. Native 32B BF16 remained lower at 0.3251.
+- All three arms have target-NLL records for all eight prompts, including the newly available BF16 target-NLL artifact.
 
 ## Failures and negative evidence
 
 - The mapped arm was slower than native 8B on every prompt. Its paired geometric-mean ratio versus native 8B was 0.705×.
 - Native-32B exactness was 0/8. The mean native-32B common prefix was only 4.25 tokens, so this is not exact speculative decoding.
 - The FP8 8B→32B 256-token ablation reached 32.99 tok/s with 83.24% acceptance and mapped NLL 0.4649; it is not directly interchangeable with BF16 because the target precision/model artifact differs.
-- The 14B→32B FP8 64-token ablation reached 21.37 tok/s, 80.13% acceptance, and NLL 0.8562. Blend alpha 0.75 produced NLL 0.8482, offering no NLL improvement over the direct 14B result.
+- The 14B→32B FP8 64-token ablation reached 21.37 tok/s, 80.13% acceptance, and NLL 0.8562. Blend alpha 0.75 improved NLL slightly to 0.8482. Its median TTFT was substantially higher (1333.8 versus 861.7 ms), while median effective throughput was nearly unchanged (21.48 versus 21.37 tok/s), so it does not establish a practical speed improvement.
 
 ## Precise caveats
 

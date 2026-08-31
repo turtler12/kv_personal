@@ -71,6 +71,28 @@
               1.4708212219249126
             ]
           },
+          "paired_target_nll_difference": {
+            "bootstrap_mean_ci": {
+              "confidence": 0.95,
+              "high": 0.02693299576640129,
+              "low": -0.19983188807964325,
+              "resamples": 10000,
+              "seed": 20260831
+            },
+            "direction": "reference_minus_mapped; positive favors mapped",
+            "mapped_minus_reference_mean": 0.09106665290892124,
+            "mean": -0.09106665290892124,
+            "per_prompt": [
+              -0.30030661821365356,
+              -0.09872183203697205,
+              -0.09610886871814728,
+              -0.3001684695482254,
+              0.04925636947154999,
+              -0.13968124985694885,
+              0.2380857765674591,
+              -0.08088833093643188
+            ]
+          },
           "paired_tps_ratio": {
             "geometric_mean": 1.509992312760729,
             "median": 1.4553900794839012
@@ -119,6 +141,28 @@
               0.8030250267436815,
               0.601634992183767,
               0.6949502094167372
+            ]
+          },
+          "paired_target_nll_difference": {
+            "bootstrap_mean_ci": {
+              "confidence": 0.95,
+              "high": 0.025203809142112732,
+              "low": 0.001208081841468811,
+              "resamples": 10000,
+              "seed": 20260831
+            },
+            "direction": "reference_minus_mapped; positive favors mapped",
+            "mapped_minus_reference_mean": -0.012455262243747711,
+            "mean": 0.012455262243747711,
+            "per_prompt": [
+              -0.0013974308967590332,
+              0.03507566452026367,
+              -0.0050681233406066895,
+              0.0211983323097229,
+              0.0,
+              0.0,
+              0.0440555214881897,
+              0.005778133869171143
             ]
           },
           "paired_tps_ratio": {
@@ -469,6 +513,28 @@
                 2.3930929494606787
               ]
             },
+            "paired_target_nll_difference": {
+              "bootstrap_mean_ci": {
+                "confidence": 0.95,
+                "high": -0.14206798374652863,
+                "low": -0.317951075732708,
+                "resamples": 10000,
+                "seed": 20260831
+              },
+              "direction": "reference_minus_mapped; positive favors mapped",
+              "mapped_minus_reference_mean": 0.2172042652964592,
+              "mean": -0.2172042652964592,
+              "per_prompt": [
+                -0.09899783134460449,
+                -0.17755115032196045,
+                -0.2654130458831787,
+                -0.1216157078742981,
+                -0.19648706912994385,
+                -0.5204585790634155,
+                -0.10369962453842163,
+                -0.25341111421585083
+              ]
+            },
             "paired_tps_ratio": {
               "geometric_mean": 2.0265313662685194,
               "median": 1.9821242308564357
@@ -517,6 +583,28 @@
                 0.5345724002648122,
                 0.6336460674799806,
                 0.7169105856489595
+              ]
+            },
+            "paired_target_nll_difference": {
+              "bootstrap_mean_ci": {
+                "confidence": 0.95,
+                "high": 0.03905580937862396,
+                "low": -0.007517196238040924,
+                "resamples": 10000,
+                "seed": 20260831
+              },
+              "direction": "reference_minus_mapped; positive favors mapped",
+              "mapped_minus_reference_mean": -0.013338305056095123,
+              "mean": 0.013338305056095123,
+              "per_prompt": [
+                -0.005608081817626953,
+                0.015593886375427246,
+                0.003835320472717285,
+                -0.03148168325424194,
+                0.0,
+                0.09212207794189453,
+                0.03224492073059082,
+                0.0
               ]
             },
             "paired_tps_ratio": {
@@ -730,6 +818,28 @@
                 2.2882132511660562
               ]
             },
+            "paired_target_nll_difference": {
+              "bootstrap_mean_ci": {
+                "confidence": 0.95,
+                "high": -0.048431106423959196,
+                "low": -0.2658861316740513,
+                "resamples": 10000,
+                "seed": 20260831
+              },
+              "direction": "reference_minus_mapped; positive favors mapped",
+              "mapped_minus_reference_mean": 0.15796895697712898,
+              "mean": -0.15796895697712898,
+              "per_prompt": [
+                -0.4210045635700226,
+                -0.09458759427070618,
+                0.07406444847583771,
+                -0.3091183453798294,
+                0.039330512285232544,
+                -0.1400166153907776,
+                -0.2904203534126282,
+                -0.12199914455413818
+              ]
+            },
             "paired_tps_ratio": {
               "geometric_mean": 2.4155589853694983,
               "median": 2.430419315087245
@@ -778,6 +888,28 @@
                 0.8152595021645398,
                 0.49626092642625624,
                 0.6364531954854616
+              ]
+            },
+            "paired_target_nll_difference": {
+              "bootstrap_mean_ci": {
+                "confidence": 0.95,
+                "high": 0.007341235876083374,
+                "low": -0.11739000338129699,
+                "resamples": 10000,
+                "seed": 20260831
+              },
+              "direction": "reference_minus_mapped; positive favors mapped",
+              "mapped_minus_reference_mean": 0.037303509190678596,
+              "mean": -0.037303509190678596,
+              "per_prompt": [
+                -0.0028836727142333984,
+                -0.0006374716758728027,
+                -0.004417106509208679,
+                0.023948997259140015,
+                0.0,
+                0.0,
+                -0.3101559281349182,
+                -0.004282891750335693
               ]
             },
             "paired_tps_ratio": {
