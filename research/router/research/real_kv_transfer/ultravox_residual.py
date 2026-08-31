@@ -66,6 +66,7 @@ class ExperimentConfig:
     output_dir: Path
     mapper_path: Path
     teacher_dir: Path
+    source_cache_dir: Path | None = None
     steps: int = 80
     rollout_steps: int = 4
     lr: float = 3e-4
@@ -164,8 +165,15 @@ def config_payload(config: ExperimentConfig) -> dict[str, object]:
     """Return stable JSON-safe experiment configuration metadata."""
 
     payload = asdict(config)
-    for name in ("campaign_root", "output_dir", "mapper_path", "teacher_dir"):
-        payload[name] = str(payload[name])
+    for name in (
+        "campaign_root",
+        "output_dir",
+        "mapper_path",
+        "teacher_dir",
+        "source_cache_dir",
+    ):
+        if payload[name] is not None:
+            payload[name] = str(payload[name])
     return payload
 
 
@@ -535,10 +543,11 @@ def _prepare_cache_sample(
 
     if index >= FORBIDDEN_FINAL_START:
         raise ValueError("final indices 384-454 must never be opened")
+    source_root = config.source_cache_dir or (
+        config.campaign_root / "source-70b-openbookqa-dev"
+    )
     source, source_boundary = _load_content_cache(
-        config.campaign_root
-        / "source-70b-openbookqa-dev"
-        / f"sample-{index:03d}.safetensors",
+        source_root / f"sample-{index:03d}.safetensors",
         SOURCE_LAYERS,
         config.device,
     )
@@ -1006,6 +1015,16 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--teacher-dir", type=Path, default=root / "teacher-trajectories-0-383"
     )
+    parser.add_argument(
+        "--source-cache-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Content-space source caches used for mapper/residual training. "
+            "Defaults to <campaign-root>/source-70b-openbookqa-dev; pass the "
+            "NF4 capture directory when training an NF4-aware mapper."
+        ),
+    )
     parser.add_argument("--steps", type=int, default=80)
     parser.add_argument("--rollout-steps", type=int, default=4)
     parser.add_argument("--lr", type=float, default=3e-4)
@@ -1026,6 +1045,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         output_dir=args.output_dir,
         mapper_path=args.mapper,
         teacher_dir=args.teacher_dir,
+        source_cache_dir=args.source_cache_dir,
         steps=args.steps,
         rollout_steps=args.rollout_steps,
         lr=args.lr,

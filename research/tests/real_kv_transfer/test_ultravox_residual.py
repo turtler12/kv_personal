@@ -88,6 +88,18 @@ def test_config_metadata_is_json_safe_and_records_anchor(tmp_path: Path) -> None
     json.dumps(payload)
 
 
+def test_config_records_explicit_nf4_source_cache_directory(tmp_path: Path) -> None:
+    source_cache_dir = tmp_path / "source-70b-nf4-openbookqa-dev"
+    experiment = config(tmp_path, source_cache_dir=source_cache_dir)
+    payload = config_payload(experiment)
+    assert payload["source_cache_dir"] == str(source_cache_dir)
+
+    parsed = parse_args(
+        ["train-eval", "--source-cache-dir", str(source_cache_dir)]
+    )
+    assert parsed.source_cache_dir == source_cache_dir
+
+
 def test_learning_rate_warms_up_then_cosine_decays(tmp_path: Path) -> None:
     experiment = config(tmp_path, lr=3e-4, min_lr=3e-5)
     assert _lr(1, experiment) == pytest.approx(1.5e-4)
