@@ -60,7 +60,10 @@ class SequenceBackend:
     def __init__(self, sequence: list[int]) -> None:
         self.sequence = sequence
         self.advance_calls = 0
+        self.advance_tokens: list[int] = []
         self.verify_calls = 0
+        self.verify_inputs: list[tuple[int, ...]] = []
+        self.verify_base_lengths: list[int] = []
         self.proposal_widths: list[int] = []
         self.crop_calls = 0
 
@@ -82,6 +85,8 @@ class SequenceBackend:
         self, state: DecodeState, tokens: list[int] | tuple[int, ...]
     ) -> VerificationBatch:
         self.verify_calls += 1
+        self.verify_inputs.append(tuple(int(token) for token in tokens))
+        self.verify_base_lengths.append(state.length)
         predictions = tuple(
             self.sequence[state.length + offset] for offset in range(len(tokens))
         )
@@ -93,6 +98,7 @@ class SequenceBackend:
 
     def advance(self, state: DecodeState, token: int) -> DecodeState:
         self.advance_calls += 1
+        self.advance_tokens.append(int(token))
         length = state.length + 1
         return DecodeState(
             list(state.cache) + [int(token)], self.sequence[length], length
@@ -159,6 +165,7 @@ class MutableCacheBackend(SequenceBackend):
 
     def advance(self, state: DecodeState, token: int) -> DecodeState:
         self.advance_calls += 1
+        self.advance_tokens.append(int(token))
         state.cache.append(int(token))
         length = state.length + 1
         return DecodeState(state.cache, self.sequence[length], length)
@@ -168,6 +175,51 @@ class MutableCacheBackend(SequenceBackend):
         self.crop_history.append((len(state.cache), length))
         del state.cache[length:]
         return DecodeState(state.cache, self.sequence[length], length)
+
+
+class LogitSequenceBackend(SequenceBackend):
+    def __init__(self, sequence: list[int], *, scale: float) -> None:
+        super().__init__(sequence)
+        self.scale = scale
+        self.vocab_size = 16
+
+    def logits(self, length: int) -> torch.Tensor:
+        logits = torch.zeros(1, self.vocab_size)
+        logits[0, self.sequence[length]] = self.scale
+        return logits
+
+    def state(self, length: int = 0) -> DecodeState:
+        state = super().state(length)
+        state.next_logits = self.logits(length)
+        return state
+
+    def advance(self, state: DecodeState, token: int) -> DecodeState:
+        advanced = super().advance(state, token)
+        advanced.next_logits = self.logits(advanced.length)
+        return advanced
+
+    def propose(self, state: DecodeState, count: int) -> ProposalBatch:
+        proposal = super().propose(state, count)
+        return ProposalBatch(
+            tokens=proposal.tokens,
+            state=proposal.state,
+            prediction_logits=tuple(
+                self.logits(state.length + offset) for offset in range(count)
+            ),
+        )
+
+    def verify(
+        self, state: DecodeState, tokens: list[int] | tuple[int, ...]
+    ) -> VerificationBatch:
+        verified = super().verify(state, tokens)
+        verified.state.next_logits = self.logits(verified.state.length)
+        return VerificationBatch(
+            predictions=verified.predictions,
+            state=verified.state,
+            prediction_logits=tuple(
+                self.logits(state.length + offset) for offset in range(len(tokens))
+            ),
+        )
 
 
 class StepClock:
@@ -346,6 +398,231 @@ def test_standard_cached_speculation_is_exact_and_tracks_acceptance() -> None:
     assert result.optimistic_pipeline_discards == 0
     assert result.optimistic_pipeline_overlap_count == 0
     assert result.optimistic_pipeline_overlap_ms == 0.0
+
+
+def test_pending_correction_is_prepended_to_next_verification_without_target_advance() -> None:
+    draft = SequenceBackend([1, 9, 3, 4, 5, 6, 7])
+    target = SequenceBackend([1, 2, 3, 4, 5, 6, 7])
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=5,
+        proposal_length=2,
+        pending_token_fusion=True,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert target.verify_inputs == [(1, 9), (2, 3, 4), (5,)]
+    assert target.verify_base_lengths == [0, 1, 4]
+    assert target.advance_calls == 0
+    assert result.accepted_prefix_lengths == (1, 2, 1)
+    assert result.pending_token_fusion_count == 1
+    assert result.pending_correction_fusions == 1
+    assert result.pending_bonus_fusions == 0
+    assert result.pending_fast_path_fusions == 0
+    assert "target_rollback_replay" not in result.phase_timings_ms
+    assert result.phase_timings_ms["draft_pending_materialization"] > 0
+
+
+def test_pending_bonus_is_fused_and_preserves_proposal_accounting() -> None:
+    draft = SequenceBackend(list(range(1, 8)))
+    target = SequenceBackend(list(range(1, 8)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=5,
+        proposal_length=2,
+        bonus_token=True,
+        pending_token_fusion=True,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert draft.proposal_widths == [2, 2]
+    assert target.verify_inputs == [(1, 2), (3, 4, 5)]
+    assert target.verify_base_lengths == [0, 2]
+    assert target.advance_calls == 0
+    assert result.accepted_prefix_lengths == (2, 2)
+    assert result.bonus_tokens == 1
+    assert result.pending_token_fusion_count == 1
+    assert result.pending_bonus_fusions == 1
+
+
+def test_known_next_fast_path_uses_pending_fusion_without_target_advance() -> None:
+    draft = SequenceBackend([9, 2, 3, 4, 5, 6])
+    target = SequenceBackend([1, 2, 3, 4, 5, 6])
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=4,
+        proposal_length=2,
+        known_next_token_fast_path=True,
+        pending_token_fusion=True,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == (1, 2, 3, 4)
+    assert target.verify_inputs == [(1, 2, 3), (4,)]
+    assert target.advance_calls == 0
+    assert result.known_next_token_fast_path_count == 1
+    assert result.pending_token_fusion_count == 1
+    assert result.pending_fast_path_fusions == 1
+
+
+@pytest.mark.parametrize("proposal_schedule", ["constant", "adaptive", "backoff"])
+def test_pending_fusion_preserves_schedule_and_tokenwise_policy(
+    proposal_schedule: str,
+) -> None:
+    draft_sequence = [1, 9, 3, 4, 5, 6, 7, 8, 9, 10]
+    target_sequence = list(range(1, 11))
+    baseline_draft = SequenceBackend(draft_sequence)
+    baseline_target = SequenceBackend(target_sequence)
+    fused_draft = SequenceBackend(draft_sequence)
+    fused_target = SequenceBackend(target_sequence)
+    kwargs = {
+        "max_new_tokens": 7,
+        "proposal_length": 4,
+        "proposal_schedule": proposal_schedule,
+        "minimum_proposal_length": 1,
+    }
+
+    baseline = run_speculative_greedy(
+        draft=baseline_draft,
+        draft_state=baseline_draft.state(),
+        verifier=baseline_target,
+        verifier_state=baseline_target.state(),
+        **kwargs,
+    )
+    fused = run_speculative_greedy(
+        draft=fused_draft,
+        draft_state=fused_draft.state(),
+        verifier=fused_target,
+        verifier_state=fused_target.state(),
+        pending_token_fusion=True,
+        **kwargs,
+    )
+
+    assert fused.token_ids == baseline.token_ids
+    assert fused_draft.proposal_widths == baseline_draft.proposal_widths
+    assert fused.accepted_prefix_lengths == baseline.accepted_prefix_lengths
+    assert fused.correction_calls == baseline.correction_calls
+    assert fused.verifier_forward_calls == baseline.verifier_forward_calls
+
+
+@pytest.mark.parametrize(
+    "policy_kwargs",
+    [
+        {"verifier_logit_weight": 0.9},
+        {
+            "verifier_override_margin_ratio": 2.0,
+        },
+    ],
+)
+def test_pending_fusion_slices_logits_for_mapped_policy_gating(
+    policy_kwargs: dict[str, float | int],
+) -> None:
+    draft = LogitSequenceBackend([1, 9, 3, 4, 5, 6], scale=2.0)
+    target = LogitSequenceBackend([1, 2, 3, 4, 5, 6], scale=10.0)
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=5,
+        proposal_length=2,
+        pending_token_fusion=True,
+        **policy_kwargs,
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert target.verify_inputs[1] == (2, 3, 4)
+    assert result.pending_correction_fusions == 1
+
+
+def test_pending_fusion_crops_mutable_caches_before_repeated_corrections() -> None:
+    draft = MutableCacheBackend([9, 2, 9, 4, 5, 6, 7, 8])
+    target = MutableCacheBackend(list(range(1, 9)))
+    initial_draft = draft.state()
+    initial_target = target.state()
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=initial_draft,
+        verifier=target,
+        verifier_state=initial_target,
+        max_new_tokens=5,
+        proposal_length=2,
+        pending_token_fusion=True,
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert result.pending_correction_fusions == 2
+    assert draft.crop_history[:2] == [(2, 0), (3, 2)]
+    assert target.crop_history[:2] == [(2, 0), (3, 2)]
+    assert initial_draft.cache == [1, 2, 3, 4, 5]
+
+
+def test_pending_eos_correction_stops_without_materializing_or_counting_fusion() -> None:
+    draft = SequenceBackend([9, 2, 3, 4])
+    target = SequenceBackend([1, 2, 3, 4])
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=4,
+        proposal_length=2,
+        eos_token_id=1,
+        pending_token_fusion=True,
+    )
+
+    assert result.token_ids == (1,)
+    assert result.correction_calls == 1
+    assert result.pending_token_fusion_count == 0
+    assert target.advance_calls == 0
+    assert target.crop_calls == 0
+
+
+def test_pending_fusion_fails_closed_for_unsupported_modes() -> None:
+    draft = SequenceBackend(list(range(1, 8)))
+    target = SequenceBackend(list(range(1, 8)))
+    exact = SequenceBackend(list(range(1, 8)))
+    common = {
+        "draft": draft,
+        "draft_state": draft.state(),
+        "verifier": target,
+        "verifier_state": target.state(),
+        "max_new_tokens": 2,
+        "proposal_length": 1,
+        "pending_token_fusion": True,
+    }
+
+    with pytest.raises(ValueError, match="exact revalidation"):
+        run_speculative_greedy(
+            **common, exact_verifier=exact, exact_state=exact.state()
+        )
+    with pytest.raises(ValueError, match="optimistic"):
+        run_speculative_greedy(**common, optimistic_next_block=True)
+    with pytest.raises(ValueError, match="recovery overlap"):
+        run_speculative_greedy(**common, authoritative_recovery_overlap=True)
+    with pytest.raises(ValueError, match="parallel state sync"):
+        run_speculative_greedy(**common, parallel_state_sync=True)
+
+    draft.bind_target_cache = lambda _: None  # type: ignore[attr-defined]
+    with pytest.raises(ValueError, match="target-cache-bound"):
+        run_speculative_greedy(**common)
 
 
 def test_authoritative_recovery_overlap_preserves_exact_output_after_correction() -> None:
@@ -873,6 +1150,7 @@ def test_parse_args_defaults_to_qwen8b_32b_and_split_h100s(tmp_path: Path) -> No
     assert args.bonus_token is False
     assert args.parallel_state_sync is False
     assert args.optimistic_next_block is False
+    assert args.pending_token_fusion is False
     assert args.repair_suffix_tokens == 0
     assert args.local_files_only is True
     assert args.arms == list(DEFAULT_ARMS)
@@ -900,8 +1178,18 @@ def test_parse_args_accepts_selected_arms_and_rejects_unknown_or_empty(
         parse_args([*base, "--arms"])
 
 
-def test_run_approximate_arm_alone_skips_other_arm_compute_and_nulls_native_equality(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    ("flag", "propagated_key"),
+    [
+        ("--authoritative-recovery-overlap", "authoritative_recovery_overlap"),
+        ("--pending-token-fusion", "pending_token_fusion"),
+    ],
+)
+def test_run_approximate_arm_alone_skips_other_arm_compute_and_propagates_mode(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    flag: str,
+    propagated_key: str,
 ) -> None:
     mapper_path = tmp_path / "mapper.safetensors"
     mapper_path.write_bytes(b"mapper")
@@ -915,7 +1203,7 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_nulls_native_equa
             "hello",
             "--arms",
             "mapped_cache_approximate_speculative",
-            "--authoritative-recovery-overlap",
+            flag,
         ]
     )
     draft_spec = SimpleNamespace(model_id="draft", revision="draft-revision")
@@ -990,10 +1278,8 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_nulls_native_equa
 
     assert mapped_calls == 2  # one warmup and one recorded repetition
     assert speculative_calls == 2
-    assert all(
-        call["authoritative_recovery_overlap"] is True
-        for call in speculative_kwargs
-    )
+    assert all(call[propagated_key] is True for call in speculative_kwargs)
+    assert payload[propagated_key] is True
     assert payload["arms"] == ["mapped_cache_approximate_speculative"]
     assert [row["arm"] for row in payload["results"]] == [
         "mapped_cache_approximate_speculative"
@@ -1035,6 +1321,39 @@ def test_parse_args_enables_optimistic_pipeline_and_rejects_incompatible_modes(
         parse_args([*base, "--bonus-token"])
     with pytest.raises(SystemExit):
         parse_args([*base, "--target-device", "cuda:0"])
+
+
+def test_parse_args_enables_pending_fusion_and_rejects_incompatible_modes(
+    tmp_path: Path,
+) -> None:
+    base = [
+        "--mapper",
+        "mapper.safetensors",
+        "--output",
+        str(tmp_path / "result.json"),
+        "--prompt",
+        "hello",
+        "--arms",
+        "mapped_cache_approximate_speculative",
+        "--pending-token-fusion",
+    ]
+
+    assert parse_args(base).pending_token_fusion is True
+    with pytest.raises(SystemExit):
+        parse_args([*base, "--optimistic-next-block"])
+    with pytest.raises(SystemExit):
+        parse_args([*base, "--authoritative-recovery-overlap"])
+    with pytest.raises(SystemExit):
+        parse_args([*base, "--parallel-state-sync"])
+    with pytest.raises(SystemExit):
+        parse_args(
+            [
+                *base,
+                "--arms",
+                "mapped_cache_approximate_speculative",
+                "hybrid_exact_revalidation",
+            ]
+        )
 
 
 def test_parse_args_rejects_minimum_above_maximum_proposal_length(

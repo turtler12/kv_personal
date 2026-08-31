@@ -176,6 +176,14 @@ class AcceptanceDecision:
     correction: int | None
 
 
+@dataclass(frozen=True, slots=True)
+class PendingToken:
+    """Committed token intentionally left just beyond both cached prefixes."""
+
+    token: int
+    source: str
+
+
 def greedy_accept(
     proposals: Sequence[int], predictions: Sequence[int]
 ) -> AcceptanceDecision:
@@ -348,6 +356,10 @@ class GenerationResult:
     recovery_overlap_discards: int = 0
     recovery_overlap_count: int = 0
     recovery_overlap_ms: float = 0.0
+    pending_token_fusion_count: int = 0
+    pending_correction_fusions: int = 0
+    pending_bonus_fusions: int = 0
+    pending_fast_path_fusions: int = 0
     accepted_prefix_lengths: tuple[int, ...] = ()
     committed_tokens_per_verifier_call: float | None = None
     committed_tokens_per_authoritative_call: float | None = None
@@ -387,6 +399,25 @@ def _synchronize_backend(
     return synchronized
 
 
+def _crop_with_prediction(
+    backend: GreedyBackend,
+    state: DecodeState,
+    length: int,
+    *,
+    next_token: int,
+    next_logits: Any | None,
+) -> DecodeState:
+    """Crop a mutable cache while restoring prediction metadata for that prefix."""
+
+    cropped = backend.crop(state, length)
+    return DecodeState(
+        cache=cropped.cache,
+        next_token=int(next_token),
+        length=length,
+        next_logits=next_logits,
+    )
+
+
 def _discard_prefetched_proposal(
     backend: GreedyBackend,
     base_state: DecodeState,
@@ -421,6 +452,7 @@ def run_speculative_greedy(
     parallel_state_sync: bool = False,
     optimistic_next_block: bool = False,
     authoritative_recovery_overlap: bool = False,
+    pending_token_fusion: bool = False,
     verifier_logit_weight: float | None = None,
     verifier_override_margin_ratio: float | None = None,
     verifier_override_max_draft_rank: int | None = None,
@@ -487,6 +519,22 @@ def run_speculative_greedy(
         raise ValueError("authoritative recovery overlap requires distinct devices")
     if authoritative_recovery_overlap and callable(getattr(draft, "bind_target_cache", None)):
         raise ValueError("authoritative recovery overlap is unsupported for target-cache-bound drafts")
+    if pending_token_fusion and exact_verifier is not None:
+        raise ValueError("pending-token fusion is unsupported with exact revalidation")
+    if pending_token_fusion and optimistic_next_block:
+        raise ValueError(
+            "pending-token fusion is incompatible with optimistic next-block proposals"
+        )
+    if pending_token_fusion and authoritative_recovery_overlap:
+        raise ValueError(
+            "pending-token fusion is incompatible with authoritative recovery overlap"
+        )
+    if pending_token_fusion and parallel_state_sync:
+        raise ValueError("pending-token fusion is incompatible with parallel state sync")
+    if pending_token_fusion and callable(getattr(draft, "bind_target_cache", None)):
+        raise ValueError(
+            "pending-token fusion is unsupported for target-cache-bound drafts"
+        )
     if verifier_logit_weight is not None:
         if exact_verifier is not None:
             raise ValueError(
@@ -517,6 +565,9 @@ def run_speculative_greedy(
     optimistic_pipeline_overlap_seconds = 0.0
     recovery_overlap_hits = recovery_overlap_discards = recovery_overlap_count = 0
     recovery_overlap_seconds = 0.0
+    pending_token_fusion_count = 0
+    pending_correction_fusions = pending_bonus_fusions = 0
+    pending_fast_path_fusions = 0
     accepted_prefix_lengths: list[int] = []
     current_width = (
         minimum_proposal_length if proposal_schedule == "adaptive" else proposal_length
@@ -531,26 +582,31 @@ def run_speculative_greedy(
         else None
     )
     prefetched_proposal: ProposalBatch | None = None
+    pending_token: PendingToken | None = None
     try:
         while len(output) < max_new_tokens:
-            authoritative_next = (
-                exact_state.next_token
-                if exact_state is not None
-                else verifier_state.next_token
-            )
-            if verifier_logit_weight is not None:
-                authoritative_next = interpolated_next_token(
-                    draft_state, verifier_state, verifier_logit_weight
+            authoritative_next: int | None = None
+            if pending_token is None:
+                authoritative_next = (
+                    exact_state.next_token
+                    if exact_state is not None
+                    else verifier_state.next_token
                 )
-            elif verifier_override_margin_ratio is not None:
-                authoritative_next = confidence_gated_next_token(
-                    draft_state,
-                    verifier_state,
-                    verifier_override_margin_ratio,
-                    verifier_override_max_draft_rank,
-                )
+                if verifier_logit_weight is not None:
+                    authoritative_next = interpolated_next_token(
+                        draft_state, verifier_state, verifier_logit_weight
+                    )
+                elif verifier_override_margin_ratio is not None:
+                    authoritative_next = confidence_gated_next_token(
+                        draft_state,
+                        verifier_state,
+                        verifier_override_margin_ratio,
+                        verifier_override_max_draft_rank,
+                    )
             if (
                 known_next_token_fast_path
+                and pending_token is None
+                and authoritative_next is not None
                 and draft_state.next_token != authoritative_next
             ):
                 if prefetched_proposal is not None:
@@ -575,6 +631,12 @@ def run_speculative_greedy(
                     eos_token_id is not None and authoritative_next == eos_token_id
                 ) or len(output) >= max_new_tokens:
                     break
+
+                if pending_token_fusion:
+                    pending_token = PendingToken(authoritative_next, "fast_path")
+                    pending_token_fusion_count += 1
+                    pending_fast_path_fusions += 1
+                    continue
 
                 def advance_mismatched_states() -> None:
                     nonlocal draft_state, verifier_state, exact_state
@@ -609,9 +671,19 @@ def run_speculative_greedy(
                     parallel_state_sync_count += 1
                 continue
 
+            fused_pending = pending_token
+            if fused_pending is not None:
+                draft_state = _timed(
+                    clock,
+                    phases,
+                    "draft_pending_materialization",
+                    lambda: draft.advance(draft_state, fused_pending.token),
+                )
+                pending_token = None
+
             width = min(current_width, max_new_tokens - len(output))
             draft_base = draft_state.length
-            verifier_base = verifier_state.length
+            verifier_base = verifier_state.length + int(fused_pending is not None)
             if prefetched_proposal is not None:
                 proposals = prefetched_proposal
                 prefetched_proposal = None
@@ -637,6 +709,10 @@ def run_speculative_greedy(
                     lambda: draft.propose(draft_state, width),
                 )
             draft_proposed += len(proposals.tokens)
+            verification_tokens = (
+                ((fused_pending.token,) if fused_pending is not None else ())
+                + proposals.tokens
+            )
             verification_phase = (
                 "mapped_verification"
                 if exact_verifier is not None
@@ -665,7 +741,7 @@ def run_speculative_greedy(
 
                 verifier_future = worker_executor.submit(
                     timed_worker,
-                    lambda: verifier.verify(verifier_state, proposals.tokens),
+                    lambda: verifier.verify(verifier_state, verification_tokens),
                 )
                 proposal_future = worker_executor.submit(
                     timed_worker,
@@ -678,9 +754,23 @@ def run_speculative_greedy(
                     clock,
                     phases,
                     verification_phase,
-                    lambda: verifier.verify(verifier_state, proposals.tokens),
+                    lambda: verifier.verify(verifier_state, verification_tokens),
                 )
             verifier_forward_calls += 1
+            if fused_pending is not None:
+                verified = VerificationBatch(
+                    predictions=verified.predictions[1:],
+                    state=verified.state,
+                    prediction_logits=(
+                        verified.prediction_logits[1:]
+                        if verified.prediction_logits is not None
+                        else None
+                    ),
+                )
+            if len(verified.predictions) != len(proposals.tokens):
+                raise RuntimeError(
+                    "verification predictions do not align with draft proposals"
+                )
             decision_predictions = verified.predictions
             if verifier_logit_weight is not None:
                 decision_predictions = interpolated_greedy_predictions(
@@ -813,6 +903,51 @@ def run_speculative_greedy(
                         minimum_proposal_length,
                         min(proposal_length, accepted_original + 1),
                     )
+
+            if pending_token_fusion:
+                if not decision.all_accepted:
+                    accepted = decision.accepted
+                    if accepted >= len(proposals.tokens) or decision.correction is None:
+                        raise RuntimeError("correction decision is inconsistent with proposals")
+                    target_logits = (
+                        verified.prediction_logits[accepted]
+                        if verified.prediction_logits is not None
+                        else None
+                    )
+                    draft_logits = (
+                        proposals.prediction_logits[accepted]
+                        if proposals.prediction_logits is not None
+                        else None
+                    )
+                    synchronized_length = verifier_base + accepted
+                    verifier_state = _crop_with_prediction(
+                        verifier,
+                        verified.state,
+                        synchronized_length,
+                        next_token=verified.predictions[accepted],
+                        next_logits=target_logits,
+                    )
+                    draft_state = _crop_with_prediction(
+                        draft,
+                        proposals.state,
+                        synchronized_length,
+                        next_token=proposals.tokens[accepted],
+                        next_logits=draft_logits,
+                    )
+                    pending_token = PendingToken(decision.correction, "correction")
+                    pending_token_fusion_count += 1
+                    pending_correction_fusions += 1
+                elif len(commit) > len(proposals.tokens):
+                    verifier_state = verified.state
+                    draft_state = proposals.state
+                    pending_token = PendingToken(commit[-1], "bonus")
+                    pending_token_fusion_count += 1
+                    pending_bonus_fusions += 1
+                else:
+                    verifier_state = verified.state
+                    draft_state = proposals.state
+                current_width = next_width
+                continue
 
             recovery_prefetch = (
                 authoritative_recovery_overlap
@@ -986,6 +1121,10 @@ def run_speculative_greedy(
         recovery_overlap_discards=recovery_overlap_discards,
         recovery_overlap_count=recovery_overlap_count,
         recovery_overlap_ms=recovery_overlap_seconds * 1000.0,
+        pending_token_fusion_count=pending_token_fusion_count,
+        pending_correction_fusions=pending_correction_fusions,
+        pending_bonus_fusions=pending_bonus_fusions,
+        pending_fast_path_fusions=pending_fast_path_fusions,
         accepted_prefix_lengths=tuple(accepted_prefix_lengths),
         committed_tokens_per_verifier_call=(
             len(output) / verifier_forward_calls if verifier_forward_calls else None
@@ -1501,6 +1640,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         authoritative_recovery_overlap=(
                             args.authoritative_recovery_overlap
                         ),
+                        pending_token_fusion=args.pending_token_fusion,
                         eos_token_id=eos,
                     ),
                     {"parallel_prefill_ms": parallel_prefill_ms},
@@ -1544,6 +1684,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         authoritative_recovery_overlap=(
                             args.authoritative_recovery_overlap
                         ),
+                        pending_token_fusion=args.pending_token_fusion,
                         verifier_logit_weight=args.verifier_logit_weight,
                         verifier_override_margin_ratio=(
                             args.verifier_override_margin_ratio
@@ -1628,6 +1769,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         known_next_token_fast_path=args.known_next_token_fast_path,
                         bonus_token=args.bonus_token,
                         parallel_state_sync=args.parallel_state_sync,
+                        pending_token_fusion=args.pending_token_fusion,
                         eos_token_id=eos,
                     ),
                     hybrid_timing,
@@ -1702,6 +1844,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "parallel_state_sync": args.parallel_state_sync,
         "optimistic_next_block": args.optimistic_next_block,
         "authoritative_recovery_overlap": args.authoritative_recovery_overlap,
+        "pending_token_fusion": args.pending_token_fusion,
         "verifier_logit_weight": args.verifier_logit_weight,
         "verifier_override_margin_ratio": args.verifier_override_margin_ratio,
         "verifier_override_max_draft_rank": args.verifier_override_max_draft_rank,
@@ -1803,6 +1946,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--pending-token-fusion",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help=(
+            "defer each nonterminal correction, bonus, or known mismatch and "
+            "prepend it to the next verifier block"
+        ),
+    )
+    parser.add_argument(
         "--verifier-logit-weight",
         type=float,
         default=None,
@@ -1891,6 +2043,23 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ):
         parser.error(
             "--authoritative-recovery-overlap requires distinct draft and target devices"
+        )
+    if args.pending_token_fusion and args.optimistic_next_block:
+        parser.error(
+            "--pending-token-fusion is incompatible with --optimistic-next-block"
+        )
+    if args.pending_token_fusion and args.authoritative_recovery_overlap:
+        parser.error(
+            "--pending-token-fusion is incompatible with "
+            "--authoritative-recovery-overlap"
+        )
+    if args.pending_token_fusion and args.parallel_state_sync:
+        parser.error(
+            "--pending-token-fusion is incompatible with --parallel-state-sync"
+        )
+    if args.pending_token_fusion and "hybrid_exact_revalidation" in args.arms:
+        parser.error(
+            "--pending-token-fusion is unsupported with the hybrid exact-revalidation arm"
         )
     if (
         args.verifier_override_max_draft_rank is not None
