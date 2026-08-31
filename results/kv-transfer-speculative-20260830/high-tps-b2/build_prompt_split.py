@@ -53,18 +53,22 @@ def main() -> int:
         revision=DATASET_REVISION,
         streaming=True,
     ).skip(args.offset)
-    separator = tokenizer("\n\n", add_special_tokens=False).input_ids
+    separator = tokenizer(" ", add_special_tokens=False).input_ids
 
     prompts: list[str] = []
     source_indices: list[list[int]] = []
     roundtrip_exact_ids: list[bool] = []
+    realized_token_counts: list[int] = []
     token_buffer: list[int] = []
     current_sources: list[int] = []
     last_index = args.offset - 1
     for relative_index, row in enumerate(dataset):
         absolute_index = args.offset + relative_index
         last_index = absolute_index
-        text = str(row.get("text", ""))
+        # The benchmark prompt-file interface is one prompt per physical line.
+        # Normalize document whitespace before tokenization so decoded prompts
+        # remain line-safe and BPE boundaries are stable across serialization.
+        text = " ".join(str(row.get("text", "")).split())
         document_tokens = tokenizer(text, add_special_tokens=False).input_ids
         if not document_tokens:
             continue
@@ -81,15 +85,16 @@ def main() -> int:
             clean_up_tokenization_spaces=False,
         )
         roundtrip = tokenizer(prompt, add_special_tokens=False).input_ids
-        if len(roundtrip) != args.tokens:
+        if not args.tokens - 64 <= len(roundtrip) <= args.tokens:
             raise RuntimeError(
-                "tokenizer round trip changed the prompt length "
-                f"from {args.tokens} to {len(roundtrip)} for prompt {len(prompts)} "
-                f"at offset {args.offset}"
+                "tokenizer round trip moved the prompt outside the allowed "
+                f"[{args.tokens - 64}, {args.tokens}] token band: got "
+                f"{len(roundtrip)} for prompt {len(prompts)} at offset {args.offset}"
             )
         prompts.append(prompt)
         source_indices.append(current_sources)
         roundtrip_exact_ids.append(roundtrip == prompt_ids)
+        realized_token_counts.append(len(roundtrip))
         token_buffer = []
         current_sources = []
         if len(prompts) == args.count:
@@ -110,7 +115,9 @@ def main() -> int:
         "offset_end_inclusive": last_index,
         "source_documents_consumed": last_index - args.offset + 1,
         "prompt_count": args.count,
-        "tokens_per_prompt_without_special": args.tokens,
+        "requested_max_tokens_per_prompt_without_special": args.tokens,
+        "realized_tokens_per_prompt_without_special": realized_token_counts,
+        "whitespace_normalization": "unicode_split_join_single_space",
         "roundtrip_exact_ids": roundtrip_exact_ids,
         "source_indices": source_indices,
         "prompt_file": str(args.output),

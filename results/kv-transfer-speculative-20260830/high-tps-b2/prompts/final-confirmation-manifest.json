@@ -1,0 +1,130 @@
+{
+  "dataset": "HuggingFaceFW/fineweb-edu/sample-10BT",
+  "dataset_revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "format": "kv-transfer-b2-prompt-split/v1",
+  "offset_end_inclusive": 60073,
+  "offset_start": 60000,
+  "prompt_count": 8,
+  "prompt_file": "results/kv-transfer-speculative-20260830/high-tps-b2/prompts/final-confirmation-8k-prompts.txt",
+  "prompt_sha256": "cf40c286a0349b2e83f1df3a0de5da3b763a4806f9fbdcf5cb82136255befd2e",
+  "realized_tokens_per_prompt_without_special": [
+    7891,
+    7894,
+    7889,
+    7892,
+    7886,
+    7897,
+    7892,
+    7888
+  ],
+  "requested_max_tokens_per_prompt_without_special": 7900,
+  "roundtrip_exact_ids": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "source_documents_consumed": 74,
+  "source_indices": [
+    [
+      60000,
+      60001,
+      60002,
+      60003,
+      60004,
+      60005,
+      60006,
+      60007,
+      60008,
+      60009
+    ],
+    [
+      60010,
+      60011,
+      60012,
+      60013,
+      60014,
+      60015,
+      60016
+    ],
+    [
+      60017,
+      60018,
+      60019,
+      60020,
+      60021,
+      60022,
+      60023,
+      60024,
+      60025,
+      60026,
+      60027
+    ],
+    [
+      60028,
+      60029,
+      60030,
+      60031,
+      60032,
+      60033,
+      60034,
+      60035,
+      60036
+    ],
+    [
+      60037,
+      60038,
+      60039,
+      60040,
+      60041,
+      60042,
+      60043,
+      60044,
+      60045,
+      60046,
+      60047,
+      60048,
+      60049
+    ],
+    [
+      60050,
+      60051,
+      60052,
+      60053
+    ],
+    [
+      60054,
+      60055,
+      60056,
+      60057,
+      60058,
+      60059,
+      60060,
+      60061,
+      60062
+    ],
+    [
+      60063,
+      60064,
+      60065,
+      60066,
+      60067,
+      60068,
+      60069,
+      60070,
+      60071,
+      60072,
+      60073
+    ]
+  ],
+  "split": "final_confirmation",
+  "tokenizer": {
+    "model": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+  },
+  "whitespace_normalization": "unicode_split_join_single_space"
+}
