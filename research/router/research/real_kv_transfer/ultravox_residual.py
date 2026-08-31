@@ -180,10 +180,10 @@ def config_payload(config: ExperimentConfig) -> dict[str, object]:
 def build_residual(
     torch: Any,
     *,
+    input_dim: int,
     layers: int = TARGET_LAYERS,
     heads: int = KV_HEADS,
     head_dim: int = HEAD_DIM,
-    input_dim: int = HEAD_DIM * 3,
     key_rank: int = KEY_RANK,
     value_rank: int = VALUE_RANK,
     scale: float = 0.3,
@@ -200,6 +200,34 @@ def build_residual(
         kind="gated",
         scale=scale,
     )
+
+
+def mapper_source_base_input_dim(
+    artifact: Any, *, target_head_dim: int = HEAD_DIM
+) -> int:
+    """Return the feature width for ``mapper_source_base`` residuals.
+
+    Each target-layer feature concatenates every source layer selected by that
+    mapper with the ridge-mapped target base.  The ridge sweep is allowed to
+    choose K=1, K=2, or K=4, so deriving this width from the locked artifact is
+    required for both correctness and checkpoint reproducibility.
+    """
+
+    if target_head_dim <= 0:
+        raise ValueError("target_head_dim must be positive")
+    layer_maps = tuple(artifact.layer_maps)
+    if not layer_maps:
+        raise ValueError("mapper artifact must contain target layer maps")
+    source_counts = {len(layer_map.source_layers) for layer_map in layer_maps}
+    if 0 in source_counts:
+        raise ValueError("mapper source layer selections must not be empty")
+    if len(source_counts) != 1:
+        raise ValueError("mapper must use one consistent K across target layers")
+    source_head_dim = int(artifact.head_dim)
+    if source_head_dim <= 0:
+        raise ValueError("mapper source head_dim must be positive")
+    k = source_counts.pop()
+    return k * source_head_dim + target_head_dim
 
 
 def sha256(path: Path) -> str:
@@ -659,10 +687,12 @@ def train_and_evaluate(
     torch.manual_seed(config.seed)
     torch.cuda.manual_seed_all(config.seed)
     config.output_dir.mkdir(parents=True, exist_ok=True)
-    atomic_json(
-        config.output_dir / "config.json",
-        {**config_payload(config), **residual_spec(), "objective": objective},
-    )
+    config_record = {
+        **config_payload(config),
+        **residual_spec(),
+        "objective": objective,
+    }
+    atomic_json(config.output_dir / "config.json", config_record)
     teacher_manifest_path = config.teacher_dir / "manifest.json"
     if uses_teacher:
         teacher_manifest = json.loads(teacher_manifest_path.read_text())
@@ -691,7 +721,15 @@ def train_and_evaluate(
     artifact = load_mapper_artifact(
         config.mapper_path, device=config.device, dtype=torch.bfloat16
     )
-    residual = build_residual(torch, scale=config.residual_scale).to(
+    residual_input_dim = mapper_source_base_input_dim(artifact)
+    mapper_k = (residual_input_dim - HEAD_DIM) // int(artifact.head_dim)
+    config_record.update(
+        {"mapper_k": mapper_k, "residual_input_dim": residual_input_dim}
+    )
+    atomic_json(config.output_dir / "config.json", config_record)
+    residual = build_residual(
+        torch, input_dim=residual_input_dim, scale=config.residual_scale
+    ).to(
         config.device, torch.float32
     )
     optimizer = torch.optim.AdamW(
@@ -707,6 +745,8 @@ def train_and_evaluate(
         "weight_decay": config.weight_decay,
         "native_8b_anchor_weight": config.native_anchor_weight,
         "residual_scale": config.residual_scale,
+        "mapper_k": mapper_k,
+        "residual_input_dim": residual_input_dim,
         "seed": config.seed,
         "objective": objective,
     }

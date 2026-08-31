@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -16,6 +17,7 @@ from router.research.real_kv_transfer.ultravox_residual import (
     build_residual,
     cache_reconstruction_loss,
     config_payload,
+    mapper_source_base_input_dim,
     parse_args,
     residual_spec,
     validate_split_indices,
@@ -76,6 +78,29 @@ def test_registered_residual_is_exact_zero_gated_k4_v64() -> None:
     assert residual.value_gate.grad is not None
     assert torch.count_nonzero(residual.key_gate.grad) > 0
     assert torch.count_nonzero(residual.value_gate.grad) > 0
+
+
+@pytest.mark.parametrize(("k", "expected"), ((1, 256), (2, 384), (4, 640)))
+def test_mapper_source_base_width_tracks_selected_k(k: int, expected: int) -> None:
+    artifact = SimpleNamespace(
+        head_dim=128,
+        layer_maps=tuple(
+            SimpleNamespace(source_layers=tuple(range(k))) for _ in range(32)
+        ),
+    )
+    assert mapper_source_base_input_dim(artifact) == expected
+
+
+def test_mapper_source_base_width_rejects_inconsistent_k() -> None:
+    artifact = SimpleNamespace(
+        head_dim=128,
+        layer_maps=(
+            SimpleNamespace(source_layers=(0,)),
+            SimpleNamespace(source_layers=(0, 1)),
+        ),
+    )
+    with pytest.raises(ValueError, match="consistent K"):
+        mapper_source_base_input_dim(artifact)
 
 
 def test_config_metadata_is_json_safe_and_records_anchor(tmp_path: Path) -> None:
