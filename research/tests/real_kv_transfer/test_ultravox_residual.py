@@ -15,11 +15,14 @@ from router.research.real_kv_transfer.ultravox_residual import (
     _lr,
     _teacher_path,
     build_residual,
+    bounded_development_references,
     cache_reconstruction_loss,
+    checkpoint_stop_reason,
     config_payload,
     mapper_source_base_input_dim,
     parse_args,
     residual_spec,
+    task_aligned_objective_loss,
     validate_split_indices,
 )
 
@@ -189,3 +192,91 @@ def test_cache_reconstruction_loss_is_zero_only_at_native() -> None:
 def test_cli_exposes_explicit_reconstruction_phase() -> None:
     parsed = parse_args(["train-reconstruction-eval", "--steps", "2"])
     assert parsed.phase == "train-reconstruction-eval"
+
+
+def test_task_aligned_mode_is_opt_in_and_baseline_defaults_are_unchanged() -> None:
+    baseline = parse_args(["train-eval"])
+    assert baseline.steps == 80
+    assert baseline.rollout_steps == 4
+    assert baseline.data_path is None
+
+    aligned = parse_args(
+        ["train-task-aligned-eval", "--data-path", "openbookqa.parquet"]
+    )
+    assert aligned.phase == "train-task-aligned-eval"
+    assert aligned.task_aligned_cycles == 1
+    assert aligned.teacher_aux_weight == pytest.approx(0.1)
+
+
+def test_bounded_labels_stop_before_prospective_rows() -> None:
+    requested: list[int] = []
+
+    def batches():
+        for batch in range(7):
+            requested.append(batch)
+            if batch == 6:
+                raise AssertionError("opened prospective rows")
+            yield ["ABCD"[index % 4] for index in range(64)]
+
+    assert len(bounded_development_references(batches())) == 384
+    assert requested == list(range(6))
+
+
+def test_task_aligned_objective_has_full_vocab_ce_and_both_kl_gradients() -> None:
+    torch.manual_seed(3)
+    candidate = torch.randn(1, 4, 11, requires_grad=True)
+    teacher = torch.randn(1, 4, 11)
+    native = torch.randn(1, 4, 11)
+    loss, terms = task_aligned_objective_loss(
+        candidate_logits=candidate,
+        correct_token_id=9,
+        teacher_logits=teacher,
+        native_logits=native,
+        teacher_aux_weight=0.2,
+        native_anchor_weight=0.05,
+    )
+    loss.backward()
+    assert set(terms) == {
+        "loss",
+        "correct_label_full_vocab_ce",
+        "source_teacher_kl",
+        "native_8b_anchor_kl",
+    }
+    assert candidate.grad is not None
+    assert torch.count_nonzero(candidate.grad[:, 1:, :]) > 0
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "reason"),
+    [
+        ({"correct": 54}, "accuracy_at_or_below_54_of_64"),
+        ({"invalid_outputs": 1}, "added_invalid_outputs"),
+        ({"residual_teacher_kl": float("nan")}, "nonfinite"),
+        (
+            {"correct": 56, "ridge_teacher_kl": 1.0, "residual_teacher_kl": 0.96},
+            "below_57_of_64_and_kl_improvement_under_5_percent",
+        ),
+    ],
+)
+def test_task_checkpoint_gates(kwargs: dict[str, object], reason: str) -> None:
+    values: dict[str, object] = {
+        "step": 80,
+        "correct": 57,
+        "invalid_outputs": 0,
+        "baseline_invalid_outputs": 0,
+        "ridge_teacher_kl": 1.0,
+        "residual_teacher_kl": 0.9,
+    }
+    values.update(kwargs)
+    assert checkpoint_stop_reason(**values) == reason  # type: ignore[arg-type]
+
+
+def test_task_checkpoint_passes_at_registered_boundary() -> None:
+    assert checkpoint_stop_reason(
+        step=80,
+        correct=57,
+        invalid_outputs=0,
+        baseline_invalid_outputs=0,
+        ridge_teacher_kl=1.0,
+        residual_teacher_kl=0.96,
+    ) is None

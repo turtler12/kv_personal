@@ -18,7 +18,7 @@ import random
 import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Iterable, Sequence
 
 from .cache_adapter import create_dynamic_cache
 from .mapper import CacheLayer, load_mapper_artifact, map_source_cache_to_target_cache
@@ -47,6 +47,9 @@ SOURCE_PIN = (
 TARGET_PIN = (
     "fixie-ai/ultravox-v0_5-llama-3_1-8b@94aa77f70ca548e669ea61f737e159b2fddbb7f7"
 )
+CHOICES = ("A", "B", "C", "D")
+TASK_ALIGNED_CHECKPOINT_STEPS = 80
+TASK_ALIGNED_CYCLE_STEPS = len(TRAIN_INDICES)
 RIDGE_VALIDATION_ARTIFACT = (
     "ridge-arms/normalized-k2-ridge-10-train0-319-eval320-383.json"
 )
@@ -77,6 +80,9 @@ class ExperimentConfig:
     residual_scale: float = 0.3
     seed: int = 20260830
     device: str = "cuda:0"
+    data_path: Path | None = None
+    task_aligned_cycles: int = 1
+    teacher_aux_weight: float = 0.1
 
     def validate(self) -> None:
         if self.steps <= 0 or self.rollout_steps <= 0:
@@ -89,6 +95,10 @@ class ExperimentConfig:
             raise ValueError("weights must be non-negative")
         if self.residual_scale < 0:
             raise ValueError("residual_scale must be non-negative")
+        if self.task_aligned_cycles <= 0:
+            raise ValueError("task_aligned_cycles must be positive")
+        if self.teacher_aux_weight < 0:
+            raise ValueError("teacher_aux_weight must be non-negative")
         validate_split_indices(TRAIN_INDICES, VALIDATION_INDICES)
 
 
@@ -171,10 +181,117 @@ def config_payload(config: ExperimentConfig) -> dict[str, object]:
         "mapper_path",
         "teacher_dir",
         "source_cache_dir",
+        "data_path",
     ):
         if payload[name] is not None:
             payload[name] = str(payload[name])
     return payload
+
+
+def bounded_development_references(
+    batches: Iterable[Sequence[object]],
+) -> tuple[str, ...]:
+    """Read exactly development rows 0-383, without requesting a prospective row."""
+
+    references: list[str] = []
+    for batch in batches:
+        remaining = FORBIDDEN_FINAL_START - len(references)
+        if remaining == 0:
+            break
+        if len(batch) > remaining:
+            raise ValueError("reference batch crosses the forbidden final boundary")
+        for value in batch:
+            reference = str(value).strip().upper()
+            if reference not in CHOICES:
+                raise ValueError(f"invalid OpenBookQA reference {reference!r}")
+            references.append(reference)
+        if len(references) == FORBIDDEN_FINAL_START:
+            break
+    if len(references) != FORBIDDEN_FINAL_START:
+        raise ValueError("expected exactly development references 0-383")
+    return tuple(references)
+
+
+def load_development_references(path: Path) -> tuple[str, ...]:
+    import pyarrow.parquet as pq
+
+    parquet = pq.ParquetFile(path)
+
+    def batches() -> Iterable[Sequence[object]]:
+        for batch in parquet.iter_batches(batch_size=64, columns=["reference"]):
+            yield batch.column("reference").to_pylist()
+
+    return bounded_development_references(batches())
+
+
+def choice_token_ids(tokenizer: Any) -> tuple[int, ...]:
+    ids = tuple(
+        int(tokens[0])
+        for choice in CHOICES
+        if len(tokens := tokenizer.encode(choice, add_special_tokens=False)) == 1
+    )
+    if len(ids) != len(CHOICES) or len(set(ids)) != len(ids):
+        raise ValueError("A/B/C/D must be unique single-token labels")
+    return ids
+
+
+def task_aligned_objective_loss(
+    *,
+    candidate_logits: Any,
+    correct_token_id: int,
+    teacher_logits: Any,
+    native_logits: Any,
+    teacher_aux_weight: float,
+    native_anchor_weight: float,
+) -> tuple[Any, dict[str, float]]:
+    """First-token full-vocabulary label CE plus four-step KL auxiliaries."""
+
+    import torch
+
+    target = torch.tensor([correct_token_id], device=candidate_logits.device)
+    label_ce = torch.nn.functional.cross_entropy(candidate_logits[:, 0, :].float(), target)
+    candidate_log_probs = torch.nn.functional.log_softmax(candidate_logits.float(), dim=-1)
+    teacher_kl = torch.nn.functional.kl_div(
+        candidate_log_probs,
+        torch.nn.functional.softmax(teacher_logits.float(), dim=-1),
+        reduction="batchmean",
+    )
+    native_kl = torch.nn.functional.kl_div(
+        candidate_log_probs,
+        torch.nn.functional.softmax(native_logits.float(), dim=-1),
+        reduction="batchmean",
+    )
+    loss = label_ce + teacher_aux_weight * teacher_kl + native_anchor_weight * native_kl
+    return loss, {
+        "loss": float(loss.detach().cpu()),
+        "correct_label_full_vocab_ce": float(label_ce.detach().cpu()),
+        "source_teacher_kl": float(teacher_kl.detach().cpu()),
+        "native_8b_anchor_kl": float(native_kl.detach().cpu()),
+    }
+
+
+def checkpoint_stop_reason(
+    *,
+    step: int,
+    correct: int,
+    invalid_outputs: int,
+    baseline_invalid_outputs: int,
+    ridge_teacher_kl: float,
+    residual_teacher_kl: float,
+) -> str | None:
+    """Apply the pre-registered 80-step task-aligned safety gates."""
+
+    values = (ridge_teacher_kl, residual_teacher_kl)
+    if not all(math.isfinite(value) for value in values):
+        return "nonfinite"
+    if invalid_outputs > baseline_invalid_outputs:
+        return "added_invalid_outputs"
+    if correct <= 54:
+        return "accuracy_at_or_below_54_of_64"
+    improvement = (ridge_teacher_kl - residual_teacher_kl) / max(ridge_teacher_kl, 1e-12)
+    if step % TASK_ALIGNED_CHECKPOINT_STEPS == 0 and correct < 57 and improvement < 0.05:
+        return "below_57_of_64_and_kl_improvement_under_5_percent"
+    return None
 
 
 def build_residual(
@@ -672,6 +789,102 @@ def _candidate_cache(
     )
 
 
+def _task_checkpoint_diagnostics(
+    *,
+    config: ExperimentConfig,
+    artifact: Any,
+    adapter: QwenRotaryAdapter,
+    residual: SameLayerLowRankKVResidual,
+    target_model: Any,
+    tokenizer: Any,
+    references: Sequence[str],
+    step: int,
+) -> dict[str, object]:
+    """Run the frozen 64-row gate without addressing any prospective row."""
+
+    import torch
+
+    correct = invalid = ridge_invalid = 0
+    ridge_kl_total = residual_kl_total = 0.0
+    with torch.no_grad():
+        for index in VALIDATION_INDICES:
+            source, ridge, native, boundary = _prepare_cache_sample(
+                config, artifact, adapter, index
+            )
+            candidate = _candidate_cache(source, ridge, residual, artifact, adapter)
+            teacher_logits, teacher_tokens = _load_teacher(config, index, config.device)
+            residual_logits = _forced_logits(
+                target_model, candidate, boundary, teacher_tokens, requires_grad=False
+            )
+            ridge_logits = _forced_logits(
+                target_model, ridge, boundary, teacher_tokens, requires_grad=False
+            )
+            native_logits = _forced_logits(
+                target_model, native, boundary, teacher_tokens, requires_grad=False
+            )
+            _, residual_terms = source_teacher_objective_loss(
+                candidate_logits=residual_logits.float(),
+                source_teacher_logits=teacher_logits.float(),
+                native_8b_logits=native_logits.float(),
+                native_8b_anchor_weight=0.0,
+            )
+            _, ridge_terms = source_teacher_objective_loss(
+                candidate_logits=ridge_logits.float(),
+                source_teacher_logits=teacher_logits.float(),
+                native_8b_logits=native_logits.float(),
+                native_8b_anchor_weight=0.0,
+            )
+            residual_kl_total += residual_terms["source_teacher_kl"]
+            ridge_kl_total += ridge_terms["source_teacher_kl"]
+            residual_text = tokenizer.decode(
+                _greedy_tokens(
+                    target_model,
+                    candidate,
+                    boundary,
+                    max_new_tokens=16,
+                    eos_token_id=tokenizer.eos_token_id,
+                ),
+                skip_special_tokens=True,
+            ).strip()
+            ridge_text = tokenizer.decode(
+                _greedy_tokens(
+                    target_model,
+                    ridge,
+                    boundary,
+                    max_new_tokens=16,
+                    eos_token_id=tokenizer.eos_token_id,
+                ),
+                skip_special_tokens=True,
+            ).strip()
+            prediction = _extract_choice(residual_text)
+            correct += int(prediction == references[index])
+            invalid += int(prediction is None)
+            ridge_invalid += int(_extract_choice(ridge_text) is None)
+    count = len(VALIDATION_INDICES)
+    ridge_kl = ridge_kl_total / count
+    residual_kl = residual_kl_total / count
+    reason = checkpoint_stop_reason(
+        step=step,
+        correct=correct,
+        invalid_outputs=invalid,
+        baseline_invalid_outputs=ridge_invalid,
+        ridge_teacher_kl=ridge_kl,
+        residual_teacher_kl=residual_kl,
+    )
+    return {
+        "step": step,
+        "correct": correct,
+        "count": count,
+        "invalid_outputs": invalid,
+        "baseline_invalid_outputs": ridge_invalid,
+        "ridge_source_teacher_kl": ridge_kl,
+        "residual_source_teacher_kl": residual_kl,
+        "teacher_kl_improvement_fraction": (ridge_kl - residual_kl)
+        / max(ridge_kl, 1e-12),
+        "stop_reason": reason,
+    }
+
+
 def train_and_evaluate(
     config: ExperimentConfig, *, objective: str = "teacher_kl"
 ) -> dict[str, object]:
@@ -679,9 +892,12 @@ def train_and_evaluate(
     import transformers
 
     config.validate()
-    if objective not in {"teacher_kl", "cache_reconstruction"}:
+    if objective not in {"teacher_kl", "cache_reconstruction", "task_aligned"}:
         raise ValueError(f"unsupported objective: {objective}")
-    uses_teacher = objective == "teacher_kl"
+    uses_teacher = objective in {"teacher_kl", "task_aligned"}
+    task_aligned = objective == "task_aligned"
+    if task_aligned and config.data_path is None:
+        raise ValueError("task-aligned training requires --data-path")
     _install_awq_transformers_compat()
     random.seed(config.seed)
     torch.manual_seed(config.seed)
@@ -713,6 +929,10 @@ def train_and_evaluate(
         trust_remote_code=True,
         local_files_only=True,
     ).tokenizer
+    references = (
+        load_development_references(config.data_path) if task_aligned else None
+    )
+    label_token_ids = choice_token_ids(tokenizer) if task_aligned else None
     target_model = model.language_model
     adapter = QwenRotaryAdapter(target_model)
     artifact_for_digest = load_mapper_artifact(config.mapper_path, device="cpu")
@@ -735,9 +955,14 @@ def train_and_evaluate(
     optimizer = torch.optim.AdamW(
         residual.parameters(), lr=config.lr, weight_decay=config.weight_decay
     )
+    training_steps = (
+        config.task_aligned_cycles * TASK_ALIGNED_CYCLE_STEPS
+        if task_aligned
+        else config.steps
+    )
     training_config = {
         **residual_spec(),
-        "steps": config.steps,
+        "steps": training_steps,
         "rollout_steps": config.rollout_steps,
         "lr": config.lr,
         "min_lr": config.min_lr,
@@ -749,6 +974,14 @@ def train_and_evaluate(
         "residual_input_dim": residual_input_dim,
         "seed": config.seed,
         "objective": objective,
+        "task_aligned_cycles": config.task_aligned_cycles,
+        "teacher_aux_weight": config.teacher_aux_weight,
+        "checkpoint_policy": (
+            "every_80_steps: stop <=54/64, added invalid outputs, nonfinite, or "
+            "<57/64 with <5% teacher-KL improvement"
+            if task_aligned
+            else None
+        ),
     }
     sample_manifest = {
         "train": list(TRAIN_INDICES),
@@ -781,7 +1014,11 @@ def train_and_evaluate(
     metrics_path = config.output_dir / "training.jsonl"
     if metrics_path.exists():
         metrics_path.unlink()
-    for step in range(1, config.steps + 1):
+    for step in range(1, training_steps + 1):
+        cycle = (step - 1) // len(order)
+        if task_aligned and (step - 1) % len(order) == 0:
+            order = list(TRAIN_INDICES)
+            random.Random(config.seed + cycle).shuffle(order)
         index = order[(step - 1) % len(order)]
         source, ridge, native, boundary = _prepare_cache_sample(
             config, artifact, adapter, index
@@ -804,18 +1041,33 @@ def train_and_evaluate(
                 teacher_tokens,
                 requires_grad=False,
             )
-            loss, terms = source_teacher_objective_loss(
-                candidate_logits=candidate_logits.float(),
-                source_teacher_logits=teacher_logits.float(),
-                native_8b_logits=native_logits.float(),
-                native_8b_anchor_weight=config.native_anchor_weight,
-            )
+            if task_aligned:
+                assert references is not None and label_token_ids is not None
+                loss, terms = task_aligned_objective_loss(
+                    candidate_logits=candidate_logits,
+                    correct_token_id=label_token_ids[CHOICES.index(references[index])],
+                    teacher_logits=teacher_logits,
+                    native_logits=native_logits,
+                    teacher_aux_weight=config.teacher_aux_weight,
+                    native_anchor_weight=config.native_anchor_weight,
+                )
+            else:
+                loss, terms = source_teacher_objective_loss(
+                    candidate_logits=candidate_logits.float(),
+                    source_teacher_logits=teacher_logits.float(),
+                    native_8b_logits=native_logits.float(),
+                    native_8b_anchor_weight=config.native_anchor_weight,
+                )
         else:
             loss, terms = cache_reconstruction_loss(candidate, native)
+        if not bool(torch.isfinite(loss).item()):
+            raise FloatingPointError(f"nonfinite task loss at step {step}")
         loss.backward()
         gradient_norm = float(
             torch.nn.utils.clip_grad_norm_(residual.parameters(), 1.0).item()
         )
+        if not math.isfinite(gradient_norm):
+            raise FloatingPointError(f"nonfinite gradient norm at step {step}")
         learning_rate = _lr(step, config)
         for group in optimizer.param_groups:
             group["lr"] = learning_rate
@@ -832,10 +1084,50 @@ def train_and_evaluate(
         if uses_teacher:
             del candidate_logits, native_logits, teacher_logits, teacher_tokens
         torch.cuda.empty_cache()
-        if step % 5 == 0 or step == config.steps:
+        if task_aligned and step % TASK_ALIGNED_CHECKPOINT_STEPS == 0:
+            assert references is not None
+            save_checkpoint(
+                config.output_dir / f"checkpoint-{step:04d}.pt",
+                torch=torch,
+                residual=residual,
+                optimizer=optimizer,
+                step=step,
+                base_mode="ridge",
+                feature_mode=FEATURE_MODE,
+                mapper_path=str(config.mapper_path),
+                mapper_digest=mapper_digest,
+                source_device="frozen_teacher_artifacts",
+                target_device=config.device,
+                training_config=training_config,
+                objective=objective,
+                source_teacher_pin=SOURCE_PIN,
+                target_decoder_pin=TARGET_PIN,
+                native_8b_anchor_weight=config.native_anchor_weight,
+            )
+            diagnostic = _task_checkpoint_diagnostics(
+                config=config,
+                artifact=artifact,
+                adapter=adapter,
+                residual=residual,
+                target_model=target_model,
+                tokenizer=tokenizer,
+                references=references,
+                step=step,
+            )
+            atomic_json(
+                config.output_dir / f"checkpoint-{step:04d}-diagnostics.json",
+                diagnostic,
+            )
+            if diagnostic["stop_reason"] is not None:
+                atomic_json(
+                    config.output_dir / "early-stop.json",
+                    {"status": "stopped", **diagnostic},
+                )
+                raise RuntimeError(f"task-aligned early stop: {diagnostic['stop_reason']}")
+        if step % 5 == 0 or step == training_steps:
             progress(
                 8 + int(52 * step / config.steps),
-                f"trained residual step {step}/{config.steps}",
+                f"trained residual step {step}/{training_steps}",
                 loss=row["loss"],
             )
 
@@ -845,7 +1137,7 @@ def train_and_evaluate(
         torch=torch,
         residual=residual,
         optimizer=optimizer,
-        step=config.steps,
+        step=training_steps,
         base_mode="ridge",
         feature_mode=FEATURE_MODE,
         mapper_path=str(config.mapper_path),
@@ -1038,7 +1330,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "phase",
-        choices=("capture-teacher", "train-eval", "train-reconstruction-eval"),
+        choices=(
+            "capture-teacher",
+            "train-eval",
+            "train-reconstruction-eval",
+            "train-task-aligned-eval",
+        ),
     )
     parser.add_argument("--campaign-root", type=Path, default=root)
     parser.add_argument(
@@ -1075,6 +1372,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--residual-scale", type=float, default=0.3)
     parser.add_argument("--seed", type=int, default=20260830)
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument(
+        "--data-path",
+        type=Path,
+        default=None,
+        help="Pinned OpenBookQA parquet. Required only by train-task-aligned-eval.",
+    )
+    parser.add_argument("--task-aligned-cycles", type=int, default=1)
+    parser.add_argument("--teacher-aux-weight", type=float, default=0.1)
     return parser.parse_args(argv)
 
 
@@ -1096,12 +1401,17 @@ def main(argv: Sequence[str] | None = None) -> None:
         residual_scale=args.residual_scale,
         seed=args.seed,
         device=args.device,
+        data_path=args.data_path,
+        task_aligned_cycles=args.task_aligned_cycles,
+        teacher_aux_weight=args.teacher_aux_weight,
     )
     config.validate()
     if args.phase == "capture-teacher":
         capture_teacher(config)
     elif args.phase == "train-reconstruction-eval":
         train_and_evaluate(config, objective="cache_reconstruction")
+    elif args.phase == "train-task-aligned-eval":
+        train_and_evaluate(config, objective="task_aligned")
     else:
         train_and_evaluate(config)
 
