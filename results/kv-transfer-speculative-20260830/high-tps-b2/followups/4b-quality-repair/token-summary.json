@@ -20,6 +20,36 @@
         "median": 0.0,
         "min": 0
       },
+      "long_context_latency_smoke": {
+        "artifact": {
+          "bytes": 13751,
+          "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/token-latency-smoke/repair-0.json",
+          "sha256": "0ef89c1215c43b1b354171901f9d9ae61df3a2e34be6a8052366a464d1f03c6a"
+        },
+        "generated_tokens": 256,
+        "mapped": {
+          "accepted": 240,
+          "effective_tps": 38.49908091344034,
+          "mapped_verifier_acceptance": 0.975609756097561,
+          "proposed": 246,
+          "total_latency_ms": 6649.509388953447,
+          "ttft_ms": 312.5475540291518
+        },
+        "native_32b_bf16": {
+          "effective_tps": 23.294407205960667,
+          "total_latency_ms": 10989.762381010223,
+          "ttft_ms": 1141.56386902323
+        },
+        "native_32b_over_mapped_total_latency_ratio": 1.6527177778359192,
+        "native_32b_over_mapped_ttft_ratio": 3.6524485772067647,
+        "native_4b": {
+          "effective_tps": 51.626224863023516,
+          "total_latency_ms": 4958.72012100881,
+          "ttft_ms": 212.62992295669392
+        },
+        "native_4b_over_mapped_total_latency_ratio": 0.7457272154914955,
+        "prompt_count": 1
+      },
       "overall": {
         "mapped_32b_fp8": {
           "accuracy": 0.609375,
@@ -123,6 +153,36 @@
         "mean": 7.7578125,
         "median": 8.0,
         "min": 4
+      },
+      "long_context_latency_smoke": {
+        "artifact": {
+          "bytes": 13941,
+          "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/token-latency-smoke/repair-8.json",
+          "sha256": "30b699ddd5bfc6919ff1896c641e19ec873eaa3cd1417c4cb768215170e1a088"
+        },
+        "generated_tokens": 256,
+        "mapped": {
+          "accepted": 227,
+          "effective_tps": 30.161157327944675,
+          "mapped_verifier_acceptance": 0.8136200716845878,
+          "proposed": 279,
+          "total_latency_ms": 8487.737960997038,
+          "ttft_ms": 626.9601000240073
+        },
+        "native_32b_bf16": {
+          "effective_tps": 23.56144287494456,
+          "total_latency_ms": 10865.208950010128,
+          "ttft_ms": 1140.188143006526
+        },
+        "native_32b_over_mapped_total_latency_ratio": 1.2801065489931565,
+        "native_32b_over_mapped_ttft_ratio": 1.8185976156423134,
+        "native_4b": {
+          "effective_tps": 52.359553873816786,
+          "total_latency_ms": 4889.270076993853,
+          "ttft_ms": 212.9919589497149
+        },
+        "native_4b_over_mapped_total_latency_ratio": 0.5760392344180616,
+        "prompt_count": 1
       },
       "overall": {
         "mapped_32b_fp8": {
@@ -228,6 +288,36 @@
         "median": 14.0,
         "min": 4
       },
+      "long_context_latency_smoke": {
+        "artifact": {
+          "bytes": 13575,
+          "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/token-latency-smoke/repair-16.json",
+          "sha256": "6b79e87765a3a9cf7fa42e201c9cc7e2fdbad67527a89f879790e549f4bac14f"
+        },
+        "generated_tokens": 256,
+        "mapped": {
+          "accepted": 167,
+          "effective_tps": 15.63474965964987,
+          "mapped_verifier_acceptance": 0.4326424870466321,
+          "proposed": 386,
+          "total_latency_ms": 16373.783115996048,
+          "ttft_ms": 631.6706219804473
+        },
+        "native_32b_bf16": {
+          "effective_tps": 23.323545021784454,
+          "total_latency_ms": 10976.033007027581,
+          "ttft_ms": 1139.0869949827902
+        },
+        "native_32b_over_mapped_total_latency_ratio": 0.6703419075036336,
+        "native_32b_over_mapped_ttft_ratio": 1.8032926581443096,
+        "native_4b": {
+          "effective_tps": 51.06084883180469,
+          "total_latency_ms": 5013.6260139988735,
+          "ttft_ms": 212.6616970053874
+        },
+        "native_4b_over_mapped_total_latency_ratio": 0.3061983891249243,
+        "prompt_count": 1
+      },
       "overall": {
         "mapped_32b_fp8": {
           "accuracy": 0.6796875,
@@ -332,6 +422,36 @@
         "median": 14.0,
         "min": 4
       },
+      "long_context_latency_smoke": {
+        "artifact": {
+          "bytes": 12643,
+          "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/token-latency-smoke/repair-32.json",
+          "sha256": "0721b472f125cd6f342c8faaf291cb4e4f9a6e51f2b95a07641de3c6d48aaa8e"
+        },
+        "generated_tokens": 256,
+        "mapped": {
+          "accepted": 243,
+          "effective_tps": 35.558507800837965,
+          "mapped_verifier_acceptance": 0.9101123595505618,
+          "proposed": 267,
+          "total_latency_ms": 7199.402219965123,
+          "ttft_ms": 632.1747180190869
+        },
+        "native_32b_bf16": {
+          "effective_tps": 23.321967179488997,
+          "total_latency_ms": 10976.775588002056,
+          "ttft_ms": 1138.2065449724905
+        },
+        "native_32b_over_mapped_total_latency_ratio": 1.5246787514610112,
+        "native_32b_over_mapped_ttft_ratio": 1.8004619807306583,
+        "native_4b": {
+          "effective_tps": 51.54472796540946,
+          "total_latency_ms": 4966.560308006592,
+          "ttft_ms": 212.99294102936983
+        },
+        "native_4b_over_mapped_total_latency_ratio": 0.6898573181858775,
+        "prompt_count": 1
+      },
       "overall": {
         "mapped_32b_fp8": {
           "accuracy": 0.6953125,
@@ -435,6 +555,36 @@
         "mean": 29.5234375,
         "median": 14.0,
         "min": 4
+      },
+      "long_context_latency_smoke": {
+        "artifact": {
+          "bytes": 13377,
+          "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/token-latency-smoke/repair-64.json",
+          "sha256": "cc9830c70e4ceb5d0874a9ba21a4b9b54a038f7c026a10c604c2a66be2b4f676"
+        },
+        "generated_tokens": 256,
+        "mapped": {
+          "accepted": 224,
+          "effective_tps": 24.909796755876677,
+          "mapped_verifier_acceptance": 0.6787878787878788,
+          "proposed": 330,
+          "total_latency_ms": 10277.081042004284,
+          "ttft_ms": 631.8256160011515
+        },
+        "native_32b_bf16": {
+          "effective_tps": 23.669846482344884,
+          "total_latency_ms": 10815.448262030259,
+          "ttft_ms": 1132.942392025143
+        },
+        "native_32b_over_mapped_total_latency_ratio": 1.052385226683099,
+        "native_32b_over_mapped_ttft_ratio": 1.7931251334752438,
+        "native_4b": {
+          "effective_tps": 51.49834813038941,
+          "total_latency_ms": 4971.033232985064,
+          "ttft_ms": 212.96466700732708
+        },
+        "native_4b_over_mapped_total_latency_ratio": 0.4837008886733067,
+        "prompt_count": 1
       },
       "overall": {
         "mapped_32b_fp8": {

@@ -77,6 +77,62 @@ def paired(rows: list[dict], reference: str) -> dict:
     }
 
 
+def latency_summary(width: int) -> dict:
+    path = HERE / "token-latency-smoke" / f"repair-{width}.json"
+    payload = load(path)
+    rows = {row["arm"]: row for row in payload["results"]}
+    expected = {
+        "mapped_cache_approximate_speculative",
+        "native_draft_greedy",
+        "native_target_greedy",
+    }
+    if set(rows) != expected:
+        raise ValueError(f"unexpected latency arms at width {width}")
+    if int(payload["repair_suffix_tokens"]) != width:
+        raise ValueError(f"latency repair width mismatch at {width}")
+    mapped = rows["mapped_cache_approximate_speculative"]
+    native_4b = rows["native_draft_greedy"]
+    native_32b = rows["native_target_greedy"]
+    return {
+        "artifact": {
+            "path": str(path.relative_to(HERE.parents[4])),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "bytes": path.stat().st_size,
+        },
+        "prompt_count": 1,
+        "generated_tokens": len(mapped["token_ids"]),
+        "mapped": {
+            "ttft_ms": float(mapped["ttft_ms"]),
+            "total_latency_ms": float(mapped["total_latency_ms"]),
+            "effective_tps": float(mapped["committed_tokens_per_second"]),
+            "accepted": int(mapped["draft_accepted"]),
+            "proposed": int(mapped["draft_proposed"]),
+            "mapped_verifier_acceptance": int(mapped["draft_accepted"])
+            / int(mapped["draft_proposed"]),
+        },
+        "native_4b": {
+            "ttft_ms": float(native_4b["ttft_ms"]),
+            "total_latency_ms": float(native_4b["total_latency_ms"]),
+            "effective_tps": float(native_4b["committed_tokens_per_second"]),
+        },
+        "native_32b_bf16": {
+            "ttft_ms": float(native_32b["ttft_ms"]),
+            "total_latency_ms": float(native_32b["total_latency_ms"]),
+            "effective_tps": float(native_32b["committed_tokens_per_second"]),
+        },
+        "native_32b_over_mapped_total_latency_ratio": float(
+            native_32b["total_latency_ms"]
+        )
+        / float(mapped["total_latency_ms"]),
+        "native_32b_over_mapped_ttft_ratio": float(native_32b["ttft_ms"])
+        / float(mapped["ttft_ms"]),
+        "native_4b_over_mapped_total_latency_ratio": float(
+            native_4b["total_latency_ms"]
+        )
+        / float(mapped["total_latency_ms"]),
+    }
+
+
 def main() -> None:
     payloads = [(width, path_for(width), load(path_for(width))) for width in WIDTHS]
     case_ids = [row["exact_id"] for row in payloads[0][2]["rows"]]
@@ -120,6 +176,7 @@ def main() -> None:
                     "mapped_minus_native_4b": paired(rows, "native_8b"),
                     "mapped_minus_native_32b": paired(rows, "native_32b_fp8"),
                 },
+                "long_context_latency_smoke": latency_summary(width),
             }
         )
     point_passes = [row for row in results if row["overall"]["mapped_32b_fp8"]["accuracy"] >= row["overall"]["native_8b"]["accuracy"]]
