@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Hold a configurable CUDA allocation on two GPUs for one campaign process group.
 
-This helper intentionally imports only the Python standard library.  It uses the
-CUDA driver API directly so the lease defaults to one byte per GPU plus CUDA's
-unavoidable context overhead, rather than importing Torch or loading a model.
+This helper intentionally imports only the Python standard library. It uses the
+CUDA driver API directly and can hand a material loading reservation back to the
+campaign without dropping its PID or primary CUDA contexts.
 """
 
 from __future__ import annotations
@@ -59,6 +59,23 @@ class OwnershipSnapshot:
             for gpu_uuid, pid in self.compute
             if pid == lease_pid and gpu_uuid in uuid_to_index
         )
+
+    def same_pgid_compute_pids(self, owner_pgid: int, lease_pid: int) -> tuple[int, ...]:
+        owned: set[int] = set()
+        for _gpu_uuid, pid in self.compute:
+            if pid == lease_pid:
+                continue
+            try:
+                process_pgid = os.getpgid(pid)
+            except ProcessLookupError as exc:
+                raise LeaseViolation(
+                    f"compute PID {pid} disappeared during PGID ownership lookup"
+                ) from exc
+            except OSError as exc:
+                raise LeaseViolation(f"cannot determine PGID for compute PID {pid}: {exc}") from exc
+            if process_pgid == owner_pgid:
+                owned.add(pid)
+        return tuple(sorted(owned))
 
 
 def _csv_rows(output: str, expected_columns: int, label: str) -> list[tuple[str, ...]]:
@@ -259,6 +276,23 @@ class CudaDriver:
             self.cu_mem_free(allocation)
         self.cu_primary_release(device)
 
+    def replace_allocation(
+        self, lease: tuple[int, int, int], allocation_bytes: int
+    ) -> tuple[int, int, int]:
+        device, context, old_allocation = lease
+        replacement = ctypes.c_uint64()
+        self._check(self.cu_ctx_set_current(ctypes.c_void_p(context)), "cuCtxSetCurrent")
+        self._check(
+            self.cu_mem_alloc(ctypes.byref(replacement), allocation_bytes),
+            f"cuMemAlloc({device}, {allocation_bytes} bytes)",
+        )
+        try:
+            self._check(self.cu_mem_free(old_allocation), f"cuMemFree({device})")
+        except BaseException:
+            self.cu_mem_free(replacement.value)
+            raise
+        return device, context, replacement.value
+
 
 class DualGpuLease:
     def __init__(
@@ -268,6 +302,7 @@ class DualGpuLease:
         self.devices = tuple(devices)
         self.allocation_bytes = allocation_bytes
         self.leases: list[tuple[int, int, int]] = []
+        self.shrunk = False
 
     def acquire(self, after_each: Callable[[], None]) -> None:
         self.driver.initialize()
@@ -286,6 +321,69 @@ class DualGpuLease:
                 self.driver.release(lease)
             except Exception as exc:  # best effort during signal/exception cleanup
                 print(f"warning: CUDA lease cleanup failed: {exc}", file=sys.stderr)
+
+    def shrink_to_one_byte(self) -> bool:
+        """Replace each reservation once while retaining contexts and this process."""
+        if self.shrunk or self.allocation_bytes == 1:
+            self.shrunk = True
+            return False
+        replacements: list[tuple[int, int, int]] = []
+        for index, old_lease in enumerate(self.leases):
+            replacement = self.driver.replace_allocation(old_lease, 1)
+            replacements.append(replacement)
+            self.leases[index] = replacement
+        self.allocation_bytes = 1
+        self.shrunk = True
+        return True
+
+
+@dataclass
+class HandoffState:
+    initial_bytes_per_gpu: int
+    current_bytes_per_gpu: int
+    handoff_at_utc: str | None = None
+    same_pgid_worker_pids: tuple[int, ...] = ()
+
+    def observe(
+        self,
+        snapshot: OwnershipSnapshot,
+        *,
+        owner_pgid: int,
+        lease_pid: int,
+        lease: DualGpuLease,
+    ) -> bool:
+        workers = snapshot.same_pgid_compute_pids(owner_pgid, lease_pid)
+        if not workers or self.handoff_at_utc is not None:
+            return False
+        lease.shrink_to_one_byte()
+        self.current_bytes_per_gpu = 1
+        self.handoff_at_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self.same_pgid_worker_pids = workers
+        return True
+
+
+def readiness_payload(
+    *,
+    devices: tuple[int, ...],
+    owner_pgid: int,
+    parent_pid: int,
+    lease_pid: int,
+    snapshot: OwnershipSnapshot,
+    state: HandoffState,
+    ready_at_utc: str,
+) -> dict[str, object]:
+    return {
+        "devices": list(devices),
+        "owner_pgid": owner_pgid,
+        "parent_pid": parent_pid,
+        "pid": lease_pid,
+        "allocation_initial_bytes_per_gpu": state.initial_bytes_per_gpu,
+        "allocation_current_bytes_per_gpu": state.current_bytes_per_gpu,
+        "handoff_at_utc": state.handoff_at_utc,
+        "same_pgid_worker_pids": list(state.same_pgid_worker_pids),
+        "observed_scheduler_pids": list(snapshot.scheduler_pids),
+        "ready_at_utc": ready_at_utc,
+    }
 
 
 def atomic_write_json(path: Path, payload: dict[str, object]) -> None:
@@ -412,6 +510,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         check(require_lease=False)
         lease = DualGpuLease(CudaDriver(), devices, args.allocation_bytes)
         lease.acquire(lambda: check(require_lease=False))
+        handoff = HandoffState(args.allocation_bytes, args.allocation_bytes)
 
         deadline = time.monotonic() + args.visibility_timeout_seconds
         while True:
@@ -423,20 +522,32 @@ def main(argv: Sequence[str] | None = None) -> int:
                     raise
                 time.sleep(min(args.poll_seconds, 0.1))
 
-        atomic_write_json(
-            args.ready_file,
-            {
-                "devices": list(devices),
-                "owner_pgid": actual_pgid,
-                "parent_pid": actual_parent,
-                "pid": os.getpid(),
-                "allocation_bytes_per_gpu": args.allocation_bytes,
-                "observed_scheduler_pids": list(ready_snapshot.scheduler_pids),
-                "ready_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            },
-        )
+        ready_at_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+        def publish(snapshot: OwnershipSnapshot) -> None:
+            atomic_write_json(
+                args.ready_file,
+                readiness_payload(
+                    devices=devices,
+                    owner_pgid=actual_pgid,
+                    parent_pid=actual_parent,
+                    lease_pid=os.getpid(),
+                    snapshot=snapshot,
+                    state=handoff,
+                    ready_at_utc=ready_at_utc,
+                ),
+            )
+
+        publish(ready_snapshot)
         while not stop:
-            check(require_lease=True)
+            current_snapshot = check(require_lease=True)
+            if handoff.observe(
+                current_snapshot,
+                owner_pgid=actual_pgid,
+                lease_pid=os.getpid(),
+                lease=lease,
+            ):
+                publish(current_snapshot)
             time.sleep(args.poll_seconds)
         return 0
     except LeaseViolation as exc:

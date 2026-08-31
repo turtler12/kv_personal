@@ -131,7 +131,7 @@ start_gpu_lease() {
     echo "GPU lease exited while publishing readiness" >&2
     return 70
   }
-  progress "16-GiB CUDA reservation is visible on both H100s in audio PGID $owner_pgid"
+  progress "16-GiB CUDA loading reservation is visible on both H100s; helper will retain its PID and contexts but shrink to one byte per GPU when same-PGID CUDA work appears"
 }
 
 validate_leased_quiet_window() {

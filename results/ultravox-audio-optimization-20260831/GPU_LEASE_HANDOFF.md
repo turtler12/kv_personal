@@ -34,7 +34,12 @@ do not share the audio campaign's lock protocol.
    showed that the independent scheduler ignored a low-memory lease after 90
    seconds, so waiting did not improve safety and left the GPUs looking idle. The
    lease's one-second witness and outer three-second guard run throughout the
-   entire campaign and still stop only audio work on any later collision.
+   entire campaign and still stop only audio work on any later collision. On the
+   helper's first ownership probe that sees any additional CUDA PID in the audio
+   PGID, it allocates a one-byte replacement on each GPU and frees each 16-GiB
+   allocation. The helper PID, retained primary contexts, readiness file, and both
+   fail-closed ownership witnesses remain live. This prevents the helper reservation
+   from combining with balanced BF16 70B placement at roughly 70 GiB per GPU.
 5. Treat the lease PID and later campaign CUDA PIDs as owned only when their live
    PGID equals the audio driver's PGID. An exact `bash -s` scheduler is observed
    and recorded but neither blocks the lease nor terminates active audio work. If
@@ -52,10 +57,14 @@ do not share the audio campaign's lock protocol.
 
 The helper defaults to one application byte per GPU. This campaign explicitly
 requests 16 GiB per 80 GiB H100 so cooperative launchers see a material reservation
-during the long CPU-side teacher load, while leaving about 64 GiB per device for
-the balanced AWQ teacher. Readiness records the configured byte count. CUDA context
-and driver metadata still consume implementation-dependent memory, but this avoids Torch,
-Transformers, model weights, and tensor pools.
+during CPU-side loading. The patched BF16 70B model is about 140 GB and balanced
+placement can approach 70 GB per device, so the reservation is not retained after
+campaign CUDA work becomes visible. Readiness atomically records the initial and
+current bytes per GPU, handoff UTC time, and triggering same-PGID worker PID(s).
+Before handoff the time is null, the worker list is empty, and both byte counts are
+16 GiB. After the one-time handoff current bytes is 1. CUDA context and driver
+metadata still consume implementation-dependent memory, but the helper PID and
+primary contexts remain stable without Torch, Transformers, model weights, or pools.
 
 ## Exact deployment integration
 
@@ -101,11 +110,12 @@ and the outer guard.
 
 `test_gpu_dual_lease.py` is CPU-only. It covers strict CSV parsing, same-PGID versus
 foreign ownership, parked-scheduler tolerance and recording, exact two-GPU coverage,
-the one-byte default and configured allocation propagation, reverse cleanup after
-full and partial acquisition, atomic readiness,
-first-witness contention markers, shell syntax, immediate-start ordering, same-process-
-group launch, and the prohibition on signaling a foreign PID. It does not invoke
-`nvidia-smi`, load `libcuda`, or initialize CUDA.
+the one-byte default and configured allocation propagation, one-time shrink only
+after an additional same-PGID CUDA PID, handoff readiness metadata, foreign-PID
+fail-closed behavior, reverse cleanup after full and partial acquisition, atomic
+readiness, first-witness contention markers, shell syntax, immediate-start ordering,
+same-process-group launch, and the prohibition on signaling a foreign PID. It does
+not invoke `nvidia-smi`, load `libcuda`, or initialize CUDA.
 
 ## Residual risks and deliberate fail-closed behavior
 
@@ -114,6 +124,10 @@ group launch, and the prohibition on signaling a foreign PID. It does not invoke
   few instructions between them. Checks run before acquisition, after each GPU,
   and before readiness. Such a race produces no accepted campaign work, releases
   only the lease, marks contention, and never signals the foreign job.
+- Shrinking also replaces the two allocations sequentially. The one-byte allocation
+  is created before its 16-GiB predecessor is freed, preserving CUDA visibility and
+  the primary context. Any CUDA API error aborts audio work rather than claiming a
+  successful handoff, and normal cleanup releases whichever allocations remain.
 - A scheduler that ignores visible compute owners can still launch after the lease.
   The scheduler process alone remains harmless; once its foreign CUDA PID becomes
   visible, both audio witnesses abort only the audio group. The one-second and

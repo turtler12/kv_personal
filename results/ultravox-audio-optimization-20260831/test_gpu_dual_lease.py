@@ -39,6 +39,12 @@ class FakeCudaDriver:
     def release(self, lease: tuple[int, int, int]) -> None:
         self.events.append(("release", lease[0]))
 
+    def replace_allocation(
+        self, lease: tuple[int, int, int], allocation_bytes: int
+    ) -> tuple[int, int, int]:
+        self.events.append(("replace", lease[0], allocation_bytes))
+        return lease[0], lease[1], lease[2] + 100
+
 
 class LeaseHelperTests(unittest.TestCase):
     def test_parses_gpu_and_compute_inventory(self) -> None:
@@ -147,6 +153,71 @@ class LeaseHelperTests(unittest.TestCase):
         lease.close()
         self.assertIn(("acquire", 0, 4096), driver.events)
         self.assertIn(("acquire", 1, 4096), driver.events)
+
+    def test_same_pgid_worker_shrinks_reservation_exactly_once(self) -> None:
+        driver = FakeCudaDriver()
+        lease = lease_module.DualGpuLease(driver, (0, 1), allocation_bytes=4096)
+        lease.acquire(lambda: None)
+        state = lease_module.HandoffState(4096, 4096)
+        snapshot = lease_module.OwnershipSnapshot(
+            {0: "a", 1: "b"}, (("a", 17), ("b", 17), ("a", 23), ("b", 23)), ()
+        )
+        with mock.patch.object(os, "getpgid", return_value=5):
+            self.assertTrue(
+                state.observe(snapshot, owner_pgid=5, lease_pid=17, lease=lease)
+            )
+            self.assertFalse(
+                state.observe(snapshot, owner_pgid=5, lease_pid=17, lease=lease)
+            )
+        self.assertEqual(
+            [event for event in driver.events if isinstance(event, tuple) and event[0] == "replace"],
+            [("replace", 0, 1), ("replace", 1, 1)],
+        )
+        self.assertEqual(state.current_bytes_per_gpu, 1)
+        self.assertEqual(state.same_pgid_worker_pids, (23,))
+        self.assertIsNotNone(state.handoff_at_utc)
+
+    def test_no_shrink_without_additional_same_pgid_worker(self) -> None:
+        driver = FakeCudaDriver()
+        lease = lease_module.DualGpuLease(driver, (0, 1), allocation_bytes=4096)
+        lease.acquire(lambda: None)
+        state = lease_module.HandoffState(4096, 4096)
+        only_helper = lease_module.OwnershipSnapshot(
+            {0: "a", 1: "b"}, (("a", 17), ("b", 17)), ()
+        )
+        self.assertFalse(state.observe(only_helper, owner_pgid=5, lease_pid=17, lease=lease))
+        self.assertFalse(any(event[0] == "replace" for event in driver.events if isinstance(event, tuple)))
+        self.assertEqual(state.current_bytes_per_gpu, 4096)
+
+    def test_handoff_readiness_metadata_records_initial_current_time_and_workers(self) -> None:
+        state = lease_module.HandoffState(4096, 1, "2026-08-31T10:00:00Z", (23, 29))
+        payload = lease_module.readiness_payload(
+            devices=(0, 1),
+            owner_pgid=5,
+            parent_pid=11,
+            lease_pid=17,
+            snapshot=lease_module.OwnershipSnapshot({0: "a", 1: "b"}, (), (41,)),
+            state=state,
+            ready_at_utc="2026-08-31T09:59:00Z",
+        )
+        self.assertEqual(payload["allocation_initial_bytes_per_gpu"], 4096)
+        self.assertEqual(payload["allocation_current_bytes_per_gpu"], 1)
+        self.assertEqual(payload["handoff_at_utc"], "2026-08-31T10:00:00Z")
+        self.assertEqual(payload["same_pgid_worker_pids"], [23, 29])
+
+    def test_foreign_pid_still_fails_closed_before_handoff(self) -> None:
+        snapshot = lease_module.OwnershipSnapshot(
+            {0: "a", 1: "b"}, (("a", 17), ("b", 17), ("a", 23), ("b", 29)), ()
+        )
+        with mock.patch.object(os, "getpgid", side_effect=lambda pid: {17: 5, 23: 5, 29: 6}[pid]):
+            with self.assertRaisesRegex(lease_module.LeaseViolation, "foreign compute"):
+                lease_module.validate_snapshot(
+                    snapshot,
+                    devices=(0, 1),
+                    owner_pgid=5,
+                    lease_pid=17,
+                    require_lease=True,
+                )
 
     def test_cli_allocation_default_remains_one_byte(self) -> None:
         parser = lease_module.build_parser()
@@ -300,7 +371,8 @@ class CampaignStaticSafetyTests(unittest.TestCase):
         self.assertIn("allocation), allocation_bytes", self.helper)
         self.assertIn("--allocation-bytes", self.driver)
         self.assertIn("16 * 1024 * 1024 * 1024", self.driver)
-        self.assertIn('"allocation_bytes_per_gpu": args.allocation_bytes', self.helper)
+        self.assertIn('"allocation_initial_bytes_per_gpu": state.initial_bytes_per_gpu', self.helper)
+        self.assertIn('"allocation_current_bytes_per_gpu": state.current_bytes_per_gpu', self.helper)
         for forbidden in ("import torch", "import transformers", "import numpy"):
             self.assertNotIn(forbidden, self.helper)
 
