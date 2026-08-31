@@ -30,12 +30,29 @@ external_scheduler_pids() {
   pgrep -f '^bash -s$' 2>/dev/null | sort -u || true
 }
 
-progress "waiting for exclusive access to both H100s and for unrelated schedulers to finish"
-while [[ -n "$(compute_pids)" || -n "$(external_scheduler_pids)" ]]; do
-  echo "$(date -u +%FT%TZ) queued behind compute PIDs: $(compute_pids | tr '\n' ' '); schedulers: $(external_scheduler_pids | tr '\n' ' ')"
-  nvidia-smi --query-gpu=index,memory.free,memory.used --format=csv,noheader
-  sleep 60
-done
+wait_for_exclusive_gpus() {
+  local quiet_checks=0
+  local required_quiet_checks=4
+
+  progress "waiting for a sustained exclusive-access window on both H100s"
+  while (( quiet_checks < required_quiet_checks )); do
+    local compute schedulers
+    compute="$(compute_pids)"
+    schedulers="$(external_scheduler_pids)"
+    if [[ -z "$compute" && -z "$schedulers" ]]; then
+      quiet_checks=$((quiet_checks + 1))
+      echo "$(date -u +%FT%TZ) exclusive-access quiet check ${quiet_checks}/${required_quiet_checks}"
+    else
+      quiet_checks=0
+      echo "$(date -u +%FT%TZ) queued behind compute PIDs: $(tr '\n' ' ' <<< "$compute"); schedulers: $(tr '\n' ' ' <<< "$schedulers")"
+      nvidia-smi --query-gpu=index,memory.free,memory.used --format=csv,noheader
+    fi
+    (( quiet_checks == required_quiet_checks )) || sleep 30
+  done
+  progress "exclusive H100 window confirmed after four consecutive quiet checks"
+}
+
+wait_for_exclusive_gpus
 
 cd "$REPO/research/kv-transfer"
 export PYTHONPATH="$REPO/research"
