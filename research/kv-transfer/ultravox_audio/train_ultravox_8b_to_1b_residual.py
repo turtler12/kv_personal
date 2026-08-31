@@ -18,15 +18,28 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
+from router.research.real_kv_transfer.ultravox_pairs import (
+    PAIR_V05,
+    default_capture_root,
+    default_model_path,
+    select_pair,
+    validate_cache_tensor_geometry,
+    validate_capture_metadata,
+    validate_local_model_pin,
+    validate_runtime_geometry,
+)
+
 TRAIN_INDICES = tuple(range(0, 320))
 VALIDATION_INDICES = tuple(range(320, 384))
 FIRST_FORBIDDEN_INDEX = 384
 CHOICES = ("A", "B", "C", "D")
 OBJECTIVES = ("choice_ce", "full_vocab_ce", "choice_nonchoice_margin")
-SOURCE_ID = "fixie-ai/ultravox-v0_5-llama-3_1-8b"
-SOURCE_REVISION = "94aa77f70ca548e669ea61f737e159b2fddbb7f7"
-TARGET_ID = "fixie-ai/ultravox-v0_5-llama-3_2-1b"
-TARGET_REVISION = "b95bec8ab291eeb04b5cd600dd473377f6b79026"
+# Historical aliases remain public for existing analysis/tests. New runs resolve
+# these values from ``TrainingConfig.pair_key``.
+SOURCE_ID = PAIR_V05.source.model_id
+SOURCE_REVISION = PAIR_V05.source.revision
+TARGET_ID = PAIR_V05.target.model_id
+TARGET_REVISION = PAIR_V05.target.revision
 MAPPER_SPLIT_MARKER = "train0-319-eval320-383"
 
 
@@ -52,8 +65,10 @@ class TrainingConfig:
     stability_anchor_weight: float = 0.0
     max_invalid_rate: float = 1.0
     min_promotion_accuracy_gain: float = 0.0
+    pair_key: str = "v05"
 
     def validate(self) -> None:
+        select_pair(self.pair_key)
         if self.epochs <= 0:
             raise ValueError("epochs must be positive")
         if self.rank <= 0:
@@ -263,11 +278,16 @@ def install_transformers_activation_compatibility(activations: Any | None = None
         activations.PytorchGELUTanh = activations.GELUTanh
 
 
-def load_content_cache(path: Path, layer_count: int, device: str):
+def load_content_cache(path: Path, layer_count: int, device: str, *, pair=PAIR_V05):
     import torch
+    from safetensors import safe_open
     from safetensors.torch import load_file
 
+    with safe_open(path, framework="pt", device="cpu") as handle:
+        validate_capture_metadata(handle.metadata() or {}, pair, "source")
     tensors = load_file(path)
+    if pair.key != "v05" and "prefix_token_ids" not in tensors:
+        raise ValueError(f"{path}: v0.3 source capture lacks exact prefix_token_ids")
     keys = torch.stack(
         [tensors[f"layers.{layer}.key_content"] for layer in range(layer_count)]
     ).to(device)
@@ -279,6 +299,7 @@ def load_content_cache(path: Path, layer_count: int, device: str):
         raise ValueError(f"{path}: boundary token must have shape [1, 1]")
     if keys.shape != values.shape or keys.ndim != 5:
         raise ValueError(f"{path}: malformed source cache geometry")
+    validate_cache_tensor_geometry(keys, values, pair.source)
     return keys, values, boundary
 
 
@@ -287,18 +308,28 @@ def source_cache_path(root: Path, index: int) -> Path:
     return root / f"sample-{index:03d}.safetensors"
 
 
-def mapper_geometry(artifact: Any) -> tuple[int, int, int, int]:
+def mapper_geometry(artifact: Any, pair=PAIR_V05) -> tuple[int, int, int, int]:
     if (
-        artifact.source_model_id != SOURCE_ID
-        or artifact.source_revision != SOURCE_REVISION
+        artifact.source_model_id != pair.source.model_id
+        or artifact.source_revision != pair.source.revision
     ):
         raise ValueError("mapper source pin is not the registered Ultravox 8B source")
     if (
-        artifact.target_model_id != TARGET_ID
-        or artifact.target_revision != TARGET_REVISION
+        artifact.target_model_id != pair.target.model_id
+        or artifact.target_revision != pair.target.revision
     ):
         raise ValueError("mapper target pin is not the registered Ultravox 1B target")
+    if pair.key != "v05":
+        required_metadata = {
+            "ultravox_pair": pair.key,
+            "greedy_alignment": "exact-prefix-token-ids",
+        }
+        for key, value in required_metadata.items():
+            if artifact.metadata.get(key) != value:
+                raise ValueError(f"mapper metadata {key!r} is not pinned to {value!r}")
     ordered = sorted(artifact.layer_maps, key=lambda layer: layer.target_layer)
+    if not ordered:
+        raise ValueError("mapper contains no target layers")
     if [layer.target_layer for layer in ordered] != list(range(len(ordered))):
         raise ValueError("mapper target layers are not contiguous from zero")
     heads = ordered[0].kv_heads
@@ -308,6 +339,19 @@ def mapper_geometry(artifact: Any) -> tuple[int, int, int, int]:
     source_layers = 1 + max(
         source_layer for layer in ordered for source_layer in layer.source_layers
     )
+    if (
+        artifact.source_kv_heads != pair.source.geometry.kv_heads
+        or artifact.head_dim != pair.source.geometry.head_dim
+    ):
+        raise ValueError("mapper source geometry does not match the registered source")
+    expected = pair.target.geometry
+    if (len(ordered), heads, head_dim, source_layers) != (
+        expected.layers,
+        expected.kv_heads,
+        expected.head_dim,
+        pair.source.geometry.layers,
+    ):
+        raise ValueError("mapper geometry does not match the registered Ultravox pair")
     return len(ordered), heads, head_dim, source_layers
 
 
@@ -319,6 +363,7 @@ def map_base_cache(
     artifact: Any,
     target_rope: Any,
     device: str,
+    pair=PAIR_V05,
 ):
     import torch
 
@@ -328,7 +373,7 @@ def map_base_cache(
     )
 
     keys, values, boundary = load_content_cache(
-        source_cache_path(source_root, index), source_layer_count, device
+        source_cache_path(source_root, index), source_layer_count, device, pair=pair
     )
     positions = torch.arange(keys.shape[-2], device=device, dtype=torch.long)
     source = tuple(
@@ -442,6 +487,7 @@ def save_training_checkpoint(
 
     from router.research.real_kv_transfer.residual_rollout import save_checkpoint
 
+    pair = select_pair(config.pair_key)
     training_config = {
         **asdict(config),
         "model_path": str(config.model_path),
@@ -467,8 +513,8 @@ def save_training_checkpoint(
         target_device=config.device,
         training_config=training_config,
         objective=config.objective,
-        source_teacher_pin=f"{SOURCE_ID}@{SOURCE_REVISION}",
-        target_decoder_pin=f"{TARGET_ID}@{TARGET_REVISION}",
+        source_teacher_pin=pair.source.pin,
+        target_decoder_pin=pair.target.pin,
         native_8b_anchor_weight=config.stability_anchor_weight,
     )
 
@@ -502,6 +548,7 @@ def validate(
                 artifact=artifact,
                 target_rope=target_rope,
                 device=config.device,
+                pair=select_pair(config.pair_key),
             )
             candidate = apply_candidate(base, residual, positions, target_rope)
             logits, scored_cache = decoder_step(model, boundary, candidate, positions)
@@ -571,6 +618,7 @@ def train(config: TrainingConfig) -> dict[str, Any]:
     # chain reaches pinned AutoAWQ through PEFT even though this target is BF16.
     install_transformers_activation_compatibility()
     config.validate()
+    pair = select_pair(config.pair_key)
     for path, description in (
         (config.model_path, "model"),
         (config.source_root, "source cache root"),
@@ -590,7 +638,7 @@ def train(config: TrainingConfig) -> dict[str, Any]:
     progress(2, "loading bounded development labels and selected ridge mapper")
     references = load_development_references(config.data_path)
     artifact = load_mapper_artifact(config.mapper_path, device="cpu")
-    layers, heads, head_dim, source_layers = mapper_geometry(artifact)
+    layers, heads, head_dim, source_layers = mapper_geometry(artifact, pair)
     mapper_digest = artifact.digest()
     mapper_file_sha256 = sha256(config.mapper_path)
 
@@ -604,8 +652,9 @@ def train(config: TrainingConfig) -> dict[str, Any]:
         "mapper_digest": mapper_digest,
         "mapper_sha256": mapper_file_sha256,
         "mapper_metadata": dict(artifact.metadata),
-        "source_pin": f"{SOURCE_ID}@{SOURCE_REVISION}",
-        "target_pin": f"{TARGET_ID}@{TARGET_REVISION}",
+        "pair": pair.key,
+        "source_pin": pair.source.pin,
+        "target_pin": pair.target.pin,
         "objective": {
             "name": config.objective,
             "nonchoice_margin": config.nonchoice_margin,
@@ -637,6 +686,8 @@ def train(config: TrainingConfig) -> dict[str, Any]:
     atomic_json(config.output_dir / "run_manifest.json", manifest)
 
     progress(8, "loading frozen Ultravox 1B decoder")
+    if pair.key != "v05":
+        validate_local_model_pin(config.model_path, pair.target)
     model = transformers.AutoModel.from_pretrained(
         str(config.model_path),
         trust_remote_code=True,
@@ -652,6 +703,22 @@ def train(config: TrainingConfig) -> dict[str, Any]:
         str(config.model_path), trust_remote_code=True, local_files_only=True
     )
     tokenizer = processor.tokenizer
+    tokenizer_digest = validate_runtime_geometry(model, tokenizer, pair.target)
+    from safetensors import safe_open
+
+    with safe_open(
+        source_cache_path(config.source_root, TRAIN_INDICES[0]),
+        framework="pt",
+        device="cpu",
+    ) as handle:
+        source_tokenizer_digest = validate_capture_metadata(
+            handle.metadata() or {}, pair, "source"
+        )
+    if source_tokenizer_digest is not None and source_tokenizer_digest != tokenizer_digest:
+        raise ValueError("source capture tokenizer differs from loaded target tokenizer")
+    mapper_tokenizer_digest = artifact.metadata.get("tokenizer_fingerprint")
+    if pair.key != "v05" and mapper_tokenizer_digest != tokenizer_digest:
+        raise ValueError("ridge mapper tokenizer differs from loaded target tokenizer")
     choice_ids = choice_token_ids(tokenizer)
     target_rope = QwenRotaryAdapter(model.language_model)
 
@@ -675,6 +742,7 @@ def train(config: TrainingConfig) -> dict[str, Any]:
         artifact=artifact,
         target_rope=target_rope,
         device=config.device,
+        pair=pair,
     )
     candidate = apply_candidate(base, residual, positions, target_rope)
     assert_exact_zero_identity(base, candidate)
@@ -739,6 +807,7 @@ def train(config: TrainingConfig) -> dict[str, Any]:
                 artifact=artifact,
                 target_rope=target_rope,
                 device=config.device,
+                pair=pair,
             )
             candidate = apply_candidate(base, residual, positions, target_rope)
             logits, updated_cache = decoder_step(model, boundary, candidate, positions)
@@ -895,23 +964,27 @@ def train(config: TrainingConfig) -> dict[str, Any]:
     return summary
 
 
-def default_output_dir() -> Path:
+def default_output_dir(pair_key: str = "v05") -> Path:
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    return Path.home() / "ultravox_campaign" / f"8b-to-1b-residual-{timestamp}"
+    root = Path.home() / "ultravox_campaign"
+    if pair_key != "v05":
+        root /= pair_key
+    return root / f"8b-to-1b-residual-{timestamp}"
 
 
 def parse_args(argv: Sequence[str] | None = None) -> TrainingConfig:
     campaign = Path.home() / "ultravox_campaign"
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pair", choices=("v05", "v03"), default="v05")
     parser.add_argument(
         "--mapper",
         type=Path,
         required=True,
         help="selected train0-319/eval320-383 ridge safetensors",
     )
-    parser.add_argument("--model-path", type=Path, default=campaign / "patched-1b")
+    parser.add_argument("--model-path", type=Path, default=None)
     parser.add_argument(
-        "--source-root", type=Path, default=campaign / "target-8b-openbookqa-dev"
+        "--source-root", type=Path, default=None
     )
     parser.add_argument(
         "--data-path",
@@ -935,12 +1008,13 @@ def parse_args(argv: Sequence[str] | None = None) -> TrainingConfig:
     parser.add_argument("--max-invalid-rate", type=float, default=1.0)
     parser.add_argument("--min-promotion-accuracy-gain", type=float, default=0.0)
     args = parser.parse_args(argv)
+    pair = select_pair(args.pair)
     config = TrainingConfig(
-        model_path=args.model_path.expanduser(),
-        source_root=args.source_root.expanduser(),
+        model_path=(args.model_path or default_model_path(pair, "target", campaign)).expanduser(),
+        source_root=(args.source_root or default_capture_root(pair, "source", campaign)).expanduser(),
         data_path=args.data_path.expanduser(),
         mapper_path=args.mapper.expanduser(),
-        output_dir=(args.output_dir or default_output_dir()).expanduser(),
+        output_dir=(args.output_dir or default_output_dir(pair.key)).expanduser(),
         device=args.device,
         epochs=args.epochs,
         rank=args.rank,
@@ -956,6 +1030,7 @@ def parse_args(argv: Sequence[str] | None = None) -> TrainingConfig:
         stability_anchor_weight=args.stability_anchor_weight,
         max_invalid_rate=args.max_invalid_rate,
         min_promotion_accuracy_gain=args.min_promotion_accuracy_gain,
+        pair_key=pair.key,
     )
     config.validate()
     return config

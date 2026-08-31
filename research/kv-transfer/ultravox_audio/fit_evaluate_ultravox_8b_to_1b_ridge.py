@@ -8,6 +8,7 @@ from pathlib import Path
 
 import torch
 import transformers
+from safetensors import safe_open
 from safetensors.torch import load_file
 
 from router.research.real_kv_transfer.cache_adapter import create_dynamic_cache
@@ -19,17 +20,33 @@ from router.research.real_kv_transfer.mapper import (
     save_mapper_artifact,
 )
 from router.research.real_kv_transfer.modeling import QwenRotaryAdapter
+from router.research.real_kv_transfer.ultravox_pairs import (
+    default_capture_root,
+    default_capture_summary,
+    default_model_path,
+    select_pair,
+    validate_cache_tensor_geometry,
+    validate_capture_metadata,
+    validate_local_model_pin,
+    validate_runtime_geometry,
+)
 
-MODEL_PATH = str(Path.home() / "ultravox_campaign/patched-1b")
-SOURCE_ROOT = Path.home() / "ultravox_campaign/target-8b-openbookqa-dev"
-TARGET_ROOT = Path.home() / "ultravox_campaign/target-1b-openbookqa-dev"
+PAIR = select_pair()
+MODEL_PATH = Path(os.environ.get("ULTRAVOX_TARGET_MODEL_PATH", default_model_path(PAIR, "target")))
+SOURCE_ROOT = Path(os.environ.get("ULTRAVOX_SOURCE_CAPTURE_ROOT", default_capture_root(PAIR, "source")))
+TARGET_ROOT = Path(os.environ.get("ULTRAVOX_TARGET_CAPTURE_ROOT", default_capture_root(PAIR, "target")))
 BASELINE_PATH = Path(
     os.environ.get(
         "BASELINE_PATH",
-        str(Path.home() / "ultravox_campaign/target-1b-cache-capture.json"),
+        str(default_capture_summary(PAIR, "target")),
     )
 )
-OUT_ROOT = Path.home() / "ultravox_campaign/8b-to-1b-ridge-arms"
+OUT_ROOT = Path(
+    os.environ.get(
+        "ULTRAVOX_RIDGE_ROOT",
+        Path.home() / "ultravox_campaign" / ("8b-to-1b-ridge-arms" if PAIR.key == "v05" else "v03/8b-to-1b-ridge-arms"),
+    )
+)
 TRAIN_START = int(os.environ.get("TRAIN_START", "0"))
 TRAIN_COUNT = int(os.environ.get("TRAIN_COUNT", "6"))
 EVAL_START = int(os.environ.get("EVAL_START", "6"))
@@ -57,32 +74,52 @@ def extract_choice(text: str) -> str | None:
     return match.group(1) if match else None
 
 
-def load_one(path: Path, layer_count: int, device: str):
+def load_one(path: Path, pin, device: str):
+    with safe_open(path, framework="pt", device="cpu") as handle:
+        fingerprint = validate_capture_metadata(handle.metadata() or {}, PAIR, pin.role)
     tensors = load_file(path)
-    keys = torch.stack([tensors[f"layers.{i}.key_content"] for i in range(layer_count)]).to(device)
-    values = torch.stack([tensors[f"layers.{i}.value"] for i in range(layer_count)]).to(device)
+    keys = torch.stack([tensors[f"layers.{i}.key_content"] for i in range(pin.geometry.layers)]).to(device)
+    values = torch.stack([tensors[f"layers.{i}.value"] for i in range(pin.geometry.layers)]).to(device)
     boundary = tensors["boundary_token_id"].to(device)
-    return keys, values, boundary
+    prefix_tokens = tensors.get("prefix_token_ids")
+    if PAIR.key != "v05" and prefix_tokens is None:
+        raise ValueError(f"{path}: v0.3 capture lacks exact prefix_token_ids")
+    validate_cache_tensor_geometry(keys, values, pin)
+    return keys, values, boundary, fingerprint, prefix_tokens
 
 
-def load_concat(root: Path, layer_count: int, indices, device: str):
+def load_concat(root: Path, pin, indices, device: str):
     keys = []
     values = []
     lengths = []
+    prefixes = []
+    fingerprints = set()
     for index in indices:
-        k, v, _ = load_one(root / f"sample-{index:03d}.safetensors", layer_count, "cpu")
+        k, v, _, fingerprint, prefix_tokens = load_one(
+            root / f"sample-{index:03d}.safetensors", pin, "cpu"
+        )
         keys.append(k)
         values.append(v)
         lengths.append(int(k.shape[-2]))
-    return torch.cat(keys, dim=3).to(device), torch.cat(values, dim=3).to(device), lengths
+        fingerprints.add(fingerprint)
+        prefixes.append(prefix_tokens)
+    if len(fingerprints) != 1:
+        raise ValueError(f"{pin.role} captures use inconsistent tokenizer fingerprints")
+    return (
+        torch.cat(keys, dim=3).to(device),
+        torch.cat(values, dim=3).to(device),
+        lengths,
+        fingerprints.pop(),
+        prefixes,
+    )
 
 
 def normalized_scores():
     scores = []
-    for target in range(16):
-        target_depth = target / 15
-        for source in range(32):
-            score = -abs(source / 31 - target_depth)
+    for target in range(PAIR.target.geometry.layers):
+        target_depth = target / (PAIR.target.geometry.layers - 1)
+        for source in range(PAIR.source.geometry.layers):
+            score = -abs(source / (PAIR.source.geometry.layers - 1) - target_depth)
             scores.append(LayerPairScore(source, target, score, score, score))
     return tuple(scores)
 
@@ -119,10 +156,15 @@ def rollout(model, tokenizer, layers, boundary, max_tokens=16):
 
 
 progress(5, f"loading paired content-space caches for {ARM}")
-source_keys, source_values, source_lengths = load_concat(SOURCE_ROOT, 32, TRAIN_INDICES, "cuda:0")
-target_keys, target_values, target_lengths = load_concat(TARGET_ROOT, 16, TRAIN_INDICES, "cuda:0")
+source_keys, source_values, source_lengths, source_tokenizer, source_prefixes = load_concat(SOURCE_ROOT, PAIR.source, TRAIN_INDICES, "cuda:0")
+target_keys, target_values, target_lengths, target_tokenizer, target_prefixes = load_concat(TARGET_ROOT, PAIR.target, TRAIN_INDICES, "cuda:0")
 if source_lengths != target_lengths:
     raise ValueError(f"source/target prefix lengths differ: {source_lengths} vs {target_lengths}")
+if source_tokenizer != target_tokenizer:
+    raise ValueError("source and target captures do not have identical tokenizers")
+for ordinal, (source_prefix, target_prefix) in enumerate(zip(source_prefixes, target_prefixes, strict=True)):
+    if source_prefix is not None and not torch.equal(source_prefix, target_prefix):
+        raise ValueError(f"source and target prefix token IDs differ for training item {ordinal}")
 progress(15, f"fitting {ARM} mapper")
 torch.cuda.synchronize()
 fit_started = time.perf_counter()
@@ -136,10 +178,17 @@ artifact = fit_transfer_map(
     ridge_lambda=RIDGE_LAMBDA,
     solve_dtype="float32",
     standardize=True,
-    source_model_id="fixie-ai/ultravox-v0_5-llama-3_1-8b",
-    source_revision="94aa77f70ca548e669ea61f737e159b2fddbb7f7",
-    target_model_id="fixie-ai/ultravox-v0_5-llama-3_2-1b",
-    target_revision="b95bec8ab291eeb04b5cd600dd473377f6b79026",
+    source_model_id=PAIR.source.model_id,
+    source_revision=PAIR.source.revision,
+    target_model_id=PAIR.target.model_id,
+    target_revision=PAIR.target.revision,
+)
+artifact.metadata.update(
+    {
+        "ultravox_pair": PAIR.key,
+        "tokenizer_fingerprint": target_tokenizer or "legacy-v05-unrecorded",
+        "greedy_alignment": "exact-prefix-token-ids",
+    }
 )
 torch.cuda.synchronize()
 fit_seconds = time.perf_counter() - fit_started
@@ -147,24 +196,39 @@ save_mapper_artifact(artifact, MAPPER_PATH)
 del source_keys, source_values, target_keys, target_values
 torch.cuda.empty_cache()
 progress(65, "loading frozen Ultravox 1B decoder for held-out evaluation")
+if PAIR.key != "v05":
+    validate_local_model_pin(MODEL_PATH, PAIR.target)
 model = transformers.AutoModel.from_pretrained(
-    MODEL_PATH,
+    str(MODEL_PATH),
     trust_remote_code=True,
     local_files_only=True,
     torch_dtype=torch.bfloat16,
     device_map={"": 0},
     attn_implementation="sdpa",
 ).eval()
-processor = transformers.AutoProcessor.from_pretrained(MODEL_PATH, trust_remote_code=True, local_files_only=True)
+processor = transformers.AutoProcessor.from_pretrained(str(MODEL_PATH), trust_remote_code=True, local_files_only=True)
+runtime_tokenizer = validate_runtime_geometry(model, processor.tokenizer, PAIR.target)
+if target_tokenizer is not None and runtime_tokenizer != target_tokenizer:
+    raise ValueError("loaded target tokenizer differs from target captures")
 adapter = QwenRotaryAdapter(model.language_model)
 baseline = json.loads(BASELINE_PATH.read_text())
+if baseline.get("wrapper_revision") != PAIR.target.revision:
+    raise ValueError("native target baseline has the wrong wrapper revision")
+if baseline.get("pair", "v05") != PAIR.key:
+    raise ValueError("native target baseline belongs to a different model pair")
+if PAIR.key != "v05" and baseline.get("wrapper_model_id") != PAIR.target.model_id:
+    raise ValueError("native target baseline has the wrong wrapper model ID")
 results = []
 for ordinal, index in enumerate(EVAL_INDICES):
-    source_k, source_v, boundary = load_one(SOURCE_ROOT / f"sample-{index:03d}.safetensors", 32, "cuda:0")
-    target_k, _target_v, target_boundary = load_one(TARGET_ROOT / f"sample-{index:03d}.safetensors", 16, "cuda:0")
+    source_k, source_v, boundary, source_fp, source_prefix = load_one(SOURCE_ROOT / f"sample-{index:03d}.safetensors", PAIR.source, "cuda:0")
+    target_k, _target_v, target_boundary, target_fp, target_prefix = load_one(TARGET_ROOT / f"sample-{index:03d}.safetensors", PAIR.target, "cuda:0")
     if int(boundary.item()) != int(target_boundary.item()) or source_k.shape[-2] != target_k.shape[-2]:
         raise ValueError(f"source/target boundary mismatch for sample {index}")
-    source_layers = tuple(CacheLayer(source_k[layer], source_v[layer]) for layer in range(32))
+    if source_fp != target_fp or (target_fp is not None and target_fp != runtime_tokenizer):
+        raise ValueError(f"source/target/runtime tokenizer mismatch for sample {index}")
+    if source_prefix is not None and not torch.equal(source_prefix, target_prefix):
+        raise ValueError(f"source/target prefix token IDs differ for sample {index}")
+    source_layers = tuple(CacheLayer(source_k[layer], source_v[layer]) for layer in range(PAIR.source.geometry.layers))
     positions = torch.arange(source_k.shape[-2], device="cuda:0")
     torch.cuda.synchronize()
     map_started = time.perf_counter()
@@ -199,6 +263,10 @@ for ordinal, index in enumerate(EVAL_INDICES):
 
 artifact_json = {
     "arm": ARM,
+    "pair": PAIR.key,
+    "source_pin": PAIR.source.pin,
+    "target_pin": PAIR.target.pin,
+    "tokenizer_fingerprint": runtime_tokenizer,
     "train_indices": TRAIN_INDICES,
     "eval_indices": EVAL_INDICES,
     "fit_seconds": fit_seconds,

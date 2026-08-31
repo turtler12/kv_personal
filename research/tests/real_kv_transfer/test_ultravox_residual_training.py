@@ -10,6 +10,7 @@ import torch
 
 from router.research.real_kv_transfer.mapper import CacheLayer
 from router.research.real_kv_transfer.residual_rollout import SameLayerLowRankKVResidual
+from router.research.real_kv_transfer.ultravox_pairs import PAIR_V03
 
 MODULE_PATH = (
     Path(__file__).parents[2]
@@ -211,3 +212,34 @@ def test_transformers_activation_compatibility_preserves_existing_alias() -> Non
     trainer.install_transformers_activation_compatibility(activations)
 
     assert activations.PytorchGELUTanh is existing
+
+
+def test_v03_mapper_requires_exact_pair_metadata_and_geometry() -> None:
+    head_map = SimpleNamespace(weights=torch.zeros(1, 64))
+    layers = tuple(
+        SimpleNamespace(
+            target_layer=index,
+            source_layers=(round(index * 31 / 15),),
+            kv_heads=8,
+            key_maps=(head_map,),
+        )
+        for index in range(16)
+    )
+    artifact = SimpleNamespace(
+        source_model_id=PAIR_V03.source.model_id,
+        source_revision=PAIR_V03.source.revision,
+        target_model_id=PAIR_V03.target.model_id,
+        target_revision=PAIR_V03.target.revision,
+        source_kv_heads=8,
+        head_dim=128,
+        metadata={
+            "ultravox_pair": "v03",
+            "greedy_alignment": "exact-prefix-token-ids",
+        },
+        layer_maps=layers,
+    )
+
+    assert trainer.mapper_geometry(artifact, PAIR_V03) == (16, 8, 64, 32)
+    artifact.metadata["greedy_alignment"] = "boundary-only"
+    with pytest.raises(ValueError, match="greedy_alignment"):
+        trainer.mapper_geometry(artifact, PAIR_V03)

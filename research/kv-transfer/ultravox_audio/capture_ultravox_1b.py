@@ -13,10 +13,22 @@ import torch
 import transformers
 from safetensors.torch import save_file
 
-MODEL_PATH = str(Path.home() / "ultravox_campaign/patched-1b")
+from router.research.real_kv_transfer.ultravox_pairs import (
+    capture_metadata,
+    default_capture_root,
+    default_capture_summary,
+    default_model_path,
+    select_pair,
+    validate_local_model_pin,
+    validate_runtime_geometry,
+)
+
+PAIR = select_pair()
+MODEL_PIN = PAIR.target
+MODEL_PATH = Path(os.environ.get("ULTRAVOX_TARGET_MODEL_PATH", default_model_path(PAIR, "target")))
 DATA_PATH = Path.home() / "ultravox_campaign/data/openbookqa/test-00000-of-00001.parquet"
-ROOT = Path.home() / "ultravox_campaign/target-1b-openbookqa-dev"
-OUTPUT = Path.home() / "ultravox_campaign/target-1b-cache-capture.json"
+ROOT = Path(os.environ.get("ULTRAVOX_TARGET_CAPTURE_ROOT", default_capture_root(PAIR, "target")))
+OUTPUT = Path(os.environ.get("ULTRAVOX_TARGET_CAPTURE_SUMMARY", default_capture_summary(PAIR, "target")))
 START = int(os.environ.get("START", "0"))
 COUNT = int(os.environ.get("COUNT", "8"))
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -62,16 +74,19 @@ def apply_rope(keys, cos, sin):
     return keys * cos + rotate_half(keys) * sin
 
 
-progress(5, "loading pinned Ultravox 1B for target cache capture")
+if PAIR.key != "v05":
+    validate_local_model_pin(MODEL_PATH, MODEL_PIN)
+progress(5, f"loading pinned {PAIR.key} Ultravox 1B for target cache capture")
 model = transformers.AutoModel.from_pretrained(
-    MODEL_PATH,
+    str(MODEL_PATH),
     trust_remote_code=True,
     local_files_only=True,
     torch_dtype=torch.bfloat16,
     device_map={"": 0},
     attn_implementation="sdpa",
 ).eval()
-processor = transformers.AutoProcessor.from_pretrained(MODEL_PATH, trust_remote_code=True, local_files_only=True)
+processor = transformers.AutoProcessor.from_pretrained(str(MODEL_PATH), trust_remote_code=True, local_files_only=True)
+tokenizer_digest = validate_runtime_geometry(model, processor.tokenizer, MODEL_PIN)
 rows = pq.read_table(DATA_PATH).slice(START, COUNT).to_pylist()
 turns = [
     {"role": "system", "content": "Answer the spoken multiple-choice question with only the option letter: A, B, C, or D."},
@@ -120,7 +135,15 @@ for offset, row in enumerate(rows):
     correct += int(predicted == reference)
     positions = torch.arange(seq - 1, device="cuda:0", dtype=torch.long).unsqueeze(0)
     tensors = {}
-    for layer_index, (keys, values) in enumerate(legacy(full.past_key_values)):
+    cache_layers = legacy(full.past_key_values)
+    if len(cache_layers) != MODEL_PIN.geometry.layers:
+        raise ValueError(f"captured {len(cache_layers)} cache layers, expected {MODEL_PIN.geometry.layers}")
+    for layer_index, (keys, values) in enumerate(cache_layers):
+        if keys.shape != values.shape or (keys.shape[1], keys.shape[-1]) != (
+            MODEL_PIN.geometry.kv_heads,
+            MODEL_PIN.geometry.head_dim,
+        ):
+            raise ValueError(f"captured layer {layer_index} has unexpected KV geometry")
         keys = keys[..., :-1, :]
         values = values[..., :-1, :]
         reference_tensor = torch.zeros((keys.shape[0], keys.shape[2], 1), device=keys.device, dtype=keys.dtype)
@@ -133,14 +156,17 @@ for offset, row in enumerate(rows):
         tensors[f"layers.{layer_index}.key_content"] = content_keys.detach().cpu().contiguous()
         tensors[f"layers.{layer_index}.value"] = values.detach().cpu().contiguous()
     tensors["boundary_token_id"] = inputs["input_ids"][..., -1:].detach().cpu().contiguous()
+    tensors["prefix_token_ids"] = inputs["input_ids"][..., :-1].detach().cpu().contiguous()
     path = ROOT / f"sample-{index:03d}.safetensors"
-    save_file(tensors, path, metadata={
-        "target_model": "fixie-ai/ultravox-v0_5-llama-3_2-1b",
-        "target_revision": "b95bec8ab291eeb04b5cd600dd473377f6b79026",
+    metadata = capture_metadata(PAIR, MODEL_PIN, tokenizer_digest)
+    metadata.update({
+        # Retain the historical field names for old result readers.
+        "target_model": MODEL_PIN.model_id,
+        "target_revision": MODEL_PIN.revision,
         "sequence_length": str(seq - 1),
         "sample_index": str(index),
-        "key_space": "content_pre_rope",
     })
+    save_file(tensors, path, metadata=metadata)
     results.append(
         {
             "index": index,
@@ -165,8 +191,12 @@ artifact = {
     "start": START,
     "correct": correct,
     "accuracy": correct / COUNT,
-    "wrapper_revision": "b95bec8ab291eeb04b5cd600dd473377f6b79026",
-    "runtime_backbone_revision": "5a8abab4a5d6f164389b1079fb721cfab8d7126c",
+    "pair": PAIR.key,
+    "wrapper_model_id": MODEL_PIN.model_id,
+    "wrapper_revision": MODEL_PIN.revision,
+    "runtime_backbone_model_id": MODEL_PIN.backbone_model_id,
+    "runtime_backbone_revision": MODEL_PIN.backbone_revision,
+    "tokenizer_fingerprint": tokenizer_digest,
     "rope_roundtrip_max_abs_error": max_roundtrip_error,
     "results": results,
 }
