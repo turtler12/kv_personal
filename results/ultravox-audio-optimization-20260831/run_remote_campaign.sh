@@ -24,9 +24,15 @@ compute_pids() {
     | tr -d ' ' | sed '/^$/d' | sort -u
 }
 
-progress "waiting for exclusive access to both H100s; unrelated jobs will not be interrupted"
-while [[ -n "$(compute_pids)" ]]; do
-  echo "$(date -u +%FT%TZ) queued behind compute PIDs: $(compute_pids | tr '\n' ' ')"
+external_scheduler_pids() {
+  # Long-lived `ssh host 'bash -s'` schedulers can launch a new GPU process
+  # during a momentary zero-PID gap. Wait for the scheduler itself to finish.
+  pgrep -f '^bash -s$' 2>/dev/null | sort -u || true
+}
+
+progress "waiting for exclusive access to both H100s and for unrelated schedulers to finish"
+while [[ -n "$(compute_pids)" || -n "$(external_scheduler_pids)" ]]; do
+  echo "$(date -u +%FT%TZ) queued behind compute PIDs: $(compute_pids | tr '\n' ' '); schedulers: $(external_scheduler_pids | tr '\n' ' ')"
   nvidia-smi --query-gpu=index,memory.free,memory.used --format=csv,noheader
   sleep 60
 done
