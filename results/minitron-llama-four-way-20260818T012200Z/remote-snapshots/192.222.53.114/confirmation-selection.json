@@ -1,0 +1,909 @@
+{
+  "candidates": [
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07000223795572917,
+      "mean_validation_top1": 0.85546875,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.06976318359375,
+          "validation_top1": 0.853515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0708465576171875,
+          "validation_top1": 0.853515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.06939697265625,
+          "validation_top1": 0.859375
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 0.75,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07027180989583333,
+      "mean_validation_top1": 0.857421875,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.069580078125,
+          "validation_top1": 0.861328125
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0717620849609375,
+          "validation_top1": 0.853515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0694732666015625,
+          "validation_top1": 0.857421875
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 1.0,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.0704498291015625,
+      "mean_validation_top1": 0.8561197916666666,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0711669921875,
+          "validation_top1": 0.85546875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.069915771484375,
+          "validation_top1": 0.861328125
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0702667236328125,
+          "validation_top1": 0.8515625
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 1.25,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07056681315104167,
+      "mean_validation_top1": 0.857421875,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0714263916015625,
+          "validation_top1": 0.859375
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.07000732421875,
+          "validation_top1": 0.85546875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0702667236328125,
+          "validation_top1": 0.857421875
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 1.25,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    },
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07088216145833333,
+      "mean_validation_top1": 0.8548177083333334,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0708770751953125,
+          "validation_top1": 0.8515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.072021484375,
+          "validation_top1": 0.857421875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0697479248046875,
+          "validation_top1": 0.85546875
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 0.75,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    },
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.0709686279296875,
+      "mean_validation_top1": 0.8561197916666666,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0704345703125,
+          "validation_top1": 0.861328125
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0723724365234375,
+          "validation_top1": 0.8515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.070098876953125,
+          "validation_top1": 0.85546875
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 1.0,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07116190592447917,
+      "mean_validation_top1": 0.8541666666666666,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.071502685546875,
+          "validation_top1": 0.85546875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.07086181640625,
+          "validation_top1": 0.849609375
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0711212158203125,
+          "validation_top1": 0.857421875
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 1.0,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07127888997395833,
+      "mean_validation_top1": 0.8658854166666666,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0708465576171875,
+          "validation_top1": 0.869140625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.072296142578125,
+          "validation_top1": 0.859375
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0706939697265625,
+          "validation_top1": 0.869140625
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 1.25,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07136027018229167,
+      "mean_validation_top1": 0.8502604166666666,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.071929931640625,
+          "validation_top1": 0.849609375
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0710601806640625,
+          "validation_top1": 0.84765625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0710906982421875,
+          "validation_top1": 0.853515625
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 1.0,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    },
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.0719146728515625,
+      "mean_validation_top1": 0.8548177083333334,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.071533203125,
+          "validation_top1": 0.85546875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0727691650390625,
+          "validation_top1": 0.85546875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.071441650390625,
+          "validation_top1": 0.853515625
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 0.5,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07215372721354167,
+      "mean_validation_top1": 0.8619791666666666,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0719146728515625,
+          "validation_top1": 0.861328125
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.073699951171875,
+          "validation_top1": 0.857421875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0708465576171875,
+          "validation_top1": 0.8671875
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 1.25,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    },
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.0724029541015625,
+      "mean_validation_top1": 0.85546875,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0722503662109375,
+          "validation_top1": 0.84765625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0726776123046875,
+          "validation_top1": 0.861328125
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0722808837890625,
+          "validation_top1": 0.857421875
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 0.5,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07249959309895833,
+      "mean_validation_top1": 0.8541666666666666,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0731353759765625,
+          "validation_top1": 0.8515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.072265625,
+          "validation_top1": 0.849609375
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0720977783203125,
+          "validation_top1": 0.861328125
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 0.75,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07287089029947917,
+      "mean_validation_top1": 0.8541666666666666,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0733489990234375,
+          "validation_top1": 0.8515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0725250244140625,
+          "validation_top1": 0.85546875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0727386474609375,
+          "validation_top1": 0.85546875
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 0.75,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07474263509114583,
+      "mean_validation_top1": 0.8528645833333334,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0753631591796875,
+          "validation_top1": 0.8515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.074493408203125,
+          "validation_top1": 0.853515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.074371337890625,
+          "validation_top1": 0.853515625
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 0.5,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07506815592447917,
+      "mean_validation_top1": 0.85546875,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0754241943359375,
+          "validation_top1": 0.853515625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.07489013671875,
+          "validation_top1": 0.857421875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.07489013671875,
+          "validation_top1": 0.85546875
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 0.5,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    },
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07574462890625,
+      "mean_validation_top1": 0.8515625,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0760650634765625,
+          "validation_top1": 0.85546875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0758209228515625,
+          "validation_top1": 0.845703125
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.075347900390625,
+          "validation_top1": 0.853515625
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 0.25,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s03",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 0,
+      "host": "192-222-53-114",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.001,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07607523600260417,
+      "mean_validation_top1": 0.8483072916666666,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0758209228515625,
+          "validation_top1": 0.845703125
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.07635498046875,
+          "validation_top1": 0.84765625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0760498046875,
+          "validation_top1": 0.8515625
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 8,
+      "residual_kind": "linear",
+      "residual_scale": 0.25,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.07799275716145833,
+      "mean_validation_top1": 0.84765625,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-120/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0779571533203125,
+          "validation_top1": 0.84765625
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-120/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0780181884765625,
+          "validation_top1": 0.845703125
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-120/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0780029296875,
+          "validation_top1": 0.849609375
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 0.25,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 120
+    },
+    {
+      "arm_id": "s04",
+      "base_mode": "direct",
+      "feature_mode": "base",
+      "gpu": 1,
+      "host": "192-222-52-220",
+      "kv_mse_warmup_steps": 20,
+      "learning_rate": 0.0003,
+      "mean_validation_base_kl32": 0.081756591796875,
+      "mean_validation_kl32": 0.0780792236328125,
+      "mean_validation_top1": 0.8430989583333334,
+      "per_seed": [
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260818-step-100/validation_scale_sweep.json",
+          "seed": 20260818,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0786285400390625,
+          "validation_top1": 0.841796875
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260819-step-100/validation_scale_sweep.json",
+          "seed": 20260819,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0778350830078125,
+          "validation_top1": 0.84375
+        },
+        {
+          "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s04-seed-20260820-step-100/validation_scale_sweep.json",
+          "seed": 20260820,
+          "validation_base_kl32": 0.081756591796875,
+          "validation_kl32": 0.0777740478515625,
+          "validation_top1": 0.84375
+        }
+      ],
+      "phase": "confirmation",
+      "rank": 16,
+      "residual_kind": "linear",
+      "residual_scale": 0.25,
+      "ridge_k": 1,
+      "seed": 20260820,
+      "seed_count": 3,
+      "selected_step": 100
+    }
+  ],
+  "schema_version": "minitron-llama-confirmation-selection/v1",
+  "selected": {
+    "arm_id": "s03",
+    "base_mode": "direct",
+    "feature_mode": "base",
+    "gpu": 0,
+    "host": "192-222-53-114",
+    "kv_mse_warmup_steps": 20,
+    "learning_rate": 0.001,
+    "mean_validation_base_kl32": 0.081756591796875,
+    "mean_validation_kl32": 0.07000223795572917,
+    "mean_validation_top1": 0.85546875,
+    "per_seed": [
+      {
+        "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260818-step-120/validation_scale_sweep.json",
+        "seed": 20260818,
+        "validation_base_kl32": 0.081756591796875,
+        "validation_kl32": 0.06976318359375,
+        "validation_top1": 0.853515625
+      },
+      {
+        "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260819-step-120/validation_scale_sweep.json",
+        "seed": 20260819,
+        "validation_base_kl32": 0.081756591796875,
+        "validation_kl32": 0.0708465576171875,
+        "validation_top1": 0.853515625
+      },
+      {
+        "scale_sweep": "/Users/medha/Desktop/yc/kv_cache/results/minitron-llama-four-way-20260818T012200Z/confirmation-validation/s03-seed-20260820-step-120/validation_scale_sweep.json",
+        "seed": 20260820,
+        "validation_base_kl32": 0.081756591796875,
+        "validation_kl32": 0.06939697265625,
+        "validation_top1": 0.859375
+      }
+    ],
+    "phase": "confirmation",
+    "rank": 8,
+    "residual_kind": "linear",
+    "residual_scale": 0.75,
+    "ridge_k": 1,
+    "seed": 20260820,
+    "seed_count": 3,
+    "selected_step": 120
+  },
+  "selection_rule": "lowest mean validation KL32 across three fixed seeds; positive alpha only"
+}

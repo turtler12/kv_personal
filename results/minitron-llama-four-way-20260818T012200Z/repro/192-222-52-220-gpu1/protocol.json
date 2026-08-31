@@ -1,0 +1,116 @@
+{
+  "schema_version": "minitron-llama-four-way-sweep-protocol/v1",
+  "created_at_utc": "2026-08-18T01:22:00Z",
+  "created_before_measurement": true,
+  "status": "frozen-before-screening",
+  "objective": "Optimize deployable KV-cache transfer from NVIDIA Llama 3.1 Minitron 4B Width Base to Llama 3.1 8B and compare direct injection, ridge-only mapping, the selected learned mapping, and native target prefilling on held-out quality, online cost, and TTFT.",
+  "models": {
+    "source": {
+      "model_id": "nvidia/Llama-3.1-Minitron-4B-Width-Base",
+      "revision": "5205ef7d36204947e3b973cb8b147a816ccd7e6a"
+    },
+    "target": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B",
+      "revision": "1f47e50cdbe801ad8a5174156ec3a0655108fb9f",
+      "note": "Ungated mirror of the Llama 3.1 8B base checkpoint"
+    }
+  },
+  "scope": {
+    "direction": "minitron-4b-to-llama-8b",
+    "gpu_count": 4,
+    "hosts": ["192.222.52.220", "192.222.53.114"],
+    "methods": [
+      "direct source-cache injection",
+      "ridge-only mapping",
+      "validation-selected learned mapping",
+      "native target-model prefill"
+    ]
+  },
+  "data_partition": {
+    "ridge_calibration": "first 64 usable FineWeb-Edu calibration documents from the retained ridge campaign",
+    "screen_train_validation": {
+      "dataset": "HuggingFaceFW/fineweb-edu sample-10BT train",
+      "usable_sample_offset": 128,
+      "train_samples": 32,
+      "validation_samples": 8
+    },
+    "confirmation_train_validation": {
+      "dataset": "HuggingFaceFW/fineweb-edu sample-10BT train",
+      "usable_sample_offset": 256,
+      "train_samples": 64,
+      "validation_samples": 16
+    },
+    "final_refit": {
+      "dataset": "HuggingFaceFW/fineweb-edu sample-10BT train",
+      "usable_sample_offset": 512,
+      "train_samples": 96,
+      "internal_monitor_samples": 8
+    },
+    "held_out_final": {
+      "dataset": "Salesforce/wikitext wikitext-103-raw-v1 validation",
+      "chunk_offset": 512,
+      "sample_count": 64,
+      "prefix_tokens": 256,
+      "rollout_tokens": 32,
+      "untouched_until_hyperparameters_are_frozen": true
+    }
+  },
+  "ridge_candidates": {
+    "k": [1, 2, 4],
+    "source": "retained standardized ridge artifacts from the completed primary-direction campaign",
+    "selection_evidence": "k=1 previously had the best frozen selection NLL; k=2 and k=4 remain explicit learned-mapper candidates"
+  },
+  "screen": {
+    "arms": 20,
+    "steps": 80,
+    "checkpoint_steps": [20, 40, 60, 80],
+    "rollout_steps": 32,
+    "sequence_length": 256,
+    "base_modes": ["direct", "ridge"],
+    "ridge_feature_modes": ["base", "source", "source_minus_base", "source_base"],
+    "residual_kinds": ["linear", "quadratic"],
+    "ranks": [4, 8, 16, 32],
+    "learning_rates": [0.0001, 0.0003, 0.001],
+    "schedules": ["cosine"],
+    "kv_mse_warmup_steps": [0, 20],
+    "optimizer_warmup_steps": 5,
+    "weight_decay": 0.00001,
+    "seed": 20260818
+  },
+  "selection": {
+    "screen_rule": "Advance the six configurations with lowest validation KL32 across saved checkpoints, retaining at least one direct-base candidate and one ridge-base candidate when available.",
+    "alpha_grid": [0.0, 0.25, 0.5, 0.75, 1.0, 1.25],
+    "confirmation": "Retrain the top two configurations for three fixed seeds on the disjoint confirmation partition and choose one configuration, checkpoint step, and alpha by mean validation KL32 across seeds.",
+    "tie_breakers": [
+      "higher top-1 agreement",
+      "smaller learned residual parameter count",
+      "lower online mapper latency"
+    ],
+    "no_seed_cherry_picking": true
+  },
+  "quality_metrics": [
+    "oracle-forced KL32 mean and standard error",
+    "32-step top-1 token agreement",
+    "paired per-sample deltas",
+    "gap recovery relative to direct injection",
+    "native target prefill as the zero-KL, full-quality reference"
+  ],
+  "cost_and_ttft": {
+    "prefix_lengths": [128, 256, 1024, 2048, 4096, 8192],
+    "warmups": 20,
+    "repetitions": 50,
+    "cuda_synchronized": true,
+    "online_ttft_definition": "resident source cache to first target token, including mapping and target boundary decode where applicable",
+    "cold_context_definition": "source prefill plus online transfer TTFT for transfer methods",
+    "native_definition": "target full-prefix prefill to first target token",
+    "cost_metrics": [
+      "p50/p95/p99 latency",
+      "peak allocated VRAM",
+      "mapper and residual artifact bytes",
+      "residual parameter count",
+      "offline training GPU-seconds",
+      "online source-prefill-excluded and source-prefill-included latency"
+    ]
+  },
+  "reporting_rule": "Report all four methods even if no learned method beats direct injection or native prefilling. Do not call the study successful based only on validation results."
+}

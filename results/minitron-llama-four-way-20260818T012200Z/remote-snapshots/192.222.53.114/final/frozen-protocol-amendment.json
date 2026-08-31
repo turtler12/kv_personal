@@ -1,0 +1,32 @@
+{
+  "schema_version": "kv-transfer-protocol-amendment/v1",
+  "amendment_id": "held_out_final_fixed_seed_confirmation_checkpoint_20260818",
+  "status": "frozen",
+  "effective_utc": "2026-08-18T01:34:46Z",
+  "scope": "Minitron-to-Llama held-out final evaluation protocol",
+  "replaces": {
+    "plan_id": "final_refit",
+    "reason": "Avoid post-selection variation and preserve a fixed validation-selected confirmation checkpoint for held-out final evaluation."
+  },
+  "final_evaluation": {
+    "selection_source": "validation",
+    "fixed_seed": 20260818,
+    "checkpoint_role": "validation-selected fixed-seed confirmation checkpoint",
+    "checkpoint_path_template": "${OUTPUT_ROOT}/confirmation/${arm_id}-seed-20260818/checkpoint-step-${selected_step_padded_5}.pt",
+    "refit_after_selection": false,
+    "post_selection_hyperparameter_changes": false,
+    "held_out_split_use": "evaluate once with the frozen selected checkpoint and packaged residual scale",
+    "remote_campaign_state_mutation": false
+  },
+  "confirmation": {
+    "required_selection_artifact": "${OUTPUT_ROOT}/confirmation-selection.json",
+    "selected_checkpoint_copied_to": "${OUTPUT_ROOT}/final/learned/selected-checkpoint.pt",
+    "selection_copy_written_to": "${OUTPUT_ROOT}/final/frozen-confirmation-selection.json"
+  },
+  "invariants": [
+    "No final refit is performed after validation selection.",
+    "Held-out final evaluation uses the validation-selected arm and selected_step from confirmation-selection.json.",
+    "The confirmation checkpoint seed is fixed to 20260818.",
+    "The amendment documents protocol only and must not mutate remote campaign state."
+  ]
+}

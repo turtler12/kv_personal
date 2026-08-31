@@ -1,0 +1,136 @@
+{
+  "format": "qwen3-4b-to-32b-fixed-repair-confirmation-v1",
+  "limitations": [
+    "This is one timing run on eight long FineWeb-Edu prompts.",
+    "Task accuracy was selected on a separate short-prompt set; long-context task quality is not established.",
+    "The mapped verifier remains approximate and native-target exactness is reported explicitly."
+  ],
+  "prompt_count": 8,
+  "repetitions": 1,
+  "results": [
+    {
+      "arms": {
+        "mapped_cache_approximate_speculative": {
+          "mapped_verifier_acceptance": {
+            "accepted": 1824,
+            "proposed": 2458,
+            "rate": 0.74206672091131
+          },
+          "median_effective_tps": 35.291305353630676,
+          "median_total_latency_ms": 7256.264800496865,
+          "median_ttft_ms": 398.38833798421547
+        },
+        "native_draft_greedy": {
+          "median_effective_tps": 51.797015640891175,
+          "median_total_latency_ms": 4942.416719015455,
+          "median_ttft_ms": 212.55016245413572
+        },
+        "native_target_greedy": {
+          "median_effective_tps": 23.6730864173304,
+          "median_total_latency_ms": 10813.968045491492,
+          "median_ttft_ms": 1140.5694334825967
+        }
+      },
+      "artifact": {
+        "bytes": 87899,
+        "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/token-confirmation/repair-32.json",
+        "sha256": "3a0163e3ce78e61f8a60cb7b24ad402f7d7646ffadfbaa05aa90d50ac0f90195"
+      },
+      "comparisons": {
+        "native_draft_greedy": {
+          "direction": "reference/mapped; above one favors mapped",
+          "exact_prompts": 0,
+          "mapped_faster_prompts": 0,
+          "mean_common_prefix_tokens": 0.5,
+          "total_latency_ratio_geometric_mean": 0.5536555619935036,
+          "total_latency_ratio_prompt_bootstrap_ci": {
+            "confidence": 0.95,
+            "high": 0.6913539060384918,
+            "low": 0.43122132104511096,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "ttft_ratio_geometric_mean": 0.4763023684669375
+        },
+        "native_target_greedy": {
+          "direction": "reference/mapped; above one favors mapped",
+          "exact_prompts": 0,
+          "mapped_faster_prompts": 6,
+          "mean_common_prefix_tokens": 0.5,
+          "total_latency_ratio_geometric_mean": 1.2110984432367695,
+          "total_latency_ratio_prompt_bootstrap_ci": {
+            "confidence": 0.95,
+            "high": 1.5113973392199807,
+            "low": 0.944275897112774,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "ttft_ratio_geometric_mean": 2.555136130634368
+        }
+      },
+      "repair_suffix_tokens": 32
+    },
+    {
+      "arms": {
+        "mapped_cache_approximate_speculative": {
+          "mapped_verifier_acceptance": {
+            "accepted": 1795,
+            "proposed": 2590,
+            "rate": 0.693050193050193
+          },
+          "median_effective_tps": 26.324283164181708,
+          "median_total_latency_ms": 9752.810244011926,
+          "median_ttft_ms": 517.8487875091378
+        },
+        "native_draft_greedy": {
+          "median_effective_tps": 51.52917262090799,
+          "median_total_latency_ms": 4968.061340012355,
+          "median_ttft_ms": 212.56338199600577
+        },
+        "native_target_greedy": {
+          "median_effective_tps": 23.31799677620841,
+          "median_total_latency_ms": 10978.644746995997,
+          "median_ttft_ms": 1140.5094775254838
+        }
+      },
+      "artifact": {
+        "bytes": 90144,
+        "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/token-confirmation/repair-64.json",
+        "sha256": "1442f844f32f7491c297b13f23923d41c2b9110dd4c34239f487df7b22f55e09"
+      },
+      "comparisons": {
+        "native_draft_greedy": {
+          "direction": "reference/mapped; above one favors mapped",
+          "exact_prompts": 0,
+          "mapped_faster_prompts": 0,
+          "mean_common_prefix_tokens": 1.125,
+          "total_latency_ratio_geometric_mean": 0.49825109566174036,
+          "total_latency_ratio_prompt_bootstrap_ci": {
+            "confidence": 0.95,
+            "high": 0.5734920159293386,
+            "low": 0.43317114401418855,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "ttft_ratio_geometric_mean": 0.42119364604336246
+        },
+        "native_target_greedy": {
+          "direction": "reference/mapped; above one favors mapped",
+          "exact_prompts": 0,
+          "mapped_faster_prompts": 5,
+          "mean_common_prefix_tokens": 1.5,
+          "total_latency_ratio_geometric_mean": 1.1011408767306994,
+          "total_latency_ratio_prompt_bootstrap_ci": {
+            "confidence": 0.95,
+            "high": 1.2677076926204742,
+            "low": 0.9565662244763466,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "ttft_ratio_geometric_mean": 2.256626955112297
+        }
+      },
+      "repair_suffix_tokens": 64
+    }
+  ]
+}

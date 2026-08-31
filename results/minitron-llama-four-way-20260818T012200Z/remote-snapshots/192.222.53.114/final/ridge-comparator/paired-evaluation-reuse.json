@@ -1,0 +1,5 @@
+{
+  "reason": "selected learned mapper is k=1, so the learned final pass already contains the exact paired k=1 ridge comparator",
+  "ridge_k": 1,
+  "source": "../learned/final_summary.json and ../learned/final_samples.json"
+}

@@ -1,0 +1,13 @@
+{
+  "arm_id": "s19",
+  "base_mode": "ridge",
+  "feature_mode": "source_base",
+  "gpu": 0,
+  "host": "192-222-52-220",
+  "kv_mse_warmup_steps": 20,
+  "learning_rate": 0.0003,
+  "phase": "screen",
+  "rank": 8,
+  "residual_kind": "linear",
+  "ridge_k": 2
+}
