@@ -136,3 +136,27 @@ Exactness diagnosis:
 - The harness schema was revised to report canonical native equality, paired equality, and native determinism separately so this failure mode cannot be mistaken for speculative-decoding corruption.
 
 Result: DFlash establishes a new compatible-Qwen3-8B exact control frontier at 3.202× median paired speedup, versus the repository's prior exact shared-trunk Qwen3-8B result below 1× aggregate. The next meaningful gate remains an authoritative Qwen3-32B hybrid.
+
+### 2026-08-31 23:06–23:44 UTC: exact hierarchical DFlash 8B → authoritative 32B-AWQ
+
+Implemented and exercised `benchmark_qwen3_8b_dflash_32b_hierarchical.py`. A native Qwen3-8B context model supplies the DFlash target features, DFlash predicts multiple positions in one pass, and Qwen3-32B-AWQ verifies the full candidate block. On every rejection the implementation crops the transient DFlash, context-model, and target caches, emits the authoritative 32B correction token, and resynchronizes all three states. The native 8B and authoritative 32B block verifiers run concurrently on separate H100s.
+
+The BF16 32B target could not coexist with the preserved live service. The AWQ target was therefore used as a memory-compatible authoritative control. Environment bring-up exposed four failures that are now resolved and retained in the logs: the repository Transformers 4.57 environment lacks DFlash's `DynamicCache.activate_past_recording`; Transformers 5.16 delegated AWQ loading to an absent `gptqmodel`; that package needed several no-dependency runtime packages; and its first Machete JIT compile could not find Ninja until `.venv-vllm/bin` was added to `PATH`. The successful JIT compile took about six minutes. These were packaging/integration failures, not benchmark results.
+
+Matched test: the four frozen exact-frontier prompts, 64 greedy tokens, one warmup, three timed repetitions. Both widths produced the exact native Qwen3-32B-AWQ token IDs in **12/12** runs.
+
+| Width | Paired median | Geometric mean | Wins | Mean DFlash acceptance | Exactness |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 1.074× | 1.148× | 6/12 | 27.9% | 12/12 |
+| 16 | **1.172×** | **1.270×** | **9/12** | 17.9% | **12/12** |
+
+Width-16 per-prompt median speedups were 1.011×, 2.375×, 1.328×, and 0.811×. The corresponding acceptance rates were 11.0%, 38.8%, 16.3%, and 5.6%. Width 16 wins despite lower slot acceptance because it reduces authoritative target calls more aggressively on the favorable prompts. Width 8 improves acceptance but performs less well overall, so acceptance percentage alone is the wrong scheduler objective.
+
+Interpretation and next decision:
+
+- This is the first end-to-end exact DFlash-to-larger-target result in the campaign. The authoritative target makes the method lossless by construction, and raw step traces verify correction/crop/resynchronization behavior rather than only final strings.
+- The 1.270× geometric mean exceeds the frozen BF16 exact frontier's 1.207×, but the 1.172× paired median does not exceed 1.235×. More importantly, AWQ versus BF16 is not a matched target, so this establishes an **AWQ hybrid frontier**, not a replacement for the frozen BF16 claim.
+- Prompt heterogeneity is the principal weakness. A fixed block is counterproductive at 5.6% acceptance. The next implementation should choose the width using recent accepted length and compare against conventional sequential 8B speculation on this same AWQ target.
+- During the later runs a second pre-existing text-comparison service appeared and raised resident memory to roughly 49 GiB on GPU 0 and 52 GiB on GPU 1. It was also preserved. Absolute latency remains contended; paired in-process ratios are the useful signal.
+
+Artifacts: `results/dflash-kv-20260831/hierarchical-awq/frozen-prompts-b{8,16}-64-r3.json`. Each JSON contains native and hybrid token IDs, per-step candidate/target IDs, cache lengths, phase timings, target-call counts, and acceptance histograms.
