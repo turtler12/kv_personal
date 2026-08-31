@@ -20,6 +20,8 @@ EXPECTED_MANIFEST_SHA=6a99727c38359b0186c888ad5cef28a7eba58f74c5c645f35f72b91cec
 EXPECTED_EVALUATOR_SHA=baf355fb280948beffd4e464b686bf74f9666d0b4d2b4907ef6351a4c8b19c3d
 OWNER_PGID=$(ps -o pgid= -p "$$" | tr -d ' ')
 [[ "$OWNER_PGID" == "$$" ]] || { echo "launch with setsid" >&2; exit 64; }
+cd "$REPO"
+export PYTHONPATH="$REPO${PYTHONPATH:+:$PYTHONPATH}"
 
 LEASE_PID=""; GUARD_PID=""; WORKER_PID=""
 cleanup() {
