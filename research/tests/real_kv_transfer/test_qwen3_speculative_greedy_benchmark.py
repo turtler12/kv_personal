@@ -348,6 +348,91 @@ def test_standard_cached_speculation_is_exact_and_tracks_acceptance() -> None:
     assert result.optimistic_pipeline_overlap_ms == 0.0
 
 
+def test_authoritative_recovery_overlap_preserves_exact_output_after_correction() -> None:
+    barrier = Barrier(2)
+    draft = CropBarrierBackend([1, 9, 3, 4, 5, 6, 7, 8], barrier)
+    target = CropBarrierBackend([1, 2, 3, 4, 5, 6, 7, 8], barrier)
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=5,
+        proposal_length=3,
+        authoritative_recovery_overlap=True,
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert result.recovery_overlap_count == 1
+    assert result.recovery_overlap_hits == 1
+    assert result.recovery_overlap_discards == 0
+    assert result.recovery_overlap_ms > 0
+
+
+def test_recovery_prefetch_mismatch_is_discarded_to_mutable_cache_base() -> None:
+    draft = MutableCacheBackend([1, 9, 8, 8, 8, 8, 8, 8, 8])
+    target = SequenceBackend([1, 2, 3, 4, 5, 6, 7, 8, 9])
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=4,
+        proposal_length=2,
+        known_next_token_fast_path=True,
+        authoritative_recovery_overlap=True,
+    )
+
+    assert result.token_ids == (1, 2, 3, 4)
+    assert result.recovery_overlap_discards >= 1
+    assert result.known_next_token_fast_path_count >= 1
+    assert any(before > after for before, after in draft.crop_history)
+
+
+def test_recovery_overlap_prefetches_adaptive_width_after_correction() -> None:
+    draft = SequenceBackend([9, 2, 3, 4, 5, 6, 7, 8])
+    target = SequenceBackend([1, 2, 3, 4, 5, 6, 7, 8])
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=5,
+        proposal_length=4,
+        proposal_schedule="adaptive",
+        minimum_proposal_length=1,
+        authoritative_recovery_overlap=True,
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert draft.proposal_widths[:2] == [1, 1]
+    assert result.recovery_overlap_hits == 1
+
+
+def test_recovery_overlap_handles_bonus_without_fusing_pending_tokens() -> None:
+    draft = SequenceBackend(list(range(1, 10)))
+    target = SequenceBackend(list(range(1, 10)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=5,
+        proposal_length=2,
+        bonus_token=True,
+        authoritative_recovery_overlap=True,
+    )
+
+    assert result.token_ids == (1, 2, 3, 4, 5)
+    assert result.bonus_tokens == 1
+    assert result.recovery_overlap_count == 1
+    assert result.recovery_overlap_hits == 1
+
+
 def test_optimistic_pipeline_overlaps_and_reuses_fully_accepted_block() -> None:
     barrier = Barrier(2)
     draft = PipelineDraftBackend(list(range(1, 8)), barrier)

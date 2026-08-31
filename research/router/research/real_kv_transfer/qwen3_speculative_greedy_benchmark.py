@@ -344,6 +344,10 @@ class GenerationResult:
     optimistic_pipeline_discards: int = 0
     optimistic_pipeline_overlap_count: int = 0
     optimistic_pipeline_overlap_ms: float = 0.0
+    recovery_overlap_hits: int = 0
+    recovery_overlap_discards: int = 0
+    recovery_overlap_count: int = 0
+    recovery_overlap_ms: float = 0.0
     accepted_prefix_lengths: tuple[int, ...] = ()
     committed_tokens_per_verifier_call: float | None = None
     committed_tokens_per_authoritative_call: float | None = None
@@ -416,6 +420,7 @@ def run_speculative_greedy(
     bonus_token: bool = False,
     parallel_state_sync: bool = False,
     optimistic_next_block: bool = False,
+    authoritative_recovery_overlap: bool = False,
     verifier_logit_weight: float | None = None,
     verifier_override_margin_ratio: float | None = None,
     verifier_override_max_draft_rank: int | None = None,
@@ -466,6 +471,22 @@ def run_speculative_greedy(
         raise ValueError(
             "optimistic next-block proposals are unsupported for target-cache-bound drafts"
         )
+    if authoritative_recovery_overlap and exact_verifier is not None:
+        raise ValueError("authoritative recovery overlap is unsupported with exact revalidation")
+    if authoritative_recovery_overlap and optimistic_next_block:
+        raise ValueError("authoritative recovery overlap is incompatible with optimistic next-block proposals")
+    if authoritative_recovery_overlap and parallel_state_sync:
+        raise ValueError("authoritative recovery overlap is incompatible with parallel state sync")
+    if authoritative_recovery_overlap and draft is verifier:
+        raise ValueError("authoritative recovery overlap requires distinct backends")
+    if (
+        authoritative_recovery_overlap
+        and draft_device is not None
+        and draft_device == verifier_device
+    ):
+        raise ValueError("authoritative recovery overlap requires distinct devices")
+    if authoritative_recovery_overlap and callable(getattr(draft, "bind_target_cache", None)):
+        raise ValueError("authoritative recovery overlap is unsupported for target-cache-bound drafts")
     if verifier_logit_weight is not None:
         if exact_verifier is not None:
             raise ValueError(
@@ -494,6 +515,8 @@ def run_speculative_greedy(
     optimistic_pipeline_hits = optimistic_pipeline_discards = 0
     optimistic_pipeline_overlap_count = 0
     optimistic_pipeline_overlap_seconds = 0.0
+    recovery_overlap_hits = recovery_overlap_discards = recovery_overlap_count = 0
+    recovery_overlap_seconds = 0.0
     accepted_prefix_lengths: list[int] = []
     current_width = (
         minimum_proposal_length if proposal_schedule == "adaptive" else proposal_length
@@ -504,7 +527,7 @@ def run_speculative_greedy(
     parallel_sync_enabled = parallel_state_sync and exact_verifier is None
     worker_executor = (
         ThreadPoolExecutor(max_workers=2, thread_name_prefix="speculative-pipeline")
-        if parallel_sync_enabled or optimistic_next_block
+        if parallel_sync_enabled or optimistic_next_block or authoritative_recovery_overlap
         else None
     )
     prefetched_proposal: ProposalBatch | None = None
@@ -540,7 +563,10 @@ def run_speculative_greedy(
                         ),
                     )
                     prefetched_proposal = None
-                    optimistic_pipeline_discards += 1
+                    if authoritative_recovery_overlap:
+                        recovery_overlap_discards += 1
+                    else:
+                        optimistic_pipeline_discards += 1
                 output.append(authoritative_next)
                 known_next_token_fast_path_count += 1
                 if first_commit_at is None:
@@ -596,7 +622,10 @@ def run_speculative_greedy(
                     raise RuntimeError(
                         "prefetched proposal does not match the current draft state"
                     )
-                optimistic_pipeline_hits += 1
+                if authoritative_recovery_overlap:
+                    recovery_overlap_hits += 1
+                else:
+                    optimistic_pipeline_hits += 1
             else:
                 bind_target_cache = getattr(draft, "bind_target_cache", None)
                 if callable(bind_target_cache):
@@ -773,6 +802,46 @@ def run_speculative_greedy(
                 decision.all_accepted and len(commit) == len(decision.committed)
             )
 
+            next_width = current_width
+            if proposal_schedule in {"adaptive", "backoff"}:
+                if accepted_original == width:
+                    next_width = min(proposal_length, max(width + 1, width * 2))
+                elif accepted_original == 0:
+                    next_width = max(minimum_proposal_length, width // 2)
+                else:
+                    next_width = max(
+                        minimum_proposal_length,
+                        min(proposal_length, accepted_original + 1),
+                    )
+
+            recovery_prefetch = (
+                authoritative_recovery_overlap
+                and authoritative_sync_needed
+                and (not decision.all_accepted or len(commit) > len(proposals.tokens))
+            )
+            recovery_future: Any | None = None
+            recovery_started = target_recovery_started = target_recovery_finished = 0.0
+            if recovery_prefetch:
+                remaining = max_new_tokens - len(output)
+                recovery_width = min(next_width, remaining)
+                assert worker_executor is not None
+
+                def recover_and_propose() -> tuple[DecodeState, ProposalBatch, float, float]:
+                    task_started = clock()
+                    recovered = _synchronize_backend(
+                        draft, proposals.state, draft_base, proposals.tokens, commit
+                    )
+                    proposal = draft.propose(recovered, recovery_width)
+                    logical_base = DecodeState(
+                        proposal.state.cache,
+                        recovered.next_token,
+                        recovered.length,
+                        recovered.next_logits,
+                    )
+                    return logical_base, proposal, task_started, clock()
+
+                recovery_future = worker_executor.submit(recover_and_propose)
+
             reuse_next_proposal = (
                 next_proposal is not None
                 and full_draft_block_accepted
@@ -806,6 +875,7 @@ def run_speculative_greedy(
                 parallel_state_sync_count += 1
             else:
                 if authoritative_sync_needed:
+                    target_recovery_started = clock()
                     new_authoritative = _timed(
                         clock,
                         phases,
@@ -820,8 +890,23 @@ def run_speculative_greedy(
                             commit,
                         ),
                     )
+                    target_recovery_finished = clock()
                 else:
                     new_authoritative = authoritative_state
+
+            if recovery_future is not None:
+                draft_state, prefetched_proposal, recovery_started, recovery_finished = (
+                    recovery_future.result()
+                )
+                overlap_seconds = max(
+                    0.0,
+                    min(target_recovery_finished, recovery_finished)
+                    - max(target_recovery_started, recovery_started),
+                )
+                recovery_overlap_count += 1
+                recovery_overlap_seconds += overlap_seconds
+                phases.add("authoritative_recovery_overlap", overlap_seconds)
+                phases.add("draft_proposal", recovery_finished - recovery_started)
 
             if exact_verifier is None:
                 verifier_state = new_authoritative
@@ -846,7 +931,9 @@ def run_speculative_greedy(
                 # consume the already-extended ProposalBatch on the next iteration.
                 draft_state = proposals.state
                 prefetched_proposal = next_proposal
-            elif not (parallel_sync_enabled and authoritative_sync_needed):
+            elif recovery_future is None and not (
+                parallel_sync_enabled and authoritative_sync_needed
+            ):
                 draft_state = _timed(
                     clock,
                     phases,
@@ -856,16 +943,7 @@ def run_speculative_greedy(
                     ),
                 )
 
-            if proposal_schedule in {"adaptive", "backoff"}:
-                if accepted_original == width:
-                    current_width = min(proposal_length, max(width + 1, width * 2))
-                elif accepted_original == 0:
-                    current_width = max(minimum_proposal_length, width // 2)
-                else:
-                    current_width = max(
-                        minimum_proposal_length,
-                        min(proposal_length, accepted_original + 1),
-                    )
+            current_width = next_width
 
     finally:
         if worker_executor is not None:
@@ -904,6 +982,10 @@ def run_speculative_greedy(
         optimistic_pipeline_discards=optimistic_pipeline_discards,
         optimistic_pipeline_overlap_count=optimistic_pipeline_overlap_count,
         optimistic_pipeline_overlap_ms=optimistic_pipeline_overlap_seconds * 1000.0,
+        recovery_overlap_hits=recovery_overlap_hits,
+        recovery_overlap_discards=recovery_overlap_discards,
+        recovery_overlap_count=recovery_overlap_count,
+        recovery_overlap_ms=recovery_overlap_seconds * 1000.0,
         accepted_prefix_lengths=tuple(accepted_prefix_lengths),
         committed_tokens_per_verifier_call=(
             len(output) / verifier_forward_calls if verifier_forward_calls else None
@@ -1416,6 +1498,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         bonus_token=args.bonus_token,
                         parallel_state_sync=args.parallel_state_sync,
                         optimistic_next_block=args.optimistic_next_block,
+                        authoritative_recovery_overlap=(
+                            args.authoritative_recovery_overlap
+                        ),
                         eos_token_id=eos,
                     ),
                     {"parallel_prefill_ms": parallel_prefill_ms},
@@ -1613,6 +1698,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "bonus_token": args.bonus_token,
         "parallel_state_sync": args.parallel_state_sync,
         "optimistic_next_block": args.optimistic_next_block,
+        "authoritative_recovery_overlap": args.authoritative_recovery_overlap,
         "verifier_logit_weight": args.verifier_logit_weight,
         "verifier_override_margin_ratio": args.verifier_override_margin_ratio,
         "verifier_override_max_draft_rank": args.verifier_override_max_draft_rank,
@@ -1705,6 +1791,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--authoritative-recovery-overlap",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help=(
+            "after a correction or bonus, overlap authoritative cache recovery "
+            "with draft recovery and the next proposal on a distinct device"
+        ),
+    )
+    parser.add_argument(
         "--verifier-logit-weight",
         type=float,
         default=None,
@@ -1779,6 +1874,21 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--optimistic-next-block is incompatible with --bonus-token")
     if args.optimistic_next_block and args.draft_device == args.target_device:
         parser.error("--optimistic-next-block requires distinct draft and target devices")
+    if args.authoritative_recovery_overlap and args.optimistic_next_block:
+        parser.error(
+            "--authoritative-recovery-overlap is incompatible with --optimistic-next-block"
+        )
+    if args.authoritative_recovery_overlap and args.parallel_state_sync:
+        parser.error(
+            "--authoritative-recovery-overlap is incompatible with --parallel-state-sync"
+        )
+    if (
+        args.authoritative_recovery_overlap
+        and args.draft_device == args.target_device
+    ):
+        parser.error(
+            "--authoritative-recovery-overlap requires distinct draft and target devices"
+        )
     if (
         args.verifier_override_max_draft_rank is not None
         and args.verifier_override_max_draft_rank <= 0
