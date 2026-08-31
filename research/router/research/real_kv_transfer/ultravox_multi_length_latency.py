@@ -56,7 +56,10 @@ TOKEN_LENGTHS = (16, 64, 128, 256)
 ARMS = ("native_small", "transfer", "native_large")
 DEFAULT_WARMUPS = 3
 DEFAULT_REPETITIONS = 12
-FINAL_SPLIT = range(384, 455)
+# These rows were historically called a final split, but have since been reused
+# for optimization and latency work. Keep the existing explicit-unlock guard
+# without representing them as untouched prospective data.
+LEGACY_HELDOUT_SPLIT = range(384, 455)
 EXPECTED_VISIBLE_GPUS = (0, 1)
 
 
@@ -200,8 +203,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--dataset-parquet requires --dataset-index")
     if args.audio_file is not None and args.dataset_index is not None:
         parser.error("--dataset-index is only valid with --dataset-parquet")
-    if args.dataset_index in FINAL_SPLIT and not args.allow_final_split:
-        parser.error("indices 384-454 are final data; --allow-final-split is required")
+    if args.dataset_index in LEGACY_HELDOUT_SPLIT and not args.allow_final_split:
+        parser.error(
+            "OpenBookQA indices 384-454 are burned legacy heldout data; "
+            "--allow-final-split is required"
+        )
     if tuple(args.lengths) != TOKEN_LENGTHS:
         parser.error("the acceptance contract requires --lengths 16 64 128 256")
     if args.warmups < 1:
@@ -773,8 +779,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "target_device": "cuda:1",
             "synchronization": "both visible CUDA devices before and after total request timing; active devices around every phase",
             "arm_order": "cyclically rotated by repetition within each token length",
-            "final_indices": [384, 454],
-            "final_split_explicitly_unlocked": bool(args.allow_final_split),
+            "legacy_heldout_indices": [384, 454],
+            "legacy_heldout_explicitly_unlocked": bool(args.allow_final_split),
         },
         "pins": {
             "source": asdict(source_spec),

@@ -36,7 +36,7 @@ def test_cli_fixes_acceptance_matrix_and_repeated_warm_measurements(tmp_path) ->
             latency.parse_args([*common(tmp_path), *invalid])
 
 
-def test_cli_fails_closed_on_prospective_final_rows(tmp_path) -> None:
+def test_cli_fails_closed_on_burned_legacy_heldout_rows(tmp_path) -> None:
     base = [
         "--dataset-parquet",
         str(tmp_path / "data.parquet"),
