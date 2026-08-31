@@ -309,12 +309,15 @@
     },
     "label": "BF16 32B verifier, 256-token continuations",
     "mapping": {
-      "alpha": 0.5,
-      "mapper_sha256": "d6c31c552bfca511ac10fe5d0f31beae2b9e17e28d34a8ac6d905092ca3fa10a",
+      "mapper_sha256_metadata": "d6c31c552bfca511ac10fe5d0f31beae2b9e17e28d34a8ac6d905092ca3fa10a",
       "mode": "direct",
       "proposal_length": 32,
       "proposal_schedule": "adaptive",
-      "repair_suffix_tokens": 0
+      "recorded_alpha_metadata": 0.5,
+      "repair_suffix_tokens": 0,
+      "semantics": "normalized-depth nearest-layer KV copy",
+      "uses_learned_mapper_coefficients": false,
+      "uses_mapping_alpha": false
     },
     "prompt_count": 8,
     "repetitions": 1,
@@ -446,12 +449,15 @@
       },
       "label": "14B\u219232B FP8 blend \u03b1=0.75",
       "mapping": {
-        "alpha": 0.75,
-        "mapper_sha256": "541190fa9b6d0c053f8e5456fdb60507710d031afa77c921073e5327966a6bae",
+        "mapper_sha256_metadata": "541190fa9b6d0c053f8e5456fdb60507710d031afa77c921073e5327966a6bae",
         "mode": "blend",
         "proposal_length": 32,
         "proposal_schedule": "adaptive",
-        "repair_suffix_tokens": 0
+        "recorded_alpha_metadata": 0.75,
+        "repair_suffix_tokens": 0,
+        "semantics": "blend",
+        "uses_learned_mapper_coefficients": null,
+        "uses_mapping_alpha": null
       },
       "prompt_count": 8,
       "repetitions": 1,
@@ -751,12 +757,15 @@
       },
       "label": "14B\u219232B FP8, 64-token continuations",
       "mapping": {
-        "alpha": 0.5,
-        "mapper_sha256": "541190fa9b6d0c053f8e5456fdb60507710d031afa77c921073e5327966a6bae",
+        "mapper_sha256_metadata": "541190fa9b6d0c053f8e5456fdb60507710d031afa77c921073e5327966a6bae",
         "mode": "direct",
         "proposal_length": 32,
         "proposal_schedule": "adaptive",
-        "repair_suffix_tokens": 0
+        "recorded_alpha_metadata": 0.5,
+        "repair_suffix_tokens": 0,
+        "semantics": "normalized-depth nearest-layer KV copy",
+        "uses_learned_mapper_coefficients": false,
+        "uses_mapping_alpha": false
       },
       "prompt_count": 8,
       "repetitions": 1,
@@ -1056,12 +1065,15 @@
       },
       "label": "FP8 32B verifier, 256-token continuations",
       "mapping": {
-        "alpha": 0.5,
-        "mapper_sha256": "d6c31c552bfca511ac10fe5d0f31beae2b9e17e28d34a8ac6d905092ca3fa10a",
+        "mapper_sha256_metadata": "d6c31c552bfca511ac10fe5d0f31beae2b9e17e28d34a8ac6d905092ca3fa10a",
         "mode": "direct",
         "proposal_length": 64,
         "proposal_schedule": "adaptive",
-        "repair_suffix_tokens": 0
+        "recorded_alpha_metadata": 0.5,
+        "repair_suffix_tokens": 0,
+        "semantics": "normalized-depth nearest-layer KV copy",
+        "uses_learned_mapper_coefficients": false,
+        "uses_mapping_alpha": false
       },
       "prompt_count": 8,
       "repetitions": 1,
@@ -1129,12 +1141,15 @@
       },
       "label": "FP8 k=32 mapped-only control",
       "mapping": {
-        "alpha": 0.5,
-        "mapper_sha256": "d6c31c552bfca511ac10fe5d0f31beae2b9e17e28d34a8ac6d905092ca3fa10a",
+        "mapper_sha256_metadata": "d6c31c552bfca511ac10fe5d0f31beae2b9e17e28d34a8ac6d905092ca3fa10a",
         "mode": "direct",
         "proposal_length": 32,
         "proposal_schedule": "adaptive",
-        "repair_suffix_tokens": 0
+        "recorded_alpha_metadata": 0.5,
+        "repair_suffix_tokens": 0,
+        "semantics": "normalized-depth nearest-layer KV copy",
+        "uses_learned_mapper_coefficients": false,
+        "uses_mapping_alpha": false
       },
       "prompt_count": 8,
       "repetitions": 1,

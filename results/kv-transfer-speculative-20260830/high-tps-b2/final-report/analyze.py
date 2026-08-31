@@ -69,7 +69,7 @@ def summarize(run_path,nll_path,label):
      keys=sorted(set(nl[arm]) & set(nl[ref])); ref_minus_mapped=[nl[ref][k]-nl[arm][k] for k in keys]
      m[f"comparison_to_{key}"]["paired_target_nll_difference"]={"direction":"reference_minus_mapped; positive favors mapped","mean":statistics.mean(ref_minus_mapped),"per_prompt":ref_minus_mapped,"bootstrap_mean_ci":boot(ref_minus_mapped),"mapped_minus_reference_mean":-statistics.mean(ref_minus_mapped)}
   arms[arm]=m
- return {"label":label,"prompt_count":d["prompt_count"],"tokens_per_continuation":d["max_new_tokens"],"repetitions":d["repetitions"],"target_model":d["target_model"],"draft_model":d["draft_model"],"mapping":{"mode":d["mapping_mode"],"alpha":d["mapping_alpha"],"mapper_sha256":d["mapper_sha256"],"proposal_length":d["proposal_length"],"proposal_schedule":d["proposal_schedule"],"repair_suffix_tokens":d["repair_suffix_tokens"]},"arms":arms}
+ return {"label":label,"prompt_count":d["prompt_count"],"tokens_per_continuation":d["max_new_tokens"],"repetitions":d["repetitions"],"target_model":d["target_model"],"draft_model":d["draft_model"],"mapping":{"mode":d["mapping_mode"],"semantics":"normalized-depth nearest-layer KV copy" if d["mapping_mode"]=="direct" else d["mapping_mode"],"uses_learned_mapper_coefficients":False if d["mapping_mode"]=="direct" else None,"uses_mapping_alpha":False if d["mapping_mode"]=="direct" else None,"recorded_alpha_metadata":d["mapping_alpha"],"mapper_sha256_metadata":d["mapper_sha256"],"proposal_length":d["proposal_length"],"proposal_schedule":d["proposal_schedule"],"repair_suffix_tokens":d["repair_suffix_tokens"]},"arms":arms}
 
 def main():
  for p in SOURCES.values():
