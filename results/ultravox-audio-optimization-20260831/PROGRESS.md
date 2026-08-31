@@ -20,10 +20,10 @@ VoiceBench OpenBookQA indices 384–454, 71 examples. These were untouched for t
 | Arm | Accuracy | Audio + 128-token latency | Decode throughput |
 | --- | ---: | ---: | ---: |
 | Native Ultravox 8B | 49/71 (69.0%) | 2.04 s | 63.82 tok/s |
-| Existing 70B → 8B transfer | 58/71 (81.7%) | 2.34 s | 63.64 tok/s |
+| Existing co-resident NF4 70B → BF16 8B transfer | 58/71 (81.7%) | 2.380 s | 59.64 tok/s |
 | Native Ultravox 70B | 64/71 (90.1%) | 8.85 s | 14.63 tok/s |
 
-The current ridge map uses normalized-depth two-source-layer features, separate key/value affine maps, ridge λ=10, and 320 training samples. It recovers 12.7 accuracy points over native 8B while retaining 99.7% of native-8B decode throughput. The remaining quality gap is 8.5 points. The main latency penalty is transferred TTFT, not autoregressive decode.
+The current ridge map uses normalized-depth two-source-layer features, separate key/value affine maps, ridge λ=10, and 320 training samples. It recovers 12.7 accuracy points over native 8B while retaining 93.46% of native-8B decode throughput. This deployable co-resident path does not meet the original 95% throughput gate, although an earlier serialized BF16 path retained 99.81%. The remaining quality gap is 8.5 points. The main latency penalty is transferred TTFT, not autoregressive decode.
 
 ## Evaluation correction and frozen plan
 
