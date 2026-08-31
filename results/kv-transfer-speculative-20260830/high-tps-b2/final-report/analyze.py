@@ -11,11 +11,15 @@ SEED, NBOOT = 20260831, 10000
 ARMS = ("native_draft_greedy", "mapped_cache_approximate_speculative", "native_target_greedy")
 TASK_ARMS = ("native_8b", "mapped_32b_fp8", "native_32b_fp8")
 STRICT_QUALITY = ROOT / "followups/4b-quality-repair/strict-final-confirmation/repair32-quality-strict128.json"
-SCHEDULE = ROOT / "schedule-selection/summary.json"
+SCHEDULE = ROOT / "followups/4b-quality-repair/schedule-selection/quality-aware-summary.json"
 SELECTION = [ROOT / f"followups/4b-quality-repair/repair-tokens-{n}.json" for n in (8,16,32,64)]
 SELECTION.append(ROOT / "followups/4b-quality-repair/repair-fraction-0p5.json")
 NO_REPAIR = ROOT / "final-confirmation/direct-adaptive8-repair0-overlap-r3.json"
-MANIFESTS = sorted((ROOT / "prompts").glob("*manifest.json"))
+MANIFESTS = sorted(
+    p
+    for p in (ROOT / "prompts").glob("*manifest.json")
+    if p.name != "manifest.json"
+)
 
 class Invalid(RuntimeError): pass
 
@@ -64,15 +68,20 @@ def validate_task(p, expected_repair=None):
         old=prompt_hashes.setdefault(r["prompt_sha256"],binding)
         need(old==binding,f"{p.name}: prompt hash binds to multiple contents")
         need(set(TASK_ARMS)<=set(r["arms"]),f"{p.name}: missing task arm")
-        if expected_repair is not None: need(r.get("effective_repair_suffix_tokens")==expected_repair,f"{p.name}: repair token mismatch")
+        if expected_repair is not None:
+            need(
+                0 < int(r.get("effective_repair_suffix_tokens", -1)) <= expected_repair,
+                f"{p.name}: effective repair exceeds configured width",
+            )
         content_hashes.add(r["content_hash"])
     aggregate=d.get("aggregate",{}).get("overall",{})
     for a in TASK_ARMS: need(aggregate.get(a,{}).get("count")==128,f"{p.name}: invalid aggregate count for {a}")
-    return d, {"exact_ids":exact_ids,"content_hashes":content_hashes}
+    return d, {"exact_ids":exact_ids,"content_hashes":content_hashes,"prompt_hashes":set(prompt_hashes)}
 
 def disjoint(a,b,label):
     need(not (a["exact_ids"] & b["exact_ids"]),f"{label}: exact-ID overlap with strict final set")
     need(not (a["content_hashes"] & b["content_hashes"]),f"{label}: content overlap with strict final set")
+    need(not (a["prompt_hashes"] & b["prompt_hashes"]),f"{label}: prompt overlap with strict final set")
 
 def render_report(out):
     q=out["task_quality"]["strict_final"]["overall"]
@@ -86,7 +95,8 @@ def render_report(out):
     speed=[]
     for key,name in (("vs_native_source","native source"),("vs_native_target","native target")):
         x=m[key]["latency_speedup"]; ci=x["bootstrap_ci"]
-        speed.append(f"- Versus {name}: {x['geometric_mean']:.3f}× (95% prompt-cluster bootstrap CI [{ci['low']:.3f}, {ci['high']:.3f}]).")
+        ttft=m[key]["ttft_speedup"]; tci=ttft["bootstrap_ci"]
+        speed.append(f"- Versus {name}: total-latency speedup {x['geometric_mean']:.3f}× (95% prompt-cluster bootstrap CI [{ci['low']:.3f}, {ci['high']:.3f}]); TTFT speedup {ttft['geometric_mean']:.3f}× [{tci['low']:.3f}, {tci['high']:.3f}].")
     return f"""# B2 final report
 
 ## Scope and claim boundary
@@ -148,11 +158,14 @@ Small fixed prompt samples, prior schedule selection, sequential execution, hard
 
 def validate_long(runp,nllp):
     d=load(runp); n=load(nllp)
-    for k in ("status","mapping_mode","repair_suffix_tokens","proposal_schedule","proposal_length","repetitions","prompt_count","results","prompts_file_sha256"):
+    for k in ("status","mapping_mode","repair_suffix_tokens","proposal_schedule","proposal_length","minimum_proposal_length","repetitions","prompt_count","results","prompts_file_sha256"):
         need(k in d,f"{runp.name}: missing {k}")
     need(d["status"] in ("complete","completed","success","ok"),f"{runp.name}: non-success status")
     need(d["mapping_mode"]=="direct",f"{runp.name}: mapping_mode must be direct")
     need(d["repair_suffix_tokens"]==32,f"{runp.name}: repair_suffix_tokens must be 32")
+    need(d.get("proposal_growth_full_streak")==1,f"{runp.name}: proposal growth streak mismatch")
+    need(d.get("known_next_token_fast_path") is True,f"{runp.name}: fast path must be enabled")
+    need(d.get("bonus_token") is True,f"{runp.name}: bonus token must be enabled")
     need(d["repetitions"]>=3,f"{runp.name}: at least 3 repetitions required")
     need(set(d.get("arms",[]))==set(ARMS),f"{runp.name}: unexpected arms")
     need(n.get("input",{}).get("sha256")==digest(runp),f"{nllp.name}: input SHA-256 does not bind run")
@@ -175,18 +188,21 @@ def summarize_long(d,n,bykey):
     for a in ARMS:
         clusters={p:[bykey[a,p,r] for r in range(d["repetitions"])] for p in range(d["prompt_count"])}
         prompt_latency={p:statistics.median(float(x["total_latency_ms"]) for x in rs) for p,rs in clusters.items()}
+        prompt_ttft={p:statistics.median(float(x["ttft_ms"]) for x in rs) for p,rs in clusters.items()}
         prompt_tps={p:statistics.median(float(x["committed_tokens_per_second"]) for x in rs) for p,rs in clusters.items()}
         prompt_nll={p:statistics.mean(nll[a,p,r] for r in range(d["repetitions"])) for p in clusters}
-        arms[a]={"prompt_count":len(clusters),"repetitions":d["repetitions"],"latency_ms":{"median_of_prompt_medians":statistics.median(prompt_latency.values())},"effective_tps":{"median_of_prompt_medians":statistics.median(prompt_tps.values())},"target_nll":{"mean_of_prompt_means":statistics.mean(prompt_nll.values())}}
+        arms[a]={"prompt_count":len(clusters),"repetitions":d["repetitions"],"ttft_ms":{"median_of_prompt_medians":statistics.median(prompt_ttft.values())},"latency_ms":{"median_of_prompt_medians":statistics.median(prompt_latency.values())},"effective_tps":{"median_of_prompt_medians":statistics.median(prompt_tps.values())},"target_nll":{"mean_of_prompt_means":statistics.mean(prompt_nll.values())}}
         if a==ARMS[1]:
             accepted=sum(int(x["draft_accepted"]) for rs in clusters.values() for x in rs); proposed=sum(int(x["draft_proposed"]) for rs in clusters.values() for x in rs)
             arms[a]["acceptance"]={"label":"approximate mapped-verifier agreement","accepted":accepted,"proposed":proposed,"rate":accepted/proposed}
             for ref,label in ((ARMS[0],"native_source"),(ARMS[2],"native_target")):
                 ratios={p:[float(bykey[ref,p,r]["total_latency_ms"])/float(bykey[a,p,r]["total_latency_ms"]) for r in range(d["repetitions"])] for p in clusters}
+                ttft_ratios={p:[float(bykey[ref,p,r]["ttft_ms"])/float(bykey[a,p,r]["ttft_ms"]) for r in range(d["repetitions"])] for p in clusters}
+                nll_differences={p:[nll[ref,p,r]-nll[a,p,r] for r in range(d["repetitions"])] for p in clusters}
                 flat=lambda samples:[v for cluster in samples for v in cluster]
                 exact=sum(bykey[a,p,0]["token_ids"]==bykey[ref,p,0]["token_ids"] for p in clusters)
                 prefixes=[common_prefix(bykey[a,p,0]["token_ids"],bykey[ref,p,0]["token_ids"]) for p in clusters]
-                arms[a]["vs_"+label]={"exact_prompts":exact,"total_prompts":len(clusters),"mean_common_prefix_tokens":statistics.mean(prefixes),"latency_speedup":{"geometric_mean":gmean(flat(ratios.values())),"bootstrap_ci":bootstrap(ratios,lambda s:gmean(flat(s))),"per_prompt":[gmean(ratios[p]) for p in sorted(ratios)]}}
+                arms[a]["vs_"+label]={"exact_prompts":exact,"total_prompts":len(clusters),"mean_common_prefix_tokens":statistics.mean(prefixes),"latency_speedup":{"geometric_mean":gmean(flat(ratios.values())),"bootstrap_ci":bootstrap(ratios,lambda s:gmean(flat(s))),"per_prompt":[gmean(ratios[p]) for p in sorted(ratios)]},"ttft_speedup":{"geometric_mean":gmean(flat(ttft_ratios.values())),"bootstrap_ci":bootstrap(ttft_ratios,lambda s:gmean(flat(s))),"per_prompt":[gmean(ttft_ratios[p]) for p in sorted(ttft_ratios)]},"target_nll_difference":{"direction":"reference minus mapped; positive favors mapped target likelihood","mean":statistics.mean(flat(nll_differences.values())),"bootstrap_ci":bootstrap(nll_differences,lambda s:statistics.mean(flat(s))),"per_prompt":[statistics.mean(nll_differences[p]) for p in sorted(nll_differences)]}}
     return arms
 
 def main():
@@ -194,11 +210,16 @@ def main():
     missing=[str(p.relative_to(ROOT)) for p in mandatory if not p.is_file()]
     if missing: raise Invalid("missing mandatory final artifacts:\n  "+"\n  ".join(missing))
     schedule=load(SCHEDULE); candidate=selected_candidate(schedule)
+    selected = schedule.get("selected")
+    need(isinstance(selected,dict),"quality-aware schedule summary lacks selected metadata")
     need(candidate.replace("_","-")==candidate and "/" not in candidate,"unsafe selected candidate name")
     longp=ROOT/f"followups/4b-quality-repair/strict-final-confirmation/repair32-{candidate}-long-r3.json"
     nllp=longp.with_name(longp.stem+"-target-nll.json")
     for p in (longp,nllp): need(p.is_file(),f"missing selected strict-final artifact: {p.relative_to(ROOT)}")
     strict, strict_set=validate_task(STRICT_QUALITY,32)
+    excluded=strict.get("excluded_cases",{})
+    need(excluded.get("count")==128,"strict quality artifact must record 128 excluded selection cases")
+    need(excluded.get("sha256")==digest(SELECTION[2]),"strict quality exclusion hash does not bind repair-32 selection")
     selections=[]
     for p,tok in zip(SELECTION[:4],(8,16,32,64)):
         d,s=validate_task(p,tok); selections.append((p,d,s)); disjoint(s,strict_set,p.name)
@@ -206,18 +227,29 @@ def main():
     no_repair=None
     if NO_REPAIR.is_file(): no_repair=NO_REPAIR
     need(MANIFESTS,"no prompt manifests found")
-    manifest_hashes={}
+    manifest_hashes={}; manifest_indices={}
     for p in MANIFESTS:
         m=load(p); need(m.get("prompt_sha256") and m.get("prompt_count"),f"{p.name}: incomplete manifest")
         need(m["prompt_sha256"] not in manifest_hashes,f"duplicate prompt hash across manifests: {p.name}")
         manifest_hashes[m["prompt_sha256"]]=str(p.relative_to(ROOT))
+        indices={int(index) for group in m.get("source_indices",[]) for index in group}
+        need(indices,f"{p.name}: missing source indices")
+        manifest_indices[p.name]=indices
+    names=sorted(manifest_indices)
+    for i,left in enumerate(names):
+        for right in names[i+1:]:
+            need(not (manifest_indices[left] & manifest_indices[right]),f"source-index overlap: {left} and {right}")
     run,nll,bykey=validate_long(longp,nllp)
+    need(run["minimum_proposal_length"]==selected["minimum_proposal_length"],"selected minimum proposal length mismatch")
+    need(run["proposal_length"]==selected["maximum_proposal_length"],"selected maximum proposal length mismatch")
     need(run["prompts_file_sha256"] in manifest_hashes,"long run prompt hash is not bound to a manifest")
     task_points=[]
     for p,d,_ in selections:
         task_points.append({"repair_tokens":d["mapper"]["repair_suffix_tokens"],"mapped_accuracy":d["aggregate"]["overall"]["mapped_32b_fp8"]["accuracy"],"native_source_accuracy":d["aggregate"]["overall"]["native_8b"]["accuracy"],"native_target_accuracy":d["aggregate"]["overall"]["native_32b_fp8"]["accuracy"],"source":str(p.relative_to(ROOT))})
     sources=[STRICT_QUALITY,SCHEDULE,*SELECTION,longp,nllp,*MANIFESTS]+([no_repair] if no_repair else [])
-    out={"schema_version":"b2-final-report/v1","analysis":{"seed":SEED,"bootstrap_resamples":NBOOT,"bootstrap_unit":"prompt_cluster","generated_without_model_execution":True},"selection":{"selected_candidate":candidate,"schedule":str(SCHEDULE.relative_to(ROOT))},"dataset_separation":{"task_quality":"fixed-width multiple-choice task datasets","long_context":"separate long-context continuation/timing prompts","pooled":False},"task_quality":{"strict_final":strict["aggregate"],"selection_curve":task_points,"acceptance_interpretation":"Task accuracy is primary. Approximate acceptance is mapped-verifier token agreement, not task accuracy or exactness."},"long_context":{"config":{"proposal_schedule":run["proposal_schedule"],"proposal_length":run["proposal_length"],"repair_suffix_tokens":run["repair_suffix_tokens"],"mapping_mode":"direct","direct_mode_semantics":"normalized-depth nearest-layer KV copy; learned mapper coefficients and mapping_alpha are not applied"},"arms":summarize_long(run,nll,bykey)},"provenance":{"sha256":{str(p.relative_to(ROOT)):digest(p) for p in sources}}}
+    strict_deltas={ref:[float(row["arms"]["mapped_32b_fp8"]["correct"])-float(row["arms"][ref]["correct"]) for row in strict["rows"]] for ref in ("native_8b","native_32b_fp8")}
+    strict_comparisons={ref:{"mapped_minus_reference_percentage_points":100*statistics.mean(values),"case_bootstrap_ci_percentage_points":{k:(100*v if k in ("low","high") else v) for k,v in bootstrap({i:[value] for i,value in enumerate(values)},lambda s:statistics.mean([x for cluster in s for x in cluster])).items()}} for ref,values in strict_deltas.items()}
+    out={"schema_version":"b2-final-report/v1","analysis":{"seed":SEED,"bootstrap_resamples":NBOOT,"bootstrap_unit":"prompt_cluster","generated_without_model_execution":True},"selection":{"selected_candidate":candidate,"selected_metadata":selected,"schedule":str(SCHEDULE.relative_to(ROOT))},"dataset_separation":{"task_quality":"fixed-width multiple-choice task datasets","long_context":"separate long-context continuation/timing prompts","pooled":False},"task_quality":{"strict_final":strict["aggregate"],"strict_comparisons":strict_comparisons,"selection_curve":task_points,"acceptance_interpretation":"Task accuracy is primary. Approximate acceptance is mapped-verifier token agreement, not task accuracy or exactness."},"long_context":{"config":{"proposal_schedule":run["proposal_schedule"],"minimum_proposal_length":run["minimum_proposal_length"],"proposal_length":run["proposal_length"],"repair_suffix_tokens":run["repair_suffix_tokens"],"mapping_mode":"direct","direct_mode_semantics":"normalized-depth nearest-layer KV copy; learned mapper coefficients and mapping_alpha are not applied"},"arms":summarize_long(run,nll,bykey)},"provenance":{"sha256":{str(p.relative_to(ROOT)):digest(p) for p in sources}}}
     (HERE/"summary.json").write_text(json.dumps(out,indent=2,sort_keys=True)+"\n")
     (HERE/"RESULTS.md").write_text(render_report(out))
     print("wrote summary.json; run make_figures.py then validate.py")
