@@ -1,0 +1,37 @@
+{
+  "files": {
+    "benchmark_source_sha256": "e59357ae986444be7a741b739371118a6ec9dcfb3c47e6254c5d7c22a31fe993",
+    "config_sha256": "f0442325db566dfc5e713b56dd84348f4884fa710fec23236658d1bc4079e9dd",
+    "prompts_sha256": "e8f5bba1116b3a7c2aed5f22e3ec07e21c665b9a024cbfd6d173855d852fd38a"
+  },
+  "prompts": [
+    {
+      "sha256": "613587a8d5c48f0250955377706a1bb8bcee400a75da8742fb082937b4a27ba0",
+      "token_id_parity": true,
+      "tokens": 7892
+    },
+    {
+      "sha256": "616676018799cbf0c7c854a9ca40a6cf1018029ca70828e9f776e446a0fb3b01",
+      "token_id_parity": true,
+      "tokens": 7893
+    }
+  ],
+  "schema_version": "kv-transfer-4b-smoke-preflight/v1",
+  "source": {
+    "head_dim": 128,
+    "kv_heads": 8,
+    "layers": 36,
+    "model_id": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+  },
+  "status": "complete",
+  "target": {
+    "head_dim": 128,
+    "kv_heads": 8,
+    "layers": 64,
+    "model_id": "Qwen/Qwen3-32B",
+    "revision": "9216db5781bf21249d130ec9da846c4624c16137"
+  },
+  "tokenizer_vocab_equal": true,
+  "validation": "CPU-only AutoConfig and AutoTokenizer load from pinned local snapshots; exact token-ID parity asserted on both smoke prompts. No GPU model weights were allocated."
+}
