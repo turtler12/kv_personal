@@ -97,15 +97,39 @@ CAMPAIGNS = {
 
 
 def install_awq_transformers_compatibility() -> None:
-    """Restore the activation alias expected by AutoAWQ under Transformers 4.57+."""
+    """Install narrowly scoped compatibility for the pinned quantized runtime."""
     from transformers import activations
+    from transformers import modeling_utils
 
-    if hasattr(activations, "PytorchGELUTanh"):
+    if not hasattr(activations, "PytorchGELUTanh"):
+        replacement = getattr(activations, "GELUTanh", None)
+        if replacement is None:
+            raise RuntimeError("Transformers lacks the GELU-tanh activation required by AutoAWQ")
+        activations.PytorchGELUTanh = replacement
+
+    warmup = modeling_utils.caching_allocator_warmup
+    if getattr(warmup, "_ultravox_absmax_compat", False):
         return
-    replacement = getattr(activations, "GELUTanh", None)
-    if replacement is None:
-        raise RuntimeError("Transformers lacks the GELU-tanh activation required by AutoAWQ")
-    activations.PytorchGELUTanh = replacement
+
+    def compatible_caching_allocator_warmup(*args: Any, **kwargs: Any) -> Any:
+        """Ignore only the known bitsandbytes auxiliary-key accounting mismatch.
+
+        Transformers 4.57 includes ``*.weight.absmax`` checkpoint entries in its
+        expanded device map, but the loaded bitsandbytes module stores that value
+        outside the model parameter tree. The allocator warmup is an optional
+        loading-speed optimization, so skipping the remainder of warmup is safe;
+        all other missing-parameter errors must remain fail-closed.
+        """
+        try:
+            return warmup(*args, **kwargs)
+        except AttributeError as exc:
+            message = str(exc)
+            if ".weight.absmax not found in model" not in message:
+                raise
+            return None
+
+    compatible_caching_allocator_warmup._ultravox_absmax_compat = True  # type: ignore[attr-defined]
+    modeling_utils.caching_allocator_warmup = compatible_caching_allocator_warmup
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

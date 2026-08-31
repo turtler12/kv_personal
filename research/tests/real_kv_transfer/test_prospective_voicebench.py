@@ -478,13 +478,47 @@ def test_run_final_dispatches_profile_before_any_prospective_row_access() -> Non
 def test_prospective_evaluator_installs_autoawq_transformers_alias(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from transformers import activations
+    from transformers import activations, modeling_utils
 
     monkeypatch.delattr(activations, "PytorchGELUTanh", raising=False)
+    monkeypatch.setattr(modeling_utils, "caching_allocator_warmup", lambda: "warm")
 
     runner.install_awq_transformers_compatibility()
 
     assert activations.PytorchGELUTanh is activations.GELUTanh
+
+
+def test_prospective_evaluator_ignores_only_bnb_absmax_allocator_mismatch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from transformers import modeling_utils
+
+    def broken_warmup(*_: Any, **__: Any) -> None:
+        raise AttributeError(
+            "Parameter language_model.model.layers.0.self_attn.q_proj.weight.absmax "
+            "not found in model"
+        )
+
+    monkeypatch.setattr(modeling_utils, "caching_allocator_warmup", broken_warmup)
+    runner.install_awq_transformers_compatibility()
+
+    assert modeling_utils.caching_allocator_warmup(object(), {}) is None
+    assert getattr(modeling_utils.caching_allocator_warmup, "_ultravox_absmax_compat")
+
+
+def test_prospective_evaluator_does_not_hide_other_allocator_failures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from transformers import modeling_utils
+
+    def broken_warmup(*_: Any, **__: Any) -> None:
+        raise AttributeError("Parameter lm_head.weight not found in model")
+
+    monkeypatch.setattr(modeling_utils, "caching_allocator_warmup", broken_warmup)
+    runner.install_awq_transformers_compatibility()
+
+    with pytest.raises(AttributeError, match="lm_head.weight"):
+        modeling_utils.caching_allocator_warmup(object(), {})
 
 
 def test_task_prompts_are_subset_specific_and_audio_only() -> None:
