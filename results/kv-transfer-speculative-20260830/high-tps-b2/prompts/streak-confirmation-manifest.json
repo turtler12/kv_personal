@@ -1,0 +1,136 @@
+{
+  "dataset": "HuggingFaceFW/fineweb-edu/sample-10BT",
+  "dataset_revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "format": "kv-transfer-b2-prompt-split/v1",
+  "offset_end_inclusive": 80079,
+  "offset_start": 80000,
+  "prompt_count": 8,
+  "prompt_file": "results/kv-transfer-speculative-20260830/high-tps-b2/prompts/streak-confirmation-8k-prompts.txt",
+  "prompt_sha256": "7e8040c746e9636bbafe8195ae04ac8e6dbdd2399218ebdd9c4aa0e183e4bed2",
+  "realized_tokens_per_prompt_without_special": [
+    7892,
+    7893,
+    7888,
+    7889,
+    7890,
+    7887,
+    7885,
+    7893
+  ],
+  "requested_max_tokens_per_prompt_without_special": 7900,
+  "roundtrip_exact_ids": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "source_documents_consumed": 80,
+  "source_indices": [
+    [
+      80000,
+      80001,
+      80002,
+      80003,
+      80004,
+      80005,
+      80006,
+      80007
+    ],
+    [
+      80008,
+      80009,
+      80010,
+      80011,
+      80012,
+      80013,
+      80014,
+      80015
+    ],
+    [
+      80016,
+      80017,
+      80018,
+      80019,
+      80020,
+      80021,
+      80022,
+      80023,
+      80024,
+      80025,
+      80026
+    ],
+    [
+      80027,
+      80028,
+      80029,
+      80030,
+      80031,
+      80032,
+      80033,
+      80034,
+      80035,
+      80036
+    ],
+    [
+      80037,
+      80038,
+      80039,
+      80040,
+      80041,
+      80042,
+      80043,
+      80044,
+      80045,
+      80046
+    ],
+    [
+      80047,
+      80048,
+      80049,
+      80050,
+      80051,
+      80052,
+      80053,
+      80054,
+      80055,
+      80056,
+      80057,
+      80058
+    ],
+    [
+      80059,
+      80060,
+      80061,
+      80062,
+      80063,
+      80064,
+      80065,
+      80066,
+      80067,
+      80068,
+      80069,
+      80070,
+      80071,
+      80072,
+      80073
+    ],
+    [
+      80074,
+      80075,
+      80076,
+      80077,
+      80078,
+      80079
+    ]
+  ],
+  "split": "streak_confirmation",
+  "tokenizer": {
+    "model": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+  },
+  "whitespace_normalization": "unicode_split_join_single_space"
+}
