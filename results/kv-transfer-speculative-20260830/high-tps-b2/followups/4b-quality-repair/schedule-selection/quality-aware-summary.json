@@ -1,11 +1,11 @@
 {
   "artifacts": {
     "speed_summary": {
-      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/schedule-selection/summary.json",
-      "sha256": "262aae6286d9e9ec58d4cb8faccce0efef740daac67a9c60498b76a8f1c71539"
+      "path": "/home/ubuntu/kv_cache/results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/schedule-selection/summary.json",
+      "sha256": "17bb93ae2d37bf92965161ec0343f3746e666be0ed42e55cc9634d3d80ca898f"
     },
     "target_nll": {
-      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/schedule-selection/combined-target-nll.json",
+      "path": "/home/ubuntu/kv_cache/results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/schedule-selection/combined-target-nll.json",
       "sha256": "e30b8e3d0e4b7cd2c014e21465045c9575722e7a819b1cb053c58d9ac0cf4476"
     }
   },
