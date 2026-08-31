@@ -6,6 +6,10 @@ PY=${PY:-$ROOT/research/kv-transfer/.venv/bin/python}
 BASE=$ROOT/results/kv-transfer-speculative-20260830/high-tps-b2
 OUT=$BASE/followups/4b-quality-repair/strict-final-confirmation
 SCHEDULE=$BASE/followups/4b-quality-repair/schedule-selection/summary.json
+SCHEDULE_DIR=$BASE/followups/4b-quality-repair/schedule-selection
+SCHEDULE_COMBINED=$SCHEDULE_DIR/combined-for-target-nll.json
+SCHEDULE_NLL=$SCHEDULE_DIR/combined-target-nll.json
+SCHEDULE_QUALITY=$SCHEDULE_DIR/quality-aware-summary.json
 PROMPTS=$BASE/prompts/repair32-final-8k-prompts.txt
 EXCLUDE=$BASE/followups/4b-quality-repair/repair-tokens-32.json
 MAPPER=$ROOT/artifacts/qwen3-8b-to-32b-20260819T030800Z/fit/mapper-k1.safetensors
@@ -36,15 +40,6 @@ cleanup() {
 trap cleanup EXIT
 
 [[ -s "$SCHEDULE" ]] || { echo "Missing completed schedule summary: $SCHEDULE" >&2; exit 66; }
-read -r MINIMUM MAXIMUM CANDIDATE < <("$PY" - "$SCHEDULE" <<'PY'
-import json, sys
-payload=json.load(open(sys.argv[1]))
-if payload.get("status") != "complete": raise SystemExit("schedule incomplete")
-name=payload["selected_candidate"]
-row=next(row for row in payload["results"] if row["name"] == name)
-print(row["minimum_proposal_length"], row["maximum_proposal_length"], name)
-PY
-)
 
 if nvidia-smi --query-compute-apps=pid --format=csv,noheader,nounits | grep -Eq '[0-9]'; then
   echo "Refusing to start while another CUDA process owns an H100." >&2
@@ -67,6 +62,28 @@ for _ in $(seq 1 300); do
   sleep 0.1
 done
 [[ -s "$LEASE_READY" ]] || { echo "Dual-H100 lease readiness timed out." >&2; exit 75; }
+
+echo 'JCODE_CHECKPOINT {"message":"Scoring proposal schedules once under native 32B BF16"}'
+"$PY" "$SCHEDULE_DIR/select_with_target_nll.py" prepare \
+  --directory "$SCHEDULE_DIR" \
+  --output "$SCHEDULE_COMBINED"
+"$PY" "$SCORER" \
+  --input "$SCHEDULE_COMBINED" \
+  --prompts-file "$BASE/prompts/selection-8k-prompts.txt" \
+  --output "$SCHEDULE_NLL" \
+  --device cuda:1
+"$PY" "$SCHEDULE_DIR/select_with_target_nll.py" select \
+  --directory "$SCHEDULE_DIR" \
+  --nll "$SCHEDULE_NLL" \
+  --output "$SCHEDULE_QUALITY"
+read -r MINIMUM MAXIMUM CANDIDATE < <("$PY" - "$SCHEDULE_QUALITY" <<'PY'
+import json, sys
+payload=json.load(open(sys.argv[1]))
+if payload.get("status") != "complete": raise SystemExit("quality-aware schedule selection incomplete")
+row=payload["selected"]
+print(row["minimum_proposal_length"], row["maximum_proposal_length"], row["name"])
+PY
+)
 
 QUALITY=$OUT/repair32-quality-strict128.json
 RUN=$OUT/repair32-${CANDIDATE}-long-r3.json
