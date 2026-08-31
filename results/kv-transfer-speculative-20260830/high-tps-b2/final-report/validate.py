@@ -14,7 +14,9 @@ def main():
  d=json.loads((H/'summary.json').read_text()); assert d['analysis']['bootstrap_unit']=='prompt_cluster'; assert not d['dataset_separation']['pooled']
  for rel,want in d['provenance']['sha256'].items():
   p=H.parent/rel; assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==want, f'provenance mismatch: {rel}'
- svgs=sorted((H/'figures').glob('*.svg')); assert len(svgs)==3 and not list((H/'figures').glob('*.*'))[3:]
+ expected={'01_task_accuracy.svg','02_operating_point.svg','03_latency_speedup.svg'}
+ files={p.name for p in (H/'figures').iterdir() if p.is_file()}; assert files==expected, f'unexpected figure files: {sorted(files)}'
+ svgs=sorted((H/'figures').glob('*.svg'))
  for p in svgs:
   t=p.read_text(); assert 'width="900" height="520"' in t and ('fill="#fff"' in t or 'fill="white"' in t)
  report=(H/'RESULTS.md').read_text()

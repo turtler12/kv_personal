@@ -23,9 +23,20 @@ def lineplot(summary,path):
  for i,p in enumerate(pts):s.append(f'<text x="{130+i*210}" y="462" text-anchor="middle" class="a">{p["repair_tokens"]}</text>')
  s += ['<text x="475" y="490" text-anchor="middle" class="l">Repaired suffix tokens</text>']+[f'<line x1="{235+i*190}" y1="505" x2="{255+i*190}" y2="505" stroke="{c}" stroke-width="3"/><text x="{262+i*190}" y="509" class="a">{esc(l)}</text>' for i,(_,l,c) in enumerate(specs)]+['</svg>']; path.write_text('\n'.join(s)+'\n')
 def operating(summary,path):
- pts=summary['task_quality']['selection_curve']; arms=summary['long_context']['arms']; mapped=arms['mapped_cache_approximate_speculative']; tps=mapped['effective_tps']['median_of_prompt_medians']; acc=summary['task_quality']['strict_final']['overall']['mapped_32b_fp8']['accuracy']
- s=start('Quality and throughput operating point','Accuracy and throughput are from separate datasets and are not paired','Normalized display coordinates')
- s += ['<rect x="105" y="100" width="315" height="310" fill="#f7f7f7" stroke="#ccc"/>','<rect x="480" y="100" width="315" height="310" fill="#f7f7f7" stroke="#ccc"/>',f'<text x="262" y="145" text-anchor="middle" class="l">Strict-final task accuracy</text><text x="262" y="260" text-anchor="middle" class="t">{acc:.3f}</text>',f'<text x="637" y="145" text-anchor="middle" class="l">Long-context effective throughput</text><text x="637" y="260" text-anchor="middle" class="t">{tps:.2f} tok/s</text>','<text x="450" y="465" text-anchor="middle" class="s">Two independent measurements shown side by side. No joint frontier or correlation is claimed.</text>','</svg>']; path.write_text('\n'.join(s)+'\n')
+ arms=summary['long_context']['arms']; q=summary['task_quality']['strict_final']['overall']
+ specs=[('native_draft_greedy','native_8b','Native 4B',BLUE),('mapped_cache_approximate_speculative','mapped_32b_fp8','Mapped 4B→32B',ORANGE),('native_target_greedy','native_32b_fp8','Native 32B',GRAY)]
+ points=[(q[qk]['accuracy']*100,arms[ak]['effective_tps']['median_of_prompt_medians'],label,color) for ak,qk,label,color in specs]
+ xmin=min(x for x,_,_,_ in points)-3; xmax=max(x for x,_,_,_ in points)+3; ymin=0; ymax=max(y for _,y,_,_ in points)*1.18
+ s=start('Quality–throughput operating points','Accuracy and throughput use separate datasets; this is not a paired frontier','Long-context throughput (tokens/s)'); axes(s,ymin,ymax,fmt='{:.0f}')
+ for i in range(6):
+  v=xmin+(xmax-xmin)*i/5; x=85+780*i/5
+  s += [f'<line x1="{x}" y1="90" x2="{x}" y2="440" class="g"/>',f'<text x="{x}" y="462" text-anchor="middle" class="a">{v:.0f}</text>']
+ s.append('<text x="475" y="490" text-anchor="middle" class="l">Strict-final task accuracy (%)</text>')
+ offsets=[(-6,-12),(-6,-12),(-6,20)]
+ for (acc,tps,label,color),(dx,dy) in zip(points,offsets):
+  x=85+780*(acc-xmin)/(xmax-xmin); y=ypx(tps,ymin,ymax)
+  s += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{color}" stroke="#fff" stroke-width="1.5"/>',f'<text x="{x+dx:.1f}" y="{y+dy:.1f}" text-anchor="end" class="a">{esc(label)}</text>']
+ s.append('</svg>'); path.write_text('\n'.join(s)+'\n')
 def latency(summary,path):
  m=summary['long_context']['arms']['mapped_cache_approximate_speculative']; comps=[('vs_native_source','vs native source',BLUE),('vs_native_target','vs native target',GRAY)]; vals=[m[k]['latency_speedup']['geometric_mean'] for k,_,_ in comps]; cis=[m[k]['latency_speedup']['bootstrap_ci'] for k,_,_ in comps]; hi=max([c['high'] for c in cis]+[1.1])*1.12
  s=start('Paired long-context latency speedups','Reference latency / mapped latency; 95% prompt-cluster bootstrap CI','Speedup (×)'); axes(s,0,hi,fmt='{:.1f}')

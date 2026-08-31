@@ -12,8 +12,11 @@ ARMS = ("native_draft_greedy", "mapped_cache_approximate_speculative", "native_t
 TASK_ARMS = ("native_8b", "mapped_32b_fp8", "native_32b_fp8")
 STRICT_QUALITY = ROOT / "followups/4b-quality-repair/strict-final-confirmation/repair32-quality-strict128.json"
 SCHEDULE = ROOT / "followups/4b-quality-repair/schedule-selection/quality-aware-summary.json"
-SELECTION = [ROOT / f"followups/4b-quality-repair/repair-tokens-{n}.json" for n in (8,16,32,64)]
-SELECTION.append(ROOT / "followups/4b-quality-repair/repair-fraction-0p5.json")
+SELECTION = [
+    ROOT / "followups/4b-confirmation/4b-mc-quality-128.json",
+    *[ROOT / f"followups/4b-quality-repair/repair-tokens-{n}.json" for n in (8,16,32,64)],
+]
+FRACTION_SELECTION = ROOT / "followups/4b-quality-repair/repair-fraction-0p5.json"
 NO_REPAIR = ROOT / "final-confirmation/direct-adaptive8-repair0-overlap-r3.json"
 MANIFESTS = sorted(
     p
@@ -69,10 +72,11 @@ def validate_task(p, expected_repair=None):
         need(old==binding,f"{p.name}: prompt hash binds to multiple contents")
         need(set(TASK_ARMS)<=set(r["arms"]),f"{p.name}: missing task arm")
         if expected_repair is not None:
-            need(
-                0 < int(r.get("effective_repair_suffix_tokens", -1)) <= expected_repair,
-                f"{p.name}: effective repair exceeds configured width",
-            )
+            effective = int(r.get("effective_repair_suffix_tokens", -1))
+            if expected_repair == 0:
+                need(effective == 0, f"{p.name}: expected zero effective repair")
+            else:
+                need(0 < effective <= expected_repair, f"{p.name}: effective repair exceeds configured width")
         content_hashes.add(r["content_hash"])
     aggregate=d.get("aggregate",{}).get("overall",{})
     for a in TASK_ARMS: need(aggregate.get(a,{}).get("count")==128,f"{p.name}: invalid aggregate count for {a}")
@@ -97,6 +101,11 @@ def render_report(out):
         x=m[key]["latency_speedup"]; ci=x["bootstrap_ci"]
         ttft=m[key]["ttft_speedup"]; tci=ttft["bootstrap_ci"]
         speed.append(f"- Versus {name}: total-latency speedup {x['geometric_mean']:.3f}× (95% prompt-cluster bootstrap CI [{ci['low']:.3f}, {ci['high']:.3f}]); TTFT speedup {ttft['geometric_mean']:.3f}× [{tci['low']:.3f}, {tci['high']:.3f}].")
+    comparisons=out["task_quality"]["strict_comparisons"]
+    q4=comparisons["native_8b"]
+    q32=comparisons["native_32b_fp8"]
+    nll4=m["vs_native_source"]["target_nll_difference"]
+    nll32=m["vs_native_target"]["target_nll_difference"]
     return f"""# B2 final report
 
 ## Scope and claim boundary
@@ -109,11 +118,15 @@ This report uses saved artifacts only. Fixed-width task accuracy and long-contex
 |---|---:|---:|
 {chr(10).join(rows)}
 
+Mapped minus native source: {q4['mapped_minus_reference_percentage_points']:+.2f} percentage points (95% case-bootstrap CI [{q4['case_bootstrap_ci_percentage_points']['low']:+.2f}, {q4['case_bootstrap_ci_percentage_points']['high']:+.2f}]). Mapped minus native target: {q32['mapped_minus_reference_percentage_points']:+.2f} points [{q32['case_bootstrap_ci_percentage_points']['low']:+.2f}, {q32['case_bootstrap_ci_percentage_points']['high']:+.2f}]. On these short tasks the effective repair width averaged {out['task_quality']['strict_final']['effective_repair_suffix_tokens']['mean']:.2f} tokens (range {out['task_quality']['strict_final']['effective_repair_suffix_tokens']['min']}-{out['task_quality']['strict_final']['effective_repair_suffix_tokens']['max']}); this often repairs the entire short prompt and must not be interpreted as 8K-context target-state fidelity.
+
 ![Fixed-width task accuracy](figures/01_task_accuracy.svg)
 
 ## Long-context performance
 
 {chr(10).join(speed)}
+
+Median-of-prompt-medians throughput was {out['long_context']['arms'][ARMS[0]]['effective_tps']['median_of_prompt_medians']:.2f} tok/s for native source, {m['effective_tps']['median_of_prompt_medians']:.2f} tok/s for mapped transfer, and {out['long_context']['arms'][ARMS[2]]['effective_tps']['median_of_prompt_medians']:.2f} tok/s for native target. Native-target NLL was {m['target_nll']['mean_of_prompt_means']:.4f} mapped, {out['long_context']['arms'][ARMS[0]]['target_nll']['mean_of_prompt_means']:.4f} native source, and {out['long_context']['arms'][ARMS[2]]['target_nll']['mean_of_prompt_means']:.4f} native target. Reference-minus-mapped NLL was {nll4['mean']:+.4f} versus native source (95% prompt-cluster CI [{nll4['bootstrap_ci']['low']:+.4f}, {nll4['bootstrap_ci']['high']:+.4f}]) and {nll32['mean']:+.4f} versus native target [{nll32['bootstrap_ci']['low']:+.4f}, {nll32['bootstrap_ci']['high']:+.4f}]. Positive favors mapped target likelihood.
 
 ![Separate-dataset operating point](figures/02_operating_point.svg)
 
@@ -127,11 +140,11 @@ Acceptance is **approximate mapped-verifier agreement**: {m['acceptance']['accep
 
 ## Negative results
 
-Any speedup below 1×, task-accuracy deficit, non-exact output, or confidence interval crossing 1× above is a negative or inconclusive result and is retained rather than reframed. Target NLL is a model-relative proxy, not human quality.
+The earlier no-repair policy was fast but did not retain a quality improvement on its untouched split. The first repair-32 long-context run improved neither speed nor target NLL robustly. Asymmetric K/V blending, learned ridge/blends, eager optimistic pipelining, and larger proposal streaks did not dominate. Any speedup below 1×, task-accuracy deficit, non-exact output, or confidence interval crossing 1× above is a negative or inconclusive result and is retained rather than reframed. Target NLL is a model-relative proxy, not human quality.
 
 ## Scale-up
 
-No unmeasured scale-up claim is made. Results apply only to the recorded models, precision, repair setting, prompt sets, and context/continuation lengths in the provenance table.
+The campaign also tested 8B→32B and 14B→32B policies. They established useful speed-only frontiers but did not preserve native-target outputs. The final task-quality experiment therefore uses 4B→32B with repair 32; no result is generalized to an unmeasured model pair. Results apply only to the recorded models, precision, repair setting, prompt sets, and context/continuation lengths in the provenance table.
 
 ## Limitations
 
@@ -206,7 +219,7 @@ def summarize_long(d,n,bykey):
     return arms
 
 def main():
-    mandatory=[STRICT_QUALITY,SCHEDULE,*SELECTION]
+    mandatory=[STRICT_QUALITY,SCHEDULE,*SELECTION,FRACTION_SELECTION]
     missing=[str(p.relative_to(ROOT)) for p in mandatory if not p.is_file()]
     if missing: raise Invalid("missing mandatory final artifacts:\n  "+"\n  ".join(missing))
     schedule=load(SCHEDULE); candidate=selected_candidate(schedule)
@@ -219,11 +232,11 @@ def main():
     strict, strict_set=validate_task(STRICT_QUALITY,32)
     excluded=strict.get("excluded_cases",{})
     need(excluded.get("count")==128,"strict quality artifact must record 128 excluded selection cases")
-    need(excluded.get("sha256")==digest(SELECTION[2]),"strict quality exclusion hash does not bind repair-32 selection")
+    need(excluded.get("sha256")==digest(SELECTION[3]),"strict quality exclusion hash does not bind repair-32 selection")
     selections=[]
-    for p,tok in zip(SELECTION[:4],(8,16,32,64)):
+    for p,tok in zip(SELECTION,(0,8,16,32,64)):
         d,s=validate_task(p,tok); selections.append((p,d,s)); disjoint(s,strict_set,p.name)
-    frac,frac_set=validate_task(SELECTION[4]); disjoint(frac_set,strict_set,"repair-fraction-0p5")
+    frac,frac_set=validate_task(FRACTION_SELECTION); disjoint(frac_set,strict_set,"repair-fraction-0p5")
     no_repair=None
     if NO_REPAIR.is_file(): no_repair=NO_REPAIR
     need(MANIFESTS,"no prompt manifests found")
@@ -246,10 +259,13 @@ def main():
     task_points=[]
     for p,d,_ in selections:
         task_points.append({"repair_tokens":d["mapper"]["repair_suffix_tokens"],"mapped_accuracy":d["aggregate"]["overall"]["mapped_32b_fp8"]["accuracy"],"native_source_accuracy":d["aggregate"]["overall"]["native_8b"]["accuracy"],"native_target_accuracy":d["aggregate"]["overall"]["native_32b_fp8"]["accuracy"],"source":str(p.relative_to(ROOT))})
-    sources=[STRICT_QUALITY,SCHEDULE,*SELECTION,longp,nllp,*MANIFESTS]+([no_repair] if no_repair else [])
+    sources=[STRICT_QUALITY,SCHEDULE,*SELECTION,FRACTION_SELECTION,longp,nllp,*MANIFESTS]+([no_repair] if no_repair else [])
     strict_deltas={ref:[float(row["arms"]["mapped_32b_fp8"]["correct"])-float(row["arms"][ref]["correct"]) for row in strict["rows"]] for ref in ("native_8b","native_32b_fp8")}
     strict_comparisons={ref:{"mapped_minus_reference_percentage_points":100*statistics.mean(values),"case_bootstrap_ci_percentage_points":{k:(100*v if k in ("low","high") else v) for k,v in bootstrap({i:[value] for i,value in enumerate(values)},lambda s:statistics.mean([x for cluster in s for x in cluster])).items()}} for ref,values in strict_deltas.items()}
-    out={"schema_version":"b2-final-report/v1","analysis":{"seed":SEED,"bootstrap_resamples":NBOOT,"bootstrap_unit":"prompt_cluster","generated_without_model_execution":True},"selection":{"selected_candidate":candidate,"selected_metadata":selected,"schedule":str(SCHEDULE.relative_to(ROOT))},"dataset_separation":{"task_quality":"fixed-width multiple-choice task datasets","long_context":"separate long-context continuation/timing prompts","pooled":False},"task_quality":{"strict_final":strict["aggregate"],"strict_comparisons":strict_comparisons,"selection_curve":task_points,"acceptance_interpretation":"Task accuracy is primary. Approximate acceptance is mapped-verifier token agreement, not task accuracy or exactness."},"long_context":{"config":{"proposal_schedule":run["proposal_schedule"],"minimum_proposal_length":run["minimum_proposal_length"],"proposal_length":run["proposal_length"],"repair_suffix_tokens":run["repair_suffix_tokens"],"mapping_mode":"direct","direct_mode_semantics":"normalized-depth nearest-layer KV copy; learned mapper coefficients and mapping_alpha are not applied"},"arms":summarize_long(run,nll,bykey)},"provenance":{"sha256":{str(p.relative_to(ROOT)):digest(p) for p in sources}}}
+    effective=[int(row["effective_repair_suffix_tokens"]) for row in strict["rows"]]
+    strict_summary=dict(strict["aggregate"])
+    strict_summary["effective_repair_suffix_tokens"]={"min":min(effective),"mean":statistics.mean(effective),"median":statistics.median(effective),"max":max(effective)}
+    out={"schema_version":"b2-final-report/v1","analysis":{"seed":SEED,"bootstrap_resamples":NBOOT,"bootstrap_unit":"prompt_cluster","generated_without_model_execution":True},"selection":{"selected_candidate":candidate,"selected_metadata":selected,"schedule":str(SCHEDULE.relative_to(ROOT))},"dataset_separation":{"task_quality":"fixed-width multiple-choice task datasets","long_context":"separate long-context continuation/timing prompts","pooled":False},"task_quality":{"strict_final":strict_summary,"strict_comparisons":strict_comparisons,"selection_curve":task_points,"acceptance_interpretation":"Task accuracy is primary. Approximate acceptance is mapped-verifier token agreement, not task accuracy or exactness."},"long_context":{"config":{"proposal_schedule":run["proposal_schedule"],"minimum_proposal_length":run["minimum_proposal_length"],"proposal_length":run["proposal_length"],"repair_suffix_tokens":run["repair_suffix_tokens"],"mapping_mode":"direct","direct_mode_semantics":"normalized-depth nearest-layer KV copy; learned mapper coefficients and mapping_alpha are not applied"},"arms":summarize_long(run,nll,bykey)},"provenance":{"sha256":{str(p.relative_to(ROOT)):digest(p) for p in sources}}}
     (HERE/"summary.json").write_text(json.dumps(out,indent=2,sort_keys=True)+"\n")
     (HERE/"RESULTS.md").write_text(render_report(out))
     print("wrote summary.json; run make_figures.py then validate.py")
