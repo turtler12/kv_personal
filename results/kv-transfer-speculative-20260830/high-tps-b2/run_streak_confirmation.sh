@@ -17,12 +17,22 @@ export PYTORCH_ALLOC_CONF=expandable_segments:True
 export JCODE_CODE_REVISION=${JCODE_CODE_REVISION:-6405489e5f400babf3d01a21805c985683c5af17}
 mkdir -p "$OUT"
 
-# Respect the other long-running campaign. The lease helper itself is a CUDA
-# process, so this gate catches both active training and a reserved GPU window.
-if nvidia-smi --query-compute-apps=pid --format=csv,noheader,nounits | grep -Eq '[0-9]'; then
-  echo "Refusing to start while another CUDA process owns an H100." >&2
-  nvidia-smi --query-compute-apps=pid,used_memory,process_name --format=csv,noheader >&2
-  exit 75
+# Respect other long-running campaigns. A cooperative launcher may hold a tiny
+# reservation on both devices while this process starts. Only explicitly
+# declared lease PIDs are allowed; every other CUDA owner remains a hard stop.
+compute_pids=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader,nounits \
+  | tr -d ' ' | sed '/^$/d' | sort -u)
+if [[ -n "$compute_pids" ]]; then
+  allowed=",${JCODE_ALLOWED_GPU_PIDS:-},"
+  foreign=""
+  while IFS= read -r pid; do
+    [[ "$allowed" == *",$pid,"* ]] || foreign+="$pid "
+  done <<<"$compute_pids"
+  if [[ -n "$foreign" ]]; then
+    echo "Refusing to start while another CUDA process owns an H100: $foreign" >&2
+    nvidia-smi --query-compute-apps=pid,used_memory,process_name --format=csv,noheader >&2
+    exit 75
+  fi
 fi
 
 complete() {

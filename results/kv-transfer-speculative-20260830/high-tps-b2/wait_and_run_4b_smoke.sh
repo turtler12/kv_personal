@@ -5,7 +5,10 @@ ROOT=/home/ubuntu/kv_cache
 CAMPAIGN="$ROOT/results/kv-transfer-speculative-20260830/high-tps-b2"
 LOG="$CAMPAIGN/followups/streak-confirmation/4b-smoke-watcher.log"
 LOCK="$CAMPAIGN/followups/streak-confirmation/4b-smoke-watcher.lock"
-AUDIO_PATTERN='[u]ltravox_campaign/overnight-audio-20260831'
+LEASE_HELPER="$CAMPAIGN/gpu_dual_lease.py"
+LEASE_READY="$CAMPAIGN/followups/streak-confirmation/.4b-gpu-lease.ready"
+CONTENTION="$CAMPAIGN/followups/streak-confirmation/.4b-contention-abort"
+LEASE_PID=""
 
 mkdir -p "$(dirname "$LOG")"
 exec 9>"$LOCK"
@@ -14,19 +17,57 @@ if ! flock -n 9; then
   exit 0
 fi
 
-while true; do
-  audio="$(pgrep -af "$AUDIO_PATTERN" || true)"
-  gpu="$(nvidia-smi --query-compute-apps=pid --format=csv,noheader,nounits | sed '/^[[:space:]]*$/d')"
-  if [[ -z "$audio" && -z "$gpu" ]]; then
-    sleep 30
-    audio="$(pgrep -af "$AUDIO_PATTERN" || true)"
-    gpu="$(nvidia-smi --query-compute-apps=pid --format=csv,noheader,nounits | sed '/^[[:space:]]*$/d')"
-    if [[ -z "$audio" && -z "$gpu" ]]; then
-      printf '%s both H100s exclusively free; launching 4B-to-32B smoke\n' "$(date -u +%FT%TZ)" >>"$LOG"
-      cd "$ROOT"
-      exec "$CAMPAIGN/run_streak_confirmation.sh" >>"$LOG" 2>&1
-    fi
+cleanup() {
+  if [[ -n "$LEASE_PID" ]]; then
+    kill "$LEASE_PID" 2>/dev/null || true
+    wait "$LEASE_PID" 2>/dev/null || true
   fi
-  printf '%s waiting for audio campaign and CUDA process list to clear\n' "$(date -u +%FT%TZ)" >>"$LOG"
-  sleep 60
+  rm -f "$LEASE_READY"
+}
+trap cleanup EXIT
+
+compute_pids() {
+  nvidia-smi --query-compute-apps=pid --format=csv,noheader,nounits \
+    | tr -d ' ' | sed '/^$/d' | sort -u
+}
+
+start_lease() {
+  local owner_pgid deadline
+  owner_pgid="$(ps -o pgid= -p "$$" | tr -d ' ')"
+  rm -f "$LEASE_READY" "$CONTENTION"
+  "$ROOT/research/kv-transfer/.venv/bin/python" "$LEASE_HELPER" \
+    --devices 0,1 \
+    --ready-file "$LEASE_READY" \
+    --contention-marker "$CONTENTION" \
+    --expected-pgid "$owner_pgid" \
+    --expected-parent-pid "$$" \
+    --allocation-bytes 1 \
+    --poll-seconds 1 &
+  LEASE_PID=$!
+  deadline=$((SECONDS + 30))
+  while [[ ! -s "$LEASE_READY" ]]; do
+    if ! kill -0 "$LEASE_PID" 2>/dev/null || (( SECONDS >= deadline )); then
+      kill "$LEASE_PID" 2>/dev/null || true
+      wait "$LEASE_PID" 2>/dev/null || true
+      LEASE_PID=""
+      rm -f "$LEASE_READY"
+      return 1
+    fi
+    sleep 0.1
+  done
+}
+
+while true; do
+  gpu="$(compute_pids || printf 'query-failed')"
+  if [[ -z "$gpu" ]] && start_lease; then
+    printf '%s atomically leased both H100s; launching 4B-to-32B smoke with lease PID %s\n' \
+      "$(date -u +%FT%TZ)" "$LEASE_PID" >>"$LOG"
+    cd "$ROOT"
+    export JCODE_ALLOWED_GPU_PIDS="$LEASE_PID"
+    "$CAMPAIGN/run_streak_confirmation.sh" >>"$LOG" 2>&1
+    exit 0
+  fi
+  printf '%s queued behind active CUDA owners; retrying cooperative lease\n' \
+    "$(date -u +%FT%TZ)" >>"$LOG"
+  sleep 2
 done
