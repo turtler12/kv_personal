@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
 <rect width="900" height="520" fill="#fff"/>
-<title>Quality–throughput operating points</title>
+<title>Long-context latency–throughput trade-off</title>
 <style>text{font-family:Arial,Helvetica,sans-serif;fill:#171717}.t{font-size:20px;font-weight:600}.s{font-size:12px;fill:#555}.a{font-size:12px}.l{font-size:14px}.g{stroke:#ddd;stroke-width:1}.x{stroke:#222;stroke-width:1.2}.ci{stroke-width:2}</style>
-<text x="450" y="28" text-anchor="middle" class="t">Quality–throughput operating points</text>
-<text x="450" y="48" text-anchor="middle" class="s">Accuracy and throughput use separate datasets; this is not a paired frontier</text>
-<text x="18" y="270" text-anchor="middle" class="l" transform="rotate(-90 18 270)">Long-context throughput (tokens/s)</text>
+<text x="450" y="28" text-anchor="middle" class="t">Long-context latency–throughput trade-off</text>
+<text x="450" y="48" text-anchor="middle" class="s">Eight disjoint ~8K-token prompts; 256 generated tokens; median-of-prompt-medians</text>
+<text x="18" y="270" text-anchor="middle" class="l" transform="rotate(-90 18 270)">Throughput (tokens/s; higher is better)</text>
 <line x1="85" y1="440.0" x2="865" y2="440.0" class="g"/>
 <text x="76" y="444.0" text-anchor="end" class="a">0</text>
 <line x1="85" y1="370.0" x2="865" y2="370.0" class="g"/>
@@ -19,22 +19,22 @@
 <text x="76" y="94.0" text-anchor="end" class="a">61</text>
 <line x1="85" y1="440" x2="865" y2="440" class="x"/>
 <line x1="85.0" y1="90" x2="85.0" y2="440" class="g"/>
-<text x="85.0" y="462" text-anchor="middle" class="a">67</text>
+<text x="85.0" y="462" text-anchor="middle" class="a">0</text>
 <line x1="241.0" y1="90" x2="241.0" y2="440" class="g"/>
-<text x="241.0" y="462" text-anchor="middle" class="a">69</text>
+<text x="241.0" y="462" text-anchor="middle" class="a">246</text>
 <line x1="397.0" y1="90" x2="397.0" y2="440" class="g"/>
-<text x="397.0" y="462" text-anchor="middle" class="a">71</text>
+<text x="397.0" y="462" text-anchor="middle" class="a">492</text>
 <line x1="553.0" y1="90" x2="553.0" y2="440" class="g"/>
-<text x="553.0" y="462" text-anchor="middle" class="a">73</text>
+<text x="553.0" y="462" text-anchor="middle" class="a">738</text>
 <line x1="709.0" y1="90" x2="709.0" y2="440" class="g"/>
-<text x="709.0" y="462" text-anchor="middle" class="a">76</text>
+<text x="709.0" y="462" text-anchor="middle" class="a">984</text>
 <line x1="865.0" y1="90" x2="865.0" y2="440" class="g"/>
-<text x="865.0" y="462" text-anchor="middle" class="a">78</text>
-<text x="475" y="490" text-anchor="middle" class="l">Strict-final task accuracy (%)</text>
-<circle cx="289.0" cy="143.4" r="6" fill="#356a9a" stroke="#fff" stroke-width="1.5"/>
-<text x="283.0" y="131.4" text-anchor="end" class="a">Native 4B</text>
-<circle cx="661.0" cy="277.1" r="6" fill="#d8792d" stroke="#fff" stroke-width="1.5"/>
-<text x="655.0" y="265.1" text-anchor="end" class="a">Mapped 4B→32B</text>
-<circle cx="607.8" cy="303.1" r="6" fill="#333333" stroke="#fff" stroke-width="1.5"/>
-<text x="601.8" y="323.1" text-anchor="end" class="a">Native 32B</text>
+<text x="865.0" y="462" text-anchor="middle" class="a">1230</text>
+<text x="475" y="490" text-anchor="middle" class="l">Time to first token (ms; lower is better)</text>
+<circle cx="219.8" cy="143.4" r="6" fill="#356a9a" stroke="#fff" stroke-width="1.5"/>
+<text x="231.8" y="131.4" text-anchor="start" class="a">Native 4B</text>
+<circle cx="337.8" cy="277.1" r="6" fill="#d8792d" stroke="#fff" stroke-width="1.5"/>
+<text x="349.8" y="265.1" text-anchor="start" class="a">Mapped 4B→32B</text>
+<circle cx="807.2" cy="303.1" r="6" fill="#333333" stroke="#fff" stroke-width="1.5"/>
+<text x="795.2" y="291.1" text-anchor="end" class="a">Native 32B BF16</text>
 </svg>

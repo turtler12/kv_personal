@@ -211,8 +211,18 @@
       "minimum_proposal_length": 4,
       "proposal_length": 24,
       "proposal_schedule": "adaptive",
+      "repair_semantics": "target-model recomputation of the latest prompt tokens on top of an approximate transferred prefix; not native-exact target state",
       "repair_suffix_tokens": 32
     }
+  },
+  "promotion_gates": {
+    "approximate_speed_quality_point_pass": true,
+    "native_32b_exact_output": false,
+    "task_accuracy_95pct_lcb_above_native_4b": false,
+    "task_accuracy_point_estimate_above_native_4b": true,
+    "throughput_point_estimate_above_native_32b": true,
+    "total_latency_95pct_lcb_faster_than_native_32b": true,
+    "ttft_95pct_lcb_faster_than_native_32b": true
   },
   "provenance": {
     "sha256": {
@@ -347,6 +357,7 @@
       }
     },
     "strict_final": {
+      "case_count": 128,
       "effective_repair_suffix_tokens": {
         "max": 32,
         "mean": 19.109375,
@@ -403,6 +414,11 @@
           "correct": 52,
           "count": 64
         }
+      },
+      "source_artifact": "followups/4b-quality-repair/strict-final-confirmation/repair32-quality-strict128.json",
+      "task_case_counts": {
+        "hellaswag": 64,
+        "piqa": 64
       }
     }
   }
