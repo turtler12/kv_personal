@@ -79,7 +79,9 @@ wait_for_initial_idle() {
       echo "$(date -u +%FT%TZ) queued behind compute PIDs: $(tr '\n' ' ' <<< "$compute"); schedulers: $(tr '\n' ' ' <<< "$schedulers")"
       nvidia-smi --query-gpu=index,memory.free,memory.used --format=csv,noheader || true
     fi
-    sleep 30
+    # Competing jobs leave only short handoff gaps. Poll frequently while idle
+    # acquisition is pending, then retain the full 90-second leased validation.
+    sleep 2
   done
 }
 
