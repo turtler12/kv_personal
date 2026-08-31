@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Benchmark greedy Transformers DFlash over several verification block sizes.
 
-The target, draft, and tokenizer are loaded once.  Block size 1 is the native
-target baseline used for exact-token comparisons.  Heavy dependencies are
-imported only inside ``run`` so argument and result helpers remain CPU-testable.
+The target, draft, and tokenizer are loaded once.  ``target.generate`` is the
+native baseline used for exact-token and paired-latency comparisons.  DFlash
+block size 1 remains a useful algorithmic-control path, but is not labelled as
+native generation.  Heavy dependencies are imported only inside ``run`` so
+argument and result helpers remain CPU-testable.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from __future__ import annotations
 import argparse
 import importlib.metadata
 import json
+import math
 import os
 import platform
 import statistics
@@ -62,6 +65,14 @@ def acceptance_summary(lengths: Sequence[int]) -> dict[str, Any]:
         "mean": statistics.fmean(lengths),
         "histogram": histogram,
     }
+
+
+def geometric_mean(values: Sequence[float]) -> float | None:
+    if not values:
+        return None
+    if any(value <= 0 for value in values):
+        raise ValueError("geometric mean requires positive values")
+    return math.exp(statistics.fmean(math.log(value) for value in values))
 
 
 def load_prompts(prompt_values: Sequence[str], prompts_file: Path | None) -> list[str]:
@@ -147,7 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="+",
         type=positive_int,
         default=[1, 2, 4, 8, 16],
-        help="Verification widths to sweep. Must include the baseline width 1.",
+        help="Verification widths to sweep. Must include width 1 as an algorithmic control.",
     )
     parser.add_argument("--prompt", action="append", default=[])
     parser.add_argument("--prompts-file", type=Path)
@@ -275,6 +286,35 @@ def _run_once(
     }
 
 
+def _run_native_once(
+    *,
+    torch: Any,
+    target: Any,
+    input_ids: Any,
+    max_new_tokens: int,
+    seed: int,
+) -> dict[str, Any]:
+    """Time the public Transformers generation path used as the true baseline."""
+    torch.manual_seed(seed)
+    torch.cuda.synchronize()
+    started = time.perf_counter()
+    output_ids = target.generate(
+        input_ids,
+        do_sample=False,
+        max_new_tokens=max_new_tokens,
+        use_cache=True,
+    )
+    torch.cuda.synchronize()
+    elapsed_ms = (time.perf_counter() - started) * 1000.0
+    generated = output_ids[0, input_ids.shape[1] :].tolist()
+    return {
+        "elapsed_ms": elapsed_ms,
+        "num_input_tokens": input_ids.shape[1],
+        "num_output_tokens": len(generated),
+        "token_ids": generated,
+    }
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     import torch
     import transformers
@@ -295,10 +335,18 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     prompts = load_prompts(args.prompt, args.prompts_file)
     stop_token_ids = _stop_token_ids(target, tokenizer)
     rows: list[dict[str, Any]] = []
+    native_rows: list[dict[str, Any]] = []
 
     for prompt_index, prompt in enumerate(prompts):
         input_ids = _tokenize_prompt(tokenizer, prompt, device)
         for warmup in range(args.warmups):
+            _run_native_once(
+                torch=torch,
+                target=target,
+                input_ids=input_ids,
+                max_new_tokens=args.max_new_tokens,
+                seed=args.seed + warmup,
+            )
             for block_size in args.block_sizes:
                 _run_once(
                     torch=torch,
@@ -313,7 +361,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 )
 
         prompt_rows: list[dict[str, Any]] = []
+        prompt_native_rows: list[dict[str, Any]] = []
         for repetition in range(args.repetitions):
+            native_row = _run_native_once(
+                torch=torch,
+                target=target,
+                input_ids=input_ids,
+                max_new_tokens=args.max_new_tokens,
+                seed=args.seed + repetition,
+            )
+            native_row.update(
+                {
+                    "prompt_index": prompt_index,
+                    "prompt": prompt,
+                    "repetition": repetition,
+                    "mode": "native_target_generate",
+                }
+            )
+            prompt_native_rows.append(native_row)
             for block_size in args.block_sizes:
                 row = _run_once(
                     torch=torch,
@@ -332,24 +397,49 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         "prompt": prompt,
                         "repetition": repetition,
                         "block_size": block_size,
+                        "mode": "dflash_algorithmic_control"
+                        if block_size == 1
+                        else "dflash",
                     }
                 )
                 prompt_rows.append(row)
 
-        baseline_ids = next(
-            row["token_ids"]
-            for row in prompt_rows
-            if row["block_size"] == 1 and row["repetition"] == 0
-        )
         for row in prompt_rows:
-            row["baseline_comparison"] = compare_token_ids(
-                row["token_ids"], baseline_ids
+            native_row = prompt_native_rows[row["repetition"]]
+            row["native_comparison"] = compare_token_ids(
+                row["token_ids"], native_row["token_ids"]
+            )
+            row["paired_speedup_vs_native"] = (
+                native_row["elapsed_ms"] / row["elapsed_ms"]
             )
         rows.extend(prompt_rows)
+        native_rows.extend(prompt_native_rows)
 
     summaries: dict[str, Any] = {}
     for block_size in args.block_sizes:
         block_rows = [row for row in rows if row["block_size"] == block_size]
+        paired_speedups = [row["paired_speedup_vs_native"] for row in block_rows]
+        per_prompt: list[dict[str, Any]] = []
+        for prompt_index in range(len(prompts)):
+            prompt_block_rows = [
+                row for row in block_rows if row["prompt_index"] == prompt_index
+            ]
+            prompt_speedups = [
+                row["paired_speedup_vs_native"] for row in prompt_block_rows
+            ]
+            per_prompt.append(
+                {
+                    "prompt_index": prompt_index,
+                    "prompt": prompts[prompt_index],
+                    "paired_speedup_vs_native": summarize(prompt_speedups),
+                    "geometric_mean_speedup_vs_native": geometric_mean(prompt_speedups),
+                    "exact_matches_native": sum(
+                        row["native_comparison"]["exact_match"]
+                        for row in prompt_block_rows
+                    ),
+                    "comparisons": len(prompt_block_rows),
+                }
+            )
         summaries[str(block_size)] = {
             "elapsed_ms": summarize([row["elapsed_ms"] for row in block_rows]),
             "time_to_first_token_ms": summarize(
@@ -365,14 +455,17 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     if row["acceptance"]["mean"] is not None
                 ]
             ),
-            "exact_matches_baseline": sum(
-                row["baseline_comparison"]["exact_match"] for row in block_rows
+            "paired_speedup_vs_native": summarize(paired_speedups),
+            "geometric_mean_speedup_vs_native": geometric_mean(paired_speedups),
+            "exact_matches_native": sum(
+                row["native_comparison"]["exact_match"] for row in block_rows
             ),
             "comparisons": len(block_rows),
+            "per_prompt": per_prompt,
         }
 
     payload = {
-        "schema_version": "dflash-transformers-benchmark/v1",
+        "schema_version": "dflash-transformers-benchmark/v2",
         "created_at_unix": time.time(),
         "configuration": {
             "block_sizes": args.block_sizes,
@@ -395,8 +488,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "transformers": transformers.__version__,
         },
         "hardware": hardware_metadata(torch, device),
+        "native_target_generate": {
+            "elapsed_ms": summarize([row["elapsed_ms"] for row in native_rows]),
+            "runs": native_rows,
+        },
         "summaries_by_block_size": summaries,
-        "runs": rows,
+        "dflash_runs": rows,
     }
     atomic_write_json(args.output, payload)
     return payload

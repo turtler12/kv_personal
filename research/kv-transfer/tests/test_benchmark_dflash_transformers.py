@@ -85,6 +85,10 @@ def test_summaries_and_exact_token_comparison():
         "candidate_tokens": 3,
         "baseline_tokens": 3,
     }
+    assert benchmark.geometric_mean([1.0, 4.0]) == pytest.approx(2.0)
+    assert benchmark.geometric_mean([]) is None
+    with pytest.raises(ValueError, match="positive"):
+        benchmark.geometric_mean([1.0, 0.0])
 
 
 def test_model_revision_metadata_and_atomic_json(tmp_path):
