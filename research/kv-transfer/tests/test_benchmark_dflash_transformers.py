@@ -3,6 +3,7 @@ import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import pytest
 
@@ -122,3 +123,62 @@ def test_model_revision_metadata_and_atomic_json(tmp_path):
     benchmark.atomic_write_json(output, {"ok": True})
     assert json.loads(output.read_text()) == {"ok": True}
     assert not output.with_suffix(".json.tmp").exists()
+
+
+def test_native_baseline_calls_target_generate(monkeypatch):
+    class FakeCuda:
+        @staticmethod
+        def synchronize():
+            return None
+
+    class FakeTorch:
+        cuda = FakeCuda()
+        seeds = []
+
+        @classmethod
+        def manual_seed(cls, seed):
+            cls.seeds.append(seed)
+
+    class FakeInput:
+        shape = (1, 2)
+
+    class FakeOutput:
+        def __getitem__(self, key):
+            assert key == (0, slice(2, None))
+            return SimpleNamespace(tolist=lambda: [30, 40])
+
+    class FakeTarget:
+        calls = []
+
+        def generate(self, input_ids, **kwargs):
+            self.calls.append((input_ids, kwargs))
+            return FakeOutput()
+
+    times = iter([10.0, 10.125])
+    monkeypatch.setattr(benchmark.time, "perf_counter", lambda: next(times))
+    target = FakeTarget()
+    result = benchmark._run_native_once(
+        torch=FakeTorch,
+        target=target,
+        input_ids=FakeInput(),
+        max_new_tokens=64,
+        seed=17,
+    )
+
+    assert FakeTorch.seeds == [17]
+    assert target.calls == [
+        (
+            ANY,
+            {
+                "do_sample": False,
+                "max_new_tokens": 64,
+                "use_cache": True,
+            },
+        )
+    ]
+    assert result == {
+        "elapsed_ms": 125.0,
+        "num_input_tokens": 2,
+        "num_output_tokens": 2,
+        "token_ids": [30, 40],
+    }
