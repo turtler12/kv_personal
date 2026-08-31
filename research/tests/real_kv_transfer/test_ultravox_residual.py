@@ -23,6 +23,7 @@ from router.research.real_kv_transfer.ultravox_residual import (
     parse_args,
     residual_spec,
     task_aligned_objective_loss,
+    training_progress_percent,
     validate_split_indices,
 )
 
@@ -133,6 +134,23 @@ def test_learning_rate_warms_up_then_cosine_decays(tmp_path: Path) -> None:
     assert _lr(1, experiment) == pytest.approx(1.5e-4)
     assert _lr(2, experiment) == pytest.approx(3e-4)
     assert _lr(10, experiment) == pytest.approx(3e-5)
+
+
+def test_task_aligned_learning_rate_decays_over_effective_320_steps(
+    tmp_path: Path,
+) -> None:
+    experiment = config(tmp_path, steps=80, lr=3e-4, min_lr=3e-5)
+    assert _lr(80, experiment, total_steps=320) > experiment.min_lr
+    assert _lr(320, experiment, total_steps=320) == pytest.approx(3e-5)
+
+
+def test_training_progress_is_bounded_by_effective_steps() -> None:
+    assert training_progress_percent(0, 320) == 8
+    assert training_progress_percent(80, 320) == 21
+    assert training_progress_percent(320, 320) == 60
+    assert training_progress_percent(999, 320) == 60
+    with pytest.raises(ValueError, match="positive"):
+        training_progress_percent(1, 0)
 
 
 def test_cli_exposes_no_split_override() -> None:

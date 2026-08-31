@@ -488,14 +488,28 @@ def _load_sharded_source_prefix(model: Any, path: Path) -> tuple[Any, Any, int]:
     return create_dynamic_cache(tuple(pairs)), boundary, prefix
 
 
-def _lr(step: int, config: ExperimentConfig) -> float:
+def _lr(
+    step: int, config: ExperimentConfig, *, total_steps: int | None = None
+) -> float:
+    effective_steps = config.steps if total_steps is None else total_steps
+    if effective_steps <= 0:
+        raise ValueError("total_steps must be positive")
     if config.warmup_steps and step <= config.warmup_steps:
         return config.lr * step / config.warmup_steps
-    decay_steps = max(1, config.steps - config.warmup_steps)
+    decay_steps = max(1, effective_steps - config.warmup_steps)
     phase = min(1.0, max(0.0, (step - config.warmup_steps) / decay_steps))
     return config.min_lr + 0.5 * (config.lr - config.min_lr) * (
         1 + math.cos(math.pi * phase)
     )
+
+
+def training_progress_percent(step: int, total_steps: int) -> int:
+    """Map a bounded training step to the reserved 8%-60% progress interval."""
+
+    if total_steps <= 0:
+        raise ValueError("total_steps must be positive")
+    bounded_step = min(total_steps, max(0, step))
+    return 8 + int(52 * bounded_step / total_steps)
 
 
 def _forced_logits(
@@ -1068,7 +1082,7 @@ def train_and_evaluate(
         )
         if not math.isfinite(gradient_norm):
             raise FloatingPointError(f"nonfinite gradient norm at step {step}")
-        learning_rate = _lr(step, config)
+        learning_rate = _lr(step, config, total_steps=training_steps)
         for group in optimizer.param_groups:
             group["lr"] = learning_rate
         optimizer.step()
@@ -1126,7 +1140,7 @@ def train_and_evaluate(
                 raise RuntimeError(f"task-aligned early stop: {diagnostic['stop_reason']}")
         if step % 5 == 0 or step == training_steps:
             progress(
-                8 + int(52 * step / config.steps),
+                training_progress_percent(step, training_steps),
                 f"trained residual step {step}/{training_steps}",
                 loss=row["loss"],
             )
