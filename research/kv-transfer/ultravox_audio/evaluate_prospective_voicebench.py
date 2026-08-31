@@ -96,6 +96,18 @@ CAMPAIGNS = {
 }
 
 
+def install_awq_transformers_compatibility() -> None:
+    """Restore the activation alias expected by AutoAWQ under Transformers 4.57+."""
+    from transformers import activations
+
+    if hasattr(activations, "PytorchGELUTanh"):
+        return
+    replacement = getattr(activations, "GELUTanh", None)
+    if replacement is None:
+        raise RuntimeError("Transformers lacks the GELU-tanh activation required by AutoAWQ")
+    activations.PytorchGELUTanh = replacement
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
@@ -598,6 +610,7 @@ def _summarize(rows: Sequence[Mapping[str, Any]], arms: Sequence[str]) -> dict[s
 def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -> None:
     campaign = CAMPAIGNS[args.profile]
     promotion = _load_promotion(args, campaign)
+    install_awq_transformers_compatibility()
     import bitsandbytes
     import torch
     from router.research.real_kv_transfer.mapper import (

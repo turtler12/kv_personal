@@ -475,6 +475,18 @@ def test_run_final_dispatches_profile_before_any_prospective_row_access() -> Non
     assert campaign_assignments[0].lineno < residual_calls[0].lineno < row_calls[0].lineno
 
 
+def test_prospective_evaluator_installs_autoawq_transformers_alias(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from transformers import activations
+
+    monkeypatch.delattr(activations, "PytorchGELUTanh", raising=False)
+
+    runner.install_awq_transformers_compatibility()
+
+    assert activations.PytorchGELUTanh is activations.GELUTanh
+
+
 def test_task_prompts_are_subset_specific_and_audio_only() -> None:
     class Tokenizer:
         def apply_chat_template(self, turns: Any, **_: Any) -> str:
