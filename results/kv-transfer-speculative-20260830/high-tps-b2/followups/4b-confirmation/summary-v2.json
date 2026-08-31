@@ -1,0 +1,525 @@
+{
+  "arms": {
+    "mapped_cache_approximate_speculative": {
+      "deterministic_prompts": 8,
+      "display_name": "Mapped 4B\u219232B",
+      "effective_tps": {
+        "median": 39.10605483663017
+      },
+      "mapped_verifier_acceptance": {
+        "accepted": 5772,
+        "proposed": 5985,
+        "rate": 0.9644110275689223,
+        "semantics": "Agreement with the approximate mapped-cache verifier, not native-32B acceptance."
+      },
+      "prompt_count": 8,
+      "runs": 24,
+      "target_nll": {
+        "per_prompt": [
+          0.2793785631656647,
+          0.3451952338218689,
+          0.24044476449489594,
+          0.5432584285736084,
+          0.18167905509471893,
+          0.1682804971933365,
+          0.13226112723350525,
+          0.1720959097146988
+        ],
+        "prompt_bootstrap_mean_ci": {
+          "confidence": 0.95,
+          "high": 0.35295499986968926,
+          "low": 0.18385826610028744,
+          "resamples": 10000,
+          "seed": 20260831
+        },
+        "prompt_macro_mean": 0.25782419741153717
+      },
+      "total_latency_ms": {
+        "median": 6546.306422475027
+      },
+      "ttft_ms": {
+        "median": 312.02377603040077
+      }
+    },
+    "native_draft_greedy": {
+      "deterministic_prompts": 8,
+      "display_name": "Native 4B",
+      "effective_tps": {
+        "median": 51.936384455698516
+      },
+      "prompt_count": 8,
+      "runs": 24,
+      "target_nll": {
+        "per_prompt": [
+          0.7646516561508179,
+          0.43511107563972473,
+          0.6195278167724609,
+          0.2933615744113922,
+          0.55823814868927,
+          0.6439522504806519,
+          0.38247573375701904,
+          0.7055107951164246
+        ],
+        "prompt_bootstrap_mean_ci": {
+          "confidence": 0.95,
+          "high": 0.654081329703331,
+          "low": 0.44142843754962086,
+          "resamples": 10000,
+          "seed": 20260831
+        },
+        "prompt_macro_mean": 0.5503536313772202
+      },
+      "total_latency_ms": {
+        "median": 4929.107076488435
+      },
+      "ttft_ms": {
+        "median": 212.84777153050527
+      }
+    },
+    "native_target_greedy": {
+      "deterministic_prompts": 8,
+      "display_name": "Native 32B BF16",
+      "effective_tps": {
+        "median": 23.691793074161975
+      },
+      "prompt_count": 8,
+      "runs": 24,
+      "target_nll": {
+        "per_prompt": [
+          0.7925140261650085,
+          0.13734060525894165,
+          0.36554136872291565,
+          0.34739941358566284,
+          0.22060412168502808,
+          0.29361411929130554,
+          0.17162030935287476,
+          0.4643166661262512
+        ],
+        "prompt_bootstrap_mean_ci": {
+          "confidence": 0.95,
+          "high": 0.49303143098950386,
+          "low": 0.22956198770552874,
+          "resamples": 10000,
+          "seed": 20260831
+        },
+        "prompt_macro_mean": 0.34911882877349854
+      },
+      "total_latency_ms": {
+        "median": 10805.429618485505
+      },
+      "ttft_ms": {
+        "median": 1137.2565049678087
+      }
+    }
+  },
+  "bootstrap": {
+    "method": "nonparametric percentile bootstrap",
+    "resamples": 10000,
+    "seed": 20260831,
+    "unit": "prompt; repeated timing rows are reduced to per-prompt medians"
+  },
+  "caveats": [
+    "Mapped generation is approximate and is not native-32B-authoritative.",
+    "Mapped-verifier proposal acceptance is not native-32B acceptance.",
+    "Target NLL measures target likelihood of each arm's own continuation, not human quality or distance to native output.",
+    "The 128 frozen multiple-choice cases provide task accuracy but cover only HellaSwag and PIQA; their case bootstrap does not represent all downstream tasks.",
+    "Eight long FineWeb-Edu prompts are too narrow for a general quality claim.",
+    "Arms ran in fixed sequential order on two H100s for mapped inference versus one H100 for each native baseline.",
+    "The matched 8B comparison used a separate sequential model-loading run with one timing repetition."
+  ],
+  "comparisons": {
+    "mapped_4b_vs_mapped_8b_single_run": {
+      "common_prefix_tokens": {
+        "mean": 0.5,
+        "median": 0.0
+      },
+      "compared_runs": 8,
+      "exact_runs": 0,
+      "paired_prompt_median_total_latency_ratio": {
+        "direction": "reference/mapped; above one favors mapped",
+        "geometric_mean": 1.3907259308883997,
+        "mapped_faster_prompts": 7,
+        "per_prompt": [
+          1.4020473638014028,
+          1.70923469792863,
+          1.070394272407831,
+          0.9343610907331056,
+          1.1459963430541245,
+          1.6310529631524218,
+          2.0243311233903407,
+          1.543038152384407
+        ],
+        "prompt_bootstrap_geometric_mean_ci": {
+          "confidence": 0.95,
+          "high": 1.6407987232401426,
+          "low": 1.1680400492567584,
+          "resamples": 10000,
+          "seed": 20260831
+        }
+      },
+      "paired_prompt_median_ttft_ratio": {
+        "direction": "reference/mapped; above one favors mapped",
+        "geometric_mean": 1.2695720109985613,
+        "mapped_faster_prompts": 8,
+        "per_prompt": [
+          1.2662212628398748,
+          1.268097457110878,
+          1.271250964845958,
+          1.2736101572738756,
+          1.2688954652946027,
+          1.2726758395189555,
+          1.2652657284007445,
+          1.2705837079219857
+        ],
+        "prompt_bootstrap_geometric_mean_ci": {
+          "confidence": 0.95,
+          "high": 1.2715068746552374,
+          "low": 1.2676612517960097,
+          "resamples": 10000,
+          "seed": 20260831
+        }
+      },
+      "paired_target_nll_difference": {
+        "direction": "reference minus mapped; positive favors mapped likelihood",
+        "mapped_lower_prompts": 7,
+        "mean": 0.5169910900294781,
+        "per_prompt": [
+          0.551113098859787,
+          0.6298734545707703,
+          0.03948588669300079,
+          -0.1058308482170105,
+          0.08345918357372284,
+          1.6315700858831406,
+          1.1000994741916656,
+          0.20615838468074799
+        ],
+        "prompt_bootstrap_mean_ci": {
+          "confidence": 0.95,
+          "high": 0.9229935896117238,
+          "low": 0.15739423036575317,
+          "resamples": 10000,
+          "seed": 20260831
+        }
+      }
+    },
+    "mapped_vs_native_32b": {
+      "common_prefix_tokens": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "compared_runs": 24,
+      "exact_runs": 0,
+      "paired_prompt_median_total_latency_ratio": {
+        "direction": "reference/mapped; above one favors mapped",
+        "geometric_mean": 1.6243655349925723,
+        "mapped_faster_prompts": 8,
+        "per_prompt": [
+          1.6453823059266874,
+          1.5904182649722607,
+          1.7033748577988175,
+          1.3327641235821444,
+          1.6553028758522879,
+          1.620855260099953,
+          1.7508942280819182,
+          1.736788005518694
+        ],
+        "prompt_bootstrap_geometric_mean_ci": {
+          "confidence": 0.95,
+          "high": 1.6993253084672877,
+          "low": 1.5249306884172302,
+          "resamples": 10000,
+          "seed": 20260831
+        }
+      },
+      "paired_prompt_median_ttft_ratio": {
+        "direction": "reference/mapped; above one favors mapped",
+        "geometric_mean": 3.646725728159781,
+        "mapped_faster_prompts": 8,
+        "per_prompt": [
+          3.6395491007287246,
+          3.65089898632043,
+          3.674697414486886,
+          3.6522617231813648,
+          3.635494477726209,
+          3.6478386186925036,
+          3.653220093033991,
+          3.6200868466508553
+        ],
+        "prompt_bootstrap_geometric_mean_ci": {
+          "confidence": 0.95,
+          "high": 3.657079745534237,
+          "low": 3.6366154305986407,
+          "resamples": 10000,
+          "seed": 20260831
+        }
+      },
+      "paired_target_nll_difference": {
+        "direction": "reference minus mapped; positive favors mapped likelihood",
+        "mapped_lower_prompts": 6,
+        "mean": 0.09129463136196136,
+        "per_prompt": [
+          0.5131354629993439,
+          -0.20785462856292725,
+          0.12509660422801971,
+          -0.19585901498794556,
+          0.03892506659030914,
+          0.12533362209796906,
+          0.03935918211936951,
+          0.29222075641155243
+        ],
+        "prompt_bootstrap_mean_ci": {
+          "confidence": 0.95,
+          "high": 0.24991315910592674,
+          "low": -0.05978483706712723,
+          "resamples": 10000,
+          "seed": 20260831
+        }
+      }
+    },
+    "mapped_vs_native_4b": {
+      "common_prefix_tokens": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "compared_runs": 24,
+      "exact_runs": 0,
+      "paired_prompt_median_total_latency_ratio": {
+        "direction": "reference/mapped; above one favors mapped",
+        "geometric_mean": 0.7414679635709961,
+        "mapped_faster_prompts": 0,
+        "per_prompt": [
+          0.7453248042856635,
+          0.7307586562894773,
+          0.7721022182699584,
+          0.607537907072581,
+          0.7559925519990119,
+          0.7382409367110253,
+          0.7995894086619957,
+          0.8012881731615532
+        ],
+        "prompt_bootstrap_geometric_mean_ci": {
+          "confidence": 0.95,
+          "high": 0.7765647435795017,
+          "low": 0.6952932406355447,
+          "resamples": 10000,
+          "seed": 20260831
+        }
+      },
+      "paired_prompt_median_ttft_ratio": {
+        "direction": "reference/mapped; above one favors mapped",
+        "geometric_mean": 0.6823039219181044,
+        "mapped_faster_prompts": 0,
+        "per_prompt": [
+          0.6829963798496554,
+          0.6822724209458607,
+          0.686699609284711,
+          0.6823037051650258,
+          0.6809896392715605,
+          0.681877378973013,
+          0.6826082184743061,
+          0.6787094443218574
+        ],
+        "prompt_bootstrap_geometric_mean_ci": {
+          "confidence": 0.95,
+          "high": 0.6838555156643508,
+          "low": 0.6808965094437286,
+          "resamples": 10000,
+          "seed": 20260831
+        }
+      },
+      "paired_target_nll_difference": {
+        "direction": "reference minus mapped; positive favors mapped likelihood",
+        "mapped_lower_prompts": 7,
+        "mean": 0.292529433965683,
+        "per_prompt": [
+          0.4852730929851532,
+          0.08991584181785583,
+          0.379083052277565,
+          -0.2498968541622162,
+          0.3765590935945511,
+          0.47567175328731537,
+          0.2502146065235138,
+          0.5334148854017258
+        ],
+        "prompt_bootstrap_mean_ci": {
+          "confidence": 0.95,
+          "high": 0.43990119732916355,
+          "low": 0.1039193905889988,
+          "resamples": 10000,
+          "seed": 20260831
+        }
+      }
+    }
+  },
+  "generated_by": "analyze.py",
+  "method": {
+    "authoritative_target_revalidation": false,
+    "draft_model": {
+      "model_id": "Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c"
+    },
+    "mapping_mode": "direct",
+    "mapping_semantics": "Normalized-depth nearest-layer KV copy; learned mapper coefficients and recorded alpha are unused in direct mode.",
+    "proposal_schedule": "adaptive 8\u219232",
+    "repair_suffix_tokens": 0,
+    "target_model": {
+      "model_id": "Qwen/Qwen3-32B",
+      "revision": "9216db5781bf21249d130ec9da846c4624c16137"
+    }
+  },
+  "prompt_count": 8,
+  "provenance": {
+    "matched_8b_nll": {
+      "bytes": 4760,
+      "path": "followups/4b-confirmation/8b-two-arm-target-nll.json",
+      "sha256": "e93c8088b4d1088638b7e170558ba98457499e454296aa9d477e879cba1a6cae"
+    },
+    "matched_8b_run": {
+      "bytes": 58863,
+      "path": "followups/4b-confirmation/8b-two-arm.json",
+      "sha256": "7b63b697443f6a8cea2b14ab98d4060a9ffdd2f6fba924362d6a1a2412018238"
+    },
+    "prompt_manifest": {
+      "bytes": 2018,
+      "path": "prompts/4b-confirmation-manifest.json",
+      "sha256": "ba501400a868657ece9e288066165341f084b51b6f708dd887081d62741f16d5"
+    },
+    "prompts": {
+      "bytes": 302593,
+      "path": "prompts/4b-confirmation-8k-prompts.txt",
+      "sha256": "8fd8823f6bd7d5a79c2adc220d37bac5065f0f452da3075ec8b837d9452ebf04"
+    },
+    "repeated_nll": {
+      "bytes": 16907,
+      "path": "followups/4b-confirmation/4b-three-arm-r3-target-nll.json",
+      "sha256": "ae52b3d8dc1415650779ff94c823df1f1b8e787d0b966e8b7132badc9b4c1b6d"
+    },
+    "repeated_run": {
+      "bytes": 257740,
+      "path": "followups/4b-confirmation/4b-three-arm-r3.json",
+      "sha256": "6cd4f4dc6fc3e7704a14c79f9937bb79cdfcc599d9df3cb61992959c21f7f201"
+    },
+    "single_nll": {
+      "bytes": 6617,
+      "path": "followups/4b-confirmation/4b-three-arm-target-nll.json",
+      "sha256": "d84a926a779ff22bd171571cc573f3cf2c7674bc0fc115356a03b4df18796de5"
+    },
+    "single_run": {
+      "bytes": 87331,
+      "path": "followups/4b-confirmation/4b-three-arm.json",
+      "sha256": "8af4028832a906fd3b2e656c6143680eeb5d6b6c5503b4eefc0a80cc480ab5c2"
+    },
+    "task_quality": {
+      "bytes": 211247,
+      "path": "followups/4b-confirmation/4b-mc-quality-128.json",
+      "sha256": "8404f37ad1f81c7fe41857bd78cdaec6204eda5fe03d2542532a5644e9f81935"
+    }
+  },
+  "schema_version": "kv-transfer-4b-confirmation/v2",
+  "status": "complete",
+  "task_quality": {
+    "arms": {
+      "mapped_32b_fp8": {
+        "accuracy": 0.609375,
+        "correct": 78,
+        "count": 128,
+        "display_name": "Mapped 4B\u219232B"
+      },
+      "native_32b_fp8": {
+        "accuracy": 0.75,
+        "correct": 96,
+        "count": 128,
+        "display_name": "Native 32B BF16"
+      },
+      "native_8b": {
+        "accuracy": 0.671875,
+        "correct": 86,
+        "count": 128,
+        "display_name": "Native 4B"
+      }
+    },
+    "case_count": 128,
+    "legacy_arm_semantics": {
+      "mapped_32b_fp8": {
+        "cache_source_model_id": "Qwen/Qwen3-4B",
+        "model_id": "Qwen/Qwen3-32B",
+        "note": "The arm key is retained for schema compatibility.",
+        "role": "mapped_target_cache"
+      },
+      "native_32b_fp8": {
+        "model_id": "Qwen/Qwen3-32B",
+        "note": "The arm key is retained for schema compatibility.",
+        "role": "native_target"
+      },
+      "native_8b": {
+        "model_id": "Qwen/Qwen3-4B",
+        "note": "The arm key is retained for schema compatibility.",
+        "role": "native_source"
+      }
+    },
+    "paired_accuracy_differences": {
+      "mapped_minus_native_32b": {
+        "case_bootstrap_mean_ci_percentage_points": {
+          "high": -7.03125,
+          "low": -21.09375
+        },
+        "mapped_only_correct": 2,
+        "percentage_points": -14.0625,
+        "reference_only_correct": 20
+      },
+      "mapped_minus_native_4b": {
+        "case_bootstrap_mean_ci_percentage_points": {
+          "high": 0.0,
+          "low": -12.5
+        },
+        "mapped_only_correct": 4,
+        "percentage_points": -6.25,
+        "reference_only_correct": 12
+      }
+    },
+    "tasks": {
+      "hellaswag": {
+        "mapped_32b_fp8": {
+          "accuracy": 0.4375,
+          "correct": 28,
+          "count": 64,
+          "display_name": "Mapped 4B\u219232B"
+        },
+        "native_32b_fp8": {
+          "accuracy": 0.65625,
+          "correct": 42,
+          "count": 64,
+          "display_name": "Native 32B BF16"
+        },
+        "native_8b": {
+          "accuracy": 0.546875,
+          "correct": 35,
+          "count": 64,
+          "display_name": "Native 4B"
+        }
+      },
+      "piqa": {
+        "mapped_32b_fp8": {
+          "accuracy": 0.78125,
+          "correct": 50,
+          "count": 64,
+          "display_name": "Mapped 4B\u219232B"
+        },
+        "native_32b_fp8": {
+          "accuracy": 0.84375,
+          "correct": 54,
+          "count": 64,
+          "display_name": "Native 32B BF16"
+        },
+        "native_8b": {
+          "accuracy": 0.796875,
+          "correct": 51,
+          "count": 64,
+          "display_name": "Native 4B"
+        }
+      }
+    }
+  },
+  "timing_repetitions": 3,
+  "tokens_per_continuation": 256
+}

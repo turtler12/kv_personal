@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="900" height="520" fill="white"/>
+<title>End-to-end throughput on eight long prompts</title>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.title{font-size:20px;font-weight:600}.axis{font-size:14px}.label{font-size:15px}.value{font-size:14px;font-weight:600}.grid{stroke:#d8d8d8;stroke-width:1}.base{stroke:#222;stroke-width:1.5}.line{fill:none;stroke-width:2}</style>
+<text x="450" y="31" text-anchor="middle" class="title">End-to-end throughput on eight long prompts</text>
+<text x="19" y="260" text-anchor="middle" class="axis" transform="rotate(-90 19 260)">Effective tokens per second</text>
+<line x1="95" y1="440.0" x2="855" y2="440.0" class="grid"/>
+<text x="85" y="445.0" text-anchor="end" class="axis">0</text>
+<line x1="95" y1="365.0" x2="855" y2="365.0" class="grid"/>
+<text x="85" y="370.0" text-anchor="end" class="axis">12</text>
+<line x1="95" y1="290.0" x2="855" y2="290.0" class="grid"/>
+<text x="85" y="295.0" text-anchor="end" class="axis">24</text>
+<line x1="95" y1="215.0" x2="855" y2="215.0" class="grid"/>
+<text x="85" y="220.0" text-anchor="end" class="axis">36</text>
+<line x1="95" y1="140.0" x2="855" y2="140.0" class="grid"/>
+<text x="85" y="145.0" text-anchor="end" class="axis">48</text>
+<line x1="95" y1="65.0" x2="855" y2="65.0" class="grid"/>
+<text x="85" y="70.0" text-anchor="end" class="axis">60</text>
+<line x1="95" y1="440" x2="855" y2="440" class="base"/>
+<rect x="176.2" y="115.4" width="145" height="324.6" fill="#4477AA"/>
+<text x="248.8" y="106.4" text-anchor="middle" class="value">51.9</text>
+<text x="248.8" y="468" text-anchor="middle" class="label">Native 4B</text>
+<rect x="402.5" y="195.6" width="145" height="244.4" fill="#EE7733"/>
+<text x="475.0" y="186.6" text-anchor="middle" class="value">39.1</text>
+<text x="475.0" y="468" text-anchor="middle" class="label">Mapped 4B→32B</text>
+<rect x="628.8" y="291.9" width="145" height="148.1" fill="#333333"/>
+<text x="701.2" y="282.9" text-anchor="middle" class="value">23.7</text>
+<text x="701.2" y="468" text-anchor="middle" class="label">Native 32B BF16</text>
+</svg>

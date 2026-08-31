@@ -24,6 +24,11 @@ export JCODE_CODE_REVISION=${JCODE_CODE_REVISION:-f8e3670}
 cleanup() {
   if [[ -n "$LEASE_PID" ]]; then
     kill "$LEASE_PID" 2>/dev/null || true
+    for _ in $(seq 1 50); do
+      kill -0 "$LEASE_PID" 2>/dev/null || break
+      sleep 0.1
+    done
+    kill -KILL "$LEASE_PID" 2>/dev/null || true
     wait "$LEASE_PID" 2>/dev/null || true
   fi
   rm -f "$LEASE_READY"
