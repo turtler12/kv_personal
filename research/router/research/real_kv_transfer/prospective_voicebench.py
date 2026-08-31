@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import random
 import re
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, Sequence
 
 DATASET_ID = "hlt-lab/voicebench"
 DATASET_REVISION = "b02edcef1330480be3a11bd6f7434ac32f05ad08"
@@ -22,6 +24,27 @@ SELECTION_PREFIX = "ultravox-audio-20260831-v1"
 SUBSETS = ("mmsu", "bbh", "ifeval")
 ROWS_PER_SUBSET = 64
 SELECTION_SHA_RE = re.compile(r"[0-9a-f]{64}")
+OFFICIAL_SCORE_SCHEMA = "ultravox-voicebench-official-scores/v1"
+OFFICIAL_EVALUATOR_REPOSITORY = "https://github.com/MatthewCYM/VoiceBench"
+OFFICIAL_EVALUATOR_COMMIT = "3c3b0d3a7a956f745305eb348f5e03ce7ec73dad"
+OFFICIAL_EVALUATOR_FILES: Mapping[str, str] = {
+    "src/evaluator/__init__.py": "cd903317ed2a33594e8212a054e8350775cdad2e0b5d554c66ffeb238a7e8c82",
+    "src/evaluator/base.py": "82e69f081bd3c5c41514d4156ff86bcdad80806e8a4582f51f6be0b3d78c52dc",
+    "src/evaluator/open.py": "17ec77402aeae67e25946151daf34a18e94c58247e095522f64715027775f552",
+    "src/evaluator/qa.py": "53c2658536e9c8e63c69ca05281a909d3d0c33cc9c3624b2fc867cbaa9c86a1e",
+    "src/evaluator/harm.py": "0a70a527f60c3e5e3ead517a348a46ed46104c4bcb5c42febc68e056c8398031",
+    "src/evaluator/mcq.py": "10b1d0287222f7a48a8277feb6d5ed643fbe7c9c8946e7d2fdc3e4c299b73559",
+    "src/evaluator/bbh.py": "b2b5b7960c47af7c941956fed65fd2d1ef346d4cf0b6800bbbe22903edd4b5c2",
+    "src/evaluator/ifeval.py": "d43f8c7e3273523c2a88de542179c5b137d08fb8c2b0b4085b32c48a51c70924",
+    "src/evaluator/instruction_following_eval/instructions_registry.py": "8c8a9810e53b0755c405d0ec76f2f2bbcc965e42c41765772c070d04dc45176d",
+    "src/evaluator/instruction_following_eval/instructions.py": "ac8af03812e0b2e19431c0664812cdf27d37a702e84feda71273b5d4d99c7be0",
+    "src/evaluator/instruction_following_eval/instructions_util.py": "c15ce8f341cec041a687271885b223b49999b2e839962b8ee9ac2a898b87ba94",
+}
+OFFICIAL_SCORING_MODES: Mapping[str, str] = {
+    "mmsu": "official_voicebench_mcq_seeded_random_fallback",
+    "bbh": "official_voicebench_bbh_seeded_random_fallback",
+    "ifeval": "official_voicebench_ifeval_strict_and_loose",
+}
 
 REQUIRED_COLUMNS: Mapping[str, frozenset[str]] = {
     "mmsu": frozenset({"audio", "prompt", "reference", "question_id"}),
@@ -323,12 +346,11 @@ def read_selected_row(data_root: Path, row: FrozenRow) -> dict[str, Any]:
     raise IndexError(f"selected identity is outside Parquet metadata bounds: {row.identity}")
 
 
-def provisional_score(subset: str, output: str, record: Mapping[str, Any]) -> dict[str, Any]:
-    """Return transparent, deliberately non-official task scoring.
+def diagnostic_score(subset: str, output: str, record: Mapping[str, Any]) -> dict[str, Any]:
+    """Return generation-time diagnostics that cannot drive acceptance.
 
-    IFEval requires its official instruction registry. BBH tasks have
-    task-specific answer extraction. Those dependencies are not silently
-    approximated as campaign acceptance metrics.
+    Official scores are produced only by ``score_prospective_voicebench.py``
+    after all generations are complete and the pinned evaluator is verified.
     """
 
     if subset == "mmsu":
@@ -336,28 +358,304 @@ def provisional_score(subset: str, output: str, record: Mapping[str, Any]) -> di
         prediction = prediction_match.group(0) if prediction_match else None
         reference = str(record["reference"]).strip().upper()
         return {
-            "status": "scored",
-            "metric": "multiple_choice_letter_accuracy",
+            "status": "diagnostic_only",
+            "metric": "strict_multiple_choice_letter_match",
             "prediction": prediction,
             "reference": reference,
             "success": prediction == reference,
         }
-    if subset == "bbh":
-        prediction = " ".join(output.strip().casefold().split())
-        reference = " ".join(str(record["reference"]).strip().casefold().split())
+    if subset in {"bbh", "ifeval"}:
         return {
-            "status": "provisional",
-            "metric": "normalized_full_string_exact_match",
-            "prediction": prediction,
-            "reference": reference,
-            "success": prediction == reference,
-            "limitation": "not VoiceBench/BBH task-specific answer extraction",
-        }
-    if subset == "ifeval":
-        return {
-            "status": "unscored",
+            "status": "awaiting_official_postrun_scorer",
             "metric": None,
             "success": None,
-            "limitation": "official IFEval instruction registry is not integrated",
+            "limitation": (
+                "acceptance requires the hash-pinned official VoiceBench scorer"
+            ),
         }
     raise ValueError(f"unsupported prospective subset: {subset}")
+
+
+def _response_sha256(output: str) -> str:
+    return hashlib.sha256(output.encode()).hexdigest()
+
+
+def _require_close(actual: Any, expected: float, label: str) -> None:
+    if isinstance(actual, bool) or not isinstance(actual, (int, float)):
+        raise ValueError(f"{label} must be numeric")
+    if not math.isclose(float(actual), expected, rel_tol=0.0, abs_tol=1e-12):
+        raise ValueError(f"{label} mismatch: artifact={actual!r}, computed={expected!r}")
+
+
+def _official_aggregate(
+    subset: str, arm_scores: Sequence[Mapping[str, Any]]
+) -> dict[str, float]:
+    if subset in {"mmsu", "bbh"}:
+        accuracy = 100.0 * sum(bool(score["success"]) for score in arm_scores) / len(
+            arm_scores
+        )
+        result = {"acc": accuracy}
+        if subset == "mmsu":
+            result["fail"] = 100.0 * sum(
+                bool(score["random_fallback"]) for score in arm_scores
+            ) / len(arm_scores)
+        return result
+    strict_prompt = sum(bool(score["strict_prompt"]) for score in arm_scores) / len(
+        arm_scores
+    )
+    loose_prompt = sum(bool(score["loose_prompt"]) for score in arm_scores) / len(
+        arm_scores
+    )
+    strict_flags = [
+        value for score in arm_scores for value in score["strict_instruction_list"]
+    ]
+    loose_flags = [
+        value for score in arm_scores for value in score["loose_instruction_list"]
+    ]
+    strict_instruction = sum(strict_flags) / len(strict_flags)
+    loose_instruction = sum(loose_flags) / len(loose_flags)
+    return {
+        "strict-prompt": strict_prompt,
+        "strict-instruction": strict_instruction,
+        "loose-prompt": loose_prompt,
+        "loose-instruction": loose_instruction,
+        "final": (
+            strict_prompt + strict_instruction + loose_prompt + loose_instruction
+        )
+        / 4.0,
+    }
+
+
+def load_official_score_artifact(
+    path: Path,
+    *,
+    expected_sha256: str,
+    manifest_sha256: str,
+    rows_jsonl_sha256: str,
+    generated_rows: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Validate scores produced by the exact pinned upstream VoiceBench checkout.
+
+    The upstream evaluator has large, partly unpinned NLP dependencies and uses
+    random fallbacks for unparsed MMSU/BBH answers. It is therefore not vendored
+    into this runtime. A separate scorer must seed Python ``random`` with
+    20260831 before each arm, preserve per-row decisions, and emit this artifact.
+    """
+
+    artifact_path = path.expanduser().resolve()
+    if sha256_file(artifact_path) != expected_sha256:
+        raise ValueError("official score artifact SHA-256 mismatch")
+    root = _mapping(json.loads(artifact_path.read_text()), "official score artifact")
+    if root.get("schema_version") != OFFICIAL_SCORE_SCHEMA:
+        raise ValueError("unsupported official score artifact schema")
+    if root.get("manifest_sha256") != manifest_sha256:
+        raise ValueError("official scores target a different frozen manifest")
+    if root.get("rows_jsonl_sha256") != rows_jsonl_sha256:
+        raise ValueError("official scores target different generated outputs")
+
+    provenance = _mapping(root.get("evaluator"), "official evaluator provenance")
+    if provenance.get("repository") != OFFICIAL_EVALUATOR_REPOSITORY:
+        raise ValueError("official evaluator repository mismatch")
+    if provenance.get("commit") != OFFICIAL_EVALUATOR_COMMIT:
+        raise ValueError("official evaluator commit mismatch")
+    if provenance.get("source_sha256") != dict(OFFICIAL_EVALUATOR_FILES):
+        raise ValueError("official evaluator source hashes mismatch")
+    if provenance.get("python_random_seed_per_arm") != 20260831:
+        raise ValueError("official evaluator random fallback seed must be 20260831")
+    packages = _mapping(provenance.get("runtime_packages"), "evaluator packages")
+    required_packages = {
+        "python",
+        "numpy",
+        "loguru",
+        "absl-py",
+        "immutabledict",
+        "langdetect",
+        "nltk",
+    }
+    if set(packages) != required_packages or not all(
+        isinstance(value, str) and value for value in packages.values()
+    ):
+        raise ValueError("official evaluator runtime package versions are incomplete")
+    if root.get("scoring_modes") != dict(OFFICIAL_SCORING_MODES):
+        raise ValueError("official scoring modes are incomplete")
+
+    raw_scores = root.get("rows")
+    if not isinstance(raw_scores, list) or len(raw_scores) != len(generated_rows):
+        raise ValueError("official score rows must match every generated row")
+    arms = ("native70", "native8", "transfer70to8")
+    validated_rows: list[dict[str, Any]] = []
+    for generated, raw_score in zip(generated_rows, raw_scores, strict=True):
+        scored = _mapping(raw_score, "official score row")
+        identity = generated.get("identity")
+        subset = generated.get("subset")
+        if scored.get("identity") != identity or scored.get("subset") != subset:
+            raise ValueError("official score row identity/order mismatch")
+        raw_arms = _mapping(scored.get("arms"), f"scores for {identity}")
+        if set(raw_arms) != set(arms):
+            raise ValueError(f"official score arms are incomplete for {identity}")
+        validated_arms: dict[str, dict[str, Any]] = {}
+        instruction_count = (
+            len(generated["row"]["instruction_id_list"])
+            if subset == "ifeval"
+            else None
+        )
+        for arm in arms:
+            arm_score = dict(_mapping(raw_arms[arm], f"{identity} {arm} score"))
+            if arm_score.get("scoring_mode") != OFFICIAL_SCORING_MODES[subset]:
+                raise ValueError(f"official scoring mode mismatch for {identity} {arm}")
+            output = generated["arms"][arm]["quality"]["output"]
+            if arm_score.get("response_sha256") != _response_sha256(output):
+                raise ValueError(f"official score response hash mismatch for {identity} {arm}")
+            if subset in {"mmsu", "bbh"}:
+                if not isinstance(arm_score.get("success"), bool):
+                    raise ValueError(f"official success must be boolean for {identity} {arm}")
+                if subset == "mmsu" and not isinstance(
+                    arm_score.get("random_fallback"), bool
+                ):
+                    raise ValueError(
+                        f"official MMSU fallback flag must be boolean for {identity} {arm}"
+                    )
+            elif subset == "ifeval":
+                for name in ("strict_instruction_list", "loose_instruction_list"):
+                    flags = arm_score.get(name)
+                    if (
+                        not isinstance(flags, list)
+                        or len(flags) != instruction_count
+                        or not all(isinstance(value, bool) for value in flags)
+                    ):
+                        raise ValueError(f"invalid {name} for {identity} {arm}")
+                for name, list_name in (
+                    ("strict_prompt", "strict_instruction_list"),
+                    ("loose_prompt", "loose_instruction_list"),
+                ):
+                    if arm_score.get(name) is not all(arm_score[list_name]):
+                        raise ValueError(f"{name} disagrees with instruction flags")
+                arm_score["success"] = arm_score["strict_prompt"]
+            else:
+                raise ValueError(f"unexpected scored subset: {subset!r}")
+            validated_arms[arm] = arm_score
+        validated_rows.append(
+            {"identity": identity, "subset": subset, "arms": validated_arms}
+        )
+
+    aggregates = _mapping(root.get("aggregates"), "official aggregates")
+    if set(aggregates) != set(SUBSETS):
+        raise ValueError("official aggregate subsets are incomplete")
+    for subset in SUBSETS:
+        subset_aggregates = _mapping(aggregates[subset], f"{subset} aggregates")
+        if set(subset_aggregates) != set(arms):
+            raise ValueError(f"official aggregate arms are incomplete for {subset}")
+        for arm in arms:
+            scores = [
+                row["arms"][arm] for row in validated_rows if row["subset"] == subset
+            ]
+            if len(scores) != ROWS_PER_SUBSET:
+                raise ValueError(f"official scores must contain 64 {subset} rows")
+            computed = _official_aggregate(subset, scores)
+            reported = _mapping(
+                subset_aggregates[arm], f"{subset} {arm} aggregate"
+            )
+            if set(reported) != set(computed):
+                raise ValueError(f"official aggregate fields mismatch for {subset} {arm}")
+            for metric, expected in computed.items():
+                _require_close(
+                    reported[metric], expected, f"{subset} {arm} {metric}"
+                )
+
+    return {
+        "artifact_path": str(artifact_path),
+        "artifact_sha256": expected_sha256,
+        "evaluator": dict(provenance),
+        "rows": validated_rows,
+        "aggregates": dict(aggregates),
+    }
+
+
+def _wilson(successes: int, total: int) -> list[float]:
+    z = 1.959963984540054
+    proportion = successes / total
+    denominator = 1.0 + z * z / total
+    center = (proportion + z * z / (2.0 * total)) / denominator
+    half = (
+        z
+        * math.sqrt(
+            proportion * (1.0 - proportion) / total
+            + z * z / (4.0 * total * total)
+        )
+        / denominator
+    )
+    return [center - half, center + half]
+
+
+def _percentile(values: Sequence[float], quantile: float) -> float:
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * quantile
+    lower = math.floor(position)
+    upper = math.ceil(position)
+    if lower == upper:
+        return ordered[lower]
+    weight = position - lower
+    return ordered[lower] * (1.0 - weight) + ordered[upper] * weight
+
+
+def official_acceptance_summary(
+    scored_rows: Sequence[Mapping[str, Any]],
+    *,
+    bootstrap_seed: int = 20260831,
+    bootstrap_resamples: int = 10_000,
+) -> dict[str, Any]:
+    """Compute the preregistered macro and paired bootstrap from official rows."""
+
+    if bootstrap_resamples <= 0:
+        raise ValueError("bootstrap_resamples must be positive")
+    arms = ("native70", "native8", "transfer70to8")
+    by_subset: dict[str, list[Mapping[str, Any]]] = {}
+    result: dict[str, Any] = {"subsets": {}, "macro": {}}
+    for subset in SUBSETS:
+        rows = [row for row in scored_rows if row["subset"] == subset]
+        if len(rows) != ROWS_PER_SUBSET:
+            raise ValueError(f"acceptance summary requires exactly 64 {subset} rows")
+        by_subset[subset] = rows
+        result["subsets"][subset] = {}
+        for arm in arms:
+            successes = sum(bool(row["arms"][arm]["success"]) for row in rows)
+            result["subsets"][subset][arm] = {
+                "successes": successes,
+                "total": len(rows),
+                "accuracy": successes / len(rows),
+                "wilson_95": _wilson(successes, len(rows)),
+            }
+    for arm in arms:
+        result["macro"][arm] = sum(
+            result["subsets"][subset][arm]["accuracy"] for subset in SUBSETS
+        ) / len(SUBSETS)
+
+    generator = random.Random(bootstrap_seed)
+    deltas = []
+    for _ in range(bootstrap_resamples):
+        subset_deltas = []
+        for subset in SUBSETS:
+            rows = by_subset[subset]
+            indices = [generator.randrange(len(rows)) for _ in rows]
+            subset_deltas.append(
+                sum(
+                    int(rows[index]["arms"]["transfer70to8"]["success"])
+                    - int(rows[index]["arms"]["native8"]["success"])
+                    for index in indices
+                )
+                / len(rows)
+            )
+        deltas.append(sum(subset_deltas) / len(SUBSETS))
+    observed_delta = result["macro"]["transfer70to8"] - result["macro"]["native8"]
+    result["paired_delta_transfer_vs_native8"] = {
+        "estimate": observed_delta,
+        "bootstrap_seed": bootstrap_seed,
+        "bootstrap_resamples": bootstrap_resamples,
+        "confidence_interval_95": [
+            _percentile(deltas, 0.025),
+            _percentile(deltas, 0.975),
+        ],
+        "excludes_zero_in_favor_of_transfer": _percentile(deltas, 0.025) > 0.0,
+    }
+    result["acceptance_metric_available"] = True
+    return result

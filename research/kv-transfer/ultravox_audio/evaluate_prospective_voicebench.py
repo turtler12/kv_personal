@@ -36,7 +36,7 @@ from router.research.real_kv_transfer.prospective_voicebench import (
     FrozenRow,
     audit_dataset_metadata,
     load_frozen_sample,
-    provisional_score,
+    diagnostic_score,
     read_selected_row,
     sha256_file,
 )
@@ -352,7 +352,7 @@ def _arm_result(
 
 def _score_arms(subset: str, record: Mapping[str, Any], arms: dict[str, Any]) -> None:
     for arm in arms.values():
-        arm["score"] = provisional_score(
+        arm["score"] = diagnostic_score(
             subset, arm["quality"]["output"], record
         )
 
@@ -505,8 +505,8 @@ def _summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "row_count": len(rows),
         "acceptance_metric_available": False,
         "limitation": (
-            "No campaign macro is emitted until official BBH task-specific and "
-            "IFEval instruction scoring are integrated."
+            "Generation cannot emit an acceptance macro. Run the separate hash-pinned "
+            "official VoiceBench post-run scorer after this run completes."
         ),
         "subsets": {},
     }
@@ -518,7 +518,7 @@ def _summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             successes = [score["success"] for score in scores if score["success"] is not None]
             subset_result["arms"][arm_name] = {
                 "scored_rows": len(successes),
-                "provisional_success_rate": (
+                "diagnostic_success_rate": (
                     sum(bool(value) for value in successes) / len(successes)
                     if successes
                     else None

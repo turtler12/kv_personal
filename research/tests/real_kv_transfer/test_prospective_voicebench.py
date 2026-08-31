@@ -4,6 +4,7 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -22,6 +23,20 @@ assert spec is not None and spec.loader is not None
 runner = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = runner
 spec.loader.exec_module(runner)
+
+SCORER_PATH = (
+    Path(__file__).parents[2]
+    / "kv-transfer"
+    / "ultravox_audio"
+    / "score_prospective_voicebench.py"
+)
+scorer_spec = importlib.util.spec_from_file_location(
+    "score_prospective_voicebench", SCORER_PATH
+)
+assert scorer_spec is not None and scorer_spec.loader is not None
+scorer = importlib.util.module_from_spec(scorer_spec)
+sys.modules[scorer_spec.name] = scorer
+scorer_spec.loader.exec_module(scorer)
 
 
 def _write_synthetic_parquet(root: Path, subset: str, rows: int = 70) -> Path:
@@ -210,18 +225,19 @@ def test_metadata_audit_rejects_extra_parquet_file(tmp_path: Path) -> None:
 
 
 def test_scoring_is_explicitly_incomplete_across_tasks() -> None:
-    mmsu = prospective.provisional_score("mmsu", "The answer is C.", {"reference": "C"})
-    bbh = prospective.provisional_score("bbh", "  YES\n", {"reference": "yes"})
-    ifeval = prospective.provisional_score("ifeval", "anything", {})
+    mmsu = prospective.diagnostic_score("mmsu", "The answer is C.", {"reference": "C"})
+    bbh = prospective.diagnostic_score("bbh", "  YES\n", {"reference": "yes"})
+    ifeval = prospective.diagnostic_score("ifeval", "anything", {})
 
-    assert mmsu["status"] == "scored" and mmsu["success"] is True
-    assert bbh["status"] == "provisional" and bbh["success"] is True
-    assert ifeval == {
-        "status": "unscored",
+    assert mmsu["status"] == "diagnostic_only" and mmsu["success"] is True
+    expected = {
+        "status": "awaiting_official_postrun_scorer",
         "metric": None,
         "success": None,
-        "limitation": "official IFEval instruction registry is not integrated",
+        "limitation": "acceptance requires the hash-pinned official VoiceBench scorer",
     }
+    assert bbh == expected
+    assert ifeval == expected
 
 
 def test_run_cli_requires_literal_open_once_confirmation(tmp_path: Path) -> None:
@@ -298,3 +314,210 @@ def test_mapper_source_base_residual_uses_transferred_mapper_features(
     assert calls["feature_kwargs"]["source_cache"] == transferred
     assert calls["feature_kwargs"]["artifact"] == "mapper"
     assert calls["apply_kwargs"]["feature_cache"] == ("features",)
+
+
+def _generated_rows() -> list[dict[str, Any]]:
+    rows = []
+    for subset in prospective.SUBSETS:
+        for index in range(prospective.ROWS_PER_SUBSET):
+            metadata: dict[str, Any] = {"prompt": f"{subset} prompt {index}"}
+            output = "A" if subset == "mmsu" else "yes"
+            if subset == "mmsu":
+                metadata["reference"] = "A"
+            elif subset == "bbh":
+                metadata.update({"reference": "yes", "id": "sports_understanding"})
+            else:
+                metadata.update(
+                    {
+                        "key": index,
+                        "instruction_id_list": ["synthetic:instruction"],
+                        "kwargs": [{}],
+                    }
+                )
+                output = "followed"
+            rows.append(
+                {
+                    "identity": f"{subset}/synthetic.parquet:{index}",
+                    "subset": subset,
+                    "row": metadata,
+                    "arms": {
+                        arm: {"quality": {"output": output}}
+                        for arm in scorer.ARMS
+                    },
+                }
+            )
+    return rows
+
+
+class _FakeMCQ:
+    def extract_answer(self, response: str) -> str | None:
+        return response if response in {"A", "B", "C", "D"} else None
+
+    def evaluate(self, data: list[dict[str, Any]]) -> dict[str, float]:
+        predictions = []
+        for item in data:
+            prediction = self.extract_answer(item["response"])
+            predictions.append(prediction or scorer.random.choice(["A", "B", "C", "D"]))
+        return {
+            "acc": 100.0
+            * sum(prediction == item["reference"] for prediction, item in zip(predictions, data))
+            / len(data),
+            "fail": 100.0 * sum(prediction is None for prediction in predictions) / len(data),
+        }
+
+
+class _FakeBBH:
+    def extract_answer(self, response: str, _: str) -> int:
+        return 1 if response == "yes" else 0
+
+    def evaluate(self, data: list[dict[str, Any]]) -> dict[str, float]:
+        correct = sum(
+            self.extract_answer(item["response"], item["id"]) == 1 for item in data
+        )
+        return {"acc": 100.0 * correct / len(data)}
+
+
+class _FakeIFEval:
+    def evaluate(self, _: list[dict[str, Any]]) -> dict[str, float]:
+        return {
+            "strict-prompt": 1.0,
+            "strict-instruction": 1.0,
+            "loose-prompt": 1.0,
+            "loose-instruction": 1.0,
+            "final": 1.0,
+        }
+
+
+def _fake_evaluators() -> dict[str, Any]:
+    def read_inputs(data: list[dict[str, Any]]) -> list[SimpleNamespace]:
+        return [SimpleNamespace(prompt=item["prompt"]) for item in data]
+
+    def read_responses(data: list[dict[str, Any]]) -> dict[str, str]:
+        return {item["prompt"]: item["response"] for item in data}
+
+    def evaluate_instruction(
+        item: SimpleNamespace, responses: dict[str, str]
+    ) -> SimpleNamespace:
+        followed = responses[item.prompt] == "followed"
+        return SimpleNamespace(
+            follow_all_instructions=followed,
+            follow_instruction_list=[followed],
+        )
+
+    return {
+        "mmsu": _FakeMCQ(),
+        "bbh": _FakeBBH(),
+        "ifeval": _FakeIFEval(),
+        "ifeval_read_inputs": read_inputs,
+        "ifeval_read_responses": read_responses,
+        "ifeval_strict": evaluate_instruction,
+        "ifeval_loose": evaluate_instruction,
+    }
+
+
+def _runtime_versions() -> dict[str, str]:
+    return {
+        "python": "3.11-test",
+        "numpy": "test",
+        "loguru": "test",
+        "absl-py": "test",
+        "immutabledict": "test",
+        "langdetect": "test",
+        "nltk": "test",
+    }
+
+
+def test_postrun_official_scorer_builds_valid_identity_bound_artifact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows = _generated_rows()
+    result = {
+        "manifest": {"sha256": "a" * 64},
+        "rows_jsonl_sha256": "b" * 64,
+        "candidate": {
+            "mapper_sha256": "c" * 64,
+            "mapper_digest": "d" * 64,
+            "residual_sha256": None,
+        },
+    }
+    monkeypatch.setattr(scorer, "_runtime_packages", _runtime_versions)
+
+    artifact = scorer.build_score_artifact(result, rows, _fake_evaluators())
+    path = tmp_path / "official-scores.json"
+    path.write_text(json.dumps(artifact, sort_keys=True))
+    validated = prospective.load_official_score_artifact(
+        path,
+        expected_sha256=prospective.sha256_file(path),
+        manifest_sha256="a" * 64,
+        rows_jsonl_sha256="b" * 64,
+        generated_rows=rows,
+    )
+
+    assert artifact["acceptance"]["macro"]["transfer70to8"] == 1.0
+    assert artifact["acceptance"]["acceptance_metric_available"] is True
+    assert len(validated["rows"]) == 192
+    assert all(
+        arm["scoring_mode"].startswith("official_voicebench_")
+        for row in validated["rows"]
+        for arm in row["arms"].values()
+    )
+
+
+def test_official_score_artifact_rejects_response_or_evaluator_tampering(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows = _generated_rows()
+    result = {
+        "manifest": {"sha256": "a" * 64},
+        "rows_jsonl_sha256": "b" * 64,
+        "candidate": {
+            "mapper_sha256": "c" * 64,
+            "mapper_digest": "d" * 64,
+            "residual_sha256": None,
+        },
+    }
+    monkeypatch.setattr(scorer, "_runtime_packages", _runtime_versions)
+    artifact = scorer.build_score_artifact(result, rows, _fake_evaluators())
+    artifact["rows"][0]["arms"]["native8"]["response_sha256"] = "0" * 64
+    path = tmp_path / "tampered.json"
+    path.write_text(json.dumps(artifact, sort_keys=True))
+
+    with pytest.raises(ValueError, match="response hash mismatch"):
+        prospective.load_official_score_artifact(
+            path,
+            expected_sha256=prospective.sha256_file(path),
+            manifest_sha256="a" * 64,
+            rows_jsonl_sha256="b" * 64,
+            generated_rows=rows,
+        )
+
+
+def test_postrun_loader_rejects_candidate_provenance_mismatch(tmp_path: Path) -> None:
+    rows = _generated_rows()
+    result_dir = tmp_path / "result"
+    result_dir.mkdir()
+    rows_path = result_dir / "rows.jsonl"
+    rows_path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    result = {
+        "schema_version": scorer.RUN_SCHEMA,
+        "status": "completed",
+        "dataset": scorer.EXPECTED_DATASET,
+        "models": scorer.EXPECTED_MODELS,
+        "contract": {
+            "selected_identities_only": True,
+            "arms": list(scorer.ARMS),
+        },
+        "manifest": {"sha256": "a" * 64},
+        "candidate": {"mapper_sha256": "c" * 64, "residual_sha256": None},
+        "rows_jsonl_sha256": prospective.sha256_file(rows_path),
+    }
+    (result_dir / "RESULT.json").write_text(json.dumps(result))
+    args = SimpleNamespace(
+        result_dir=result_dir,
+        expected_manifest_sha256="a" * 64,
+        expected_mapper_sha256="e" * 64,
+        expected_residual_sha256=None,
+    )
+
+    with pytest.raises(ValueError, match="promoted mapper"):
+        scorer._load_completed_run(args)
