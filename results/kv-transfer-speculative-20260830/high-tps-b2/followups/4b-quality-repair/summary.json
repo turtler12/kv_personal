@@ -1,0 +1,430 @@
+{
+  "case_count": 128,
+  "format": "qwen3-4b-to-32b-quality-repair-sweep-v1",
+  "limitations": [
+    "HellaSwag uses unnormalized full-choice log likelihood, not canonical acc_norm.",
+    "Passing this frozen set is a selection result and requires long-context speed confirmation plus a fresh quality confirmation before a general claim.",
+    "Suffix repair recomputes target-model prompt tokens and can erase the KV-transfer TTFT advantage."
+  ],
+  "quality_gate_passed": true,
+  "results": [
+    {
+      "artifact": {
+        "bytes": 211282,
+        "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/repair-fraction-0p25.json",
+        "sha256": "1a5685fc29b8dc510b00954048642b1bcfb9905f4df5a7499ff5d00af5ae2033"
+      },
+      "effective_repair_suffix_tokens": {
+        "max": 22,
+        "mean": 7.6484375,
+        "median": 3.0,
+        "min": 1
+      },
+      "overall": {
+        "mapped_32b_fp8": {
+          "accuracy": 0.625,
+          "correct": 80,
+          "count": 128,
+          "display_name": "Mapped 4B\u219232B"
+        },
+        "native_32b_fp8": {
+          "accuracy": 0.75,
+          "correct": 96,
+          "count": 128,
+          "display_name": "Native 32B BF16"
+        },
+        "native_8b": {
+          "accuracy": 0.671875,
+          "correct": 86,
+          "count": 128,
+          "display_name": "Native 4B"
+        }
+      },
+      "paired": {
+        "mapped_minus_native_32b": {
+          "case_bootstrap_mean_ci_percentage_points": {
+            "confidence": 0.95,
+            "high": -5.46875,
+            "low": -19.53125,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "direction": "mapped minus Native 32B BF16",
+          "mapped_only_correct": 3,
+          "percentage_points": -12.5,
+          "reference_only_correct": 19
+        },
+        "mapped_minus_native_4b": {
+          "case_bootstrap_mean_ci_percentage_points": {
+            "confidence": 0.95,
+            "high": 1.5625,
+            "low": -10.9375,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "direction": "mapped minus Native 4B",
+          "mapped_only_correct": 5,
+          "percentage_points": -4.6875,
+          "reference_only_correct": 11
+        }
+      },
+      "repair_suffix_fraction": 0.25,
+      "tasks": {
+        "hellaswag": {
+          "mapped_32b_fp8": {
+            "accuracy": 0.5,
+            "correct": 32,
+            "count": 64,
+            "display_name": "Mapped 4B\u219232B"
+          },
+          "native_32b_fp8": {
+            "accuracy": 0.65625,
+            "correct": 42,
+            "count": 64,
+            "display_name": "Native 32B BF16"
+          },
+          "native_8b": {
+            "accuracy": 0.546875,
+            "correct": 35,
+            "count": 64,
+            "display_name": "Native 4B"
+          }
+        },
+        "piqa": {
+          "mapped_32b_fp8": {
+            "accuracy": 0.75,
+            "correct": 48,
+            "count": 64,
+            "display_name": "Mapped 4B\u219232B"
+          },
+          "native_32b_fp8": {
+            "accuracy": 0.84375,
+            "correct": 54,
+            "count": 64,
+            "display_name": "Native 32B BF16"
+          },
+          "native_8b": {
+            "accuracy": 0.796875,
+            "correct": 51,
+            "count": 64,
+            "display_name": "Native 4B"
+          }
+        }
+      }
+    },
+    {
+      "artifact": {
+        "bytes": 211272,
+        "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/repair-fraction-0p5.json",
+        "sha256": "ff230fb9323d8a2255849b7a45d45d8ab891ae9f19356373cda611a30c7bfa37"
+      },
+      "effective_repair_suffix_tokens": {
+        "max": 45,
+        "mean": 15.796875,
+        "median": 7.0,
+        "min": 2
+      },
+      "overall": {
+        "mapped_32b_fp8": {
+          "accuracy": 0.6953125,
+          "correct": 89,
+          "count": 128,
+          "display_name": "Mapped 4B\u219232B"
+        },
+        "native_32b_fp8": {
+          "accuracy": 0.75,
+          "correct": 96,
+          "count": 128,
+          "display_name": "Native 32B BF16"
+        },
+        "native_8b": {
+          "accuracy": 0.671875,
+          "correct": 86,
+          "count": 128,
+          "display_name": "Native 4B"
+        }
+      },
+      "paired": {
+        "mapped_minus_native_32b": {
+          "case_bootstrap_mean_ci_percentage_points": {
+            "confidence": 0.95,
+            "high": 0.0,
+            "low": -11.71875,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "direction": "mapped minus Native 32B BF16",
+          "mapped_only_correct": 4,
+          "percentage_points": -5.46875,
+          "reference_only_correct": 11
+        },
+        "mapped_minus_native_4b": {
+          "case_bootstrap_mean_ci_percentage_points": {
+            "confidence": 0.95,
+            "high": 7.8125,
+            "low": -3.125,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "direction": "mapped minus Native 4B",
+          "mapped_only_correct": 8,
+          "percentage_points": 2.34375,
+          "reference_only_correct": 5
+        }
+      },
+      "repair_suffix_fraction": 0.5,
+      "tasks": {
+        "hellaswag": {
+          "mapped_32b_fp8": {
+            "accuracy": 0.578125,
+            "correct": 37,
+            "count": 64,
+            "display_name": "Mapped 4B\u219232B"
+          },
+          "native_32b_fp8": {
+            "accuracy": 0.65625,
+            "correct": 42,
+            "count": 64,
+            "display_name": "Native 32B BF16"
+          },
+          "native_8b": {
+            "accuracy": 0.546875,
+            "correct": 35,
+            "count": 64,
+            "display_name": "Native 4B"
+          }
+        },
+        "piqa": {
+          "mapped_32b_fp8": {
+            "accuracy": 0.8125,
+            "correct": 52,
+            "count": 64,
+            "display_name": "Mapped 4B\u219232B"
+          },
+          "native_32b_fp8": {
+            "accuracy": 0.84375,
+            "correct": 54,
+            "count": 64,
+            "display_name": "Native 32B BF16"
+          },
+          "native_8b": {
+            "accuracy": 0.796875,
+            "correct": 51,
+            "count": 64,
+            "display_name": "Native 4B"
+          }
+        }
+      }
+    },
+    {
+      "artifact": {
+        "bytes": 211314,
+        "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/repair-fraction-0p75.json",
+        "sha256": "398c12125983ef0c101a37c520926d580090ab6c487d2076becbcc92042ea8a4"
+      },
+      "effective_repair_suffix_tokens": {
+        "max": 67,
+        "mean": 23.65625,
+        "median": 11.0,
+        "min": 3
+      },
+      "overall": {
+        "mapped_32b_fp8": {
+          "accuracy": 0.71875,
+          "correct": 92,
+          "count": 128,
+          "display_name": "Mapped 4B\u219232B"
+        },
+        "native_32b_fp8": {
+          "accuracy": 0.75,
+          "correct": 96,
+          "count": 128,
+          "display_name": "Native 32B BF16"
+        },
+        "native_8b": {
+          "accuracy": 0.671875,
+          "correct": 86,
+          "count": 128,
+          "display_name": "Native 4B"
+        }
+      },
+      "paired": {
+        "mapped_minus_native_32b": {
+          "case_bootstrap_mean_ci_percentage_points": {
+            "confidence": 0.95,
+            "high": 0.78125,
+            "low": -7.8125,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "direction": "mapped minus Native 32B BF16",
+          "mapped_only_correct": 2,
+          "percentage_points": -3.125,
+          "reference_only_correct": 6
+        },
+        "mapped_minus_native_4b": {
+          "case_bootstrap_mean_ci_percentage_points": {
+            "confidence": 0.95,
+            "high": 10.15625,
+            "low": -0.78125,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "direction": "mapped minus Native 4B",
+          "mapped_only_correct": 9,
+          "percentage_points": 4.6875,
+          "reference_only_correct": 3
+        }
+      },
+      "repair_suffix_fraction": 0.75,
+      "tasks": {
+        "hellaswag": {
+          "mapped_32b_fp8": {
+            "accuracy": 0.640625,
+            "correct": 41,
+            "count": 64,
+            "display_name": "Mapped 4B\u219232B"
+          },
+          "native_32b_fp8": {
+            "accuracy": 0.65625,
+            "correct": 42,
+            "count": 64,
+            "display_name": "Native 32B BF16"
+          },
+          "native_8b": {
+            "accuracy": 0.546875,
+            "correct": 35,
+            "count": 64,
+            "display_name": "Native 4B"
+          }
+        },
+        "piqa": {
+          "mapped_32b_fp8": {
+            "accuracy": 0.796875,
+            "correct": 51,
+            "count": 64,
+            "display_name": "Mapped 4B\u219232B"
+          },
+          "native_32b_fp8": {
+            "accuracy": 0.84375,
+            "correct": 54,
+            "count": 64,
+            "display_name": "Native 32B BF16"
+          },
+          "native_8b": {
+            "accuracy": 0.796875,
+            "correct": 51,
+            "count": 64,
+            "display_name": "Native 4B"
+          }
+        }
+      }
+    },
+    {
+      "artifact": {
+        "bytes": 211311,
+        "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/4b-quality-repair/repair-fraction-0p9.json",
+        "sha256": "6c58e78b264f669e5f801c83165c13de55dfc11c444f29cf251763b119ab7217"
+      },
+      "effective_repair_suffix_tokens": {
+        "max": 81,
+        "mean": 28.4296875,
+        "median": 13.0,
+        "min": 4
+      },
+      "overall": {
+        "mapped_32b_fp8": {
+          "accuracy": 0.7421875,
+          "correct": 95,
+          "count": 128,
+          "display_name": "Mapped 4B\u219232B"
+        },
+        "native_32b_fp8": {
+          "accuracy": 0.75,
+          "correct": 96,
+          "count": 128,
+          "display_name": "Native 32B BF16"
+        },
+        "native_8b": {
+          "accuracy": 0.671875,
+          "correct": 86,
+          "count": 128,
+          "display_name": "Native 4B"
+        }
+      },
+      "paired": {
+        "mapped_minus_native_32b": {
+          "case_bootstrap_mean_ci_percentage_points": {
+            "confidence": 0.95,
+            "high": 2.34375,
+            "low": -3.90625,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "direction": "mapped minus Native 32B BF16",
+          "mapped_only_correct": 2,
+          "percentage_points": -0.78125,
+          "reference_only_correct": 3
+        },
+        "mapped_minus_native_4b": {
+          "case_bootstrap_mean_ci_percentage_points": {
+            "confidence": 0.95,
+            "high": 12.5,
+            "low": 1.5625,
+            "resamples": 10000,
+            "seed": 20260831
+          },
+          "direction": "mapped minus Native 4B",
+          "mapped_only_correct": 11,
+          "percentage_points": 7.03125,
+          "reference_only_correct": 2
+        }
+      },
+      "repair_suffix_fraction": 0.9,
+      "tasks": {
+        "hellaswag": {
+          "mapped_32b_fp8": {
+            "accuracy": 0.671875,
+            "correct": 43,
+            "count": 64,
+            "display_name": "Mapped 4B\u219232B"
+          },
+          "native_32b_fp8": {
+            "accuracy": 0.65625,
+            "correct": 42,
+            "count": 64,
+            "display_name": "Native 32B BF16"
+          },
+          "native_8b": {
+            "accuracy": 0.546875,
+            "correct": 35,
+            "count": 64,
+            "display_name": "Native 4B"
+          }
+        },
+        "piqa": {
+          "mapped_32b_fp8": {
+            "accuracy": 0.8125,
+            "correct": 52,
+            "count": 64,
+            "display_name": "Mapped 4B\u219232B"
+          },
+          "native_32b_fp8": {
+            "accuracy": 0.84375,
+            "correct": 54,
+            "count": 64,
+            "display_name": "Native 32B BF16"
+          },
+          "native_8b": {
+            "accuracy": 0.796875,
+            "correct": 51,
+            "count": 64,
+            "display_name": "Native 4B"
+          }
+        }
+      }
+    }
+  ],
+  "selected_fraction": 0.5,
+  "selection_rule": "Smallest tested exact target suffix-repair fraction whose mapped overall accuracy is at least native 4B accuracy on the frozen 128-case set."
+}
