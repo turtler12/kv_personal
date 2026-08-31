@@ -1,0 +1,34 @@
+{
+  "all_token_arrays_equal": false,
+  "definition": "Paired k32/streak1 versus k64/streak2 mapped-cache runs on a fourth disjoint prompt split; speed ratio above one favors k64/streak2.",
+  "exact_token_array_pairs": 15,
+  "faster_prompts": 3,
+  "inputs": {
+    "k32": {
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/streak-confirmation/k32-streak1-r3.json",
+      "sha256": "9a9e8fe5a98b05cfa7fa2f219adc59c2110777bcb82a66879f59b7bc35622513"
+    },
+    "k64": {
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/streak-confirmation/k64-streak2-r3.json",
+      "sha256": "86a1cd69c141761c363df09b92cb359ee5da60a2ebad5ca78caa5139319eeb60"
+    }
+  },
+  "k32_acceptance": 0.7063136456211813,
+  "k32_macro_mean_target_nll": 0.9273737594485283,
+  "k32_median_tps": 28.40275730309822,
+  "k64_acceptance": 0.7026251025430681,
+  "k64_macro_mean_target_nll": 0.9944936186075211,
+  "k64_median_tps": 27.34418908157044,
+  "k64_minus_k32_target_nll": 0.06711985915899277,
+  "paired_prompt_bootstrap_95_ci": [
+    0.8937937243108878,
+    1.0064046287436514
+  ],
+  "paired_prompt_geometric_speed_ratio": 0.9539360017502775,
+  "promoted": false,
+  "promotion_gate": "Promote only if the prompt-cluster bootstrap lower bound exceeds 1.0 and the target-NLL result is not worse.",
+  "prompt_count": 8,
+  "run_pairs": 24,
+  "schema_version": "kv-transfer-streak-confirmation/v1",
+  "status": "complete"
+}
