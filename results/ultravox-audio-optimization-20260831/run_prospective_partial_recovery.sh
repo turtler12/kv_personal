@@ -21,7 +21,7 @@ EXPECTED_EVALUATOR_SHA=baf355fb280948beffd4e464b686bf74f9666d0b4d2b4907ef6351a4c
 OWNER_PGID=$(ps -o pgid= -p "$$" | tr -d ' ')
 [[ "$OWNER_PGID" == "$$" ]] || { echo "launch with setsid" >&2; exit 64; }
 cd "$REPO"
-export PYTHONPATH="$REPO${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$REPO/research:$REPO/research/kv-transfer${PYTHONPATH:+:$PYTHONPATH}"
 
 LEASE_PID=""; GUARD_PID=""; WORKER_PID=""
 cleanup() {
