@@ -13,7 +13,15 @@ if ! mkdir "$RUN/.driver.lock" 2>/dev/null; then
   echo "A campaign driver already owns $RUN/.driver.lock" >&2
   exit 73
 fi
-trap 'rmdir "$RUN/.driver.lock" 2>/dev/null || true' EXIT
+GUARD_PID=""
+cleanup() {
+  if [[ -n "$GUARD_PID" ]]; then
+    kill "$GUARD_PID" 2>/dev/null || true
+    wait "$GUARD_PID" 2>/dev/null || true
+  fi
+  rmdir "$RUN/.driver.lock" 2>/dev/null || true
+}
+trap cleanup EXIT
 
 progress() {
   printf 'JCODE_PROGRESS {"kind":"indeterminate","message":"%s"}\n' "$1"
@@ -52,7 +60,27 @@ wait_for_exclusive_gpus() {
   progress "exclusive H100 window confirmed after four consecutive quiet checks"
 }
 
+guard_exclusive_window() {
+  local owner_pgid
+  owner_pgid="$(ps -o pgid= -p "$$" | tr -d ' ')"
+  while true; do
+    local pid process_pgid
+    while read -r pid; do
+      [[ -n "$pid" ]] || continue
+      process_pgid="$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ' || true)"
+      if [[ -n "$process_pgid" && "$process_pgid" != "$owner_pgid" ]]; then
+        echo "$(date -u +%FT%TZ) foreign compute PID $pid entered during audio campaign; terminating only audio PGID $owner_pgid" >&2
+        kill -TERM -- "-$owner_pgid"
+        return
+      fi
+    done < <(compute_pids)
+    sleep 3
+  done
+}
+
 wait_for_exclusive_gpus
+guard_exclusive_window &
+GUARD_PID=$!
 
 cd "$REPO/research/kv-transfer"
 export PYTHONPATH="$REPO/research"
