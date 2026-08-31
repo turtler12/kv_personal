@@ -521,6 +521,72 @@ def test_prospective_evaluator_does_not_hide_other_allocator_failures(
         modeling_utils.caching_allocator_warmup(object(), {})
 
 
+def test_voicebench_audio_is_resampled_to_processor_rate() -> None:
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("librosa")
+    audio = np.sin(np.linspace(0, 100, 48_000, dtype=np.float32))
+    processor = SimpleNamespace(
+        audio_processor=SimpleNamespace(
+            feature_extractor=SimpleNamespace(sampling_rate=16_000)
+        )
+    )
+
+    assert runner._processor_sampling_rate(processor) == 16_000
+    resampled = runner._resample_audio(audio, source_rate=48_000, target_rate=16_000)
+
+    assert resampled.dtype == np.float32
+    assert resampled.shape == (16_000,)
+    assert np.isfinite(resampled).all()
+
+
+def test_partial_resume_requires_exact_nonempty_manifest_prefix(tmp_path: Path) -> None:
+    output = tmp_path / "partial"
+    output.mkdir()
+    metadata = {
+        "schema_version": runner.SCHEMA_VERSION,
+        "manifest": {"sha256": "a" * 64},
+        "candidate": {"mapper_sha256": "b" * 64, "residual_sha256": "c" * 64},
+        "contract": {
+            "profile": "70b-to-8b",
+            "source_quantization": "nf4",
+            "forced_throughput_tokens": 128,
+        },
+        "models": {"source": {"revision": "source"}, "target": {"revision": "target"}},
+    }
+    (output / "RUN.json").write_text(json.dumps(metadata))
+    rows = [
+        SimpleNamespace(identity=f"mmsu/file:{index}", selection_sha256=str(index) * 64)
+        for index in range(3)
+    ]
+    persisted = [
+        {"identity": row.identity, "selection_sha256": row.selection_sha256}
+        for row in rows[:2]
+    ]
+    (output / "rows.jsonl").write_text(
+        "".join(json.dumps(record) + "\n" for record in persisted)
+    )
+
+    observed_metadata, observed_rows = runner._load_partial_prefix(
+        output,
+        sample=SimpleNamespace(rows=rows),
+        expected_metadata=metadata,
+    )
+
+    assert observed_metadata == metadata
+    assert observed_rows == persisted
+
+    persisted[1]["selection_sha256"] = "f" * 64
+    (output / "rows.jsonl").write_text(
+        "".join(json.dumps(record) + "\n" for record in persisted)
+    )
+    with pytest.raises(ValueError, match="exact manifest prefix"):
+        runner._load_partial_prefix(
+            output,
+            sample=SimpleNamespace(rows=rows),
+            expected_metadata=metadata,
+        )
+
+
 def test_task_prompts_are_subset_specific_and_audio_only() -> None:
     class Tokenizer:
         def apply_chat_template(self, turns: Any, **_: Any) -> str:

@@ -162,6 +162,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     run.add_argument("--attn-implementation", choices=("sdpa", "eager"), default="sdpa")
     run.add_argument("--local-files-only", action="store_true")
     run.add_argument("--forced-throughput-tokens", type=int, default=128)
+    run.add_argument(
+        "--resume-partial",
+        action="store_true",
+        help="resume an exact manifest-prefix after validating every persisted row",
+    )
     args = parser.parse_args(argv)
 
     if args.command == "run":
@@ -266,6 +271,32 @@ def _decode_audio(record: Mapping[str, Any]) -> tuple[Any, int, str]:
     if audio.ndim == 2:
         audio = np.mean(audio, axis=1)
     return audio, int(sampling_rate), hashlib.sha256(audio_bytes).hexdigest()
+
+
+def _processor_sampling_rate(processor: Any) -> int:
+    audio_processor = getattr(processor, "audio_processor", None)
+    feature_extractor = getattr(audio_processor, "feature_extractor", audio_processor)
+    sampling_rate = getattr(feature_extractor, "sampling_rate", None)
+    if not isinstance(sampling_rate, int) or sampling_rate <= 0:
+        raise ValueError("Ultravox processor has no valid audio sampling rate")
+    return sampling_rate
+
+
+def _resample_audio(audio: Any, *, source_rate: int, target_rate: int) -> Any:
+    if source_rate == target_rate:
+        return audio
+    import librosa
+    import numpy as np
+
+    resampled = librosa.resample(
+        np.asarray(audio, dtype=np.float32),
+        orig_sr=source_rate,
+        target_sr=target_rate,
+        res_type="soxr_hq",
+    )
+    if resampled.ndim != 1 or not np.isfinite(resampled).all():
+        raise ValueError("audio resampling produced an invalid waveform")
+    return np.asarray(resampled, dtype=np.float32)
 
 
 def _clone_cache(cache: Any) -> Any:
@@ -477,6 +508,17 @@ def _run_one(
     args: argparse.Namespace,
 ) -> dict[str, Any]:
     audio, sampling_rate, audio_sha256 = _decode_audio(record)
+    source_sampling_rate = _processor_sampling_rate(source.processor)
+    target_sampling_rate = _processor_sampling_rate(target.processor)
+    if source_sampling_rate != target_sampling_rate:
+        raise ValueError("source and target processors require different sampling rates")
+    input_sampling_rate = sampling_rate
+    audio = _resample_audio(
+        audio,
+        source_rate=input_sampling_rate,
+        target_rate=source_sampling_rate,
+    )
+    sampling_rate = source_sampling_rate
     source_text = task_prompt(source.processor.tokenizer, row.subset)
     target_text = task_prompt(target.processor.tokenizer, row.subset)
     if source_text != target_text:
@@ -586,6 +628,7 @@ def _run_one(
         "selection_sha256": row.selection_sha256,
         "subset": row.subset,
         "audio_sha256": audio_sha256,
+        "input_sampling_rate": input_sampling_rate,
         "sampling_rate": sampling_rate,
         "row": _record_metadata(row.subset, record),
         "prompt_sha256": hashlib.sha256(source_text.encode()).hexdigest(),
@@ -629,6 +672,54 @@ def _summarize(rows: Sequence[Mapping[str, Any]], arms: Sequence[str]) -> dict[s
             }
         result["subsets"][subset] = subset_result
     return result
+
+
+def _load_partial_prefix(
+    output_dir: Path,
+    *,
+    sample: Any,
+    expected_metadata: Mapping[str, Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if not output_dir.is_dir() or (output_dir / "RESULT.json").exists():
+        raise ValueError("partial resume requires an incomplete existing output directory")
+    persisted_metadata = json.loads((output_dir / "RUN.json").read_text())
+    keys = (
+        ("schema_version",),
+        ("manifest", "sha256"),
+        ("candidate", "mapper_sha256"),
+        ("candidate", "residual_sha256"),
+        ("contract", "profile"),
+        ("contract", "source_quantization"),
+        ("contract", "forced_throughput_tokens"),
+        ("models",),
+    )
+
+    def nested(value: Mapping[str, Any], path: Sequence[str]) -> Any:
+        current: Any = value
+        for part in path:
+            current = current.get(part) if isinstance(current, Mapping) else None
+        return current
+
+    if any(nested(persisted_metadata, path) != nested(expected_metadata, path) for path in keys):
+        raise ValueError("partial run metadata does not match the exact fixed evaluation")
+    rows_path = output_dir / "rows.jsonl"
+    if not rows_path.is_file():
+        raise ValueError("partial resume has no rows.jsonl")
+    completed: list[dict[str, Any]] = []
+    for line_number, line in enumerate(rows_path.read_text().splitlines(), start=1):
+        try:
+            completed.append(json.loads(line))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"invalid persisted row {line_number}") from exc
+    if not completed or len(completed) >= len(sample.rows):
+        raise ValueError("partial resume must contain a nonempty proper manifest prefix")
+    for ordinal, (record, frozen) in enumerate(zip(completed, sample.rows, strict=False), start=1):
+        if (
+            record.get("identity") != frozen.identity
+            or record.get("selection_sha256") != frozen.selection_sha256
+        ):
+            raise ValueError(f"persisted row {ordinal} is not the exact manifest prefix")
+    return persisted_metadata, completed
 
 
 def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -> None:
@@ -703,7 +794,6 @@ def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -
     target_rope = QwenRotaryAdapter(target.model.language_model)
 
     output_dir = args.output_dir.expanduser().resolve()
-    output_dir.mkdir(parents=True, exist_ok=False)
     rows_path = output_dir / "rows.jsonl"
     run_metadata = {
         "schema_version": SCHEMA_VERSION,
@@ -742,10 +832,17 @@ def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -
             "cross_task_scoring_complete": False,
         },
     }
-    _write_json(output_dir / "RUN.json", run_metadata)
-
     completed: list[dict[str, Any]] = []
-    for ordinal, row in enumerate(sample.rows, start=1):
+    if args.resume_partial:
+        run_metadata, completed = _load_partial_prefix(
+            output_dir, sample=sample, expected_metadata=run_metadata
+        )
+    else:
+        output_dir.mkdir(parents=True, exist_ok=False)
+        _write_json(output_dir / "RUN.json", run_metadata)
+
+    start = len(completed)
+    for ordinal, row in enumerate(sample.rows[start:], start=start + 1):
         record = read_selected_row(args.data_root, row)
         result = _run_one(
             row,
@@ -783,6 +880,15 @@ def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -
     final = {
         **run_metadata,
         "status": "completed",
+        "partial_resume": {
+            "used": bool(args.resume_partial),
+            "persisted_prefix_rows": start,
+            "reason": (
+                "fixed-candidate runtime recovery after 48 kHz audio reached a 16 kHz processor"
+                if args.resume_partial
+                else None
+            ),
+        },
         "rows_jsonl": str(rows_path),
         "rows_jsonl_sha256": sha256_file(rows_path),
         "summary": _summarize(completed, campaign["arms"]),
