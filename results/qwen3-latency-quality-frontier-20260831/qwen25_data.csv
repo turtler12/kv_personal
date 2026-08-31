@@ -1,0 +1,8 @@
+model,parameters_b,architecture,gpu_count,mmlu_pro_base,official_speed_tokens_s,total_tokens,derived_latency_s
+Qwen2.5-0.5B,0.5,Dense,1,15.7,311.55,2049,6.576793
+Qwen2.5-1.5B,1.5,Dense,1,28.5,183.33,2049,11.176567
+Qwen2.5-3B,3,Dense,1,34.6,127.61,2049,16.056735
+Qwen2.5-7B,7,Dense,1,45.0,84.28,2049,24.311818
+Qwen2.5-14B,14,Dense,1,51.2,46.30,2049,44.254860
+Qwen2.5-32B,32,Dense,1,55.1,22.13,2049,92.589245
+Qwen2.5-72B,72,Dense,2,58.1,18.19,2049,112.644310

@@ -28,6 +28,10 @@ That does not mean 235B parameters are intrinsically faster. The MoE model activ
 - **Frontier:** The five dense points are monotonic in quality and latency. Under the official minimum-GPU setup, 235B-A22B is both more accurate and faster than 32B, but uses eight times as many GPUs, so this is not a resource-matched Pareto comparison.
 - **Fits:** Ordinary least squares for latency versus quality. The exponential is fit by least squares to `log(latency)` and then evaluated in raw seconds. Leave-one-out RMSE is included because five points are too few to rely on in-sample R² alone.
 
+## Same-architecture extension
+
+For a dense architecture family that continues beyond 32B, see [Qwen2.5 dense scaling through 72B](QWEN25_DENSE.md).
+
 ## Sources
 
 1. Qwen Team, [Qwen3 Technical Report](https://arxiv.org/html/2505.09388v1), Tables 4–7 and evaluation methodology. Accessed 2026-08-31.
