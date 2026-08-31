@@ -360,6 +360,9 @@ class GenerationResult:
     pending_correction_fusions: int = 0
     pending_bonus_fusions: int = 0
     pending_fast_path_fusions: int = 0
+    proposal_growth_promotions: int = 0
+    proposal_growth_streak_resets: int = 0
+    maximum_proposal_growth_full_streak: int = 0
     accepted_prefix_lengths: tuple[int, ...] = ()
     committed_tokens_per_verifier_call: float | None = None
     committed_tokens_per_authoritative_call: float | None = None
@@ -444,6 +447,7 @@ def run_speculative_greedy(
     proposal_length: int,
     proposal_schedule: str = "constant",
     minimum_proposal_length: int = 1,
+    proposal_growth_full_streak: int = 1,
     eos_token_id: int | None = None,
     exact_verifier: GreedyBackend | None = None,
     exact_state: DecodeState | None = None,
@@ -475,6 +479,8 @@ def run_speculative_greedy(
         )
     if minimum_proposal_length <= 0 or minimum_proposal_length > proposal_length:
         raise ValueError("minimum_proposal_length must be in [1, proposal_length]")
+    if proposal_growth_full_streak <= 0:
+        raise ValueError("proposal growth full streak must be positive")
     if (exact_verifier is None) != (exact_state is None):
         raise ValueError("exact_verifier and exact_state must be supplied together")
     if optimistic_next_block and exact_verifier is not None:
@@ -568,6 +574,9 @@ def run_speculative_greedy(
     pending_token_fusion_count = 0
     pending_correction_fusions = pending_bonus_fusions = 0
     pending_fast_path_fusions = 0
+    proposal_growth_promotions = proposal_growth_streak_resets = 0
+    maximum_proposal_growth_full_streak = 0
+    current_full_accept_streak = 0
     accepted_prefix_lengths: list[int] = []
     current_width = (
         minimum_proposal_length if proposal_schedule == "adaptive" else proposal_length
@@ -854,6 +863,20 @@ def run_speculative_greedy(
             if first_commit_at is None:
                 first_commit_at = clock()
 
+            if proposal_schedule in {"adaptive", "backoff"}:
+                if accepted_original == width:
+                    current_full_accept_streak = min(
+                        proposal_growth_full_streak,
+                        current_full_accept_streak + 1,
+                    )
+                    maximum_proposal_growth_full_streak = max(
+                        maximum_proposal_growth_full_streak,
+                        current_full_accept_streak,
+                    )
+                elif current_full_accept_streak > 0:
+                    proposal_growth_streak_resets += 1
+                    current_full_accept_streak = 0
+
             reached_eos = eos_token_id is not None and eos_token_id in commit
             reached_limit = len(output) >= max_new_tokens
             if reached_eos or reached_limit:
@@ -895,7 +918,10 @@ def run_speculative_greedy(
             next_width = current_width
             if proposal_schedule in {"adaptive", "backoff"}:
                 if accepted_original == width:
-                    next_width = min(proposal_length, max(width + 1, width * 2))
+                    if current_full_accept_streak >= proposal_growth_full_streak:
+                        next_width = min(
+                            proposal_length, max(width + 1, width * 2)
+                        )
                 elif accepted_original == 0:
                     next_width = max(minimum_proposal_length, width // 2)
                 else:
@@ -903,6 +929,12 @@ def run_speculative_greedy(
                         minimum_proposal_length,
                         min(proposal_length, accepted_original + 1),
                     )
+                if next_width != current_width:
+                    if next_width > current_width:
+                        proposal_growth_promotions += 1
+                    if current_full_accept_streak > 0:
+                        proposal_growth_streak_resets += 1
+                        current_full_accept_streak = 0
 
             if pending_token_fusion:
                 if not decision.all_accepted:
@@ -1125,6 +1157,9 @@ def run_speculative_greedy(
         pending_correction_fusions=pending_correction_fusions,
         pending_bonus_fusions=pending_bonus_fusions,
         pending_fast_path_fusions=pending_fast_path_fusions,
+        proposal_growth_promotions=proposal_growth_promotions,
+        proposal_growth_streak_resets=proposal_growth_streak_resets,
+        maximum_proposal_growth_full_streak=maximum_proposal_growth_full_streak,
         accepted_prefix_lengths=tuple(accepted_prefix_lengths),
         committed_tokens_per_verifier_call=(
             len(output) / verifier_forward_calls if verifier_forward_calls else None
@@ -1633,6 +1668,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         proposal_length=args.proposal_length,
                         proposal_schedule=args.proposal_schedule,
                         minimum_proposal_length=args.minimum_proposal_length,
+                        proposal_growth_full_streak=args.proposal_growth_full_streak,
                         known_next_token_fast_path=args.known_next_token_fast_path,
                         bonus_token=args.bonus_token,
                         parallel_state_sync=args.parallel_state_sync,
@@ -1677,6 +1713,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         proposal_length=args.proposal_length,
                         proposal_schedule=args.proposal_schedule,
                         minimum_proposal_length=args.minimum_proposal_length,
+                        proposal_growth_full_streak=args.proposal_growth_full_streak,
                         known_next_token_fast_path=args.known_next_token_fast_path,
                         bonus_token=args.bonus_token,
                         parallel_state_sync=args.parallel_state_sync,
@@ -1766,6 +1803,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         proposal_length=args.proposal_length,
                         proposal_schedule=args.proposal_schedule,
                         minimum_proposal_length=args.minimum_proposal_length,
+                        proposal_growth_full_streak=args.proposal_growth_full_streak,
                         known_next_token_fast_path=args.known_next_token_fast_path,
                         bonus_token=args.bonus_token,
                         parallel_state_sync=args.parallel_state_sync,
@@ -1839,6 +1877,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "proposal_length": args.proposal_length,
         "proposal_schedule": args.proposal_schedule,
         "minimum_proposal_length": args.minimum_proposal_length,
+        "proposal_growth_full_streak": args.proposal_growth_full_streak,
         "known_next_token_fast_path": args.known_next_token_fast_path,
         "bonus_token": args.bonus_token,
         "parallel_state_sync": args.parallel_state_sync,
@@ -1912,6 +1951,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument("--minimum-proposal-length", type=int, default=1)
+    parser.add_argument(
+        "--proposal-growth-full-streak",
+        type=int,
+        default=1,
+        help=(
+            "consecutive fully accepted blocks required at one adaptive/backoff "
+            "width before growth"
+        ),
+    )
     parser.add_argument(
         "--known-next-token-fast-path",
         action=argparse.BooleanOptionalAction,
@@ -2017,6 +2065,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--proposal-length must be positive")
     if not 0 < args.minimum_proposal_length <= args.proposal_length:
         parser.error("--minimum-proposal-length must be in [1, --proposal-length]")
+    if args.proposal_growth_full_streak <= 0:
+        parser.error("--proposal-growth-full-streak must be positive")
     if args.max_new_tokens <= 0:
         parser.error("--max-new-tokens must be positive")
     if args.repair_suffix_tokens < 0:

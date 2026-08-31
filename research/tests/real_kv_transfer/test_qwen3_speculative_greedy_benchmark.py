@@ -1038,7 +1038,187 @@ def test_adaptive_schedule_grows_after_fully_accepted_blocks() -> None:
     assert result.verifier_forward_calls == 3
     assert result.all_accepted_calls == 3
     assert result.correction_calls == 0
+    assert result.proposal_growth_promotions == 2
+    assert result.proposal_growth_streak_resets == 2
+    assert result.maximum_proposal_growth_full_streak == 1
     assert result.committed_tokens_per_verifier_call == pytest.approx(7 / 3)
+
+
+def test_growth_full_streak_one_is_exactly_backwards_compatible() -> None:
+    implicit_draft = SequenceBackend(list(range(1, 12)))
+    implicit_target = SequenceBackend(list(range(1, 12)))
+    explicit_draft = SequenceBackend(list(range(1, 12)))
+    explicit_target = SequenceBackend(list(range(1, 12)))
+    kwargs = {
+        "max_new_tokens": 7,
+        "proposal_length": 4,
+        "proposal_schedule": "adaptive",
+        "minimum_proposal_length": 1,
+    }
+
+    implicit = run_speculative_greedy(
+        draft=implicit_draft,
+        draft_state=implicit_draft.state(),
+        verifier=implicit_target,
+        verifier_state=implicit_target.state(),
+        **kwargs,
+    )
+    explicit = run_speculative_greedy(
+        draft=explicit_draft,
+        draft_state=explicit_draft.state(),
+        verifier=explicit_target,
+        verifier_state=explicit_target.state(),
+        proposal_growth_full_streak=1,
+        **kwargs,
+    )
+
+    assert explicit.token_ids == implicit.token_ids
+    assert explicit_draft.proposal_widths == implicit_draft.proposal_widths == [1, 2, 4]
+    assert explicit.accepted_prefix_lengths == implicit.accepted_prefix_lengths
+
+
+def test_proposal_growth_full_streak_must_be_positive() -> None:
+    draft = SequenceBackend(list(range(1, 5)))
+    target = SequenceBackend(list(range(1, 5)))
+
+    with pytest.raises(ValueError, match="growth full streak must be positive"):
+        run_speculative_greedy(
+            draft=draft,
+            draft_state=draft.state(),
+            verifier=target,
+            verifier_state=target.state(),
+            max_new_tokens=2,
+            proposal_length=1,
+            proposal_growth_full_streak=0,
+        )
+
+
+def test_adaptive_growth_waits_for_consecutive_full_blocks_at_each_width() -> None:
+    draft = SequenceBackend(list(range(1, 16)))
+    target = SequenceBackend(list(range(1, 16)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=10,
+        proposal_length=4,
+        proposal_schedule="adaptive",
+        minimum_proposal_length=1,
+        proposal_growth_full_streak=2,
+    )
+
+    assert result.token_ids == tuple(range(1, 11))
+    assert draft.proposal_widths == [1, 1, 2, 2, 4]
+    assert result.accepted_prefix_lengths == (1, 1, 2, 2, 4)
+    assert result.proposal_growth_promotions == 2
+    assert result.proposal_growth_streak_resets == 2
+    assert result.maximum_proposal_growth_full_streak == 2
+
+
+def test_growth_full_streak_is_inert_for_constant_schedule() -> None:
+    draft = SequenceBackend(list(range(1, 9)))
+    target = SequenceBackend(list(range(1, 9)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=6,
+        proposal_length=2,
+        proposal_schedule="constant",
+        proposal_growth_full_streak=3,
+    )
+
+    assert draft.proposal_widths == [2, 2, 2]
+    assert result.proposal_growth_promotions == 0
+    assert result.proposal_growth_streak_resets == 0
+    assert result.maximum_proposal_growth_full_streak == 0
+
+
+@pytest.mark.parametrize(
+    ("draft_sequence", "expected_widths"),
+    [
+        ([1, 2, 9, 4, 5, 6, 7, 8, 9], [2, 2, 2, 2]),
+        ([1, 2, 3, 9, 5, 6, 7, 8, 9], [2, 2, 2, 1]),
+    ],
+)
+def test_partial_and_zero_acceptance_reset_growth_streak(
+    draft_sequence: list[int], expected_widths: list[int]
+) -> None:
+    draft = SequenceBackend(draft_sequence)
+    target = SequenceBackend(list(range(1, 10)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=7,
+        proposal_length=4,
+        proposal_schedule="adaptive",
+        minimum_proposal_length=2,
+        proposal_growth_full_streak=2,
+        pending_token_fusion=True,
+    )
+
+    assert result.token_ids == tuple(range(1, 8))
+    assert draft.proposal_widths == expected_widths
+    assert result.pending_correction_fusions == 1
+    assert result.proposal_growth_streak_resets >= 1
+    assert result.maximum_proposal_growth_full_streak == 2
+
+
+def test_backoff_growth_streak_restarts_after_width_reduction() -> None:
+    draft = SequenceBackend([1, 2, 3, 4, 99, 6, 7, 8, 9, 10, 11, 12, 13, 14])
+    target = SequenceBackend(list(range(1, 15)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=13,
+        proposal_length=4,
+        proposal_schedule="backoff",
+        minimum_proposal_length=1,
+        proposal_growth_full_streak=2,
+    )
+
+    assert result.token_ids == tuple(range(1, 14))
+    assert draft.proposal_widths == [4, 4, 2, 2, 4]
+    assert result.proposal_growth_promotions == 1
+    assert result.proposal_growth_streak_resets == 2
+    assert result.maximum_proposal_growth_full_streak == 2
+
+
+def test_growth_streak_is_compatible_with_bonus_and_pending_token_fusion() -> None:
+    draft = SequenceBackend(list(range(1, 12)))
+    target = SequenceBackend(list(range(1, 12)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=7,
+        proposal_length=4,
+        proposal_schedule="adaptive",
+        minimum_proposal_length=1,
+        proposal_growth_full_streak=2,
+        bonus_token=True,
+        pending_token_fusion=True,
+    )
+
+    assert result.token_ids == tuple(range(1, 8))
+    assert draft.proposal_widths == [1, 1, 2]
+    assert target.verify_inputs == [(1,), (2, 3), (4, 5, 6)]
+    assert result.bonus_tokens == 3
+    assert result.pending_bonus_fusions == 2
+    assert result.proposal_growth_promotions == 1
+    assert result.maximum_proposal_growth_full_streak == 2
 
 
 def test_backoff_schedule_starts_wide_then_recovers_after_rejection() -> None:
@@ -1146,6 +1326,7 @@ def test_parse_args_defaults_to_qwen8b_32b_and_split_h100s(tmp_path: Path) -> No
     assert args.proposal_length == 4
     assert args.proposal_schedule == "constant"
     assert args.minimum_proposal_length == 1
+    assert args.proposal_growth_full_streak == 1
     assert args.known_next_token_fast_path is False
     assert args.bonus_token is False
     assert args.parallel_state_sync is False
@@ -1179,17 +1360,23 @@ def test_parse_args_accepts_selected_arms_and_rejects_unknown_or_empty(
 
 
 @pytest.mark.parametrize(
-    ("flag", "propagated_key"),
+    ("extra_args", "propagated_key", "expected_value"),
     [
-        ("--authoritative-recovery-overlap", "authoritative_recovery_overlap"),
-        ("--pending-token-fusion", "pending_token_fusion"),
+        (
+            ["--authoritative-recovery-overlap"],
+            "authoritative_recovery_overlap",
+            True,
+        ),
+        (["--pending-token-fusion"], "pending_token_fusion", True),
+        (["--proposal-growth-full-streak", "3"], "proposal_growth_full_streak", 3),
     ],
 )
 def test_run_approximate_arm_alone_skips_other_arm_compute_and_propagates_mode(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    flag: str,
+    extra_args: list[str],
     propagated_key: str,
+    expected_value: object,
 ) -> None:
     mapper_path = tmp_path / "mapper.safetensors"
     mapper_path.write_bytes(b"mapper")
@@ -1203,7 +1390,7 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_propagates_mode(
             "hello",
             "--arms",
             "mapped_cache_approximate_speculative",
-            flag,
+            *extra_args,
         ]
     )
     draft_spec = SimpleNamespace(model_id="draft", revision="draft-revision")
@@ -1278,13 +1465,18 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_propagates_mode(
 
     assert mapped_calls == 2  # one warmup and one recorded repetition
     assert speculative_calls == 2
-    assert all(call[propagated_key] is True for call in speculative_kwargs)
-    assert payload[propagated_key] is True
+    assert all(
+        call[propagated_key] == expected_value for call in speculative_kwargs
+    )
+    assert payload[propagated_key] == expected_value
     assert payload["arms"] == ["mapped_cache_approximate_speculative"]
     assert [row["arm"] for row in payload["results"]] == [
         "mapped_cache_approximate_speculative"
     ]
     assert payload["results"][0]["output_equal_native"] is None
+    assert payload["results"][0]["proposal_growth_promotions"] == 0
+    assert payload["results"][0]["proposal_growth_streak_resets"] == 0
+    assert payload["results"][0]["maximum_proposal_growth_full_streak"] == 0
 
 
 def test_parse_args_rejects_nonpositive_proposal_length(tmp_path: Path) -> None:
@@ -1299,6 +1491,25 @@ def test_parse_args_rejects_nonpositive_proposal_length(tmp_path: Path) -> None:
                 "hello",
                 "--proposal-length",
                 "0",
+            ]
+        )
+
+
+@pytest.mark.parametrize("value", ["0", "-1"])
+def test_parse_args_rejects_nonpositive_proposal_growth_streak(
+    tmp_path: Path, value: str
+) -> None:
+    with pytest.raises(SystemExit):
+        parse_args(
+            [
+                "--mapper",
+                "mapper.safetensors",
+                "--output",
+                str(tmp_path / "result.json"),
+                "--prompt",
+                "hello",
+                "--proposal-growth-full-streak",
+                value,
             ]
         )
 
