@@ -915,6 +915,7 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_nulls_native_equa
             "hello",
             "--arms",
             "mapped_cache_approximate_speculative",
+            "--authoritative-recovery-overlap",
         ]
     )
     draft_spec = SimpleNamespace(model_id="draft", revision="draft-revision")
@@ -951,15 +952,17 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_nulls_native_equa
     bundles = iter((draft_bundle, target_bundle))
     mapped_calls = 0
     speculative_calls = 0
+    speculative_kwargs: list[dict[str, object]] = []
 
     def fake_mapped_states(**_: object) -> tuple[DecodeState, DecodeState, dict[str, float]]:
         nonlocal mapped_calls
         mapped_calls += 1
         return DecodeState([], 1, 2), DecodeState([], 1, 2), {"map_ms": 1.0}
 
-    def fake_speculative(**_: object) -> GenerationResult:
+    def fake_speculative(**kwargs: object) -> GenerationResult:
         nonlocal speculative_calls
         speculative_calls += 1
+        speculative_kwargs.append(kwargs)
         return GenerationResult(
             token_ids=(7,),
             ttft_ms=1.0,
@@ -987,6 +990,10 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_nulls_native_equa
 
     assert mapped_calls == 2  # one warmup and one recorded repetition
     assert speculative_calls == 2
+    assert all(
+        call["authoritative_recovery_overlap"] is True
+        for call in speculative_kwargs
+    )
     assert payload["arms"] == ["mapped_cache_approximate_speculative"]
     assert [row["arm"] for row in payload["results"]] == [
         "mapped_cache_approximate_speculative"

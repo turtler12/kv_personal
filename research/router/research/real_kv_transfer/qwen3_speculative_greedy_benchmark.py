@@ -1541,6 +1541,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         bonus_token=args.bonus_token,
                         parallel_state_sync=args.parallel_state_sync,
                         optimistic_next_block=args.optimistic_next_block,
+                        authoritative_recovery_overlap=(
+                            args.authoritative_recovery_overlap
+                        ),
                         verifier_logit_weight=args.verifier_logit_weight,
                         verifier_override_margin_ratio=(
                             args.verifier_override_margin_ratio
