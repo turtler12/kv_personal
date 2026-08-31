@@ -143,6 +143,7 @@ less than SGLang's block-size argument.
 uv venv .venv-dflash-vllm --python 3.12
 uv pip install --python .venv-dflash-vllm/bin/python 'vllm==0.28.0'
 
+# Launch the following two server commands in separate root-coordinated shells.
 CUDA_VISIBLE_DEVICES=0 .venv-dflash-vllm/bin/vllm serve Qwen/Qwen3-8B \
   --revision b968826d9c46dd6066d109eabc6255188de91218 \
   --speculative-config '{
