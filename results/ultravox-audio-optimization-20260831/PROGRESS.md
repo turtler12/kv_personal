@@ -79,6 +79,7 @@ Direct 70B → 1B reached only 19/64. Manual 1B-draft/8B-verifier speculation ac
 - **07:35 UTC:** Froze `EVALUATION_AMENDMENT_001.json` before candidate selection or prospective-row materialization. It pins the official VoiceBench evaluator commit and exact scorer file hashes, and strengthens latency acceptance to three warmups and twelve measured repeats at 16, 64, 128, and 256 generated tokens. Commit `93bc9a8`.
 - **07:40 UTC:** After four consecutive idle checks, durable driver PID 275784 acquired an uncontended H100 window and began the eight-arm NF4-aware ridge screen. A preflight review caught that the downstream residual architecture had hardcoded the K=2 feature width even though this sweep can select K=1 or K=4. Residual width now derives from the selected mapper artifact, records K and input width in configuration/checkpoint metadata, and rejects inconsistent per-layer K. K=1/2/4 tests, 23 focused tests, and the complete 608-test real-KV suite passed. Commit `81b21c1`; deployed remote SHA256 `ed7bfd15f49aaa6ee96c4cc5d6498bff789aa396ed58486ae63599815a66a08e` before residual training begins.
 - **07:42 UTC:** A new unrelated Qwen process (PID 281859) entered both GPUs after the audio sweep began. To preserve the other job and reject contended measurements, stopped only audio process group 275784, moved every partial sweep artifact and log to `failed-contention-074232`, and verified PID 281859 remained running. Relaunched the clean audio driver as PID 282242; it is queued behind the Qwen process and again requires the full 90-second quiet window.
+- **07:44 UTC:** Added continuous three-second exclusivity checks after GPU acquisition plus a durable supervisor that writes a contention marker, terminates only the audio process group, quarantines every partial stage artifact, and retries from a clean queue. A simulated contention → quarantine → retry → completion workflow passed. Commit `07c25ef`; remote script hashes are `8030524e...c2275` and `6b22f369...dd9f4`. Supervisor PID 283017 owns queued driver PID 283024; unrelated Qwen PID 282613 remains untouched.
 
 ## Current lessons
 
@@ -93,7 +94,7 @@ Direct 70B → 1B reached only 19/64. Manual 1B-draft/8B-verifier speculation ac
 
 ## Next experiments
 
-1. Let durable driver PID 282242 reacquire a sustained uncontended window and finish the NF4 mapper screen, then inspect every 64-row candidate artifact before teacher capture and residual training.
+1. Let durable supervisor PID 283017 keep driver PID 283024 queued until it can acquire a sustained uncontended window, then finish the NF4 mapper screen and inspect every 64-row candidate artifact before teacher capture and residual training.
 2. Compare the two NF4-aware teacher-KL residuals against the exact 56/64 ridge baseline, including stability and KL, not cache MSE alone. If neither reaches 57/64 or improves KL by at least 5%, stop them rather than extending an unproductive branch.
 3. Compare rank-8 and rank-32 8B → 1B residuals against 17/64 native 1B and 22/64 ridge. If they stall, run one rank-8 full-vocabulary greedy-aligned arm with an invalid-output guard.
 4. Freeze at most one winner per pair, materialize the deterministic prospective sample IDs without inspecting content, run each final once, score with the pinned official VoiceBench evaluator, and execute multi-length latency acceptance.
