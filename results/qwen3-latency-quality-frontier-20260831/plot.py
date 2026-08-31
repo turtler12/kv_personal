@@ -14,14 +14,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 
 
-def load_data() -> tuple[list[str], np.ndarray, np.ndarray]:
+def load_data() -> list[dict[str, str]]:
     with (HERE / "data.csv").open(newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    return (
-        [row["model"] for row in rows],
-        np.array([float(row["mmlu_pro"]) for row in rows]),
-        np.array([float(row["derived_latency_s"]) for row in rows]),
-    )
+        return list(csv.DictReader(handle))
 
 
 def metrics(actual: np.ndarray, predicted: np.ndarray) -> dict[str, float]:
@@ -46,7 +41,11 @@ def loo_rmse(quality: np.ndarray, latency: np.ndarray, exponential: bool) -> flo
 
 
 def main() -> None:
-    models, quality, latency = load_data()
+    rows = load_data()
+    dense_rows = [row for row in rows if row["dense_fit"] == "true"]
+    models = [row["model"] for row in dense_rows]
+    quality = np.array([float(row["mmlu_pro"]) for row in dense_rows])
+    latency = np.array([float(row["derived_latency_s"]) for row in dense_rows])
     design = np.column_stack((np.ones(len(quality)), quality))
 
     linear = np.linalg.lstsq(design, latency, rcond=None)[0]
@@ -64,20 +63,37 @@ def main() -> None:
         / np.sum((np.log(latency) - np.log(latency).mean()) ** 2)
     )
 
+    all_quality = np.array([float(row["mmlu_pro"]) for row in rows])
+    all_latency = np.array([float(row["derived_latency_s"]) for row in rows])
+    all_design = np.column_stack((np.ones(len(all_quality)), all_quality))
+    all_linear = np.linalg.lstsq(all_design, all_latency, rcond=None)[0]
+    all_exponential = np.linalg.lstsq(
+        all_design, np.log(all_latency), rcond=None
+    )[0]
+
     result = {
-        "linear": {
+        "dense_only": {
+            "linear": {
             "equation": f"latency = {linear[0]:.6f} + {linear[1]:.6f} * quality",
             **linear_metrics,
+            },
+            "exponential": {
+                "equation": (
+                    f"latency = {np.exp(exponential[0]):.6f} * "
+                    f"exp({exponential[1]:.6f} * quality)"
+                ),
+                "latency_doubles_every_mmlu_pro_points": float(
+                    np.log(2) / exponential[1]
+                ),
+                **exponential_metrics,
+            },
         },
-        "exponential": {
-            "equation": (
-                f"latency = {np.exp(exponential[0]):.6f} * "
-                f"exp({exponential[1]:.6f} * quality)"
+        "naive_all_models_sensitivity": {
+            "warning": "Pools 1-GPU dense and 8-GPU MoE observations; descriptive only.",
+            "linear": metrics(all_latency, all_design @ all_linear),
+            "exponential": metrics(
+                all_latency, np.exp(all_design @ all_exponential)
             ),
-            "latency_doubles_every_mmlu_pro_points": float(
-                np.log(2) / exponential[1]
-            ),
-            **exponential_metrics,
         },
     }
     (HERE / "fit_results.json").write_text(json.dumps(result, indent=2) + "\n")
@@ -125,6 +141,21 @@ def main() -> None:
         label="Official Qwen3 observations",
     )
 
+    moe_rows = [row for row in rows if row["architecture"] == "MoE"]
+    moe_quality = np.array([float(row["mmlu_pro"]) for row in moe_rows])
+    moe_latency = np.array([float(row["derived_latency_s"]) for row in moe_rows])
+    ax.scatter(
+        moe_quality,
+        moe_latency,
+        s=115,
+        marker="D",
+        color="#b45309",
+        edgecolor="white",
+        linewidth=1.2,
+        zorder=4,
+        label="Larger MoE observation · excluded from dense fit",
+    )
+
     offsets = [(7, 9), (7, 9), (-75, 10), (-72, 12), (-90, -22)]
     for model, x_value, y_value, offset in zip(models, quality, latency, offsets):
         ax.annotate(
@@ -136,7 +167,17 @@ def main() -> None:
             color="#1f2937",
         )
 
-    ax.set_xlim(22, 68)
+    for row, x_value, y_value in zip(moe_rows, moe_quality, moe_latency):
+        ax.annotate(
+            f"{row['model']}\n8× H20 · 22B active",
+            (x_value, y_value),
+            xytext=(-140, -5),
+            textcoords="offset points",
+            fontsize=9.5,
+            color="#92400e",
+        )
+
+    ax.set_xlim(22, 71)
     ax.set_ylim(0, 110)
     ax.set_xlabel("Quality: MMLU-Pro score (higher is better)", fontsize=11)
     ax.set_ylabel("Latency for 1 input token + 2,048 generated tokens (seconds)", fontsize=11)
@@ -146,7 +187,7 @@ def main() -> None:
     ax.legend(frameon=False, loc="upper left", fontsize=9.5)
 
     fig.suptitle(
-        "Within Qwen3 dense models, latency rises faster than quality",
+        "The larger Qwen3 MoE point breaks the dense-only latency curve",
         x=0.08,
         y=0.97,
         ha="left",
@@ -155,7 +196,7 @@ def main() -> None:
         color="#111827",
     )
     ax.set_title(
-        "An exponential curve fits these five frontier points better than a line, but the 32B endpoint drives much of the bend.",
+        "Dense models look exponential; 235B-A22B is faster than 32B because it activates 22B parameters across 8 GPUs.",
         loc="left",
         fontsize=10.5,
         color="#4b5563",
