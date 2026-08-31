@@ -606,6 +606,9 @@ def run_speculative_greedy(
                 else "target_verification"
             )
             next_proposal: ProposalBatch | None = None
+            proposal_future: Any | None = None
+            proposal_started = proposal_finished = 0.0
+            verify_started = verify_finished = 0.0
             optimistic_remaining = max_new_tokens - (
                 len(output) + len(proposals.tokens)
             )
@@ -632,28 +635,7 @@ def run_speculative_greedy(
                     lambda: draft.propose(proposals.state, optimistic_width),
                 )
                 verified, verify_started, verify_finished = verifier_future.result()
-                next_proposal, proposal_started, proposal_finished = (
-                    proposal_future.result()
-                )
                 phases.add(verification_phase, verify_finished - verify_started)
-                phases.add("draft_proposal", proposal_finished - proposal_started)
-                overlap_seconds = max(
-                    0.0,
-                    min(verify_finished, proposal_finished)
-                    - max(verify_started, proposal_started),
-                )
-                if overlap_seconds > 0:
-                    optimistic_pipeline_overlap_count += 1
-                    optimistic_pipeline_overlap_seconds += overlap_seconds
-                    phases.add("optimistic_pipeline_overlap", overlap_seconds)
-                if (
-                    len(next_proposal.tokens) != optimistic_width
-                    or next_proposal.state.length
-                    != proposals.state.length + optimistic_width
-                ):
-                    raise RuntimeError(
-                        "optimistic proposal returned an inconsistent state length"
-                    )
             else:
                 verified = _timed(
                     clock,
@@ -748,12 +730,36 @@ def run_speculative_greedy(
             reached_eos = eos_token_id is not None and eos_token_id in commit
             reached_limit = len(output) >= max_new_tokens
             if reached_eos or reached_limit:
-                if next_proposal is not None:
+                if proposal_future is not None:
+                    proposal_future.cancel()
                     optimistic_pipeline_discards += 1
                 if reached_eos:
                     eos_index = output.index(eos_token_id)
                     output = output[: eos_index + 1]
                 break
+
+            if proposal_future is not None:
+                next_proposal, proposal_started, proposal_finished = (
+                    proposal_future.result()
+                )
+                phases.add("draft_proposal", proposal_finished - proposal_started)
+                overlap_seconds = max(
+                    0.0,
+                    min(verify_finished, proposal_finished)
+                    - max(verify_started, proposal_started),
+                )
+                if overlap_seconds > 0:
+                    optimistic_pipeline_overlap_count += 1
+                    optimistic_pipeline_overlap_seconds += overlap_seconds
+                    phases.add("optimistic_pipeline_overlap", overlap_seconds)
+                if (
+                    len(next_proposal.tokens) != optimistic_width
+                    or next_proposal.state.length
+                    != proposals.state.length + optimistic_width
+                ):
+                    raise RuntimeError(
+                        "optimistic proposal returned an inconsistent state length"
+                    )
 
             authoritative_sync_needed = not (
                 decision.all_accepted and len(commit) == len(decision.committed)
