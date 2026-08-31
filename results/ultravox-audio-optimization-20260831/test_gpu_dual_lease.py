@@ -30,8 +30,8 @@ class FakeCudaDriver:
     def initialize(self) -> None:
         self.events.append("initialize")
 
-    def acquire_one_byte(self, ordinal: int) -> tuple[int, int, int]:
-        self.events.append(("acquire", ordinal, 1))
+    def acquire(self, ordinal: int, allocation_bytes: int) -> tuple[int, int, int]:
+        self.events.append(("acquire", ordinal, allocation_bytes))
         if ordinal == self.fail_on:
             raise lease_module.LeaseError("synthetic acquisition failure")
         return (ordinal, 1000 + ordinal, 2000 + ordinal)
@@ -78,16 +78,29 @@ class LeaseHelperTests(unittest.TestCase):
             with self.assertRaisesRegex(lease_module.LeaseViolation, "disappeared"):
                 snapshot.foreign_compute_pids(5)
 
-    def test_scheduler_and_incomplete_two_gpu_lease_are_rejected(self) -> None:
+    def test_parked_scheduler_is_tolerated_but_foreign_compute_is_rejected(self) -> None:
         scheduler = lease_module.OwnershipSnapshot({0: "a", 1: "b"}, (), (41,))
-        with self.assertRaisesRegex(lease_module.LeaseViolation, "schedulers"):
-            lease_module.validate_snapshot(
-                scheduler,
-                devices=(0, 1),
-                owner_pgid=5,
-                lease_pid=17,
-                require_lease=False,
-            )
+        lease_module.validate_snapshot(
+            scheduler,
+            devices=(0, 1),
+            owner_pgid=5,
+            lease_pid=17,
+            require_lease=False,
+        )
+        foreign_compute = lease_module.OwnershipSnapshot(
+            {0: "a", 1: "b"}, (("a", 23),), (41,)
+        )
+        with mock.patch.object(os, "getpgid", return_value=6):
+            with self.assertRaisesRegex(lease_module.LeaseViolation, "foreign compute"):
+                lease_module.validate_snapshot(
+                    foreign_compute,
+                    devices=(0, 1),
+                    owner_pgid=5,
+                    lease_pid=17,
+                    require_lease=False,
+                )
+
+    def test_incomplete_two_gpu_lease_is_rejected(self) -> None:
         incomplete = lease_module.OwnershipSnapshot({0: "a", 1: "b"}, (("a", 17),), ())
         with mock.patch.object(os, "getpgid", return_value=5):
             with self.assertRaisesRegex(lease_module.LeaseViolation, "covers GPUs"):
@@ -98,6 +111,16 @@ class LeaseHelperTests(unittest.TestCase):
                     lease_pid=17,
                     require_lease=True,
                 )
+
+    def test_scheduler_observation_is_retained_in_probe_snapshot(self) -> None:
+        outputs = iter(("0, a\n1, b\n", "", "41\n"))
+
+        def run(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
+            return subprocess.CompletedProcess([], 0, next(outputs), "")
+
+        snapshot = lease_module.OwnershipProbe(runner=run).snapshot()
+        self.assertEqual(snapshot.scheduler_pids, (41,))
+        self.assertEqual(snapshot.compute, ())
 
     def test_dual_lease_allocates_one_byte_and_cleans_up_in_reverse(self) -> None:
         driver = FakeCudaDriver()
@@ -116,6 +139,26 @@ class LeaseHelperTests(unittest.TestCase):
                 ("release", 0),
             ],
         )
+
+    def test_configured_allocation_bytes_propagate_to_both_devices(self) -> None:
+        driver = FakeCudaDriver()
+        lease = lease_module.DualGpuLease(driver, (0, 1), allocation_bytes=4096)
+        lease.acquire(lambda: None)
+        lease.close()
+        self.assertIn(("acquire", 0, 4096), driver.events)
+        self.assertIn(("acquire", 1, 4096), driver.events)
+
+    def test_cli_allocation_default_remains_one_byte(self) -> None:
+        parser = lease_module.build_parser()
+        args = parser.parse_args(
+            [
+                "--ready-file", "ready",
+                "--contention-marker", "contention",
+                "--expected-pgid", "1",
+                "--expected-parent-pid", "1",
+            ]
+        )
+        self.assertEqual(args.allocation_bytes, 1)
 
     def test_partial_acquisition_is_cleaned_before_error_escapes(self) -> None:
         driver = FakeCudaDriver(fail_on=1)
@@ -172,6 +215,15 @@ class CampaignStaticSafetyTests(unittest.TestCase):
         self.assertIn('kill -TERM -- "-$owner_pgid"', self.driver)
         self.assertNotIn('kill "$pid"', self.driver)
         self.assertNotIn('kill -9', self.driver.lower())
+
+    def test_parked_schedulers_are_observed_but_never_gate_or_terminate(self) -> None:
+        self.assertIn("parked schedulers (non-owning)", self.driver)
+        self.assertIn("parked schedulers observed (non-owning)", self.driver)
+        self.assertIn('elif [[ -z "$compute" ]]; then', self.driver)
+        self.assertNotIn('[[ -z "$compute" && -z "$schedulers" ]]', self.driver)
+        self.assertNotIn("scheduler_ownership_query_failed", self.driver)
+        self.assertNotIn("external_scheduler_pids=", self.driver)
+        self.assertNotIn("external bash -s schedulers present", self.helper)
 
     def test_supervisor_preserves_separate_audio_process_group(self) -> None:
         self.assertIn('setsid bash "$DRIVER" &', self.supervisor)
@@ -245,7 +297,10 @@ class CampaignStaticSafetyTests(unittest.TestCase):
 
     def test_helper_stays_minimal_and_does_not_import_model_runtimes(self) -> None:
         self.assertIn("cuMemAlloc", self.helper)
-        self.assertIn("allocation), 1", self.helper)
+        self.assertIn("allocation), allocation_bytes", self.helper)
+        self.assertIn("--allocation-bytes", self.driver)
+        self.assertIn("16 * 1024 * 1024 * 1024", self.driver)
+        self.assertIn('"allocation_bytes_per_gpu": args.allocation_bytes', self.helper)
         for forbidden in ("import torch", "import transformers", "import numpy"):
             self.assertNotIn(forbidden, self.helper)
 

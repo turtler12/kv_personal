@@ -18,12 +18,14 @@ do not share the audio campaign's lock protocol.
 `run_remote_campaign.sh` now performs this sequence inside the process group that
 `supervise_remote_campaign.sh` already creates with `setsid`:
 
-1. Wait indefinitely until one ownership snapshot reports both zero compute PIDs
-   and zero exact `bash -s` scheduler PIDs. A failed `nvidia-smi` or `pgrep` query
-   is never interpreted as idle.
+1. Wait indefinitely until one ownership snapshot reports zero compute PIDs.
+   Exact `bash -s` scheduler PIDs are logged as non-owning observations, so a
+   parked scheduler cannot starve acquisition. A failed `nvidia-smi` compute
+   query is never interpreted as idle.
 2. Immediately start `gpu_dual_lease.py` as a child in the same audio process
-   group. The helper repeats both ownership queries before initializing CUDA.
-3. In one process, retain the primary context and allocate exactly one byte on GPU
+   group. The helper repeats both observations before initializing CUDA, records
+   scheduler PIDs in atomic readiness metadata, and gates only on CUDA ownership.
+3. In one process, retain the primary context and allocate the configured reservation on GPU
    0, recheck ownership, then do the same on GPU 1 and recheck again. The helper
    publishes `.gpu-lease.ready` with atomic `os.replace` only after its PID is
    visible through `nvidia-smi` on both requested GPU UUIDs.
@@ -34,19 +36,25 @@ do not share the audio campaign's lock protocol.
    lease's one-second witness and outer three-second guard run throughout the
    entire campaign and still stop only audio work on any later collision.
 5. Treat the lease PID and later campaign CUDA PIDs as owned only when their live
-   PGID equals the audio driver's PGID. Any foreign compute PID, exact `bash -s`
-   scheduler, PID that disappears between the `nvidia-smi` snapshot and PGID
-   lookup, lost lease, malformed inventory, or failed ownership query writes the
-   first contention marker and terminates only the audio process group. The
-   existing supervisor then quarantines and retries. No foreign PID is signaled.
+   PGID equals the audio driver's PGID. An exact `bash -s` scheduler is observed
+   and recorded but neither blocks the lease nor terminates active audio work. If
+   it later launches CUDA compute, the existing one-second helper and three-second
+   outer guards detect the foreign compute PID. Any such PID, PID that disappears
+   between the `nvidia-smi` snapshot and PGID lookup, lost lease, malformed
+   inventory, or failed compute ownership query writes the first contention marker
+   and terminates only the audio process group. The existing supervisor then
+   quarantines and retries. No foreign PID or scheduler is signaled.
 6. On every normal, error, signal, or contention exit, the driver stops the guard,
    stops and reaps the lease, removes readiness, and releases the driver lock. The
    helper also frees both allocations and releases both primary-context references
    in reverse order. On `SIGKILL` or host failure, the kernel/driver reclaims the
    process CUDA resources, and a later driver removes stale readiness before use.
 
-The lease allocates one application byte per GPU. CUDA context and driver metadata
-still consume implementation-dependent memory, but this avoids Torch,
+The helper defaults to one application byte per GPU. This campaign explicitly
+requests 16 GiB per 80 GiB H100 so cooperative launchers see a material reservation
+during the long CPU-side teacher load, while leaving about 64 GiB per device for
+the balanced AWQ teacher. Readiness records the configured byte count. CUDA context
+and driver metadata still consume implementation-dependent memory, but this avoids Torch,
 Transformers, model weights, and tensor pools.
 
 ## Exact deployment integration
@@ -92,8 +100,9 @@ and the outer guard.
 ## Validation without GPUs
 
 `test_gpu_dual_lease.py` is CPU-only. It covers strict CSV parsing, same-PGID versus
-foreign ownership, scheduler rejection, exact two-GPU coverage, one-byte
-allocations, reverse cleanup after full and partial acquisition, atomic readiness,
+foreign ownership, parked-scheduler tolerance and recording, exact two-GPU coverage,
+the one-byte default and configured allocation propagation, reverse cleanup after
+full and partial acquisition, atomic readiness,
 first-witness contention markers, shell syntax, immediate-start ordering, same-process-
 group launch, and the prohibition on signaling a foreign PID. It does not invoke
 `nvidia-smi`, load `libcuda`, or initialize CUDA.
@@ -101,13 +110,14 @@ group launch, and the prohibition on signaling a foreign PID. It does not invoke
 ## Residual risks and deliberate fail-closed behavior
 
 - CUDA has no transactional cross-device context-acquisition primitive. The two
-  one-byte allocations are sequential. A foreign launch can therefore overlap the
+  configured allocations are sequential. A foreign launch can therefore overlap the
   few instructions between them. Checks run before acquisition, after each GPU,
   and before readiness. Such a race produces no accepted campaign work, releases
   only the lease, marks contention, and never signals the foreign job.
-- A scheduler that ignores visible compute owners can still enter after the lease.
-  Both audio witnesses abort the audio group. Safety is preserved, but starvation
-  is still possible against a hostile or non-cooperative launcher.
+- A scheduler that ignores visible compute owners can still launch after the lease.
+  The scheduler process alone remains harmless; once its foreign CUDA PID becomes
+  visible, both audio witnesses abort only the audio group. The one-second and
+  three-second polling intervals bound detection rather than preventing overlap.
 - Scheduler recognition intentionally preserves the existing exact `bash -s`
   contract. A scheduler with another command line is caught when it creates a
   compute PID, not necessarily before. Broad process-name matching could disrupt
@@ -120,7 +130,7 @@ group launch, and the prohibition on signaling a foreign PID. It does not invoke
   That ambiguous snapshot aborts only the audio group rather than assuming the PID
   was harmless. The vanished PID is never signaled, so unrelated work remains
   protected at the cost of a conservative retry.
-- The primary CUDA context has driver-dependent overhead beyond the one-byte
+- The primary CUDA context has driver-dependent overhead beyond the configured
   allocation. Confirm actual memory on the target driver before operational use.
   Do not relax the ownership checks in response to overhead.
 - MPS, MIG remapping, container PID namespaces, or restricted `/proc` visibility

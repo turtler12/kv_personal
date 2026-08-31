@@ -8,6 +8,7 @@ PY="$REPO/research/kv-transfer/.venv/bin/python"
 LOG="$RUN/driver.log"
 LEASE_HELPER="$RUN/gpu_dual_lease.py"
 LEASE_READY="$RUN/.gpu-lease.ready"
+LEASE_ALLOCATION_BYTES=$((16 * 1024 * 1024 * 1024))
 mkdir -p "$RUN"
 exec > >(tee -a "$LOG") 2>&1
 
@@ -43,8 +44,8 @@ compute_pids() {
 }
 
 external_scheduler_pids() {
-  # Long-lived `ssh host 'bash -s'` schedulers can launch a new GPU process
-  # during a momentary zero-PID gap. Wait for the scheduler itself to finish.
+  # A long-lived `ssh host 'bash -s'` scheduler is intent, not CUDA ownership.
+  # Observe it for diagnostics; compute_pids remains the fail-closed authority.
   local output status
   set +e
   output="$(pgrep -f '^bash -s$' 2>/dev/null)"
@@ -65,18 +66,18 @@ record_contention() {
 }
 
 wait_for_initial_idle() {
-  progress "waiting to atomically lease both H100s after a genuine idle snapshot"
+  progress "waiting to atomically lease both H100s after a zero-compute snapshot"
   while true; do
     local compute schedulers
     if ! compute="$(compute_pids)"; then
       echo "$(date -u +%FT%TZ) nvidia-smi ownership query failed; treating GPUs as busy" >&2
-    elif ! schedulers="$(external_scheduler_pids)"; then
-      echo "$(date -u +%FT%TZ) scheduler ownership query failed; treating GPUs as busy" >&2
-    elif [[ -z "$compute" && -z "$schedulers" ]]; then
-      echo "$(date -u +%FT%TZ) zero compute PIDs and zero remote schedulers observed"
+    elif [[ -z "$compute" ]]; then
+      schedulers="$(external_scheduler_pids || true)"
+      echo "$(date -u +%FT%TZ) zero compute PIDs observed; parked schedulers (non-owning): $(tr '\n' ' ' <<< "$schedulers")"
       return 0
     else
-      echo "$(date -u +%FT%TZ) queued behind compute PIDs: $(tr '\n' ' ' <<< "$compute"); schedulers: $(tr '\n' ' ' <<< "$schedulers")"
+      schedulers="$(external_scheduler_pids || true)"
+      echo "$(date -u +%FT%TZ) queued behind compute PIDs: $(tr '\n' ' ' <<< "$compute"); parked schedulers (non-owning): $(tr '\n' ' ' <<< "$schedulers")"
       nvidia-smi --query-gpu=index,memory.free,memory.used --format=csv,noheader || true
     fi
     # Competing jobs leave only short handoff gaps. Poll frequently while idle
@@ -103,6 +104,7 @@ start_gpu_lease() {
     --contention-marker "$RUN/.contention-abort" \
     --expected-pgid "$owner_pgid" \
     --expected-parent-pid "$$" \
+    --allocation-bytes "$LEASE_ALLOCATION_BYTES" \
     --poll-seconds 1 &
   LEASE_PID=$!
   startup_deadline=$((SECONDS + 30))
@@ -129,7 +131,7 @@ start_gpu_lease() {
     echo "GPU lease exited while publishing readiness" >&2
     return 70
   }
-  progress "one-byte CUDA lease is visible on both H100s in audio PGID $owner_pgid"
+  progress "16-GiB CUDA reservation is visible on both H100s in audio PGID $owner_pgid"
 }
 
 validate_leased_quiet_window() {
@@ -151,7 +153,7 @@ validate_leased_quiet_window() {
       return 75
     }
     # The one-second lease witness and three-second outer guard independently
-    # fail closed on foreign compute, schedulers, and ownership-query failures.
+    # fail closed on foreign compute and compute-ownership-query failures.
     quiet_checks=$((quiet_checks + 1))
     echo "$(date -u +%FT%TZ) leased exclusive-access quiet check ${quiet_checks}/${required_quiet_checks}"
     (( quiet_checks == required_quiet_checks )) || sleep 30
@@ -192,17 +194,9 @@ guard_exclusive_window() {
         return
       fi
     done <<< "$compute"
-    if ! schedulers="$(external_scheduler_pids)"; then
-      echo "$(date -u +%FT%TZ) scheduler ownership query failed; terminating only audio PGID $owner_pgid" >&2
-      record_contention "scheduler_ownership_query_failed audio_pgid=$owner_pgid"
-      kill -TERM -- "-$owner_pgid"
-      return
-    fi
+    schedulers="$(external_scheduler_pids || true)"
     if [[ -n "$schedulers" ]]; then
-      echo "$(date -u +%FT%TZ) external schedulers entered during audio campaign: $(tr '\n' ' ' <<< "$schedulers"); terminating only audio PGID $owner_pgid" >&2
-      record_contention "external_scheduler_pids=$(tr '\n' ',' <<< "$schedulers") audio_pgid=$owner_pgid"
-      kill -TERM -- "-$owner_pgid"
-      return
+      echo "$(date -u +%FT%TZ) parked schedulers observed (non-owning): $(tr '\n' ' ' <<< "$schedulers")"
     fi
     sleep 3
   done

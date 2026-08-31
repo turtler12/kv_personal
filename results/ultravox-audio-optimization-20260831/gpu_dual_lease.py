@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Hold a minimal CUDA allocation on two GPUs for one campaign process group.
+"""Hold a configurable CUDA allocation on two GPUs for one campaign process group.
 
 This helper intentionally imports only the Python standard library.  It uses the
-CUDA driver API directly so the lease is one byte per GPU plus CUDA's unavoidable
-context overhead, rather than importing Torch or loading a model.
+CUDA driver API directly so the lease defaults to one byte per GPU plus CUDA's
+unavoidable context overhead, rather than importing Torch or loading a model.
 """
 
 from __future__ import annotations
@@ -231,7 +231,7 @@ class CudaDriver:
     def initialize(self) -> None:
         self._check(self.cu_init(0), "cuInit")
 
-    def acquire_one_byte(self, ordinal: int) -> tuple[int, int, int]:
+    def acquire(self, ordinal: int, allocation_bytes: int) -> tuple[int, int, int]:
         device = ctypes.c_int()
         context = ctypes.c_void_p()
         allocation = ctypes.c_uint64()
@@ -242,7 +242,10 @@ class CudaDriver:
         )
         try:
             self._check(self.cu_ctx_set_current(context), f"cuCtxSetCurrent({ordinal})")
-            self._check(self.cu_mem_alloc(ctypes.byref(allocation), 1), f"cuMemAlloc({ordinal})")
+            self._check(
+                self.cu_mem_alloc(ctypes.byref(allocation), allocation_bytes),
+                f"cuMemAlloc({ordinal}, {allocation_bytes} bytes)",
+            )
         except BaseException:
             self.cu_primary_release(device.value)
             raise
@@ -258,16 +261,19 @@ class CudaDriver:
 
 
 class DualGpuLease:
-    def __init__(self, driver: CudaDriver, devices: Iterable[int]) -> None:
+    def __init__(
+        self, driver: CudaDriver, devices: Iterable[int], allocation_bytes: int = 1
+    ) -> None:
         self.driver = driver
         self.devices = tuple(devices)
+        self.allocation_bytes = allocation_bytes
         self.leases: list[tuple[int, int, int]] = []
 
     def acquire(self, after_each: Callable[[], None]) -> None:
         self.driver.initialize()
         try:
             for device in self.devices:
-                self.leases.append(self.driver.acquire_one_byte(device))
+                self.leases.append(self.driver.acquire(device, self.allocation_bytes))
                 after_each()
         except BaseException:
             self.close()
@@ -326,8 +332,10 @@ def validate_snapshot(
     missing_devices = set(devices) - set(snapshot.gpu_uuids)
     if missing_devices:
         raise LeaseViolation(f"requested GPUs absent from inventory: {sorted(missing_devices)}")
-    if snapshot.scheduler_pids:
-        raise LeaseViolation(f"external bash -s schedulers present: {snapshot.scheduler_pids}")
+    # Exact `bash -s` matches are scheduler intent, not CUDA ownership. A parked
+    # scheduler may sleep indefinitely, so it is recorded by callers but cannot
+    # veto the lease. If it later launches CUDA work, the compute-PID/PGID check
+    # below rejects that work just like any other foreign compute process.
     foreign = snapshot.foreign_compute_pids(owner_pgid)
     if foreign:
         raise LeaseViolation(f"foreign compute PIDs present: {foreign}")
@@ -347,6 +355,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--expected-pgid", type=int, required=True)
     parser.add_argument("--expected-parent-pid", type=int, required=True)
     parser.add_argument("--poll-seconds", type=float, default=1.0)
+    parser.add_argument("--allocation-bytes", type=int, default=1)
     parser.add_argument("--visibility-timeout-seconds", type=float, default=15.0)
     parser.add_argument("--nvidia-smi", default="nvidia-smi")
     parser.add_argument("--pgrep", default="pgrep")
@@ -363,6 +372,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise SystemExit("--devices must name exactly two distinct nonnegative GPU ordinals")
     if args.poll_seconds <= 0 or args.visibility_timeout_seconds <= 0:
         raise SystemExit("poll and visibility timeouts must be positive")
+    if args.allocation_bytes <= 0:
+        raise SystemExit("allocation bytes must be positive")
 
     actual_pgid = os.getpgrp()
     actual_parent = os.getppid()
@@ -384,25 +395,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     probe = OwnershipProbe(args.nvidia_smi, args.pgrep)
     lease: DualGpuLease | None = None
 
-    def check(require_lease: bool) -> None:
+    def check(require_lease: bool) -> OwnershipSnapshot:
+        snapshot = probe.snapshot()
         validate_snapshot(
-            probe.snapshot(),
+            snapshot,
             devices=devices,
             owner_pgid=actual_pgid,
             lease_pid=os.getpid(),
             require_lease=require_lease,
         )
+        return snapshot
 
     try:
-        # Repeat the shell's zero-owner check immediately before CUDA initialization.
+        # Repeat the shell's zero-compute-owner check immediately before CUDA
+        # initialization. Parked schedulers are observations, not GPU owners.
         check(require_lease=False)
-        lease = DualGpuLease(CudaDriver(), devices)
+        lease = DualGpuLease(CudaDriver(), devices, args.allocation_bytes)
         lease.acquire(lambda: check(require_lease=False))
 
         deadline = time.monotonic() + args.visibility_timeout_seconds
         while True:
             try:
-                check(require_lease=True)
+                ready_snapshot = check(require_lease=True)
                 break
             except LeaseViolation as exc:
                 if "covers GPUs" not in str(exc) or time.monotonic() >= deadline:
@@ -416,7 +430,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "owner_pgid": actual_pgid,
                 "parent_pid": actual_parent,
                 "pid": os.getpid(),
-                "allocation_bytes_per_gpu": 1,
+                "allocation_bytes_per_gpu": args.allocation_bytes,
+                "observed_scheduler_pids": list(ready_snapshot.scheduler_pids),
                 "ready_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             },
         )
