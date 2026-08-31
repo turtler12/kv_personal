@@ -88,6 +88,15 @@ class ScriptedDFlash:
         return benchmark.DFlashState(state.cache, length)
 
 
+class TickClock:
+    def __init__(self) -> None:
+        self.value = 0.0
+
+    def __call__(self) -> float:
+        self.value += 0.001
+        return self.value
+
+
 def test_step_plan_reuses_exact_acceptance_and_excludes_pending_anchor() -> None:
     corrected = benchmark.plan_greedy_step(
         [10, 99, 98], [10, 20, 30], bonus_token=40
@@ -161,6 +170,72 @@ def test_target_correction_crops_8b_and_dflash_then_resynchronizes() -> None:
     }
     assert second["all_accepted"] is True
     assert second["new_token_ids"] == [30, 40]
+    assert result.to_dict()["acceptance"]["chosen_block_sizes"] == [3, 2]
+
+
+def test_adaptive_policy_uses_acceptance_and_verifier_cost_for_backoff() -> None:
+    common = {
+        "current_block_size": 16,
+        "maximum_block_size": 16,
+        "minimum_block_size": 2,
+        "proposed_dflash": 15,
+        "verifier_cost_ratio": 1.0,
+    }
+    assert benchmark.next_adaptive_block_size(
+        **common,
+        accepted_dflash=3,
+        verifier_ms=12.0,
+        proposer_ms=4.0,
+    ) == 5
+    assert benchmark.next_adaptive_block_size(
+        **common,
+        accepted_dflash=0,
+        verifier_ms=2.0,
+        proposer_ms=4.0,
+    ) == 8
+    assert benchmark.next_adaptive_block_size(
+        current_block_size=5,
+        maximum_block_size=16,
+        minimum_block_size=2,
+        accepted_dflash=4,
+        proposed_dflash=4,
+        verifier_ms=12.0,
+        proposer_ms=4.0,
+        verifier_cost_ratio=1.0,
+    ) == 6
+
+
+def test_adaptive_decode_backs_off_after_zero_acceptance_and_records_widths() -> None:
+    target = SequenceBackend([0, 10, 20, 30, 40, 50])
+    context = ContextSequenceBackend([0, 70, 71, 72, 73, 74])
+    dflash = ScriptedDFlash([(99, 98, 97), (30,)])
+
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=dflash,
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=5,
+        block_size=4,
+        block_size_policy="adaptive",
+        clock=TickClock(),
+    )
+
+    assert result.token_ids == (10, 20, 30, 40, 50)
+    assert [step["chosen_block_size"] for step in result.steps] == [4, 2, 1]
+    assert [
+        step["policy_block_size"]
+        for step in result.steps
+        if step["kind"] == "dflash_block"
+    ] == [4, 2]
+    assert result.to_dict()["acceptance"]["chosen_block_sizes"] == [4, 2]
+    assert result.to_dict()["acceptance"]["chosen_block_size_histogram"] == {
+        "2": 1,
+        "4": 1,
+    }
 
 
 def test_repeated_corrections_and_authoritative_tail_remain_exact() -> None:
@@ -187,6 +262,11 @@ def test_repeated_corrections_and_authoritative_tail_remain_exact() -> None:
         "dflash_block",
         "authoritative_tail",
     ]
+    assert [
+        step["policy_block_size"]
+        for step in result.steps
+        if step["kind"] == "dflash_block"
+    ] == [3, 3]
     assert target.crop_history == [(4, 2), (4, 3)]
     assert context.crop_history == [(4, 2), (4, 3)]
     assert dflash.crop_history == [(4, 1), (4, 2)]
@@ -227,6 +307,11 @@ def test_cli_pins_public_models_and_comparison_is_json_ready(tmp_path: Path) -> 
         "Qwen/Qwen3-32B",
         "9216db5781bf21249d130ec9da846c4624c16137",
     )
+    assert (args.block_size, args.block_size_policy) == (16, "fixed")
+    assert (args.adaptive_min_block_size, args.adaptive_verifier_cost_ratio) == (
+        2,
+        1.0,
+    )
     benchmark.validate_args(args)
     assert benchmark.compare_token_ids([1, 2, 4], [1, 2, 3]) == {
         "exact_match": False,
@@ -238,3 +323,35 @@ def test_cli_pins_public_models_and_comparison_is_json_ready(tmp_path: Path) -> 
     assert benchmark.requires_quantized_device_map("Qwen/Qwen3-32B-AWQ") is True
     assert benchmark.requires_quantized_device_map("Qwen/Qwen3-32B-FP8") is True
     assert benchmark.requires_quantized_device_map("Qwen/Qwen3-32B") is False
+
+
+def test_cli_accepts_adaptive_policy_and_rejects_invalid_minimum(tmp_path: Path) -> None:
+    parser = benchmark.build_parser()
+    args = parser.parse_args(
+        [
+            "--output",
+            str(tmp_path / "out.json"),
+            "--block-size-policy",
+            "adaptive",
+            "--adaptive-min-block-size",
+            "4",
+            "--adaptive-verifier-cost-ratio",
+            "1.5",
+        ]
+    )
+    benchmark.validate_args(args)
+    assert (args.block_size_policy, args.adaptive_min_block_size) == ("adaptive", 4)
+    assert args.adaptive_verifier_cost_ratio == 1.5
+
+    invalid = parser.parse_args(
+        [
+            "--output",
+            str(tmp_path / "invalid.json"),
+            "--block-size",
+            "3",
+            "--adaptive-min-block-size",
+            "4",
+        ]
+    )
+    with pytest.raises(ValueError, match="adaptive minimum block size"):
+        benchmark.validate_args(invalid)

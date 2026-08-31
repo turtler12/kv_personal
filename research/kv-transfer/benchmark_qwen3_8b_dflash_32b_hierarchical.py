@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import importlib.metadata
 import json
+import math
 import os
 import platform
 import statistics
@@ -39,7 +40,7 @@ from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import 
     greedy_accept,
 )
 
-SCHEMA_VERSION = "qwen3-8b-dflash-32b-hierarchical/v1"
+SCHEMA_VERSION = "qwen3-8b-dflash-32b-hierarchical/v2"
 DEFAULT_CONTEXT_MODEL = "Qwen/Qwen3-8B"
 DEFAULT_CONTEXT_REVISION = "b968826d9c46dd6066d109eabc6255188de91218"
 DEFAULT_DFLASH_MODEL = "z-lab/Qwen3-8B-DFlash-b16"
@@ -106,6 +107,11 @@ class HierarchicalResult:
             str(length): accepted_lengths.count(length)
             for length in sorted(set(accepted_lengths))
         }
+        chosen_block_sizes = [
+            int(step["chosen_block_size"])
+            for step in self.steps
+            if step["kind"] == "dflash_block"
+        ]
         return {
             "token_ids": list(self.token_ids),
             "num_output_tokens": len(self.token_ids),
@@ -122,6 +128,11 @@ class HierarchicalResult:
                 "dflash_acceptance_rate": rate,
                 "accepted_lengths": accepted_lengths,
                 "accepted_length_histogram": histogram,
+                "chosen_block_sizes": chosen_block_sizes,
+                "chosen_block_size_histogram": {
+                    str(width): chosen_block_sizes.count(width)
+                    for width in sorted(set(chosen_block_sizes))
+                },
                 "correction_calls": self.correction_calls,
                 "all_accepted_calls": self.all_accepted_calls,
                 "target_forward_calls": self.target_forward_calls,
@@ -175,6 +186,60 @@ def nonnegative_int(value: str) -> int:
     if parsed < 0:
         raise argparse.ArgumentTypeError("expected a non-negative integer")
     return parsed
+
+
+def positive_float(value: str) -> float:
+    parsed = float(value)
+    if not math.isfinite(parsed) or parsed <= 0:
+        raise argparse.ArgumentTypeError("expected a positive finite number")
+    return parsed
+
+
+def next_adaptive_block_size(
+    *,
+    current_block_size: int,
+    maximum_block_size: int,
+    minimum_block_size: int,
+    accepted_dflash: int,
+    proposed_dflash: int,
+    verifier_ms: float,
+    proposer_ms: float,
+    verifier_cost_ratio: float,
+) -> int:
+    """Choose the next block from recent acceptance and measured GPU costs.
+
+    A rejected block keeps one exploratory DFlash position beyond the recently
+    accepted prefix.  When 32B verification meets the configured cost ratio
+    relative to DFlash proposal, back off directly to that useful width.  When
+    proposal is costlier, halve at most so a noisy timing sample cannot collapse
+    throughput.  Fully accepted blocks cautiously grow by one position.
+    """
+
+    if not minimum_block_size <= current_block_size <= maximum_block_size:
+        raise ValueError("current block size must be within the configured range")
+    if proposed_dflash <= 0:
+        raise ValueError("adaptive observations require a DFlash proposal")
+    if not 0 <= accepted_dflash <= proposed_dflash:
+        raise ValueError("accepted DFlash length must be within the proposed length")
+    if verifier_ms < 0 or proposer_ms < 0:
+        raise ValueError("adaptive timing observations must be non-negative")
+    if not math.isfinite(verifier_cost_ratio) or verifier_cost_ratio <= 0:
+        raise ValueError("verifier cost ratio must be positive and finite")
+
+    if accepted_dflash == proposed_dflash:
+        return min(maximum_block_size, current_block_size + 1)
+
+    acceptance_width = min(
+        maximum_block_size,
+        max(minimum_block_size, accepted_dflash + 2),
+    )
+    verifier_is_costly = (
+        proposer_ms == 0 or verifier_ms >= proposer_ms * verifier_cost_ratio
+    )
+    if verifier_is_costly:
+        return min(current_block_size, acceptance_width)
+    gentle_backoff = max(minimum_block_size, (current_block_size + 1) // 2)
+    return min(current_block_size, max(acceptance_width, gentle_backoff))
 
 
 def load_prompts(values: Sequence[str], path: Path | None) -> list[str]:
@@ -362,6 +427,9 @@ def run_hierarchical_greedy(
     target_state: DecodeState,
     max_new_tokens: int,
     block_size: int,
+    block_size_policy: str = "fixed",
+    adaptive_min_block_size: int = 2,
+    adaptive_verifier_cost_ratio: float = 1.0,
     stop_token_ids: Sequence[int] = (),
     parallel_verifiers: bool = False,
     clock: Callable[[], float] = time.perf_counter,
@@ -377,6 +445,15 @@ def run_hierarchical_greedy(
         raise ValueError("max_new_tokens must be positive")
     if block_size < 2:
         raise ValueError("block_size must be at least two")
+    if block_size_policy not in {"fixed", "adaptive"}:
+        raise ValueError("block_size_policy must be 'fixed' or 'adaptive'")
+    if not 2 <= adaptive_min_block_size <= block_size:
+        raise ValueError("adaptive minimum block size must be in [2, block_size]")
+    if (
+        not math.isfinite(adaptive_verifier_cost_ratio)
+        or adaptive_verifier_cost_ratio <= 0
+    ):
+        raise ValueError("adaptive verifier cost ratio must be positive and finite")
     if target_state.length != context_state.length:
         raise ValueError("8B and 32B prefills have different lengths")
     if dflash_state.length + _hidden_length(initial_context_hidden) != target_state.length:
@@ -388,11 +465,13 @@ def run_hierarchical_greedy(
     steps: list[dict[str, Any]] = []
     pending_hidden = initial_context_hidden
     proposed_total = accepted_total = corrections = full_calls = target_calls = 0
+    current_block_size = block_size
     started = clock()
 
     while len(emitted) < max_new_tokens and emitted[-1] not in stop_ids:
         remaining = max_new_tokens - len(emitted)
-        proposal_count = min(block_size - 1, remaining - 1)
+        policy_block_size = current_block_size
+        proposal_count = min(policy_block_size - 1, remaining - 1)
         base_length = target_state.length
         anchor = emitted[-1]
         if context_state.length != base_length:
@@ -488,10 +567,23 @@ def run_hierarchical_greedy(
             )
             for name in phases.values
         }
+        if block_size_policy == "adaptive" and proposal is not None:
+            current_block_size = next_adaptive_block_size(
+                current_block_size=policy_block_size,
+                maximum_block_size=block_size,
+                minimum_block_size=adaptive_min_block_size,
+                accepted_dflash=plan.accepted_dflash,
+                proposed_dflash=proposal_count,
+                verifier_ms=step_timings["authoritative_32b_verify"],
+                proposer_ms=step_timings["dflash_parallel_proposal"],
+                verifier_cost_ratio=adaptive_verifier_cost_ratio,
+            )
         steps.append(
             {
                 "index": len(steps),
                 "kind": kind,
+                "policy_block_size": policy_block_size,
+                "chosen_block_size": len(candidates),
                 "base_length": base_length,
                 "candidate_ids": list(candidates),
                 "target_prediction_ids": list(target_block.predictions),
@@ -848,6 +940,30 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--context-device", default="cuda:0")
     parser.add_argument("--target-device", default="cuda:1")
     parser.add_argument("--block-size", type=positive_int, default=16)
+    parser.add_argument(
+        "--block-size-policy",
+        choices=("fixed", "adaptive"),
+        default="fixed",
+        help=(
+            "fixed keeps --block-size unchanged; adaptive backs off from it using "
+            "recent DFlash acceptance and measured verifier cost"
+        ),
+    )
+    parser.add_argument(
+        "--adaptive-min-block-size",
+        type=positive_int,
+        default=2,
+        help="minimum total block width, including the authoritative anchor",
+    )
+    parser.add_argument(
+        "--adaptive-verifier-cost-ratio",
+        type=positive_float,
+        default=1.0,
+        help=(
+            "use direct acceptance-based backoff when 32B verifier time is at "
+            "least this multiple of DFlash proposal time"
+        ),
+    )
     parser.add_argument("--max-new-tokens", type=positive_int, default=256)
     parser.add_argument("--warmups", type=nonnegative_int, default=1)
     parser.add_argument("--repetitions", type=positive_int, default=3)
@@ -866,6 +982,8 @@ def build_parser() -> argparse.ArgumentParser:
 def validate_args(args: argparse.Namespace) -> None:
     if args.block_size < 2:
         raise ValueError("block size must be at least two")
+    if not 2 <= args.adaptive_min_block_size <= args.block_size:
+        raise ValueError("adaptive minimum block size must be in [2, block size]")
     if not args.context_device.startswith("cuda") or not args.target_device.startswith("cuda"):
         raise ValueError("the full benchmark requires CUDA devices; CPU is for state tests only")
     if args.context_device == args.target_device and not args.serial_verifiers:
@@ -1018,6 +1136,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             target_state=target_state,
             max_new_tokens=args.max_new_tokens,
             block_size=args.block_size,
+            block_size_policy=args.block_size_policy,
+            adaptive_min_block_size=args.adaptive_min_block_size,
+            adaptive_verifier_cost_ratio=args.adaptive_verifier_cost_ratio,
             stop_token_ids=stop_ids,
             parallel_verifiers=parallel,
         ).to_dict()
@@ -1079,6 +1200,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "status": "complete" if exact else "failed_exactness",
         "configuration": {
             "block_size": args.block_size,
+            "block_size_policy": args.block_size_policy,
+            "adaptive_min_block_size": args.adaptive_min_block_size,
+            "adaptive_verifier_cost_ratio": args.adaptive_verifier_cost_ratio,
             "max_new_tokens": args.max_new_tokens,
             "warmups": args.warmups,
             "repetitions": args.repetitions,
