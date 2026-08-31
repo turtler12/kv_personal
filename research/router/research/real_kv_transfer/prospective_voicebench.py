@@ -25,6 +25,7 @@ SUBSETS = ("mmsu", "bbh", "ifeval")
 ROWS_PER_SUBSET = 64
 SELECTION_SHA_RE = re.compile(r"[0-9a-f]{64}")
 OFFICIAL_SCORE_SCHEMA = "ultravox-voicebench-official-scores/v1"
+DEFAULT_ACCEPTANCE_ARMS = ("native70", "native8", "transfer70to8")
 OFFICIAL_EVALUATOR_REPOSITORY = "https://github.com/MatthewCYM/VoiceBench"
 OFFICIAL_EVALUATOR_COMMIT = "3c3b0d3a7a956f745305eb348f5e03ce7ec73dad"
 OFFICIAL_EVALUATOR_FILES: Mapping[str, str] = {
@@ -433,6 +434,7 @@ def load_official_score_artifact(
     manifest_sha256: str,
     rows_jsonl_sha256: str,
     generated_rows: Sequence[Mapping[str, Any]],
+    arms: Sequence[str] = DEFAULT_ACCEPTANCE_ARMS,
 ) -> dict[str, Any]:
     """Validate scores produced by the exact pinned upstream VoiceBench checkout.
 
@@ -482,7 +484,9 @@ def load_official_score_artifact(
     raw_scores = root.get("rows")
     if not isinstance(raw_scores, list) or len(raw_scores) != len(generated_rows):
         raise ValueError("official score rows must match every generated row")
-    arms = ("native70", "native8", "transfer70to8")
+    arms = tuple(arms)
+    if not arms or len(set(arms)) != len(arms):
+        raise ValueError("official score arms must be nonempty and unique")
     validated_rows: list[dict[str, Any]] = []
     for generated, raw_score in zip(generated_rows, raw_scores, strict=True):
         scored = _mapping(raw_score, "official score row")
@@ -603,12 +607,22 @@ def official_acceptance_summary(
     *,
     bootstrap_seed: int = 20260831,
     bootstrap_resamples: int = 10_000,
+    arms: Sequence[str] = DEFAULT_ACCEPTANCE_ARMS,
+    native_target_arm: str = "native8",
+    transfer_arm: str = "transfer70to8",
 ) -> dict[str, Any]:
     """Compute the preregistered macro and paired bootstrap from official rows."""
 
     if bootstrap_resamples <= 0:
         raise ValueError("bootstrap_resamples must be positive")
-    arms = ("native70", "native8", "transfer70to8")
+    arms = tuple(arms)
+    if (
+        not arms
+        or len(set(arms)) != len(arms)
+        or native_target_arm not in arms
+        or transfer_arm not in arms
+    ):
+        raise ValueError("invalid acceptance arm contract")
     by_subset: dict[str, list[Mapping[str, Any]]] = {}
     result: dict[str, Any] = {"subsets": {}, "macro": {}}
     for subset in SUBSETS:
@@ -639,15 +653,15 @@ def official_acceptance_summary(
             indices = [generator.randrange(len(rows)) for _ in rows]
             subset_deltas.append(
                 sum(
-                    int(rows[index]["arms"]["transfer70to8"]["success"])
-                    - int(rows[index]["arms"]["native8"]["success"])
+                    int(rows[index]["arms"][transfer_arm]["success"])
+                    - int(rows[index]["arms"][native_target_arm]["success"])
                     for index in indices
                 )
                 / len(rows)
             )
         deltas.append(sum(subset_deltas) / len(SUBSETS))
-    observed_delta = result["macro"]["transfer70to8"] - result["macro"]["native8"]
-    result["paired_delta_transfer_vs_native8"] = {
+    observed_delta = result["macro"][transfer_arm] - result["macro"][native_target_arm]
+    result[f"paired_delta_{transfer_arm}_vs_{native_target_arm}"] = {
         "estimate": observed_delta,
         "bootstrap_seed": bootstrap_seed,
         "bootstrap_resamples": bootstrap_resamples,

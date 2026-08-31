@@ -61,6 +61,9 @@ DEFAULT_REPETITIONS = 12
 # without representing them as untouched prospective data.
 LEGACY_HELDOUT_SPLIT = range(384, 455)
 EXPECTED_VISIBLE_GPUS = (0, 1)
+ULTRAVOX_8B_TO_1B_MAPPER_SHA256 = (
+    "a4450f3628b31f47aaf0209717bd14c10a40f3fee5a756293cc53e0a90282cfa"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -624,6 +627,13 @@ def progress(percent: int, message: str) -> None:
     )
 
 
+def validate_mapper_file_hash(path: Path, profile: str) -> str:
+    digest = sha256_file(path)
+    if profile == "8b-to-1b" and digest != ULTRAVOX_8B_TO_1B_MAPPER_SHA256:
+        raise ValueError("8b-to-1b mapper file does not match the frozen candidate hash")
+    return digest
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     import torch
 
@@ -631,6 +641,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise FileExistsError(f"refusing to overwrite raw artifact: {args.output}")
     if not args.mapper.is_file():
         raise FileNotFoundError(f"mapper artifact not found: {args.mapper}")
+    mapper_file_sha256 = validate_mapper_file_hash(args.mapper, args.profile)
     inventory = validate_gpu_contract(torch)
     profile = PROFILES[args.profile]
     audio, sampling_rate, reference, sample = _load_audio(args)
@@ -786,7 +797,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "source": asdict(source_spec),
             "target": asdict(target_spec),
             "mapper_path": str(args.mapper),
-            "mapper_file_sha256": sha256_file(args.mapper),
+            "mapper_file_sha256": mapper_file_sha256,
             "mapper_digest": mapper.digest(),
             "selected_source_layers": list(selected),
         },

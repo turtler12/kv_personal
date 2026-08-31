@@ -52,15 +52,40 @@ EXPECTED_MODELS = {
         "revision": "94aa77f70ca548e669ea61f737e159b2fddbb7f7",
     },
 }
+CAMPAIGNS = {
+    "70b-to-8b": {
+        "arms": ARMS,
+        "models": EXPECTED_MODELS,
+        "native_target_arm": "native8",
+        "transfer_arm": "transfer70to8",
+        "promotion_required": False,
+    },
+    "8b-to-1b": {
+        "arms": ("native8", "native1", "transferred8to1"),
+        "models": {
+            "source": EXPECTED_MODELS["target"],
+            "target": {
+                "model": "fixie-ai/ultravox-v0_5-llama-3_2-1b",
+                "revision": "b95bec8ab291eeb04b5cd600dd473377f6b79026",
+            },
+        },
+        "native_target_arm": "native1",
+        "transfer_arm": "transferred8to1",
+        "promotion_required": True,
+        "mapper_sha256": "a4450f3628b31f47aaf0209717bd14c10a40f3fee5a756293cc53e0a90282cfa",
+    },
+}
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--result-dir", type=Path, required=True)
+    parser.add_argument("--profile", choices=tuple(CAMPAIGNS), default="70b-to-8b")
     parser.add_argument("--voicebench-checkout", type=Path, required=True)
     parser.add_argument("--expected-manifest-sha256", required=True)
     parser.add_argument("--expected-mapper-sha256", required=True)
     parser.add_argument("--expected-residual-sha256")
+    parser.add_argument("--expected-promotion-record-sha256")
     parser.add_argument("--output", type=Path, required=True)
     return parser.parse_args(argv)
 
@@ -76,6 +101,8 @@ def _require_sha(value: Any, label: str) -> str:
 
 
 def _load_completed_run(args: argparse.Namespace) -> tuple[dict[str, Any], list[dict[str, Any]], Path]:
+    profile = getattr(args, "profile", "70b-to-8b")
+    campaign = CAMPAIGNS[profile]
     result_dir = args.result_dir.expanduser().resolve()
     result_path = result_dir / "RESULT.json"
     rows_path = result_dir / "rows.jsonl"
@@ -85,24 +112,38 @@ def _load_completed_run(args: argparse.Namespace) -> tuple[dict[str, Any], list[
     if result.get("dataset") != EXPECTED_DATASET:
         raise ValueError("completed run dataset provenance mismatch")
     models = result.get("models", {})
-    for role, expected in EXPECTED_MODELS.items():
+    for role, expected in campaign["models"].items():
         actual = models.get(role, {})
         if any(actual.get(field) != value for field, value in expected.items()):
             raise ValueError(f"completed run {role} model provenance mismatch")
     contract = result.get("contract", {})
     if contract.get("selected_identities_only") is not True:
         raise ValueError("run did not certify selected-identities-only execution")
-    if contract.get("arms") != list(ARMS):
+    if contract.get("profile", "70b-to-8b") != profile:
+        raise ValueError("completed run profile contract mismatch")
+    if contract.get("arms") != list(campaign["arms"]):
         raise ValueError("completed run arm contract mismatch")
     if result.get("manifest", {}).get("sha256") != _require_sha(
         args.expected_manifest_sha256, "expected manifest hash"
     ):
         raise ValueError("run manifest does not match the explicitly expected manifest")
     candidate = result.get("candidate", {})
+    promotion = candidate.get("promotion")
+    if campaign["promotion_required"]:
+        expected_promotion = _require_sha(
+            args.expected_promotion_record_sha256, "expected promotion record hash"
+        )
+        if not isinstance(promotion, dict) or promotion.get("sha256") != expected_promotion:
+            raise ValueError("run was not authorized by the explicitly expected promotion")
+    elif promotion is not None or getattr(args, "expected_promotion_record_sha256", None) is not None:
+        raise ValueError("70b-to-8b scorer forbids a promotion-record override")
     if candidate.get("mapper_sha256") != _require_sha(
         args.expected_mapper_sha256, "expected mapper hash"
     ):
         raise ValueError("run mapper does not match the explicitly promoted mapper")
+    frozen_mapper = campaign.get("mapper_sha256")
+    if frozen_mapper is not None and candidate.get("mapper_sha256") != frozen_mapper:
+        raise ValueError("run mapper does not match the frozen campaign candidate")
     actual_residual = candidate.get("residual_sha256")
     if args.expected_residual_sha256 is None:
         if actual_residual is not None:
@@ -268,7 +309,11 @@ def build_score_artifact(
     result: Mapping[str, Any],
     rows: Sequence[Mapping[str, Any]],
     evaluators: Mapping[str, Any],
+    *,
+    campaign: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
+    campaign = campaign or CAMPAIGNS["70b-to-8b"]
+    arms = tuple(campaign["arms"])
     scored_by_identity: dict[str, dict[str, Any]] = {
         row["identity"]: {
             "identity": row["identity"],
@@ -281,7 +326,7 @@ def build_score_artifact(
     for subset in SUBSETS:
         subset_rows = [row for row in rows if row["subset"] == subset]
         aggregates[subset] = {}
-        for arm in ARMS:
+        for arm in arms:
             data = [_official_input(row, arm) for row in subset_rows]
             if subset == "mmsu":
                 scores, aggregate = _score_mcq(data, evaluators["mmsu"])
@@ -301,7 +346,7 @@ def build_score_artifact(
     scored_rows = [scored_by_identity[row["identity"]] for row in rows]
     for row in scored_rows:
         if row["subset"] == "ifeval":
-            for arm in ARMS:
+            for arm in arms:
                 row["arms"][arm]["success"] = row["arms"][arm]["strict_prompt"]
     return {
         "schema_version": OFFICIAL_SCORE_SCHEMA,
@@ -322,7 +367,17 @@ def build_score_artifact(
         "scoring_modes": dict(OFFICIAL_SCORING_MODES),
         "rows": scored_rows,
         "aggregates": aggregates,
-        "acceptance": official_acceptance_summary(scored_rows),
+        "contract": {
+            "arms": list(arms),
+            "native_target_arm": campaign["native_target_arm"],
+            "transfer_arm": campaign["transfer_arm"],
+        },
+        "acceptance": official_acceptance_summary(
+            scored_rows,
+            arms=arms,
+            native_target_arm=campaign["native_target_arm"],
+            transfer_arm=campaign["transfer_arm"],
+        ),
     }
 
 
@@ -337,7 +392,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         raise FileExistsError(f"refusing to overwrite official score artifact: {output}")
     result, rows, rows_path = _load_completed_run(args)
     evaluators = _load_official_evaluators(args.voicebench_checkout)
-    artifact = build_score_artifact(result, rows, evaluators)
+    campaign = CAMPAIGNS[args.profile]
+    artifact = build_score_artifact(result, rows, evaluators, campaign=campaign)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     try:
@@ -352,8 +408,14 @@ def main(argv: Sequence[str] | None = None) -> None:
             manifest_sha256=result["manifest"]["sha256"],
             rows_jsonl_sha256=sha256_file(rows_path),
             generated_rows=rows,
+            arms=campaign["arms"],
         )
-        official_acceptance_summary(validated["rows"])
+        official_acceptance_summary(
+            validated["rows"],
+            arms=campaign["arms"],
+            native_target_arm=campaign["native_target_arm"],
+            transfer_arm=campaign["transfer_arm"],
+        )
         # A hard link is an atomic, no-overwrite publication on the same filesystem.
         os.link(temporary, output)
     finally:

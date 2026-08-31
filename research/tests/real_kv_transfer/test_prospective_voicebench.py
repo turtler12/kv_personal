@@ -262,6 +262,60 @@ def test_run_cli_requires_literal_open_once_confirmation(tmp_path: Path) -> None
         runner.parse_args(base)
 
 
+def test_8b_to_1b_requires_exact_frozen_candidate_and_promotion(tmp_path: Path) -> None:
+    base = [
+        "--manifest", str(tmp_path / "manifest.json"),
+        "--data-root", str(tmp_path / "data"),
+        "--profile", "8b-to-1b",
+        "run", "--execute-final", runner.EXECUTION_CONFIRMATION,
+        "--manifest-sha256", "0" * 64,
+        "--mapper", str(tmp_path / "mapper.safetensors"),
+        "--mapper-sha256", runner.CAMPAIGNS["8b-to-1b"]["mapper_sha256"],
+        "--output-dir", str(tmp_path / "output"),
+    ]
+    with pytest.raises(SystemExit):
+        runner.parse_args(base)
+    with pytest.raises(SystemExit):
+        runner.parse_args([
+            *base[:base.index("--mapper-sha256") + 1], "f" * 64,
+            *base[base.index("--mapper-sha256") + 2:],
+            "--promotion-record", str(tmp_path / "promotion.json"),
+            "--promotion-record-sha256", "1" * 64,
+        ])
+
+
+def test_8b_to_1b_promotion_record_pins_models_arms_and_candidate(tmp_path: Path) -> None:
+    campaign = runner.CAMPAIGNS["8b-to-1b"]
+    mapper_hash = campaign["mapper_sha256"]
+    payload = {
+        "schema_version": runner.PROMOTION_SCHEMA,
+        "status": "promoted",
+        "profile": "8b-to-1b",
+        "arms": list(campaign["arms"]),
+        "models": {
+            role: {"model": values[0], "revision": values[1]}
+            for role, values in (("source", campaign["source"]), ("target", campaign["target"]))
+        },
+        "mapper_sha256": mapper_hash,
+        "residual_sha256": None,
+    }
+    path = tmp_path / "promotion.json"
+    path.write_text(json.dumps(payload, sort_keys=True))
+    args = SimpleNamespace(
+        promotion_record=path,
+        promotion_record_sha256=prospective.sha256_file(path),
+        profile="8b-to-1b",
+        mapper_sha256=mapper_hash,
+        residual_sha256=None,
+    )
+    assert runner._load_promotion(args, campaign)["sha256"] == prospective.sha256_file(path)
+    payload["arms"] = ["native8", "native1", "wrong"]
+    path.write_text(json.dumps(payload, sort_keys=True))
+    args.promotion_record_sha256 = prospective.sha256_file(path)
+    with pytest.raises(ValueError, match="does not exactly authorize"):
+        runner._load_promotion(args, campaign)
+
+
 def test_task_prompts_are_subset_specific_and_audio_only() -> None:
     class Tokenizer:
         def apply_chat_template(self, turns: Any, **_: Any) -> str:
@@ -316,7 +370,7 @@ def test_mapper_source_base_residual_uses_transferred_mapper_features(
     assert calls["apply_kwargs"]["feature_cache"] == ("features",)
 
 
-def _generated_rows() -> list[dict[str, Any]]:
+def _generated_rows(arms: tuple[str, ...] = scorer.ARMS) -> list[dict[str, Any]]:
     rows = []
     for subset in prospective.SUBSETS:
         for index in range(prospective.ROWS_PER_SUBSET):
@@ -342,11 +396,37 @@ def _generated_rows() -> list[dict[str, Any]]:
                     "row": metadata,
                     "arms": {
                         arm: {"quality": {"output": output}}
-                        for arm in scorer.ARMS
+                        for arm in arms
                     },
                 }
             )
     return rows
+
+
+def test_official_8b_to_1b_acceptance_uses_native1_comparator(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    campaign = scorer.CAMPAIGNS["8b-to-1b"]
+    rows = _generated_rows(campaign["arms"])
+    result = {
+        "manifest": {"sha256": "0" * 64},
+        "rows_jsonl_sha256": "1" * 64,
+        "candidate": {
+            "mapper_sha256": campaign["mapper_sha256"],
+            "mapper_digest": "synthetic",
+            "residual_sha256": None,
+        },
+    }
+    monkeypatch.setattr(scorer, "_runtime_packages", _runtime_versions)
+    artifact = scorer.build_score_artifact(
+        result, rows, _fake_evaluators(), campaign=campaign
+    )
+    assert artifact["contract"] == {
+        "arms": ["native8", "native1", "transferred8to1"],
+        "native_target_arm": "native1",
+        "transfer_arm": "transferred8to1",
+    }
+    assert "paired_delta_transferred8to1_vs_native1" in artifact["acceptance"]
 
 
 class _FakeMCQ:

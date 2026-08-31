@@ -68,12 +68,36 @@ from router.research.real_kv_transfer.ultravox_transfer import (
 SCHEMA_VERSION = "ultravox-voicebench-prospective-run/v1"
 EXECUTION_CONFIRMATION = "OPEN_FROZEN_VOICEBENCH_ROWS_ONCE"
 MAX_NEW_TOKENS = {"mmsu": 16, "bbh": 128, "ifeval": 512}
+PROMOTION_SCHEMA = "ultravox-voicebench-candidate-promotion/v1"
+CAMPAIGNS = {
+    "70b-to-8b": {
+        "source": (SOURCE_MODEL, SOURCE_REVISION, SOURCE_BACKBONE, SOURCE_BACKBONE_REVISION),
+        "target": (TARGET_MODEL, TARGET_REVISION, TARGET_BACKBONE, TARGET_BACKBONE_REVISION),
+        "arms": ("native70", "native8", "transfer70to8"),
+        "native_target_arm": "native8",
+        "transfer_arm": "transfer70to8",
+    },
+    "8b-to-1b": {
+        "source": (TARGET_MODEL, TARGET_REVISION, TARGET_BACKBONE, TARGET_BACKBONE_REVISION),
+        "target": (
+            "fixie-ai/ultravox-v0_5-llama-3_2-1b",
+            "b95bec8ab291eeb04b5cd600dd473377f6b79026",
+            "unsloth/Llama-3.2-1B-Instruct",
+            "5a8abab4a5d6f164389b1079fb721cfab8d7126c",
+        ),
+        "arms": ("native8", "native1", "transferred8to1"),
+        "native_target_arm": "native1",
+        "transfer_arm": "transferred8to1",
+        "mapper_sha256": "a4450f3628b31f47aaf0209717bd14c10a40f3fee5a756293cc53e0a90282cfa",
+    },
+}
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--data-root", type=Path, required=True)
+    parser.add_argument("--profile", choices=tuple(CAMPAIGNS), default="70b-to-8b")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     audit = subparsers.add_parser("audit", help="metadata-only validation")
@@ -88,12 +112,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     run.add_argument("--manifest-sha256", required=True)
     run.add_argument("--mapper", type=Path, required=True)
     run.add_argument("--mapper-sha256", required=True)
+    run.add_argument("--promotion-record", type=Path)
+    run.add_argument("--promotion-record-sha256")
     run.add_argument("--residual", type=Path)
     run.add_argument("--residual-sha256")
     run.add_argument("--output-dir", type=Path, required=True)
     run.add_argument("--source-device", default="cuda:0")
     run.add_argument("--target-device", default="cuda:1")
-    run.add_argument("--source-quantization", choices=("nf4", "int8"), default="nf4")
+    run.add_argument("--source-quantization", choices=("nf4", "int8", "bfloat16"))
     run.add_argument("--attn-implementation", choices=("sdpa", "eager"), default="sdpa")
     run.add_argument("--local-files-only", action="store_true")
     run.add_argument("--forced-throughput-tokens", type=int, default=128)
@@ -104,11 +130,47 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             parser.error(f"--execute-final must equal {EXECUTION_CONFIRMATION!r}")
         if (args.residual is None) != (args.residual_sha256 is None):
             parser.error("--residual and --residual-sha256 must be supplied together")
+        if (args.promotion_record is None) != (args.promotion_record_sha256 is None):
+            parser.error("promotion record and hash must be supplied together")
+        if args.profile == "8b-to-1b" and args.promotion_record is None:
+            parser.error("8b-to-1b final evaluation requires a hash-pinned promotion record")
+        expected_mapper = CAMPAIGNS[args.profile].get("mapper_sha256")
+        if expected_mapper is not None and args.mapper_sha256 != expected_mapper:
+            parser.error("8b-to-1b mapper hash does not match the frozen candidate")
+        if args.profile == "70b-to-8b" and args.promotion_record is not None:
+            parser.error("70b-to-8b retains its frozen direct candidate contract")
+        expected_quantization = "nf4" if args.profile == "70b-to-8b" else "bfloat16"
+        args.source_quantization = args.source_quantization or expected_quantization
+        if args.source_quantization != expected_quantization:
+            parser.error(f"{args.profile} requires source quantization {expected_quantization}")
         if (args.source_device, args.target_device) != ("cuda:0", "cuda:1"):
             parser.error("the registered run requires source cuda:0 and target cuda:1")
         if args.forced_throughput_tokens < 0:
             parser.error("--forced-throughput-tokens must be non-negative")
     return args
+
+
+def _load_promotion(args: argparse.Namespace, campaign: Mapping[str, Any]) -> Mapping[str, Any] | None:
+    if args.promotion_record is None:
+        return None
+    path = args.promotion_record.expanduser().resolve()
+    digest = _require_sha256(path, args.promotion_record_sha256, "promotion record")
+    record = json.loads(path.read_text())
+    expected_models = {
+        role: {"model": values[0], "revision": values[1]}
+        for role, values in (("source", campaign["source"]), ("target", campaign["target"]))
+    }
+    if (
+        record.get("schema_version") != PROMOTION_SCHEMA
+        or record.get("status") != "promoted"
+        or record.get("profile") != args.profile
+        or record.get("arms") != list(campaign["arms"])
+        or record.get("models") != expected_models
+        or record.get("mapper_sha256") != args.mapper_sha256
+        or record.get("residual_sha256") != args.residual_sha256
+    ):
+        raise ValueError("promotion record does not exactly authorize this candidate contract")
+    return {"path": str(path), "sha256": digest, **record}
 
 
 def _write_json(path: Path, payload: Mapping[str, Any]) -> None:
@@ -445,8 +507,10 @@ def _run_one(
         tuple((layer.keys.clone(), layer.values.clone()) for layer in mapped)
     )
     eos = target.processor.tokenizer.eos_token_id
+    campaign = CAMPAIGNS[args.profile]
+    source_arm, target_arm, transfer_arm = campaign["arms"]
     arms = {
-        "native70": _arm_result(
+        source_arm: _arm_result(
             source_backend,
             cache=source_prefix.cache,
             boundary=source_boundary,
@@ -456,7 +520,7 @@ def _run_one(
             eos_token_id=eos,
             tokenizer=source.processor.tokenizer,
         ),
-        "native8": _arm_result(
+        target_arm: _arm_result(
             target_backend,
             cache=target_prefix.cache,
             boundary=target_boundary,
@@ -466,7 +530,7 @@ def _run_one(
             eos_token_id=eos,
             tokenizer=target.processor.tokenizer,
         ),
-        "transfer70to8": _arm_result(
+        transfer_arm: _arm_result(
             target_backend,
             cache=transfer_cache,
             boundary=target_boundary,
@@ -500,7 +564,7 @@ def _run_one(
     }
 
 
-def _summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def _summarize(rows: Sequence[Mapping[str, Any]], arms: Sequence[str]) -> dict[str, Any]:
     result: dict[str, Any] = {
         "row_count": len(rows),
         "acceptance_metric_available": False,
@@ -513,7 +577,7 @@ def _summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     for subset in SUBSETS:
         selected = [row for row in rows if row["subset"] == subset]
         subset_result: dict[str, Any] = {"row_count": len(selected), "arms": {}}
-        for arm_name in ("native70", "native8", "transfer70to8"):
+        for arm_name in arms:
             scores = [row["arms"][arm_name]["score"] for row in selected]
             successes = [score["success"] for score in scores if score["success"] is not None]
             subset_result["arms"][arm_name] = {
@@ -529,6 +593,8 @@ def _summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -> None:
+    campaign = CAMPAIGNS[args.profile]
+    promotion = _load_promotion(args, campaign)
     import bitsandbytes
     import torch
     from router.research.real_kv_transfer.mapper import (
@@ -549,15 +615,15 @@ def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -
     )
     mapper = load_mapper_artifact(mapper_path, device="cpu")
     if (
-        mapper.source_model_id != SOURCE_MODEL
-        or mapper.target_model_id != TARGET_MODEL
+        mapper.source_model_id != campaign["source"][0]
+        or mapper.target_model_id != campaign["target"][0]
     ):
         raise ValueError("mapper model IDs do not match the registered Ultravox pair")
     selected_layers = validate_mapper(
         mapper,
         SimpleNamespace(
-            source_revision=SOURCE_REVISION,
-            target_revision=TARGET_REVISION,
+            source_revision=campaign["source"][1],
+            target_revision=campaign["target"][1],
         ),
     )
     packed_mapper = pack_linear_mapper(
@@ -570,24 +636,12 @@ def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -
         mapper_digest=mapper.digest(),
     )
 
-    source_spec = ModelSpec(
-        SOURCE_MODEL,
-        SOURCE_REVISION,
-        SOURCE_BACKBONE,
-        SOURCE_BACKBONE_REVISION,
-        args.source_device,
-    )
-    target_spec = ModelSpec(
-        TARGET_MODEL,
-        TARGET_REVISION,
-        TARGET_BACKBONE,
-        TARGET_BACKBONE_REVISION,
-        args.target_device,
-    )
+    source_spec = ModelSpec(*campaign["source"], args.source_device)
+    target_spec = ModelSpec(*campaign["target"], args.target_device)
     source = _load_wrapper(
         source_spec,
         torch=torch,
-        source_quantization=args.source_quantization,
+        source_quantization=(None if args.source_quantization == "bfloat16" else args.source_quantization),
         args=args,
     )
     target = _load_wrapper(
@@ -627,6 +681,7 @@ def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -
             "residual_path": str(residual_path) if residual_path else None,
             "residual_sha256": residual_sha256,
             "residual_metadata": residual_metadata,
+            "promotion": promotion,
         },
         "models": {"source": asdict(source_spec), "target": asdict(target_spec)},
         "environment": {
@@ -638,7 +693,8 @@ def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -
         },
         "contract": {
             "selected_identities_only": True,
-            "arms": ["native70", "native8", "transfer70to8"],
+            "profile": args.profile,
+            "arms": list(campaign["arms"]),
             "source_quantization": args.source_quantization,
             "target_precision": "bfloat16",
             "forced_throughput_tokens": args.forced_throughput_tokens,
@@ -688,7 +744,7 @@ def run_final(args: argparse.Namespace, sample: Any, audit: Mapping[str, Any]) -
         "status": "completed",
         "rows_jsonl": str(rows_path),
         "rows_jsonl_sha256": sha256_file(rows_path),
-        "summary": _summarize(completed),
+        "summary": _summarize(completed, campaign["arms"]),
     }
     _write_json(output_dir / "RESULT.json", final)
 

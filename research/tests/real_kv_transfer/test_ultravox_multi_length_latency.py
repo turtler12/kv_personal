@@ -71,6 +71,17 @@ def test_profiles_pin_real_public_70b_to_8b_and_8b_to_1b_paths() -> None:
     assert compact.source_quantization is None
     assert compact.source_model == large.target_model
     assert compact.source_revision == large.target_revision
+    assert latency.ULTRAVOX_8B_TO_1B_MAPPER_SHA256 == (
+        "a4450f3628b31f47aaf0209717bd14c10a40f3fee5a756293cc53e0a90282cfa"
+    )
+
+
+def test_8b_to_1b_latency_rejects_unfrozen_mapper_before_gpu_work(tmp_path) -> None:
+    mapper = tmp_path / "mapper.safetensors"
+    mapper.write_bytes(b"synthetic mapper")
+    with pytest.raises(ValueError, match="frozen candidate hash"):
+        latency.validate_mapper_file_hash(mapper, "8b-to-1b")
+    assert latency.validate_mapper_file_hash(mapper, "70b-to-8b")
 
 
 @pytest.mark.parametrize("profile_name", tuple(latency.PROFILES))
