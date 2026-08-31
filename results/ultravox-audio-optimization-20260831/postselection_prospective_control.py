@@ -1733,6 +1733,20 @@ def validate_active_lease(
     return record
 
 
+def resolve_python_executable(path: Path) -> str:
+    """Return an executable path without dereferencing a virtualenv symlink."""
+    expanded = path.expanduser()
+    argument = str(expanded)
+    candidate = (
+        shutil.which(argument)
+        if not expanded.is_absolute()
+        else os.path.abspath(argument)
+    )
+    if candidate is None or not Path(candidate).is_file():
+        raise FailClosed(f"Python executable not found: {argument}")
+    return candidate
+
+
 def consume_lock_once(lock_path: Path, lock_sha: str, run_root: Path) -> Path:
     consumption = lock_path.with_name("promotion-lock.consumed.json")
     try:
@@ -1957,15 +1971,7 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         raise FailClosed(
             "latency audio must be outside the prospective VoiceBench data root"
         )
-    python_argument = str(args.python.expanduser())
-    python_resolved = (
-        shutil.which(python_argument)
-        if not args.python.is_absolute()
-        else str(args.python.resolve())
-    )
-    if python_resolved is None or not Path(python_resolved).is_file():
-        raise FailClosed(f"Python executable not found: {python_argument}")
-    python = python_resolved
+    python = resolve_python_executable(args.python)
     run_root = args.run_root.expanduser().resolve()
     if run_root.exists():
         raise FileExistsError(f"refusing to reuse run root: {run_root}")

@@ -1286,6 +1286,18 @@ def test_active_lease_accepts_handoff_readiness_schema(
         control.validate_active_lease(lock, ready, 333)
 
 
+def test_python_resolution_preserves_virtualenv_symlink(tmp_path: Path) -> None:
+    real = tmp_path / "python-real"
+    real.write_text("#!/bin/sh\n")
+    link = tmp_path / "venv-python"
+    link.symlink_to(real)
+
+    resolved = control.resolve_python_executable(link)
+
+    assert resolved == str(link.absolute())
+    assert resolved != str(real.resolve())
+
+
 def test_official_checkout_mismatch_blocks_before_manifest_or_run_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
