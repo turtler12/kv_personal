@@ -1,0 +1,16 @@
+{
+  "linear": {
+    "equation": "latency = -56.268039 + 1.854634 * quality",
+    "r_squared_raw_latency": 0.597796533148149,
+    "rmse_seconds": 22.06095809390458,
+    "loo_rmse_seconds": 42.88823734099115
+  },
+  "exponential": {
+    "equation": "latency = 0.774805 * exp(0.066655 * quality)",
+    "latency_doubles_every_mmlu_pro_points": 10.39898396856755,
+    "r_squared_raw_latency": 0.7428702106924645,
+    "rmse_seconds": 17.639150339683358,
+    "loo_rmse_seconds": 29.338631367359852,
+    "r_squared_log_latency": 0.9012334154013646
+  }
+}
