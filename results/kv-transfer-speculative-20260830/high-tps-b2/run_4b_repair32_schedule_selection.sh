@@ -17,7 +17,7 @@ cd "$ROOT"
 export PYTHONPATH="$ROOT/research:$ROOT/research/router"
 export HF_HOME=/home/ubuntu/.cache/huggingface
 export PYTORCH_ALLOC_CONF=expandable_segments:True
-export JCODE_CODE_REVISION=${JCODE_CODE_REVISION:-f01678c}
+export JCODE_CODE_REVISION=${JCODE_CODE_REVISION:-0d57109}
 
 cleanup() {
   if [[ -n "$LEASE_PID" ]]; then
