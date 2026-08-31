@@ -872,6 +872,12 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("parallel verifiers require distinct context and target devices")
 
 
+def requires_quantized_device_map(model_id: str) -> bool:
+    """Return whether a pre-quantized target must be loaded directly on its GPU."""
+    upper = model_id.upper()
+    return upper.endswith("-AWQ") or upper.endswith("-FP8")
+
+
 def _package_version(name: str) -> str | None:
     try:
         return importlib.metadata.version(name)
@@ -883,6 +889,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     validate_args(args)
     import torch
     import transformers
+
+    if args.target_model.upper().endswith("-AWQ"):
+        import transformers.activations as activations
+
+        # AutoAWQ 0.2.9 imports the historical name removed by Transformers.
+        if not hasattr(activations, "PytorchGELUTanh"):
+            activations.PytorchGELUTanh = activations.GELUTanh
     from dflash.model import (
         DFlash2DraftModel,
         DFlashDraftModel,
@@ -908,13 +921,21 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         attn_implementation="sdpa",
         **common,
     ).to(args.context_device).eval()
+    target_load = {
+        "revision": args.target_revision,
+        "dtype": torch.bfloat16,
+        "attn_implementation": "sdpa",
+        **common,
+    }
+    if requires_quantized_device_map(args.target_model):
+        target_load["device_map"] = {"": args.target_device}
     target_model = AutoModelForCausalLM.from_pretrained(
         args.target_model,
-        revision=args.target_revision,
-        dtype=torch.bfloat16,
-        attn_implementation="sdpa",
-        **common,
-    ).to(args.target_device).eval()
+        **target_load,
+    )
+    if not requires_quantized_device_map(args.target_model):
+        target_model = target_model.to(args.target_device)
+    target_model = target_model.eval()
     draft_config = AutoConfig.from_pretrained(
         args.draft_model, revision=args.draft_revision, **common
     )

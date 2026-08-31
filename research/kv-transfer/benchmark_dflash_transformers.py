@@ -404,11 +404,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 )
                 prompt_rows.append(row)
 
+        canonical_native_ids = prompt_native_rows[0]["token_ids"]
+        native_deterministic = all(
+            row["token_ids"] == canonical_native_ids for row in prompt_native_rows
+        )
+        for native_row in prompt_native_rows:
+            native_row["canonical_native_comparison"] = compare_token_ids(
+                native_row["token_ids"], canonical_native_ids
+            )
+            native_row["native_deterministic_for_prompt"] = native_deterministic
         for row in prompt_rows:
             native_row = prompt_native_rows[row["repetition"]]
-            row["native_comparison"] = compare_token_ids(
+            row["paired_native_comparison"] = compare_token_ids(
                 row["token_ids"], native_row["token_ids"]
             )
+            row["canonical_native_comparison"] = compare_token_ids(
+                row["token_ids"], canonical_native_ids
+            )
+            row["native_deterministic_for_prompt"] = native_deterministic
             row["paired_speedup_vs_native"] = (
                 native_row["elapsed_ms"] / row["elapsed_ms"]
             )
@@ -433,8 +446,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     "prompt": prompts[prompt_index],
                     "paired_speedup_vs_native": summarize(prompt_speedups),
                     "geometric_mean_speedup_vs_native": geometric_mean(prompt_speedups),
-                    "exact_matches_native": sum(
-                        row["native_comparison"]["exact_match"]
+                    "exact_matches_canonical_native": sum(
+                        row["canonical_native_comparison"]["exact_match"]
+                        for row in prompt_block_rows
+                    ),
+                    "paired_exact_matches_native": sum(
+                        row["paired_native_comparison"]["exact_match"]
+                        for row in prompt_block_rows
+                    ),
+                    "native_deterministic": all(
+                        row["native_deterministic_for_prompt"]
                         for row in prompt_block_rows
                     ),
                     "comparisons": len(prompt_block_rows),
@@ -457,15 +478,19 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             ),
             "paired_speedup_vs_native": summarize(paired_speedups),
             "geometric_mean_speedup_vs_native": geometric_mean(paired_speedups),
-            "exact_matches_native": sum(
-                row["native_comparison"]["exact_match"] for row in block_rows
+            "exact_matches_canonical_native": sum(
+                row["canonical_native_comparison"]["exact_match"]
+                for row in block_rows
+            ),
+            "paired_exact_matches_native": sum(
+                row["paired_native_comparison"]["exact_match"] for row in block_rows
             ),
             "comparisons": len(block_rows),
             "per_prompt": per_prompt,
         }
 
     payload = {
-        "schema_version": "dflash-transformers-benchmark/v2",
+        "schema_version": "dflash-transformers-benchmark/v3",
         "created_at_unix": time.time(),
         "configuration": {
             "block_sizes": args.block_sizes,
@@ -490,6 +515,19 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "hardware": hardware_metadata(torch, device),
         "native_target_generate": {
             "elapsed_ms": summarize([row["elapsed_ms"] for row in native_rows]),
+            "deterministic_by_prompt": [
+                all(
+                    row["token_ids"]
+                    == next(
+                        candidate["token_ids"]
+                        for candidate in native_rows
+                        if candidate["prompt_index"] == prompt_index
+                    )
+                    for row in native_rows
+                    if row["prompt_index"] == prompt_index
+                )
+                for prompt_index in range(len(prompts))
+            ],
             "runs": native_rows,
         },
         "summaries_by_block_size": summaries,

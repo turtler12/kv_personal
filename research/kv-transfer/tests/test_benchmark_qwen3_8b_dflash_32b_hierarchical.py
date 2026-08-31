@@ -235,3 +235,6 @@ def test_cli_pins_public_models_and_comparison_is_json_ready(tmp_path: Path) -> 
         "native_tokens": 3,
         "first_mismatch_index": 2,
     }
+    assert benchmark.requires_quantized_device_map("Qwen/Qwen3-32B-AWQ") is True
+    assert benchmark.requires_quantized_device_map("Qwen/Qwen3-32B-FP8") is True
+    assert benchmark.requires_quantized_device_map("Qwen/Qwen3-32B") is False
