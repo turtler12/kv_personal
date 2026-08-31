@@ -4,7 +4,9 @@ set -euo pipefail
 ROOT=${ROOT:-/home/ubuntu/kv_cache}
 BASE=$ROOT/results/kv-transfer-speculative-20260830/high-tps-b2
 OUT=$BASE/followups/4b-quality-repair
-PID_FILE=$OUT/queue.pid
+RUNNER=${RUNNER:-$BASE/run_4b_quality_repair_sweep.sh}
+QUEUE_NAME=${QUEUE_NAME:-fraction}
+PID_FILE=$OUT/queue-$QUEUE_NAME.pid
 mkdir -p "$OUT"
 
 if [[ -s "$PID_FILE" ]]; then
@@ -34,7 +36,7 @@ while :; do
 
   echo 'JCODE_CHECKPOINT {"message":"Both H100s are idle; attempting frozen 4B suffix-repair sweep"}'
   set +e
-  "$BASE/run_4b_quality_repair_sweep.sh"
+  "$RUNNER"
   status=$?
   set -e
   if [[ "$status" -eq 75 ]]; then
