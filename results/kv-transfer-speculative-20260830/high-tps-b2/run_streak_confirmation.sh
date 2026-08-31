@@ -162,12 +162,14 @@ PY
 # The 4B mapper argument is required by the public API but is inert in direct
 # mode. The result must be described as nearest-depth cache copying, not as a
 # learned 4B-to-32B map.
-FOUR_PROMPTS=$OUT/4b-smoke-prompts.txt
-head -n 2 "$PROMPTS" > "$FOUR_PROMPTS"
-run_if_missing "$OUT/4b-to-32b-bf16-smoke.json" \
+SMOKE_PROMPTS=$OUT/4b-smoke-prompts.txt
+SMOKE=$OUT/4b-to-32b-bf16-smoke.json
+SMOKE_NLL=$OUT/4b-to-32b-bf16-smoke-target-nll.json
+head -n 2 "$PROMPTS" > "$SMOKE_PROMPTS"
+run_if_missing "$SMOKE" \
   --config configs/kv-transfer/qwen3-4b-to-32b.yaml \
   --mapper "$MAPPER" \
-  --prompts-file "$FOUR_PROMPTS" \
+  --prompts-file "$SMOKE_PROMPTS" \
   --arms native_draft_greedy native_target_greedy mapped_cache_approximate_speculative \
   --proposal-length 32 \
   --proposal-schedule adaptive \
@@ -180,3 +182,66 @@ run_if_missing "$OUT/4b-to-32b-bf16-smoke.json" \
   --max-new-tokens 256 \
   --warmups 1 \
   --repetitions 1
+
+if ! complete "$SMOKE_NLL"; then
+  "$PY" "$SCORER" \
+    --input "$SMOKE" \
+    --prompts-file "$SMOKE_PROMPTS" \
+    --output "$SMOKE_NLL" \
+    --device cuda:1
+fi
+
+"$PY" - "$SMOKE" "$SMOKE_NLL" "$OUT/4b-to-32b-bf16-smoke-summary.json" <<'PY'
+import json
+import pathlib
+import statistics
+import sys
+
+benchmark_path, nll_path, output_path = map(pathlib.Path, sys.argv[1:])
+benchmark = json.loads(benchmark_path.read_text())
+nll = json.loads(nll_path.read_text())
+grouped = {}
+for row in benchmark["results"]:
+    grouped.setdefault(row["arm"], []).append(row)
+tokens = {
+    (row["arm"], int(row["prompt_index"])): row["token_ids"]
+    for row in benchmark["results"]
+}
+arms = {}
+for arm, rows in sorted(grouped.items()):
+    arm_summary = {
+        "median_ttft_ms": statistics.median(row["ttft_ms"] for row in rows),
+        "median_total_latency_ms": statistics.median(
+            row["total_latency_ms"] for row in rows
+        ),
+        "median_tps": statistics.median(
+            row["committed_tokens_per_second"] for row in rows
+        ),
+        "macro_mean_target_nll": nll["summary"][arm][
+            "macro_mean_target_nll"
+        ],
+    }
+    if arm == "mapped_cache_approximate_speculative":
+        arm_summary["draft_acceptance"] = sum(
+            row["draft_accepted"] for row in rows
+        ) / sum(row["draft_proposed"] for row in rows)
+        arm_summary["exact_native_4b_prompts"] = sum(
+            tokens[(arm, index)] == tokens[("native_draft_greedy", index)]
+            for index in range(benchmark["prompt_count"])
+        )
+        arm_summary["exact_native_32b_prompts"] = sum(
+            tokens[(arm, index)] == tokens[("native_target_greedy", index)]
+            for index in range(benchmark["prompt_count"])
+        )
+    arms[arm] = arm_summary
+output = {
+    "schema_version": "kv-transfer-4b-smoke-summary/v1",
+    "status": "complete",
+    "prompt_count": benchmark["prompt_count"],
+    "mapping_semantics": "Direct normalized-depth nearest-layer KV copy; the required 8B mapper argument is inert metadata and no learned coefficients are used.",
+    "limitation": "Two-prompt smoke for draft-size triage, not confirmation evidence.",
+    "arms": arms,
+}
+output_path.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n")
+print(json.dumps(output, sort_keys=True))
+PY
