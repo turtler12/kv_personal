@@ -403,8 +403,10 @@ def run_speculative_greedy(
         raise ValueError("max_new_tokens must be positive")
     if proposal_length <= 0:
         raise ValueError("proposal_length must be positive")
-    if proposal_schedule not in {"constant", "adaptive"}:
-        raise ValueError("proposal_schedule must be 'constant' or 'adaptive'")
+    if proposal_schedule not in {"constant", "adaptive", "backoff"}:
+        raise ValueError(
+            "proposal_schedule must be 'constant', 'adaptive', or 'backoff'"
+        )
     if minimum_proposal_length <= 0 or minimum_proposal_length > proposal_length:
         raise ValueError("minimum_proposal_length must be in [1, proposal_length]")
     if (exact_verifier is None) != (exact_state is None):
@@ -436,7 +438,7 @@ def run_speculative_greedy(
     known_next_token_fast_path_count = bonus_tokens = parallel_state_sync_count = 0
     accepted_prefix_lengths: list[int] = []
     current_width = (
-        proposal_length if proposal_schedule == "constant" else minimum_proposal_length
+        minimum_proposal_length if proposal_schedule == "adaptive" else proposal_length
     )
     started = clock()
     first_commit_at: float | None = None
@@ -694,7 +696,7 @@ def run_speculative_greedy(
                     ),
                 )
 
-            if proposal_schedule == "adaptive":
+            if proposal_schedule in {"adaptive", "backoff"}:
                 if accepted_original == width:
                     current_width = min(proposal_length, max(width + 1, width * 2))
                 elif accepted_original == 0:
@@ -1488,9 +1490,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--proposal-length", type=int, default=4)
     parser.add_argument(
         "--proposal-schedule",
-        choices=("constant", "adaptive"),
+        choices=("constant", "adaptive", "backoff"),
         default="constant",
-        help="adapt proposal width after each accepted or rejected block",
+        help=(
+            "constant width, min-first adaptive growth, or max-first backoff "
+            "after a rejected block"
+        ),
     )
     parser.add_argument("--minimum-proposal-length", type=int, default=1)
     parser.add_argument(

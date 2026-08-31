@@ -1,0 +1,133 @@
+{
+  "definition": "Mean per-token negative log likelihood of each saved continuation under the pinned native target; lower is better.",
+  "input": {
+    "path": "results/kv-transfer-speculative-20260830/high-tps-b1/rank2t25-repair256-k32-4prompt.json",
+    "sha256": "efcbfa0386b2d86abd51567e28af34dac1fe41c3899563015eacfef00185d186"
+  },
+  "limitation": "Native-target likelihood is an objective model-relative proxy, not a human quality judgment.",
+  "prompts": {
+    "path": "results/kv-transfer-speculative-20260830/small-to-large/wikitext-8k-prompts.txt",
+    "sha256": "a4d68dd50bf8f36485c21c10554f79d221d08c1f22c385e6359e7d7fcebc7403"
+  },
+  "rows": [
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 0,
+      "repetition": 0,
+      "target_nll": 0.49982160329818726,
+      "target_perplexity": 1.6484271704972597,
+      "token_count": 64
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 0,
+      "repetition": 0,
+      "target_nll": 0.35542723536491394,
+      "target_perplexity": 1.4267900992727016,
+      "token_count": 64
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 0,
+      "repetition": 0,
+      "target_nll": 0.49982160329818726,
+      "target_perplexity": 1.6484271704972597,
+      "token_count": 64
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 1,
+      "repetition": 0,
+      "target_nll": 0.9044309854507446,
+      "target_perplexity": 2.4705257579306314,
+      "token_count": 64
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 1,
+      "repetition": 0,
+      "target_nll": 0.5140085220336914,
+      "target_perplexity": 1.6719799484448512,
+      "token_count": 64
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 1,
+      "repetition": 0,
+      "target_nll": 0.9044309854507446,
+      "target_perplexity": 2.4705257579306314,
+      "token_count": 64
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 2,
+      "repetition": 0,
+      "target_nll": 0.6589716672897339,
+      "target_perplexity": 1.9328037467970736,
+      "token_count": 64
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 2,
+      "repetition": 0,
+      "target_nll": 0.5302422642707825,
+      "target_perplexity": 1.6993439490762812,
+      "token_count": 64
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 2,
+      "repetition": 0,
+      "target_nll": 0.6884912252426147,
+      "target_perplexity": 1.9907097336805717,
+      "token_count": 64
+    },
+    {
+      "arm": "native_draft_greedy",
+      "prompt_index": 3,
+      "repetition": 0,
+      "target_nll": 1.1399962902069092,
+      "target_perplexity": 3.1267567655439943,
+      "token_count": 64
+    },
+    {
+      "arm": "native_target_greedy",
+      "prompt_index": 3,
+      "repetition": 0,
+      "target_nll": 0.7601363658905029,
+      "target_perplexity": 2.1385678283199963,
+      "token_count": 64
+    },
+    {
+      "arm": "mapped_cache_approximate_speculative",
+      "prompt_index": 3,
+      "repetition": 0,
+      "target_nll": 1.0154552459716797,
+      "target_perplexity": 2.76061987242824,
+      "token_count": 64
+    }
+  ],
+  "schema_version": "kv-transfer-continuation-target-nll/v1",
+  "status": "complete",
+  "summary": {
+    "mapped_cache_approximate_speculative": {
+      "macro_mean_target_nll": 0.7770497649908066,
+      "macro_mean_target_perplexity": 2.175045893963286,
+      "runs": 4
+    },
+    "native_draft_greedy": {
+      "macro_mean_target_nll": 0.8008051365613937,
+      "macro_mean_target_perplexity": 2.2273335144042674,
+      "runs": 4
+    },
+    "native_target_greedy": {
+      "macro_mean_target_nll": 0.5399535968899727,
+      "macro_mean_target_perplexity": 1.715927235977091,
+      "runs": 4
+    }
+  },
+  "target_model": {
+    "model_id": "Qwen/Qwen3-32B-FP8",
+    "revision": "aa55da1ecc13d006e8b8e4f54579b1ea8c3db2df"
+  }
+}

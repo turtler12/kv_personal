@@ -1,0 +1,103 @@
+{
+  "arms": {
+    "mapped_cache_approximate_speculative": {
+      "accepted_proposals": 753,
+      "bonus_tokens": 9,
+      "decode_compute_tps_median": 42.42290099901998,
+      "effective_request_tps_median": 28.458512447710376,
+      "native_32b_exact_runs": 0,
+      "native_8b_exact_runs": 9,
+      "proposal_acceptance": 0.9061371841155235,
+      "proposed_tokens": 831,
+      "run_count": 12,
+      "target_nll": 0.7696698755025864,
+      "target_perplexity": 2.159053379710925,
+      "total_latency_ms_median": 2248.8898705050815,
+      "ttft_ms_median": 1457.4243815732189,
+      "verifier_forward_calls": 27
+    },
+    "native_draft_greedy": {
+      "decode_compute_tps_median": 52.220873078644544,
+      "effective_request_tps_median": 41.586272693621936,
+      "native_32b_exact_runs": 0,
+      "run_count": 12,
+      "target_nll": 0.8008051365613937,
+      "target_perplexity": 2.2273335144042674,
+      "total_latency_ms_median": 1538.96943750442,
+      "ttft_ms_median": 313.1987720262259
+    },
+    "native_target_greedy": {
+      "decode_compute_tps_median": 14.910795220611085,
+      "effective_request_tps_median": 10.442091518212123,
+      "native_32b_exact_runs": 12,
+      "run_count": 12,
+      "target_nll": 0.5399535968899727,
+      "target_perplexity": 1.715927235977091,
+      "total_latency_ms_median": 6129.040858038934,
+      "ttft_ms_median": 1835.667111503426
+    }
+  },
+  "headline": {
+    "decode_tps_ratio_vs_native_8b": 0.8123744108056402,
+    "effective_tps_speedup_vs_native_32b": 2.7253651625323996,
+    "target_nll_reduction_vs_native_8b": 0.03887994674022721,
+    "total_latency_reduction_vs_native_32b": 0.6330763780836268,
+    "ttft_reduction_vs_native_32b": 0.2060519184333064
+  },
+  "inputs": {
+    "target_nll": {
+      "path": "rank2t100-target-nll.json",
+      "sha256": "52f8a01cf2cbb13af64118e960abd0e67888aedd8ee25b46354ea4d41d453523"
+    },
+    "timing": {
+      "path": "final-rank2t100-repair256-k32-4prompt-r3.json",
+      "sha256": "1888412c8a8d05b7ca31f0f092ff73c341f99be3c578dd08033d536040432582"
+    }
+  },
+  "limitations": [
+    "The timing set contains four 8K-token prompts and three repetitions per prompt.",
+    "Target NLL uses the four unique continuations from the single-repetition policy-selection run and is a model-relative proxy, not human evaluation.",
+    "The mapped verifier is approximate and is not authoritative native-32B decoding.",
+    "Two H100s are used by the mapped method versus one H100 for each native baseline."
+  ],
+  "max_new_tokens": 64,
+  "method": {
+    "decoding": "k=32, mapped/draft confidence ratio 100, draft-top-2 override guard, known-mismatch bypass, bonus commits",
+    "hardware": "2x NVIDIA H100 80GB",
+    "mapped_verifier": "Qwen/Qwen3-32B-FP8",
+    "mapping": "50/50 direct-plus-ridge KV with 256-token exact target suffix repair",
+    "source_and_draft": "Qwen/Qwen3-8B"
+  },
+  "metric_definitions": {
+    "decode_compute_tps": "generated tokens divided by post-initialization speculative decode work; includes the first verified block",
+    "effective_request_tps": "generated tokens divided by complete request wall time, including cache initialization",
+    "target_nll": "mean per-token NLL of saved free-running continuations under the pinned native 32B-FP8 target; lower is better",
+    "ttft": "wall time until the first k=32 proposal block is verified"
+  },
+  "per_prompt": [
+    {
+      "mapped_speed_ratio_vs_native_8b": 0.6852869540939229,
+      "mapped_speedup_vs_native_32b": 2.731721708182336,
+      "prompt_index": 0
+    },
+    {
+      "mapped_speed_ratio_vs_native_8b": 0.6879257948779888,
+      "mapped_speedup_vs_native_32b": 2.74384386596085,
+      "prompt_index": 1
+    },
+    {
+      "mapped_speed_ratio_vs_native_8b": 0.6817713522095562,
+      "mapped_speedup_vs_native_32b": 2.7149534888896767,
+      "prompt_index": 2
+    },
+    {
+      "mapped_speed_ratio_vs_native_8b": 0.5312157619060788,
+      "mapped_speedup_vs_native_32b": 2.1217441477616394,
+      "prompt_index": 3
+    }
+  ],
+  "prompt_count": 4,
+  "repetitions": 3,
+  "schema_version": "kv-transfer-high-tps-b1-summary/v1",
+  "status": "complete"
+}

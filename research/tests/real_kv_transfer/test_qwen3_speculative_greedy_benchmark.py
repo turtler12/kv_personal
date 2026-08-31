@@ -501,6 +501,29 @@ def test_adaptive_schedule_grows_after_fully_accepted_blocks() -> None:
     assert result.committed_tokens_per_verifier_call == pytest.approx(7 / 3)
 
 
+def test_backoff_schedule_starts_wide_then_recovers_after_rejection() -> None:
+    draft = SequenceBackend([1, 9, 3, 4, 5, 6, 7, 8])
+    target = SequenceBackend(list(range(1, 9)))
+
+    result = run_speculative_greedy(
+        draft=draft,
+        draft_state=draft.state(),
+        verifier=target,
+        verifier_state=target.state(),
+        max_new_tokens=7,
+        proposal_length=4,
+        proposal_schedule="backoff",
+        minimum_proposal_length=1,
+        clock=StepClock(),
+    )
+
+    assert result.token_ids == tuple(range(1, 8))
+    assert draft.proposal_widths == [4, 2, 3]
+    assert result.accepted_prefix_lengths == (1, 2, 3)
+    assert result.verifier_forward_calls == 3
+    assert result.correction_calls == 1
+
+
 def test_terminal_block_skips_unobservable_cache_synchronization() -> None:
     draft = SequenceBackend([1, 9, 3, 4, 5, 6])
     target = SequenceBackend([1, 2, 3, 4, 5, 6])
