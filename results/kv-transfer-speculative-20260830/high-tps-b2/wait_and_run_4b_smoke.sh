@@ -57,7 +57,9 @@ start_lease() {
   done
 }
 
+attempt=0
 while true; do
+  attempt=$((attempt + 1))
   gpu="$(compute_pids || printf 'query-failed')"
   if [[ -z "$gpu" ]] && start_lease; then
     printf '%s atomically leased both H100s; launching 4B-to-32B smoke with lease PID %s\n' \
@@ -67,7 +69,9 @@ while true; do
     "$CAMPAIGN/run_streak_confirmation.sh" >>"$LOG" 2>&1
     exit 0
   fi
-  printf '%s queued behind active CUDA owners; retrying cooperative lease\n' \
-    "$(date -u +%FT%TZ)" >>"$LOG"
-  sleep 2
+  if (( attempt == 1 || attempt % 120 == 0 )); then
+    printf '%s queued behind active CUDA owners; retrying cooperative lease\n' \
+      "$(date -u +%FT%TZ)" >>"$LOG"
+  fi
+  sleep 0.5
 done
