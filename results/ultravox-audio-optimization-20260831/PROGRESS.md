@@ -72,6 +72,8 @@ Direct 70B → 1B reached only 19/64. Manual 1B-draft/8B-verifier speculation ac
 - **07:12 UTC:** Detected a new unrelated Qwen scheduler launching PID 270941 on both GPUs after the audio sweep had entered a momentary zero-PID gap. Stopped only the two audio mapper processes and their driver before accepting any contended measurements; preserved their logs under `failed-contention-0712`. The Qwen job was not interrupted. Strengthened the queue to wait for both zero compute PIDs and termination of long-lived external `bash -s` schedulers before relaunching.
 - **07:14 UTC:** Added a fail-closed promotion summarizer. It rejects incomplete or degenerate 64-row outputs, requires 70B → 8B to beat 56/64 or tie with lower teacher KL, and requires 8B → 1B to beat 22/64. It cannot open the prospective final. The combined promotion and residual suite passes 21/21 tests and Ruff. Synchronized and smoke-tested it remotely, then relaunched the still-waiting driver as PID 272314.
 - **07:15 UTC:** Added the deterministic prospective-sample materializer. It reads only Parquet metadata, applies the exact precommitted SHA256 ordering, fails closed if a subset is too small, and explicitly records that row content remains unopened. It will not run until development candidates are selected. The overnight safeguard suite now passes 25/25 tests plus Ruff.
+- **07:22 UTC:** The local ten-minute monitor reached its timeout, but the durable remote driver remained healthy and queued. Unrelated scheduler PID 273115 and its changing two-GPU children still own the H100s; they remain untouched.
+- **07:23 UTC:** Corrected a pre-GPU compatibility failure seen in the discarded 07:12 ridge attempts: pinned AutoAWQ 0.2.9 imports the removed Transformers name `PytorchGELUTanh`. The ridge evaluator now installs the same fail-closed alias already validated by the residual path before loading remote Ultravox code. Twenty focused campaign tests and Ruff pass. Commit `02ba616`; deployed remote SHA256 `2dea79cb99aa440e5f21fdb66343d9f4756babc6c3095644b26ea57d3b6168d5`. Driver PID 272314 is still safely waiting, so no candidate was run with the broken loader.
 
 ## Current lessons
 
@@ -84,7 +86,7 @@ Direct 70B → 1B reached only 19/64. Manual 1B-draft/8B-verifier speculation ac
 
 ## Next experiments
 
-1. Launch the durable queue behind PID 267493 and capture the frozen teacher trajectories when both H100s are free.
+1. Let durable driver PID 272314 claim both H100s only after the unrelated scheduler and all compute children have exited, then run the NF4 mapper screen and frozen teacher capture.
 2. Compare the two NF4-aware teacher-KL residuals against the exact 56/64 ridge baseline, including stability and KL, not cache MSE alone.
 3. Compare rank-8 and rank-32 8B → 1B residuals against 17/64 native 1B and 22/64 ridge.
 4. Freeze the winners, materialize the deterministic prospective sample IDs, and open the nightly final once.
