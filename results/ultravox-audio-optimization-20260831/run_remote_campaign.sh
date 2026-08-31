@@ -6,6 +6,8 @@ RUN="$ROOT/overnight-audio-20260831"
 REPO="$HOME/kv_cache"
 PY="$REPO/research/kv-transfer/.venv/bin/python"
 LOG="$RUN/driver.log"
+LEASE_HELPER="$RUN/gpu_dual_lease.py"
+LEASE_READY="$RUN/.gpu-lease.ready"
 mkdir -p "$RUN"
 exec > >(tee -a "$LOG") 2>&1
 
@@ -14,11 +16,17 @@ if ! mkdir "$RUN/.driver.lock" 2>/dev/null; then
   exit 73
 fi
 GUARD_PID=""
+LEASE_PID=""
 cleanup() {
   if [[ -n "$GUARD_PID" ]]; then
     kill "$GUARD_PID" 2>/dev/null || true
     wait "$GUARD_PID" 2>/dev/null || true
   fi
+  if [[ -n "$LEASE_PID" ]]; then
+    kill "$LEASE_PID" 2>/dev/null || true
+    wait "$LEASE_PID" 2>/dev/null || true
+  fi
+  rm -f "$LEASE_READY"
   rmdir "$RUN/.driver.lock" 2>/dev/null || true
 }
 trap cleanup EXIT
@@ -28,62 +36,177 @@ progress() {
 }
 
 compute_pids() {
-  nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null \
-    | tr -d ' ' | sed '/^$/d' | sort -u
+  local output
+  output="$(nvidia-smi --query-compute-apps=pid --format=csv,noheader,nounits 2>/dev/null)" \
+    || return 1
+  printf '%s\n' "$output" | tr -d ' ' | sed '/^$/d' | sort -u
 }
 
 external_scheduler_pids() {
   # Long-lived `ssh host 'bash -s'` schedulers can launch a new GPU process
   # during a momentary zero-PID gap. Wait for the scheduler itself to finish.
-  pgrep -f '^bash -s$' 2>/dev/null | sort -u || true
+  local output status
+  set +e
+  output="$(pgrep -f '^bash -s$' 2>/dev/null)"
+  status=$?
+  set -e
+  if (( status == 1 )); then
+    return 0
+  fi
+  (( status == 0 )) || return "$status"
+  printf '%s\n' "$output" | sed '/^$/d' | sort -u
 }
 
-wait_for_exclusive_gpus() {
+record_contention() {
+  local reason="$1"
+  ( set -o noclobber
+    printf '%s %s\n' "$(date -u +%FT%TZ)" "$reason" > "$RUN/.contention-abort"
+  ) 2>/dev/null || true
+}
+
+wait_for_initial_idle() {
+  progress "waiting to atomically lease both H100s after a genuine idle snapshot"
+  while true; do
+    local compute schedulers
+    if ! compute="$(compute_pids)"; then
+      echo "$(date -u +%FT%TZ) nvidia-smi ownership query failed; treating GPUs as busy" >&2
+    elif ! schedulers="$(external_scheduler_pids)"; then
+      echo "$(date -u +%FT%TZ) scheduler ownership query failed; treating GPUs as busy" >&2
+    elif [[ -z "$compute" && -z "$schedulers" ]]; then
+      echo "$(date -u +%FT%TZ) zero compute PIDs and zero remote schedulers observed"
+      return 0
+    else
+      echo "$(date -u +%FT%TZ) queued behind compute PIDs: $(tr '\n' ' ' <<< "$compute"); schedulers: $(tr '\n' ' ' <<< "$schedulers")"
+      nvidia-smi --query-gpu=index,memory.free,memory.used --format=csv,noheader || true
+    fi
+    sleep 30
+  done
+}
+
+start_gpu_lease() {
+  local owner_pgid startup_deadline
+  [[ -r "$LEASE_HELPER" ]] || {
+    echo "Missing GPU lease helper: $LEASE_HELPER" >&2
+    return 70
+  }
+  owner_pgid="$(ps -o pgid= -p "$$" | tr -d ' ')"
+  [[ -n "$owner_pgid" ]] || {
+    echo "Cannot determine audio driver PGID" >&2
+    return 70
+  }
+  rm -f "$LEASE_READY"
+  "$PY" "$LEASE_HELPER" \
+    --devices 0,1 \
+    --ready-file "$LEASE_READY" \
+    --contention-marker "$RUN/.contention-abort" \
+    --expected-pgid "$owner_pgid" \
+    --expected-parent-pid "$$" \
+    --poll-seconds 1 &
+  LEASE_PID=$!
+  startup_deadline=$((SECONDS + 30))
+  while [[ ! -s "$LEASE_READY" ]]; do
+    if ! kill -0 "$LEASE_PID" 2>/dev/null; then
+      set +e
+      wait "$LEASE_PID"
+      local status=$?
+      set -e
+      LEASE_PID=""
+      echo "GPU lease failed before atomic readiness (exit $status)" >&2
+      return "$status"
+    fi
+    if (( SECONDS >= startup_deadline )); then
+      echo "GPU lease did not become ready within 30 seconds" >&2
+      kill "$LEASE_PID" 2>/dev/null || true
+      wait "$LEASE_PID" 2>/dev/null || true
+      LEASE_PID=""
+      return 70
+    fi
+    sleep 0.1
+  done
+  kill -0 "$LEASE_PID" 2>/dev/null || {
+    echo "GPU lease exited while publishing readiness" >&2
+    return 70
+  }
+  progress "one-byte CUDA lease is visible on both H100s in audio PGID $owner_pgid"
+}
+
+validate_leased_quiet_window() {
   local quiet_checks=0
   local required_quiet_checks=4
 
-  progress "waiting for a sustained exclusive-access window on both H100s"
+  progress "validating the leased exclusive window for the required 90 seconds"
   while (( quiet_checks < required_quiet_checks )); do
-    local compute schedulers
-    compute="$(compute_pids)"
-    schedulers="$(external_scheduler_pids)"
-    if [[ -z "$compute" && -z "$schedulers" ]]; then
-      quiet_checks=$((quiet_checks + 1))
-      echo "$(date -u +%FT%TZ) exclusive-access quiet check ${quiet_checks}/${required_quiet_checks}"
-    else
-      quiet_checks=0
-      echo "$(date -u +%FT%TZ) queued behind compute PIDs: $(tr '\n' ' ' <<< "$compute"); schedulers: $(tr '\n' ' ' <<< "$schedulers")"
-      nvidia-smi --query-gpu=index,memory.free,memory.used --format=csv,noheader
-    fi
+    kill -0 "$LEASE_PID" 2>/dev/null || {
+      record_contention "gpu_lease_exited_during_quiet_validation lease_pid=$LEASE_PID"
+      return 75
+    }
+    [[ -s "$LEASE_READY" ]] || {
+      record_contention "gpu_lease_readiness_lost_during_quiet_validation lease_pid=$LEASE_PID"
+      return 75
+    }
+    # The one-second lease witness and three-second outer guard independently
+    # fail closed on foreign compute, schedulers, and ownership-query failures.
+    quiet_checks=$((quiet_checks + 1))
+    echo "$(date -u +%FT%TZ) leased exclusive-access quiet check ${quiet_checks}/${required_quiet_checks}"
     (( quiet_checks == required_quiet_checks )) || sleep 30
   done
-  progress "exclusive H100 window confirmed after four consecutive quiet checks"
+  progress "leased exclusive H100 window confirmed after four checks spanning 90 seconds"
 }
 
 guard_exclusive_window() {
   local owner_pgid
   owner_pgid="$(ps -o pgid= -p "$$" | tr -d ' ')"
   while true; do
-    local pid process_pgid
+    local compute pid process_pgid schedulers
+    if ! kill -0 "$LEASE_PID" 2>/dev/null || [[ ! -s "$LEASE_READY" ]]; then
+      echo "$(date -u +%FT%TZ) dual-GPU lease disappeared; terminating only audio PGID $owner_pgid" >&2
+      record_contention "gpu_lease_lost lease_pid=$LEASE_PID audio_pgid=$owner_pgid"
+      kill -TERM -- "-$owner_pgid"
+      return
+    fi
+    if ! compute="$(compute_pids)"; then
+      echo "$(date -u +%FT%TZ) compute ownership query failed; terminating only audio PGID $owner_pgid" >&2
+      record_contention "compute_ownership_query_failed audio_pgid=$owner_pgid"
+      kill -TERM -- "-$owner_pgid"
+      return
+    fi
     while read -r pid; do
       [[ -n "$pid" ]] || continue
       process_pgid="$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ' || true)"
-      if [[ -n "$process_pgid" && "$process_pgid" != "$owner_pgid" ]]; then
-        echo "$(date -u +%FT%TZ) foreign compute PID $pid entered during audio campaign; terminating only audio PGID $owner_pgid" >&2
-        printf '%s foreign_compute_pid=%s audio_pgid=%s\n' \
-          "$(date -u +%FT%TZ)" "$pid" "$owner_pgid" \
-          > "$RUN/.contention-abort"
+      if [[ -z "$process_pgid" ]]; then
+        echo "$(date -u +%FT%TZ) compute PID $pid disappeared during PGID lookup; terminating only audio PGID $owner_pgid" >&2
+        record_contention "compute_pid_disappeared_during_pgid_lookup=$pid audio_pgid=$owner_pgid"
         kill -TERM -- "-$owner_pgid"
         return
       fi
-    done < <(compute_pids)
+      if [[ "$process_pgid" != "$owner_pgid" ]]; then
+        echo "$(date -u +%FT%TZ) foreign compute PID $pid entered during audio campaign; terminating only audio PGID $owner_pgid" >&2
+        record_contention "foreign_compute_pid=$pid audio_pgid=$owner_pgid"
+        kill -TERM -- "-$owner_pgid"
+        return
+      fi
+    done <<< "$compute"
+    if ! schedulers="$(external_scheduler_pids)"; then
+      echo "$(date -u +%FT%TZ) scheduler ownership query failed; terminating only audio PGID $owner_pgid" >&2
+      record_contention "scheduler_ownership_query_failed audio_pgid=$owner_pgid"
+      kill -TERM -- "-$owner_pgid"
+      return
+    fi
+    if [[ -n "$schedulers" ]]; then
+      echo "$(date -u +%FT%TZ) external schedulers entered during audio campaign: $(tr '\n' ' ' <<< "$schedulers"); terminating only audio PGID $owner_pgid" >&2
+      record_contention "external_scheduler_pids=$(tr '\n' ',' <<< "$schedulers") audio_pgid=$owner_pgid"
+      kill -TERM -- "-$owner_pgid"
+      return
+    fi
     sleep 3
   done
 }
 
-wait_for_exclusive_gpus
+wait_for_initial_idle
+start_gpu_lease
 guard_exclusive_window &
 GUARD_PID=$!
+validate_leased_quiet_window
 
 cd "$REPO/research/kv-transfer"
 export PYTHONPATH="$REPO/research"
@@ -94,6 +217,7 @@ export PYTHONPATH="$REPO/research"
     "$REPO/research/router/research/real_kv_transfer/ultravox_residual.py" \
     "$REPO/research/kv-transfer/ultravox_audio/train_ultravox_8b_to_1b_residual.py" \
     "$REPO/research/kv-transfer/ultravox_audio/summarize_overnight_results.py" \
+    "$LEASE_HELPER" \
     "$ROOT/ridge-arms-nf4/normalized-k2-ridge-10-train0-319-eval320-383.safetensors" \
     "$ROOT/8b-to-1b-ridge-arms/normalized-k4-ridge-10-train0-319-eval320-383.safetensors"
   nvidia-smi --query-gpu=index,name,uuid,memory.total,driver_version --format=csv

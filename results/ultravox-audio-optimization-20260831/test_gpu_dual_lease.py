@@ -1,0 +1,189 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+
+HERE = Path(__file__).resolve().parent
+HELPER_PATH = HERE / "gpu_dual_lease.py"
+DRIVER_PATH = HERE / "run_remote_campaign.sh"
+SUPERVISOR_PATH = HERE / "supervise_remote_campaign.sh"
+SPEC = importlib.util.spec_from_file_location("gpu_dual_lease", HELPER_PATH)
+assert SPEC and SPEC.loader
+lease_module = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = lease_module
+SPEC.loader.exec_module(lease_module)
+
+
+class FakeCudaDriver:
+    def __init__(self, fail_on: int | None = None) -> None:
+        self.fail_on = fail_on
+        self.events: list[object] = []
+
+    def initialize(self) -> None:
+        self.events.append("initialize")
+
+    def acquire_one_byte(self, ordinal: int) -> tuple[int, int, int]:
+        self.events.append(("acquire", ordinal, 1))
+        if ordinal == self.fail_on:
+            raise lease_module.LeaseError("synthetic acquisition failure")
+        return (ordinal, 1000 + ordinal, 2000 + ordinal)
+
+    def release(self, lease: tuple[int, int, int]) -> None:
+        self.events.append(("release", lease[0]))
+
+
+class LeaseHelperTests(unittest.TestCase):
+    def test_parses_gpu_and_compute_inventory(self) -> None:
+        inventory = lease_module.parse_gpu_inventory("0, GPU-a\n1, GPU-b\n")
+        compute = lease_module.parse_compute_apps("GPU-a, 17\nGPU-b, 17\n")
+        snapshot = lease_module.OwnershipSnapshot(inventory, compute, ())
+        self.assertEqual(snapshot.lease_devices(17), frozenset({0, 1}))
+
+    def test_malformed_or_empty_inventory_fails_closed(self) -> None:
+        with self.assertRaises(lease_module.LeaseViolation):
+            lease_module.parse_gpu_inventory("")
+        with self.assertRaises(lease_module.LeaseViolation):
+            lease_module.parse_compute_apps("GPU-a, not-a-pid\n")
+
+    def test_foreign_process_is_rejected_but_same_pgid_is_owned(self) -> None:
+        snapshot = lease_module.OwnershipSnapshot(
+            {0: "GPU-a", 1: "GPU-b"},
+            (("GPU-a", 17), ("GPU-b", 17), ("GPU-a", 23)),
+            (),
+        )
+        with mock.patch.object(os, "getpgid", side_effect=lambda pid: {17: 5, 23: 6}[pid]):
+            self.assertEqual(snapshot.foreign_compute_pids(5), (23,))
+            with self.assertRaisesRegex(lease_module.LeaseViolation, "foreign compute"):
+                lease_module.validate_snapshot(
+                    snapshot,
+                    devices=(0, 1),
+                    owner_pgid=5,
+                    lease_pid=17,
+                    require_lease=True,
+                )
+
+    def test_disappearing_compute_pid_fails_closed(self) -> None:
+        snapshot = lease_module.OwnershipSnapshot(
+            {0: "GPU-a", 1: "GPU-b"}, (("GPU-a", 23),), ()
+        )
+        with mock.patch.object(os, "getpgid", side_effect=ProcessLookupError):
+            with self.assertRaisesRegex(lease_module.LeaseViolation, "disappeared"):
+                snapshot.foreign_compute_pids(5)
+
+    def test_scheduler_and_incomplete_two_gpu_lease_are_rejected(self) -> None:
+        scheduler = lease_module.OwnershipSnapshot({0: "a", 1: "b"}, (), (41,))
+        with self.assertRaisesRegex(lease_module.LeaseViolation, "schedulers"):
+            lease_module.validate_snapshot(
+                scheduler,
+                devices=(0, 1),
+                owner_pgid=5,
+                lease_pid=17,
+                require_lease=False,
+            )
+        incomplete = lease_module.OwnershipSnapshot({0: "a", 1: "b"}, (("a", 17),), ())
+        with mock.patch.object(os, "getpgid", return_value=5):
+            with self.assertRaisesRegex(lease_module.LeaseViolation, "covers GPUs"):
+                lease_module.validate_snapshot(
+                    incomplete,
+                    devices=(0, 1),
+                    owner_pgid=5,
+                    lease_pid=17,
+                    require_lease=True,
+                )
+
+    def test_dual_lease_allocates_one_byte_and_cleans_up_in_reverse(self) -> None:
+        driver = FakeCudaDriver()
+        lease = lease_module.DualGpuLease(driver, (0, 1))
+        checks: list[str] = []
+        lease.acquire(lambda: checks.append("checked"))
+        lease.close()
+        self.assertEqual(checks, ["checked", "checked"])
+        self.assertEqual(
+            driver.events,
+            [
+                "initialize",
+                ("acquire", 0, 1),
+                ("acquire", 1, 1),
+                ("release", 1),
+                ("release", 0),
+            ],
+        )
+
+    def test_partial_acquisition_is_cleaned_before_error_escapes(self) -> None:
+        driver = FakeCudaDriver(fail_on=1)
+        lease = lease_module.DualGpuLease(driver, (0, 1))
+        with self.assertRaises(lease_module.LeaseError):
+            lease.acquire(lambda: None)
+        self.assertIn(("release", 0), driver.events)
+        self.assertEqual(lease.leases, [])
+
+    def test_ready_publication_is_atomic_json(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / ".ready"
+            lease_module.atomic_write_json(path, {"pid": 17, "devices": [0, 1]})
+            self.assertEqual(json.loads(path.read_text()), {"pid": 17, "devices": [0, 1]})
+            self.assertEqual(list(path.parent.glob(f".{path.name}.*")), [])
+
+    def test_contention_marker_never_overwrites_first_witness(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / ".contention-abort"
+            lease_module.write_contention_marker(path, "first", 9)
+            lease_module.write_contention_marker(path, "second", 9)
+            self.assertIn("first", path.read_text())
+            self.assertNotIn("second", path.read_text())
+
+
+class CampaignStaticSafetyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.driver = DRIVER_PATH.read_text()
+        cls.supervisor = SUPERVISOR_PATH.read_text()
+        cls.helper = HELPER_PATH.read_text()
+
+    def test_shell_scripts_parse_without_execution(self) -> None:
+        for script in (DRIVER_PATH, SUPERVISOR_PATH):
+            subprocess.run(["bash", "-n", str(script)], check=True)
+
+    def test_lease_precedes_guard_and_full_ninety_second_validation(self) -> None:
+        start = self.driver.index("\nstart_gpu_lease\n")
+        guard = self.driver.index("\nguard_exclusive_window &\n")
+        validate = self.driver.index("\nvalidate_leased_quiet_window\n")
+        campaign = self.driver.index('\ncd "$REPO/research/kv-transfer"\n')
+        self.assertLess(start, guard)
+        self.assertLess(guard, validate)
+        self.assertLess(validate, campaign)
+        self.assertIn("local required_quiet_checks=4", self.driver)
+        self.assertIn("|| sleep 30", self.driver)
+
+    def test_cleanup_and_guards_include_lease_without_foreign_kills(self) -> None:
+        self.assertIn('kill "$LEASE_PID"', self.driver)
+        self.assertIn('wait "$LEASE_PID"', self.driver)
+        self.assertIn('rm -f "$LEASE_READY"', self.driver)
+        self.assertIn('process_pgid" != "$owner_pgid"', self.driver)
+        self.assertIn("compute_pid_disappeared_during_pgid_lookup", self.driver)
+        self.assertIn('kill -TERM -- "-$owner_pgid"', self.driver)
+        self.assertNotIn('kill "$pid"', self.driver)
+        self.assertNotIn('kill -9', self.driver.lower())
+
+    def test_supervisor_preserves_separate_audio_process_group(self) -> None:
+        self.assertIn('setsid bash "$DRIVER" &', self.supervisor)
+        self.assertIn('kill -TERM -- "-$child_pgid"', self.supervisor)
+        self.assertNotIn("pkill", self.supervisor)
+
+    def test_helper_stays_minimal_and_does_not_import_model_runtimes(self) -> None:
+        self.assertIn("cuMemAlloc", self.helper)
+        self.assertIn("allocation), 1", self.helper)
+        for forbidden in ("import torch", "import transformers", "import numpy"):
+            self.assertNotIn(forbidden, self.helper)
+
+
+if __name__ == "__main__":
+    unittest.main()
