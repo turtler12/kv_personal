@@ -60,9 +60,12 @@ lifecycle boundary, after confirming no audio driver owns `.driver.lock`:
    `$HOME/ultravox_campaign/overnight-audio-20260831/gpu_dual_lease.py`.
 3. Keep `LEASE_HELPER="$RUN/gpu_dual_lease.py"`. Do not point it at a mutable
    checkout path.
-4. `supervise_remote_campaign.sh` needs no logic change. It already gives each
-   attempt a separate process group and quarantines only attempts carrying
-   `.contention-abort`.
+4. `supervise_remote_campaign.sh` gives each attempt a separate `setsid`
+   process group and quarantines only attempts carrying `.contention-abort`.
+   Before quarantine or retry it retains that PGID, sends SIGTERM, waits up to
+   five seconds, then sends SIGKILL only to surviving members of the same
+   audio-owned group. This closes the observed case where a CPU-side 70B loader
+   outlived the driver shell after the guard's first SIGTERM.
 5. Before replacing the queued audio attempt, run CPU-only checks against the
    merged files:
 

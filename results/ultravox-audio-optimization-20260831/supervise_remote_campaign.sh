@@ -5,6 +5,31 @@ RUN="$HOME/ultravox_campaign/overnight-audio-20260831"
 DRIVER="$RUN/run_remote_campaign.sh"
 SUPERVISOR_LOCK="$RUN/.supervisor.lock"
 CHILD_PID=""
+CHILD_PGID=""
+
+terminate_child_group() {
+  local attempt
+  [[ -n "$CHILD_PGID" ]] || return 0
+  if ! pgrep -g "$CHILD_PGID" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  # The driver owns a dedicated setsid process group, so this can never target
+  # an unrelated GPU job. A model loader may outlive the shell that received
+  # the guard's first SIGTERM; drain the whole group before quarantine/retry.
+  kill -TERM -- "-$CHILD_PGID" 2>/dev/null || true
+  for attempt in {1..50}; do
+    pgrep -g "$CHILD_PGID" >/dev/null 2>&1 || return 0
+    sleep 0.1
+  done
+  kill -KILL -- "-$CHILD_PGID" 2>/dev/null || true
+  for attempt in {1..50}; do
+    pgrep -g "$CHILD_PGID" >/dev/null 2>&1 || return 0
+    sleep 0.1
+  done
+  echo "Audio process group $CHILD_PGID did not drain after SIGKILL" >&2
+  return 1
+}
 
 if ! mkdir "$SUPERVISOR_LOCK" 2>/dev/null; then
   echo "A campaign supervisor already owns $SUPERVISOR_LOCK" >&2
@@ -12,9 +37,10 @@ if ! mkdir "$SUPERVISOR_LOCK" 2>/dev/null; then
 fi
 
 cleanup() {
-  if [[ -n "$CHILD_PID" ]] && kill -0 "$CHILD_PID" 2>/dev/null; then
-    child_pgid="$(ps -o pgid= -p "$CHILD_PID" | tr -d ' ')"
-    kill -TERM -- "-$child_pgid" 2>/dev/null || true
+  if [[ -n "$CHILD_PGID" ]]; then
+    terminate_child_group || true
+  fi
+  if [[ -n "$CHILD_PID" ]]; then
     wait "$CHILD_PID" 2>/dev/null || true
   fi
   rmdir "$SUPERVISOR_LOCK" 2>/dev/null || true
@@ -62,12 +88,15 @@ while [[ ! -f "$RUN/selection-summary.json" ]]; do
     | tee -a "$RUN/supervisor.log"
   setsid bash "$DRIVER" &
   CHILD_PID=$!
+  CHILD_PGID=$CHILD_PID
   echo "$CHILD_PID" > "$RUN/driver.pid"
   set +e
   wait "$CHILD_PID"
   status=$?
   set -e
+  terminate_child_group
   CHILD_PID=""
+  CHILD_PGID=""
 
   if [[ -f "$RUN/selection-summary.json" ]]; then
     echo "$(date -u +%FT%TZ) audio campaign completed" \

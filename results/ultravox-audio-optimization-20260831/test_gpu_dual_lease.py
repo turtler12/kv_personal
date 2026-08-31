@@ -175,8 +175,73 @@ class CampaignStaticSafetyTests(unittest.TestCase):
 
     def test_supervisor_preserves_separate_audio_process_group(self) -> None:
         self.assertIn('setsid bash "$DRIVER" &', self.supervisor)
-        self.assertIn('kill -TERM -- "-$child_pgid"', self.supervisor)
+        self.assertIn('CHILD_PGID=$CHILD_PID', self.supervisor)
+        self.assertIn('kill -TERM -- "-$CHILD_PGID"', self.supervisor)
+        self.assertIn('kill -KILL -- "-$CHILD_PGID"', self.supervisor)
+        self.assertIn('pgrep -g "$CHILD_PGID"', self.supervisor)
+        self.assertLess(
+            self.supervisor.index("  terminate_child_group\n", self.supervisor.index('wait "$CHILD_PID"')),
+            self.supervisor.index('  if [[ -f "$RUN/.contention-abort" ]]'),
+        )
         self.assertNotIn("pkill", self.supervisor)
+
+    def test_supervisor_drains_term_ignoring_child_before_retry(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            home = Path(temp_dir)
+            run = home / "ultravox_campaign" / "overnight-audio-20260831"
+            run.mkdir(parents=True)
+            driver = run / "run_remote_campaign.sh"
+            driver.write_text(
+                "\n".join(
+                    (
+                        "#!/usr/bin/env bash",
+                        "set -eu",
+                        f'RUN="{run}"',
+                        'touch "$RUN/driver.log"',
+                        'if [[ ! -f "$RUN/first-attempt" ]]; then',
+                        '  touch "$RUN/first-attempt"',
+                        f"  {sys.executable} -c 'import signal,time; signal.signal(signal.SIGHUP, signal.SIG_IGN); signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(60)' &",
+                        '  echo $! > "$RUN/orphan.pid"',
+                        "  sleep 0.2",
+                        '  echo simulated_contention > "$RUN/.contention-abort"',
+                        "  exit 143",
+                        "fi",
+                        'echo "{}" > "$RUN/selection-summary.json"',
+                    )
+                )
+                + "\n"
+            )
+            driver.chmod(0o755)
+            bin_dir = home / "bin"
+            bin_dir.mkdir()
+            setsid = bin_dir / "setsid"
+            setsid.write_text(
+                f"#!{sys.executable}\n"
+                "import os, sys\n"
+                "os.setsid()\n"
+                "os.execvp(sys.argv[1], sys.argv[1:])\n"
+            )
+            setsid.chmod(0o755)
+            environment = os.environ.copy()
+            environment["HOME"] = str(home)
+            environment["PATH"] = f"{bin_dir}:{environment['PATH']}"
+
+            result = subprocess.run(
+                ["bash", str(SUPERVISOR_PATH)],
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=25,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            orphan_pid = int((run / "orphan.pid").read_text())
+            with self.assertRaises(ProcessLookupError):
+                os.kill(orphan_pid, 0)
+            self.assertTrue((run / "selection-summary.json").is_file())
+            quarantines = tuple(run.glob("failed-contention-*"))
+            self.assertEqual(len(quarantines), 1)
+            self.assertTrue((quarantines[0] / "contention-abort.txt").is_file())
 
     def test_helper_stays_minimal_and_does_not_import_model_runtimes(self) -> None:
         self.assertIn("cuMemAlloc", self.helper)
