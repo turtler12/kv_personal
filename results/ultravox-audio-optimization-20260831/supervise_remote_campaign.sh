@@ -48,6 +48,10 @@ quarantine_attempt() {
   done
   mv "$RUN/.contention-abort" "$destination/contention-abort.txt"
   cp "$RUN/driver.log" "$destination/driver.log.snapshot"
+  # The child is already reaped, so any remaining driver lock is stale. Bash
+  # normally runs the child's EXIT cleanup on SIGTERM, but remove it here too
+  # so a signal timing edge cannot turn a safe retry into a false lock failure.
+  rmdir "$RUN/.driver.lock" 2>/dev/null || true
   echo "$(date -u +%FT%TZ) quarantined contended attempt at $destination" \
     | tee -a "$RUN/supervisor.log"
 }
