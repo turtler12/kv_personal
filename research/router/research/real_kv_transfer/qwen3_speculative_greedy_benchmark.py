@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import platform
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -1521,6 +1522,38 @@ def _prompt_hash(prompt: str) -> str:
     return hashlib.sha256(prompt.encode("utf-8")).hexdigest()
 
 
+def _device_identity(torch: Any, configured_device: str) -> dict[str, Any]:
+    """Describe a configured device without requiring CUDA to be usable."""
+
+    identity: dict[str, Any] = {"configured_device": str(configured_device)}
+    try:
+        device = torch.device(configured_device)
+    except (RuntimeError, TypeError, ValueError):
+        identity["available"] = False
+        return identity
+    identity["type"] = device.type
+    if device.type != "cuda":
+        identity["available"] = True
+        return identity
+    try:
+        index = device.index if device.index is not None else torch.cuda.current_device()
+        if not torch.cuda.is_available() or index >= torch.cuda.device_count():
+            identity["available"] = False
+            return identity
+        properties = torch.cuda.get_device_properties(index)
+        identity.update(
+            {
+                "available": True,
+                "index": index,
+                "name": torch.cuda.get_device_name(index),
+                "total_memory_bytes": properties.total_memory,
+            }
+        )
+    except (AssertionError, RuntimeError, TypeError, ValueError):
+        identity["available"] = False
+    return identity
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     """Load pinned models lazily and execute the selected arms on each prompt."""
 
@@ -1858,6 +1891,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "status": "complete",
         "arms": list(selected_arms),
         "config": str(args.config),
+        "config_sha256": sha256_file(args.config),
+        "prompts_file_sha256": (
+            sha256_file(args.prompts_file) if args.prompts_file is not None else None
+        ),
+        "benchmark_source_sha256": sha256_file(Path(__file__)),
+        "code_revision": os.environ.get("JCODE_CODE_REVISION"),
         "mapper": str(args.mapper),
         "mapper_sha256": sha256_file(args.mapper),
         "draft_model": {
@@ -1897,11 +1936,16 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "repair_suffix_tokens": args.repair_suffix_tokens,
         "max_new_tokens": args.max_new_tokens,
         "prompt_count": len(prompts),
+        "warmups": args.warmups,
         "repetitions": args.repetitions,
         "environment": {
             "python": platform.python_version(),
             "platform": platform.platform(),
             "torch": torch.__version__,
+            "devices": {
+                "draft": _device_identity(torch, args.draft_device),
+                "target": _device_identity(torch, args.target_device),
+            },
         },
         "results": rows,
     }

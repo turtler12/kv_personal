@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from pathlib import Path
 from threading import Barrier
 from types import SimpleNamespace
@@ -1380,14 +1381,24 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_propagates_mode(
 ) -> None:
     mapper_path = tmp_path / "mapper.safetensors"
     mapper_path.write_bytes(b"mapper")
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("source: test\n")
+    prompts_path = tmp_path / "prompts.txt"
+    prompts_path.write_text("hello\n")
     args = parse_args(
         [
+            "--config",
+            str(config_path),
+            "--draft-device",
+            "cpu:0",
+            "--target-device",
+            "cpu:1",
             "--mapper",
             str(mapper_path),
             "--output",
             str(tmp_path / "result.json"),
-            "--prompt",
-            "hello",
+            "--prompts-file",
+            str(prompts_path),
             "--arms",
             "mapped_cache_approximate_speculative",
             *extra_args,
@@ -1460,6 +1471,7 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_propagates_mode(
     monkeypatch.setattr(benchmark, "_tokenize", lambda *_, **__: torch.tensor([[1, 2]]))
     monkeypatch.setattr(benchmark, "_mapped_states", fake_mapped_states)
     monkeypatch.setattr(benchmark, "run_speculative_greedy", fake_speculative)
+    monkeypatch.setenv("JCODE_CODE_REVISION", "test-revision")
 
     payload = benchmark.run(args)
 
@@ -1477,6 +1489,29 @@ def test_run_approximate_arm_alone_skips_other_arm_compute_and_propagates_mode(
     assert payload["results"][0]["proposal_growth_promotions"] == 0
     assert payload["results"][0]["proposal_growth_streak_resets"] == 0
     assert payload["results"][0]["maximum_proposal_growth_full_streak"] == 0
+    assert payload["config_sha256"] == hashlib.sha256(config_path.read_bytes()).hexdigest()
+    assert payload["prompts_file_sha256"] == hashlib.sha256(
+        prompts_path.read_bytes()
+    ).hexdigest()
+    assert payload["benchmark_source_sha256"] == benchmark.sha256_file(
+        Path(benchmark.__file__)
+    )
+    assert payload["code_revision"] == "test-revision"
+    assert payload["warmups"] == 1
+    assert payload["environment"]["devices"] == {
+        "draft": {"configured_device": "cpu:0", "type": "cpu", "available": True},
+        "target": {"configured_device": "cpu:1", "type": "cpu", "available": True},
+    }
+
+
+def test_device_identity_cuda_is_safe_when_cuda_is_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+
+    assert benchmark._device_identity(torch, "cuda:7") == {
+        "configured_device": "cuda:7",
+        "type": "cuda",
+        "available": False,
+    }
 
 
 def test_parse_args_rejects_nonpositive_proposal_length(tmp_path: Path) -> None:
