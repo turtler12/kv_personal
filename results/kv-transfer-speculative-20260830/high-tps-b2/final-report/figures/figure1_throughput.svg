@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="900" height="520" fill="white"/>
+<title>BF16 confirmation: end-to-end throughput</title>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.title{font-size:20px;font-weight:bold}.axis{font-size:14px}.label{font-size:15px}.value{font-size:14px;font-weight:bold}.grid{stroke:#d8d8d8;stroke-width:1}.base{stroke:#222;stroke-width:1.5}</style>
+<text x="450" y="32" text-anchor="middle" class="title">BF16 confirmation: end-to-end throughput</text>
+<text x="18" y="260" text-anchor="middle" class="axis" transform="rotate(-90 18 260)">Effective tokens/s</text>
+<line x1="95" y1="440.0" x2="855" y2="440.0" class="grid"/>
+<text x="85" y="445.0" text-anchor="end" class="axis">0.0</text>
+<line x1="95" y1="365.0" x2="855" y2="365.0" class="grid"/>
+<text x="85" y="370.0" text-anchor="end" class="axis">11.8</text>
+<line x1="95" y1="290.0" x2="855" y2="290.0" class="grid"/>
+<text x="85" y="295.0" text-anchor="end" class="axis">23.7</text>
+<line x1="95" y1="215.0" x2="855" y2="215.0" class="grid"/>
+<text x="85" y="220.0" text-anchor="end" class="axis">35.5</text>
+<line x1="95" y1="140.0" x2="855" y2="140.0" class="grid"/>
+<text x="85" y="145.0" text-anchor="end" class="axis">47.3</text>
+<line x1="95" y1="65.0" x2="855" y2="65.0" class="grid"/>
+<text x="85" y="70.0" text-anchor="end" class="axis">59.1</text>
+<line x1="95" y1="440" x2="855" y2="440" class="base"/>
+<rect x="172.5" y="122.2" width="150" height="317.8" fill="#4477AA"/>
+<text x="247.5" y="113.2" text-anchor="middle" class="value">50.1</text>
+<text x="247.5" y="468" text-anchor="middle" class="label">Native 8B</text>
+<rect x="400.0" y="224.6" width="150" height="215.4" fill="#EE7733"/>
+<text x="475.0" y="215.6" text-anchor="middle" class="value">34.0</text>
+<text x="475.0" y="468" text-anchor="middle" class="label">Mapped 8B→32B</text>
+<rect x="627.5" y="291.8" width="150" height="148.2" fill="#333333"/>
+<text x="702.5" y="282.8" text-anchor="middle" class="value">23.4</text>
+<text x="702.5" y="468" text-anchor="middle" class="label">Native 32B BF16</text>
+</svg>
