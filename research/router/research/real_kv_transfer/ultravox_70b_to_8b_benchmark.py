@@ -21,7 +21,7 @@ import statistics
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Literal, Sequence
 
 from .artifacts import sha256_file, write_artifact_json
 from .cache_adapter import create_dynamic_cache, to_legacy_cache
@@ -41,6 +41,7 @@ from .ultravox_speculative_greedy_benchmark import (
 from .ultravox_transfer import materialize_patched_wrapper_config
 
 SCHEMA_VERSION = "ultravox-70b-to-8b-co-resident/v1"
+SelectedTransferMode = Literal["per-tensor", "batched"]
 FINAL_SPLIT = range(384, 455)
 SOURCE_MODEL = "fixie-ai/ultravox-v0_5-llama-3_3-70b"
 SOURCE_REVISION = "adbc4202680235e7d9b7666a5a6de3e666c36eec"
@@ -91,6 +92,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--warmups", type=int, default=1)
     parser.add_argument("--repetitions", type=int, default=5)
     parser.add_argument("--attn-implementation", choices=("sdpa", "eager"), default="sdpa")
+    parser.add_argument(
+        "--selected-transfer-mode",
+        choices=("per-tensor", "batched"),
+        default="per-tensor",
+        help=(
+            "selected-cache P2P implementation; 'per-tensor' is the historical "
+            "default and 'batched' is an experimental, correctness-gated opt-in"
+        ),
+    )
     parser.add_argument("--local-files-only", action="store_true")
     args = parser.parse_args(argv)
     if args.dataset_parquet is not None and args.dataset_index is None:
@@ -126,17 +136,59 @@ def validate_mapper(mapper: Any, args: argparse.Namespace) -> tuple[int, ...]:
     return selected
 
 
-def selected_cache_to_device(cache: Any, selected: Sequence[int], *, device: str, dtype: Any) -> tuple[Any, ...]:
-    """Copy only selected cache tensors while retaining original layer indices."""
+def selected_cache_to_device(
+    cache: Any,
+    selected: Sequence[int],
+    *,
+    device: str,
+    dtype: Any,
+    mode: SelectedTransferMode = "per-tensor",
+) -> tuple[Any, ...]:
+    """Copy only selected cache tensors while retaining original layer indices.
+
+    ``per-tensor`` is the historical path. ``batched`` packs selected K/V tensors
+    into one source allocation and issues one device/dtype transfer. Returned
+    tensors are views into the target batch, which is safe because mapping is
+    read-only. The opt-in path deliberately fails instead of falling back when
+    tensors cannot be stacked, so a benchmark can never silently change arms.
+    """
     legacy = to_legacy_cache(cache)
     selected_set = set(selected)
-    return tuple(
-        CacheLayer(key.to(device=device, dtype=dtype), value.to(device=device, dtype=dtype))
-        if index in selected_set
-        # The mapper normalizer requires a CacheLayer at every original index,
-        # but never reads unselected entries. Null sentinels avoid copying them.
-        else CacheLayer(None, None)
+    if mode not in ("per-tensor", "batched"):
+        raise ValueError(f"unknown selected cache transfer mode: {mode!r}")
+    if mode == "per-tensor":
+        return tuple(
+            CacheLayer(key.to(device=device, dtype=dtype), value.to(device=device, dtype=dtype))
+            if index in selected_set
+            # The mapper normalizer requires a CacheLayer at every original index,
+            # but never reads unselected entries. Null sentinels avoid copying them.
+            else CacheLayer(None, None)
+            for index, (key, value) in enumerate(legacy)
+        )
+
+    selected_pairs = tuple(
+        (index, key, value)
         for index, (key, value) in enumerate(legacy)
+        if index in selected_set
+    )
+    if not selected_pairs:
+        return tuple(CacheLayer(None, None) for _ in legacy)
+
+    import torch
+
+    tensors = tuple(
+        tensor for _index, key, value in selected_pairs for tensor in (key, value)
+    )
+    if not all(isinstance(tensor, torch.Tensor) for tensor in tensors):
+        raise TypeError("batched selected-cache transfer requires torch tensors")
+    packed = torch.stack(tensors).to(device=device, dtype=dtype)
+    transferred_by_index = {
+        index: CacheLayer(packed[2 * slot], packed[2 * slot + 1])
+        for slot, (index, _key, _value) in enumerate(selected_pairs)
+    }
+    return tuple(
+        transferred_by_index.get(index, CacheLayer(None, None))
+        for index in range(len(legacy))
     )
 
 
@@ -290,7 +342,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         transferred, phases["selected_cache_transfer"] = _timed(
             torch, (args.source_device, args.target_device),
             lambda: selected_cache_to_device(prefix.cache, selected, device=args.target_device,
-                                             dtype=torch.bfloat16),
+                                             dtype=torch.bfloat16,
+                                             mode=args.selected_transfer_mode),
         )
         positions = torch.arange(prefix.length, device=args.target_device, dtype=torch.long)
         mapped, phases["packed_centered_mapping"] = _timed(
@@ -344,6 +397,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             else "bitsandbytes-int8"
         ),
                      "target_precision": "bfloat16", "transport": "in-memory-selected-layers",
+                     "selected_transfer_mode": args.selected_transfer_mode,
+                     "experimental_batched_transfer": args.selected_transfer_mode == "batched",
                      "decode_tokens": 128, "final_indices": [384, 454],
                      "final_split_explicitly_unlocked": bool(args.allow_final_split)},
         "pins": {"source": asdict(source_spec), "target": asdict(target_spec),
