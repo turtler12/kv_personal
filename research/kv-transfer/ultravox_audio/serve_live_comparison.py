@@ -31,10 +31,14 @@ from typing import Any, Callable, Sequence
 MAX_BODY_BYTES = 32 * 1024 * 1024
 MAX_AUDIO_BYTES = 24 * 1024 * 1024
 DEFAULT_MAPPER = Path.home() / (
-    "ultravox_campaign/ridge-arms-nf4/"
-    "normalized-k2-ridge-10-train0-319-eval320-383.safetensors"
+    "ultravox_campaign/overnight-audio-20260831/selected-nf4-mapper.safetensors"
 )
-EXPECTED_MAPPER_SHA256 = "d9ec19388e2410a8bab55ea7b5188974d0b07b91f9af7642308d2f9d17b94b3a"
+EXPECTED_MAPPER_SHA256 = "5686dfff0435e406e10b813dd38282aba5217235c5f44ef0abd0a4d66ca30b30"
+DEFAULT_RESIDUAL = Path.home() / (
+    "ultravox_campaign/overnight-audio-20260831/"
+    "70b-8b-kl-anchor020-scale015/checkpoint.pt"
+)
+EXPECTED_RESIDUAL_SHA256 = "472f1b3bb2ba85f6792198cdda57b73c0ba46b654712274ca6872a320b007ef4"
 DEFAULT_SYSTEM_PROMPT = "Listen carefully to the audio and respond helpfully and concisely."
 
 
@@ -108,6 +112,11 @@ class LiveComparison:
             raise RuntimeError(
                 f"mapper checksum mismatch: expected {args.mapper_sha256}, got {actual_sha}"
             )
+        residual_sha = _sha256(args.residual)
+        if residual_sha != args.residual_sha256:
+            raise RuntimeError(
+                f"residual checksum mismatch: expected {args.residual_sha256}, got {residual_sha}"
+            )
         source_spec = ModelSpec(
             args.source_model or SOURCE_MODEL,
             args.source_revision or SOURCE_REVISION,
@@ -139,6 +148,19 @@ class LiveComparison:
         self.mapper = mapper
         self.selected = selected
         self.packed = pack_linear_mapper(mapper, device="cuda:1", dtype=torch.bfloat16)
+        from evaluate_prospective_voicebench import _load_residual
+
+        self.residual, self.residual_metadata = _load_residual(
+            args.residual,
+            torch=torch,
+            device="cuda:1",
+            mapper_digest=mapper.digest(),
+            campaign={
+                "source": (source_spec.model, source_spec.revision),
+                "target": (target_spec.model, target_spec.revision),
+                "residual_geometry": (32, 8, 128),
+            },
+        )
         self.source = _load_wrapper(
             source_spec, torch=torch, source_quantization="nf4", args=load_args
         )
@@ -160,6 +182,7 @@ class LiveComparison:
         )
         self.target_rope = QwenRotaryAdapter(self.target.model.language_model)
         self.mapper_sha256 = actual_sha
+        self.residual_sha256 = residual_sha
         self.lock = threading.Lock()
 
     def _sync(self, *devices: str) -> None:
@@ -247,6 +270,7 @@ class LiveComparison:
             _source_prefix,
             selected_cache_to_device,
         )
+        from evaluate_prospective_voicebench import _apply_residual
 
         audio, sampling_rate = sf.read(
             io.BytesIO(request["audio_bytes"]), dtype="float32", always_2d=False
@@ -304,6 +328,19 @@ class LiveComparison:
                     target_rope=self.target_rope,
                 ),
             )
+            mapped, residual_ms = self._timed(
+                ("cuda:1",),
+                lambda: _apply_residual(
+                    mapped,
+                    self.residual,
+                    feature_mode=self.residual_metadata["feature_mode"],
+                    transferred_source=transferred,
+                    mapper=self.mapper,
+                    positions=positions,
+                    source_rope=self.source_rope,
+                    target_rope=self.target_rope,
+                ),
+            )
             mapped_cache, materialize_ms = self._timed(
                 ("cuda:1",),
                 lambda: create_dynamic_cache(tuple((layer.keys, layer.values) for layer in mapped)),
@@ -350,6 +387,7 @@ class LiveComparison:
                     **source_phases,
                     "selected_cache_transfer": cache_transfer_ms,
                     "packed_centered_mapping": mapping_ms,
+                    "task_aligned_residual": residual_ms,
                     "target_cache_materialization": materialize_ms,
                     "target_boundary_decode": transfer_boundary_ms,
                 },
@@ -423,6 +461,9 @@ class LiveComparison:
                     "mapper_sha256": self.mapper_sha256,
                     "mapper_digest": self.mapper.digest(),
                     "selected_source_layers": list(self.selected),
+                    "residual_path": str(self.args.residual),
+                    "residual_sha256": self.residual_sha256,
+                    "residual_metadata": self.residual_metadata,
                 },
                 "request_wall_ms": (time.perf_counter() - request_started) * 1000.0,
                 "latency_note": (
@@ -509,6 +550,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--mapper", type=Path, default=DEFAULT_MAPPER)
     parser.add_argument("--mapper-sha256", default=EXPECTED_MAPPER_SHA256)
+    parser.add_argument("--residual", type=Path, default=DEFAULT_RESIDUAL)
+    parser.add_argument("--residual-sha256", default=EXPECTED_RESIDUAL_SHA256)
     parser.add_argument("--attn-implementation", choices=("sdpa", "eager"), default="sdpa")
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--source-model")
