@@ -1,0 +1,81 @@
+{
+  "artifacts": [
+    {
+      "bytes": 6554,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/streak-confirmation/k32-streak1-r3-target-nll.json",
+      "sha256": "62b8a2e67270029da8a00a192cfe7e2e43cc05c871aa14847551ad663e03f24a"
+    },
+    {
+      "bytes": 78163,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/streak-confirmation/k32-streak1-r3.json",
+      "sha256": "9a9e8fe5a98b05cfa7fa2f219adc59c2110777bcb82a66879f59b7bc35622513"
+    },
+    {
+      "bytes": 6548,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/streak-confirmation/k64-streak2-r3-target-nll.json",
+      "sha256": "dcff4d21c1670dc83dd0611be3bee68070baec12f8207bb8f3995a953bf2876c"
+    },
+    {
+      "bytes": 78247,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/streak-confirmation/k64-streak2-r3.json",
+      "sha256": "86a1cd69c141761c363df09b92cb359ee5da60a2ebad5ca78caa5139319eeb60"
+    },
+    {
+      "bytes": 1446,
+      "path": "results/kv-transfer-speculative-20260830/high-tps-b2/followups/streak-confirmation/summary.json",
+      "sha256": "efc5b6b2eb87ee42ae26436a390b5310dad383d3cd520048d27f0ad6d1e8ea2a"
+    }
+  ],
+  "benchmark_code": {
+    "bytes": 90273,
+    "last_file_commit": "bb31f0275b6950bb737c5377e570c3a4d5cd99cd",
+    "path": "research/router/research/real_kv_transfer/qwen3_speculative_greedy_benchmark.py",
+    "remote_sha256_match": true,
+    "sha256": "66b34dbc05b50386897c459cdf5a58f9ec11e2c99e3f3337181735f63cbfc076"
+  },
+  "config": {
+    "bytes": 1916,
+    "path": "configs/kv-transfer/qwen3-8b-to-32b.yaml",
+    "sha256": "d830751940d2b83a17315dc797ac2399ef3cdf4016b25ad96ae81d58d721b6be"
+  },
+  "execution": {
+    "draft_device": "cuda:0",
+    "launch_order": [
+      "k32-streak1",
+      "k64-streak2"
+    ],
+    "note": "Both policies were fresh-process launches from the same committed runner. NLL scoring used the pinned BF16 target on cuda:1 after benchmark processes exited.",
+    "repetitions": 3,
+    "selected_arm": "mapped_cache_approximate_speculative",
+    "target_device": "cuda:1",
+    "warmups": 1
+  },
+  "hardware": {
+    "driver_version": "580.105.08",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA H100 80GB HBM3",
+        "uuid": "GPU-34d98cf2-c687-0a14-3022-4043241b60d8"
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA H100 80GB HBM3",
+        "uuid": "GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303"
+      }
+    ]
+  },
+  "prompts": {
+    "bytes": 295232,
+    "path": "results/kv-transfer-speculative-20260830/high-tps-b2/prompts/streak-confirmation-8k-prompts.txt",
+    "sha256": "7e8040c746e9636bbafe8195ae04ac8e6dbdd2399218ebdd9c4aa0e183e4bed2"
+  },
+  "runner": {
+    "executed_commit": "7c4d48f",
+    "executed_sha256": "3bee942c61dc2b43566ff88ae2d2914df713a07831ab6f988bd3d285ac06a342",
+    "note": "The executed revision completed both benchmarks and NLL scoring, then its summary step failed on obsolete metric names. Summary was regenerated without rerunning the benchmark; later runner revisions correct the field names and add 4B scoring.",
+    "path": "results/kv-transfer-speculative-20260830/high-tps-b2/run_streak_confirmation.sh"
+  },
+  "schema_version": "kv-transfer-run-provenance/v1",
+  "status": "complete"
+}
