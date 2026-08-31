@@ -1234,6 +1234,8 @@ def test_active_lease_and_shell_guard_contract(
     assert "validate_quiet_window" in shell
     assert "for check in 1 2 3 4" in shell
     assert "stop_group_on_contention" in shell
+    assert "parked schedulers observed (non-owning)" in shell
+    assert "foreign scheduler detected" not in shell
     assert '--lease-guard-pid "$GUARD_PID"' in shell
     assert 'kill -TERM -- "-$OWNER_PGID"' in shell
     assert "abort_group" in shell

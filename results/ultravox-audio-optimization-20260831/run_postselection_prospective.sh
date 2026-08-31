@@ -123,7 +123,10 @@ wait_for_initial_idle() {
       echo "ownership query failed; GPUs remain busy" >&2
     elif ! schedulers="$(scheduler_pids)"; then
       echo "scheduler query failed; GPUs remain busy" >&2
-    elif [[ -z "$compute" && -z "$schedulers" ]]; then
+    elif [[ -z "$compute" ]]; then
+      if [[ -n "$schedulers" ]]; then
+        echo "parked schedulers observed (non-owning): $schedulers" >&2
+      fi
       return
     fi
     sleep 30
@@ -187,11 +190,13 @@ stop_group_on_contention() {
         return
       fi
     done <<< "$compute"
-    schedulers="$(scheduler_pids)" || schedulers=query_failed
-    if [[ -n "$schedulers" ]]; then
-      echo "foreign scheduler detected; terminating prospective process group" >&2
+    schedulers="$(scheduler_pids)" || {
+      echo "scheduler observation failed; terminating prospective process group" >&2
       kill -TERM -- "-$OWNER_PGID"
       return
+    }
+    if [[ -n "$schedulers" ]]; then
+      echo "parked schedulers observed (non-owning): $schedulers" >&2
     fi
     sleep 3
   done
