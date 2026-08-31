@@ -68,6 +68,7 @@ CONTENTION_MARKER="${LOCK}.contention-abort"
 LEASE_PID=""
 GUARD_PID=""
 CONTROL_PID=""
+LEASE_RESERVATION_BYTES=$((16 * 1024 * 1024 * 1024))
 
 abort_group() {
   trap - TERM INT HUP
@@ -141,6 +142,7 @@ start_lease() {
     --contention-marker "$CONTENTION_MARKER" \
     --expected-pgid "$OWNER_PGID" \
     --expected-parent-pid "$$" \
+    --allocation-bytes "$LEASE_RESERVATION_BYTES" \
     --poll-seconds 1 &
   LEASE_PID=$!
   local deadline=$((SECONDS + 30)) status

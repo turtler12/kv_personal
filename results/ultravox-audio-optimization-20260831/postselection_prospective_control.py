@@ -36,6 +36,7 @@ RUN_SCHEMA = "ultravox-voicebench-prospective-run/v1"
 SCORE_SCHEMA = "ultravox-voicebench-official-scores/v1"
 LATENCY_SCHEMA = "ultravox-multi-length-three-arm-latency/v1"
 EXECUTION_CONFIRMATION = "RUN_LOCKED_ULTRAVOX_PROSPECTIVE_ONCE"
+PROSPECTIVE_LEASE_RESERVATION_BYTES = 16 * 1024**3
 EVALUATOR_CONFIRMATION = "OPEN_FROZEN_VOICEBENCH_ROWS_ONCE"
 DATASET_ID = "hlt-lab/voicebench"
 DATASET_REVISION = "b02edcef1330480be3a11bd6f7434ac32f05ad08"
@@ -1684,13 +1685,18 @@ def validate_active_lease(
     # current allocation must still be the one-byte sentinel.  Retain support
     # for already reviewed legacy readiness records, but fail closed if either
     # schema reports any larger live reservation.
-    allocation_bytes = record.get(
-        "allocation_current_bytes_per_gpu",
-        record.get("allocation_bytes_per_gpu"),
+    legacy_allocation = record.get("allocation_bytes_per_gpu")
+    initial_allocation = record.get("allocation_initial_bytes_per_gpu")
+    current_allocation = record.get("allocation_current_bytes_per_gpu")
+    allocation_contract_valid = (
+        legacy_allocation == 1
+        if legacy_allocation is not None
+        else initial_allocation == PROSPECTIVE_LEASE_RESERVATION_BYTES
+        and current_allocation == PROSPECTIVE_LEASE_RESERVATION_BYTES
     )
     if (
         record.get("devices") != [0, 1]
-        or allocation_bytes != 1
+        or not allocation_contract_valid
         or not isinstance(lease_pid, int)
         or lease_pid <= 0
         or owner_pgid != os.getpgrp()

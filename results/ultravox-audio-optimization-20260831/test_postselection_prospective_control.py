@@ -1236,6 +1236,8 @@ def test_active_lease_and_shell_guard_contract(
     assert "stop_group_on_contention" in shell
     assert "parked schedulers observed (non-owning)" in shell
     assert "foreign scheduler detected" not in shell
+    assert "LEASE_RESERVATION_BYTES=$((16 * 1024 * 1024 * 1024))" in shell
+    assert '--allocation-bytes "$LEASE_RESERVATION_BYTES"' in shell
     assert '--lease-guard-pid "$GUARD_PID"' in shell
     assert 'kill -TERM -- "-$OWNER_PGID"' in shell
     assert "abort_group" in shell
@@ -1256,8 +1258,8 @@ def test_active_lease_accepts_handoff_readiness_schema(
         ready,
         {
             "devices": [0, 1],
-            "allocation_initial_bytes_per_gpu": 1,
-            "allocation_current_bytes_per_gpu": 1,
+            "allocation_initial_bytes_per_gpu": control.PROSPECTIVE_LEASE_RESERVATION_BYTES,
+            "allocation_current_bytes_per_gpu": control.PROSPECTIVE_LEASE_RESERVATION_BYTES,
             "handoff_at_utc": None,
             "same_pgid_worker_pids": [],
             "pid": 111,
@@ -1278,7 +1280,7 @@ def test_active_lease_accepts_handoff_readiness_schema(
     assert control.validate_active_lease(lock, ready, 333)["pid"] == 111
 
     payload = json.loads(ready.read_text())
-    payload["allocation_current_bytes_per_gpu"] = 2
+    payload["allocation_current_bytes_per_gpu"] = 1
     write_json(ready, payload)
     with pytest.raises(control.FailClosed, match="ancestry or device contract"):
         control.validate_active_lease(lock, ready, 333)

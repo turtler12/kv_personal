@@ -70,14 +70,17 @@ still be locked.
 `execute` requires the explicit lock SHA-256 and a new `RUN_ROOT`. Before creating
 that directory it rehashes the lock, every promotion record, every source file,
 the selection summary, both selected artifacts, and all selected evidence. The
-shell acquires the campaign's one-byte dual-H100 lease, proves four exclusive
-checks over 90 seconds, and runs a continuous same-process-group ownership
+shell acquires the campaign's temporary 16 GiB-per-H100 anti-starvation
+reservation, proves four exclusive checks over 90 seconds, and runs a continuous
+same-process-group ownership
 witness. Query failure, lease loss, or a foreign CUDA compute PID terminates only
 the dedicated prospective process group. Parked `bash -s` schedulers are recorded
 as non-owning intent; any CUDA process they later launch is rejected by the
 compute-owner guard. Immediately before
 lock consumption, the control plane verifies that the live lease and witness
 PIDs both have the dedicated shell as their actual parent and share its PGID.
+When the first same-PGID CUDA worker appears, the lease helper atomically replaces
+each reservation with a one-byte witness before model placement continues.
 The shell relays TERM, INT, and HUP to the complete PGID, including an active
 evaluator child, before releasing the guard and lease.
 
