@@ -1,0 +1,1713 @@
+W0831 23:50:46.369000 668424 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0831 23:50:46.391000 668424 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+INFO 08-31 23:50:48 [api_utils.py:272] non-default args: {'tokenizer': 'Qwen/Qwen3-8B', 'dtype': 'bfloat16', 'seed': 20260830, 'max_model_len': 4096, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.35, 'spec_method': 'dflash', 'spec_model': 'z-lab/Qwen3-8B-DFlash-b16', 'spec_tokens': 15, 'kv_transfer_config': KVTransferConfig(kv_connector='LMCacheConnectorV1', engine_id='76e96e58-c8dc-44fa-9e9f-b8152a749b21', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={}, kv_connector_module_path=None, enable_permute_local_kv=False, kv_load_failure_policy='fail'), 'model': 'Qwen/Qwen3-8B'}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+INFO 08-31 23:50:48 [model.py:672] Resolved architecture: Qwen3ForCausalLM
+INFO 08-31 23:50:48 [model.py:1965] Using max model len 4096
+INFO 08-31 23:50:48 [model.py:672] Resolved architecture: DFlashDraftModel
+INFO 08-31 23:50:48 [model.py:1965] Using max model len 40960
+INFO 08-31 23:50:48 [speculative.py:1220] Overriding draft model max model len from 40960 to 4096
+INFO 08-31 23:50:48 [scheduler.py:242] Chunked prefill is enabled with max_num_batched_tokens=16384.
+INFO 08-31 23:50:48 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+WARNING 08-31 23:50:48 [vllm.py:1759] Turning off hybrid kv cache manager because `--kv-transfer-config` selects a KV connector that does not support it. Impact: hybrid SSM models (e.g. Jamba, Bamba) require HMA and will fail at startup without it; models with sliding window attention will run with reduced performance. To add HMA support to a KV connector, subclass `SupportsHMA` defined in kv_connector/v1/base.py (for MultiConnector, all child connectors must support HMA).
+WARNING 08-31 23:50:51 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized
+W0831 23:50:54.881000 668592 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0831 23:50:54.903000 668592 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+(EngineCore pid=668592) INFO 08-31 23:50:56 [core.py:122] Initializing a V1 LLM engine (v0.28.0) with config: model='Qwen/Qwen3-8B', speculative_config=SpeculativeConfig(method='dflash', model='z-lab/Qwen3-8B-DFlash-b16', num_spec_tokens=15), tokenizer='Qwen/Qwen3-8B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=20260830, served_model_name=Qwen/Qwen3-8B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, enable_bf16x3_router_gemm=False, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=668592) INFO 08-31 23:50:56 [parallel_state.py:1638] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_933b258ee4884a978d07ec1069bce474 backend=nccl
+(EngineCore pid=668592) INFO 08-31 23:50:56 [parallel_state.py:1982] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=668592) INFO 08-31 23:50:56 [gpu_worker.py:396] Using V2 Model Runner
+(EngineCore pid=668592) INFO 08-31 23:50:57 [model_runner.py:358] Loading model from scratch...
+(EngineCore pid=668592) INFO 08-31 23:50:58 [cuda.py:486] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=668592) INFO 08-31 23:50:58 [flash_attn.py:866] Using FlashAttention version 3
+(EngineCore pid=668592) INFO 08-31 23:50:58 [weight_utils.py:858] Filesystem type for checkpoints: EXT4. Checkpoint size: 15.26 GiB. Available RAM: 428.99 GiB.
+(EngineCore pid=668592) INFO 08-31 23:50:58 [weight_utils.py:881] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(EngineCore pid=668592) Loading safetensors checkpoint shards:   0% Completed | 0/5 [00:00<?, ?it/s]
+(EngineCore pid=668592) Loading safetensors checkpoint shards:  20% Completed | 1/5 [00:00<00:02,  1.76it/s]
+(EngineCore pid=668592) Loading safetensors checkpoint shards:  40% Completed | 2/5 [00:01<00:01,  1.65it/s]
+(EngineCore pid=668592) Loading safetensors checkpoint shards:  60% Completed | 3/5 [00:01<00:01,  1.64it/s]
+(EngineCore pid=668592) Loading safetensors checkpoint shards:  80% Completed | 4/5 [00:02<00:00,  1.77it/s]
+(EngineCore pid=668592) Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:02<00:00,  2.29it/s]
+(EngineCore pid=668592) Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:02<00:00,  1.98it/s]
+(EngineCore pid=668592) 
+(EngineCore pid=668592) INFO 08-31 23:51:01 [default_loader.py:430] Loading weights took 2.54 seconds
+(EngineCore pid=668592) INFO 08-31 23:51:01 [eagle3_utils.py:28] Using Eagle3 auxiliary layers from config: (2, 10, 18, 26, 34)
+(EngineCore pid=668592) INFO 08-31 23:51:01 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(EngineCore pid=668592) INFO 08-31 23:51:01 [weight_utils.py:858] Filesystem type for checkpoints: EXT4. Checkpoint size: 1.95 GiB. Available RAM: 429.00 GiB.
+(EngineCore pid=668592) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=668592) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 902.58it/s]
+(EngineCore pid=668592) 
+(EngineCore pid=668592) INFO 08-31 23:51:01 [default_loader.py:430] Loading weights took 0.32 seconds
+(EngineCore pid=668592) INFO 08-31 23:51:02 [model_runner.py:380] Model loading took 17.3 GiB memory and 4.603574 seconds
+(EngineCore pid=668592) INFO 08-31 23:51:02 [topk_topp_sampler.py:62] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=668592) INFO 08-31 23:51:02 [utils.py:48] Connectors do not specify a kv cache layout, defaulting to NHD.
+(EngineCore pid=668592) INFO 08-31 23:51:07 [backends.py:1094] Using cache directory: /home/ubuntu/.cache/vllm/torch_compile_cache/d9a39124af/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=668592) INFO 08-31 23:51:07 [backends.py:1155] Dynamo bytecode transform time: 5.16 s
+(EngineCore pid=668592) INFO 08-31 23:51:25 [backends.py:393] Compiling a graph for compile range (1, 16384) takes 17.64 s
+(EngineCore pid=668592) INFO 08-31 23:51:28 [backends.py:920] collected artifacts: 37 entries, 4 artifacts, 8205582 bytes total
+(EngineCore pid=668592) INFO 08-31 23:51:28 [decorators.py:708] saved AOT compiled function to /home/ubuntu/.cache/vllm/torch_compile_cache/torch_aot_compile/2b299995f0c53d0e824fce686c9272212e841b72ace16d7dba83f36fd54a457d/rank_0_0/model
+(EngineCore pid=668592) INFO 08-31 23:51:28 [monitor.py:53] torch.compile took 25.93 s in total
+(EngineCore pid=668592) INFO 08-31 23:51:28 [monitor.py:81] Initial profiling/warmup run took 0.21 s
+(EngineCore pid=668592) INFO 08-31 23:51:30 [backends.py:1094] Using cache directory: /home/ubuntu/.cache/vllm/torch_compile_cache/d9a39124af/rank_0_0/dflash_head for vLLM's torch.compile
+(EngineCore pid=668592) INFO 08-31 23:51:30 [backends.py:1155] Dynamo bytecode transform time: 0.85 s
+(EngineCore pid=668592) INFO 08-31 23:51:33 [backends.py:393] Compiling a graph for compile range (1, 16384) takes 3.76 s
+(EngineCore pid=668592) INFO 08-31 23:51:34 [backends.py:920] collected artifacts: 6 entries, 3 artifacts, 6068982 bytes total
+(EngineCore pid=668592) INFO 08-31 23:51:34 [decorators.py:708] saved AOT compiled function to /home/ubuntu/.cache/vllm/torch_compile_cache/torch_aot_compile/5fc1d054f9ae1a59b218d57e1ba909c4f159330106d2cfa4a7e580537eee87a1/rank_0_0/model
+(EngineCore pid=668592) INFO 08-31 23:51:34 [monitor.py:53] torch.compile took 5.05 s in total
+(EngineCore pid=668592) INFO 08-31 23:51:34 [monitor.py:81] Initial profiling/warmup run took 0.14 s
+(EngineCore pid=668592) INFO 08-31 23:51:35 [gpu_worker.py:578] Available KV cache memory: 3.64 GiB
+(EngineCore pid=668592) INFO 08-31 23:51:35 [kv_cache_utils.py:1869] GPU KV cache size: 23,232 tokens, Maximum concurrency for 4,096 tokens per request: 5.67x
+(EngineCore pid=668592) INFO 08-31 23:51:35 [factory.py:62] Creating v1 connector with name: LMCacheConnectorV1 and engine_id: 76e96e58-c8dc-44fa-9e9f-b8152a749b21
+(EngineCore pid=668592) WARNING 08-31 23:51:35 [base.py:211] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=668592) INFO 08-31 23:51:35 [lmcache_connector.py:105] Initializing latest dev LMCache connector
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,618] LMCache INFO:[0m torch_dev=<module 'torch.cuda' from '/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/torch/cuda/__init__.py'>, torch_device_type=cuda [3m(_device_detect.py:312:lmcache.v1.platform._device_detect)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,619] LMCache INFO:[0m Auto-selected backend [cuda] for accelerator 'cuda' from candidate backends [cuda, rocm]. [3m(__init__.py:148:lmcache.v1.platform)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,844] LMCache INFO:[0m Discovered API module: env_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,862] LMCache INFO:[0m Discovered API module: loglevel_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,863] LMCache INFO:[0m Discovered API module: metrics_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,865] LMCache INFO:[0m Discovered API module: periodic_thread_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,866] LMCache INFO:[0m Discovered API module: run_script_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,867] LMCache INFO:[0m Discovered API module: thread_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,872] LMCache INFO:[0m Discovered API module: backend_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,873] LMCache INFO:[0m Discovered API module: bypass_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,878] LMCache INFO:[0m Discovered API module: cache_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,886] LMCache INFO:[0m Discovered API module: chunk_statistics_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,888] LMCache INFO:[0m Discovered API module: conf_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,889] LMCache INFO:[0m Discovered API module: freeze_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,889] LMCache INFO:[0m Discovered API module: hot_cache_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,890] LMCache INFO:[0m Discovered API module: inference_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,893] LMCache INFO:[0m Discovered API module: load_fs_chunks_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,894] LMCache INFO:[0m Discovered API module: lookup_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,895] LMCache INFO:[0m Discovered API module: version_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,903] LMCache INFO:[0m Discovered API module: key_stats_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,905] LMCache INFO:[0m Discovered API module: worker_info_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:35,922] LMCache WARNING:[0m No LMCache configuration file is set. Trying to read configurations from the environment variables. [3m(utils.py:95:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:35,922] LMCache WARNING:[0m You can set the configuration file through the environment variable: LMCACHE_CONFIG_FILE [3m(utils.py:99:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,922] LMCache INFO:[0m vllm_config.speculative_config: SpeculativeConfig(method='dflash', model='z-lab/Qwen3-8B-DFlash-b16', num_spec_tokens=15) [3m(utils.py:419:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,922] LMCache INFO:[0m EAGLE detected 5 extra layer(s) [3m(utils.py:432:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,923] LMCache INFO:[0m num_layer: 41, chunk_size: 256, num_kv_head (per gpu): 8, head_size: 128, hidden_dim (D) for KV (per gpu): 1024, use mla: False, kv shape: (41, 2, 256, 8, 128), num_draft_layers: 5 [3m(vllm_service_factory.py:111:lmcache.integration.vllm.vllm_service_factory)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,924] LMCache INFO:[0m Creating LMCacheEngine instance vllm-instance [3m(cache_engine.py:2109:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,924] LMCache INFO:[0m NUMA mapping for instance vllm-instance: None [3m(cache_engine.py:2112:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:35,924] LMCache WARNING:[0m Could not load 'builtin' from vLLM. Using builtin hash. This may cause inconsistencies in distributed caching. [3m(token_database.py:162:lmcache.v1.token_database)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:35,924] LMCache WARNING:[0m Using builtin hash without PYTHONHASHSEED set. For production environments (non-testing scenarios), you MUST set PYTHONHASHSEED to ensure consistent hashing across processes. Example: export PYTHONHASHSEED=0 [3m(token_database.py:170:lmcache.v1.token_database)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,924] LMCache INFO:[0m Initialized NONE_HASH=1301580367841860231 from vLLM (>= PR#20511) [3m(token_database.py:100:lmcache.v1.token_database)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,924] LMCache INFO:[0m Using hash algorithm: builtin [3m(token_database.py:110:lmcache.v1.token_database)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,926] LMCache INFO:[0m Creating LMCacheEngine with config: {'chunk_size': 256, 'local_cpu': True, 'max_local_cpu_size': 5.0, 'local_cpu_use_hugepages': False, 'reserve_local_cpu_size': 0.0, 'local_disk': None, 'local_disk_path_sharding': 'by_gpu', 'max_local_disk_size': 0.0, 'remote_url': None, 'remote_serde': 'naive', 'use_layerwise': False, 'save_decode_cache': False, 'pre_caching_hash_algorithm': 'builtin', 'enable_blending': False, 'blend_recompute_ratios': None, 'blend_thresholds': None, 'blend_check_layers': None, 'blend_min_tokens': 256, 'blend_special_str': ' # # ', 'retrieve_locations': None, 'store_location': None, 'enable_p2p': False, 'p2p_host': None, 'p2p_init_ports': None, 'p2p_lookup_ports': None, 'mp_host': None, 'mp_port': 5555, 'enable_controller': False, 'lmcache_instance_id': 'lmcacheengineconfig_71201a08ac4a4100adde71ff97616ee1', 'controller_pull_url': None, 'controller_reply_url': None, 'lmcache_worker_ports': None, 'lmcache_worker_ids': None, 'lmcache_worker_heartbeat_delay_time': 10, 'lmcache_worker_heartbeat_time': None, 'enable_pd': False, 'pd_role': None, 'pd_buffer_size': None, 'pd_buffer_device': None, 'pd_peer_host': None, 'pd_peer_init_port': None, 'pd_peer_alloc_port': None, 'pd_peer_query_port': None, 'pd_proxy_host': None, 'pd_proxy_port': None, 'pd_allocation_timeout_sec': inf, 'pd_shutdown_timeout_sec': 5.0, 'pd_condition_poll_interval_sec': 0.005, 'pd_max_prefill_len': 0, 'pd_backend_mode': 'async', 'pd_skip_proxy_notification': False, 'pd_bidirectional': False, 'transfer_channel': None, 'nixl_backends': None, 'nixl_buffer_size': None, 'nixl_buffer_device': None, 'gds_path': None, 'gds_path_sharding': 'by_gpu', 'gds_buffer_size': None, 'maru_path': None, 'maru_pool_size': 4.0, 'use_gds': True, 'gds_backend': 'cufile', 'audit_actual_remote_url': None, 'internal_api_server_host': '0.0.0.0', 'extra_config': None, 'save_unfull_chunk': False, 'blocking_timeout_secs': 10, 'external_lookup_client': None, 'py_enable_gc': True, 'cache_policy': 'LRU', 'numa_mode': None, 'enable_async_loading': False, 'internal_api_server_enabled': False, 'internal_api_server_port_start': 6999, 'priority_limit': None, 'internal_api_server_include_index_list': None, 'internal_api_server_socket_path_prefix': None, 'runtime_plugin_locations': None, 'storage_plugins': None, 'remote_storage_plugins': None, 'lookup_timeout_ms': 3000, 'min_retrieve_tokens': 0, 'hit_miss_ratio': None, 'lookup_server_worker_ids': None, 'enable_scheduler_bypass_lookup': False, 'script_allowed_imports': None, 'enable_lazy_memory_allocator': False, 'lazy_memory_initial_ratio': 0.2, 'lazy_memory_expand_trigger_ratio': 0.5, 'lazy_memory_step_ratio': 0.1, 'lazy_memory_safe_size': 0.0, 'enable_chunk_statistics': False, 'chunk_statistics_auto_start_statistics': False, 'chunk_statistics_auto_exit_timeout_hours': 0.0, 'chunk_statistics_auto_exit_target_unique_chunks': 0, 'chunk_statistics_strategy': 'memory_bloom_filter', 'enable_kv_events': False, 'use_gpu_connector_v3': False, 'pin_timeout_sec': 300, 'pin_check_interval_sec': 30, 'remote_config_url': None, 'app_id': None, 'enable_hidden_state_cache': False, 'max_hidden_state_cpu_size': 2.0, 'hidden_state_layers': None, 'hidden_states_retrieve_mode': 'prefix_strict'} [3m(cache_engine.py:109:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,927] LMCache INFO:[0m LMCacheWorker is not initialized (related configs: enable_controller: False, role: worker, worker_id: 0, worker_ids: [0]). [3m(cache_engine.py:159:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,927] LMCache INFO:[0m KV events are disabled. [3m(cache_engine.py:188:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,927] LMCache INFO:[0m Initializing usage context. [3m(context.py:171:lmcache.usage_telemetry.context)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,929] LMCache INFO:[0m PeriodicThread PinMonitor-thread entering main loop (interval=30.0s) [3m(periodic_thread.py:304:lmcache.v1.periodic_thread)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,929] LMCache INFO:[0m Started PeriodicThread: PinMonitor-thread (level=critical, interval=30.0s, init_wait=0.0s) [3m(periodic_thread.py:248:lmcache.v1.periodic_thread)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:35,929] LMCache INFO:[0m PinMonitor started [3m(pin_monitor.py:223:lmcache.v1.pin_monitor)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:36,346] LMCache INFO:[0m lmcache lookup server started [3m(lmcache_lookup_client.py:270:lmcache.v1.lookup_client.lmcache_lookup_client)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:36,347] LMCache INFO:[0m Internal API server disabled. internal_api_server_enabled=False, port_offset=1, port=7000, socket_path=None, include_index_list=None [3m(api_server.py:67:lmcache.v1.internal_api_server.api_server)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:36,347] LMCache INFO:[0m LMCache initialized for role KVConnectorRole.WORKER with version 0.5.4-g3e11b8ed, vllm version 0.28.0, lmcache cache_engine metadata: LMCacheMetadata(model_name='Qwen/Qwen3-8B', world_size=1, local_world_size=1, worker_id=0, local_worker_id=0, kv_dtype=torch.bfloat16, kv_shape=(41, 2, 256, 8, 128), use_mla=False, role='worker', served_model_name='Qwen/Qwen3-8B', chunk_size=256, kv_layer_groups_manager=None, engine_id='76e96e58-c8dc-44fa-9e9f-b8152a749b21', kv_connector_extra_config={}) [3m(vllm_v1_adapter.py:492:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) INFO 08-31 23:51:36 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:36,365] LMCache INFO:[0m Registering KV caches [3m(vllm_v1_adapter.py:755:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:36,365] LMCache INFO:[0m Post initializing LMCacheEngine [3m(cache_engine.py:303:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:36,365] LMCache INFO:[0m Initialize storage manager on rank 0, use layerwise: False,save only first rank: False [3m(cache_engine.py:315:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:36,365] LMCache INFO:[0m Initializing LRUCachePolicy [3m(lru.py:22:lmcache.v1.storage_backend.cache_policy.lru)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:36,365] LMCache INFO:[0m NUMA mapping None [3m(local_cpu_backend.py:380:lmcache.v1.storage_backend.local_cpu_backend)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:37,912] LMCache WARNING:[0m Controller message sender is not initialized [3m(local_cpu_backend.py:105:lmcache.v1.storage_backend.local_cpu_backend)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:37,913] LMCache INFO:[0m Created backend: LocalCPUBackend (LocalCPUBackend) [3m(storage_manager.py:1298:lmcache.v1.storage_backend.storage_manager)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:37,916] LMCache INFO:[0m No active health checks to monitor, skipping monitor thread [3m(base.py:501:lmcache.v1.health_monitor.base)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:37,916] LMCache INFO:[0m Health monitor initialized and started [3m(base_service_factory.py:126:lmcache.integration.base_service_factory)[0m
+(EngineCore pid=668592) INFO 08-31 23:51:38 [kernel_warmup.py:260] Using FlashInfer autotune cache file: /home/ubuntu/.cache/vllm/flashinfer_autotune_cache/0.6.16.post3/90a/cc94605d8c75197aa5aca00db7eb4d8d3451946cfcabb01c44d20ee137ab4285/autotune_configs.json
+(EngineCore pid=668592) 2026-08-31 23:51:38,078 - INFO - autotuner.py:829 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=668592) 2026-08-31 23:51:38,425 - INFO - autotuner.py:852 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=668592) 2026-08-31 23:51:38,472 - INFO - autotuner.py:2269 - flashinfer.jit: [Autotuner]: Saved 0 configs to /home/ubuntu/.cache/vllm/flashinfer_autotune_cache/0.6.16.post3/90a/cc94605d8c75197aa5aca00db7eb4d8d3451946cfcabb01c44d20ee137ab4285/autotune_configs.json (0 new, 0 from previous config)
+(EngineCore pid=668592) Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 15.45it/s]Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 15.70it/s]Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 16.74it/s]Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 17.21it/s]Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 17.83it/s]Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:02, 18.23it/s]Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 18.51it/s]Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 18.71it/s]Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:01<00:01, 19.56it/s]Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:01<00:01, 19.28it/s]Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 19.80it/s]Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:01<00:01, 19.85it/s]Capturing CUDA graphs (PIECEWISE):  57%|█████▋    | 29/51 [00:01<00:01, 19.86it/s]Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:01<00:00, 19.93it/s]Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:01<00:00, 19.75it/s]Capturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:01<00:00, 19.27it/s]Capturing CUDA graphs (PIECEWISE):  75%|███████▍  | 38/51 [00:02<00:00, 18.96it/s]Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:02<00:00, 18.80it/s]Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:02<00:00, 18.64it/s]Capturing CUDA graphs (PIECEWISE):  86%|████████▋ | 44/51 [00:02<00:00, 18.59it/s]Capturing CUDA graphs (PIECEWISE):  90%|█████████ | 46/51 [00:02<00:00, 18.48it/s]Capturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:02<00:00, 18.49it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 19.28it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 18.85it/s]
+(EngineCore pid=668592) Capturing CUDA graphs (FULL):   0%|          | 0/32 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):  16%|█▌        | 5/32 [00:00<00:00, 43.66it/s]Capturing CUDA graphs (FULL):  31%|███▏      | 10/32 [00:00<00:00, 45.52it/s]Capturing CUDA graphs (FULL):  47%|████▋     | 15/32 [00:00<00:00, 46.96it/s]Capturing CUDA graphs (FULL):  66%|██████▌   | 21/32 [00:00<00:00, 48.89it/s]Capturing CUDA graphs (FULL):  81%|████████▏ | 26/32 [00:00<00:00, 48.71it/s]Capturing CUDA graphs (FULL):  97%|█████████▋| 31/32 [00:00<00:00, 48.24it/s]Capturing CUDA graphs (FULL): 100%|██████████| 32/32 [00:00<00:00, 47.79it/s]
+(EngineCore pid=668592) INFO 08-31 23:51:42 [speculator.py:140] Capturing model for DFlash speculator...
+(EngineCore pid=668592) Capturing dflash CUDA graphs (FULL):   0%|          | 0/32 [00:00<?, ?it/s]Capturing dflash CUDA graphs (FULL):  47%|████▋     | 15/32 [00:00<00:00, 143.66it/s]Capturing dflash CUDA graphs (FULL):  97%|█████████▋| 31/32 [00:00<00:00, 147.48it/s]Capturing dflash CUDA graphs (FULL): 100%|██████████| 32/32 [00:00<00:00, 146.63it/s]
+(EngineCore pid=668592) INFO 08-31 23:51:42 [model_runner.py:906] Graph capturing finished in 4 secs, took 1.28 GiB
+(EngineCore pid=668592) INFO 08-31 23:51:42 [gpu_worker.py:804] Free memory on device (30.62/79.18 GiB) on startup. Desired GPU memory utilization is (0.35, 27.71 GiB). Actual usage is 18.61 GiB for consumed memory (weights + non-torch), 5.47 GiB for peak activation, and 1.28 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=2368939930` (2.21 GiB) to fit into requested memory, or `--kv-cache-memory=5490740736` (5.11 GiB) to fully utilize gpu memory. Current kv cache memory in use is 3.64 GiB.
+(EngineCore pid=668592) INFO 08-31 23:51:50 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=668592) INFO 08-31 23:51:51 [torch_utils.py:262] Reducing Torch threads from 26 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=668592) INFO 08-31 23:51:51 [core.py:347] init engine (profile, create kv cache, warmup model) took 49.06 s (compilation: 30.99 s)
+(EngineCore pid=668592) INFO 08-31 23:51:51 [factory.py:62] Creating v1 connector with name: LMCacheConnectorV1 and engine_id: 76e96e58-c8dc-44fa-9e9f-b8152a749b21
+(EngineCore pid=668592) WARNING 08-31 23:51:51 [base.py:211] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=668592) INFO 08-31 23:51:51 [lmcache_connector.py:105] Initializing latest dev LMCache connector
+(EngineCore pid=668592) 
+(EngineCore pid=668592)  _     __  __    ____           _          
+(EngineCore pid=668592) | |   |  \/  |  / ___|__ _  ___| |__   ___      LMCache v0.5.4 (g3e11b8ed)
+(EngineCore pid=668592) | |   | |\/| | | |   / _` |/ __| '_ \ / _ \     Website:  https://lmcache.ai/
+(EngineCore pid=668592) | |___| |  | | | |__| (_| | (__| | | |  __/     Recipes:  https://docs.lmcache.ai/recipes
+(EngineCore pid=668592) |_____|_|  |_|  \____\__,_|\___|_| |_|\___|     LinkedIn: https://www.linkedin.com/company/lmcache-lab
+(EngineCore pid=668592) Set LMCACHE_DISABLE_BANNER=1 to hide this banner.
+(EngineCore pid=668592) 
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:51,735] LMCache INFO:[0m vllm_config.speculative_config: SpeculativeConfig(method='dflash', model='z-lab/Qwen3-8B-DFlash-b16', num_spec_tokens=15) [3m(utils.py:419:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:51,735] LMCache INFO:[0m EAGLE detected 5 extra layer(s) [3m(utils.py:432:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:51,735] LMCache INFO:[0m num_layer: 41, chunk_size: 256, num_kv_head (per gpu): 8, head_size: 128, hidden_dim (D) for KV (per gpu): 1024, use mla: False, kv shape: (41, 2, 256, 8, 128), num_draft_layers: 5 [3m(vllm_service_factory.py:111:lmcache.integration.vllm.vllm_service_factory)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:51,735] LMCache INFO:[0m Transport connecting to rank 0 with socket path /tmp/engine_76e96e58-c8dc-44fa-9e9f-b8152a749b21_service_lookup_lmcache_rpc_port_0 [3m(zmq_transport.py:53:lmcache.v1.rpc.zmq_transport)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:51,736] LMCache WARNING:[0m Could not load 'builtin' from vLLM. Using builtin hash. This may cause inconsistencies in distributed caching. [3m(token_database.py:162:lmcache.v1.token_database)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:51,736] LMCache WARNING:[0m Using builtin hash without PYTHONHASHSEED set. For production environments (non-testing scenarios), you MUST set PYTHONHASHSEED to ensure consistent hashing across processes. Example: export PYTHONHASHSEED=0 [3m(token_database.py:170:lmcache.v1.token_database)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:51,736] LMCache INFO:[0m Initialized NONE_HASH=13482510300981356579 from vLLM (>= PR#20511) [3m(token_database.py:100:lmcache.v1.token_database)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:51,736] LMCache INFO:[0m Using hash algorithm: builtin [3m(token_database.py:110:lmcache.v1.token_database)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:51,736] LMCache INFO:[0m Internal API server disabled. internal_api_server_enabled=False, port_offset=0, port=6999, socket_path=None, include_index_list=None [3m(api_server.py:67:lmcache.v1.internal_api_server.api_server)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:51,736] LMCache INFO:[0m LMCache initialized for role KVConnectorRole.SCHEDULER with version 0.5.4-g3e11b8ed, vllm version 0.28.0, lmcache cache_engine metadata: None [3m(vllm_v1_adapter.py:492:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) INFO 08-31 23:51:51 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+INFO 08-31 23:51:52 [hf.py:551] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:52,349] LMCache INFO:[0m Reqid: 0-beb2f93a, Total tokens 12, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) WARNING 08-31 23:51:52 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _compute_local_logits_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=668592) WARNING 08-31 23:51:52 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _rejection_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=668592) WARNING 08-31 23:51:52 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _resample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:53,100] LMCache INFO:[0m Reqid: 1-823fe156, Total tokens 12, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:53,320] LMCache INFO:[0m Reqid: 2-af6f1c78, Total tokens 12, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:53,538] LMCache INFO:[0m Reqid: 3-ab03ea95, Total tokens 12, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:53,759] LMCache INFO:[0m Reqid: 4-aa5fc2ec, Total tokens 17, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:53,968] LMCache INFO:[0m Reqid: 5-98c22da4, Total tokens 17, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:54,177] LMCache INFO:[0m Reqid: 6-bf46687c, Total tokens 17, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:54,386] LMCache INFO:[0m Reqid: 7-8d60b269, Total tokens 17, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:54,595] LMCache INFO:[0m Reqid: 8-8fb83fd3, Total tokens 22, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:54,814] LMCache INFO:[0m Reqid: 9-910d3edb, Total tokens 22, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:55,033] LMCache INFO:[0m Reqid: 10-b82ee22f, Total tokens 22, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:55,251] LMCache INFO:[0m Reqid: 11-956fff4f, Total tokens 22, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:55,475] LMCache INFO:[0m Reqid: 12-91e976ec, Total tokens 2171, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) WARNING 08-31 23:51:55 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _prepare_dflash_inputs_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:55,648] LMCache INFO:[0m Engine KV Format: EngineKVFormat.NL_X_NB_BS_NH_CS NL x [NB, BS, NH, CS] [3m(detection.py:69:lmcache.v1.gpu_connector.kv_format.detection)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:55,669] LMCache INFO:[0m [req_id=12-91e976ec] Stored 2048 out of total 2048 tokens. size: 0.3203 GB, cost 22.7503 ms, throughput: 14.0795 GB/s; offload_time: 22.6657 ms, put_time: 0.0561 ms [3m(cache_engine.py:577:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:55,967] LMCache INFO:[0m Reqid: 13-86bc4a51, Total tokens 2171, Inference Engine computed tokens: 0, LMCache hit tokens: 2048, need to load: 2048 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:55,972] LMCache INFO:[0m [req_id=13-86bc4a51] Retrieved 2048 out of 2048 required tokens (from 2048 total tokens). size: 0.3203 gb, cost 3.9475 ms, throughput: 81.1441 GB/s; [3m(cache_engine.py:958:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:55,983] LMCache WARNING:[0m Pin count of MemoryObj 0is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:55,983] LMCache WARNING:[0m Pin count of MemoryObj 42991616is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:55,984] LMCache WARNING:[0m Pin count of MemoryObj 85983232is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:55,984] LMCache WARNING:[0m Pin count of MemoryObj 128974848is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:55,984] LMCache WARNING:[0m Pin count of MemoryObj 171966464is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:55,984] LMCache WARNING:[0m Pin count of MemoryObj 214958080is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:55,984] LMCache WARNING:[0m Pin count of MemoryObj 257949696is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:55,984] LMCache WARNING:[0m Pin count of MemoryObj 300941312is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:56,416] LMCache INFO:[0m Reqid: 14-8540dccb, Total tokens 2171, Inference Engine computed tokens: 0, LMCache hit tokens: 2048, need to load: 2048 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:56,422] LMCache INFO:[0m [req_id=14-8540dccb] Retrieved 2048 out of 2048 required tokens (from 2048 total tokens). size: 0.3203 gb, cost 3.9039 ms, throughput: 82.0484 GB/s; [3m(cache_engine.py:958:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,427] LMCache WARNING:[0m Pin count of MemoryObj 0is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,427] LMCache WARNING:[0m Pin count of MemoryObj 42991616is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,427] LMCache WARNING:[0m Pin count of MemoryObj 85983232is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,427] LMCache WARNING:[0m Pin count of MemoryObj 128974848is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,427] LMCache WARNING:[0m Pin count of MemoryObj 171966464is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,427] LMCache WARNING:[0m Pin count of MemoryObj 214958080is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,427] LMCache WARNING:[0m Pin count of MemoryObj 257949696is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,427] LMCache WARNING:[0m Pin count of MemoryObj 300941312is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:56,730] LMCache INFO:[0m Reqid: 15-a44c56f3, Total tokens 2171, Inference Engine computed tokens: 0, LMCache hit tokens: 2048, need to load: 2048 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=668592) [32;20m[2026-08-31 23:51:56,736] LMCache INFO:[0m [req_id=15-a44c56f3] Retrieved 2048 out of 2048 required tokens (from 2048 total tokens). size: 0.3203 gb, cost 3.8438 ms, throughput: 83.3316 GB/s; [3m(cache_engine.py:958:lmcache.v1.cache_engine)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,741] LMCache WARNING:[0m Pin count of MemoryObj 0is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,741] LMCache WARNING:[0m Pin count of MemoryObj 42991616is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,741] LMCache WARNING:[0m Pin count of MemoryObj 85983232is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,741] LMCache WARNING:[0m Pin count of MemoryObj 128974848is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,741] LMCache WARNING:[0m Pin count of MemoryObj 171966464is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,741] LMCache WARNING:[0m Pin count of MemoryObj 214958080is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,741] LMCache WARNING:[0m Pin count of MemoryObj 257949696is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=668592) [33;20m[2026-08-31 23:51:56,741] LMCache WARNING:[0m Pin count of MemoryObj 300941312is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+{
+  "schema_version": 1,
+  "vllm_version": "0.28.0",
+  "torch_version": "2.13.0+cu130",
+  "model": "Qwen/Qwen3-8B",
+  "spec_model": "z-lab/Qwen3-8B-DFlash-b16",
+  "spec_method": "dflash",
+  "spec_tokens": 15,
+  "tensor_parallel_size": 1,
+  "enable_prefix_caching": false,
+  "kv_transfer_config": {
+    "kv_connector": "LMCacheConnectorV1",
+    "kv_role": "kv_both",
+    "kv_connector_extra_config": {}
+  },
+  "max_new_tokens": 64,
+  "warmups": 1,
+  "repetitions": 3,
+  "prompt_count": 4,
+  "deterministic_within_case": false,
+  "token_ids": [
+    576,
+    12884,
+    7952,
+    6303,
+    4152,
+    311,
+    264,
+    24844,
+    2598,
+    13255,
+    62969,
+    71816,
+    11,
+    1380,
+    23327,
+    92859,
+    315,
+    3100,
+    320,
+    20805,
+    438,
+    6303,
+    323,
+    79736,
+    8,
+    525,
+    36967,
+    803,
+    13444,
+    553,
+    279,
+    44512,
+    323,
+    18730,
+    304,
+    9237,
+    594,
+    16566,
+    1091,
+    5021,
+    92859,
+    320,
+    4803,
+    2518,
+    323,
+    13753,
+    568,
+    10328,
+    2176,
+    6303,
+    323,
+    79736,
+    3100,
+    525,
+    36967,
+    11,
+    1039,
+    6414,
+    525,
+    803,
+    16216,
+    311,
+    6303,
+    3100
+  ],
+  "token_id_runs": [
+    [
+      576,
+      12884,
+      7952,
+      6303,
+      4152,
+      311,
+      264,
+      24844,
+      2598,
+      13255,
+      62969,
+      71816,
+      11,
+      1380,
+      23327,
+      92859,
+      315,
+      3100,
+      320,
+      20805,
+      438,
+      6303,
+      323,
+      79736,
+      8,
+      525,
+      36967,
+      803,
+      13444,
+      553,
+      279,
+      44512,
+      323,
+      18730,
+      304,
+      9237,
+      594,
+      16566,
+      1091,
+      5021,
+      92859,
+      320,
+      4803,
+      2518,
+      323,
+      13753,
+      568,
+      10328,
+      2176,
+      6303,
+      323,
+      79736,
+      3100,
+      525,
+      36967,
+      11,
+      1039,
+      6414,
+      525,
+      803,
+      16216,
+      311,
+      6303,
+      3100
+    ],
+    [
+      576,
+      12884,
+      7952,
+      6303,
+      4152,
+      311,
+      264,
+      24844,
+      2598,
+      13255,
+      62969,
+      71816,
+      11,
+      1380,
+      23327,
+      92859,
+      315,
+      3100,
+      320,
+      20805,
+      438,
+      6303,
+      323,
+      79736,
+      8,
+      525,
+      36967,
+      803,
+      13444,
+      553,
+      279,
+      44512,
+      323,
+      18730,
+      304,
+      9237,
+      594,
+      16566,
+      1091,
+      5021,
+      92859,
+      320,
+      4803,
+      2518,
+      323,
+      13753,
+      568,
+      10328,
+      2176,
+      6303,
+      323,
+      79736,
+      3100,
+      525,
+      36967,
+      11,
+      1039,
+      6414,
+      525,
+      803,
+      16216,
+      311,
+      6303,
+      3100
+    ],
+    [
+      576,
+      12884,
+      7952,
+      6303,
+      4152,
+      311,
+      264,
+      24844,
+      2598,
+      13255,
+      62969,
+      71816,
+      11,
+      1380,
+      23327,
+      92859,
+      315,
+      3100,
+      320,
+      20805,
+      438,
+      6303,
+      323,
+      79736,
+      8,
+      525,
+      36967,
+      803,
+      13444,
+      553,
+      279,
+      44512,
+      323,
+      18730,
+      304,
+      9237,
+      594,
+      16566,
+      1091,
+      5021,
+      92859,
+      320,
+      4803,
+      2518,
+      323,
+      13753,
+      568,
+      10328,
+      2176,
+      6303,
+      323,
+      79736,
+      3100,
+      525,
+      36967,
+      11,
+      1039,
+      6414,
+      525,
+      803,
+      16216,
+      311,
+      6303,
+      3100
+    ]
+  ],
+  "output_text": " The sky appears blue due to a phenomenon called Rayleigh scattering, where shorter wavelengths of light (such as blue and violet) are scattered more effectively by the gases and particles in Earth's atmosphere than longer wavelengths (like red and yellow). Although both blue and violet light are scattered, our eyes are more sensitive to blue light",
+  "prompt_results": [
+    {
+      "prompt_index": 0,
+      "prompt": "Explain why the sky appears blue in one concise paragraph.",
+      "deterministic_within_case": true,
+      "token_ids": [
+        576,
+        12884,
+        7952,
+        6303,
+        4152,
+        311,
+        264,
+        24844,
+        2598,
+        13255,
+        62969,
+        71816,
+        11,
+        1380,
+        23327,
+        92859,
+        315,
+        3100,
+        320,
+        20805,
+        438,
+        6303,
+        323,
+        79736,
+        8,
+        525,
+        36967,
+        803,
+        13444,
+        553,
+        279,
+        44512,
+        323,
+        18730,
+        304,
+        9237,
+        594,
+        16566,
+        1091,
+        5021,
+        92859,
+        320,
+        4803,
+        2518,
+        323,
+        13753,
+        568,
+        10328,
+        2176,
+        6303,
+        323,
+        79736,
+        3100,
+        525,
+        36967,
+        11,
+        1039,
+        6414,
+        525,
+        803,
+        16216,
+        311,
+        6303,
+        3100
+      ],
+      "token_id_runs": [
+        [
+          576,
+          12884,
+          7952,
+          6303,
+          4152,
+          311,
+          264,
+          24844,
+          2598,
+          13255,
+          62969,
+          71816,
+          11,
+          1380,
+          23327,
+          92859,
+          315,
+          3100,
+          320,
+          20805,
+          438,
+          6303,
+          323,
+          79736,
+          8,
+          525,
+          36967,
+          803,
+          13444,
+          553,
+          279,
+          44512,
+          323,
+          18730,
+          304,
+          9237,
+          594,
+          16566,
+          1091,
+          5021,
+          92859,
+          320,
+          4803,
+          2518,
+          323,
+          13753,
+          568,
+          10328,
+          2176,
+          6303,
+          323,
+          79736,
+          3100,
+          525,
+          36967,
+          11,
+          1039,
+          6414,
+          525,
+          803,
+          16216,
+          311,
+          6303,
+          3100
+        ],
+        [
+          576,
+          12884,
+          7952,
+          6303,
+          4152,
+          311,
+          264,
+          24844,
+          2598,
+          13255,
+          62969,
+          71816,
+          11,
+          1380,
+          23327,
+          92859,
+          315,
+          3100,
+          320,
+          20805,
+          438,
+          6303,
+          323,
+          79736,
+          8,
+          525,
+          36967,
+          803,
+          13444,
+          553,
+          279,
+          44512,
+          323,
+          18730,
+          304,
+          9237,
+          594,
+          16566,
+          1091,
+          5021,
+          92859,
+          320,
+          4803,
+          2518,
+          323,
+          13753,
+          568,
+          10328,
+          2176,
+          6303,
+          323,
+          79736,
+          3100,
+          525,
+          36967,
+          11,
+          1039,
+          6414,
+          525,
+          803,
+          16216,
+          311,
+          6303,
+          3100
+        ],
+        [
+          576,
+          12884,
+          7952,
+          6303,
+          4152,
+          311,
+          264,
+          24844,
+          2598,
+          13255,
+          62969,
+          71816,
+          11,
+          1380,
+          23327,
+          92859,
+          315,
+          3100,
+          320,
+          20805,
+          438,
+          6303,
+          323,
+          79736,
+          8,
+          525,
+          36967,
+          803,
+          13444,
+          553,
+          279,
+          44512,
+          323,
+          18730,
+          304,
+          9237,
+          594,
+          16566,
+          1091,
+          5021,
+          92859,
+          320,
+          4803,
+          2518,
+          323,
+          13753,
+          568,
+          10328,
+          2176,
+          6303,
+          323,
+          79736,
+          3100,
+          525,
+          36967,
+          11,
+          1039,
+          6414,
+          525,
+          803,
+          16216,
+          311,
+          6303,
+          3100
+        ]
+      ],
+      "output_text": " The sky appears blue due to a phenomenon called Rayleigh scattering, where shorter wavelengths of light (such as blue and violet) are scattered more effectively by the gases and particles in Earth's atmosphere than longer wavelengths (like red and yellow). Although both blue and violet light are scattered, our eyes are more sensitive to blue light",
+      "request_cache_metrics": [
+        {},
+        {},
+        {}
+      ],
+      "ttft": {
+        "samples_ms": [
+          9.366261074319482,
+          9.322748985141516,
+          8.724648971110582
+        ],
+        "median_ms": 9.322748985141516,
+        "mean_ms": 9.13788634352386,
+        "p95_ms": 9.366261074319482
+      },
+      "samples_ms": [
+        219.62341596372426,
+        218.78505195491016,
+        218.59822806436568
+      ],
+      "median_ms": 218.78505195491016,
+      "mean_ms": 219.00223199433336,
+      "p95_ms": 219.62341596372426
+    },
+    {
+      "prompt_index": 1,
+      "prompt": "Write a Python function that checks whether a string is a palindrome and explain its complexity.",
+      "deterministic_within_case": true,
+      "token_ids": [
+        7281,
+        11,
+        3270,
+        264,
+        729,
+        429,
+        12341,
+        421,
+        264,
+        914,
+        374,
+        264,
+        73097,
+        1667,
+        50262,
+        323,
+        10339,
+        1181,
+        23094,
+        13,
+        5005,
+        11,
+        3270,
+        264,
+        729,
+        429,
+        12341,
+        421,
+        264,
+        914,
+        374,
+        264,
+        73097,
+        1667,
+        264,
+        5611,
+        323,
+        10339,
+        1181,
+        23094,
+        13,
+        17375,
+        11,
+        9429,
+        279,
+        2326,
+        19827,
+        323,
+        10339,
+        892,
+        825,
+        374,
+        2664,
+        323,
+        3170,
+        13,
+        7281,
+        11,
+        3270,
+        264,
+        729,
+        429,
+        12341,
+        421
+      ],
+      "token_id_runs": [
+        [
+          7281,
+          11,
+          3270,
+          264,
+          729,
+          429,
+          12341,
+          421,
+          264,
+          914,
+          374,
+          264,
+          73097,
+          1667,
+          50262,
+          323,
+          10339,
+          1181,
+          23094,
+          13,
+          5005,
+          11,
+          3270,
+          264,
+          729,
+          429,
+          12341,
+          421,
+          264,
+          914,
+          374,
+          264,
+          73097,
+          1667,
+          264,
+          5611,
+          323,
+          10339,
+          1181,
+          23094,
+          13,
+          17375,
+          11,
+          9429,
+          279,
+          2326,
+          19827,
+          323,
+          10339,
+          892,
+          825,
+          374,
+          2664,
+          323,
+          3170,
+          13,
+          7281,
+          11,
+          3270,
+          264,
+          729,
+          429,
+          12341,
+          421
+        ],
+        [
+          7281,
+          11,
+          3270,
+          264,
+          729,
+          429,
+          12341,
+          421,
+          264,
+          914,
+          374,
+          264,
+          73097,
+          1667,
+          50262,
+          323,
+          10339,
+          1181,
+          23094,
+          13,
+          5005,
+          11,
+          3270,
+          264,
+          729,
+          429,
+          12341,
+          421,
+          264,
+          914,
+          374,
+          264,
+          73097,
+          1667,
+          264,
+          5611,
+          323,
+          10339,
+          1181,
+          23094,
+          13,
+          17375,
+          11,
+          9429,
+          279,
+          2326,
+          19827,
+          323,
+          10339,
+          892,
+          825,
+          374,
+          2664,
+          323,
+          3170,
+          13,
+          7281,
+          11,
+          3270,
+          264,
+          729,
+          429,
+          12341,
+          421
+        ],
+        [
+          7281,
+          11,
+          3270,
+          264,
+          729,
+          429,
+          12341,
+          421,
+          264,
+          914,
+          374,
+          264,
+          73097,
+          1667,
+          50262,
+          323,
+          10339,
+          1181,
+          23094,
+          13,
+          5005,
+          11,
+          3270,
+          264,
+          729,
+          429,
+          12341,
+          421,
+          264,
+          914,
+          374,
+          264,
+          73097,
+          1667,
+          264,
+          5611,
+          323,
+          10339,
+          1181,
+          23094,
+          13,
+          17375,
+          11,
+          9429,
+          279,
+          2326,
+          19827,
+          323,
+          10339,
+          892,
+          825,
+          374,
+          2664,
+          323,
+          3170,
+          13,
+          7281,
+          11,
+          3270,
+          264,
+          729,
+          429,
+          12341,
+          421
+        ]
+      ],
+      "output_text": " Also, write a function that checks if a string is a palindrome using recursion and explain its complexity. Then, write a function that checks if a string is a palindrome using a stack and explain its complexity. Finally, compare the three approaches and explain which one is better and why. Also, write a function that checks if",
+      "request_cache_metrics": [
+        {},
+        {},
+        {}
+      ],
+      "ttft": {
+        "samples_ms": [
+          8.725207997485995,
+          8.61110701225698,
+          8.554048021323979
+        ],
+        "median_ms": 8.61110701225698,
+        "mean_ms": 8.630121010355651,
+        "p95_ms": 8.725207997485995
+      },
+      "samples_ms": [
+        209.1758280294016,
+        209.15021596010774,
+        209.22433002851903
+      ],
+      "median_ms": 209.1758280294016,
+      "mean_ms": 209.18345800600946,
+      "p95_ms": 209.22433002851903
+    },
+    {
+      "prompt_index": 2,
+      "prompt": "A farmer has 17 sheep and all but 9 run away. How many remain? Explain carefully.",
+      "deterministic_within_case": true,
+      "token_ids": [
+        7281,
+        11,
+        646,
+        498,
+        10339,
+        279,
+        6672,
+        1948,
+        330,
+        541,
+        714,
+        220,
+        24,
+        1,
+        323,
+        330,
+        541,
+        714,
+        220,
+        24,
+        315,
+        1105,
+        43869,
+        2160,
+        1052,
+        264,
+        2155,
+        22845,
+        315,
+        330,
+        541,
+        714,
+        220,
+        24,
+        1,
+        429,
+        2578,
+        2990,
+        311,
+        264,
+        2155,
+        4226,
+        1939,
+        785,
+        3405,
+        374,
+        264,
+        11416,
+        435,
+        3310,
+        11,
+        323,
+        279,
+        4226,
+        374,
+        220,
+        24,
+        13,
+        6771,
+        752,
+        1438,
+        432,
+        1495,
+        3019
+      ],
+      "token_id_runs": [
+        [
+          7281,
+          11,
+          646,
+          498,
+          10339,
+          279,
+          6672,
+          1948,
+          330,
+          541,
+          714,
+          220,
+          24,
+          1,
+          323,
+          330,
+          541,
+          714,
+          220,
+          24,
+          315,
+          1105,
+          43869,
+          2160,
+          1052,
+          264,
+          2155,
+          22845,
+          315,
+          330,
+          541,
+          714,
+          220,
+          24,
+          1,
+          429,
+          2578,
+          2990,
+          311,
+          264,
+          2155,
+          4226,
+          1939,
+          785,
+          3405,
+          374,
+          264,
+          11416,
+          435,
+          3310,
+          11,
+          323,
+          279,
+          4226,
+          374,
+          220,
+          24,
+          13,
+          6771,
+          752,
+          1438,
+          432,
+          1495,
+          3019
+        ],
+        [
+          7281,
+          11,
+          646,
+          498,
+          10339,
+          279,
+          6672,
+          1948,
+          330,
+          541,
+          714,
+          220,
+          24,
+          1,
+          323,
+          330,
+          541,
+          714,
+          220,
+          24,
+          315,
+          1105,
+          43869,
+          2160,
+          1052,
+          264,
+          2155,
+          22845,
+          315,
+          330,
+          541,
+          714,
+          220,
+          24,
+          1,
+          429,
+          2578,
+          2990,
+          311,
+          264,
+          2155,
+          4226,
+          1939,
+          785,
+          3405,
+          374,
+          264,
+          11416,
+          435,
+          3310,
+          11,
+          323,
+          279,
+          4226,
+          374,
+          220,
+          24,
+          13,
+          6771,
+          752,
+          1438,
+          432,
+          1495,
+          3019
+        ],
+        [
+          7281,
+          11,
+          646,
+          498,
+          10339,
+          279,
+          6672,
+          1948,
+          330,
+          541,
+          714,
+          220,
+          24,
+          1,
+          323,
+          330,
+          541,
+          714,
+          220,
+          24,
+          315,
+          1105,
+          43869,
+          2160,
+          1052,
+          264,
+          2155,
+          22845,
+          315,
+          330,
+          541,
+          714,
+          220,
+          24,
+          1,
+          429,
+          2578,
+          2990,
+          311,
+          264,
+          2155,
+          4226,
+          1939,
+          785,
+          3405,
+          374,
+          264,
+          11416,
+          435,
+          3310,
+          11,
+          323,
+          279,
+          4226,
+          374,
+          220,
+          24,
+          13,
+          6771,
+          752,
+          1438,
+          432,
+          1495,
+          3019
+        ]
+      ],
+      "output_text": " Also, can you explain the difference between \"all but 9\" and \"all but 9 of them\"? Is there a different interpretation of \"all but 9\" that might lead to a different answer?\n\nThe question is a classic riddle, and the answer is 9. Let me break it down step",
+      "request_cache_metrics": [
+        {},
+        {},
+        {}
+      ],
+      "ttft": {
+        "samples_ms": [
+          8.55735200457275,
+          8.529317914508283,
+          8.507187012583017
+        ],
+        "median_ms": 8.529317914508283,
+        "mean_ms": 8.531285643888017,
+        "p95_ms": 8.55735200457275
+      },
+      "samples_ms": [
+        218.62153289839625,
+        218.55637396220118,
+        218.53958896826953
+      ],
+      "median_ms": 218.55637396220118,
+      "mean_ms": 218.57249860962233,
+      "p95_ms": 218.62153289839625
+    },
+    {
+      "prompt_index": 3,
+      "prompt": "This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. This is background context about distributed systems, cache coherence, inference latency, and deterministic decoding. Summarize the key tradeoffs in three sentences.",
+      "deterministic_within_case": false,
+      "token_ids": [
+        576,
+        1196,
+        6801,
+        264,
+        12126,
+        315,
+        1376,
+        6559,
+        32483,
+        304,
+        2326,
+        22870,
+        13,
+        6771,
+        752,
+        1191,
+        553,
+        8660,
+        1817,
+        7286,
+        13,
+        43955,
+        5942,
+        3545,
+        3579,
+        6559,
+        32483,
+        1948,
+        28137,
+        323,
+        5068,
+        13,
+        6771,
+        752,
+        1744,
+        911,
+        279,
+        6559,
+        32483,
+        13,
+        2055,
+        11,
+        279,
+        1156,
+        11652,
+        1265,
+        3421,
+        279,
+        1887,
+        6559,
+        32483,
+        13,
+        576,
+        1196,
+        6801,
+        264,
+        12126,
+        315,
+        1376,
+        6559,
+        32483,
+        304,
+        2326,
+        22870
+      ],
+      "token_id_runs": [
+        [
+          576,
+          1196,
+          6801,
+          264,
+          12126,
+          315,
+          1376,
+          6559,
+          32483,
+          304,
+          2326,
+          22870,
+          13,
+          6771,
+          752,
+          1191,
+          553,
+          8660,
+          1817,
+          7286,
+          13,
+          43955,
+          5942,
+          3545,
+          3579,
+          6559,
+          32483,
+          1948,
+          28137,
+          323,
+          5068,
+          13,
+          6771,
+          752,
+          1744,
+          911,
+          279,
+          6559,
+          32483,
+          13,
+          2055,
+          11,
+          279,
+          1156,
+          11652,
+          1265,
+          3421,
+          279,
+          1887,
+          6559,
+          32483,
+          13,
+          576,
+          1196,
+          6801,
+          264,
+          12126,
+          315,
+          1376,
+          6559,
+          32483,
+          304,
+          2326,
+          22870
+        ],
+        [
+          576,
+          1376,
+          6559,
+          32483,
+          304,
+          4237,
+          5942,
+          21058,
+          43363,
+          5068,
+          11,
+          93740,
+          11,
+          323,
+          14527,
+          24098,
+          13,
+          19479,
+          77825,
+          374,
+          16587,
+          369,
+          20337,
+          821,
+          28137,
+          3941,
+          4237,
+          7798,
+          714,
+          646,
+          19131,
+          31015,
+          323,
+          23094,
+          13,
+          34907,
+          4532,
+          47116,
+          25351,
+          44107,
+          7709,
+          304,
+          44378,
+          39270,
+          11,
+          892,
+          374,
+          7565,
+          369,
+          1931,
+          7246,
+          8357,
+          714,
+          1231,
+          1373,
+          5107,
+          54480,
+          4963,
+          13,
+          4710,
+          785,
+          1376,
+          6559,
+          32483
+        ],
+        [
+          576,
+          1376,
+          6559,
+          32483,
+          304,
+          4237,
+          5942,
+          2924,
+          279,
+          1184,
+          369,
+          11050,
+          5101,
+          6240,
+          11,
+          323,
+          14527,
+          24098,
+          11,
+          714,
+          1231,
+          5263,
+          39270,
+          323,
+          7949,
+          5068,
+          13,
+          34907,
+          4532,
+          47116,
+          646,
+          7269,
+          30538,
+          714,
+          1231,
+          5263,
+          39270,
+          323,
+          5101,
+          6240,
+          714,
+          1231,
+          7949,
+          24177,
+          13,
+          4710,
+          785,
+          1376,
+          6559,
+          32483,
+          304,
+          4237,
+          5942,
+          2924,
+          279,
+          1184,
+          369,
+          11050,
+          5101,
+          6240,
+          11,
+          714,
+          1231,
+          5263
+        ]
+      ],
+      "output_text": " The key tradeoffs in distributed systems include the need for efficient resource management, and fault tolerance, but may increase latency and reduce performance. Deterministic decoding can improve reliability but may increase latency and resource management but may reduce flexibility. \n\nThe key tradeoffs in distributed systems include the need for efficient resource management, but may increase",
+      "request_cache_metrics": [
+        {},
+        {},
+        {}
+      ],
+      "ttft": {
+        "samples_ms": [
+          19.567074021324515,
+          14.242309029214084,
+          14.181097038090229
+        ],
+        "median_ms": 14.242309029214084,
+        "mean_ms": 15.99682669620961,
+        "p95_ms": 19.567074021324515
+      },
+      "samples_ms": [
+        449.93569189682603,
+        310.27479202020913,
+        441.5374119998887
+      ],
+      "median_ms": 441.5374119998887,
+      "mean_ms": 400.582631972308,
+      "p95_ms": 449.93569189682603
+    }
+  ],
+  "engine_cache_metrics": {},
+  "ttft": {
+    "samples_ms": [
+      9.366261074319482,
+      9.322748985141516,
+      8.724648971110582,
+      8.725207997485995,
+      8.61110701225698,
+      8.554048021323979,
+      8.55735200457275,
+      8.529317914508283,
+      8.507187012583017,
+      19.567074021324515,
+      14.242309029214084,
+      14.181097038090229
+    ],
+    "median_ms": 8.724928484298289,
+    "mean_ms": 10.574029923494285,
+    "p95_ms": 19.567074021324515
+  },
+  "samples_ms": [
+    219.62341596372426,
+    218.78505195491016,
+    218.59822806436568,
+    209.1758280294016,
+    209.15021596010774,
+    209.22433002851903,
+    218.62153289839625,
+    218.55637396220118,
+    218.53958896826953,
+    449.93569189682603,
+    310.27479202020913,
+    441.5374119998887
+  ],
+  "median_ms": 218.60988048138097,
+  "mean_ms": 261.8352051455683,
+  "p95_ms": 449.93569189682603
+}
+INFO 08-31 23:51:57 [utils.py:615] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=668592) INFO 08-31 23:51:57 [core.py:1329] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=668592) INFO 08-31 23:51:57 [core.py:1465] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=668592) INFO 08-31 23:51:57 [core.py:1496] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=668592) INFO 08-31 23:51:57 [core.py:1342] [shutdown] EngineCore: exiting busy loop
+WARNING 08-31 23:52:02 [utils.py:635] [shutdown] Process manager: force killing remaining processes count=1
+WARNING 08-31 23:52:02 [utils.py:640] [shutdown] Process manager: force killing remaining process EngineCore pid 668592

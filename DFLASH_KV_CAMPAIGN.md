@@ -160,3 +160,22 @@ Interpretation and next decision:
 - During the later runs a second pre-existing text-comparison service appeared and raised resident memory to roughly 49 GiB on GPU 0 and 52 GiB on GPU 1. It was also preserved. Absolute latency remains contended; paired in-process ratios are the useful signal.
 
 Artifacts: `results/dflash-kv-20260831/hierarchical-awq/frozen-prompts-b{8,16}-64-r3.json`. Each JSON contains native and hybrid token IDs, per-step candidate/target IDs, cache lengths, phase timings, target-call counts, and acceptance histograms.
+
+### 2026-08-31 23:44–23:52 UTC: native vLLM DFlash + LMCache integration
+
+Exercised the repository harness through vLLM 0.28's public `LLM.generate` interface with `spec_method=dflash`, the required 15 speculative tokens for the block-16 checkpoint, and then `LMCacheConnectorV1` in `kv_both` mode. This closed the serving and cache-connector integration boundary rather than relying on a copied DFlash loop.
+
+Three initialization failures were resolved in sequence: 25% GPU utilization left no KV blocks; 35% fit; FlashInfer could not locate Ninja until `.venv-vllm/bin` was added to `PATH`; and a 512-token engine rejected the 2,183-token prompt, so the final matched run used `max_model_len=4096`. The earlier Triton illegal-memory-access failure did not recur when the documented width and serial startup were used.
+
+Four frozen prompts, 64 greedy tokens, one warmup and three repetitions on contended GPU 0:
+
+| Arm | Median paired speedup | Geometric mean | Wins | Median TTFT speedup | Native token equality |
+|---|---:|---:|---:|---:|---:|
+| vLLM DFlash | 1.981× | 1.990× | 9/12 | 0.987× | 9/12 |
+| vLLM DFlash + LMCache | **1.977×** | **2.356×** | **12/12** | **2.163×** | 9/12 |
+
+The 2,183-token prompt is the important cache-transfer case. Plain DFlash regressed from native 475.38 ms to 772.55 ms and from 48.97 ms to 104.61 ms TTFT. LMCache stored a 2,048-token, 0.3203 GB prefix after the first request, then retrieved all 2,048 tokens in 3.90–3.95 ms at about 81–82 GB/s. The combined arm reduced median latency to **441.54 ms** and TTFT to **14.24 ms**, turning that prompt from 0.616× to 1.077× while preserving DFlash's large short-prompt wins. Prompts shorter than LMCache's 256-token chunk had zero cache hits, as expected.
+
+Quality caveat: DFlash and DFlash+LMCache were internally deterministic and identical to each other on all prompts. Both diverged from the separately launched native BF16 vLLM arm at token 19 of the long prompt, while matching it on all other 9/12 timed runs. Since speculative target verification changes GEMM shapes, this is consistent with a near-tie numerical branch but still fails strict cross-arm token equality. The serving result is therefore an integration and throughput success, not a promoted lossless frontier. The LMCache log also reports repeated negative pin-count warnings after retrieval; performance is real, but the connector build should not be treated as production-clean.
+
+Artifacts: `results/dflash-kv-20260831/vllm/{native-4p-64-r3,dflash-b15-4p-64-r3,dflash-lmcache-b15-4p-64-r3}.{json,log}`.
