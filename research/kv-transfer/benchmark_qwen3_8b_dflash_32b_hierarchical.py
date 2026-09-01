@@ -40,7 +40,7 @@ from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import 
     greedy_accept,
 )
 
-SCHEMA_VERSION = "qwen3-8b-dflash-32b-hierarchical/v3"
+SCHEMA_VERSION = "qwen3-8b-dflash-32b-hierarchical/v4"
 DEFAULT_CONTEXT_MODEL = "Qwen/Qwen3-8B"
 DEFAULT_CONTEXT_REVISION = "b968826d9c46dd6066d109eabc6255188de91218"
 DEFAULT_DFLASH_MODEL = "z-lab/Qwen3-8B-DFlash-b16"
@@ -48,6 +48,10 @@ DEFAULT_DFLASH_REVISION = "9b41424b7109f9c5413454f481b09a82b85333f4"
 DEFAULT_TARGET_MODEL = "Qwen/Qwen3-32B"
 DEFAULT_TARGET_REVISION = "9216db5781bf21249d130ec9da846c4624c16137"
 DEFAULT_PROMPT = "Explain why the sky appears blue in three concise points."
+CASCADE_PROBE_BLOCKS = 2
+CASCADE_PROBE_BLOCK_SIZE = 16
+CASCADE_ACCEPTED_DFLASH_THRESHOLD = 4
+CASCADE_NATIVE_PROPOSAL_LENGTH = 2
 
 
 @dataclass(slots=True)
@@ -94,6 +98,13 @@ class HierarchicalResult:
     correction_replay_margin: float
     all_accepted_calls: int
     target_forward_calls: int
+    routing_policy: str
+    final_route: str
+    cascade_probe_blocks_completed: int
+    cascade_probe_accepted_dflash: int
+    cascade_transition_step: int | None
+    native_8b_proposed: int
+    native_8b_accepted: int
 
     def to_dict(self) -> dict[str, Any]:
         rate = (
@@ -114,6 +125,11 @@ class HierarchicalResult:
             int(step["chosen_block_size"])
             for step in self.steps
             if step["kind"] == "dflash_block"
+        ]
+        native_accepted_lengths = [
+            int(step["accepted_native_8b"])
+            for step in self.steps
+            if step["kind"] == "native_8b_sequential"
         ]
         return {
             "token_ids": list(self.token_ids),
@@ -147,6 +163,25 @@ class HierarchicalResult:
                     if self.target_forward_calls
                     else None
                 ),
+                "native_8b_proposed": self.native_8b_proposed,
+                "native_8b_accepted": self.native_8b_accepted,
+                "native_8b_acceptance_rate": (
+                    self.native_8b_accepted / self.native_8b_proposed
+                    if self.native_8b_proposed
+                    else None
+                ),
+                "native_8b_accepted_lengths": native_accepted_lengths,
+            },
+            "routing": {
+                "policy": self.routing_policy,
+                "final_route": self.final_route,
+                "probe_blocks_required": CASCADE_PROBE_BLOCKS,
+                "probe_block_size": CASCADE_PROBE_BLOCK_SIZE,
+                "probe_blocks_completed": self.cascade_probe_blocks_completed,
+                "probe_accepted_dflash": self.cascade_probe_accepted_dflash,
+                "accepted_dflash_threshold": CASCADE_ACCEPTED_DFLASH_THRESHOLD,
+                "native_proposal_length": CASCADE_NATIVE_PROPOSAL_LENGTH,
+                "transition_step": self.cascade_transition_step,
             },
             "steps": self.steps,
         }
@@ -475,6 +510,57 @@ def _verify_pair(
     return context_block, target_block
 
 
+def _sequential_context_candidates(
+    *,
+    context: ContextBackend,
+    context_state: DecodeState,
+    anchor: int,
+    proposal_count: int,
+    clock: Callable[[], float],
+    phases: PhaseTimings,
+) -> tuple[tuple[int, ...], ContextBlock]:
+    """Consume a pending anchor and draft greedily from the existing 8B cache.
+
+    The returned context state has consumed every candidate, matching the shape
+    expected by the common target-authoritative resynchronization path.  No new
+    model or cache is created.
+    """
+
+    candidates = [int(anchor)]
+    predictions: list[int] = []
+    prediction_logits: list[Any] = []
+    have_all_logits = True
+    current = context_state
+    for index in range(proposal_count + 1):
+        block = _timed_call(
+            clock,
+            phases,
+            "native_8b_sequential_proposal",
+            lambda token=candidates[-1], state=current: context.verify_context(
+                state, (token,)
+            ),
+        )
+        verification = block.verification
+        if len(verification.predictions) != 1:
+            raise RuntimeError("native 8B singleton verification returned the wrong width")
+        predictions.append(int(verification.predictions[0]))
+        if verification.prediction_logits is None:
+            have_all_logits = False
+        else:
+            prediction_logits.append(verification.prediction_logits[0])
+        current = verification.state
+        if index < proposal_count:
+            candidates.append(int(current.next_token))
+    return tuple(candidates), ContextBlock(
+        verification=VerificationBatch(
+            predictions=tuple(predictions),
+            state=current,
+            prediction_logits=(tuple(prediction_logits) if have_all_logits else None),
+        ),
+        hidden=None,
+    )
+
+
 def run_hierarchical_greedy(
     *,
     context: ContextBackend,
@@ -491,6 +577,7 @@ def run_hierarchical_greedy(
     adaptive_verifier_cost_ratio: float = 1.0,
     correction_replay_policy: str = "always",
     correction_replay_margin: float = 0.1,
+    cascade_policy: str = "off",
     stop_token_ids: Sequence[int] = (),
     parallel_verifiers: bool = False,
     clock: Callable[[], float] = time.perf_counter,
@@ -519,6 +606,12 @@ def run_hierarchical_greedy(
         raise ValueError("unknown correction replay policy")
     if not math.isfinite(correction_replay_margin) or correction_replay_margin < 0:
         raise ValueError("correction replay margin must be non-negative and finite")
+    if cascade_policy not in {"off", "wide_or_native"}:
+        raise ValueError("cascade policy must be 'off' or 'wide_or_native'")
+    if cascade_policy == "wide_or_native" and block_size_policy != "fixed":
+        raise ValueError("wide_or_native cascade requires the fixed block-size policy")
+    if cascade_policy == "wide_or_native" and block_size != CASCADE_PROBE_BLOCK_SIZE:
+        raise ValueError("wide_or_native cascade requires block size 16")
     if target_state.length != context_state.length:
         raise ValueError("8B and 32B prefills have different lengths")
     if dflash_state.length + _hidden_length(initial_context_hidden) != target_state.length:
@@ -530,22 +623,46 @@ def run_hierarchical_greedy(
     steps: list[dict[str, Any]] = []
     pending_hidden = initial_context_hidden
     proposed_total = accepted_total = corrections = replays = full_calls = target_calls = 0
+    native_proposed = native_accepted = probe_blocks = probe_accepted = 0
+    route = "dflash" if cascade_policy == "off" else "probing"
+    transition_step: int | None = None
+    retired_dflash_length: int | None = None
     current_block_size = block_size
     started = clock()
 
     while len(emitted) < max_new_tokens and emitted[-1] not in stop_ids:
         remaining = max_new_tokens - len(emitted)
-        policy_block_size = current_block_size
+        use_native = route == "native_8b_k2"
+        policy_block_size = (
+            CASCADE_NATIVE_PROPOSAL_LENGTH + 1 if use_native else current_block_size
+        )
         proposal_count = min(policy_block_size - 1, remaining - 1)
         base_length = target_state.length
         anchor = emitted[-1]
         if context_state.length != base_length:
             raise AssertionError("8B and 32B states diverged")
-        if dflash_state.length + _hidden_length(pending_hidden) != base_length:
+        if (
+            not use_native
+            and dflash_state.length + _hidden_length(pending_hidden) != base_length
+        ):
             raise AssertionError("DFlash pending-context invariant failed")
+        if use_native and dflash_state.length != retired_dflash_length:
+            raise AssertionError("retired DFlash state was mutated after cascade transition")
 
         proposal: DFlashProposal | None = None
-        if proposal_count:
+        native_step = use_native and proposal_count > 0
+        if native_step:
+            candidates, context_block = _sequential_context_candidates(
+                context=context,
+                context_state=context_state,
+                anchor=anchor,
+                proposal_count=proposal_count,
+                clock=clock,
+                phases=phases,
+            )
+            native_proposed += proposal_count
+            kind = "native_8b_sequential"
+        elif proposal_count:
             proposal = _timed_call(
                 clock,
                 phases,
@@ -565,16 +682,24 @@ def run_hierarchical_greedy(
             candidates = (anchor,)
             kind = "authoritative_tail"
 
-        context_block, target_block = _verify_pair(
-            context=context,
-            context_state=context_state,
-            target=target,
-            target_state=target_state,
-            candidates=candidates,
-            parallel=parallel_verifiers,
-            clock=clock,
-            phases=phases,
-        )
+        if native_step:
+            target_block = _timed_call(
+                clock,
+                phases,
+                "authoritative_32b_verify",
+                lambda: target.verify(target_state, candidates),
+            )
+        else:
+            context_block, target_block = _verify_pair(
+                context=context,
+                context_state=context_state,
+                target=target,
+                target_state=target_state,
+                candidates=candidates,
+                parallel=parallel_verifiers,
+                clock=clock,
+                phases=phases,
+            )
         target_calls += 1
         plan = plan_greedy_step(
             candidates,
@@ -630,21 +755,43 @@ def run_hierarchical_greedy(
                 "dflash_cache_crop",
                 lambda: dflash.crop(proposal.state, base_length),
             )
-        pending_hidden = _slice_hidden(
-            context_block.hidden, plan.consumed_candidates
-        )
+        if not use_native:
+            pending_hidden = _slice_hidden(
+                context_block.hidden, plan.consumed_candidates
+            )
 
         synchronized_length = base_length + plan.consumed_candidates
-        if target_state.length != synchronized_length or context_state.length != synchronized_length:
+        if (
+            target_state.length != synchronized_length
+            or context_state.length != synchronized_length
+        ):
             raise AssertionError("native caches did not synchronize to the commit prefix")
         if (
             proposal is not None
             and dflash_state.length + _hidden_length(pending_hidden)
             != synchronized_length
         ):
-            raise AssertionError("DFlash cache did not synchronize lazily to the commit prefix")
+            raise AssertionError(
+                "DFlash cache did not synchronize lazily to the commit prefix"
+            )
 
-        accepted_total += plan.accepted_dflash
+        accepted_dflash = plan.accepted_dflash if proposal is not None else 0
+        accepted_native = plan.accepted_dflash if native_step else 0
+        accepted_total += accepted_dflash
+        native_accepted += accepted_native
+        route_before = route
+        if route == "probing" and proposal is not None:
+            probe_blocks += 1
+            probe_accepted += accepted_dflash
+            if probe_blocks == CASCADE_PROBE_BLOCKS:
+                route = (
+                    "wide_dflash"
+                    if probe_accepted >= CASCADE_ACCEPTED_DFLASH_THRESHOLD
+                    else "native_8b_k2"
+                )
+                transition_step = len(steps)
+                if route == "native_8b_k2":
+                    retired_dflash_length = dflash_state.length
         corrections += int(not plan.all_accepted)
         full_calls += int(plan.all_accepted and proposal is not None)
         emitted.extend(plan.new_tokens)
@@ -677,8 +824,14 @@ def run_hierarchical_greedy(
                 "target_prediction_ids": list(target_block.predictions),
                 "new_token_ids": list(plan.new_tokens),
                 "accepted_candidates_including_anchor": plan.accepted_candidates,
-                "accepted_dflash": plan.accepted_dflash,
-                "proposed_dflash": proposal_count,
+                "accepted_dflash": accepted_dflash,
+                "proposed_dflash": proposal_count if proposal is not None else 0,
+                "accepted_native_8b": accepted_native,
+                "proposed_native_8b": proposal_count if native_step else 0,
+                "route_before": route_before,
+                "route_after": route,
+                "cascade_probe_blocks_completed": probe_blocks,
+                "cascade_probe_accepted_dflash": probe_accepted,
                 "all_accepted": plan.all_accepted,
                 "correction_token_id": plan.correction,
                 "correction_margin": correction_margin,
@@ -688,7 +841,9 @@ def run_hierarchical_greedy(
                     "transient_native_8b": before_context_length,
                     "transient_target_32b": before_target_length,
                     "synchronized_dflash": dflash_state.length,
-                    "pending_8b_context": _hidden_length(pending_hidden),
+                    "pending_8b_context": (
+                        None if use_native else _hidden_length(pending_hidden)
+                    ),
                     "synchronized_native_8b": context_state.length,
                     "synchronized_target_32b": target_state.length,
                 },
@@ -716,6 +871,13 @@ def run_hierarchical_greedy(
         correction_replay_margin=correction_replay_margin,
         all_accepted_calls=full_calls,
         target_forward_calls=target_calls,
+        routing_policy=cascade_policy,
+        final_route=route,
+        cascade_probe_blocks_completed=probe_blocks,
+        cascade_probe_accepted_dflash=probe_accepted,
+        cascade_transition_step=transition_step,
+        native_8b_proposed=native_proposed,
+        native_8b_accepted=native_accepted,
     )
 
 
@@ -1069,6 +1231,16 @@ def build_parser() -> argparse.ArgumentParser:
         default=0.1,
         help="top-two target-logit gap at or below which near_tie replays",
     )
+    parser.add_argument(
+        "--cascade-policy",
+        choices=("off", "wide_or_native"),
+        default="off",
+        help=(
+            "wide_or_native probes two fixed DFlash b16 blocks, keeps wide DFlash "
+            "after at least four accepted draft tokens, and otherwise permanently "
+            "switches to cache-reusing sequential native-8B k=2 proposals"
+        ),
+    )
     parser.add_argument("--max-new-tokens", type=positive_int, default=256)
     parser.add_argument("--warmups", type=nonnegative_int, default=1)
     parser.add_argument("--repetitions", type=positive_int, default=3)
@@ -1089,6 +1261,11 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("block size must be at least two")
     if not 2 <= args.adaptive_min_block_size <= args.block_size:
         raise ValueError("adaptive minimum block size must be in [2, block size]")
+    if args.cascade_policy == "wide_or_native":
+        if args.block_size_policy != "fixed":
+            raise ValueError("wide_or_native cascade requires --block-size-policy fixed")
+        if args.block_size != CASCADE_PROBE_BLOCK_SIZE:
+            raise ValueError("wide_or_native cascade requires --block-size 16")
     if not args.context_device.startswith("cuda") or not args.target_device.startswith("cuda"):
         raise ValueError("the full benchmark requires CUDA devices; CPU is for state tests only")
     if args.context_device == args.target_device and not args.serial_verifiers:
@@ -1253,6 +1430,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             adaptive_verifier_cost_ratio=args.adaptive_verifier_cost_ratio,
             correction_replay_policy=args.correction_replay_policy,
             correction_replay_margin=args.correction_replay_margin,
+            cascade_policy=args.cascade_policy,
             stop_token_ids=stop_ids,
             parallel_verifiers=parallel,
         ).to_dict()
@@ -1319,6 +1497,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "adaptive_verifier_cost_ratio": args.adaptive_verifier_cost_ratio,
             "correction_replay_policy": args.correction_replay_policy,
             "correction_replay_margin": args.correction_replay_margin,
+            "cascade_policy": args.cascade_policy,
+            "cascade_probe_blocks": CASCADE_PROBE_BLOCKS,
+            "cascade_probe_block_size": CASCADE_PROBE_BLOCK_SIZE,
+            "cascade_accepted_dflash_threshold": CASCADE_ACCEPTED_DFLASH_THRESHOLD,
+            "cascade_native_proposal_length": CASCADE_NATIVE_PROPOSAL_LENGTH,
             "max_new_tokens": args.max_new_tokens,
             "warmups": args.warmups,
             "repetitions": args.repetitions,

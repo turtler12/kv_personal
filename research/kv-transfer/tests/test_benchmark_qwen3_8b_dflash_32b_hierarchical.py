@@ -78,6 +78,18 @@ class LogitTarget(SequenceBackend):
         return verification
 
 
+class CascadeWidthSensitiveTarget(SequenceBackend):
+    """Change a native-route batched boundary that singleton replay canonicalizes."""
+
+    def verify(self, state: DecodeState, tokens: tuple[int, ...]) -> VerificationBatch:
+        verification = super().verify(state, tokens)
+        if len(tokens) == 3 and state.length == 3:
+            predictions = list(verification.predictions)
+            predictions[1] = 999
+            verification.predictions = tuple(predictions)
+        return verification
+
+
 class ContextSequenceBackend(SequenceBackend):
     def verify_context(
         self, state: DecodeState, tokens: tuple[int, ...]
@@ -423,6 +435,117 @@ def test_stop_token_and_max_one_need_no_speculative_forward() -> None:
     assert result.target_forward_calls == 0
 
 
+def test_wide_or_native_switches_after_two_weak_probes_and_reuses_context_cache() -> None:
+    target = SequenceBackend([0] + list(range(10, 1010, 10)))
+    context = ContextSequenceBackend([0] + list(range(10, 1010, 10)))
+    dflash = ScriptedDFlash([(99,) * 15, (98,) * 15])
+
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=dflash,
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=40,
+        block_size=16,
+        cascade_policy="wide_or_native",
+        stop_token_ids=[60],
+    )
+
+    assert result.token_ids == (10, 20, 30, 40, 50, 60)
+    assert [step["kind"] for step in result.steps] == [
+        "dflash_block",
+        "dflash_block",
+        "native_8b_sequential",
+    ]
+    assert result.final_route == "native_8b_k2"
+    assert result.cascade_transition_step == 1
+    assert result.cascade_probe_accepted_dflash == 0
+    assert (result.native_8b_proposed, result.native_8b_accepted) == (2, 2)
+    assert context.verify_inputs[-3:] == [(30,), (40,), (50,)]
+    assert target.verify_inputs[-1] == (30, 40, 50)
+    # DFlash is cropped after each probe and is never touched after retirement.
+    assert len(dflash.crop_history) == 2
+    assert len(dflash.proposals) == 0
+    routing = result.to_dict()["routing"]
+    assert routing["final_route"] == "native_8b_k2"
+    assert routing["probe_blocks_completed"] == 2
+
+
+def test_wide_or_native_keeps_b16_at_threshold_without_native_calls() -> None:
+    target = SequenceBackend([0] + list(range(10, 1010, 10)))
+    context = ContextSequenceBackend([0] + list(range(70, 1070, 10)))
+    dflash = ScriptedDFlash(
+        [
+            (20, 30) + (99,) * 13,
+            (50, 60) + (98,) * 13,
+            (80, 90) + (97,) * 13,
+        ]
+    )
+
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=dflash,
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=40,
+        block_size=16,
+        cascade_policy="wide_or_native",
+        stop_token_ids=[100],
+    )
+
+    assert result.token_ids == tuple(range(10, 110, 10))
+    assert result.cascade_probe_accepted_dflash == 4
+    assert result.final_route == "wide_dflash"
+    assert result.native_8b_proposed == 0
+    assert [step["kind"] for step in result.steps] == ["dflash_block"] * 3
+    assert result.steps[1]["route_after"] == "wide_dflash"
+
+
+@pytest.mark.parametrize(
+    ("policy", "stop_token", "expected_tokens", "expected_replays"),
+    [
+        ("always", 40, (10, 20, 30, 40), 3),
+        ("never", 999, (10, 20, 30, 999), 0),
+    ],
+)
+def test_native_fallback_uses_configured_canonical_correction_replay(
+    policy: str,
+    stop_token: int,
+    expected_tokens: tuple[int, ...],
+    expected_replays: int,
+) -> None:
+    target = CascadeWidthSensitiveTarget([0] + list(range(10, 1010, 10)))
+    context = ContextSequenceBackend([0] + list(range(10, 1010, 10)))
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=ScriptedDFlash([(99,) * 15, (98,) * 15]),
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=40,
+        block_size=16,
+        cascade_policy="wide_or_native",
+        correction_replay_policy=policy,
+        stop_token_ids=[stop_token],
+    )
+
+    assert result.token_ids == expected_tokens
+    native_step = result.steps[-1]
+    assert native_step["kind"] == "native_8b_sequential"
+    assert native_step["target_prediction_ids"][:2] == [30, 999]
+    assert native_step["correction_token_id"] == stop_token
+    assert native_step["correction_replayed"] is (policy == "always")
+    assert result.correction_replay_calls == expected_replays
+
+
 def test_cli_pins_public_models_and_comparison_is_json_ready(tmp_path: Path) -> None:
     args = benchmark.build_parser().parse_args(["--output", str(tmp_path / "out.json")])
     assert (args.context_model, args.context_revision) == (
@@ -438,6 +561,7 @@ def test_cli_pins_public_models_and_comparison_is_json_ready(tmp_path: Path) -> 
         "9216db5781bf21249d130ec9da846c4624c16137",
     )
     assert (args.block_size, args.block_size_policy) == (16, "fixed")
+    assert args.cascade_policy == "off"
     assert (args.correction_replay_policy, args.correction_replay_margin) == (
         "always",
         0.1,
@@ -508,3 +632,27 @@ def test_cli_accepts_adaptive_policy_and_rejects_invalid_minimum(tmp_path: Path)
         parser.parse_args(
             ["--output", str(tmp_path / "bad.json"), "--correction-replay-margin", "-1"]
         )
+
+    cascade = parser.parse_args(
+        [
+            "--output",
+            str(tmp_path / "cascade.json"),
+            "--cascade-policy",
+            "wide_or_native",
+        ]
+    )
+    benchmark.validate_args(cascade)
+    assert cascade.cascade_policy == "wide_or_native"
+
+    incompatible = parser.parse_args(
+        [
+            "--output",
+            str(tmp_path / "incompatible.json"),
+            "--cascade-policy",
+            "wide_or_native",
+            "--block-size-policy",
+            "adaptive",
+        ]
+    )
+    with pytest.raises(ValueError, match="requires --block-size-policy fixed"):
+        benchmark.validate_args(incompatible)
