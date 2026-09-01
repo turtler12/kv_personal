@@ -179,3 +179,20 @@ The 2,183-token prompt is the important cache-transfer case. Plain DFlash regres
 Quality caveat: DFlash and DFlash+LMCache were internally deterministic and identical to each other on all prompts. Both diverged from the separately launched native BF16 vLLM arm at token 19 of the long prompt, while matching it on all other 9/12 timed runs. Since speculative target verification changes GEMM shapes, this is consistent with a near-tie numerical branch but still fails strict cross-arm token equality. The serving result is therefore an integration and throughput success, not a promoted lossless frontier. The LMCache log also reports repeated negative pin-count warnings after retrieval; performance is real, but the connector build should not be treated as production-clean.
 
 Artifacts: `results/dflash-kv-20260831/vllm/{native-4p-64-r3,dflash-b15-4p-64-r3,dflash-lmcache-b15-4p-64-r3}.{json,log}`.
+
+### 2026-08-31 23:52–2026-09-01 00:03 UTC: conventional 8B → 32B-AWQ control
+
+Ran vLLM's ordinary autoregressive `draft_model` speculation against the same Qwen3-32B-AWQ target and four prompt texts. The first TP2 native attempt at 30% utilization OOMed during CUDA-graph sampler warmup because the two preserved services left only 26–31 GiB free per GPU. Adding an explicit `--enforce-eager` benchmark control and lowering utilization to 25% made the native arm run. The conventional drafter initially loaded the full 17.04 GiB Qwen3-8B on TP rank 0 and left no KV blocks. A `draft_tensor_parallel_size=2` control was added through vLLM's public `speculative_config`; this build still loaded the drafter only on rank 0, but increasing utilization to 29% and lowering the maximum context to the measured feasible 2,400 tokens provided 0.57 GiB of KV space. The longest actual request is 2,247 tokens including output, so no prompt was truncated.
+
+Matched greedy result, one warmup and three repetitions:
+
+| Prompt | Native 32B-AWQ | Conventional k=2 | Paired speedup | TTFT speedup | Exact |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 1759.19 ms | 1653.46 ms | 1.064× | 0.487× | 3/3 |
+| 1 | 1904.92 ms | 1538.62 ms | 1.239× | 0.528× | 3/3 |
+| 2 | 1888.35 ms | 1420.15 ms | 1.328× | 0.522× | 3/3 |
+| 3 | 2055.03 ms | 1626.81 ms | 1.268× | 0.727× | 3/3 |
+
+Aggregate conventional control: **1.251× paired median**, **1.217× geometric mean**, 12/12 latency wins, but only 0.525× median TTFT speedup. Token IDs matched the native AWQ vLLM arm in **12/12** runs. This is the relevant same-target ordinary-speculation baseline. The Transformers hierarchical DFlash width-16 arm has a higher 1.270× geometric mean but lower 1.172× median; the engines and GPU placement differ, so neither ratio alone establishes a matched winner. It does establish that the fixed hierarchical DFlash implementation has not yet displaced a tuned production serving baseline.
+
+Artifacts: `results/dflash-kv-20260831/hierarchical-awq/{native-vllm-tp2-eager-64-r3,conventional-8b-k2-tp2draft-vllm-tp2-eager-u29-64-r3}.{json,log}`.
