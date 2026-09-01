@@ -29,7 +29,6 @@
 <line x1="165" y1="320" x2="410.3" y2="320" stroke="#333333" stroke-width="3" opacity="0.55"/>
 <circle cx="410.3" cy="320" r="7" fill="#333333"/>
 <text x="422.3" y="325" class="value">74.2%</text>
-<path d="M 410.3 158 C 410.3 130, 423.8 130, 423.8 158" fill="none" stroke="#d8792d" stroke-width="1.5"/>
 <text x="417.0" y="125" text-anchor="middle" class="value" fill="#d8792d">101.1% of 32B task accuracy</text>
 <text x="337" y="414" text-anchor="middle" class="label">Task accuracy (%)</text>
 <rect x="112" y="432" width="400" height="72" rx="4" fill="#f7f7f7" stroke="#ddd"/>

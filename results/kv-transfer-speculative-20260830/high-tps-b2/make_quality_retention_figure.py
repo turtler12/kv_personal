@@ -89,7 +89,6 @@ def main():
     target_x = xmap(task_rows[2][1], low, high, left, right)
     svg.extend(
         [
-            f'<path d="M {target_x:.1f} 158 C {target_x:.1f} 130, {mapped_x:.1f} 130, {mapped_x:.1f} 158" fill="none" stroke="{ORANGE}" stroke-width="1.5"/>',
             f'<text x="{(mapped_x + target_x) / 2:.1f}" y="125" text-anchor="middle" class="value" fill="{ORANGE}">{retention:.1f}% of 32B task accuracy</text>',
             '<text x="337" y="414" text-anchor="middle" class="label">Task accuracy (%)</text>',
             '<rect x="112" y="432" width="400" height="72" rx="4" fill="#f7f7f7" stroke="#ddd"/>',
