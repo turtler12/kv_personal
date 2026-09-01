@@ -1,0 +1,15 @@
+W0901 00:41:12.918000 691399 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0901 00:41:12.941000 691399 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 11646.79it/s]
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 11995.58it/s]
+Loading weights:   0%|          | 0/58 [00:00<?, ?it/s]Loading weights: 100%|██████████| 58/58 [00:00<00:00, 12346.21it/s]
+[transformers] Calling `crop` with a positive value is deprecated and will be removed in version 5.18. Please use a negative integer to remove that number of tokens from the cache instead.
+Traceback (most recent call last):
+  File "/home/ubuntu/kv_cache/research/kv-transfer/benchmark_qwen3_8b_dflash_32b_hierarchical.py", line 1580, in <module>
+    main()
+  File "/home/ubuntu/kv_cache/research/kv-transfer/benchmark_qwen3_8b_dflash_32b_hierarchical.py", line 1574, in main
+    payload = run(args)
+              ^^^^^^^^^
+  File "/home/ubuntu/kv_cache/research/kv-transfer/benchmark_qwen3_8b_dflash_32b_hierarchical.py", line 1566, in run
+    raise RuntimeError(
+RuntimeError: hierarchical output diverged from native 32B; details written to results/dflash-kv-20260831/hierarchical-8b/cascade-neartie-m005-r1.json

@@ -1,0 +1,48 @@
+W0901 00:50:48.769000 693277 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0901 00:50:48.792000 693277 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 12060.41it/s]
+[transformers] `torch.bfloat16` is not supported for AWQ CUDA/XPU kernels yet. Casting to `torch.float16`.
+
+WARN  Python GIL is enabled: Multi-gpu quant acceleration for MoE models is sub-optimal and multi-core accelerated cpu packing is also disabled. We recommend Python >= 3.13.3t with Pytorch > 2.8 for mult-gpu quantization and multi-cpu packing with env `PYTHON_GIL=0`.
+INFO  ENV: Auto setting PYTORCH_ALLOC_CONF='expandable_segments:True,max_split_size_mb:256,garbage_collection_threshold:0.7' for memory saving.
+INFO  ENV: Auto setting CUDA_DEVICE_ORDER=PCI_BUS_ID for correctness.           
+fatal: not a git repository (or any of the parent directories): .git
+INFO  
+
+┌─────────────┐    ┌────────────────────────┐    ┌────────────┐    ┌─────────┐
+│ GPT-QModel  │ -> │ ▓▓▓▓▓▓▓▓▓▓▓▓ 16bit     │ -> │ ▒▒▒▒ 8bit  │ -> │ ░░ 4bit │
+└─────────────┘    └────────────────────────┘    └────────────┘    └─────────┘
+GPT-QModel   : 7.3.5
+Transformers : 5.16.1
+Torch        : 2.13.0+cu130
+Triton       : 3.7.1
+INFO  Kernel: Auto-selection: adding candidate `AwqMacheteLinear`               
+INFO  Kernel: selected -> `AwqMacheteLinear`.                                   
+Loading weights:   0%|          | 0/1603 [00:00<?, ?it/s]Loading weights:   0%|          | 2/1603 [00:00<01:28, 18.11it/s]Loading weights:   7%|▋         | 107/1603 [00:00<00:02, 574.07it/s]Loading weights:  11%|█▏        | 181/1603 [00:00<00:02, 626.09it/s]Loading weights:  16%|█▌        | 254/1603 [00:00<00:02, 646.66it/s]Loading weights:  21%|██        | 331/1603 [00:00<00:01, 670.80it/s]Loading weights:  25%|██▌       | 406/1603 [00:00<00:01, 682.79it/s]Loading weights:  30%|███       | 481/1603 [00:00<00:01, 691.70it/s]Loading weights:  35%|███▍      | 556/1603 [00:00<00:01, 676.84it/s]Loading weights:  40%|███▉      | 635/1603 [00:00<00:01, 700.08it/s]Loading weights:  44%|████▍     | 709/1603 [00:01<00:01, 700.14it/s]Loading weights:  49%|████▉     | 784/1603 [00:01<00:01, 699.72it/s]Loading weights:  54%|█████▎    | 859/1603 [00:01<00:01, 701.35it/s]Loading weights:  58%|█████▊    | 935/1603 [00:01<00:00, 705.52it/s]Loading weights:  63%|██████▎   | 1008/1603 [00:01<00:00, 698.52it/s]Loading weights:  67%|██████▋   | 1081/1603 [00:01<00:00, 695.15it/s]Loading weights:  72%|███████▏  | 1156/1603 [00:01<00:00, 699.02it/s]Loading weights:  77%|███████▋  | 1231/1603 [00:01<00:00, 699.62it/s]Loading weights:  82%|████████▏ | 1309/1603 [00:01<00:00, 706.68it/s]Loading weights:  86%|████████▋ | 1384/1603 [00:02<00:00, 704.11it/s]Loading weights:  91%|█████████ | 1459/1603 [00:02<00:00, 703.41it/s]Loading weights:  96%|█████████▌| 1534/1603 [00:02<00:00, 700.48it/s]Loading weights: 100%|██████████| 1603/1603 [00:02<00:00, 686.29it/s]
+INFO  gc.collect() reclaimed 0 objects in 0.172s                                
+Loading weights:   0%|          | 0/58 [00:00<?, ?it/s]Loading weights: 100%|██████████| 58/58 [00:00<00:00, 12301.26it/s]
+[transformers] Calling `crop` with a positive value is deprecated and will be removed in version 5.18. Please use a negative integer to remove that number of tokens from the cache instead.
+{
+  "all_exact_native_32b": true,
+  "hierarchical_decode_elapsed_ms": {
+    "max": 3410.078981076367,
+    "mean": 2542.365279601654,
+    "median": 2729.7301670187153,
+    "min": 1291.970596066676
+  },
+  "hierarchical_total_elapsed_ms": {
+    "max": 3787.8657509572804,
+    "mean": 2716.550274150601,
+    "median": 2839.597539976239,
+    "min": 1400.7074049441144
+  },
+  "mean_dflash_acceptance_rate": 0.18533752130458045,
+  "native_total_elapsed_ms": {
+    "max": 3456.4586769556627,
+    "mean": 3195.537782429407,
+    "median": 3122.461042483337,
+    "min": 3063.1259880028665
+  },
+  "total_correction_replays": 6
+}
+wrote results/dflash-kv-20260831/hierarchical-awq/cascade-p5-t10-neartie-m005-r3.json

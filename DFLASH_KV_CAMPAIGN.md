@@ -227,3 +227,76 @@ A one-repetition H100 validation after that fix matched native in **4/4 prompts*
 The Qwen3-14B-FP8 authoritative-target branch was also exercised because it fit beside the preserved services. Transformers 5.16 first failed on a missing tensor-parallel plan for the dense FP8 expert class; a compatibility override allowed loading, but the first inference then produced a CUDA illegal-address failure inside the DeepGEMM FP8 kernel. This branch did not produce a valid measurement and is not used in comparisons. The 32B-AWQ path remains the validated larger-target configuration in the current environment.
 
 Artifact: `results/dflash-kv-20260831/hierarchical-8b/adaptive-canonical-r1.{json,log}`. The earlier failed adaptive and fixed controls are retained beside it for diagnosis.
+
+### 2026-09-01 00:17–00:41 UTC: width confirmation and selective correction replay
+
+The disjoint eager-vLLM split was screened once at 3, 7, 11, and 15 speculative tokens. Every width matched the canonical native tokens in 4/4 prompts. Geometric-mean speedups were 1.689×, 1.907×, 1.992×, and **2.142×** respectively; paired medians were 1.651×, 1.950×, 2.073×, and **2.132×**. The maximum b16 checkpoint width remains the best choice. Shortening the parallel block does not improve this prompt mix.
+
+The hierarchical state machine now supports opt-in `always`, `near_tie`, and `never` correction replay policies while retaining strict `always` as the default. `near_tie` measures the target's top-two logit gap at a rejected boundary and pays for a canonical one-token replay only below a configured threshold. Seventeen focused CPU tests cover the policy and state paths.
+
+On the authoritative 32B-AWQ target, one-repetition width-16 screens gave:
+
+| Replay rule | Replays | Exact | Paired median | Geometric mean |
+|---|---:|---:|---:|---:|
+| near-tie ≤ 0.25 | 10 | 4/4 | 1.099× | 1.150× |
+| near-tie ≤ 0.05 | 3 | 4/4 | **1.129×** | **1.199×** |
+| exact ties only | 1 | 4/4 | 1.112× | 1.183× |
+
+The 0.05 rule is the best measured exact-on-screen candidate, but one repetition is selection evidence rather than promotion evidence. It approaches the conventional control's 1.217× geometric mean while retaining the wide DFlash benefit, and avoids 7 of the 10 replays paid by the conservative 0.25 rule. A width-12 check at threshold 0.05 also remained exact but was weaker at 1.120× median and 1.156× geometric mean. Width 16 remains selected.
+
+Artifacts: `results/dflash-kv-20260831/confirmation/dflash-eager-b{3,7,11}-r1.*`, `results/dflash-kv-20260831/hierarchical-8b/fixed-neartie-m01-r1.*`, and `results/dflash-kv-20260831/hierarchical-awq/fixed-b{12,16}-neartie-*.{json,log}`.
+
+### 2026-09-01 00:41–00:49 UTC: integrated wide-DFlash/native-8B cascade
+
+Implemented an opt-in one-way cascade inside the same cache-owning state machine. It begins with wide DFlash probes, then either retains one-pass b16 proposals or permanently switches to sequential native-8B k=2 proposals from the already-live context cache. The 32B target remains authoritative in both routes. The transition freezes the DFlash cache, preserves the pending-anchor invariant, and reuses the configured correction replay policy. Twenty-one CPU tests cover route selection, cache retirement, corrections, exact emitted sequences, and default compatibility.
+
+The first threshold-4 H100 smoke incorrectly kept DFlash for a weak long prompt and diverged under the experimental 0.05 replay rule. Raising the two-probe threshold to 6 separated that smoke's routes and restored exactness in 4/4 same-target prompts. On 32B-AWQ it routed probe counts 7 and 18 to DFlash, and counts 3 and 5 to native k=2. The result was exact in 4/4 prompts, with speedups 0.980×, 2.152×, 1.014×, and 0.946×, a 0.997× median, and a 1.193× geometric mean. This did not beat either fixed selective-replay DFlash or the conventional vLLM control.
+
+The failure is informative: two early blocks are not a stable estimate of full-sequence DFlash value. The prompt with probe count 3 later contains a fully accepted width-16 block and benefits from DFlash, while the prompt with count 5 remains weak. A five-block probe cleanly separates the retained traces: cumulative accepted counts are 11, 31, 20, and 6. The final routing experiment therefore tests five probes with threshold 10 rather than further shrinking block width.
+
+The five-probe/threshold-10 candidate was then run with one warmup and three repetitions against 32B-AWQ. It retained wide DFlash on the first three prompts and switched only the weak long prompt to native-8B k=2. All **12/12** outputs matched the authoritative native target. Per-prompt median speedups were 0.966×, 2.216×, 1.248×, and 0.918×. Aggregate performance was **1.110× paired median**, **1.251× geometric mean**, and 6/12 latency wins.
+
+This is a real improvement over the exact selective-replay fixed arm's 1.199× geometric mean and exceeds the conventional vLLM control's 1.217× geometric mean by 2.8%. It does **not** beat conventional speculation's 1.251× paired median or 12/12 win count, and the routing thresholds were selected on these traces. It is therefore the strongest experimental composition by geometric mean, not a production promotion. The next narrow optimization is the sequential fallback width: k=2 improves the worst DFlash prompt but remains below native, so k=4 is tested without changing the successful wide-DFlash routes.
+
+Artifact: `results/dflash-kv-20260831/hierarchical-awq/cascade-p5-t10-neartie-m005-r3.{json,log}`.
+
+The fallback width was then made configurable and k=4 was tested with the same five-probe policy for three repetitions. It remained exact in 12/12 runs but reduced the long-prompt median from 0.918× to 0.874× because native-8B acceptance fell to 47.2%. Aggregate geometric mean was 1.247× versus 1.251× for k=2. The k=2 cascade remains selected.
+
+Artifact: `results/dflash-kv-20260831/hierarchical-awq/cascade-p5-t10-k4-neartie-m005-r3.{json,log}`.
+
+## Campaign conclusion
+
+### What worked
+
+1. **Parallel output-token drafting is effective.** Native vLLM DFlash b16 in eager mode produced an exact 12/12 disjoint confirmation at **2.136× paired median** and **2.154× geometric mean** over native Qwen3-8B. The maximum width beat 3/7/11-token alternatives.
+2. **A larger authoritative target can verify DFlash blocks losslessly.** The 8B-conditioned DFlash → 32B-AWQ state machine maintained exact target tokens, including rejection, cache crop, correction, and route-transition paths.
+3. **Selective correction replay recovers most of the observed exactness cost.** A 0.05 top-two-logit threshold reduced correction replays from 10 to 3 on the one-repetition AWQ screen while preserving 4/4 exactness.
+4. **The composed cascade improved a meaningful aggregate.** Five wide probes followed by wide DFlash or native-8B k=2 reached **1.251× geometric mean**, 2.8% above the exact conventional vLLM control's 1.217×, with 12/12 exact outputs.
+
+### What did not work
+
+1. The cascade's **1.110× paired median and 6/12 wins** did not beat conventional speculation's **1.251× median and 12/12 wins**. The aggregate gain is driven by one highly favorable DFlash prompt.
+2. Acceptance-driven shrinking to widths 2–4 was exact after canonical replay but collapsed to 0.513× geometric mean. Wide-or-fallback is preferable to continuously shrinking parallel width.
+3. k=4 sequential fallback was weaker than k=2. More autoregressive draft work did not amortize verification on the weak long prompt.
+4. Stock LMCache 0.5.4 is not correctness-safe with DFlash. It treats DFlash as EAGLE, mixes five draft layers into a 36-layer target cache, and changed the cache-hit output. A metadata-only target-layer patch fails because the GPU connector still receives 41 tensors.
+5. The 14B-FP8 alternate target remained blocked by a DeepGEMM CUDA illegal-address failure. It yielded no valid benchmark.
+
+### Recommended next implementation order
+
+1. Add a DFlash-aware LMCache GPU connector that selects only the target-layer tensor indices on store and restore. Validate cold/hit token equality before timing. This is required before claiming DFlash + KV transfer as a combined production path.
+2. Move the wide-or-native router into vLLM so DFlash and conventional speculation share one optimized target engine. The current Python/Transformers cascade proves the policy and exactness but pays extra context-model and Python-loop overhead.
+3. Train or distill a DFlash head against the actual 32B target features, or train an 8B-conditioned head on 32B residual corrections. Current cross-model acceptance is too heterogeneous for a fixed public 8B head.
+4. Replace the hand threshold with a calibrated route predictor using the first five acceptance lengths, target-logit margins, prompt length, and measured proposal/verify time. Train on a selection split and confirm once on a disjoint split.
+5. Re-run the promoted candidate uncontended. Both preserved live services remained resident throughout this campaign, so absolute latency should be reconfirmed even though paired ratios were stable.
+
+### Final frontier table
+
+| Configuration | Target contract | Paired median | Geometric mean | Exactness | Status |
+|---|---|---:|---:|---:|---|
+| vLLM eager DFlash b15 | same Qwen3-8B | **2.136×** | **2.154×** | 12/12 | confirmed compatible-target frontier |
+| Conventional vLLM 8B k2 → 32B-AWQ | authoritative AWQ | **1.251×** | 1.217× | 12/12 | strongest production-style control |
+| Five-probe DFlash/native-k2 cascade → 32B-AWQ | authoritative AWQ | 1.110× | **1.251×** | 12/12 | experimental GM winner, not promoted |
+| Fixed DFlash b16 + selective replay → 32B-AWQ | authoritative AWQ | 1.129× | 1.199× | 4/4 | selection-only screen |
+| Stock DFlash + LMCache | same Qwen3-8B | invalid | invalid | failed | connector correctness bug |
+
+All campaign claims above are backed by synchronized JSON/log artifacts under `results/dflash-kv-20260831/`. The benchmark defaults remain conservative: fixed width, cascade off, and correction replay always. Experimental faster policies require explicit CLI flags.
