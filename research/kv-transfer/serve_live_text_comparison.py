@@ -9,10 +9,10 @@ non-benchmark evidence. The native 32B arm uses the FP8 checkpoint so all
 three arms fit next to the resident audio demo on two H100s; the confirmed
 benchmark's native-32B arm was BF16.
 
-POST /v1/compare accepts JSON:
-  {"prompt": "...", "max_new_tokens": 128}
-It binds only to 127.0.0.1. Use an SSH local forward rather than changing the
-bind address.
+POST /v1/compare        -> single JSON document with all three arms.
+POST /v1/compare/stream -> NDJSON event stream (arm_start / delta / arm_done).
+Both bind only to 127.0.0.1. Use an SSH local forward rather than changing
+the bind address.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 MAX_BODY_BYTES = 256 * 1024
 MAX_PROMPT_CHARS = 24_000
@@ -42,8 +42,8 @@ MAPPING_MODE = "direct"
 REPAIR_SUFFIX_TOKENS = 32
 PROPOSAL_LENGTH = 24
 MINIMUM_PROPOSAL_LENGTH = 4
-PROPOSAL_SCHEDULE = "adaptive"
-PROPOSAL_GROWTH_FULL_STREAK = 1
+
+ARM_ORDER = ("native_4b", "mapped_4b_to_32b_speculative", "native_32b")
 
 
 def validate_request(payload: Any) -> dict[str, Any]:
@@ -62,6 +62,25 @@ def validate_request(payload: Any) -> dict[str, Any]:
     ):
         raise ValueError("max_new_tokens must be an integer from 1 to 512")
     return {"prompt": prompt.strip(), "max_new_tokens": max_new_tokens}
+
+
+class _StreamDecoder:
+    """Incrementally decode token IDs into text deltas."""
+
+    def __init__(self, tokenizer: Any) -> None:
+        self.tokenizer = tokenizer
+        self.ids: list[int] = []
+        self.decoded = ""
+
+    def push(self, tokens: Sequence[int]) -> str:
+        self.ids.extend(int(token) for token in tokens)
+        text = self.tokenizer.decode(self.ids, skip_special_tokens=True)
+        # Hold back a trailing replacement character from an incomplete
+        # multi-byte sequence until the next token completes it.
+        stable = text[:-1] if text.endswith("\ufffd") else text
+        delta = stable[len(self.decoded):]
+        self.decoded = stable
+        return delta
 
 
 class LiveComparison:
@@ -131,40 +150,154 @@ class LiveComparison:
             enable_thinking=False,
         )
 
-    def _row(
-        self,
-        generation: Any,
-        *,
-        tokenizer: Any,
-        prefill_ms: float,
-        prompt_tokens: int,
-        extras: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        ids = list(generation.token_ids)
-        decode_seconds = generation.total_latency_ms / 1000.0
-        row = {
-            "output": tokenizer.decode(ids, skip_special_tokens=True),
-            "generated_tokens": len(ids),
-            "prompt_tokens": prompt_tokens,
-            "ttft_ms": prefill_ms + generation.ttft_ms,
-            "decode_ms": generation.total_latency_ms,
-            "total_ms": prefill_ms + generation.total_latency_ms,
-            "decode_tokens_per_second": (
-                len(ids) / decode_seconds if decode_seconds > 0 else None
-            ),
-        }
-        if extras:
-            row.update(extras)
-        return row
+    # ------------------------------------------------------------------
+    # Streaming generation primitives
+    # ------------------------------------------------------------------
 
-    def compare(self, request: dict[str, Any]) -> dict[str, Any]:
+    def _stream_native(
+        self,
+        *,
+        backend: Any,
+        state: Any,
+        tokenizer: Any,
+        max_new_tokens: int,
+        eos: int | None,
+        prefill_ms: float,
+        arm_started: float,
+        emit_delta: Callable[[str], None],
+    ) -> dict[str, Any]:
+        decoder = _StreamDecoder(tokenizer)
+        produced = 0
+        first_token_at: float | None = None
+        decode_started = time.perf_counter()
+        while produced < max_new_tokens:
+            token = state.next_token
+            produced += 1
+            if first_token_at is None:
+                first_token_at = time.perf_counter()
+            delta = decoder.push([token])
+            if delta:
+                emit_delta(delta)
+            if (eos is not None and token == eos) or produced >= max_new_tokens:
+                break
+            state = backend.advance(state, token)
+        decode_ms = (time.perf_counter() - decode_started) * 1000.0
+        total_ms = (time.perf_counter() - arm_started) * 1000.0
+        return {
+            "output": decoder.decoded,
+            "generated_tokens": produced,
+            "ttft_ms": prefill_ms + ((first_token_at or decode_started) - decode_started) * 1000.0,
+            "decode_ms": decode_ms,
+            "total_ms": total_ms,
+            "decode_tokens_per_second": produced / (decode_ms / 1000.0) if decode_ms > 0 else None,
+        }
+
+    def _stream_speculative(
+        self,
+        *,
+        draft_state: Any,
+        verifier_state: Any,
+        max_new_tokens: int,
+        eos: int | None,
+        setup_ms: float,
+        arm_started: float,
+        emit_delta: Callable[[str], None],
+    ) -> dict[str, Any]:
+        from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import (
+            _synchronize_backend,
+            greedy_accept,
+        )
+
+        draft = self.draft_backend
+        verifier = self.target_backend
+        decoder = _StreamDecoder(self.target_bundle.tokenizer)
+        output: list[int] = []
+        proposed = accepted = 0
+        width = MINIMUM_PROPOSAL_LENGTH
+        first_token_at: float | None = None
+        decode_started = time.perf_counter()
+
+        def commit(tokens: Sequence[int]) -> None:
+            nonlocal first_token_at
+            output.extend(int(token) for token in tokens)
+            if first_token_at is None:
+                first_token_at = time.perf_counter()
+            delta = decoder.push(tokens)
+            if delta:
+                emit_delta(delta)
+
+        while len(output) < max_new_tokens:
+            authoritative = verifier_state.next_token
+            if draft_state.next_token != authoritative:
+                # Known-next-token fast path: the verifier already disagrees.
+                commit([authoritative])
+                if (eos is not None and authoritative == eos) or len(output) >= max_new_tokens:
+                    break
+                draft_state = draft.advance(draft_state, authoritative)
+                verifier_state = verifier.advance(verifier_state, authoritative)
+                continue
+            block = min(width, max_new_tokens - len(output))
+            draft_base = draft_state.length
+            verifier_base = verifier_state.length
+            proposals = draft.propose(draft_state, block)
+            proposed += len(proposals.tokens)
+            verified = verifier.verify(verifier_state, proposals.tokens)
+            decision = greedy_accept(proposals.tokens, verified.predictions)
+            block_commit = decision.committed[: max_new_tokens - len(output)]
+            full_block = decision.all_accepted and len(decision.committed) == len(proposals.tokens)
+            if full_block and len(block_commit) < max_new_tokens - len(output):
+                block_commit = tuple(block_commit) + (verified.state.next_token,)
+            accepted_original = 0
+            for committed, proposal in zip(block_commit, proposals.tokens, strict=False):
+                if committed != proposal:
+                    break
+                accepted_original += 1
+            accepted += accepted_original
+            commit(block_commit)
+            if accepted_original == block:
+                width = min(PROPOSAL_LENGTH, max(block + 1, block * 2))
+            elif accepted_original == 0:
+                width = max(MINIMUM_PROPOSAL_LENGTH, block // 2)
+            else:
+                width = max(MINIMUM_PROPOSAL_LENGTH, min(PROPOSAL_LENGTH, accepted_original + 1))
+            if eos is not None and eos in block_commit:
+                break
+            if len(output) >= max_new_tokens:
+                break
+            verifier_state = _synchronize_backend(
+                verifier, verified.state, verifier_base, proposals.tokens, block_commit
+            )
+            draft_state = _synchronize_backend(
+                draft, proposals.state, draft_base, proposals.tokens, block_commit
+            )
+        decode_ms = (time.perf_counter() - decode_started) * 1000.0
+        total_ms = (time.perf_counter() - arm_started) * 1000.0
+        produced = len(output)
+        return {
+            "output": decoder.decoded,
+            "generated_tokens": produced,
+            "ttft_ms": setup_ms + ((first_token_at or decode_started) - decode_started) * 1000.0,
+            "decode_ms": decode_ms,
+            "total_ms": total_ms,
+            "decode_tokens_per_second": produced / (decode_ms / 1000.0) if decode_ms > 0 else None,
+            "acceptance": {
+                "proposed": proposed,
+                "accepted": accepted,
+                "rate": accepted / proposed if proposed else None,
+                "label": "approximate mapped-verifier agreement",
+            },
+        }
+
+    # ------------------------------------------------------------------
+    # Request entry points
+    # ------------------------------------------------------------------
+
+    def stream_compare(self, request: dict[str, Any], emit: Callable[[dict[str, Any]], None]) -> None:
         torch = self.torch
         from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import (
             _mapped_states,
             _tokenize,
             _token_ids,
-            run_native_greedy,
-            run_speculative_greedy,
         )
 
         text = self._chat_prompt(request["prompt"])
@@ -179,31 +312,45 @@ class LiveComparison:
             )
             if _token_ids(draft_ids) != _token_ids(target_ids):
                 raise ValueError("draft and target token IDs differ")
-            if int(draft_ids.shape[-1]) <= REPAIR_SUFFIX_TOKENS + 1:
-                raise ValueError(
-                    "prompt is too short for the repair-32 mapped arm; add more text"
-                )
+            # The confirmed operating point repairs the newest 32 prompt tokens.
+            # Short prompts cannot leave a mapped prefix, so clamp the repair
+            # width instead of rejecting the request.
+            prompt_prefix = int(draft_ids.shape[-1]) - 1
+            repair_tokens = min(REPAIR_SUFFIX_TOKENS, max(0, prompt_prefix - 1))
             eos = self.target_bundle.tokenizer.eos_token_id
-            arms: dict[str, dict[str, Any]] = {}
+            prompt_tokens = int(draft_ids.shape[-1])
+            emit({
+                "event": "start",
+                "arms": list(ARM_ORDER),
+                "prompt_tokens": prompt_tokens,
+                "evidence_scope": {"live_demo_only": True, "benchmark_evidence": False},
+            })
 
+            def delta_sender(arm: str) -> Callable[[str], None]:
+                return lambda text_delta: emit({"event": "delta", "arm": arm, "text": text_delta})
+
+            # Arm 1: native 4B.
+            emit({"event": "arm_start", "arm": "native_4b"})
+            arm_started = time.perf_counter()
             started = time.perf_counter()
-            draft_state = self.draft_backend.prefill(draft_ids)
-            draft_prefill_ms = (time.perf_counter() - started) * 1000.0
-            generation = run_native_greedy(
-                target=self.draft_backend,
-                state=draft_state,
-                max_new_tokens=max_new_tokens,
-                eos_token_id=eos,
-            )
-            arms["native_4b"] = self._row(
-                generation,
+            state = self.draft_backend.prefill(draft_ids)
+            prefill_ms = (time.perf_counter() - started) * 1000.0
+            stats = self._stream_native(
+                backend=self.draft_backend,
+                state=state,
                 tokenizer=self.draft_bundle.tokenizer,
-                prefill_ms=draft_prefill_ms,
-                prompt_tokens=int(draft_ids.shape[-1]),
-                extras={"precision": "bfloat16", "phases_ms": {"prefill": draft_prefill_ms}},
+                max_new_tokens=max_new_tokens,
+                eos=eos,
+                prefill_ms=prefill_ms,
+                arm_started=arm_started,
+                emit_delta=delta_sender("native_4b"),
             )
+            stats["precision"] = "bfloat16"
+            emit({"event": "arm_done", "arm": "native_4b", "stats": stats})
 
-            started = time.perf_counter()
+            # Arm 2: mapped 4B -> 32B approximate speculative.
+            emit({"event": "arm_start", "arm": "mapped_4b_to_32b_speculative"})
+            arm_started = time.perf_counter()
             mapped_draft, mapped_target, mapped_timing = _mapped_states(
                 draft_backend=self.draft_backend,
                 target_backend=self.target_backend,
@@ -216,100 +363,102 @@ class LiveComparison:
                 target_device=self.args.target_device,
                 torch=torch,
                 mapping_mode=MAPPING_MODE,
-                repair_suffix_tokens=REPAIR_SUFFIX_TOKENS,
+                repair_suffix_tokens=repair_tokens,
             )
-            mapped_setup_ms = (time.perf_counter() - started) * 1000.0
-            generation = run_speculative_greedy(
-                draft=self.draft_backend,
+            setup_ms = (time.perf_counter() - arm_started) * 1000.0
+            stats = self._stream_speculative(
                 draft_state=mapped_draft,
-                verifier=self.target_backend,
                 verifier_state=mapped_target,
                 max_new_tokens=max_new_tokens,
-                proposal_length=PROPOSAL_LENGTH,
-                proposal_schedule=PROPOSAL_SCHEDULE,
-                minimum_proposal_length=MINIMUM_PROPOSAL_LENGTH,
-                proposal_growth_full_streak=PROPOSAL_GROWTH_FULL_STREAK,
-                known_next_token_fast_path=True,
-                bonus_token=True,
-                eos_token_id=eos,
+                eos=eos,
+                setup_ms=setup_ms,
+                arm_started=arm_started,
+                emit_delta=delta_sender("mapped_4b_to_32b_speculative"),
             )
-            arms["mapped_4b_to_32b_speculative"] = self._row(
-                generation,
-                tokenizer=self.target_bundle.tokenizer,
-                prefill_ms=mapped_setup_ms,
-                prompt_tokens=int(draft_ids.shape[-1]),
-                extras={
-                    "precision": {"draft": "bfloat16", "target": "fp8-e4m3"},
-                    "acceptance": {
-                        "proposed": generation.draft_proposed,
-                        "accepted": generation.draft_accepted,
-                        "rate": generation.draft_acceptance_rate,
-                        "label": "approximate mapped-verifier agreement",
-                    },
-                    "phases_ms": {**mapped_timing, "mapped_setup_total": mapped_setup_ms},
-                },
-            )
+            stats["precision"] = {"draft": "bfloat16", "target": "fp8-e4m3"}
+            stats["phases_ms"] = {**mapped_timing, "mapped_setup_total": setup_ms}
+            emit({"event": "arm_done", "arm": "mapped_4b_to_32b_speculative", "stats": stats})
 
+            # Arm 3: native 32B FP8.
+            emit({"event": "arm_start", "arm": "native_32b"})
+            arm_started = time.perf_counter()
             started = time.perf_counter()
-            target_state = self.target_backend.prefill(target_ids)
-            target_prefill_ms = (time.perf_counter() - started) * 1000.0
-            generation = run_native_greedy(
-                target=self.target_backend,
-                state=target_state,
-                max_new_tokens=max_new_tokens,
-                eos_token_id=eos,
-            )
-            arms["native_32b"] = self._row(
-                generation,
+            state = self.target_backend.prefill(target_ids)
+            prefill_ms = (time.perf_counter() - started) * 1000.0
+            stats = self._stream_native(
+                backend=self.target_backend,
+                state=state,
                 tokenizer=self.target_bundle.tokenizer,
-                prefill_ms=target_prefill_ms,
-                prompt_tokens=int(target_ids.shape[-1]),
-                extras={"precision": "fp8-e4m3", "phases_ms": {"prefill": target_prefill_ms}},
+                max_new_tokens=max_new_tokens,
+                eos=eos,
+                prefill_ms=prefill_ms,
+                arm_started=arm_started,
+                emit_delta=delta_sender("native_32b"),
             )
-
-            return {
-                "schema_version": "qwen3-live-text-comparison/v1",
-                "evidence_scope": {
-                    "live_demo_only": True,
-                    "benchmark_evidence": False,
-                    "reason": (
-                        "Interactive prompts with EOS stopping are outside the frozen "
-                        "benchmark protocol; native 32B here is FP8 rather than the "
-                        "campaign's BF16 arm."
-                    ),
-                },
-                "request": {
-                    "max_new_tokens": max_new_tokens,
-                    "serialized_execution": True,
-                },
+            stats["precision"] = "fp8-e4m3"
+            emit({"event": "arm_done", "arm": "native_32b", "stats": stats})
+            emit({
+                "event": "done",
+                "request_wall_ms": (time.perf_counter() - request_started) * 1000.0,
                 "configuration": {
                     "mapping_mode": MAPPING_MODE,
-                    "repair_suffix_tokens": REPAIR_SUFFIX_TOKENS,
-                    "proposal_schedule": PROPOSAL_SCHEDULE,
+                    "repair_suffix_tokens": repair_tokens,
+                    "proposal_schedule": "adaptive",
                     "proposal_length": PROPOSAL_LENGTH,
                     "minimum_proposal_length": MINIMUM_PROPOSAL_LENGTH,
                 },
-                "arms": arms,
-                "pins": {
-                    "draft": {"model": DRAFT_MODEL, "revision": DRAFT_REVISION},
-                    "target": {"model": TARGET_MODEL, "revision": TARGET_REVISION},
-                    "mapper_path": str(self.args.mapper),
-                },
-                "request_wall_ms": (time.perf_counter() - request_started) * 1000.0,
-                "latency_note": (
-                    "Warm-model timings exclude model loading and HTTP transport. "
-                    "Arms run sequentially on a shared two-GPU runtime."
+            })
+
+    def compare(self, request: dict[str, Any]) -> dict[str, Any]:
+        arms: dict[str, dict[str, Any]] = {}
+        meta: dict[str, Any] = {}
+
+        def emit(event: dict[str, Any]) -> None:
+            if event["event"] == "arm_done":
+                arms[event["arm"]] = event["stats"]
+            elif event["event"] == "done":
+                meta.update(event)
+            elif event["event"] == "start":
+                meta["prompt_tokens"] = event["prompt_tokens"]
+
+        self.stream_compare(request, emit)
+        return {
+            "schema_version": "qwen3-live-text-comparison/v2",
+            "evidence_scope": {
+                "live_demo_only": True,
+                "benchmark_evidence": False,
+                "reason": (
+                    "Interactive prompts with EOS stopping are outside the frozen "
+                    "benchmark protocol; native 32B here is FP8 rather than the "
+                    "campaign's BF16 arm."
                 ),
-            }
+            },
+            "request": {"max_new_tokens": request["max_new_tokens"], "serialized_execution": True},
+            "prompt_tokens": meta.get("prompt_tokens"),
+            "configuration": meta.get("configuration"),
+            "arms": arms,
+            "pins": {
+                "draft": {"model": DRAFT_MODEL, "revision": DRAFT_REVISION},
+                "target": {"model": TARGET_MODEL, "revision": TARGET_REVISION},
+                "mapper_path": str(self.args.mapper),
+            },
+            "request_wall_ms": meta.get("request_wall_ms"),
+        }
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Qwen3LiveTextComparison/1.0"
+    server_version = "Qwen3LiveTextComparison/2.0"
 
     ALLOWED_ORIGINS = {
         "http://localhost:4321",
         "http://127.0.0.1:4321",
     }
+
+    def _cors_headers(self) -> None:
+        origin = self.headers.get("Origin")
+        if origin in self.ALLOWED_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
 
     def _send_json(self, status: HTTPStatus, payload: dict[str, Any]) -> None:
         body = json.dumps(payload, separators=(",", ":")).encode()
@@ -318,10 +467,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        origin = self.headers.get("Origin")
-        if origin in self.ALLOWED_ORIGINS:
-            self.send_header("Access-Control-Allow-Origin", origin)
-            self.send_header("Vary", "Origin")
+        self._cors_headers()
         self.end_headers()
         self.wfile.write(body)
 
@@ -348,28 +494,59 @@ class Handler(BaseHTTPRequestHandler):
                 "status": "ready",
                 "loopback_only": True,
                 "benchmark_evidence": False,
-                "arms": ["native_4b", "mapped_4b_to_32b_speculative", "native_32b"],
+                "streaming": True,
+                "arms": list(ARM_ORDER),
             },
         )
 
+    def _read_request(self) -> dict[str, Any]:
+        content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip()
+        if content_type != "application/json":
+            raise ValueError("Content-Type must be application/json")
+        length = int(self.headers.get("Content-Length", "0"))
+        if length <= 0 or length > MAX_BODY_BYTES:
+            raise ValueError("request body must be non-empty and at most 256 KiB")
+        return validate_request(json.loads(self.rfile.read(length)))
+
     def do_POST(self) -> None:
-        if self.path != "/v1/compare":
-            self._send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+        if self.path == "/v1/compare":
+            try:
+                payload = self._read_request()
+                result = self.server.runtime.compare(payload)  # type: ignore[attr-defined]
+                self._send_json(HTTPStatus.OK, result)
+            except (ValueError, json.JSONDecodeError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            except Exception as exc:  # noqa: BLE001 - surfaced to the caller
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
             return
-        try:
-            content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip()
-            if content_type != "application/json":
-                raise ValueError("Content-Type must be application/json")
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0 or length > MAX_BODY_BYTES:
-                raise ValueError("request body must be non-empty and at most 256 KiB")
-            payload = validate_request(json.loads(self.rfile.read(length)))
-            result = self.server.runtime.compare(payload)  # type: ignore[attr-defined]
-            self._send_json(HTTPStatus.OK, result)
-        except (ValueError, json.JSONDecodeError) as exc:
-            self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
-        except Exception as exc:  # noqa: BLE001 - surfaced to the caller
-            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+        if self.path == "/v1/compare/stream":
+            try:
+                payload = self._read_request()
+            except (ValueError, json.JSONDecodeError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self._cors_headers()
+            self.end_headers()
+
+            def emit(event: dict[str, Any]) -> None:
+                self.wfile.write(json.dumps(event, separators=(",", ":")).encode() + b"\n")
+                self.wfile.flush()
+
+            try:
+                self.server.runtime.stream_compare(payload, emit)  # type: ignore[attr-defined]
+            except BrokenPipeError:
+                pass
+            except Exception as exc:  # noqa: BLE001 - surfaced to the caller
+                try:
+                    emit({"event": "error", "message": str(exc)})
+                except BrokenPipeError:
+                    pass
+            return
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
     def log_message(self, fmt: str, *args: Any) -> None:
         print(f"{self.client_address[0]} - {fmt % args}", flush=True)

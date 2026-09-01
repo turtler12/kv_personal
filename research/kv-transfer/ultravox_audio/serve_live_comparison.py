@@ -81,6 +81,43 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+
+
+class _StreamDecoder:
+    """Incrementally decode token IDs into text deltas."""
+
+    def __init__(self, tokenizer):
+        self.tokenizer = tokenizer
+        self.ids = []
+        self.decoded = ""
+
+    def push(self, tokens):
+        self.ids.extend(int(token) for token in tokens)
+        text = self.tokenizer.decode(self.ids, skip_special_tokens=True)
+        stable = text[:-1] if text.endswith("\ufffd") else text
+        delta = stable[len(self.decoded):]
+        self.decoded = stable
+        return delta
+
+
+def _stream_greedy(*, backend, state, tokenizer, max_new_tokens, eos, emit_delta):
+    """Greedy decode that emits text deltas. Returns (token_ids, decode_seconds)."""
+    import time as _time
+
+    decoder = _StreamDecoder(tokenizer)
+    produced = []
+    started = _time.perf_counter()
+    while len(produced) < max_new_tokens:
+        token = state.next_token
+        produced.append(int(token))
+        delta = decoder.push([token])
+        if delta and emit_delta is not None:
+            emit_delta(delta)
+        if (eos is not None and token == eos) or len(produced) >= max_new_tokens:
+            break
+        state = backend.advance(state, token)
+    return produced, _time.perf_counter() - started, decoder.decoded
+
 class LiveComparison:
     """Persistent two-GPU runtime. Requests are serialized by the HTTP server."""
 
@@ -219,6 +256,7 @@ class LiveComparison:
         device: str,
         max_new_tokens: int,
         precision: str,
+        emit_delta: Any | None = None,
     ) -> dict[str, Any]:
         from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import DecodeState, run_native_greedy
         from router.research.real_kv_transfer.ultravox_70b_to_8b_benchmark import _source_prefix
@@ -238,17 +276,19 @@ class LiveComparison:
         )
         ttft_ms = (time.perf_counter() - wall) * 1000.0
         eos = loaded.processor.tokenizer.eos_token_id
-        generation, decode_ms = self._timed(
-            (device,),
-            lambda: run_native_greedy(
-                target=backend,
-                state=state,
-                max_new_tokens=max_new_tokens,
-                eos_token_id=eos,
-            ),
+        self._sync(device)
+        decode_wall = time.perf_counter()
+        ids, _, _decoded = _stream_greedy(
+            backend=backend,
+            state=state,
+            tokenizer=loaded.processor.tokenizer,
+            max_new_tokens=max_new_tokens,
+            eos=eos,
+            emit_delta=emit_delta,
         )
+        self._sync(device)
+        decode_ms = (time.perf_counter() - decode_wall) * 1000.0
         total_ms = (time.perf_counter() - wall) * 1000.0
-        ids = generation.token_ids
         return {
             "precision": precision,
             "output": loaded.processor.tokenizer.decode(ids, skip_special_tokens=True),
@@ -262,7 +302,11 @@ class LiveComparison:
             "phases_ms": phases,
         }
 
-    def compare(self, request: dict[str, Any]) -> dict[str, Any]:
+    def compare(self, request: dict[str, Any], emit: Any | None = None) -> dict[str, Any]:
+        def _event(payload: dict[str, Any]) -> None:
+            if emit is not None:
+                emit(payload)
+
         import soundfile as sf
         from router.research.real_kv_transfer.cache_adapter import create_dynamic_cache
         from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import DecodeState, run_native_greedy
@@ -283,6 +327,7 @@ class LiveComparison:
         system_prompt = request["system_prompt"]
         with self.lock:
             request_started = time.perf_counter()
+            _event({"event": "arm_start", "arm": "native_8b"})
             native8 = self._native(
                 self.target,
                 self.target_backend,
@@ -292,8 +337,11 @@ class LiveComparison:
                 device="cuda:1",
                 max_new_tokens=max_new_tokens,
                 precision="bfloat16",
+                emit_delta=(lambda text: _event({"event": "delta", "arm": "native_8b", "text": text})) if emit else None,
             )
+            _event({"event": "arm_done", "arm": "native_8b", "stats": native8})
 
+            _event({"event": "arm_start", "arm": "transferred_70b_to_8b"})
             source_wall = time.perf_counter()
             source_prefix, boundary, _, source_phases = _source_prefix(
                 self.source.model,
@@ -353,16 +401,18 @@ class LiveComparison:
             )
             receiver_ms = (time.perf_counter() - transfer_wall) * 1000.0
             transfer_ttft_ms = source_prefill_total_ms + receiver_ms
-            transfer_generation, transfer_decode_ms = self._timed(
-                ("cuda:1",),
-                lambda: run_native_greedy(
-                    target=self.target_backend,
-                    state=transfer_state,
-                    max_new_tokens=max_new_tokens,
-                    eos_token_id=self.target.processor.tokenizer.eos_token_id,
-                ),
+            self._sync("cuda:1")
+            transfer_decode_wall = time.perf_counter()
+            transfer_ids, _, _ = _stream_greedy(
+                backend=self.target_backend,
+                state=transfer_state,
+                tokenizer=self.target.processor.tokenizer,
+                max_new_tokens=max_new_tokens,
+                eos=self.target.processor.tokenizer.eos_token_id,
+                emit_delta=(lambda text: _event({"event": "delta", "arm": "transferred_70b_to_8b", "text": text})) if emit else None,
             )
-            transfer_ids = transfer_generation.token_ids
+            self._sync("cuda:1")
+            transfer_decode_ms = (time.perf_counter() - transfer_decode_wall) * 1000.0
             transferred_arm = {
                 "precision": {
                     "source": "bitsandbytes-nf4-double-quant-bfloat16-compute",
@@ -392,6 +442,8 @@ class LiveComparison:
                     "target_boundary_decode": transfer_boundary_ms,
                 },
             }
+            _event({"event": "arm_done", "arm": "transferred_70b_to_8b", "stats": transferred_arm})
+            _event({"event": "arm_start", "arm": "native_70b"})
             native70_state, native70_boundary_ms = self._timed(
                 ("cuda:0",),
                 lambda: self.source_backend.advance(
@@ -399,16 +451,18 @@ class LiveComparison:
                 ),
             )
             native70_ttft_ms = source_prefill_total_ms + native70_boundary_ms
-            native70_generation, native70_decode_ms = self._timed(
-                ("cuda:0",),
-                lambda: run_native_greedy(
-                    target=self.source_backend,
-                    state=native70_state,
-                    max_new_tokens=max_new_tokens,
-                    eos_token_id=self.source.processor.tokenizer.eos_token_id,
-                ),
+            self._sync("cuda:0")
+            native70_decode_wall = time.perf_counter()
+            native70_ids, _, _ = _stream_greedy(
+                backend=self.source_backend,
+                state=native70_state,
+                tokenizer=self.source.processor.tokenizer,
+                max_new_tokens=max_new_tokens,
+                eos=self.source.processor.tokenizer.eos_token_id,
+                emit_delta=(lambda text: _event({"event": "delta", "arm": "native_70b", "text": text})) if emit else None,
             )
-            native70_ids = native70_generation.token_ids
+            self._sync("cuda:0")
+            native70_decode_ms = (time.perf_counter() - native70_decode_wall) * 1000.0
             native70 = {
                 "precision": "bitsandbytes-nf4-double-quant-bfloat16-compute",
                 "output": self.source.processor.tokenizer.decode(
@@ -428,6 +482,7 @@ class LiveComparison:
                 "phases_ms": {**source_phases, "boundary_decode": native70_boundary_ms},
             }
 
+            _event({"event": "arm_done", "arm": "native_70b", "stats": native70})
             return {
                 "schema_version": "ultravox-live-comparison/v1",
                 "evidence_scope": {
@@ -522,24 +577,58 @@ class Handler(BaseHTTPRequestHandler):
             },
         )
 
+    def _read_request(self) -> dict[str, Any]:
+        content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip()
+        if content_type != "application/json":
+            raise ValueError("Content-Type must be application/json")
+        length = int(self.headers.get("Content-Length", "0"))
+        if length <= 0 or length > MAX_BODY_BYTES:
+            raise ValueError("request body must be non-empty and at most 32 MiB")
+        return validate_request(json.loads(self.rfile.read(length)))
+
     def do_POST(self) -> None:
-        if self.path != "/v1/compare":
-            self._send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+        if self.path == "/v1/compare":
+            try:
+                payload = self._read_request()
+                result = self.server.runtime.compare(payload)  # type: ignore[attr-defined]
+                self._send_json(HTTPStatus.OK, result)
+            except (ValueError, json.JSONDecodeError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            except Exception as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
             return
-        try:
-            content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip()
-            if content_type != "application/json":
-                raise ValueError("Content-Type must be application/json")
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0 or length > MAX_BODY_BYTES:
-                raise ValueError("request body must be non-empty and at most 32 MiB")
-            payload = validate_request(json.loads(self.rfile.read(length)))
-            result = self.server.runtime.compare(payload)  # type: ignore[attr-defined]
-            self._send_json(HTTPStatus.OK, result)
-        except (ValueError, json.JSONDecodeError) as exc:
-            self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
-        except Exception as exc:
-            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+        if self.path == "/v1/compare/stream":
+            try:
+                payload = self._read_request()
+            except (ValueError, json.JSONDecodeError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            origin = self.headers.get("Origin")
+            if origin in self.ALLOWED_ORIGINS:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
+            self.end_headers()
+
+            def emit(event: dict[str, Any]) -> None:
+                self.wfile.write(json.dumps(event, separators=(",", ":")).encode() + b"\n")
+                self.wfile.flush()
+
+            try:
+                result = self.server.runtime.compare(payload, emit)  # type: ignore[attr-defined]
+                emit({"event": "done", "request_wall_ms": result.get("request_wall_ms")})
+            except BrokenPipeError:
+                pass
+            except Exception as exc:
+                try:
+                    emit({"event": "error", "message": str(exc)})
+                except BrokenPipeError:
+                    pass
+            return
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
     def log_message(self, fmt: str, *args: Any) -> None:
         print(f"{self.client_address[0]} - {fmt % args}", flush=True)
