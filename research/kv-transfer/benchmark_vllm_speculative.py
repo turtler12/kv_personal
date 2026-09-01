@@ -48,6 +48,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--spec-model")
     parser.add_argument("--spec-tokens", type=int, default=0)
+    parser.add_argument(
+        "--spec-tensor-parallel-size",
+        type=int,
+        help="Shard the draft model with this TP size via vLLM speculative_config.",
+    )
     parser.add_argument("--prompt")
     parser.add_argument("--prompts-file", type=Path)
     parser.add_argument("--max-new-tokens", type=int, default=64)
@@ -91,6 +96,11 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("spec-model and a positive spec-tokens value must be supplied together")
     if not args.spec_method:
         raise ValueError("spec-method must be non-empty")
+    if args.spec_tensor_parallel_size is not None:
+        if not args.spec_model:
+            raise ValueError("spec-tensor-parallel-size requires spec-model")
+        if args.spec_tensor_parallel_size <= 0:
+            raise ValueError("spec-tensor-parallel-size must be positive")
     if args.lmcache_extra_config is not None and not args.enable_lmcache:
         raise ValueError("lmcache-extra-config requires --enable-lmcache")
 
@@ -196,13 +206,21 @@ def main(argv: list[str] | None = None) -> int:
         kv_transfer_config = build_kv_transfer_config(args, KVTransferConfig)
         kwargs["kv_transfer_config"] = kv_transfer_config
     if args.spec_model:
-        kwargs.update(
-            {
-                "spec_method": args.spec_method,
-                "spec_model": args.spec_model,
-                "spec_tokens": args.spec_tokens,
+        if args.spec_tensor_parallel_size is None:
+            kwargs.update(
+                {
+                    "spec_method": args.spec_method,
+                    "spec_model": args.spec_model,
+                    "spec_tokens": args.spec_tokens,
+                }
+            )
+        else:
+            kwargs["speculative_config"] = {
+                "method": args.spec_method,
+                "model": args.spec_model,
+                "num_speculative_tokens": args.spec_tokens,
+                "draft_tensor_parallel_size": args.spec_tensor_parallel_size,
             }
-        )
     llm = LLM(**kwargs)
     sampling = SamplingParams(temperature=0.0, max_tokens=args.max_new_tokens)
     prompts = load_prompts(args)
@@ -266,6 +284,7 @@ def main(argv: list[str] | None = None) -> int:
         "spec_model": args.spec_model,
         "spec_method": args.spec_method if args.spec_model else None,
         "spec_tokens": args.spec_tokens,
+        "spec_tensor_parallel_size": args.spec_tensor_parallel_size,
         "tensor_parallel_size": args.tensor_parallel_size,
         "enforce_eager": args.enforce_eager,
         "enable_prefix_caching": args.enable_prefix_caching,
