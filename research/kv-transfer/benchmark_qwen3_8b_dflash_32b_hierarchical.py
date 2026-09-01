@@ -1014,6 +1014,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         # AutoAWQ 0.2.9 imports the historical name removed by Transformers.
         if not hasattr(activations, "PytorchGELUTanh"):
             activations.PytorchGELUTanh = activations.GELUTanh
+    if args.target_model.upper().endswith("-FP8"):
+        from transformers.integrations.finegrained_fp8 import FP8Experts
+
+        # Transformers 5.16 assumes every fine-grained FP8 model selects an
+        # experts implementation. Dense Qwen3 leaves it unset, so the TP-plan
+        # rewrite otherwise calls ``None.get`` during from_pretrained.
+        FP8Experts._impl_tp_layer_overrides.setdefault(None, {})
     from dflash.model import (
         DFlash2DraftModel,
         DFlashDraftModel,
