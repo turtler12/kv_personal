@@ -65,6 +65,19 @@ class WidthSensitiveTarget(SequenceBackend):
         return verification
 
 
+class LogitTarget(SequenceBackend):
+    def __init__(self, sequence: list[int], correction_logits: list[float]) -> None:
+        super().__init__(sequence)
+        self.correction_logits = correction_logits
+
+    def verify(self, state: DecodeState, tokens: tuple[int, ...]) -> VerificationBatch:
+        verification = super().verify(state, tokens)
+        verification.prediction_logits = tuple(
+            self.correction_logits for _ in verification.predictions
+        )
+        return verification
+
+
 class ContextSequenceBackend(SequenceBackend):
     def verify_context(
         self, state: DecodeState, tokens: tuple[int, ...]
@@ -188,6 +201,77 @@ def test_target_correction_crops_8b_and_dflash_then_resynchronizes() -> None:
     assert second["all_accepted"] is True
     assert second["new_token_ids"] == [30, 40]
     assert result.to_dict()["acceptance"]["chosen_block_sizes"] == [3, 2]
+    assert result.correction_replay_calls == 1
+    assert first["correction_replayed"] is True
+    assert first["correction_margin"] is None
+
+
+@pytest.mark.parametrize(
+    ("policy", "logits", "threshold", "expected_replay", "expected_margin"),
+    [
+        ("always", [4.0, 1.0], 0.1, True, 3.0),
+        ("never", [4.0, 3.95], 0.1, False, pytest.approx(0.05)),
+        ("near_tie", [4.0, 3.95], 0.1, True, pytest.approx(0.05)),
+        ("near_tie", [4.0, 3.0], 0.1, False, 1.0),
+        ("near_tie", None, 0.1, True, None),
+    ],
+)
+def test_correction_replay_decisions(
+    policy: str,
+    logits: list[float] | None,
+    threshold: float,
+    expected_replay: bool,
+    expected_margin: float | None,
+) -> None:
+    replay, margin = benchmark.correction_replay_decision(policy, logits, threshold)
+    assert replay is expected_replay
+    assert margin == expected_margin
+
+
+def test_never_policy_uses_batched_prediction_without_target_replay() -> None:
+    target = WidthSensitiveTarget([0, 10, 20, 30, 40, 50, 60, 70])
+    context = ContextSequenceBackend([0, 70, 71, 72, 73, 74, 75, 76])
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(4),
+        initial_context_hidden=[100],
+        dflash=ScriptedDFlash([(88, 87)]),
+        dflash_state=benchmark.DFlashState([0, 1, 2], 3),
+        target=target,
+        target_state=target.state(4),
+        max_new_tokens=4,
+        block_size=3,
+        correction_replay_policy="never",
+        stop_token_ids=[999],
+    )
+
+    assert result.token_ids == (40, 999)
+    assert result.correction_replay_calls == 0
+    assert result.target_forward_calls == 1
+    assert target.crop_history == [(7, 5)]
+    assert result.steps[0]["correction_replayed"] is False
+
+
+@pytest.mark.parametrize(("logits", "expected"), [([4.0, 3.95], True), ([4.0, 3.0], False)])
+def test_near_tie_policy_controls_state_replay(logits: list[float], expected: bool) -> None:
+    target = LogitTarget([0, 10, 20, 30, 40], logits)
+    context = ContextSequenceBackend([0, 70, 71, 72, 73])
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=ScriptedDFlash([(99,)]),
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=3,
+        block_size=2,
+        correction_replay_policy="near_tie",
+        correction_replay_margin=0.1,
+        stop_token_ids=[20],
+    )
+    assert result.steps[0]["correction_replayed"] is expected
+    assert result.correction_replay_calls == int(expected)
 
 
 def test_adaptive_policy_uses_acceptance_and_verifier_cost_for_backoff() -> None:
@@ -354,6 +438,10 @@ def test_cli_pins_public_models_and_comparison_is_json_ready(tmp_path: Path) -> 
         "9216db5781bf21249d130ec9da846c4624c16137",
     )
     assert (args.block_size, args.block_size_policy) == (16, "fixed")
+    assert (args.correction_replay_policy, args.correction_replay_margin) == (
+        "always",
+        0.1,
+    )
     assert (args.adaptive_min_block_size, args.adaptive_verifier_cost_ratio) == (
         2,
         1.0,
@@ -401,3 +489,22 @@ def test_cli_accepts_adaptive_policy_and_rejects_invalid_minimum(tmp_path: Path)
     )
     with pytest.raises(ValueError, match="adaptive minimum block size"):
         benchmark.validate_args(invalid)
+
+    replay_args = parser.parse_args(
+        [
+            "--output",
+            str(tmp_path / "replay.json"),
+            "--correction-replay-policy",
+            "near_tie",
+            "--correction-replay-margin",
+            "0",
+        ]
+    )
+    assert (replay_args.correction_replay_policy, replay_args.correction_replay_margin) == (
+        "near_tie",
+        0.0,
+    )
+    with pytest.raises(SystemExit):
+        parser.parse_args(
+            ["--output", str(tmp_path / "bad.json"), "--correction-replay-margin", "-1"]
+        )

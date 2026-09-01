@@ -40,7 +40,7 @@ from router.research.real_kv_transfer.qwen3_speculative_greedy_benchmark import 
     greedy_accept,
 )
 
-SCHEMA_VERSION = "qwen3-8b-dflash-32b-hierarchical/v2"
+SCHEMA_VERSION = "qwen3-8b-dflash-32b-hierarchical/v3"
 DEFAULT_CONTEXT_MODEL = "Qwen/Qwen3-8B"
 DEFAULT_CONTEXT_REVISION = "b968826d9c46dd6066d109eabc6255188de91218"
 DEFAULT_DFLASH_MODEL = "z-lab/Qwen3-8B-DFlash-b16"
@@ -89,6 +89,9 @@ class HierarchicalResult:
     dflash_proposed: int
     dflash_accepted: int
     correction_calls: int
+    correction_replay_calls: int
+    correction_replay_policy: str
+    correction_replay_margin: float
     all_accepted_calls: int
     target_forward_calls: int
 
@@ -134,6 +137,9 @@ class HierarchicalResult:
                     for width in sorted(set(chosen_block_sizes))
                 },
                 "correction_calls": self.correction_calls,
+                "correction_replay_calls": self.correction_replay_calls,
+                "correction_replay_policy": self.correction_replay_policy,
+                "correction_replay_margin": self.correction_replay_margin,
                 "all_accepted_calls": self.all_accepted_calls,
                 "target_forward_calls": self.target_forward_calls,
                 "emitted_tokens_per_target_call": (
@@ -193,6 +199,43 @@ def positive_float(value: str) -> float:
     if not math.isfinite(parsed) or parsed <= 0:
         raise argparse.ArgumentTypeError("expected a positive finite number")
     return parsed
+
+
+def nonnegative_float(value: str) -> float:
+    parsed = float(value)
+    if not math.isfinite(parsed) or parsed < 0:
+        raise argparse.ArgumentTypeError("expected a non-negative finite number")
+    return parsed
+
+
+def correction_replay_decision(
+    policy: str, logits: Any | None, threshold: float
+) -> tuple[bool, float | None]:
+    """Return whether to replay and the top-two target-logit margin, if available."""
+
+    if policy not in {"always", "near_tie", "never"}:
+        raise ValueError("unknown correction replay policy")
+    if not math.isfinite(threshold) or threshold < 0:
+        raise ValueError("correction replay margin must be non-negative and finite")
+
+    margin: float | None = None
+    if logits is not None:
+        try:
+            if hasattr(logits, "reshape") and hasattr(logits, "topk"):
+                top = logits.reshape(-1).topk(2).values
+                margin = float((top[0] - top[1]).item())
+            else:
+                values = sorted((float(value) for value in logits), reverse=True)
+                if len(values) >= 2:
+                    margin = values[0] - values[1]
+        except (IndexError, TypeError, ValueError, RuntimeError):
+            margin = None
+
+    if policy == "always":
+        return True, margin
+    if policy == "never":
+        return False, margin
+    return margin is None or margin <= threshold, margin
 
 
 def next_adaptive_block_size(
@@ -310,14 +353,15 @@ def resynchronize_verified_states(
     plan: StepPlan,
     base_length: int,
     candidates: Sequence[int],
+    replay_correction: bool = True,
 ) -> tuple[DecodeState, DecodeState]:
-    """Crop speculative suffixes and canonicalize a rejected target boundary.
+    """Crop speculative suffixes and optionally replay a rejected target boundary.
 
     SDPA argmax results can differ at a close logit boundary when the verifier
     query width changes.  A correction is an emitted authoritative token, so
-    derive it from a one-token target replay rather than trusting the width-
-    dependent batched logit.  The replay also leaves the target cache and next
-    prediction synchronized exactly as native greedy decoding would.
+    a one-token target replay can canonicalize it rather than trusting the width-
+    dependent batched logit.  Without replay, preserve the batched prediction
+    while cropping the target cache to the committed prefix.
     """
 
     synchronized_length = base_length + plan.consumed_candidates
@@ -328,12 +372,23 @@ def resynchronize_verified_states(
     if plan.correction is None or plan.consumed_candidates >= len(candidates):
         raise AssertionError("correction plan is internally inconsistent")
 
-    replay_length = synchronized_length - 1
-    target_prefix = target.crop(target_verification.state, replay_length)
-    target_state = target.advance(
-        target_prefix,
-        int(candidates[plan.consumed_candidates - 1]),
-    )
+    if replay_correction:
+        replay_length = synchronized_length - 1
+        target_prefix = target.crop(target_verification.state, replay_length)
+        target_state = target.advance(
+            target_prefix,
+            int(candidates[plan.consumed_candidates - 1]),
+        )
+    else:
+        target_state = _crop_with_prediction(
+            target,
+            target_verification.state,
+            synchronized_length,
+            next_token=plan.correction,
+            next_logits=_prediction_logits_at(
+                target_verification, plan.consumed_candidates
+            ),
+        )
     context_state = _crop_with_prediction(
         context,
         context_verification.state,
@@ -434,6 +489,8 @@ def run_hierarchical_greedy(
     block_size_policy: str = "fixed",
     adaptive_min_block_size: int = 2,
     adaptive_verifier_cost_ratio: float = 1.0,
+    correction_replay_policy: str = "always",
+    correction_replay_margin: float = 0.1,
     stop_token_ids: Sequence[int] = (),
     parallel_verifiers: bool = False,
     clock: Callable[[], float] = time.perf_counter,
@@ -458,6 +515,10 @@ def run_hierarchical_greedy(
         or adaptive_verifier_cost_ratio <= 0
     ):
         raise ValueError("adaptive verifier cost ratio must be positive and finite")
+    if correction_replay_policy not in {"always", "near_tie", "never"}:
+        raise ValueError("unknown correction replay policy")
+    if not math.isfinite(correction_replay_margin) or correction_replay_margin < 0:
+        raise ValueError("correction replay margin must be non-negative and finite")
     if target_state.length != context_state.length:
         raise ValueError("8B and 32B prefills have different lengths")
     if dflash_state.length + _hidden_length(initial_context_hidden) != target_state.length:
@@ -468,7 +529,7 @@ def run_hierarchical_greedy(
     phases = PhaseTimings()
     steps: list[dict[str, Any]] = []
     pending_hidden = initial_context_hidden
-    proposed_total = accepted_total = corrections = full_calls = target_calls = 0
+    proposed_total = accepted_total = corrections = replays = full_calls = target_calls = 0
     current_block_size = block_size
     started = clock()
 
@@ -525,6 +586,14 @@ def run_hierarchical_greedy(
 
         before_context_length = context_block.verification.state.length
         before_target_length = target_block.state.length
+        correction_margin = None
+        replay_correction = False
+        if not plan.all_accepted:
+            replay_correction, correction_margin = correction_replay_decision(
+                correction_replay_policy,
+                _prediction_logits_at(target_block, plan.consumed_candidates),
+                correction_replay_margin,
+            )
         target_state, context_state = _timed_call(
             clock,
             phases,
@@ -537,12 +606,12 @@ def run_hierarchical_greedy(
                 plan=plan,
                 base_length=base_length,
                 candidates=candidates,
+                replay_correction=replay_correction,
             ),
         )
         if not plan.all_accepted:
-            # The batched verifier decides how much of the draft can be reused,
-            # but only the canonical single-token replay may choose the emitted
-            # correction at that boundary.
+            # A replay canonicalizes width-sensitive logits. Without one, retain
+            # the authoritative batched prediction and its cropped cache state.
             correction = int(target_state.next_token)
             plan = StepPlan(
                 accepted_candidates=plan.accepted_candidates,
@@ -552,7 +621,8 @@ def run_hierarchical_greedy(
                 all_accepted=False,
                 correction=correction,
             )
-            target_calls += 1
+            target_calls += int(replay_correction)
+            replays += int(replay_correction)
         if proposal is not None:
             dflash_state = _timed_call(
                 clock,
@@ -611,6 +681,8 @@ def run_hierarchical_greedy(
                 "proposed_dflash": proposal_count,
                 "all_accepted": plan.all_accepted,
                 "correction_token_id": plan.correction,
+                "correction_margin": correction_margin,
+                "correction_replayed": replay_correction,
                 "cache_lengths": {
                     "transient_dflash": proposal.state.length if proposal else None,
                     "transient_native_8b": before_context_length,
@@ -639,6 +711,9 @@ def run_hierarchical_greedy(
         dflash_proposed=proposed_total,
         dflash_accepted=accepted_total,
         correction_calls=corrections,
+        correction_replay_calls=replays,
+        correction_replay_policy=correction_replay_policy,
+        correction_replay_margin=correction_replay_margin,
         all_accepted_calls=full_calls,
         target_forward_calls=target_calls,
     )
@@ -982,6 +1057,18 @@ def build_parser() -> argparse.ArgumentParser:
             "least this multiple of DFlash proposal time"
         ),
     )
+    parser.add_argument(
+        "--correction-replay-policy",
+        choices=("always", "near_tie", "never"),
+        default="always",
+        help="when to canonicalize a rejected boundary with a one-token target replay",
+    )
+    parser.add_argument(
+        "--correction-replay-margin",
+        type=nonnegative_float,
+        default=0.1,
+        help="top-two target-logit gap at or below which near_tie replays",
+    )
     parser.add_argument("--max-new-tokens", type=positive_int, default=256)
     parser.add_argument("--warmups", type=nonnegative_int, default=1)
     parser.add_argument("--repetitions", type=positive_int, default=3)
@@ -1164,6 +1251,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             block_size_policy=args.block_size_policy,
             adaptive_min_block_size=args.adaptive_min_block_size,
             adaptive_verifier_cost_ratio=args.adaptive_verifier_cost_ratio,
+            correction_replay_policy=args.correction_replay_policy,
+            correction_replay_margin=args.correction_replay_margin,
             stop_token_ids=stop_ids,
             parallel_verifiers=parallel,
         ).to_dict()
@@ -1228,6 +1317,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "block_size_policy": args.block_size_policy,
             "adaptive_min_block_size": args.adaptive_min_block_size,
             "adaptive_verifier_cost_ratio": args.adaptive_verifier_cost_ratio,
+            "correction_replay_policy": args.correction_replay_policy,
+            "correction_replay_margin": args.correction_replay_margin,
             "max_new_tokens": args.max_new_tokens,
             "warmups": args.warmups,
             "repetitions": args.repetitions,
@@ -1280,6 +1371,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     for row in hierarchical_rows
                 )
                 else None
+            ),
+            "total_correction_replays": sum(
+                row["acceptance"]["correction_replay_calls"]
+                for row in hierarchical_rows
             ),
         },
     }
