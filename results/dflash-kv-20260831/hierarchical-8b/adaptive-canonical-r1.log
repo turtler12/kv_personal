@@ -1,0 +1,29 @@
+W0901 00:15:14.679000 684573 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0901 00:15:14.702000 684573 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 12065.20it/s]
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 11396.01it/s]
+Loading weights:   0%|          | 0/58 [00:00<?, ?it/s]Loading weights: 100%|██████████| 58/58 [00:00<00:00, 11786.89it/s]
+[transformers] Calling `crop` with a positive value is deprecated and will be removed in version 5.18. Please use a negative integer to remove that number of tokens from the cache instead.
+{
+  "all_exact_native_32b": true,
+  "hierarchical_decode_elapsed_ms": {
+    "max": 3918.6964810360223,
+    "mean": 2648.0976460152306,
+    "median": 2418.0231100181118,
+    "min": 1837.6478829886764
+  },
+  "hierarchical_total_elapsed_ms": {
+    "max": 4049.0404890151694,
+    "mean": 2739.0218582586385,
+    "median": 2495.176567987073,
+    "min": 1916.6938080452383
+  },
+  "mean_dflash_acceptance_rate": 0.49339598618491154,
+  "native_total_elapsed_ms": {
+    "max": 1385.4741550749168,
+    "mean": 1349.281107308343,
+    "median": 1343.3098085806705,
+    "min": 1325.0306569971144
+  }
+}
+wrote results/dflash-kv-20260831/hierarchical-8b/adaptive-canonical-r1.json

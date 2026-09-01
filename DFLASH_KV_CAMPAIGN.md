@@ -176,7 +176,7 @@ Four frozen prompts, 64 greedy tokens, one warmup and three repetitions on conte
 
 The 2,183-token prompt is the important cache-transfer case. Plain DFlash regressed from native 475.38 ms to 772.55 ms and from 48.97 ms to 104.61 ms TTFT. LMCache stored a 2,048-token, 0.3203 GB prefix after the first request, then retrieved all 2,048 tokens in 3.90–3.95 ms at about 81–82 GB/s. The combined arm reduced median latency to **441.54 ms** and TTFT to **14.24 ms**, turning that prompt from 0.616× to 1.077× while preserving DFlash's large short-prompt wins. Prompts shorter than LMCache's 256-token chunk had zero cache hits, as expected.
 
-Quality caveat: DFlash and DFlash+LMCache were internally deterministic and identical to each other on all prompts. Both diverged from the separately launched native BF16 vLLM arm at token 19 of the long prompt, while matching it on all other 9/12 timed runs. Since speculative target verification changes GEMM shapes, this is consistent with a near-tie numerical branch but still fails strict cross-arm token equality. The serving result is therefore an integration and throughput success, not a promoted lossless frontier. The LMCache log also reports repeated negative pin-count warnings after retrieval; performance is real, but the connector build should not be treated as production-clean.
+Quality caveat, corrected after the disjoint cache-hit audit: DFlash and DFlash+LMCache were each internally deterministic, but the two arms were **not** identical on the long cache-hit prompt. Stock LMCache 0.5.4 classifies DFlash as EAGLE and expands its cache shape from the target's 36 layers to 41 layers by including five draft layers. The apparent long-context cache speedup therefore cannot be claimed as correct. The separately launched non-eager DFlash arm also differed from native at token 19 of the long prompt, while matching it on the other 9/12 timed runs. The serving result is a throughput diagnostic, not a promoted lossless frontier. Repeated negative pin-count warnings are a second reason not to treat this connector path as production-clean.
 
 Artifacts: `results/dflash-kv-20260831/vllm/{native-4p-64-r3,dflash-b15-4p-64-r3,dflash-lmcache-b15-4p-64-r3}.{json,log}`.
 
@@ -196,3 +196,34 @@ Matched greedy result, one warmup and three repetitions:
 Aggregate conventional control: **1.251× paired median**, **1.217× geometric mean**, 12/12 latency wins, but only 0.525× median TTFT speedup. Token IDs matched the native AWQ vLLM arm in **12/12** runs. This is the relevant same-target ordinary-speculation baseline. The Transformers hierarchical DFlash width-16 arm has a higher 1.270× geometric mean but lower 1.172× median; the engines and GPU placement differ, so neither ratio alone establishes a matched winner. It does establish that the fixed hierarchical DFlash implementation has not yet displaced a tuned production serving baseline.
 
 Artifacts: `results/dflash-kv-20260831/hierarchical-awq/{native-vllm-tp2-eager-64-r3,conventional-8b-k2-tp2draft-vllm-tp2-eager-u29-64-r3}.{json,log}`.
+
+### 2026-09-01 00:08–00:14 UTC: disjoint public-interface confirmation and cache audit
+
+Created a disjoint four-prompt set with three short strata and one 2,723-token repeated-context request. All arms ran through vLLM's public `LLM.generate` interface for 64 greedy tokens, one warmup, and three timed repetitions. This set was not used to choose block width.
+
+The first non-eager run exposed two independent correctness problems. Plain DFlash matched native on only 6/12 paired runs. Stock DFlash+LMCache matched native on only 3/12 and changed the cache-hit long prompt at its first emitted token relative to plain DFlash. Although stock LMCache retrieved 2,560 tokens in 4.73–4.83 ms at 83–85 GB/s and produced a 2.230× geometric-mean speedup, that number is invalid as a quality-preserving claim.
+
+Enabling eager execution removed the DFlash numerical divergence on this split:
+
+| Prompt | Native eager | DFlash eager | Paired speedup | TTFT native → DFlash | Exact |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 809.93 ms | 431.77 ms | 1.876× | 25.46 → 31.96 ms | 3/3 |
+| 1 | 804.10 ms | 318.31 ms | 2.526× | 25.37 → 31.82 ms | 3/3 |
+| 2 | 804.28 ms | 399.40 ms | 2.014× | 25.42 → 31.79 ms | 3/3 |
+| 3 | 845.09 ms | 374.28 ms | 2.258× | 63.31 → 64.90 ms | 3/3 |
+
+Aggregate eager result: **2.136× paired median**, **2.154× geometric mean**, four of four prompt wins, and exact native token equality in **12/12** runs. Eager mode costs absolute native throughput and slightly worsens TTFT, but it is the first strict, repeated, disjoint vLLM confirmation for same-target DFlash in this campaign.
+
+To isolate the connector bug, LMCache's installed DFlash layer accounting was temporarily changed to allocate only the 36 target layers. The public integration then failed on its first save with `ValueError: could not broadcast input array from shape (41,) into shape (36,)`: vLLM exposes all 41 target-plus-draft KV tensors to the connector. Correct target-only caching therefore requires a DFlash-aware layer subset in the GPU connector, not only a metadata change. The temporary environment patch was restored. Until that connector feature exists, use DFlash and LMCache separately rather than composing them.
+
+Artifacts: `results/dflash-kv-20260831/confirmation/{native-eager-r3,dflash-eager-r3,native,dflash,dflash-lmcache}.{json,log}` and `dflash-lmcache-targetonly-eager-r3.log`.
+
+### 2026-09-01 00:03–00:16 UTC: adaptive width and alternate-target branches
+
+The first adaptive scheduler used recent accepted DFlash positions plus measured proposer/verifier cost to shrink or cautiously grow the next block. CPU state-machine tests passed, but the first four-prompt H100 run matched native in only 9/12 repetitions. The divergence was traced to a width-dependent SDPA near-tie at a rejected correction boundary: a width-3 target verification selected token 421 where a canonical one-token target step selected the native token. The exactness fix now replays every rejected correction as one target token before committing it. Nine focused CPU tests pass.
+
+A one-repetition H100 validation after that fix matched native in **4/4 prompts** and raised mean DFlash slot acceptance to 49.3%, but it was much slower: per-prompt speedups were 0.482×, 0.610×, 0.691×, and 0.342×, for a **0.546× median** and **0.513× geometric mean**. The scheduler collapsed mostly to widths 2–4, increasing target calls, and exact correction replay added another target call on nearly every rejection. This version is rejected. The useful follow-up is not finer width shrinking. It is a two-regime scheduler that retains wide parallel blocks when productive and falls back to conventional autoregressive speculation, plus selective correction replay only when the target-logit margin is genuinely close.
+
+The Qwen3-14B-FP8 authoritative-target branch was also exercised because it fit beside the preserved services. Transformers 5.16 first failed on a missing tensor-parallel plan for the dense FP8 expert class; a compatibility override allowed loading, but the first inference then produced a CUDA illegal-address failure inside the DeepGEMM FP8 kernel. This branch did not produce a valid measurement and is not used in comparisons. The 32B-AWQ path remains the validated larger-target configuration in the current environment.
+
+Artifact: `results/dflash-kv-20260831/hierarchical-8b/adaptive-canonical-r1.{json,log}`. The earlier failed adaptive and fixed controls are retained beside it for diagnosis.

@@ -1,0 +1,1714 @@
+W0901 00:09:51.034000 680621 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0901 00:09:51.057000 680621 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+INFO 09-01 00:09:52 [api_utils.py:272] non-default args: {'tokenizer': 'Qwen/Qwen3-8B', 'dtype': 'bfloat16', 'seed': 20260830, 'max_model_len': 4096, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.35, 'spec_method': 'dflash', 'spec_model': 'z-lab/Qwen3-8B-DFlash-b16', 'spec_tokens': 15, 'kv_transfer_config': KVTransferConfig(kv_connector='LMCacheConnectorV1', engine_id='26c1d99e-7da2-45b1-8733-5a135a3614ea', kv_buffer_device='cuda', kv_buffer_size=1000000000.0, kv_role='kv_both', kv_rank=None, kv_parallel_size=1, kv_ip='127.0.0.1', kv_port=14579, kv_connector_extra_config={}, kv_connector_module_path=None, enable_permute_local_kv=False, kv_load_failure_policy='fail'), 'model': 'Qwen/Qwen3-8B'}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+INFO 09-01 00:09:53 [model.py:672] Resolved architecture: Qwen3ForCausalLM
+INFO 09-01 00:09:53 [model.py:1965] Using max model len 4096
+INFO 09-01 00:09:53 [model.py:672] Resolved architecture: DFlashDraftModel
+INFO 09-01 00:09:53 [model.py:1965] Using max model len 40960
+INFO 09-01 00:09:53 [speculative.py:1220] Overriding draft model max model len from 40960 to 4096
+INFO 09-01 00:09:53 [scheduler.py:242] Chunked prefill is enabled with max_num_batched_tokens=16384.
+INFO 09-01 00:09:53 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+WARNING 09-01 00:09:53 [vllm.py:1759] Turning off hybrid kv cache manager because `--kv-transfer-config` selects a KV connector that does not support it. Impact: hybrid SSM models (e.g. Jamba, Bamba) require HMA and will fail at startup without it; models with sliding window attention will run with reduced performance. To add HMA support to a KV connector, subclass `SupportsHMA` defined in kv_connector/v1/base.py (for MultiConnector, all child connectors must support HMA).
+WARNING 09-01 00:09:55 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized
+W0901 00:09:59.547000 680789 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W0901 00:09:59.569000 680789 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+(EngineCore pid=680789) INFO 09-01 00:10:01 [core.py:122] Initializing a V1 LLM engine (v0.28.0) with config: model='Qwen/Qwen3-8B', speculative_config=SpeculativeConfig(method='dflash', model='z-lab/Qwen3-8B-DFlash-b16', num_spec_tokens=15), tokenizer='Qwen/Qwen3-8B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=20260830, served_model_name=Qwen/Qwen3-8B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, enable_bf16x3_router_gemm=False, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=680789) INFO 09-01 00:10:01 [parallel_state.py:1638] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_16a8746381bf450f85bdf9326e3f1c44 backend=nccl
+(EngineCore pid=680789) INFO 09-01 00:10:01 [parallel_state.py:1982] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=680789) INFO 09-01 00:10:01 [gpu_worker.py:396] Using V2 Model Runner
+(EngineCore pid=680789) INFO 09-01 00:10:02 [model_runner.py:358] Loading model from scratch...
+(EngineCore pid=680789) INFO 09-01 00:10:03 [cuda.py:486] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=680789) INFO 09-01 00:10:03 [flash_attn.py:866] Using FlashAttention version 3
+(EngineCore pid=680789) INFO 09-01 00:10:03 [weight_utils.py:858] Filesystem type for checkpoints: EXT4. Checkpoint size: 15.26 GiB. Available RAM: 428.87 GiB.
+(EngineCore pid=680789) INFO 09-01 00:10:03 [weight_utils.py:881] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(EngineCore pid=680789) Loading safetensors checkpoint shards:   0% Completed | 0/5 [00:00<?, ?it/s]
+(EngineCore pid=680789) Loading safetensors checkpoint shards:  20% Completed | 1/5 [00:00<00:02,  1.77it/s]
+(EngineCore pid=680789) Loading safetensors checkpoint shards:  40% Completed | 2/5 [00:01<00:01,  1.65it/s]
+(EngineCore pid=680789) Loading safetensors checkpoint shards:  60% Completed | 3/5 [00:01<00:01,  1.64it/s]
+(EngineCore pid=680789) Loading safetensors checkpoint shards:  80% Completed | 4/5 [00:02<00:00,  1.77it/s]
+(EngineCore pid=680789) Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:02<00:00,  2.29it/s]
+(EngineCore pid=680789) Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:02<00:00,  1.98it/s]
+(EngineCore pid=680789) 
+(EngineCore pid=680789) INFO 09-01 00:10:05 [default_loader.py:430] Loading weights took 2.54 seconds
+(EngineCore pid=680789) INFO 09-01 00:10:05 [eagle3_utils.py:28] Using Eagle3 auxiliary layers from config: (2, 10, 18, 26, 34)
+(EngineCore pid=680789) INFO 09-01 00:10:05 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(EngineCore pid=680789) INFO 09-01 00:10:06 [weight_utils.py:858] Filesystem type for checkpoints: EXT4. Checkpoint size: 1.95 GiB. Available RAM: 428.89 GiB.
+(EngineCore pid=680789) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=680789) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 884.50it/s]
+(EngineCore pid=680789) 
+(EngineCore pid=680789) INFO 09-01 00:10:06 [default_loader.py:430] Loading weights took 0.32 seconds
+(EngineCore pid=680789) INFO 09-01 00:10:06 [model_runner.py:380] Model loading took 17.3 GiB memory and 4.597296 seconds
+(EngineCore pid=680789) INFO 09-01 00:10:06 [topk_topp_sampler.py:62] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=680789) INFO 09-01 00:10:06 [utils.py:48] Connectors do not specify a kv cache layout, defaulting to NHD.
+(EngineCore pid=680789) INFO 09-01 00:10:08 [caching.py:343] reconstructed serializable fn from standalone compile artifacts. num_artifacts=4 num_submods=37
+(EngineCore pid=680789) INFO 09-01 00:10:08 [decorators.py:311] Directly load AOT compilation from path /home/ubuntu/.cache/vllm/torch_compile_cache/torch_aot_compile/2b299995f0c53d0e824fce686c9272212e841b72ace16d7dba83f36fd54a457d/rank_0_0/model
+(EngineCore pid=680789) INFO 09-01 00:10:08 [monitor.py:53] torch.compile took 0.55 s in total
+(EngineCore pid=680789) INFO 09-01 00:10:08 [monitor.py:81] Initial profiling/warmup run took 0.21 s
+(EngineCore pid=680789) INFO 09-01 00:10:08 [caching.py:343] reconstructed serializable fn from standalone compile artifacts. num_artifacts=3 num_submods=6
+(EngineCore pid=680789) INFO 09-01 00:10:08 [decorators.py:311] Directly load AOT compilation from path /home/ubuntu/.cache/vllm/torch_compile_cache/torch_aot_compile/5fc1d054f9ae1a59b218d57e1ba909c4f159330106d2cfa4a7e580537eee87a1/rank_0_0/model
+(EngineCore pid=680789) INFO 09-01 00:10:08 [monitor.py:53] torch.compile took 0.08 s in total
+(EngineCore pid=680789) INFO 09-01 00:10:08 [monitor.py:81] Initial profiling/warmup run took 0.14 s
+(EngineCore pid=680789) INFO 09-01 00:10:09 [gpu_worker.py:578] Available KV cache memory: 3.65 GiB
+(EngineCore pid=680789) INFO 09-01 00:10:09 [kv_cache_utils.py:1869] GPU KV cache size: 23,344 tokens, Maximum concurrency for 4,096 tokens per request: 5.70x
+(EngineCore pid=680789) INFO 09-01 00:10:09 [factory.py:62] Creating v1 connector with name: LMCacheConnectorV1 and engine_id: 26c1d99e-7da2-45b1-8733-5a135a3614ea
+(EngineCore pid=680789) WARNING 09-01 00:10:09 [base.py:211] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=680789) INFO 09-01 00:10:09 [lmcache_connector.py:105] Initializing latest dev LMCache connector
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,408] LMCache INFO:[0m torch_dev=<module 'torch.cuda' from '/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/torch/cuda/__init__.py'>, torch_device_type=cuda [3m(_device_detect.py:312:lmcache.v1.platform._device_detect)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,408] LMCache INFO:[0m Auto-selected backend [cuda] for accelerator 'cuda' from candidate backends [cuda, rocm]. [3m(__init__.py:148:lmcache.v1.platform)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,594] LMCache INFO:[0m Discovered API module: env_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,608] LMCache INFO:[0m Discovered API module: loglevel_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,609] LMCache INFO:[0m Discovered API module: metrics_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,611] LMCache INFO:[0m Discovered API module: periodic_thread_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,611] LMCache INFO:[0m Discovered API module: run_script_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,612] LMCache INFO:[0m Discovered API module: thread_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,616] LMCache INFO:[0m Discovered API module: backend_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,617] LMCache INFO:[0m Discovered API module: bypass_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,621] LMCache INFO:[0m Discovered API module: cache_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,626] LMCache INFO:[0m Discovered API module: chunk_statistics_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,627] LMCache INFO:[0m Discovered API module: conf_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,628] LMCache INFO:[0m Discovered API module: freeze_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,628] LMCache INFO:[0m Discovered API module: hot_cache_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,629] LMCache INFO:[0m Discovered API module: inference_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,632] LMCache INFO:[0m Discovered API module: load_fs_chunks_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,633] LMCache INFO:[0m Discovered API module: lookup_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,633] LMCache INFO:[0m Discovered API module: version_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,641] LMCache INFO:[0m Discovered API module: key_stats_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,642] LMCache INFO:[0m Discovered API module: worker_info_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:09,656] LMCache WARNING:[0m No LMCache configuration file is set. Trying to read configurations from the environment variables. [3m(utils.py:95:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:09,656] LMCache WARNING:[0m You can set the configuration file through the environment variable: LMCACHE_CONFIG_FILE [3m(utils.py:99:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,657] LMCache INFO:[0m vllm_config.speculative_config: SpeculativeConfig(method='dflash', model='z-lab/Qwen3-8B-DFlash-b16', num_spec_tokens=15) [3m(utils.py:419:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,657] LMCache INFO:[0m EAGLE detected 5 extra layer(s) [3m(utils.py:432:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,657] LMCache INFO:[0m num_layer: 41, chunk_size: 256, num_kv_head (per gpu): 8, head_size: 128, hidden_dim (D) for KV (per gpu): 1024, use mla: False, kv shape: (41, 2, 256, 8, 128), num_draft_layers: 5 [3m(vllm_service_factory.py:111:lmcache.integration.vllm.vllm_service_factory)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,659] LMCache INFO:[0m Creating LMCacheEngine instance vllm-instance [3m(cache_engine.py:2109:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,659] LMCache INFO:[0m NUMA mapping for instance vllm-instance: None [3m(cache_engine.py:2112:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:09,659] LMCache WARNING:[0m Could not load 'builtin' from vLLM. Using builtin hash. This may cause inconsistencies in distributed caching. [3m(token_database.py:162:lmcache.v1.token_database)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,659] LMCache INFO:[0m Initialized NONE_HASH=5313149338359954478 from vLLM (>= PR#20511) [3m(token_database.py:100:lmcache.v1.token_database)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,659] LMCache INFO:[0m Using hash algorithm: builtin [3m(token_database.py:110:lmcache.v1.token_database)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,661] LMCache INFO:[0m Creating LMCacheEngine with config: {'chunk_size': 256, 'local_cpu': True, 'max_local_cpu_size': 5.0, 'local_cpu_use_hugepages': False, 'reserve_local_cpu_size': 0.0, 'local_disk': None, 'local_disk_path_sharding': 'by_gpu', 'max_local_disk_size': 0.0, 'remote_url': None, 'remote_serde': 'naive', 'use_layerwise': False, 'save_decode_cache': False, 'pre_caching_hash_algorithm': 'builtin', 'enable_blending': False, 'blend_recompute_ratios': None, 'blend_thresholds': None, 'blend_check_layers': None, 'blend_min_tokens': 256, 'blend_special_str': ' # # ', 'retrieve_locations': None, 'store_location': None, 'enable_p2p': False, 'p2p_host': None, 'p2p_init_ports': None, 'p2p_lookup_ports': None, 'mp_host': None, 'mp_port': 5555, 'enable_controller': False, 'lmcache_instance_id': 'lmcacheengineconfig_3cbcbe3e5c294b38871b97cb04818c30', 'controller_pull_url': None, 'controller_reply_url': None, 'lmcache_worker_ports': None, 'lmcache_worker_ids': None, 'lmcache_worker_heartbeat_delay_time': 10, 'lmcache_worker_heartbeat_time': None, 'enable_pd': False, 'pd_role': None, 'pd_buffer_size': None, 'pd_buffer_device': None, 'pd_peer_host': None, 'pd_peer_init_port': None, 'pd_peer_alloc_port': None, 'pd_peer_query_port': None, 'pd_proxy_host': None, 'pd_proxy_port': None, 'pd_allocation_timeout_sec': inf, 'pd_shutdown_timeout_sec': 5.0, 'pd_condition_poll_interval_sec': 0.005, 'pd_max_prefill_len': 0, 'pd_backend_mode': 'async', 'pd_skip_proxy_notification': False, 'pd_bidirectional': False, 'transfer_channel': None, 'nixl_backends': None, 'nixl_buffer_size': None, 'nixl_buffer_device': None, 'gds_path': None, 'gds_path_sharding': 'by_gpu', 'gds_buffer_size': None, 'maru_path': None, 'maru_pool_size': 4.0, 'use_gds': True, 'gds_backend': 'cufile', 'audit_actual_remote_url': None, 'internal_api_server_host': '0.0.0.0', 'extra_config': None, 'save_unfull_chunk': False, 'blocking_timeout_secs': 10, 'external_lookup_client': None, 'py_enable_gc': True, 'cache_policy': 'LRU', 'numa_mode': None, 'enable_async_loading': False, 'internal_api_server_enabled': False, 'internal_api_server_port_start': 6999, 'priority_limit': None, 'internal_api_server_include_index_list': None, 'internal_api_server_socket_path_prefix': None, 'runtime_plugin_locations': None, 'storage_plugins': None, 'remote_storage_plugins': None, 'lookup_timeout_ms': 3000, 'min_retrieve_tokens': 0, 'hit_miss_ratio': None, 'lookup_server_worker_ids': None, 'enable_scheduler_bypass_lookup': False, 'script_allowed_imports': None, 'enable_lazy_memory_allocator': False, 'lazy_memory_initial_ratio': 0.2, 'lazy_memory_expand_trigger_ratio': 0.5, 'lazy_memory_step_ratio': 0.1, 'lazy_memory_safe_size': 0.0, 'enable_chunk_statistics': False, 'chunk_statistics_auto_start_statistics': False, 'chunk_statistics_auto_exit_timeout_hours': 0.0, 'chunk_statistics_auto_exit_target_unique_chunks': 0, 'chunk_statistics_strategy': 'memory_bloom_filter', 'enable_kv_events': False, 'use_gpu_connector_v3': False, 'pin_timeout_sec': 300, 'pin_check_interval_sec': 30, 'remote_config_url': None, 'app_id': None, 'enable_hidden_state_cache': False, 'max_hidden_state_cpu_size': 2.0, 'hidden_state_layers': None, 'hidden_states_retrieve_mode': 'prefix_strict'} [3m(cache_engine.py:109:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,661] LMCache INFO:[0m LMCacheWorker is not initialized (related configs: enable_controller: False, role: worker, worker_id: 0, worker_ids: [0]). [3m(cache_engine.py:159:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,661] LMCache INFO:[0m KV events are disabled. [3m(cache_engine.py:188:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,661] LMCache INFO:[0m Initializing usage context. [3m(context.py:171:lmcache.usage_telemetry.context)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,663] LMCache INFO:[0m PeriodicThread PinMonitor-thread entering main loop (interval=30.0s) [3m(periodic_thread.py:304:lmcache.v1.periodic_thread)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,663] LMCache INFO:[0m Started PeriodicThread: PinMonitor-thread (level=critical, interval=30.0s, init_wait=0.0s) [3m(periodic_thread.py:248:lmcache.v1.periodic_thread)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,663] LMCache INFO:[0m PinMonitor started [3m(pin_monitor.py:223:lmcache.v1.pin_monitor)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,926] LMCache INFO:[0m lmcache lookup server started [3m(lmcache_lookup_client.py:270:lmcache.v1.lookup_client.lmcache_lookup_client)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,928] LMCache INFO:[0m Internal API server disabled. internal_api_server_enabled=False, port_offset=1, port=7000, socket_path=None, include_index_list=None [3m(api_server.py:67:lmcache.v1.internal_api_server.api_server)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,928] LMCache INFO:[0m LMCache initialized for role KVConnectorRole.WORKER with version 0.5.4-g3e11b8ed, vllm version 0.28.0, lmcache cache_engine metadata: LMCacheMetadata(model_name='Qwen/Qwen3-8B', world_size=1, local_world_size=1, worker_id=0, local_worker_id=0, kv_dtype=torch.bfloat16, kv_shape=(41, 2, 256, 8, 128), use_mla=False, role='worker', served_model_name='Qwen/Qwen3-8B', chunk_size=256, kv_layer_groups_manager=None, engine_id='26c1d99e-7da2-45b1-8733-5a135a3614ea', kv_connector_extra_config={}) [3m(vllm_v1_adapter.py:492:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) INFO 09-01 00:10:09 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,946] LMCache INFO:[0m Registering KV caches [3m(vllm_v1_adapter.py:755:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,946] LMCache INFO:[0m Post initializing LMCacheEngine [3m(cache_engine.py:303:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,946] LMCache INFO:[0m Initialize storage manager on rank 0, use layerwise: False,save only first rank: False [3m(cache_engine.py:315:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,947] LMCache INFO:[0m Initializing LRUCachePolicy [3m(lru.py:22:lmcache.v1.storage_backend.cache_policy.lru)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:09,947] LMCache INFO:[0m NUMA mapping None [3m(local_cpu_backend.py:380:lmcache.v1.storage_backend.local_cpu_backend)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:11,496] LMCache WARNING:[0m Controller message sender is not initialized [3m(local_cpu_backend.py:105:lmcache.v1.storage_backend.local_cpu_backend)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:11,496] LMCache INFO:[0m Created backend: LocalCPUBackend (LocalCPUBackend) [3m(storage_manager.py:1298:lmcache.v1.storage_backend.storage_manager)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:11,498] LMCache INFO:[0m No active health checks to monitor, skipping monitor thread [3m(base.py:501:lmcache.v1.health_monitor.base)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:11,498] LMCache INFO:[0m Health monitor initialized and started [3m(base_service_factory.py:126:lmcache.integration.base_service_factory)[0m
+(EngineCore pid=680789) INFO 09-01 00:10:11 [kernel_warmup.py:260] Using FlashInfer autotune cache file: /home/ubuntu/.cache/vllm/flashinfer_autotune_cache/0.6.16.post3/90a/cc94605d8c75197aa5aca00db7eb4d8d3451946cfcabb01c44d20ee137ab4285/autotune_configs.json
+(EngineCore pid=680789) 2026-09-01 00:10:11,702 - INFO - autotuner.py:2397 - flashinfer.jit: [Autotuner]: Loaded 0 configs from /home/ubuntu/.cache/vllm/flashinfer_autotune_cache/0.6.16.post3/90a/cc94605d8c75197aa5aca00db7eb4d8d3451946cfcabb01c44d20ee137ab4285/autotune_configs.json
+(EngineCore pid=680789) 2026-09-01 00:10:11,702 - INFO - autotuner.py:829 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=680789) 2026-09-01 00:10:12,049 - INFO - autotuner.py:852 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=680789) 2026-09-01 00:10:12,053 - INFO - autotuner.py:2269 - flashinfer.jit: [Autotuner]: Saved 0 configs to /home/ubuntu/.cache/vllm/flashinfer_autotune_cache/0.6.16.post3/90a/cc94605d8c75197aa5aca00db7eb4d8d3451946cfcabb01c44d20ee137ab4285/autotune_configs.json (0 new, 0 from previous config)
+(EngineCore pid=680789) Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 15.43it/s]Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:03, 15.63it/s]Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 16.78it/s]Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 17.29it/s]Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 18.02it/s]Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:02, 18.42it/s]Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 18.70it/s]Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 18.89it/s]Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:01<00:01, 19.72it/s]Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:01<00:01, 19.47it/s]Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 19.99it/s]Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:01<00:01, 20.04it/s]Capturing CUDA graphs (PIECEWISE):  57%|█████▋    | 29/51 [00:01<00:01, 20.01it/s]Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:01<00:00, 20.11it/s]Capturing CUDA graphs (PIECEWISE):  69%|██████▊   | 35/51 [00:01<00:00, 19.76it/s]Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:01<00:00, 19.40it/s]Capturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:02<00:00, 19.19it/s]Capturing CUDA graphs (PIECEWISE):  80%|████████  | 41/51 [00:02<00:00, 19.06it/s]Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 43/51 [00:02<00:00, 18.85it/s]Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:02<00:00, 18.85it/s]Capturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:02<00:00, 18.83it/s]Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:02<00:00, 19.00it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 19.04it/s]
+(EngineCore pid=680789) Capturing CUDA graphs (FULL):   0%|          | 0/32 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):  16%|█▌        | 5/32 [00:00<00:00, 43.69it/s]Capturing CUDA graphs (FULL):  31%|███▏      | 10/32 [00:00<00:00, 45.61it/s]Capturing CUDA graphs (FULL):  47%|████▋     | 15/32 [00:00<00:00, 47.18it/s]Capturing CUDA graphs (FULL):  66%|██████▌   | 21/32 [00:00<00:00, 48.93it/s]Capturing CUDA graphs (FULL):  81%|████████▏ | 26/32 [00:00<00:00, 49.00it/s]Capturing CUDA graphs (FULL):  97%|█████████▋| 31/32 [00:00<00:00, 48.68it/s]Capturing CUDA graphs (FULL): 100%|██████████| 32/32 [00:00<00:00, 48.09it/s]
+(EngineCore pid=680789) INFO 09-01 00:10:15 [speculator.py:140] Capturing model for DFlash speculator...
+(EngineCore pid=680789) Capturing dflash CUDA graphs (FULL):   0%|          | 0/32 [00:00<?, ?it/s]Capturing dflash CUDA graphs (FULL):  47%|████▋     | 15/32 [00:00<00:00, 146.71it/s]Capturing dflash CUDA graphs (FULL):  97%|█████████▋| 31/32 [00:00<00:00, 150.42it/s]Capturing dflash CUDA graphs (FULL): 100%|██████████| 32/32 [00:00<00:00, 149.54it/s]
+(EngineCore pid=680789) INFO 09-01 00:10:15 [model_runner.py:906] Graph capturing finished in 4 secs, took 1.28 GiB
+(EngineCore pid=680789) INFO 09-01 00:10:15 [gpu_worker.py:804] Free memory on device (30.62/79.18 GiB) on startup. Desired GPU memory utilization is (0.35, 27.71 GiB). Actual usage is 18.59 GiB for consumed memory (weights + non-torch), 5.47 GiB for peak activation, and 1.28 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=2387814298` (2.22 GiB) to fit into requested memory, or `--kv-cache-memory=5509615104` (5.13 GiB) to fully utilize gpu memory. Current kv cache memory in use is 3.65 GiB.
+(EngineCore pid=680789) INFO 09-01 00:10:16 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=680789) INFO 09-01 00:10:17 [torch_utils.py:262] Reducing Torch threads from 26 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=680789) INFO 09-01 00:10:17 [core.py:347] init engine (profile, create kv cache, warmup model) took 10.30 s (compilation: 0.63 s)
+(EngineCore pid=680789) INFO 09-01 00:10:17 [factory.py:62] Creating v1 connector with name: LMCacheConnectorV1 and engine_id: 26c1d99e-7da2-45b1-8733-5a135a3614ea
+(EngineCore pid=680789) WARNING 09-01 00:10:17 [base.py:211] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(EngineCore pid=680789) INFO 09-01 00:10:17 [lmcache_connector.py:105] Initializing latest dev LMCache connector
+(EngineCore pid=680789) 
+(EngineCore pid=680789)  _     __  __    ____           _          
+(EngineCore pid=680789) | |   |  \/  |  / ___|__ _  ___| |__   ___      LMCache v0.5.4 (g3e11b8ed)
+(EngineCore pid=680789) | |   | |\/| | | |   / _` |/ __| '_ \ / _ \     Website:  https://lmcache.ai/
+(EngineCore pid=680789) | |___| |  | | | |__| (_| | (__| | | |  __/     Recipes:  https://docs.lmcache.ai/recipes
+(EngineCore pid=680789) |_____|_|  |_|  \____\__,_|\___|_| |_|\___|     LinkedIn: https://www.linkedin.com/company/lmcache-lab
+(EngineCore pid=680789) Set LMCACHE_DISABLE_BANNER=1 to hide this banner.
+(EngineCore pid=680789) 
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:17,665] LMCache INFO:[0m vllm_config.speculative_config: SpeculativeConfig(method='dflash', model='z-lab/Qwen3-8B-DFlash-b16', num_spec_tokens=15) [3m(utils.py:419:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:17,666] LMCache INFO:[0m EAGLE detected 5 extra layer(s) [3m(utils.py:432:lmcache.integration.vllm.utils)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:17,666] LMCache INFO:[0m num_layer: 41, chunk_size: 256, num_kv_head (per gpu): 8, head_size: 128, hidden_dim (D) for KV (per gpu): 1024, use mla: False, kv shape: (41, 2, 256, 8, 128), num_draft_layers: 5 [3m(vllm_service_factory.py:111:lmcache.integration.vllm.vllm_service_factory)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:17,666] LMCache INFO:[0m Transport connecting to rank 0 with socket path /tmp/engine_26c1d99e-7da2-45b1-8733-5a135a3614ea_service_lookup_lmcache_rpc_port_0 [3m(zmq_transport.py:53:lmcache.v1.rpc.zmq_transport)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:17,666] LMCache WARNING:[0m Could not load 'builtin' from vLLM. Using builtin hash. This may cause inconsistencies in distributed caching. [3m(token_database.py:162:lmcache.v1.token_database)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:17,666] LMCache INFO:[0m Initialized NONE_HASH=5313149338359954478 from vLLM (>= PR#20511) [3m(token_database.py:100:lmcache.v1.token_database)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:17,666] LMCache INFO:[0m Using hash algorithm: builtin [3m(token_database.py:110:lmcache.v1.token_database)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:17,667] LMCache INFO:[0m Internal API server disabled. internal_api_server_enabled=False, port_offset=0, port=6999, socket_path=None, include_index_list=None [3m(api_server.py:67:lmcache.v1.internal_api_server.api_server)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:17,667] LMCache INFO:[0m LMCache initialized for role KVConnectorRole.SCHEDULER with version 0.5.4-g3e11b8ed, vllm version 0.28.0, lmcache cache_engine metadata: None [3m(vllm_v1_adapter.py:492:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) INFO 09-01 00:10:17 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+INFO 09-01 00:10:18 [hf.py:551] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:18,265] LMCache INFO:[0m Reqid: 0-850652b0, Total tokens 15, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) WARNING 09-01 00:10:18 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _compute_local_logits_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=680789) WARNING 09-01 00:10:18 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _rejection_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=680789) WARNING 09-01 00:10:18 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _resample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:18,497] LMCache INFO:[0m Reqid: 1-848375a3, Total tokens 15, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:18,723] LMCache INFO:[0m Reqid: 2-96495fa6, Total tokens 15, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:18,949] LMCache INFO:[0m Reqid: 3-8f8ada19, Total tokens 15, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:19,175] LMCache INFO:[0m Reqid: 4-8fd456af, Total tokens 39, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:19,343] LMCache INFO:[0m Reqid: 5-988b6151, Total tokens 39, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:19,510] LMCache INFO:[0m Reqid: 6-babb9b7f, Total tokens 39, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:19,678] LMCache INFO:[0m Reqid: 7-a0835054, Total tokens 39, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:19,845] LMCache INFO:[0m Reqid: 8-946b0722, Total tokens 27, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:20,039] LMCache INFO:[0m Reqid: 9-aad54152, Total tokens 27, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:20,233] LMCache INFO:[0m Reqid: 10-9c63e6cb, Total tokens 27, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:20,427] LMCache INFO:[0m Reqid: 11-924d9f58, Total tokens 27, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:20,626] LMCache INFO:[0m Reqid: 12-878497a8, Total tokens 2723, Inference Engine computed tokens: 0, LMCache hit tokens: 0, need to load: 0 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) WARNING 09-01 00:10:20 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _prepare_dflash_inputs_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:20,694] LMCache INFO:[0m Engine KV Format: EngineKVFormat.NL_X_NB_BS_NH_CS NL x [NB, BS, NH, CS] [3m(detection.py:69:lmcache.v1.gpu_connector.kv_format.detection)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:20,709] LMCache INFO:[0m [req_id=12-878497a8] Stored 2560 out of total 2560 tokens. size: 0.4004 GB, cost 15.6002 ms, throughput: 25.6657 GB/s; offload_time: 15.5197 ms, put_time: 0.0540 ms [3m(cache_engine.py:577:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:20,892] LMCache INFO:[0m Reqid: 13-b1393dfb, Total tokens 2723, Inference Engine computed tokens: 0, LMCache hit tokens: 2560, need to load: 2560 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:20,898] LMCache INFO:[0m [req_id=13-b1393dfb] Retrieved 2560 out of 2560 required tokens (from 2560 total tokens). size: 0.4004 gb, cost 4.8274 ms, throughput: 82.9420 GB/s; [3m(cache_engine.py:958:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,910] LMCache WARNING:[0m Pin count of MemoryObj 0is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,911] LMCache WARNING:[0m Pin count of MemoryObj 42991616is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,911] LMCache WARNING:[0m Pin count of MemoryObj 85983232is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,911] LMCache WARNING:[0m Pin count of MemoryObj 128974848is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,911] LMCache WARNING:[0m Pin count of MemoryObj 171966464is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,911] LMCache WARNING:[0m Pin count of MemoryObj 214958080is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,911] LMCache WARNING:[0m Pin count of MemoryObj 257949696is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,911] LMCache WARNING:[0m Pin count of MemoryObj 300941312is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,911] LMCache WARNING:[0m Pin count of MemoryObj 343932928is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:20,911] LMCache WARNING:[0m Pin count of MemoryObj 386924544is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:21,202] LMCache INFO:[0m Reqid: 14-bf3eb7c7, Total tokens 2723, Inference Engine computed tokens: 0, LMCache hit tokens: 2560, need to load: 2560 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:21,208] LMCache INFO:[0m [req_id=14-bf3eb7c7] Retrieved 2560 out of 2560 required tokens (from 2560 total tokens). size: 0.4004 gb, cost 4.7322 ms, throughput: 84.6099 GB/s; [3m(cache_engine.py:958:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,213] LMCache WARNING:[0m Pin count of MemoryObj 0is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,213] LMCache WARNING:[0m Pin count of MemoryObj 42991616is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,214] LMCache WARNING:[0m Pin count of MemoryObj 85983232is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,214] LMCache WARNING:[0m Pin count of MemoryObj 128974848is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,214] LMCache WARNING:[0m Pin count of MemoryObj 171966464is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,214] LMCache WARNING:[0m Pin count of MemoryObj 214958080is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,214] LMCache WARNING:[0m Pin count of MemoryObj 257949696is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,214] LMCache WARNING:[0m Pin count of MemoryObj 300941312is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,214] LMCache WARNING:[0m Pin count of MemoryObj 343932928is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,214] LMCache WARNING:[0m Pin count of MemoryObj 386924544is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:21,364] LMCache INFO:[0m Reqid: 15-a4cbb2cb, Total tokens 2723, Inference Engine computed tokens: 0, LMCache hit tokens: 2560, need to load: 2560 [3m(vllm_v1_adapter.py:1473:lmcache.integration.vllm.vllm_v1_adapter)[0m
+(EngineCore pid=680789) [32;20m[2026-09-01 00:10:21,371] LMCache INFO:[0m [req_id=15-a4cbb2cb] Retrieved 2560 out of 2560 required tokens (from 2560 total tokens). size: 0.4004 gb, cost 4.7444 ms, throughput: 84.3917 GB/s; [3m(cache_engine.py:958:lmcache.v1.cache_engine)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 0is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 42991616is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 85983232is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 128974848is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 171966464is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 214958080is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 257949696is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 300941312is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 343932928is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+(EngineCore pid=680789) [33;20m[2026-09-01 00:10:21,376] LMCache WARNING:[0m Pin count of MemoryObj 386924544is negative: -1.Double unpin occurred somewhere.Setting pin count back to 0 as a hack but please find the bug. [3m(memory_management.py:819:lmcache.v1.memory_management)[0m
+{
+  "schema_version": 1,
+  "vllm_version": "0.28.0",
+  "torch_version": "2.13.0+cu130",
+  "model": "Qwen/Qwen3-8B",
+  "spec_model": "z-lab/Qwen3-8B-DFlash-b16",
+  "spec_method": "dflash",
+  "spec_tokens": 15,
+  "spec_tensor_parallel_size": null,
+  "tensor_parallel_size": 1,
+  "enforce_eager": false,
+  "enable_prefix_caching": false,
+  "kv_transfer_config": {
+    "kv_connector": "LMCacheConnectorV1",
+    "kv_role": "kv_both",
+    "kv_connector_extra_config": {}
+  },
+  "max_new_tokens": 64,
+  "warmups": 1,
+  "repetitions": 3,
+  "prompt_count": 4,
+  "deterministic_within_case": false,
+  "token_ids": [
+    1200,
+    15973,
+    323,
+    15279,
+    2142,
+    525,
+    2176,
+    12538,
+    1483,
+    311,
+    3705,
+    5248,
+    9079,
+    304,
+    24231,
+    11,
+    714,
+    807,
+    1745,
+    304,
+    862,
+    5486,
+    323,
+    8129,
+    13,
+    1200,
+    15973,
+    19257,
+    311,
+    279,
+    5726,
+    315,
+    264,
+    1849,
+    311,
+    10091,
+    5248,
+    9079,
+    476,
+    14564,
+    304,
+    264,
+    1616,
+    429,
+    807,
+    4994,
+    311,
+    9026,
+    24303,
+    11,
+    1496,
+    421,
+    807,
+    525,
+    537,
+    3520,
+    4303,
+    518,
+    279,
+    1852,
+    882,
+    13,
+    49272,
+    2142
+  ],
+  "token_id_runs": [
+    [
+      1200,
+      15973,
+      323,
+      15279,
+      2142,
+      525,
+      2176,
+      12538,
+      1483,
+      311,
+      3705,
+      5248,
+      9079,
+      304,
+      24231,
+      11,
+      714,
+      807,
+      1745,
+      304,
+      862,
+      5486,
+      323,
+      8129,
+      13,
+      1200,
+      15973,
+      19257,
+      311,
+      279,
+      5726,
+      315,
+      264,
+      1849,
+      311,
+      10091,
+      5248,
+      9079,
+      476,
+      14564,
+      304,
+      264,
+      1616,
+      429,
+      807,
+      4994,
+      311,
+      9026,
+      24303,
+      11,
+      1496,
+      421,
+      807,
+      525,
+      537,
+      3520,
+      4303,
+      518,
+      279,
+      1852,
+      882,
+      13,
+      49272,
+      2142
+    ],
+    [
+      1200,
+      15973,
+      323,
+      15279,
+      2142,
+      525,
+      2176,
+      12538,
+      1483,
+      311,
+      3705,
+      5248,
+      9079,
+      304,
+      24231,
+      11,
+      714,
+      807,
+      1745,
+      304,
+      862,
+      5486,
+      323,
+      8129,
+      13,
+      1200,
+      15973,
+      19257,
+      311,
+      279,
+      5726,
+      315,
+      264,
+      1849,
+      311,
+      10091,
+      5248,
+      9079,
+      476,
+      14564,
+      304,
+      264,
+      1616,
+      429,
+      807,
+      4994,
+      311,
+      9026,
+      24303,
+      11,
+      1496,
+      421,
+      807,
+      525,
+      537,
+      3520,
+      4303,
+      518,
+      279,
+      1852,
+      882,
+      13,
+      49272,
+      2142
+    ],
+    [
+      1200,
+      15973,
+      323,
+      15279,
+      2142,
+      525,
+      2176,
+      12538,
+      1483,
+      311,
+      3705,
+      5248,
+      9079,
+      304,
+      24231,
+      11,
+      714,
+      807,
+      1745,
+      304,
+      862,
+      5486,
+      323,
+      8129,
+      13,
+      1200,
+      15973,
+      19257,
+      311,
+      279,
+      5726,
+      315,
+      264,
+      1849,
+      311,
+      10091,
+      5248,
+      9079,
+      476,
+      14564,
+      304,
+      264,
+      1616,
+      429,
+      807,
+      4994,
+      311,
+      9026,
+      24303,
+      11,
+      1496,
+      421,
+      807,
+      525,
+      537,
+      3520,
+      4303,
+      518,
+      279,
+      1852,
+      882,
+      13,
+      49272,
+      2142
+    ]
+  ],
+  "output_text": " Concurrency and parallelism are both techniques used to handle multiple tasks in computing, but they differ in their approach and implementation. Concurrency refers to the ability of a system to manage multiple tasks or threads in a way that they appear to execute simultaneously, even if they are not actually running at the same time. Parallelism",
+  "prompt_results": [
+    {
+      "prompt_index": 0,
+      "prompt": "Summarize the difference between concurrency and parallelism in exactly three sentences.",
+      "deterministic_within_case": true,
+      "token_ids": [
+        1200,
+        15973,
+        323,
+        15279,
+        2142,
+        525,
+        2176,
+        12538,
+        1483,
+        311,
+        3705,
+        5248,
+        9079,
+        304,
+        24231,
+        11,
+        714,
+        807,
+        1745,
+        304,
+        862,
+        5486,
+        323,
+        8129,
+        13,
+        1200,
+        15973,
+        19257,
+        311,
+        279,
+        5726,
+        315,
+        264,
+        1849,
+        311,
+        10091,
+        5248,
+        9079,
+        476,
+        14564,
+        304,
+        264,
+        1616,
+        429,
+        807,
+        4994,
+        311,
+        9026,
+        24303,
+        11,
+        1496,
+        421,
+        807,
+        525,
+        537,
+        3520,
+        4303,
+        518,
+        279,
+        1852,
+        882,
+        13,
+        49272,
+        2142
+      ],
+      "token_id_runs": [
+        [
+          1200,
+          15973,
+          323,
+          15279,
+          2142,
+          525,
+          2176,
+          12538,
+          1483,
+          311,
+          3705,
+          5248,
+          9079,
+          304,
+          24231,
+          11,
+          714,
+          807,
+          1745,
+          304,
+          862,
+          5486,
+          323,
+          8129,
+          13,
+          1200,
+          15973,
+          19257,
+          311,
+          279,
+          5726,
+          315,
+          264,
+          1849,
+          311,
+          10091,
+          5248,
+          9079,
+          476,
+          14564,
+          304,
+          264,
+          1616,
+          429,
+          807,
+          4994,
+          311,
+          9026,
+          24303,
+          11,
+          1496,
+          421,
+          807,
+          525,
+          537,
+          3520,
+          4303,
+          518,
+          279,
+          1852,
+          882,
+          13,
+          49272,
+          2142
+        ],
+        [
+          1200,
+          15973,
+          323,
+          15279,
+          2142,
+          525,
+          2176,
+          12538,
+          1483,
+          311,
+          3705,
+          5248,
+          9079,
+          304,
+          24231,
+          11,
+          714,
+          807,
+          1745,
+          304,
+          862,
+          5486,
+          323,
+          8129,
+          13,
+          1200,
+          15973,
+          19257,
+          311,
+          279,
+          5726,
+          315,
+          264,
+          1849,
+          311,
+          10091,
+          5248,
+          9079,
+          476,
+          14564,
+          304,
+          264,
+          1616,
+          429,
+          807,
+          4994,
+          311,
+          9026,
+          24303,
+          11,
+          1496,
+          421,
+          807,
+          525,
+          537,
+          3520,
+          4303,
+          518,
+          279,
+          1852,
+          882,
+          13,
+          49272,
+          2142
+        ],
+        [
+          1200,
+          15973,
+          323,
+          15279,
+          2142,
+          525,
+          2176,
+          12538,
+          1483,
+          311,
+          3705,
+          5248,
+          9079,
+          304,
+          24231,
+          11,
+          714,
+          807,
+          1745,
+          304,
+          862,
+          5486,
+          323,
+          8129,
+          13,
+          1200,
+          15973,
+          19257,
+          311,
+          279,
+          5726,
+          315,
+          264,
+          1849,
+          311,
+          10091,
+          5248,
+          9079,
+          476,
+          14564,
+          304,
+          264,
+          1616,
+          429,
+          807,
+          4994,
+          311,
+          9026,
+          24303,
+          11,
+          1496,
+          421,
+          807,
+          525,
+          537,
+          3520,
+          4303,
+          518,
+          279,
+          1852,
+          882,
+          13,
+          49272,
+          2142
+        ]
+      ],
+      "output_text": " Concurrency and parallelism are both techniques used to handle multiple tasks in computing, but they differ in their approach and implementation. Concurrency refers to the ability of a system to manage multiple tasks or threads in a way that they appear to execute simultaneously, even if they are not actually running at the same time. Parallelism",
+      "request_cache_metrics": [
+        {},
+        {},
+        {}
+      ],
+      "ttft": {
+        "samples_ms": [
+          9.084829012863338,
+          8.629788062535226,
+          8.51277296897024
+        ],
+        "median_ms": 8.629788062535226,
+        "mean_ms": 8.742463348122934,
+        "p95_ms": 9.084829012863338
+      },
+      "samples_ms": [
+        226.08014498837292,
+        225.81238800194114,
+        225.84523307159543
+      ],
+      "median_ms": 225.84523307159543,
+      "mean_ms": 225.91258868730316,
+      "p95_ms": 226.08014498837292
+    },
+    {
+      "prompt_index": 1,
+      "prompt": "A train travels 120 kilometers in 90 minutes and then 80 kilometers in 50 minutes. Compute its average speed over the whole trip and show the arithmetic briefly.",
+      "deterministic_within_case": true,
+      "token_ids": [
+        2014,
+        12564,
+        279,
+        5461,
+        4628,
+        916,
+        279,
+        4361,
+        8411,
+        11,
+        582,
+        1184,
+        311,
+        1477,
+        279,
+        2790,
+        6010,
+        30696,
+        323,
+        279,
+        2790,
+        882,
+        4429,
+        11,
+        1221,
+        21749,
+        279,
+        2790,
+        6010,
+        553,
+        279,
+        2790,
+        882,
+        382,
+        5338,
+        11,
+        1077,
+        594,
+        1477,
+        279,
+        2790,
+        6010,
+        13,
+        576,
+        5426,
+        34192,
+        220,
+        16,
+        17,
+        15,
+        40568,
+        323,
+        1221,
+        220,
+        23,
+        15,
+        40568,
+        13,
+        2055,
+        11,
+        279,
+        2790,
+        6010,
+        374
+      ],
+      "token_id_runs": [
+        [
+          2014,
+          12564,
+          279,
+          5461,
+          4628,
+          916,
+          279,
+          4361,
+          8411,
+          11,
+          582,
+          1184,
+          311,
+          1477,
+          279,
+          2790,
+          6010,
+          30696,
+          323,
+          279,
+          2790,
+          882,
+          4429,
+          11,
+          1221,
+          21749,
+          279,
+          2790,
+          6010,
+          553,
+          279,
+          2790,
+          882,
+          382,
+          5338,
+          11,
+          1077,
+          594,
+          1477,
+          279,
+          2790,
+          6010,
+          13,
+          576,
+          5426,
+          34192,
+          220,
+          16,
+          17,
+          15,
+          40568,
+          323,
+          1221,
+          220,
+          23,
+          15,
+          40568,
+          13,
+          2055,
+          11,
+          279,
+          2790,
+          6010,
+          374
+        ],
+        [
+          2014,
+          12564,
+          279,
+          5461,
+          4628,
+          916,
+          279,
+          4361,
+          8411,
+          11,
+          582,
+          1184,
+          311,
+          1477,
+          279,
+          2790,
+          6010,
+          30696,
+          323,
+          279,
+          2790,
+          882,
+          4429,
+          11,
+          1221,
+          21749,
+          279,
+          2790,
+          6010,
+          553,
+          279,
+          2790,
+          882,
+          382,
+          5338,
+          11,
+          1077,
+          594,
+          1477,
+          279,
+          2790,
+          6010,
+          13,
+          576,
+          5426,
+          34192,
+          220,
+          16,
+          17,
+          15,
+          40568,
+          323,
+          1221,
+          220,
+          23,
+          15,
+          40568,
+          13,
+          2055,
+          11,
+          279,
+          2790,
+          6010,
+          374
+        ],
+        [
+          2014,
+          12564,
+          279,
+          5461,
+          4628,
+          916,
+          279,
+          4361,
+          8411,
+          11,
+          582,
+          1184,
+          311,
+          1477,
+          279,
+          2790,
+          6010,
+          30696,
+          323,
+          279,
+          2790,
+          882,
+          4429,
+          11,
+          1221,
+          21749,
+          279,
+          2790,
+          6010,
+          553,
+          279,
+          2790,
+          882,
+          382,
+          5338,
+          11,
+          1077,
+          594,
+          1477,
+          279,
+          2790,
+          6010,
+          13,
+          576,
+          5426,
+          34192,
+          220,
+          16,
+          17,
+          15,
+          40568,
+          323,
+          1221,
+          220,
+          23,
+          15,
+          40568,
+          13,
+          2055,
+          11,
+          279,
+          2790,
+          6010,
+          374
+        ]
+      ],
+      "output_text": " To compute the average speed over the whole trip, we need to find the total distance traveled and the total time taken, then divide the total distance by the total time.\n\nFirst, let's find the total distance. The train travels 120 kilometers and then 80 kilometers. So, the total distance is",
+      "request_cache_metrics": [
+        {},
+        {},
+        {}
+      ],
+      "ttft": {
+        "samples_ms": [
+          8.602131973020732,
+          8.631350006908178,
+          8.658442995510995
+        ],
+        "median_ms": 8.631350006908178,
+        "mean_ms": 8.630641658479968,
+        "p95_ms": 8.658442995510995
+      },
+      "samples_ms": [
+        167.63248608913273,
+        167.5742109073326,
+        167.47824288904667
+      ],
+      "median_ms": 167.5742109073326,
+      "mean_ms": 167.561646628504,
+      "p95_ms": 167.63248608913273
+    },
+    {
+      "prompt_index": 2,
+      "prompt": "Explain what this Python expression returns and why: sorted(set([3, 1, 3, 2]), reverse=True).",
+      "deterministic_within_case": true,
+      "token_ids": [
+        7281,
+        11,
+        10339,
+        279,
+        1973,
+        315,
+        7525,
+        304,
+        419,
+        7493,
+        13,
+        576,
+        7493,
+        374,
+        25,
+        10615,
+        14171,
+        2561,
+        18,
+        11,
+        220,
+        16,
+        11,
+        220,
+        18,
+        11,
+        220,
+        17,
+        9719,
+        9931,
+        3618,
+        568,
+        6771,
+        594,
+        1438,
+        432,
+        1495,
+        3019,
+        553,
+        3019,
+        13,
+        5512,
+        11,
+        279,
+        9179,
+        3562,
+        949,
+        374,
+        279,
+        1140,
+        508,
+        18,
+        11,
+        220,
+        16,
+        11,
+        220,
+        18,
+        11,
+        220,
+        17,
+        936,
+        5005,
+        11
+      ],
+      "token_id_runs": [
+        [
+          7281,
+          11,
+          10339,
+          279,
+          1973,
+          315,
+          7525,
+          304,
+          419,
+          7493,
+          13,
+          576,
+          7493,
+          374,
+          25,
+          10615,
+          14171,
+          2561,
+          18,
+          11,
+          220,
+          16,
+          11,
+          220,
+          18,
+          11,
+          220,
+          17,
+          9719,
+          9931,
+          3618,
+          568,
+          6771,
+          594,
+          1438,
+          432,
+          1495,
+          3019,
+          553,
+          3019,
+          13,
+          5512,
+          11,
+          279,
+          9179,
+          3562,
+          949,
+          374,
+          279,
+          1140,
+          508,
+          18,
+          11,
+          220,
+          16,
+          11,
+          220,
+          18,
+          11,
+          220,
+          17,
+          936,
+          5005,
+          11
+        ],
+        [
+          7281,
+          11,
+          10339,
+          279,
+          1973,
+          315,
+          7525,
+          304,
+          419,
+          7493,
+          13,
+          576,
+          7493,
+          374,
+          25,
+          10615,
+          14171,
+          2561,
+          18,
+          11,
+          220,
+          16,
+          11,
+          220,
+          18,
+          11,
+          220,
+          17,
+          9719,
+          9931,
+          3618,
+          568,
+          6771,
+          594,
+          1438,
+          432,
+          1495,
+          3019,
+          553,
+          3019,
+          13,
+          5512,
+          11,
+          279,
+          9179,
+          3562,
+          949,
+          374,
+          279,
+          1140,
+          508,
+          18,
+          11,
+          220,
+          16,
+          11,
+          220,
+          18,
+          11,
+          220,
+          17,
+          936,
+          5005,
+          11
+        ],
+        [
+          7281,
+          11,
+          10339,
+          279,
+          1973,
+          315,
+          7525,
+          304,
+          419,
+          7493,
+          13,
+          576,
+          7493,
+          374,
+          25,
+          10615,
+          14171,
+          2561,
+          18,
+          11,
+          220,
+          16,
+          11,
+          220,
+          18,
+          11,
+          220,
+          17,
+          9719,
+          9931,
+          3618,
+          568,
+          6771,
+          594,
+          1438,
+          432,
+          1495,
+          3019,
+          553,
+          3019,
+          13,
+          5512,
+          11,
+          279,
+          9179,
+          3562,
+          949,
+          374,
+          279,
+          1140,
+          508,
+          18,
+          11,
+          220,
+          16,
+          11,
+          220,
+          18,
+          11,
+          220,
+          17,
+          936,
+          5005,
+          11
+        ]
+      ],
+      "output_text": " Also, explain the order of operations in this expression. The expression is: sorted(set([3, 1, 3, 2]), reverse=True). Let's break it down step by step. First, the innermost part is the list [3, 1, 3, 2]. Then,",
+      "request_cache_metrics": [
+        {},
+        {},
+        {}
+      ],
+      "ttft": {
+        "samples_ms": [
+          8.962465915828943,
+          8.676738943904638,
+          8.692878996953368
+        ],
+        "median_ms": 8.692878996953368,
+        "mean_ms": 8.777361285562316,
+        "p95_ms": 8.962465915828943
+      },
+      "samples_ms": [
+        193.93744692206383,
+        193.6498509021476,
+        193.7159770168364
+      ],
+      "median_ms": 193.7159770168364,
+      "mean_ms": 193.76775828034928,
+      "p95_ms": 193.93744692206383
+    },
+    {
+      "prompt_index": 3,
+      "prompt": "Context: The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. The observatory records temperature, humidity, wind speed, and a timestamp every hour. Records are retained in chronological order and missing readings are marked unavailable. Based only on this context, list the four fields in each record and state how missing readings are represented.",
+      "deterministic_within_case": false,
+      "token_ids": [
+        4710,
+        22464,
+        518,
+        279,
+        2266,
+        11,
+        279,
+        1156,
+        949,
+        374,
+        30339,
+        13,
+        576,
+        2266,
+        33845,
+        429,
+        279,
+        9282,
+        5269,
+        7424,
+        9315,
+        11,
+        37093,
+        11,
+        9956,
+        4628,
+        11,
+        323,
+        264,
+        11441,
+        1449,
+        6460,
+        13,
+        2055,
+        279,
+        3040,
+        5043,
+        13,
+        6771,
+        752,
+        1779,
+        279,
+        2266,
+        1549,
+        13,
+        576,
+        1156,
+        11652,
+        2727,
+        25,
+        330,
+        785,
+        9282,
+        5269,
+        7424,
+        9315,
+        11,
+        37093,
+        11,
+        9956,
+        4628,
+        11,
+        323,
+        264
+      ],
+      "token_id_runs": [
+        [
+          4710,
+          22464,
+          518,
+          279,
+          2266,
+          11,
+          279,
+          1156,
+          949,
+          374,
+          30339,
+          13,
+          576,
+          2266,
+          33845,
+          429,
+          279,
+          9282,
+          5269,
+          7424,
+          9315,
+          11,
+          37093,
+          11,
+          9956,
+          4628,
+          11,
+          323,
+          264,
+          11441,
+          1449,
+          6460,
+          13,
+          2055,
+          279,
+          3040,
+          5043,
+          13,
+          6771,
+          752,
+          1779,
+          279,
+          2266,
+          1549,
+          13,
+          576,
+          1156,
+          11652,
+          2727,
+          25,
+          330,
+          785,
+          9282,
+          5269,
+          7424,
+          9315,
+          11,
+          37093,
+          11,
+          9956,
+          4628,
+          11,
+          323,
+          264
+        ],
+        [
+          20205,
+          1172,
+          389,
+          419,
+          2266,
+          11,
+          1140,
+          279,
+          3040,
+          5043,
+          304,
+          1817,
+          3255,
+          323,
+          1584,
+          1246,
+          7402,
+          39074,
+          525,
+          15251,
+          624,
+          28715,
+          389,
+          279,
+          2266,
+          3897,
+          11,
+          1817,
+          3255,
+          304,
+          279,
+          9282,
+          5269,
+          594,
+          821,
+          5610,
+          279,
+          2701,
+          3040,
+          5043,
+          1447,
+          16,
+          13,
+          3070,
+          40690,
+          334,
+          2303,
+          17,
+          13,
+          3070,
+          48519,
+          18518,
+          334,
+          2303,
+          18,
+          13,
+          3070,
+          58818,
+          15181,
+          334,
+          2303,
+          19,
+          13,
+          3070
+        ],
+        [
+          4710,
+          334,
+          16141,
+          66963,
+          2303,
+          785,
+          3040,
+          5043,
+          304,
+          1817,
+          3255,
+          525,
+          25,
+          3070,
+          34558,
+          97219,
+          3070,
+          93046,
+          97219,
+          3070,
+          19154,
+          4628,
+          97219,
+          323,
+          3070,
+          13035,
+          334,
+          13,
+          35264,
+          39074,
+          525,
+          15251,
+          438,
+          3070,
+          359,
+          10334,
+          334,
+          13,
+          4710,
+          334,
+          16141,
+          66963,
+          2303,
+          785,
+          3040,
+          5043,
+          304,
+          1817,
+          3255,
+          525,
+          3070,
+          34558,
+          97219,
+          3070,
+          93046,
+          97219,
+          3070,
+          19154,
+          4628,
+          97219,
+          323,
+          3070,
+          13035,
+          334
+        ]
+      ],
+      "output_text": " \n\n**Answer:**  \nThe four fields in each record are: **temperature**, **humidity**, **wind speed**, and **timestamp**. Missing readings are represented as **unavailable**. \n\n**Answer:**  \nThe four fields in each record are **temperature**, **humidity**, **wind speed**, and **timestamp**",
+      "request_cache_metrics": [
+        {},
+        {},
+        {}
+      ],
+      "ttft": {
+        "samples_ms": [
+          21.924652974121273,
+          16.090792953036726,
+          16.201840015128255
+        ],
+        "median_ms": 16.201840015128255,
+        "mean_ms": 18.07242864742875,
+        "p95_ms": 21.924652974121273
+      },
+      "samples_ms": [
+        311.7214770754799,
+        160.29213403817266,
+        222.6685710484162
+      ],
+      "median_ms": 222.6685710484162,
+      "mean_ms": 231.56072738735625,
+      "p95_ms": 311.7214770754799
+    }
+  ],
+  "engine_cache_metrics": {},
+  "ttft": {
+    "samples_ms": [
+      9.084829012863338,
+      8.629788062535226,
+      8.51277296897024,
+      8.602131973020732,
+      8.631350006908178,
+      8.658442995510995,
+      8.962465915828943,
+      8.676738943904638,
+      8.692878996953368,
+      21.924652974121273,
+      16.090792953036726,
+      16.201840015128255
+    ],
+    "median_ms": 8.684808970429003,
+    "mean_ms": 11.055723734898493,
+    "p95_ms": 21.924652974121273
+  },
+  "samples_ms": [
+    226.08014498837292,
+    225.81238800194114,
+    225.84523307159543,
+    167.63248608913273,
+    167.5742109073326,
+    167.47824288904667,
+    193.93744692206383,
+    193.6498509021476,
+    193.7159770168364,
+    311.7214770754799,
+    160.29213403817266,
+    222.6685710484162
+  ],
+  "median_ms": 193.82671196945012,
+  "mean_ms": 204.70068024587817,
+  "p95_ms": 311.7214770754799
+}
+INFO 09-01 00:10:21 [utils.py:615] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=680789) INFO 09-01 00:10:21 [core.py:1329] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=680789) INFO 09-01 00:10:21 [core.py:1465] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=680789) INFO 09-01 00:10:21 [core.py:1496] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=680789) INFO 09-01 00:10:21 [core.py:1342] [shutdown] EngineCore: exiting busy loop
+WARNING 09-01 00:10:26 [utils.py:635] [shutdown] Process manager: force killing remaining processes count=1
+WARNING 09-01 00:10:26 [utils.py:640] [shutdown] Process manager: force killing remaining process EngineCore pid 680789
