@@ -102,6 +102,7 @@ class HierarchicalResult:
     final_route: str
     cascade_probe_blocks_required: int
     cascade_accepted_dflash_threshold: int
+    cascade_native_proposal_length: int
     cascade_probe_blocks_completed: int
     cascade_probe_accepted_dflash: int
     cascade_transition_step: int | None
@@ -182,7 +183,7 @@ class HierarchicalResult:
                 "probe_blocks_completed": self.cascade_probe_blocks_completed,
                 "probe_accepted_dflash": self.cascade_probe_accepted_dflash,
                 "accepted_dflash_threshold": self.cascade_accepted_dflash_threshold,
-                "native_proposal_length": CASCADE_NATIVE_PROPOSAL_LENGTH,
+                "native_proposal_length": self.cascade_native_proposal_length,
                 "transition_step": self.cascade_transition_step,
             },
             "steps": self.steps,
@@ -582,6 +583,7 @@ def run_hierarchical_greedy(
     cascade_policy: str = "off",
     cascade_probe_blocks: int = CASCADE_PROBE_BLOCKS,
     cascade_accepted_dflash_threshold: int = CASCADE_ACCEPTED_DFLASH_THRESHOLD,
+    cascade_native_proposal_length: int = CASCADE_NATIVE_PROPOSAL_LENGTH,
     stop_token_ids: Sequence[int] = (),
     parallel_verifiers: bool = False,
     clock: Callable[[], float] = time.perf_counter,
@@ -619,6 +621,11 @@ def run_hierarchical_greedy(
         or cascade_accepted_dflash_threshold <= 0
     ):
         raise ValueError("cascade accepted DFlash threshold must be a positive integer")
+    if (
+        not isinstance(cascade_native_proposal_length, int)
+        or cascade_native_proposal_length <= 0
+    ):
+        raise ValueError("cascade native proposal length must be a positive integer")
     if cascade_policy == "wide_or_native" and block_size_policy != "fixed":
         raise ValueError("wide_or_native cascade requires the fixed block-size policy")
     if cascade_policy == "wide_or_native" and block_size != CASCADE_PROBE_BLOCK_SIZE:
@@ -643,9 +650,10 @@ def run_hierarchical_greedy(
 
     while len(emitted) < max_new_tokens and emitted[-1] not in stop_ids:
         remaining = max_new_tokens - len(emitted)
-        use_native = route == "native_8b_k2"
+        native_route = f"native_8b_k{cascade_native_proposal_length}"
+        use_native = route == native_route
         policy_block_size = (
-            CASCADE_NATIVE_PROPOSAL_LENGTH + 1 if use_native else current_block_size
+            cascade_native_proposal_length + 1 if use_native else current_block_size
         )
         proposal_count = min(policy_block_size - 1, remaining - 1)
         base_length = target_state.length
@@ -798,10 +806,10 @@ def run_hierarchical_greedy(
                 route = (
                     "wide_dflash"
                     if probe_accepted >= cascade_accepted_dflash_threshold
-                    else "native_8b_k2"
+                    else native_route
                 )
                 transition_step = len(steps)
-                if route == "native_8b_k2":
+                if route == native_route:
                     retired_dflash_length = dflash_state.length
         corrections += int(not plan.all_accepted)
         full_calls += int(plan.all_accepted and proposal is not None)
@@ -886,6 +894,7 @@ def run_hierarchical_greedy(
         final_route=route,
         cascade_probe_blocks_required=cascade_probe_blocks,
         cascade_accepted_dflash_threshold=cascade_accepted_dflash_threshold,
+        cascade_native_proposal_length=cascade_native_proposal_length,
         cascade_probe_blocks_completed=probe_blocks,
         cascade_probe_accepted_dflash=probe_accepted,
         cascade_transition_step=transition_step,
@@ -1251,7 +1260,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "wide_or_native probes fixed DFlash b16 blocks, keeps wide DFlash after "
             "the configured accepted-token threshold, and otherwise permanently "
-            "switches to cache-reusing sequential native-8B k=2 proposals"
+            "switches to cache-reusing sequential native-8B proposals"
         ),
     )
     parser.add_argument(
@@ -1265,6 +1274,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=positive_int,
         default=CASCADE_ACCEPTED_DFLASH_THRESHOLD,
         help="minimum accepted DFlash tokens across probes needed to retain DFlash",
+    )
+    parser.add_argument(
+        "--cascade-native-proposal-length",
+        type=positive_int,
+        default=CASCADE_NATIVE_PROPOSAL_LENGTH,
+        help="sequential native-8B proposal length after a weak DFlash probe",
     )
     parser.add_argument("--max-new-tokens", type=positive_int, default=256)
     parser.add_argument("--warmups", type=nonnegative_int, default=1)
@@ -1284,6 +1299,8 @@ def build_parser() -> argparse.ArgumentParser:
 def validate_args(args: argparse.Namespace) -> None:
     if args.block_size < 2:
         raise ValueError("block size must be at least two")
+    if args.cascade_native_proposal_length <= 0:
+        raise ValueError("cascade native proposal length must be a positive integer")
     if not 2 <= args.adaptive_min_block_size <= args.block_size:
         raise ValueError("adaptive minimum block size must be in [2, block size]")
     if args.cascade_policy == "wide_or_native":
@@ -1458,6 +1475,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             cascade_policy=args.cascade_policy,
             cascade_probe_blocks=args.cascade_probe_blocks,
             cascade_accepted_dflash_threshold=args.cascade_accepted_dflash_threshold,
+            cascade_native_proposal_length=args.cascade_native_proposal_length,
             stop_token_ids=stop_ids,
             parallel_verifiers=parallel,
         ).to_dict()
@@ -1525,10 +1543,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "correction_replay_policy": args.correction_replay_policy,
             "correction_replay_margin": args.correction_replay_margin,
             "cascade_policy": args.cascade_policy,
-            "cascade_probe_blocks": CASCADE_PROBE_BLOCKS,
+            "cascade_probe_blocks": args.cascade_probe_blocks,
             "cascade_probe_block_size": CASCADE_PROBE_BLOCK_SIZE,
-            "cascade_accepted_dflash_threshold": CASCADE_ACCEPTED_DFLASH_THRESHOLD,
-            "cascade_native_proposal_length": CASCADE_NATIVE_PROPOSAL_LENGTH,
+            "cascade_accepted_dflash_threshold": args.cascade_accepted_dflash_threshold,
+            "cascade_native_proposal_length": args.cascade_native_proposal_length,
             "max_new_tokens": args.max_new_tokens,
             "warmups": args.warmups,
             "repetitions": args.repetitions,

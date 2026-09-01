@@ -474,6 +474,59 @@ def test_wide_or_native_switches_after_two_weak_probes_and_reuses_context_cache(
     assert routing["probe_blocks_completed"] == 2
 
 
+def test_wide_or_native_custom_k4_fallback_preserves_state_and_correctness() -> None:
+    target = SequenceBackend([0] + list(range(10, 1010, 10)))
+    context = ContextSequenceBackend([0] + list(range(10, 1010, 10)))
+    dflash = ScriptedDFlash([(99,) * 15, (98,) * 15])
+
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=dflash,
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=40,
+        block_size=16,
+        cascade_policy="wide_or_native",
+        cascade_native_proposal_length=4,
+        stop_token_ids=[80],
+    )
+
+    assert result.token_ids == tuple(range(10, 90, 10))
+    assert result.final_route == "native_8b_k4"
+    assert (result.native_8b_proposed, result.native_8b_accepted) == (4, 4)
+    native_step = result.steps[-1]
+    assert native_step["candidate_ids"] == [30, 40, 50, 60, 70]
+    assert native_step["cache_lengths"]["synchronized_native_8b"] == 8
+    assert native_step["cache_lengths"]["synchronized_target_32b"] == 8
+    assert result.to_dict()["routing"]["native_proposal_length"] == 4
+    assert len(dflash.crop_history) == 2
+
+
+@pytest.mark.parametrize("proposal_length", [0, -1, 1.5])
+def test_native_fallback_rejects_non_positive_integer_length(
+    proposal_length: object,
+) -> None:
+    target = SequenceBackend([0, 10])
+    context = ContextSequenceBackend([0, 10])
+    with pytest.raises(ValueError, match="native proposal length must be a positive integer"):
+        benchmark.run_hierarchical_greedy(
+            context=context,
+            context_state=context.state(1),
+            initial_context_hidden=[100],
+            dflash=ScriptedDFlash([]),
+            dflash_state=benchmark.DFlashState([], 0),
+            target=target,
+            target_state=target.state(1),
+            max_new_tokens=2,
+            block_size=16,
+            cascade_policy="wide_or_native",
+            cascade_native_proposal_length=proposal_length,
+        )
+
+
 def test_wide_or_native_keeps_b16_at_threshold_without_native_calls() -> None:
     target = SequenceBackend([0] + list(range(10, 1010, 10)))
     context = ContextSequenceBackend([0] + list(range(70, 1070, 10)))
@@ -593,7 +646,11 @@ def test_cli_pins_public_models_and_comparison_is_json_ready(tmp_path: Path) -> 
     )
     assert (args.block_size, args.block_size_policy) == (16, "fixed")
     assert args.cascade_policy == "off"
-    assert (args.cascade_probe_blocks, args.cascade_accepted_dflash_threshold) == (2, 6)
+    assert (
+        args.cascade_probe_blocks,
+        args.cascade_accepted_dflash_threshold,
+        args.cascade_native_proposal_length,
+    ) == (2, 6, 2)
     assert (args.correction_replay_policy, args.correction_replay_margin) == (
         "always",
         0.1,
@@ -686,14 +743,21 @@ def test_cli_accepts_adaptive_policy_and_rejects_invalid_minimum(tmp_path: Path)
             "5",
             "--cascade-accepted-dflash-threshold",
             "10",
+            "--cascade-native-proposal-length",
+            "4",
         ]
     )
     benchmark.validate_args(custom_cascade)
     assert (
         custom_cascade.cascade_probe_blocks,
         custom_cascade.cascade_accepted_dflash_threshold,
-    ) == (5, 10)
-    for flag in ("--cascade-probe-blocks", "--cascade-accepted-dflash-threshold"):
+        custom_cascade.cascade_native_proposal_length,
+    ) == (5, 10, 4)
+    for flag in (
+        "--cascade-probe-blocks",
+        "--cascade-accepted-dflash-threshold",
+        "--cascade-native-proposal-length",
+    ):
         with pytest.raises(SystemExit):
             parser.parse_args(["--output", str(tmp_path / "bad.json"), flag, "0"])
 
