@@ -507,6 +507,37 @@ def test_wide_or_native_keeps_b16_at_threshold_without_native_calls() -> None:
     assert result.steps[1]["route_after"] == "wide_dflash"
 
 
+def test_wide_or_native_uses_custom_probe_count_and_threshold() -> None:
+    target = SequenceBackend([0] + list(range(10, 1010, 10)))
+    context = ContextSequenceBackend([0] + list(range(70, 1070, 10)))
+    dflash = ScriptedDFlash(
+        [tuple(range(start, start + 20, 10)) + (999,) * 13 for start in range(20, 170, 30)]
+    )
+
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=dflash,
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=40,
+        block_size=16,
+        cascade_policy="wide_or_native",
+        cascade_probe_blocks=5,
+        cascade_accepted_dflash_threshold=10,
+        stop_token_ids=[160],
+    )
+
+    assert result.final_route == "wide_dflash"
+    assert result.cascade_transition_step == 4
+    assert result.cascade_probe_accepted_dflash == 10
+    routing = result.to_dict()["routing"]
+    assert routing["probe_blocks_required"] == 5
+    assert routing["accepted_dflash_threshold"] == 10
+
+
 @pytest.mark.parametrize(
     ("policy", "stop_token", "expected_tokens", "expected_replays"),
     [
@@ -562,6 +593,7 @@ def test_cli_pins_public_models_and_comparison_is_json_ready(tmp_path: Path) -> 
     )
     assert (args.block_size, args.block_size_policy) == (16, "fixed")
     assert args.cascade_policy == "off"
+    assert (args.cascade_probe_blocks, args.cascade_accepted_dflash_threshold) == (2, 6)
     assert (args.correction_replay_policy, args.correction_replay_margin) == (
         "always",
         0.1,
@@ -643,6 +675,27 @@ def test_cli_accepts_adaptive_policy_and_rejects_invalid_minimum(tmp_path: Path)
     )
     benchmark.validate_args(cascade)
     assert cascade.cascade_policy == "wide_or_native"
+
+    custom_cascade = parser.parse_args(
+        [
+            "--output",
+            str(tmp_path / "custom-cascade.json"),
+            "--cascade-policy",
+            "wide_or_native",
+            "--cascade-probe-blocks",
+            "5",
+            "--cascade-accepted-dflash-threshold",
+            "10",
+        ]
+    )
+    benchmark.validate_args(custom_cascade)
+    assert (
+        custom_cascade.cascade_probe_blocks,
+        custom_cascade.cascade_accepted_dflash_threshold,
+    ) == (5, 10)
+    for flag in ("--cascade-probe-blocks", "--cascade-accepted-dflash-threshold"):
+        with pytest.raises(SystemExit):
+            parser.parse_args(["--output", str(tmp_path / "bad.json"), flag, "0"])
 
     incompatible = parser.parse_args(
         [

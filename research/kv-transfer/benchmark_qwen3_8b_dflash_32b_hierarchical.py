@@ -100,6 +100,8 @@ class HierarchicalResult:
     target_forward_calls: int
     routing_policy: str
     final_route: str
+    cascade_probe_blocks_required: int
+    cascade_accepted_dflash_threshold: int
     cascade_probe_blocks_completed: int
     cascade_probe_accepted_dflash: int
     cascade_transition_step: int | None
@@ -175,11 +177,11 @@ class HierarchicalResult:
             "routing": {
                 "policy": self.routing_policy,
                 "final_route": self.final_route,
-                "probe_blocks_required": CASCADE_PROBE_BLOCKS,
+                "probe_blocks_required": self.cascade_probe_blocks_required,
                 "probe_block_size": CASCADE_PROBE_BLOCK_SIZE,
                 "probe_blocks_completed": self.cascade_probe_blocks_completed,
                 "probe_accepted_dflash": self.cascade_probe_accepted_dflash,
-                "accepted_dflash_threshold": CASCADE_ACCEPTED_DFLASH_THRESHOLD,
+                "accepted_dflash_threshold": self.cascade_accepted_dflash_threshold,
                 "native_proposal_length": CASCADE_NATIVE_PROPOSAL_LENGTH,
                 "transition_step": self.cascade_transition_step,
             },
@@ -578,6 +580,8 @@ def run_hierarchical_greedy(
     correction_replay_policy: str = "always",
     correction_replay_margin: float = 0.1,
     cascade_policy: str = "off",
+    cascade_probe_blocks: int = CASCADE_PROBE_BLOCKS,
+    cascade_accepted_dflash_threshold: int = CASCADE_ACCEPTED_DFLASH_THRESHOLD,
     stop_token_ids: Sequence[int] = (),
     parallel_verifiers: bool = False,
     clock: Callable[[], float] = time.perf_counter,
@@ -608,6 +612,13 @@ def run_hierarchical_greedy(
         raise ValueError("correction replay margin must be non-negative and finite")
     if cascade_policy not in {"off", "wide_or_native"}:
         raise ValueError("cascade policy must be 'off' or 'wide_or_native'")
+    if not isinstance(cascade_probe_blocks, int) or cascade_probe_blocks <= 0:
+        raise ValueError("cascade probe blocks must be a positive integer")
+    if (
+        not isinstance(cascade_accepted_dflash_threshold, int)
+        or cascade_accepted_dflash_threshold <= 0
+    ):
+        raise ValueError("cascade accepted DFlash threshold must be a positive integer")
     if cascade_policy == "wide_or_native" and block_size_policy != "fixed":
         raise ValueError("wide_or_native cascade requires the fixed block-size policy")
     if cascade_policy == "wide_or_native" and block_size != CASCADE_PROBE_BLOCK_SIZE:
@@ -783,10 +794,10 @@ def run_hierarchical_greedy(
         if route == "probing" and proposal is not None:
             probe_blocks += 1
             probe_accepted += accepted_dflash
-            if probe_blocks == CASCADE_PROBE_BLOCKS:
+            if probe_blocks == cascade_probe_blocks:
                 route = (
                     "wide_dflash"
-                    if probe_accepted >= CASCADE_ACCEPTED_DFLASH_THRESHOLD
+                    if probe_accepted >= cascade_accepted_dflash_threshold
                     else "native_8b_k2"
                 )
                 transition_step = len(steps)
@@ -873,6 +884,8 @@ def run_hierarchical_greedy(
         target_forward_calls=target_calls,
         routing_policy=cascade_policy,
         final_route=route,
+        cascade_probe_blocks_required=cascade_probe_blocks,
+        cascade_accepted_dflash_threshold=cascade_accepted_dflash_threshold,
         cascade_probe_blocks_completed=probe_blocks,
         cascade_probe_accepted_dflash=probe_accepted,
         cascade_transition_step=transition_step,
@@ -1236,10 +1249,22 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("off", "wide_or_native"),
         default="off",
         help=(
-            "wide_or_native probes two fixed DFlash b16 blocks, keeps wide DFlash "
-            "after at least four accepted draft tokens, and otherwise permanently "
+            "wide_or_native probes fixed DFlash b16 blocks, keeps wide DFlash after "
+            "the configured accepted-token threshold, and otherwise permanently "
             "switches to cache-reusing sequential native-8B k=2 proposals"
         ),
+    )
+    parser.add_argument(
+        "--cascade-probe-blocks",
+        type=positive_int,
+        default=CASCADE_PROBE_BLOCKS,
+        help="number of DFlash blocks sampled before the wide-or-native route decision",
+    )
+    parser.add_argument(
+        "--cascade-accepted-dflash-threshold",
+        type=positive_int,
+        default=CASCADE_ACCEPTED_DFLASH_THRESHOLD,
+        help="minimum accepted DFlash tokens across probes needed to retain DFlash",
     )
     parser.add_argument("--max-new-tokens", type=positive_int, default=256)
     parser.add_argument("--warmups", type=nonnegative_int, default=1)
@@ -1431,6 +1456,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             correction_replay_policy=args.correction_replay_policy,
             correction_replay_margin=args.correction_replay_margin,
             cascade_policy=args.cascade_policy,
+            cascade_probe_blocks=args.cascade_probe_blocks,
+            cascade_accepted_dflash_threshold=args.cascade_accepted_dflash_threshold,
             stop_token_ids=stop_ids,
             parallel_verifiers=parallel,
         ).to_dict()
