@@ -479,9 +479,9 @@ def test_wide_or_native_keeps_b16_at_threshold_without_native_calls() -> None:
     context = ContextSequenceBackend([0] + list(range(70, 1070, 10)))
     dflash = ScriptedDFlash(
         [
-            (20, 30) + (99,) * 13,
-            (50, 60) + (98,) * 13,
-            (80, 90) + (97,) * 13,
+            (20, 30, 40) + (99,) * 12,
+            (60, 70, 80) + (98,) * 12,
+            (100,) + (97,) * 14,
         ]
     )
 
@@ -500,7 +500,7 @@ def test_wide_or_native_keeps_b16_at_threshold_without_native_calls() -> None:
     )
 
     assert result.token_ids == tuple(range(10, 110, 10))
-    assert result.cascade_probe_accepted_dflash == 4
+    assert result.cascade_probe_accepted_dflash == 6
     assert result.final_route == "wide_dflash"
     assert result.native_8b_proposed == 0
     assert [step["kind"] for step in result.steps] == ["dflash_block"] * 3
