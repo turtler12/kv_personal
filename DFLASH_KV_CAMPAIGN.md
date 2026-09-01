@@ -214,9 +214,9 @@ Enabling eager execution removed the DFlash numerical divergence on this split:
 
 Aggregate eager result: **2.136× paired median**, **2.154× geometric mean**, four of four prompt wins, and exact native token equality in **12/12** runs. Eager mode costs absolute native throughput and slightly worsens TTFT, but it is the first strict, repeated, disjoint vLLM confirmation for same-target DFlash in this campaign.
 
-To isolate the connector bug, LMCache's installed DFlash layer accounting was temporarily changed to allocate only the 36 target layers. The public integration then failed on its first save with `ValueError: could not broadcast input array from shape (41,) into shape (36,)`: vLLM exposes all 41 target-plus-draft KV tensors to the connector. Correct target-only caching therefore requires a DFlash-aware layer subset in the GPU connector, not only a metadata change. The temporary environment patch was restored. Until that connector feature exists, use DFlash and LMCache separately rather than composing them.
+To isolate the connector bug, LMCache's installed DFlash layer accounting was temporarily changed to allocate only the 36 target layers. The public integration then failed on its first save with `ValueError: could not broadcast input array from shape (41,) into shape (36,)`: vLLM exposes all 41 target-plus-draft KV tensors to the connector. A second patch filtered registration to the first 36 target tensors. That made store/retrieve execute and restored 2,560 tokens in 4.19–4.28 ms at 82–84 GB/s, but the cache-hit long prompt still changed output and slowed from 374.28 ms to 566.93 ms. The corrected arm matched native in only 9/12 runs. Restoring target state alone leaves DFlash's five-layer internal state inconsistent with the retrieved prefix. A correct integration must reconstruct or cache DFlash state with method-specific semantics, or disable speculation on cache-hit requests. Both temporary environment patches were restored.
 
-Artifacts: `results/dflash-kv-20260831/confirmation/{native-eager-r3,dflash-eager-r3,native,dflash,dflash-lmcache}.{json,log}` and `dflash-lmcache-targetonly-eager-r3.log`.
+Artifacts: `results/dflash-kv-20260831/confirmation/{native-eager-r3,dflash-eager-r3,native,dflash,dflash-lmcache,dflash-lmcache-targetonly-filtered-eager-r3}.{json,log}` and `dflash-lmcache-targetonly-eager-r3.log`.
 
 ### 2026-09-01 00:03–00:16 UTC: adaptive width and alternate-target branches
 
@@ -278,12 +278,12 @@ Artifact: `results/dflash-kv-20260831/hierarchical-awq/cascade-p5-t10-k4-neartie
 1. The cascade's **1.110× paired median and 6/12 wins** did not beat conventional speculation's **1.251× median and 12/12 wins**. The aggregate gain is driven by one highly favorable DFlash prompt.
 2. Acceptance-driven shrinking to widths 2–4 was exact after canonical replay but collapsed to 0.513× geometric mean. Wide-or-fallback is preferable to continuously shrinking parallel width.
 3. k=4 sequential fallback was weaker than k=2. More autoregressive draft work did not amortize verification on the weak long prompt.
-4. Stock LMCache 0.5.4 is not correctness-safe with DFlash. It treats DFlash as EAGLE, mixes five draft layers into a 36-layer target cache, and changed the cache-hit output. A metadata-only target-layer patch fails because the GPU connector still receives 41 tensors.
+4. Stock LMCache 0.5.4 is not correctness-safe with DFlash. It treats DFlash as EAGLE and mixes five draft layers into a 36-layer target cache. Filtering to target layers made transfer run but still changed the cache-hit output because DFlash state was not reconstructed.
 5. The 14B-FP8 alternate target remained blocked by a DeepGEMM CUDA illegal-address failure. It yielded no valid benchmark.
 
 ### Recommended next implementation order
 
-1. Add a DFlash-aware LMCache GPU connector that selects only the target-layer tensor indices on store and restore. Validate cold/hit token equality before timing. This is required before claiming DFlash + KV transfer as a combined production path.
+1. Add a DFlash-aware LMCache integration that restores the 36 target layers and then reconstructs the five-layer DFlash state from the retrieved prefix, or bypasses DFlash for cache-hit requests. Target-layer filtering alone was tested and is insufficient. Validate cold/hit token equality before timing.
 2. Move the wide-or-native router into vLLM so DFlash and conventional speculation share one optimized target engine. The current Python/Transformers cascade proves the policy and exactness but pays extra context-model and Python-loop overhead.
 3. Train or distill a DFlash head against the actual 32B target features, or train an 8B-conditioned head on 32B residual corrections. Current cross-model acceptance is too heterogeneous for a fixed public 8B head.
 4. Replace the hand threshold with a calibrated route predictor using the first five acceptance lengths, target-logit margins, prompt length, and measured proposal/verify time. Train on a selection split and confirm once on a disjoint split.
