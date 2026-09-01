@@ -47,6 +47,23 @@ class SequenceBackend:
         del state.cache[length:]
         return DecodeState(state.cache, self.sequence[length], length)
 
+    def advance(self, state: DecodeState, token: int) -> DecodeState:
+        state.cache.append(token)
+        length = state.length + 1
+        return DecodeState(state.cache, self.sequence[length], length)
+
+
+class WidthSensitiveTarget(SequenceBackend):
+    """Mimic a close-logit SDPA argmax that changes with verifier width."""
+
+    def verify(self, state: DecodeState, tokens: tuple[int, ...]) -> VerificationBatch:
+        verification = super().verify(state, tokens)
+        if len(tokens) == 3 and state.length == 4:
+            predictions = list(verification.predictions)
+            predictions[1] = 999
+            verification.predictions = tuple(predictions)
+        return verification
+
 
 class ContextSequenceBackend(SequenceBackend):
     def verify_context(
@@ -148,7 +165,7 @@ def test_target_correction_crops_8b_and_dflash_then_resynchronizes() -> None:
     assert result.dflash_accepted == 1
     assert result.correction_calls == 1
     assert result.all_accepted_calls == 1
-    assert target.crop_history == [(5, 3)]
+    assert target.crop_history == [(5, 2)]
     assert context.crop_history == [(5, 3)]
     # Each DFlash block discards every noisy query position.  The second block
     # first incorporates only the single native-8B hidden state accepted before
@@ -238,6 +255,35 @@ def test_adaptive_decode_backs_off_after_zero_acceptance_and_records_widths() ->
     }
 
 
+def test_adaptive_width_change_replays_rejected_boundary_before_emitting() -> None:
+    target = WidthSensitiveTarget([0, 10, 20, 30, 40, 50, 60, 70])
+    context = ContextSequenceBackend([0, 80, 81, 82, 83, 84, 85, 86])
+    dflash = ScriptedDFlash([(99, 98), (30,), (88, 87)])
+
+    result = benchmark.run_hierarchical_greedy(
+        context=context,
+        context_state=context.state(1),
+        initial_context_hidden=[100],
+        dflash=dflash,
+        dflash_state=benchmark.DFlashState([], 0),
+        target=target,
+        target_state=target.state(1),
+        max_new_tokens=7,
+        block_size=3,
+        block_size_policy="adaptive",
+        stop_token_ids=[50],
+        clock=TickClock(),
+    )
+
+    # The width-three batch reports 999 after anchor 40. Native one-token replay
+    # reports 50, which must be both emitted and recorded as the correction.
+    assert result.token_ids == (10, 20, 30, 40, 50)
+    assert [step["policy_block_size"] for step in result.steps] == [3, 2, 3]
+    assert result.steps[-1]["target_prediction_ids"][:2] == [40, 999]
+    assert result.steps[-1]["correction_token_id"] == 50
+    assert result.target_forward_calls == 5
+
+
 def test_repeated_corrections_and_authoritative_tail_remain_exact() -> None:
     target = SequenceBackend([0, 10, 20, 30, 40, 50])
     context = ContextSequenceBackend([0, 91, 92, 93, 94, 95])
@@ -267,7 +313,7 @@ def test_repeated_corrections_and_authoritative_tail_remain_exact() -> None:
         for step in result.steps
         if step["kind"] == "dflash_block"
     ] == [3, 3]
-    assert target.crop_history == [(4, 2), (4, 3)]
+    assert target.crop_history == [(4, 1), (4, 2)]
     assert context.crop_history == [(4, 2), (4, 3)]
     assert dflash.crop_history == [(4, 1), (4, 2)]
 

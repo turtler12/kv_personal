@@ -309,26 +309,30 @@ def resynchronize_verified_states(
     context_verification: VerificationBatch,
     plan: StepPlan,
     base_length: int,
-    candidate_count: int,
+    candidates: Sequence[int],
 ) -> tuple[DecodeState, DecodeState]:
-    """Crop speculative 32B/8B cache suffixes and restore prefix predictions."""
+    """Crop speculative suffixes and canonicalize a rejected target boundary.
+
+    SDPA argmax results can differ at a close logit boundary when the verifier
+    query width changes.  A correction is an emitted authoritative token, so
+    derive it from a one-token target replay rather than trusting the width-
+    dependent batched logit.  The replay also leaves the target cache and next
+    prediction synchronized exactly as native greedy decoding would.
+    """
 
     synchronized_length = base_length + plan.consumed_candidates
     if plan.all_accepted:
-        if plan.consumed_candidates != candidate_count:
+        if plan.consumed_candidates != len(candidates):
             raise AssertionError("all-accepted plan did not consume every candidate")
         return target_verification.state, context_verification.state
-    if plan.correction is None or plan.consumed_candidates >= candidate_count:
+    if plan.correction is None or plan.consumed_candidates >= len(candidates):
         raise AssertionError("correction plan is internally inconsistent")
 
-    target_state = _crop_with_prediction(
-        target,
-        target_verification.state,
-        synchronized_length,
-        next_token=plan.correction,
-        next_logits=_prediction_logits_at(
-            target_verification, plan.consumed_candidates
-        ),
+    replay_length = synchronized_length - 1
+    target_prefix = target.crop(target_verification.state, replay_length)
+    target_state = target.advance(
+        target_prefix,
+        int(candidates[plan.consumed_candidates - 1]),
     )
     context_state = _crop_with_prediction(
         context,
@@ -532,9 +536,23 @@ def run_hierarchical_greedy(
                 context_verification=context_block.verification,
                 plan=plan,
                 base_length=base_length,
-                candidate_count=len(candidates),
+                candidates=candidates,
             ),
         )
+        if not plan.all_accepted:
+            # The batched verifier decides how much of the draft can be reused,
+            # but only the canonical single-token replay may choose the emitted
+            # correction at that boundary.
+            correction = int(target_state.next_token)
+            plan = StepPlan(
+                accepted_candidates=plan.accepted_candidates,
+                accepted_dflash=plan.accepted_dflash,
+                consumed_candidates=plan.consumed_candidates,
+                new_tokens=plan.new_tokens[:-1] + (correction,),
+                all_accepted=False,
+                correction=correction,
+            )
+            target_calls += 1
         if proposal is not None:
             dflash_state = _timed_call(
                 clock,
