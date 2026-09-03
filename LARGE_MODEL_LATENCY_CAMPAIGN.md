@@ -189,3 +189,11 @@ The first GPU attempt correctly exposed the missing AutoAWQ alias. The fixed ret
 The first target-only n-gram speculation launch was blocked during engine initialization. Two unrelated residual-training jobs began on the H100s after Experiment 5 and held 6.8 GiB each, leaving less than the configured 74.43 GiB vLLM reservation. No requests ran and no latency was recorded.
 
 **Decision:** preserve those unrelated training jobs. Retry prompt lookup only when both complete. Do not lower the reservation and report a contended number as comparable.
+
+### 2026-09-03 22:09–22:12 UTC: Experiment 8, FP8 70B branch preparation
+
+Downloaded the ungated `RedHatAI/Llama-3.3-70B-Instruct-FP8-dynamic` checkpoint at revision `f50dbad2c84590ca17dc51e207c34321b65ff14b`. It contains 68.45B FP8 and 2.11B BF16 parameters and occupies 68 GiB. The checkpoint uses vLLM-supported `compressed-tensors` dynamic FP8.
+
+The FP8 target, BF16 target, and AWQ 8B draft all expose 128,256 tokens. Their complete token-to-ID vocabulary maps are identical. Direct encoding checks also matched for plain English, Unicode, Japanese, and Llama chat-control tokens. The different `tokenizer.json` file hashes are metadata/serialization differences, not vocabulary incompatibility.
+
+**Decision:** once the H100s are uncontended, benchmark native FP8 70B and FP8 70B plus the width-4 AWQ draft. Treat the FP8 model as its own authoritative target. Report token agreement with BF16 separately as a quantization-quality diagnostic, not as the speculative exactness contract.
