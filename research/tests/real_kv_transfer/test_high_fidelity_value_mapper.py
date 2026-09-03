@@ -279,3 +279,63 @@ def test_cli_device_and_prior_mapper_selection(tmp_path, capsys) -> None:
     assert output.exists()
     torch.testing.assert_close(CrossHeadValueMLP.load(output).source_indices, indices)
     assert '"evaluation"' in capsys.readouterr().out
+
+    repeat = tmp_path / "trained-repeat.safetensors"
+    assert (
+        main(
+            [
+                "train",
+                "--train-source",
+                str(paths[0]),
+                "--train-target",
+                str(paths[1]),
+                "--eval-source",
+                str(paths[2]),
+                "--eval-target",
+                str(paths[3]),
+                "--output",
+                str(repeat),
+                "--prior-mapper",
+                str(prior_path),
+                "--k",
+                "1",
+                "--device",
+                "cpu",
+                "--epochs",
+                "1",
+                "--batch-size",
+                "2",
+                "--rank",
+                "2",
+            ]
+        )
+        == 0
+    )
+    first_model = CrossHeadValueMLP.load(output)
+    repeat_model = CrossHeadValueMLP.load(repeat)
+    assert first_model.metadata == repeat_model.metadata
+    for name, value in first_model.state_dict().items():
+        torch.testing.assert_close(
+            repeat_model.state_dict()[name], value, rtol=0, atol=0
+        )
+
+    rejected = tmp_path / "rejected.safetensors"
+    with pytest.raises(ValueError, match="train and validation tensors must be disjoint"):
+        main(
+            [
+                "train",
+                "--train-source",
+                str(paths[0]),
+                "--train-target",
+                str(paths[1]),
+                "--eval-source",
+                str(paths[0]),
+                "--eval-target",
+                str(paths[1]),
+                "--output",
+                str(rejected),
+                "--epochs",
+                "1",
+            ]
+        )
+    assert not rejected.exists()

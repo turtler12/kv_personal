@@ -790,9 +790,36 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _require_disjoint_split_paths(
+    train_source: str,
+    train_target: str,
+    validation_source: str,
+    validation_target: str,
+) -> None:
+    """Reject split aliases before separate file loads hide pointer identity."""
+
+    train_paths = {Path(train_source).resolve(), Path(train_target).resolve()}
+    validation_paths = {
+        Path(validation_source).resolve(),
+        Path(validation_target).resolve(),
+    }
+    if train_paths & validation_paths:
+        raise ValueError("train and validation tensors must be disjoint")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "train":
+        _require_disjoint_split_paths(
+            args.train_source,
+            args.train_target,
+            args.eval_source,
+            args.eval_target,
+        )
+        # ``fit_mapper`` seeds batching, but the model is constructed before that
+        # function is entered. Seed here as well so the public CLI's ``--seed``
+        # controls parameter initialization and produces reproducible artifacts.
+        torch.manual_seed(args.seed)
         explicit_indices = (
             load_source_indices(args.source_indices_mapper)[:, : args.k]
             if args.source_indices_mapper
@@ -856,6 +883,16 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "train-ridge-residual":
         from safetensors.torch import load_file
 
+        _require_disjoint_split_paths(
+            args.train_source,
+            args.train_target,
+            args.validation_source,
+            args.validation_target,
+        )
+        # The residual down projection is randomly initialized by ``from_ridge``.
+        # Seed before construction, rather than only inside the fit loop, so two
+        # identical CLI invocations have identical starting parameters.
+        torch.manual_seed(args.seed)
         ridge_tensors = load_file(args.ridge, device="cpu")
         indices = ridge_tensors["source_indices"].long()
         k = indices.shape[1]
