@@ -114,3 +114,18 @@ The exact vLLM k=2 speculative arm failed during engine initialization. With bot
 **Diagnosis:** the algorithm is feasible, but two BF16 models leave no safe serving headroom on 2 × 80GB. Reducing context length cannot remove weight memory.
 
 **Decision:** keep the BF16 70B target and replace only the draft with a compatible Llama-3.1-8B AWQ INT4 checkpoint. This should recover about 12 GiB of aggregate memory while retaining target-authoritative exactness. In parallel, continue the NF4 70B plus mapped-BF16-8B custom path, which is already known to fit.
+
+### 2026-09-03 21:40–21:41 UTC: Experiment 3, BF16 70B plus AWQ 8B k=2
+
+Downloaded the compatible `hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4` draft. It fit alongside the full BF16 Llama-3.3-70B target under vLLM TP=2. The target remained authoritative. All four 64-token outputs matched native 70B exactly.
+
+| Prompt | Native 70B | Speculative k=2 | Speedup | Exact |
+|---:|---:|---:|---:|---:|
+| 0 | 1,899.9 ms | 1,554.4 ms | 1.222× | yes |
+| 1 | 1,895.4 ms | 1,389.6 ms | 1.364× | yes |
+| 2 | 1,896.7 ms | 1,442.8 ms | 1.315× | yes |
+| 3, long context | 2,368.5 ms | 2,236.7 ms | 1.059× | yes |
+
+Paired median speedup was **1.268×**. Geometric-mean speedup was **1.234×**. Median request latency fell from 1,898.3 to 1,498.6 ms. Median TTFT rose from 37.9 to 67.1 ms; long-prompt TTFT rose from 459.6 to 541.6 ms. This is a clear decode win but not a prefill win.
+
+**Decision:** sweep k=4, 6, and 8. Wider verification may improve target-call amortization, but only if 8B/70B agreement remains high. Keep k=2 as the first working exact large-model winner.
