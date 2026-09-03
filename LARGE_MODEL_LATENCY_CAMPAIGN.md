@@ -106,3 +106,11 @@ The full cached Llama-3.3-70B BF16 model loaded successfully with tensor paralle
 This is a clean, production-style, truly large 70B baseline. The long-context TTFT is the main prefill target.
 
 **Decision:** immediately test exact Llama-3.1-8B draft speculation at k=2. If it fits and wins, sweep k. If BF16 co-residency is too tight, fall back to the already-working 70B NF4 plus mapped-8B custom runner.
+
+### 2026-09-03 21:38–21:39 UTC: Experiment 2, BF16 70B plus BF16 8B draft
+
+The exact vLLM k=2 speculative arm failed during engine initialization. With both models tensor-parallel across both GPUs, PyTorch had allocated 77.35 GiB per GPU. vLLM needed another 502 MiB for profiling/KV setup but only 181 MiB remained. No latency claim is drawn from this failed load.
+
+**Diagnosis:** the algorithm is feasible, but two BF16 models leave no safe serving headroom on 2 × 80GB. Reducing context length cannot remove weight memory.
+
+**Decision:** keep the BF16 70B target and replace only the draft with a compatible Llama-3.1-8B AWQ INT4 checkpoint. This should recover about 12 GiB of aggregate memory while retaining target-authoritative exactness. In parallel, continue the NF4 70B plus mapped-BF16-8B custom path, which is already known to fit.
