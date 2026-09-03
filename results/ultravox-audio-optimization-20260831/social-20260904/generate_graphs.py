@@ -69,7 +69,7 @@ def clean(ax, grid: str = "x") -> None:
 
 
 def footer(fig, text: str) -> None:
-    fig.text(0.06, 0.045, text, color=MUTED, fontsize=8.2, va="bottom")
+    fig.text(0.06, 0.045, text, color=MUTED, fontsize=9.0, va="bottom")
 
 
 def save(fig, stem: str, description: str, scope: str) -> None:
@@ -129,8 +129,8 @@ def prospective_generalization() -> None:
     transfer = [62.50, 37.50, 15.63, 38.54]
     native_70b = [60.94, 64.06, 68.75, 64.58]
     fig, ax = canvas(
-        "The OpenBookQA win did not generalize",
-        "On a locked prospective suite, the transfer improved MMSU but regressed on BBH and IFEval.",
+        "An updated candidate did not generalize",
+        "After the promising historical result, a locked candidate improved MMSU but regressed on BBH and IFEval.",
     )
     clean(ax, "x")
     y = list(range(len(labels)))[::-1]
@@ -151,14 +151,15 @@ def prospective_generalization() -> None:
     ax.set_xticks([0, 20, 40, 60, 80], ["0%", "20%", "40%", "60%", "80%"])
     ax.set_xlabel("Accuracy / strict-prompt score", labelpad=10)
     ax.text(0.00, 1.07, "● Native 8B", transform=ax.transAxes, color="#858585", fontsize=9.5)
-    ax.text(0.18, 1.07, "● Cache handoff", transform=ax.transAxes, color=TEAL, fontsize=9.5)
-    ax.text(0.40, 1.07, "◇ Native 70B", transform=ax.transAxes, color=NAVY, fontsize=9.5)
-    footer(fig, "Locked prospective VoiceBench sample · 64 examples per domain · transfer macro vs native 8B: −16.67 pts, 95% CI [−25.52, −7.81]")
+    ax.text(0.18, 1.07, "● Updated candidate", transform=ax.transAxes, color=MUTED, fontsize=9.5)
+    ax.text(0.41, 1.07, "◇ Native 70B", transform=ax.transAxes, color=NAVY, fontsize=9.5)
+    ax.text(0.62, 1.07, "candidate: teal gain · red loss", transform=ax.transAxes, color=MUTED, fontsize=9.0)
+    footer(fig, "Locked deterministic 192-row prospective sample · 64/domain · candidate macro vs native 8B: −16.67 pts, 95% CI [−25.52, −7.81]")
     save(
         fig,
         "02_prospective_generalization",
-        "Dumbbell chart comparing native 8B and the 70B-to-8B cache handoff on prospective VoiceBench. The handoff gains 6.3 points on MMSU but loses 9.4 on BBH, 46.9 on IFEval strict, and 16.7 on the equal-subset macro.",
-        "Prospective evaluation with 64 examples each from MMSU, BBH, and IFEval.",
+        "Dumbbell chart comparing native 8B and an updated locked 70B-to-8B candidate on a prospective VoiceBench sample. The candidate gains 6.3 points on MMSU but loses 9.4 on BBH, 46.9 on IFEval strict, and 16.7 on the equal-subset macro.",
+        "Locked deterministic 192-row prospective sample with 64 examples each from MMSU, BBH, and IFEval.",
     )
 
 

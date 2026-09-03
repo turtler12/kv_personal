@@ -5,9 +5,11 @@
 **Public title:** **The benchmark win that did not generalize**  
 **Recommended format:** One five-post thread. Do not publish the older `social-posts-ultravox-audio-results-20260831.md` draft as written because it predates the failed prospective evaluation.
 
+> **Scope decision:** The repository contains several independent research projects. This package assumes “the findings” refers to the Ultravox audio KV-cache work because the repository already had a modified Ultravox social draft, finalized campaign evidence, and matching graph assets. If the intended subject was the still-running September 3 larger-model latency campaign or another subproject, use a separate package rather than mixing those results into this thread.
+
 ## Findings ranked by strength
 
-1. **Strongest, prospective:** The 70B→8B cache handoff did not generalize. Its equal-subset macro was 38.54%, versus 55.21% for native 8B, a −16.67-point difference with paired-bootstrap 95% CI [−25.52, −7.81].
+1. **Strongest, prospective:** A subsequent locked 70B→8B candidate did not generalize. Its equal-subset macro was 38.54%, versus 55.21% for native 8B, a −16.67-point difference with paired-bootstrap 95% CI [−25.52, −7.81].
 2. **Strong, prospective and diagnostic:** Performance was task-dependent. It improved MMSU by 6.25 points, but lost 9.38 points on BBH and 46.87 points on IFEval strict-prompt.
 3. **Historical systems result:** On the one-time 71-example OpenBookQA evaluation, the handoff gained 12.7 accuracy points over native 8B and completed audio plus 128 tokens in 2.38 seconds, versus 8.85 seconds for native 70B.
 4. **Measured bottleneck:** The 70B audio prefill took 179.7 ms, or about 78% of the 229.9 ms handoff TTFT. Selected-cache transfer took 5.2 ms and mapping took 22.9 ms.
@@ -17,7 +19,7 @@
 
 ### 1/5 · Hook: the promising result
 
-> 1/5 We built a 70B→8B audio KV-cache handoff. On one 71-example benchmark, it looked like a breakthrough: +12.7 accuracy points over 8B, with a 2.38s response vs 8.85s for native 70B.
+> 1/5 We built a co-resident 70B→8B audio KV-cache path. On one 71-example benchmark, it looked like a breakthrough: +12.7 accuracy points over 8B, with 2.38s vs 8.85s for audio + exactly 128 tokens.
 >
 > Then we ran a prospective test.
 
@@ -26,22 +28,22 @@
 
 ### 2/5 · Reality check: the best finding
 
-> 2/5 The result did not generalize.
+> 2/5 A subsequent locked candidate did not generalize.
 >
-> On locked VoiceBench sets, transfer beat 8B on MMSU (+6.25 pts), but fell on BBH (−9.38) and IFEval strict (−46.87). Macro: 38.54% vs 55.21% for native 8B.
+> On a deterministic 192-row VoiceBench sample (64/domain), it beat 8B on MMSU (+6.25 pts), but fell on BBH (−9.38) and IFEval strict (−46.87). Macro: 38.54% vs 55.21%.
 >
-> We are not promoting it as a general model.
+> We are not promoting it.
 
 **Attach:** `02_prospective_generalization.png`  
-**Why:** This is the key graph and the strongest evidence in the repository.
+**Why:** This is the key graph and the strongest quality evidence in this Ultravox campaign.
 
 ### 3/5 · Interpretation: what the failure means
 
-> 3/5 That failure is the finding.
+> 3/5 Prospective failure is the finding.
 >
-> OpenBookQA rewarded transferred knowledge, while instruction-following collapsed. A cache can preserve task evidence without preserving behavior across domains.
+> OpenBookQA rewarded transferred knowledge. In the updated candidate, instruction-following collapsed. Cache state can preserve task evidence without preserving behavior across domains.
 >
-> Benchmark diversity belongs in the research loop, not at the end.
+> Benchmark diversity belongs in the research loop.
 
 **Attach:** No image. Let the interpretation breathe. If every post needs an image, reuse `02_prospective_generalization.png`.
 
@@ -79,7 +81,8 @@
 ## Claim boundaries
 
 - Call the 71-example OpenBookQA result **historical**, **one-time**, or **benchmark-specific**. Those examples were later reused.
-- Call the MMSU/BBH/IFEval evaluation **prospective** and **locked**. It is the strongest quality evidence.
+- Call the MMSU/BBH/IFEval evaluation a **locked deterministic 192-row prospective sample**, with 64 examples per domain. It is not the full registered suite.
+- The historical co-resident path and the later locked mapper-plus-residual candidate are different configurations. Do not imply the exact historical configuration produced the prospective result.
 - Do not say the transfer generally improves quality, is production-ready, or beats native 8B latency.
 - The latency result uses one audio sample, one warmup, five measured repetitions, exactly 128 generated tokens, and excludes model loading.
 - The mapper precision comparison is development-only diagnostic evidence.
