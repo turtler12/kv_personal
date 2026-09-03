@@ -49,6 +49,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--spec-model")
     parser.add_argument("--spec-tokens", type=int, default=0)
     parser.add_argument(
+        "--prompt-lookup-max",
+        type=int,
+        default=5,
+        help="Maximum matching n-gram length when --spec-method=ngram.",
+    )
+    parser.add_argument(
         "--spec-tensor-parallel-size",
         type=int,
         help="Shard the draft model with this TP size via vLLM speculative_config.",
@@ -98,7 +104,12 @@ def build_parser() -> argparse.ArgumentParser:
 def validate_args(args: argparse.Namespace) -> None:
     if args.max_new_tokens <= 0 or args.warmups < 1 or args.repetitions < 1:
         raise ValueError("token count and repetitions must be positive; warmups >= 1")
-    if bool(args.spec_model) != (args.spec_tokens > 0):
+    if args.spec_method == "ngram":
+        if args.spec_model or args.spec_tokens <= 0:
+            raise ValueError("ngram speculation requires positive spec-tokens and no spec-model")
+        if args.prompt_lookup_max <= 0:
+            raise ValueError("prompt-lookup-max must be positive")
+    elif bool(args.spec_model) != (args.spec_tokens > 0):
         raise ValueError("spec-model and a positive spec-tokens value must be supplied together")
     if not args.spec_method:
         raise ValueError("spec-method must be non-empty")
@@ -211,7 +222,13 @@ def main(argv: list[str] | None = None) -> int:
 
         kv_transfer_config = build_kv_transfer_config(args, KVTransferConfig)
         kwargs["kv_transfer_config"] = kv_transfer_config
-    if args.spec_model:
+    if args.spec_method == "ngram":
+        kwargs["speculative_config"] = {
+            "method": "ngram",
+            "num_speculative_tokens": args.spec_tokens,
+            "prompt_lookup_max": args.prompt_lookup_max,
+        }
+    elif args.spec_model:
         if args.spec_tensor_parallel_size is None:
             kwargs.update(
                 {
@@ -294,6 +311,9 @@ def main(argv: list[str] | None = None) -> int:
         "spec_model": args.spec_model,
         "spec_method": args.spec_method if args.spec_model else None,
         "spec_tokens": args.spec_tokens,
+        "prompt_lookup_max": (
+            args.prompt_lookup_max if args.spec_method == "ngram" else None
+        ),
         "spec_tensor_parallel_size": args.spec_tensor_parallel_size,
         "tensor_parallel_size": args.tensor_parallel_size,
         "enforce_eager": args.enforce_eager,

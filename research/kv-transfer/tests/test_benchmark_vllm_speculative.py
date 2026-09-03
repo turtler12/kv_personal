@@ -95,6 +95,31 @@ def test_dflash_spec_method_is_accepted(tmp_path):
         )
 
 
+def test_ngram_speculation_uses_no_model(tmp_path):
+    parser = benchmark.build_parser()
+    args = parser.parse_args(
+        [
+            "--model",
+            "target",
+            "--spec-method",
+            "ngram",
+            "--spec-tokens",
+            "4",
+            "--prompt-lookup-max",
+            "6",
+            "--output",
+            str(tmp_path / "ngram.json"),
+        ]
+    )
+    benchmark.validate_args(args)
+    assert args.spec_model is None
+    assert args.prompt_lookup_max == 6
+
+    args.spec_model = "draft"
+    with pytest.raises(ValueError, match="no spec-model"):
+        benchmark.validate_args(args)
+
+
 def test_lmcache_defaults_preserve_existing_engine_configuration(tmp_path):
     args = benchmark.build_parser().parse_args(
         ["--model", "target", "--output", str(tmp_path / "result.json")]
