@@ -1,0 +1,86 @@
+# Two-H100 Larger-Model Latency Campaign
+
+**Started:** 2026-09-03 21:33 UTC  
+**Hardware:** 2 × NVIDIA H100 80GB HBM3 at `68.209.74.213`  
+**Goal:** materially reduce warm end-to-end latency for a model much larger than 32B. Combine large-model prefill, cross-model KV reuse, exact speculative decoding, DFlash where architecture-compatible, learned bridges, and other safe techniques.
+
+## Measurement rules
+
+1. Keep exact target-authoritative results separate from approximate transferred-cache results.
+2. Compare matched prompts, output lengths, model precision, GPU placement, warmups, and repetitions.
+3. Report TTFT, decode latency, total latency, decode TPS, proposal acceptance, exact token equality, and GPU memory.
+4. Use development prompts for iteration. Confirm the final candidate on disjoint prompts.
+5. Record failures and the next decision after every experiment.
+6. Do not promote a result measured while unrelated GPU workloads are active.
+7. Preserve and restore the existing live demo services after exclusive experiments.
+
+## Starting evidence
+
+### Same-target DFlash
+
+Qwen3-8B DFlash reached 2.154× geometric-mean speedup with exact greedy tokens in 12/12 runs. This is strong evidence for parallel block proposals when the DFlash checkpoint matches the verifier. No public DFlash checkpoint is available for the cached Llama-3.3-70B target, so direct DFlash-to-70B is not currently architecture-compatible.
+
+### Existing exact 32B speculation
+
+Qwen3-8B draft to Qwen3-32B-AWQ target reached 1.217× geometric mean with exact outputs in 12/12 runs. A DFlash/native cascade reached 1.251× geometric mean but was prompt-dependent.
+
+### Existing 70B prefill handoff
+
+The strongest measured large-model path is Ultravox 70B NF4 prefill to an 8B BF16 generator through a quantization-aware K=2 ridge KV mapper:
+
+| Path | Accuracy | TTFT | Decode TPS | Audio + 128 tokens |
+|---|---:|---:|---:|---:|
+| Native 8B | 69.0% | 44.2 ms | 63.82 | 2.035 s |
+| 70B prefill → mapped 8B | 81.7% | 229.9 ms | 59.64 | 2.380 s |
+| Native 70B NF4 | 90.1% | 169.6 ms | 14.63 | 8.853 s |
+
+The handoff is 3.72× faster than native 70B and retains 90.6% of its OpenBookQA accuracy. However, a later prospective suite showed poor generalization, especially on IFEval. It is an approximate quality/latency operating point, not an exact replacement.
+
+## Selected new direction
+
+Use the cached Ultravox/Llama-3.3-70B NF4 model as the authoritative verifier and the compatible Llama-3.1-8B model as a speculative drafter.
+
+Test two draft initializations:
+
+1. **Native 8B prefill:** both models read the audio independently, then 8B proposes and 70B verifies.
+2. **Mapped 70B→8B prefill:** run the expensive 70B prefill once, map its KV cache into the 8B drafter, then use the 8B model for exact target-authoritative speculation. This combines large-model prefill, bridge regression, and speculative decoding. The 70B model remains the only authority, so committed output can remain exact.
+
+Why this is the first choice:
+
+- The target is genuinely large at 70B.
+- Both backbones use the Llama tokenizer family.
+- Both models and the mapper already fit co-resident on the two H100s.
+- An 8B drafter is much cheaper than a 70B verifier.
+- Mapped initialization can remove duplicate 8B audio prefill and may improve draft agreement with the 70B state.
+- It does not require training a new 70B DFlash checkpoint before obtaining a useful result.
+
+## Live log
+
+### 2026-09-03 21:33–21:35 UTC: environment and contention audit
+
+- Confirmed SSH access and two H100 80GB GPUs.
+- GPU 0 had 49.2 GiB allocated and GPU 1 had 53.0 GiB allocated.
+- PID 690569 is the persistent Ultravox 70B/8B live comparison service on ports 8000. It occupies about 40.7 GiB on GPU 0 and 18.7 GiB on GPU 1.
+- PID 692112 is the persistent Qwen 4B/32B text comparison service on port 8010. It occupies about 8.5 GiB on GPU 0 and 34.3 GiB on GPU 1.
+- Both services passed `/healthz`.
+- Cached large models include Llama-3.3-70B, Ultravox-70B, Qwen3-32B variants, Qwen3-14B variants, and the Qwen3-8B DFlash checkpoint.
+- Remote runtimes are healthy: vLLM uses Torch 2.13.0+cu130 / Transformers 5.16.1; the bridge environment uses Torch 2.9.1+cu128 / Transformers 4.57.3.
+
+**Decision:** do not draw performance conclusions under this contention. Reuse the existing 70B/8B architecture and mapper, add an exact speculative benchmark, then temporarily stop and later restore both live services for uncontended paired measurements.
+
+## Experiment queue
+
+1. Implement CPU-tested 70B-authoritative speculative runner with native and mapped 8B draft initialization.
+2. Smoke proposal lengths 1, 2, 4, and 8 on one development audio prompt.
+3. Measure acceptance and phase costs. Drop widths whose verifier waste exceeds saved target calls.
+4. Add adaptive width or a native fallback only if fixed-width results show prompt heterogeneity.
+5. Test batched selected-layer P2P transfer if mapped initialization is competitive.
+6. Confirm the best exact method on multiple disjoint development prompts with repeated runs.
+7. If exact 8B speculation cannot beat native 70B, retain the existing approximate 70B→8B handoff as the latency winner and test a target-authoritative correction schedule that periodically reanchors the fast generator.
+8. Restore both live services and verify their health endpoints.
+
+### 2026-09-03 21:35 UTC: live-interface validation
+
+Sent four non-final development audio examples, indices 320–323, through the already-running public `/v1/compare` interface. All three real paths completed on every request. Native 70B TTFT was 235–246 ms; mapped 70B→8B TTFT was 262–271 ms; native 8B TTFT was 64–77 ms. Requests stopped naturally after only 2–3 tokens, so these are interface and integration observations, not decode-throughput evidence.
+
+**Decision:** the public path and both model stacks are healthy. Use a fixed-token offline runner for real decode measurements. Do not tune from these short EOS-terminated requests.
