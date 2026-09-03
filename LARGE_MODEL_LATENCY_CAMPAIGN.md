@@ -129,3 +129,9 @@ Downloaded the compatible `hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4` d
 Paired median speedup was **1.268×**. Geometric-mean speedup was **1.234×**. Median request latency fell from 1,898.3 to 1,498.6 ms. Median TTFT rose from 37.9 to 67.1 ms; long-prompt TTFT rose from 459.6 to 541.6 ms. This is a clear decode win but not a prefill win.
 
 **Decision:** sweep k=4, 6, and 8. Wider verification may improve target-call amortization, but only if 8B/70B agreement remains high. Keep k=2 as the first working exact large-model winner.
+
+### 2026-09-03 21:46–21:48 UTC: first confirmation attempt
+
+The first disjoint confirmation attempt completed all short-prompt native measurements, then failed closed before writing an artifact because the new long prompt exceeded the declared 4,096-token context window. This was an input construction error, not a model or decoding failure.
+
+**Decision:** shorten the long prompt from 2,319 to 1,319 words and rerun the complete native/speculative pair from scratch.
