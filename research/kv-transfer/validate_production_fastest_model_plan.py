@@ -26,7 +26,7 @@ def validate(plan: str) -> dict[str, Any]:
             value in plan
             for value in (
                 "## 0. Interpretation and assumptions",
-                "Wafer AI at `wafer.ai`",
+                "Wafer AI",
                 "does not mean pretrain a new foundation model",
                 "GPU type and quantity are unresolved inputs",
             )
@@ -34,28 +34,34 @@ def validate(plan: str) -> dict[str, Any]:
         "one_primary_model_is_selected": all(
             value in plan
             for value in (
-                "**Primary model:** `Qwen/Qwen3.6-35B-A3B-FP8`",
-                "Build the first production endpoint around **Qwen3.6-35B-A3B-FP8**",
+                "**Revised flagship:** `deepseek-ai/DeepSeek-V4-Flash-0731`",
+                "Build the flagship endpoint around **DeepSeek-V4-Flash-0731**",
             )
         ),
         "relevance_is_evidenced": all(
             value in plan
-            for value in ("4.56 million downloads", "Apache-2.0", "262K native context")
+            for value in (
+                "11.4 trillion tokens processed",
+                "4.43 million monthly downloads",
+                "29 providers",
+                "284B main-model parameters",
+                "MIT-licensed",
+            )
         ),
         "wafer_contract_is_quantified": all(
             value in plan
             for value in (
-                "430 tok/s",
-                ">= 452 tok/s",
-                "14,986 tok/s/node",
-                ">= 15,735 tok/s/node",
+                "151 tok/s p50",
+                "159 tok/s",
+                "0.89 s p50",
+                "0.85 s",
                 "methodology version 2.2.0",
             )
         ),
         "requested_technologies_are_planned": all(
             value in plan
             for value in (
-                "Qwen3.6-native DFlash",
+                "DeepSeek-V4-native DFlash",
                 "target-native speculative decoding",
                 "exact prefix caching and state transfer",
                 "prefill/decode disaggregation",
@@ -103,7 +109,7 @@ def validate(plan: str) -> dict[str, Any]:
         "wafer_performance_verified": False,
         "wafer_performance_blocker": (
             "GPU access and a public production endpoint have not yet been provided; "
-            "the plan correctly defers the E11/E12 outcome checks."
+            "the plan correctly defers the E12/E13 outcome checks."
         ),
     }
 

@@ -16,6 +16,6 @@
   "planning_requirements_satisfied": true,
   "schema_version": 1,
   "total": 9,
-  "wafer_performance_blocker": "GPU access and a public production endpoint have not yet been provided; the plan correctly defers the E11/E12 outcome checks.",
+  "wafer_performance_blocker": "GPU access and a public production endpoint have not yet been provided; the plan correctly defers the E12/E13 outcome checks.",
   "wafer_performance_verified": false
 }
