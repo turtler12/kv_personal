@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -10,6 +11,7 @@ from router.research.real_kv_transfer.ultravox_70b_target_speculative_benchmark 
     SOURCE_MODEL,
     ArmRecord,
     assert_exact_native_70b,
+    install_awq_transformers_compatibility,
     parse_args,
     summarize,
     validate_development_index,
@@ -81,6 +83,18 @@ def test_cli_allows_only_explicit_identical_shared_device(tmp_path: Path) -> Non
 
     with pytest.raises(SystemExit):
         parse_args([*common(tmp_path), "--allow-shared-device"])
+
+
+def test_autoawq_activation_alias_is_installed_and_preserved() -> None:
+    gelu = object()
+    activations = SimpleNamespace(GELUTanh=gelu)
+    install_awq_transformers_compatibility(activations)
+    assert activations.PytorchGELUTanh is gelu
+
+    existing = object()
+    activations.PytorchGELUTanh = existing
+    install_awq_transformers_compatibility(activations)
+    assert activations.PytorchGELUTanh is existing
 
 
 def test_hash_pin_is_fail_closed(tmp_path: Path) -> None:

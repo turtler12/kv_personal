@@ -211,6 +211,14 @@ def _timed(torch: Any, devices: Sequence[str], fn: Callable[[], Any]) -> tuple[A
     return value, (time.perf_counter() - started) * 1000.0
 
 
+def install_awq_transformers_compatibility(activations: Any | None = None) -> None:
+    """Restore the activation alias still imported by deprecated AutoAWQ."""
+    if activations is None:
+        import transformers.activations as activations
+    if not hasattr(activations, "PytorchGELUTanh"):
+        activations.PytorchGELUTanh = activations.GELUTanh
+
+
 def _record(
     *, repetition: int, arm: str, initialization: str | None, setup_ms: float,
     phases: dict[str, float], generation: Any, tokenizer: Any, native: Sequence[int],
@@ -232,6 +240,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     """Run all three arms. This is the only entry point that imports GPU packages."""
     import bitsandbytes
     import torch
+    install_awq_transformers_compatibility()
     from .artifacts import write_artifact_json
     from .cache_adapter import create_dynamic_cache, slice_cache
     from .mapper import load_mapper_artifact, pack_linear_mapper
