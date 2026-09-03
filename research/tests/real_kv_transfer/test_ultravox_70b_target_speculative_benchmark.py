@@ -31,6 +31,7 @@ def test_cli_pins_models_fixed_tokens_devices_and_schedule(tmp_path: Path) -> No
     assert args.target_model == SOURCE_MODEL
     assert args.draft_model == DRAFT_MODEL
     assert (args.target_device, args.draft_device) == ("cuda:0", "cuda:1")
+    assert not args.allow_shared_device
     assert args.max_new_tokens == 128
     assert (args.proposal_length, args.proposal_schedule) == (4, "constant")
 
@@ -68,6 +69,18 @@ def test_cli_rejects_invalid_resident_or_schedule_controls(
 ) -> None:
     with pytest.raises(SystemExit):
         parse_args([*common(tmp_path), *override])
+
+
+def test_cli_allows_only_explicit_identical_shared_device(tmp_path: Path) -> None:
+    shared = parse_args([
+        *common(tmp_path), "--target-device", "cuda:0", "--draft-device", "cuda:0",
+        "--allow-shared-device",
+    ])
+    assert shared.allow_shared_device
+    assert shared.target_device == shared.draft_device == "cuda:0"
+
+    with pytest.raises(SystemExit):
+        parse_args([*common(tmp_path), "--allow-shared-device"])
 
 
 def test_hash_pin_is_fail_closed(tmp_path: Path) -> None:

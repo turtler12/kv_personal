@@ -151,6 +151,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--draft-backbone-revision", default=DRAFT_BACKBONE_REVISION)
     parser.add_argument("--target-device", default="cuda:0")
     parser.add_argument("--draft-device", default="cuda:1")
+    parser.add_argument(
+        "--allow-shared-device",
+        action="store_true",
+        help="Explicitly allow target and draft to share one CUDA device.",
+    )
     parser.add_argument("--target-quantization", choices=("nf4", "int8"), default="nf4")
     parser.add_argument("--max-new-tokens", type=int, default=128)
     parser.add_argument("--proposal-length", type=int, default=4)
@@ -173,8 +178,16 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             validate_development_index(args.dataset_index, allow_final_split=args.allow_final_split)
         except ValueError as exc:
             parser.error(str(exc))
-    if (args.target_device, args.draft_device) != ("cuda:0", "cuda:1"):
-        parser.error("resident benchmark requires target cuda:0 and draft cuda:1")
+    devices = (args.target_device, args.draft_device)
+    if devices != ("cuda:0", "cuda:1") and not (
+        args.allow_shared_device and args.target_device == args.draft_device
+    ):
+        parser.error(
+            "resident benchmark requires target cuda:0 and draft cuda:1; "
+            "use --allow-shared-device only for explicit single-device fallback"
+        )
+    if args.allow_shared_device and args.target_device != args.draft_device:
+        parser.error("--allow-shared-device requires identical target and draft devices")
     if args.max_new_tokens <= 0 or args.proposal_length <= 0:
         parser.error("token counts must be positive")
     if not 0 < args.minimum_proposal_length <= args.proposal_length:
@@ -230,8 +243,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     )
     from .ultravox_speculative_greedy_benchmark import _default_prompt, _load_audio, _validate_decoder_geometry
 
-    if not torch.cuda.is_available() or torch.cuda.device_count() < 2:
-        raise RuntimeError("two visible CUDA GPUs are required")
+    required_devices = 1 if args.target_device == args.draft_device else 2
+    if not torch.cuda.is_available() or torch.cuda.device_count() < required_devices:
+        raise RuntimeError(f"{required_devices} visible CUDA GPU(s) are required")
     mapper_sha = validate_pinned_file(args.mapper, args.mapper_sha256, "mapper")
     residual_sha = (
         validate_pinned_file(args.residual, args.residual_sha256, "residual")
@@ -374,7 +388,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "residual_sha256": residual_sha, "residual_metadata": residual_metadata},
         "environment": {"python": platform.python_version(), "torch": torch.__version__,
             "cuda": torch.version.cuda, "bitsandbytes": bitsandbytes.__version__,
-            "gpus": [torch.cuda.get_device_name(i) for i in (0, 1)]},
+            "gpus": [torch.cuda.get_device_name(i) for i in range(required_devices)],
+            "shared_device": args.target_device == args.draft_device},
         "records": [asdict(x) for x in records], "summary": summarize(records),
         "integrity": {"all_speculative_exact_native_70b": all(
             x.exact_native_70b_match for x in records if x.arm != "native_70b_greedy")},
