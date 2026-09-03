@@ -209,15 +209,15 @@ The first CUDA-graph attempt at 94% GPU-memory utilization failed closed during 
 | FP8 target mode | Aggregate median | Generated TPS | Result |
 |---|---:|---:|---|
 | Eager | 4,590.5 ms | 27.88 | slower than BF16 |
-| Compiled and CUDA graph, 85% memory | **2,356.0 ms** | **54.33** | 1.605× faster than BF16 native |
+| Compiled and CUDA graph, 85% memory | **2,356.6 ms** | **54.32** | 1.605× faster than BF16 native |
 
-Short-prompt TTFT was 28–30 ms in the compiled arm. Long-prompt TTFT was 463 ms. The result shows that execution mode matters more than weight precision alone for this checkpoint.
+Short-prompt TTFT was 28–30 ms in the compiled arm. Long-prompt TTFT was 462 ms. The result shows that execution mode matters more than weight precision alone for this checkpoint.
 
 **Decision:** keep compiled FP8 at 85% utilization. Add the compatible AWQ 8B width-4 draft under the same execution mode and memory limit.
 
 ### 2026-09-03 23:00–23:16 UTC: Experiment 10, confirmed compiled FP8 plus AWQ 8B speculation
 
-The compiled FP8 target and AWQ INT4 8B draft fit together across the two H100s. A one-run screen improved every prompt and exactly matched the FP8 target. The full confirmation then used the four disjoint prompts, 128 forced tokens, one warmup, and three timed repetitions.
+The compiled FP8 target and AWQ INT4 8B draft fit together across the two H100s. A one-run screen improved every prompt and exactly matched the FP8 target. The full confirmation then used the four disjoint prompts, 128 forced tokens, one warmup, and three timed repetitions. Both target and draft used TP=2.
 
 | Prompt | FP8 native median | FP8 plus k=4 draft | Speedup | Exact across 3 runs |
 |---:|---:|---:|---:|---:|
@@ -226,17 +226,17 @@ The compiled FP8 target and AWQ INT4 8B draft fit together across the two H100s.
 | 2 | 2,358.2 ms | 1,601.0 ms | 1.473× | yes |
 | 3, long context | 2,820.9 ms | 1,904.1 ms | 1.481× | yes |
 
-The paired median speedup is **1.515×** and the geometric-mean speedup is **1.613×**. A 100,000-sample prompt bootstrap gives a 95% interval of **[1.477, 1.859]**. Aggregate median latency fell from 2,356.6 to 1,558.8 ms, or 54.32 to 82.11 generated tokens/s. All **12/12** speculative runs exactly matched native FP8, and both arms were internally deterministic.
+The aggregate median fell from **2,356.6 to 1,558.8 ms**. Paired median speedup was **1.515×** and geometric-mean speedup was **1.613×**. A seeded 100,000-sample prompt bootstrap gives a geometric-mean 95% interval of **[1.477, 1.859]**. Effective generated-token throughput rose from 54.32 to 82.11 tokens/s. All **12/12** speculative outputs exactly matched native FP8, and both arms were internally deterministic.
 
-Against the original confirmed BF16 native baseline, the final FP8 speculative arm is **2.426× faster end to end** for this 128-token workload. FP8 is a separate authoritative target. It did not reproduce all BF16 tokens, so the 2.426× number combines quantization and exact speculation rather than claiming BF16-equivalent output.
+Against the confirmed eager BF16 native baseline, the final FP8 speculative arm is **2.426× faster end to end** for this 128-token workload. FP8 is a separate authoritative target. It did not reproduce all BF16 tokens, so the 2.426× number combines quantization and exact speculation rather than claiming BF16-equivalent output.
 
 TTFT still increased with the draft. Short-prompt medians rose from 28–30 ms to 48–50 ms. Long-prompt TTFT rose from 462 to 561 ms. This remains a decode and total-latency win, not a TTFT win.
 
-**Decision:** this is the strongest production-style candidate. Screen target-only prompt lookup because it avoids loading and prefilling the draft. Keep the result only if it beats compiled native FP8 on matched prompts.
+**Decision:** this is the strongest production-style candidate. Keep BF16 plus width-4 drafting as the quality-preserving BF16 option. Screen mapped-prefill, prompt lookup, draft placement, and nearby proposal widths before stopping.
 
 ### 2026-09-03 22:46–23:14 UTC: Experiment 11, mapped 70B-prefill to 8B draft
 
-The corrected custom Ultravox runner completed after the expensive NF4 preparation. It ran one real OpenBookQA audio sample for 32 forced tokens. The target and draft shared one H100 because the other H100 was occupied when loading began. All speculative tokens exactly matched native 70B.
+The corrected custom Ultravox runner completed after approximately 24 minutes of NF4 CPU packing and subsequent checkpoint loading. It ran one real OpenBookQA audio sample for 32 forced tokens. The target and draft shared one H100 because the other H100 was occupied when loading began. The 70B target remained authoritative, and both speculative arms exactly reproduced the native token sequence.
 
 | Arm | TTFT | Total latency | Decode TPS | Draft acceptance |
 |---|---:|---:|---:|---:|
@@ -244,6 +244,29 @@ The corrected custom Ultravox runner completed after the expensive NF4 preparati
 | Native 8B audio prefill plus exact speculation | 473.7 ms | 3,011.6 ms | 11.72 | 46.2% |
 | Mapped 70B cache to 8B plus exact speculation | **433.3 ms** | 2,743.8 ms | 12.89 | **52.1%** |
 
-The learned KV bridge reduced TTFT by 30.7% relative to native NF4 70B. It also made the speculative path 8.9% faster than repeating native audio prefill in the 8B draft. However, the custom sequential Python verifier and low draft agreement made total latency 38.0% slower than native NF4 70B.
+The bridge helped the speculative path. It improved acceptance, removed duplicate 8B audio prefill, reduced TTFT by 40.4 ms, and reduced total latency by 8.9% relative to native 8B draft initialization. It still lost to native 70B by 38% total latency because the unoptimized Transformers proposal, rollback, and verification loop cost more than the target calls it saved.
 
-**Decision:** retain mapped prefill as evidence that bridge initialization can improve TTFT and draft acceptance. Do not promote it for total latency. The optimized vLLM FP8 plus AWQ draft path is much faster and has repeated evidence. A fused verifier would be required before revisiting this custom path.
+**Decision:** retain mapped prefill as evidence that bridge initialization can improve TTFT and draft agreement. Do not promote it for total latency. The next useful version would fuse mapped initialization into the optimized serving engine. Static bridge cosine alone is not a promotion criterion. End-to-end exact latency is.
+
+### 2026-09-03 23:16–23:20 UTC: Experiment 12, prompt lookup and asymmetric draft placement
+
+Compiled FP8 target-only n-gram speculation at width 4 preserved exact FP8 tokens but lost overall. Aggregate median latency increased from 2,356.6 to **2,643.4 ms**. The paired geometric-mean speedup was 0.943×. It regressed all three short prompts to 0.832–0.926×, while the repetitive long prompt improved 1.196×. TTFT stayed approximately unchanged because no draft model was loaded or prefetched.
+
+An asymmetric placement attempt then tried to put the AWQ 8B drafter on one H100 while keeping the FP8 70B target tensor-parallel across both. vLLM 0.28 rejected the topology before loading weights because its current draft-model backend requires `draft_tensor_parallel_size == tensor_parallel_size`. No timing was recorded.
+
+**Decision:** prompt lookup is useful only for repetitive workloads, not as the default. Do not patch the serving engine just to force an unsupported distributed topology. Retain TP=2 for both models and screen proposal widths 2 and 6 under the working compiled configuration.
+
+### 2026-09-03 23:19–23:25 UTC: Experiment 13, compiled FP8 width sweep
+
+Widths 2, 3, 4, and 6 were screened against the same compiled FP8 native run. Each cell uses one timed run per disjoint prompt after a warmup. All 16 speculative outputs exactly matched native FP8.
+
+| Draft width | Aggregate median | Paired median speedup | Geometric-mean speedup | Exact prompts |
+|---:|---:|---:|---:|---:|
+| 2 | **1,535.9 ms** | **1.538×** | 1.542× | 4/4 |
+| 3 | 1,782.3 ms | 1.390× | 1.408× | 4/4 |
+| 4 | 1,553.7 ms | 1.520× | **1.619×** | 4/4 |
+| 6 | 1,759.6 ms | 1.415× | 1.491× | 4/4 |
+
+Width 2 had an 18 ms lower aggregate median in this small screen, but width 4 had the best paired geometric mean and the best result on three of four matched prompts relative to width 2. Width 4 also has the stronger three-repetition confirmation: 1.613× geometric mean with exact output in 12/12 runs. Widths 3 and 6 clearly lost.
+
+**Decision:** keep width 4 as the default winner. Offer width 2 as a lower-variance fallback for workloads where one poor-acceptance prompt dominates. Stop widening the block because both BF16 and FP8 sweeps show verifier waste after width 4.
