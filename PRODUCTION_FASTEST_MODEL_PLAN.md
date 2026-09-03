@@ -6,6 +6,19 @@
 **Freshness lane:** `Qwen/Qwen3.8-27B-FP8` after the primary speed claim
 **Primary competitor:** Wafer's public Qwen3.6-35B-A3B endpoint and published 8x MI355X ATOM result
 
+## 0. Interpretation and assumptions
+
+The original request left several terms implicit. This plan uses the following interpretations and keeps them visible so they can be changed without silently changing the goal:
+
+1. **“KB Cache repository” means this `kv_cache` repository.** The match is based on its DFlash, speculative-decoding, KV-transfer, LMCache, and production-comparison work. No separate repository named literally `KB Cache` was present in the requested parent folder.
+2. **“Wafer” means Wafer AI at `wafer.ai`.** Its official Qwen3.6 and GLM inference posts match the request's inference-competition context.
+3. **“Make the fastest model” means build the fastest production inference endpoint for an existing commercially useful open-weight model.** It does not mean pretrain a new foundation model. The technologies named in the request are inference techniques, and the request asks for production.
+4. **“Beat Wafer” means an apples-to-apples same-model result first, followed by an ordinary public-endpoint result from an independent evaluator.** It does not mean using more expensive hardware, a smaller model, a hidden quantization, or a cache-only workload and calling that an unconditional victory.
+5. **“Relevant” means demonstrated adoption plus current task quality and a commercially usable license.** The primary evidence is monthly Hugging Face usage, ecosystem artifacts, Apache-2.0 licensing, and agentic/coding capability.
+6. **The GPU type and quantity are unresolved inputs.** The plan specifies the preferred allocation and a limited two-H100 fallback, but no hardware-dependent speed result is claimed before access is provided.
+
+The model recommendation and implementation order remain valid under these interpretations. If the intended competitor was not Wafer AI, or if “model” meant training a new base model, the selection and benchmark contract must be reopened before GPU execution.
+
 ## 1. Decision
 
 Build the first production endpoint around **Qwen3.6-35B-A3B-FP8**.
@@ -404,3 +417,18 @@ Accessed 2026-09-03:
 3. Qwen, [`Qwen/Qwen3.8-27B`](https://huggingface.co/Qwen/Qwen3.8-27B). Source of the freshness-lane architecture, MTP, license, adoption, and quality facts.
 4. Artificial Analysis, [performance benchmarking methodology](https://artificialanalysis.ai/methodology/performance-benchmarking). External benchmark contract referenced by Wafer.
 5. Repository evidence: `DFLASH_KV_CAMPAIGN.md`, `LARGE_MODEL_LATENCY_CAMPAIGN.md`, `OUTPUTS.md`, and `results/kv-transfer-speculative-20260830/high-tps-b2/final-report/RESULTS.md`.
+
+## 14. Requirement traceability and present evidence state
+
+| User requirement | Concrete plan evidence | Validation state |
+|---|---|---|
+| Work in the KB Cache repository | This file is stored and committed at the root of `kv_cache`; Section 0 records the repository-name interpretation. | satisfied for planning |
+| Recommend one model | Section 1 selects `Qwen3.6-35B-A3B-FP8` and explains why Qwen3-8B and Qwen3.8-27B are not the first launch. | satisfied |
+| Keep the model relevant | Section 1 cites 4.56M monthly downloads, Apache-2.0, ecosystem support, multimodality, 262K context, and coding/tool quality. | source-validated |
+| Use DF, speculative decoding, KV transfer, and related technology | Sections 4–6 specify MTP, target-native DFlash, exact prefix caching, same-model state transfer, P/D disaggregation, topology search, and kernels with promotion gates. | implementation planned, not yet executed |
+| Make it production-ready | Section 8 specifies gateway, streaming, tenancy, security, admission control, observability, autoscaling, rollback, billing, and reliability tests. | implementation planned, not yet executed |
+| Beat Wafer | Section 2 separates a same-node reproduction from independent Artificial Analysis and freezes 452 tok/s and 15,735 tok/s/node promotion targets. | target is concrete; victory is GPU-blocked and unproven |
+| Be very specific | Sections 5–12 provide an ordered optimization ladder, twelve experiment arms, quality gates, stop rules, deliverables, a five-week schedule, and an exact GPU request. | satisfied for planning |
+| Plan only for now | The status says planning only; no GPU workload or deployment was started. | satisfied |
+
+`research/kv-transfer/validate_production_fastest_model_plan.py` performs the executable requirement check and writes a machine-readable result. Passing that validator proves the planning artifact covers the request. It does **not** prove that the future system beats Wafer. Only E11 plus E12 on supplied GPUs and the ordinary public endpoint can close that performance outcome.
