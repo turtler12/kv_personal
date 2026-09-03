@@ -182,7 +182,9 @@ Added an explicit single-device fallback to the custom Ultravox 70B-authoritativ
 
 The first GPU attempt correctly exposed the missing AutoAWQ alias. The fixed retry spent about five minutes preparing the 70B NF4 wrapper on CPU, then its SSH execution session ended before model residency or an artifact. The process did not survive, and the log contained no model or decoding exception. No performance claim is drawn.
 
-**Decision:** do not prioritize the one-GPU degraded path over the now-confirmed production vLLM winner. Retry the normal two-GPU mapped/native draft runner only after the exact prompt-lookup arm and only if the H100 lease remains uncontended.
+A keepalive retry showed the real loading cost and next integration boundary. Dynamic NF4 preparation used one CPU core for about 24 minutes and grew to roughly 146 GiB host RSS before placing 37.2 GiB on the H100. It then failed during Transformers allocator warmup because a bitsandbytes checkpoint metadata key, `*.weight.absmax`, is not represented as a model parameter. This is a known optional-warmup mismatch, not a missing weight. The runner now installs the repository's narrow compatibility behavior: ignore only that exact auxiliary-key error and re-raise every other missing-parameter error. Thirteen focused tests pass.
+
+**Decision:** do not repeat another 24-minute single-device load while the GPUs are shared. Retry the normal two-GPU mapped/native draft runner only after the faster FP8 and prompt-lookup arms, and only if the H100 lease remains uncontended.
 
 ### 2026-09-03 22:07–22:08 UTC: Experiment 7, prompt-lookup launch
 
