@@ -432,3 +432,5 @@ Accessed 2026-09-03:
 | Plan only for now | The status says planning only; no GPU workload or deployment was started. | satisfied |
 
 `research/kv-transfer/validate_production_fastest_model_plan.py` performs the executable requirement check and writes a machine-readable result. Passing that validator proves the planning artifact covers the request. It does **not** prove that the future system beats Wafer. Only E11 plus E12 on supplied GPUs and the ordinary public endpoint can close that performance outcome.
+
+`research/kv-transfer/validate_production_fastest_model_integrations.py` exercises the complete planning workflow through its public boundaries: repository tracking, the validator CLI from outside the repository, accepted and rejected plan inputs, output-file serialization, Hugging Face model APIs, Wafer's official benchmark page, and Artificial Analysis methodology. Its retained result is `results/production-fastest-model-integration-validation.json`.

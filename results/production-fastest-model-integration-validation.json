@@ -1,0 +1,62 @@
+{
+  "checked_at": "2026-09-03T21:56:20.605150+00:00",
+  "failed": [],
+  "groups": {
+    "external_public_interfaces": {
+      "aa_integrity_contract_is_live": true,
+      "aa_measurement_contract_is_live": true,
+      "aa_workload_contract_is_live": true,
+      "qwen36_apache_license": true,
+      "qwen36_is_public_and_ungated": true,
+      "qwen36_public_model_identity": true,
+      "qwen36_relevance_floor": true,
+      "qwen36_runtime_metadata": true,
+      "qwen38_apache_and_relevant": true,
+      "qwen38_public_backup_identity": true,
+      "wafer_aggregate_target_is_live": true,
+      "wafer_model_and_hardware_match": true,
+      "wafer_optimization_baseline_is_live": true,
+      "wafer_single_stream_target_is_live": true
+    },
+    "repository": {
+      "plan_exists_at_repository_root": true,
+      "plan_has_commit_history": true,
+      "plan_validators_and_evidence_are_tracked": true,
+      "repository_is_git_worktree": true
+    },
+    "validator_cli": {
+      "cli_default_plan_resolution_works": true,
+      "cli_help_is_available": true,
+      "cli_rejection_identifies_all_checks": true,
+      "cli_rejects_incomplete_plan": true,
+      "cli_succeeds_outside_repository": true,
+      "cli_writes_equivalent_json_output": true
+    }
+  },
+  "integration_acceptance_satisfied": true,
+  "observations": {
+    "qwen36": {
+      "downloads": 4565289,
+      "license": "apache-2.0",
+      "model_type": "qwen3_5_moe",
+      "revision": "995ad96eacd98c81ed38be0c5b274b04031597b0"
+    },
+    "qwen38": {
+      "downloads": 5254882,
+      "license": "apache-2.0",
+      "model_type": "qwen3_5",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+    },
+    "sources": [
+      "https://huggingface.co/api/models/Qwen/Qwen3.6-35B-A3B",
+      "https://huggingface.co/api/models/Qwen/Qwen3.8-27B",
+      "https://www.wafer.ai/blog/qwen36-mi355x",
+      "https://artificialanalysis.ai/methodology/performance-benchmarking"
+    ]
+  },
+  "passed": 24,
+  "schema_version": 1,
+  "total": 24,
+  "wafer_performance_blocker": "The public evidence and planning workflow are validated, but no supplied GPU deployment or public endpoint exists yet for E11/E12.",
+  "wafer_performance_verified": false
+}
