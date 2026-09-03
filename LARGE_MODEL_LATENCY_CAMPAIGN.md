@@ -90,3 +90,19 @@ Sent four non-final development audio examples, indices 320–323, through the a
 Captured the exact commands, working directories, logs, and health state for both live services. Sent SIGTERM to only the two recorded service processes and their detached parent shells. Both GPUs returned to 1 MiB allocated. The services will be restarted with their original commands after the exclusive benchmark wave.
 
 **Experiment 1:** load the cached BF16 Llama-3.3-70B backbone under vLLM tensor parallelism across both H100s. Measure an uncontended native baseline on four retained prompts, including a long-context prompt. This first establishes whether the production-style 70B target fits before adding an 8B draft.
+
+### 2026-09-03 21:37–21:38 UTC: Experiment 1, native BF16 70B vLLM baseline
+
+The full cached Llama-3.3-70B BF16 model loaded successfully with tensor parallel size 2 across the two H100s. Four prompts each generated exactly 64 tokens. One prompt is approximately 3,860 tokens; the other three are short.
+
+| Metric | Result |
+|---|---:|
+| Median request latency | 1,898.3 ms |
+| Short-prompt latencies | 1,895.4–1,899.9 ms |
+| Long-prompt latency | 2,368.5 ms |
+| Median TTFT | 37.9 ms |
+| Long-prompt TTFT | 459.6 ms |
+
+This is a clean, production-style, truly large 70B baseline. The long-context TTFT is the main prefill target.
+
+**Decision:** immediately test exact Llama-3.1-8B draft speculation at k=2. If it fits and wins, sweep k. If BF16 co-residency is too tight, fall back to the already-working 70B NF4 plus mapped-8B custom runner.
