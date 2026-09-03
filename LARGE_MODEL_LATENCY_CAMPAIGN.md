@@ -256,6 +256,21 @@ An asymmetric placement attempt then tried to put the AWQ 8B drafter on one H100
 
 **Decision:** prompt lookup is useful only for repetitive workloads, not as the default. Do not patch the serving engine just to force an unsupported distributed topology. Retain TP=2 for both models and screen proposal widths 2 and 6 under the working compiled configuration.
 
+### 2026-09-03 23:19–23:26 UTC: Experiment 13, compiled proposal-width frontier
+
+Screened widths 2, 3, 4, and 6 with the compiled FP8 target and the same four prompts. Each arm used one timed run after one warmup. All 16 outputs exactly matched native FP8.
+
+| Width | Aggregate median | Speedup vs native FP8 | Paired geometric-mean speedup |
+|---:|---:|---:|---:|
+| 2 | **1,535.9 ms** | **1.534×** | 1.542× |
+| 3 | 1,782.3 ms | 1.322× | 1.408× |
+| 4 | 1,553.7 ms | 1.517× | **1.619×** |
+| 6 | 1,759.6 ms | 1.339× | 1.491× |
+
+Width 2 and width 4 are within 1.2% by the single-run aggregate median. Width 4 is much better on the strongest-acceptance prompt and has the larger paired geometric mean. Widths 3 and 6 clearly lose. A planned repeated width-2 comparison was stopped before measurement when the preserved residual-training sweep resumed on GPU 0. This prevented a contaminated latency claim.
+
+**Decision:** retain width 4 because it has repeated 12-run evidence, the strongest prompt-balanced speedup, and no meaningful screen-level aggregate disadvantage. Do not spend another exclusive GPU window resolving a 1.2% single-run difference while shared research work is queued. The next systems step is to productionize the confirmed compiled FP8 plus AWQ-8B k=4 stack and route very short expected responses to native FP8 to avoid the draft TTFT penalty.
+
 ### 2026-09-03 23:19–23:25 UTC: Experiment 13, compiled FP8 width sweep
 
 Widths 2, 3, 4, and 6 were screened against the same compiled FP8 native run. Each cell uses one timed run per disjoint prompt after a warmup. All 16 speculative outputs exactly matched native FP8.
