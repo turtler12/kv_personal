@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "comparison": "compiled FP8 native vs compiled FP8 plus AWQ 8B k4 draft",
+  "configuration": {
+    "prompts": 4,
+    "repetitions": 3,
+    "forced_tokens": 128,
+    "warmups": 1,
+    "tensor_parallel_size": 2,
+    "enforce_eager": false,
+    "gpu_memory_utilization": 0.85
+  },
+  "per_prompt": [
+    {
+      "prompt_index": 0,
+      "native_median_ms": 2353.957621031441,
+      "speculative_median_ms": 1519.8357220506296,
+      "speedup": 1.548823722774049,
+      "native_ttft_median_ms": 27.889864053577185,
+      "speculative_ttft_median_ms": 47.73571400437504,
+      "exact_runs": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "prompt_index": 1,
+      "native_median_ms": 2354.5891200192273,
+      "speculative_median_ms": 1174.4261709973216,
+      "speedup": 2.0048847498176174,
+      "native_ttft_median_ms": 28.01236999221146,
+      "speculative_ttft_median_ms": 49.25793595612049,
+      "exact_runs": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "prompt_index": 2,
+      "native_median_ms": 2358.226842014119,
+      "speculative_median_ms": 1600.990829989314,
+      "speedup": 1.4729796060292608,
+      "native_ttft_median_ms": 30.321639962494373,
+      "speculative_ttft_median_ms": 50.207257037982345,
+      "exact_runs": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "prompt_index": 3,
+      "native_median_ms": 2820.887665031478,
+      "speculative_median_ms": 1904.1193359298632,
+      "speedup": 1.481465794607835,
+      "native_ttft_median_ms": 461.9192508980632,
+      "speculative_ttft_median_ms": 561.4323189947754,
+      "exact_runs": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "aggregate": {
+    "native_median_ms": 2356.569399998989,
+    "speculative_median_ms": 1558.84661199525,
+    "aggregate_median_speedup": 1.511739116514287,
+    "paired_median_speedup": 1.515144758690942,
+    "paired_geometric_mean_speedup": 1.6134107329923912,
+    "prompt_bootstrap_95_percent": [
+      1.4772166064891346,
+      1.8588312558245377
+    ],
+    "native_generated_tokens_per_second": 54.31624462239682,
+    "speculative_generated_tokens_per_second": 82.11199165783607,
+    "all_12_speculative_runs_exact_to_fp8_native": true,
+    "fp8_native_internal_determinism": true,
+    "fp8_speculative_internal_determinism": true
+  },
+  "precision_boundary": {
+    "fp8_is_separate_authoritative_target": true,
+    "bf16_vs_fp8_first_run_common_prefix_tokens": [
+      15,
+      128,
+      1,
+      3
+    ],
+    "all_outputs_exact_to_bf16": false
+  },
+  "comparison_to_confirmed_bf16_native": {
+    "bf16_native_aggregate_median_ms": 3781.262039032299,
+    "fp8_speculative_aggregate_median_ms": 1558.84661199525,
+    "end_to_end_speedup": 2.4256793516024406
+  }
+}

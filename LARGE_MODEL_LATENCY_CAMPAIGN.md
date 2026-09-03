@@ -199,3 +199,51 @@ Downloaded the ungated `RedHatAI/Llama-3.3-70B-Instruct-FP8-dynamic` checkpoint 
 The FP8 target, BF16 target, and AWQ 8B draft all expose 128,256 tokens. Their complete token-to-ID vocabulary maps are identical. Direct encoding checks also matched for plain English, Unicode, Japanese, and Llama chat-control tokens. The different `tokenizer.json` file hashes are metadata/serialization differences, not vocabulary incompatibility.
 
 **Decision:** once the H100s are uncontended, benchmark native FP8 70B and FP8 70B plus the width-4 AWQ draft. Treat the FP8 model as its own authoritative target. Report token agreement with BF16 separately as a quantization-quality diagnostic, not as the speculative exactness contract.
+
+### 2026-09-03 22:45–23:00 UTC: Experiment 9, FP8 execution-mode screen
+
+The first eager FP8 target run was slower than the BF16 target. Its aggregate median was 4,590.5 ms for 128 tokens, versus 3,781.3 ms for confirmed eager BF16. Dynamic FP8 reduces memory, but eager dequantization overhead erased that benefit.
+
+The first CUDA-graph attempt at 94% GPU-memory utilization failed closed during sampler allocation. Each H100 was already near 78.7 GiB and the sampler needed another 502 MiB. Retrying with expandable CUDA segments and 85% utilization succeeded.
+
+| FP8 target mode | Aggregate median | Generated TPS | Result |
+|---|---:|---:|---|
+| Eager | 4,590.5 ms | 27.88 | slower than BF16 |
+| Compiled and CUDA graph, 85% memory | **2,356.0 ms** | **54.33** | 1.605× faster than BF16 native |
+
+Short-prompt TTFT was 28–30 ms in the compiled arm. Long-prompt TTFT was 463 ms. The result shows that execution mode matters more than weight precision alone for this checkpoint.
+
+**Decision:** keep compiled FP8 at 85% utilization. Add the compatible AWQ 8B width-4 draft under the same execution mode and memory limit.
+
+### 2026-09-03 23:00–23:16 UTC: Experiment 10, confirmed compiled FP8 plus AWQ 8B speculation
+
+The compiled FP8 target and AWQ INT4 8B draft fit together across the two H100s. A one-run screen improved every prompt and exactly matched the FP8 target. The full confirmation then used the four disjoint prompts, 128 forced tokens, one warmup, and three timed repetitions.
+
+| Prompt | FP8 native median | FP8 plus k=4 draft | Speedup | Exact across 3 runs |
+|---:|---:|---:|---:|---:|
+| 0 | 2,354.0 ms | 1,519.8 ms | 1.549× | yes |
+| 1 | 2,354.6 ms | 1,174.4 ms | **2.005×** | yes |
+| 2 | 2,358.2 ms | 1,601.0 ms | 1.473× | yes |
+| 3, long context | 2,820.9 ms | 1,904.1 ms | 1.481× | yes |
+
+The paired median speedup is **1.515×** and the geometric-mean speedup is **1.613×**. A 100,000-sample prompt bootstrap gives a 95% interval of **[1.477, 1.859]**. Aggregate median latency fell from 2,356.6 to 1,558.8 ms, or 54.32 to 82.11 generated tokens/s. All **12/12** speculative runs exactly matched native FP8, and both arms were internally deterministic.
+
+Against the original confirmed BF16 native baseline, the final FP8 speculative arm is **2.426× faster end to end** for this 128-token workload. FP8 is a separate authoritative target. It did not reproduce all BF16 tokens, so the 2.426× number combines quantization and exact speculation rather than claiming BF16-equivalent output.
+
+TTFT still increased with the draft. Short-prompt medians rose from 28–30 ms to 48–50 ms. Long-prompt TTFT rose from 462 to 561 ms. This remains a decode and total-latency win, not a TTFT win.
+
+**Decision:** this is the strongest production-style candidate. Screen target-only prompt lookup because it avoids loading and prefilling the draft. Keep the result only if it beats compiled native FP8 on matched prompts.
+
+### 2026-09-03 22:46–23:14 UTC: Experiment 11, mapped 70B-prefill to 8B draft
+
+The corrected custom Ultravox runner completed after the expensive NF4 preparation. It ran one real OpenBookQA audio sample for 32 forced tokens. The target and draft shared one H100 because the other H100 was occupied when loading began. All speculative tokens exactly matched native 70B.
+
+| Arm | TTFT | Total latency | Decode TPS | Draft acceptance |
+|---|---:|---:|---:|---:|
+| Native NF4 70B | 625.2 ms | **1,988.9 ms** | **23.47** | n/a |
+| Native 8B audio prefill plus exact speculation | 473.7 ms | 3,011.6 ms | 11.72 | 46.2% |
+| Mapped 70B cache to 8B plus exact speculation | **433.3 ms** | 2,743.8 ms | 12.89 | **52.1%** |
+
+The learned KV bridge reduced TTFT by 30.7% relative to native NF4 70B. It also made the speculative path 8.9% faster than repeating native audio prefill in the 8B draft. However, the custom sequential Python verifier and low draft agreement made total latency 38.0% slower than native NF4 70B.
+
+**Decision:** retain mapped prefill as evidence that bridge initialization can improve TTFT and draft acceptance. Do not promote it for total latency. The optimized vLLM FP8 plus AWQ draft path is much faster and has repeated evidence. A fused verifier would be required before revisiting this custom path.
