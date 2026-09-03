@@ -211,12 +211,31 @@ def _timed(torch: Any, devices: Sequence[str], fn: Callable[[], Any]) -> tuple[A
     return value, (time.perf_counter() - started) * 1000.0
 
 
-def install_awq_transformers_compatibility(activations: Any | None = None) -> None:
-    """Restore the activation alias still imported by deprecated AutoAWQ."""
+def install_awq_transformers_compatibility(
+    activations: Any | None = None, modeling_utils: Any | None = None
+) -> None:
+    """Install the two narrow compatibility fixes required by the pinned runtime."""
     if activations is None:
         import transformers.activations as activations
+    if modeling_utils is None:
+        import transformers.modeling_utils as modeling_utils
     if not hasattr(activations, "PytorchGELUTanh"):
         activations.PytorchGELUTanh = activations.GELUTanh
+
+    warmup = modeling_utils.caching_allocator_warmup
+    if getattr(warmup, "_ultravox_absmax_compat", False):
+        return
+
+    def compatible_warmup(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return warmup(*args, **kwargs)
+        except AttributeError as exc:
+            if ".weight.absmax not found in model" not in str(exc):
+                raise
+            return None
+
+    compatible_warmup._ultravox_absmax_compat = True  # type: ignore[attr-defined]
+    modeling_utils.caching_allocator_warmup = compatible_warmup
 
 
 def _record(

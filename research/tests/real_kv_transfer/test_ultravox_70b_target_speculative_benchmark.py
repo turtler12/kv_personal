@@ -88,13 +88,34 @@ def test_cli_allows_only_explicit_identical_shared_device(tmp_path: Path) -> Non
 def test_autoawq_activation_alias_is_installed_and_preserved() -> None:
     gelu = object()
     activations = SimpleNamespace(GELUTanh=gelu)
-    install_awq_transformers_compatibility(activations)
+    modeling = SimpleNamespace(caching_allocator_warmup=lambda: "ok")
+    install_awq_transformers_compatibility(activations, modeling)
     assert activations.PytorchGELUTanh is gelu
+    assert modeling.caching_allocator_warmup() == "ok"
 
     existing = object()
     activations.PytorchGELUTanh = existing
-    install_awq_transformers_compatibility(activations)
+    install_awq_transformers_compatibility(activations, modeling)
     assert activations.PytorchGELUTanh is existing
+
+
+def test_allocator_compatibility_ignores_only_known_absmax_key() -> None:
+    activations = SimpleNamespace(GELUTanh=object())
+
+    def known_failure() -> None:
+        raise AttributeError("Parameter layer.weight.absmax not found in model")
+
+    modeling = SimpleNamespace(caching_allocator_warmup=known_failure)
+    install_awq_transformers_compatibility(activations, modeling)
+    assert modeling.caching_allocator_warmup() is None
+
+    def unknown_failure() -> None:
+        raise AttributeError("different missing parameter")
+
+    modeling = SimpleNamespace(caching_allocator_warmup=unknown_failure)
+    install_awq_transformers_compatibility(activations, modeling)
+    with pytest.raises(AttributeError, match="different missing"):
+        modeling.caching_allocator_warmup()
 
 
 def test_hash_pin_is_fail_closed(tmp_path: Path) -> None:
