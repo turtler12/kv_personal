@@ -39,7 +39,7 @@
   </header>
 
   <article>
-    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@OneTriangleAI</span></strong></div>
+    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@your_handle</span></strong></div>
     <p class="copy">1/5 We built a co-resident 70B→8B audio KV-cache path. On one 71-example benchmark, it looked like a breakthrough: +12.7 accuracy points over 8B, with 2.38s vs 8.85s for audio + exactly 128 tokens.
 
 Then we ran a prospective test.</p>
@@ -47,7 +47,7 @@ Then we ran a prospective test.</p>
   </article>
 
   <article>
-    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@OneTriangleAI</span></strong></div>
+    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@your_handle</span></strong></div>
     <p class="copy">2/5 A subsequent locked candidate did not generalize.
 
 On a deterministic 192-row VoiceBench sample (64/domain), it beat 8B on MMSU (+6.25 pts), but fell on BBH (−9.38) and IFEval strict (−46.87). Macro: 38.54% vs 55.21%.
@@ -57,7 +57,7 @@ We are not promoting it.</p>
   </article>
 
   <article>
-    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@OneTriangleAI</span></strong></div>
+    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@your_handle</span></strong></div>
     <p class="copy">3/5 Prospective failure is the finding.
 
 OpenBookQA rewarded transferred knowledge. In the updated candidate, instruction-following collapsed. Cache state can preserve task evidence without preserving behavior across domains.
@@ -67,7 +67,7 @@ Benchmark diversity belongs in the research loop.</p>
   </article>
 
   <article>
-    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@OneTriangleAI</span></strong></div>
+    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@your_handle</span></strong></div>
     <p class="copy">4/5 The systems result still showed where latency went: 70B audio prefill was 179.7ms, or 78% of the 229.9ms time to first token.
 
 Cache transfer took 5.2ms. Mapping took 22.9ms.
@@ -77,7 +77,7 @@ The next speedup has to attack the teacher, not the wire.</p>
   </article>
 
   <article>
-    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@OneTriangleAI</span></strong></div>
+    <div class="author"><div class="avatar">O</div><strong>OneTriangle <span class="handle">@your_handle</span></strong></div>
     <p class="copy">5/5 Another lesson: cache adapters are precision-specific.
 
 Applying a BF16-trained mapper to NF4 caches cut dev accuracy to 46.9%. Refitting on NF4 caches restored 87.5%.

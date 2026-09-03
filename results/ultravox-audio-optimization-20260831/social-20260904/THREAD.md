@@ -88,6 +88,13 @@
 - The mapper precision comparison is development-only diagnostic evidence.
 - The cleanest public takeaway is not “KV transfer works.” It is: **systems gains can survive while behavioral generalization fails, so both must be gated independently.**
 
+## Final X checklist
+
+- Replace the `@your_handle` placeholder in `preview.html` only if the preview will be shared. It is not part of the post copy.
+- All five messages fit X's typical 280-character post limit without requiring a Premium long post.
+- Paste the supplied description into each image's **+ALT** field before posting. All four are below X's 1,000-character image-description limit and summarize the chart's trend and key values.
+- Official boundary references checked September 3, 2026: [X post types](https://help.x.com/en/using-x/types-of-posts) and [X image descriptions](https://help.x.com/en/using-x/add-image-descriptions).
+
 ## Rebuild
 
 ```bash

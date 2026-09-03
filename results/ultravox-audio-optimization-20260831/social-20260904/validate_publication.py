@@ -12,6 +12,17 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 
 
+def relative_luminance(hex_color: str) -> float:
+    channels = [int(hex_color[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+    linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast_ratio(first: str, second: str) -> float:
+    light, dark = sorted((relative_luminance(first), relative_luminance(second)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
 def markdown_posts(markdown: str) -> list[str]:
     posts: list[str] = []
     for section in markdown.split("### ")[1:6]:
@@ -65,6 +76,7 @@ def main() -> None:
 
     for attachment in preview.images:
         assert attachment.get("alt"), "every attachment needs alt text"
+        assert len(attachment["alt"] or "") <= 1_000, "X image descriptions allow 1,000 characters"
         source = attachment.get("src")
         assert source
         path = HERE / source
@@ -76,9 +88,15 @@ def main() -> None:
             assert image.info.get("Description"), f"missing description metadata for {path.name}"
             assert image.info.get("Scope"), f"missing scope metadata for {path.name}"
 
+    paper = "#FBFAF7"
+    text_colors = ["#171717", "#656565", "#087E78", "#B7463B", "#304D6D"]
+    assert all(contrast_ratio(color, paper) >= 4.5 for color in text_colors)
+
     counts = ", ".join(str(len(post)) for post in canonical_posts)
     print(f"PASS: 5 synchronized posts ({counts} characters)")
     print("PASS: 4 accessible, scoped, upload-safe 1600×900 PNG attachments")
+    print("PASS: every image description is within X's 1,000-character limit")
+    print("PASS: graph text palette meets a 4.5:1 contrast threshold on the paper background")
 
 
 if __name__ == "__main__":

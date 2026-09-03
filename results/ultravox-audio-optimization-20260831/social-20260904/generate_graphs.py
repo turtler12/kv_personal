@@ -69,7 +69,7 @@ def clean(ax, grid: str = "x") -> None:
 
 
 def footer(fig, text: str) -> None:
-    fig.text(0.06, 0.045, text, color=MUTED, fontsize=9.0, va="bottom")
+    fig.text(0.06, 0.045, text, color=MUTED, fontsize=10.5, va="bottom")
 
 
 def save(fig, stem: str, description: str, scope: str) -> None:
@@ -105,7 +105,7 @@ def historical_operating_point(summary: dict) -> None:
         ax.annotate(
             f"{label}\n{y:.1f}%  ·  {x:.2f}s",
             (x, y), xytext=offset, textcoords="offset points",
-            fontsize=10.5, color=color, weight="semibold" if color == TEAL else "medium",
+            fontsize=12, color=color, weight="semibold" if color == TEAL else "medium",
         )
     ax.annotate("+12.7 points", xy=(2.38, 75.3), xytext=(3.35, 74.7), color=TEAL, fontsize=11, weight="semibold",
                 arrowprops=dict(arrowstyle="-", color=TEAL, lw=1.2))
@@ -141,18 +141,18 @@ def prospective_generalization() -> None:
         ax.scatter(a, yi, s=55, color="#858585", zorder=3)
         ax.scatter(b, yi, s=85, color=color, zorder=4)
         ax.scatter(c, yi, s=45, marker="D", facecolor=PAPER, edgecolor=NAVY, linewidth=1.3, zorder=3)
-        ax.text(a - 1.1, yi + 0.19, f"{a:.1f}", ha="right", color=MUTED, fontsize=9)
+        ax.text(a - 1.1, yi + 0.19, f"{a:.1f}", ha="right", color=MUTED, fontsize=10)
         ax.text(b + (1.1 if b >= a else -1.1), yi + 0.19, f"{b:.1f}",
-                ha="left" if b >= a else "right", color=color, fontsize=10, weight="bold")
+                ha="left" if b >= a else "right", color=color, fontsize=11, weight="bold")
         delta = b - a
-        ax.text(77, yi, f"{delta:+.1f} pts", ha="right", va="center", color=color, fontsize=10.5, weight="semibold")
+        ax.text(77, yi, f"{delta:+.1f} pts", ha="right", va="center", color=color, fontsize=11.5, weight="semibold")
     ax.set_yticks(y, labels)
     ax.set_xlim(0, 80)
     ax.set_xticks([0, 20, 40, 60, 80], ["0%", "20%", "40%", "60%", "80%"])
     ax.set_xlabel("Accuracy / strict-prompt score", labelpad=10)
-    ax.text(0.00, 1.07, "● Native 8B", transform=ax.transAxes, color="#858585", fontsize=9.5)
-    ax.text(0.18, 1.07, "● Updated candidate", transform=ax.transAxes, color=MUTED, fontsize=9.5)
-    ax.text(0.41, 1.07, "◇ Native 70B", transform=ax.transAxes, color=NAVY, fontsize=9.5)
+    ax.text(0.00, 1.07, "● Native 8B", transform=ax.transAxes, color="#858585", fontsize=10)
+    ax.text(0.18, 1.07, "● Updated candidate", transform=ax.transAxes, color=MUTED, fontsize=10)
+    ax.text(0.41, 1.07, "◇ Native 70B", transform=ax.transAxes, color=NAVY, fontsize=10)
     ax.text(0.62, 1.07, "candidate: teal gain · red loss", transform=ax.transAxes, color=MUTED, fontsize=9.0)
     footer(fig, "Locked deterministic 192-row prospective sample · 64/domain · candidate macro vs native 8B: −16.67 pts, 95% CI [−25.52, −7.81]")
     save(
