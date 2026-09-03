@@ -271,6 +271,19 @@ Width 2 and width 4 are within 1.2% by the single-run aggregate median. Width 4 
 
 **Decision:** retain width 4 because it has repeated 12-run evidence, the strongest prompt-balanced speedup, and no meaningful screen-level aggregate disadvantage. Do not spend another exclusive GPU window resolving a 1.2% single-run difference while shared research work is queued. The next systems step is to productionize the confirmed compiled FP8 plus AWQ-8B k=4 stack and route very short expected responses to native FP8 to avoid the draft TTFT penalty.
 
+### 2026-09-03 23:26–23:38 UTC: cleanup and public-interface acceptance
+
+Allowed the pre-existing 8B-to-1B residual sweep to finish its final two jobs before restoring services. Its orchestrator exited normally and wrote its complete leaderboard. The best unrelated sweep result was 60.94% selection accuracy. No training process was left paused or terminated.
+
+Restored the original loopback-only services and verified both real integration boundaries:
+
+- Port 8000 `/healthz` returned `ready` with all three Ultravox arms. A real OpenBookQA audio request through `POST /v1/compare` completed the native 8B, transferred 70B-to-8B, and native 70B paths. All returned the expected `B` token.
+- Port 8010 `/healthz` returned `ready` with all three text arms. A real one-token request through `POST /v1/compare` completed native 4B, mapped 4B-to-32B speculative, and native 32B. All returned `ready`.
+
+The first attempted Ultravox restart omitted the required research `PYTHONPATH` and failed before model allocation. A second redundant restart collided with the already-restored original services and failed closed from insufficient GPU memory. Neither process survived. The original port 8000 and 8010 services are healthy and resident at the end of the campaign.
+
+**Final result:** compiled FP8 Llama-3.3-70B plus an AWQ Llama-3.1-8B width-4 drafter is the production-style latency winner. It provides 1.613× geometric-mean speedup over compiled native FP8 and 2.426× aggregate median speedup over the original eager BF16 native baseline for 128-token responses. Speculation is exact to the FP8 target in 12/12 repeated runs. BF16 plus the same width-4 draft remains the exact BF16 option at 1.419× geometric-mean speedup.
+
 ### 2026-09-03 23:19–23:25 UTC: Experiment 13, compiled FP8 width sweep
 
 Widths 2, 3, 4, and 6 were screened against the same compiled FP8 native run. Each cell uses one timed run per disjoint prompt after a warmup. All 16 speculative outputs exactly matched native FP8.
@@ -285,3 +298,51 @@ Widths 2, 3, 4, and 6 were screened against the same compiled FP8 native run. Ea
 Width 2 had an 18 ms lower aggregate median in this small screen, but width 4 had the best paired geometric mean and the best result on three of four matched prompts relative to width 2. Width 4 also has the stronger three-repetition confirmation: 1.613× geometric mean with exact output in 12/12 runs. Widths 3 and 6 clearly lost.
 
 **Decision:** keep width 4 as the default winner. Offer width 2 as a lower-variance fallback for workloads where one poor-acceptance prompt dominates. Stop widening the block because both BF16 and FP8 sweeps show verifier waste after width 4.
+
+## Current conclusion
+
+The best tested configuration is:
+
+- **Target:** `RedHatAI/Llama-3.3-70B-Instruct-FP8-dynamic`
+- **Draft:** `hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4`
+- **Serving engine:** vLLM 0.28, compiled execution and CUDA graphs
+- **Placement:** target TP=2 and draft TP=2 on two H100 80GB GPUs
+- **Memory limit:** 0.85 per GPU with expandable CUDA allocation segments
+- **Proposal width:** 4 tokens
+- **Measured workload:** batch 1, four disjoint prompts, 128 forced greedy tokens, one warmup and three timed repetitions
+
+It reduced aggregate median latency from **3,781.3 ms for eager BF16 native 70B to 1,558.8 ms**, a **2.426× end-to-end improvement**. Relative to the same compiled FP8 target without speculation, it delivered **1.613× paired geometric-mean speedup**. All 12 speculative outputs exactly reproduced the FP8 target.
+
+The quality boundary is explicit. FP8 and BF16 do not always produce the same greedy sequence. For a BF16-authoritative deployment, use the confirmed BF16 target plus AWQ 8B width-4 configuration. That path gave 1.419× geometric-mean speedup and exact BF16 tokens in 12/12 runs.
+
+## What did not win
+
+- Direct DFlash was not technically valid for this target because no matching public Llama-70B DFlash head exists. The earlier same-target Qwen3 result remains evidence that block diffusion can do better when such a head is trained.
+- Target-only prompt lookup lost on normal prompts. It helped only the repetitive long prompt.
+- The learned 70B-to-8B KV bridge improved TTFT and proposal acceptance, but the custom sequential verifier made total latency worse than native.
+- Eager dynamic FP8 was slower than BF16. Compilation and CUDA graphs were essential.
+- Draft widths above 4 wasted too much verification work. Width 3 also underperformed, showing that width performance is not monotonic.
+- Asymmetric target TP=2 and draft TP=1 placement is not supported by vLLM 0.28's draft-model backend.
+
+## Best next experiments
+
+1. Train a target-matched Llama-70B DFlash head. Reuse the successful five-layer parallel drafter recipe, then verify blocks with the compiled FP8 target.
+2. Move bridge-initialized draft KV into vLLM so the mapped-prefill path uses the fused verifier instead of Python rollback and replay.
+3. Add a simple request router. Use prompt lookup for highly repetitive prompts, width 2 when an online acceptance estimate is low, and width 4 otherwise.
+4. Measure the production crossover over output lengths 16, 32, 64, 128, and 256. The current draft increases TTFT, so native FP8 should remain the short-response route.
+5. Run quality evaluation for FP8 versus BF16 on the intended application before deployment. Speculative exactness protects the chosen FP8 target, not the BF16 precision boundary.
+
+### 2026-09-03 23:25–23:38 UTC: cleanup and end-to-end restoration validation
+
+The unrelated residual-training orchestrator had been paused, not terminated, during the exclusive H100 window. It was resumed and completed its final two jobs. Its best recorded selection accuracy was 60.94%. Both original live comparison services were then restarted with their captured commands.
+
+Final acceptance checks:
+
+- Port 8000 `/healthz` returned `ready` with all three audio arms.
+- A real `POST /v1/compare` with a valid 0.5-second WAV completed native 8B, transferred 70B-to-8B, and native 70B. Each arm generated two tokens.
+- Port 8010 `/healthz` returned `ready` with all three text arms.
+- A real `POST /v1/compare` completed native 4B, mapped 4B-to-32B speculation, and native 32B. The prompt received the expected answer, “Blue.”
+- GPU residency returned to the pre-campaign pattern: the audio service used about 40.6/18.6 GiB and the text service used about 8.4/34.2 GiB across GPUs 0/1.
+- The focused CPU suites passed: 8 vLLM benchmark tests and 13 Ultravox target-authoritative tests. Python compilation and whitespace checks also passed.
+
+The campaign therefore ends with a repeated, target-exact 70B latency winner, documented negative controls, a preserved precision boundary, and the original public services restored and exercised through their real interfaces.
