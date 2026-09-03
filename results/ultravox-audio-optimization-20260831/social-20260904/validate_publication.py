@@ -11,6 +11,19 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 
+# Canonical twitter-text v3 weight-one ranges. Characters outside these ranges
+# count as two. The package has no URLs or emoji sequences, so transformed-URL
+# and emoji-cluster handling are intentionally unnecessary here.
+# https://github.com/twitter/twitter-text/blob/master/config/v3.json
+WEIGHT_ONE_RANGES = ((0, 4351), (8192, 8205), (8208, 8223), (8242, 8247))
+
+
+def x_weighted_length(text: str) -> int:
+    return sum(
+        1 if any(start <= ord(character) <= end for start, end in WEIGHT_ONE_RANGES) else 2
+        for character in text
+    )
+
 
 def relative_luminance(hex_color: str) -> float:
     channels = [int(hex_color[index : index + 2], 16) / 255 for index in (1, 3, 5)]
@@ -67,7 +80,9 @@ class PreviewParser(HTMLParser):
 def main() -> None:
     canonical_posts = markdown_posts((HERE / "THREAD.md").read_text(encoding="utf-8"))
     assert len(canonical_posts) == 5
-    assert all(len(post) <= 280 for post in canonical_posts)
+    assert all("http://" not in post and "https://" not in post for post in canonical_posts)
+    weighted_lengths = [x_weighted_length(post) for post in canonical_posts]
+    assert all(length <= 280 for length in weighted_lengths)
 
     preview = PreviewParser()
     preview.feed((HERE / "preview.html").read_text(encoding="utf-8"))
@@ -92,8 +107,10 @@ def main() -> None:
     text_colors = ["#171717", "#656565", "#087E78", "#B7463B", "#304D6D"]
     assert all(contrast_ratio(color, paper) >= 4.5 for color in text_colors)
 
-    counts = ", ".join(str(len(post)) for post in canonical_posts)
-    print(f"PASS: 5 synchronized posts ({counts} characters)")
+    raw_counts = ", ".join(str(len(post)) for post in canonical_posts)
+    weighted_counts = ", ".join(str(length) for length in weighted_lengths)
+    print(f"PASS: 5 synchronized posts ({raw_counts} Unicode code points)")
+    print(f"PASS: twitter-text v3 weighted lengths are {weighted_counts}")
     print("PASS: 4 accessible, scoped, upload-safe 1600×900 PNG attachments")
     print("PASS: every image description is within X's 1,000-character limit")
     print("PASS: graph text palette meets a 4.5:1 contrast threshold on the paper background")
