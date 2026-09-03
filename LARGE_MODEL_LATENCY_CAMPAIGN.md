@@ -84,3 +84,9 @@ Why this is the first choice:
 Sent four non-final development audio examples, indices 320–323, through the already-running public `/v1/compare` interface. All three real paths completed on every request. Native 70B TTFT was 235–246 ms; mapped 70B→8B TTFT was 262–271 ms; native 8B TTFT was 64–77 ms. Requests stopped naturally after only 2–3 tokens, so these are interface and integration observations, not decode-throughput evidence.
 
 **Decision:** the public path and both model stacks are healthy. Use a fixed-token offline runner for real decode measurements. Do not tune from these short EOS-terminated requests.
+
+### 2026-09-03 21:36 UTC: exclusive GPU lease
+
+Captured the exact commands, working directories, logs, and health state for both live services. Sent SIGTERM to only the two recorded service processes and their detached parent shells. Both GPUs returned to 1 MiB allocated. The services will be restarted with their original commands after the exclusive benchmark wave.
+
+**Experiment 1:** load the cached BF16 Llama-3.3-70B backbone under vLLM tensor parallelism across both H100s. Measure an uncontended native baseline on four retained prompts, including a long-context prompt. This first establishes whether the production-style 70B target fits before adding an 8B draft.
