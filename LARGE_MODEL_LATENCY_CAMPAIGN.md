@@ -135,3 +135,26 @@ Paired median speedup was **1.268×**. Geometric-mean speedup was **1.234×**. M
 The first disjoint confirmation attempt completed all short-prompt native measurements, then failed closed before writing an artifact because the new long prompt exceeded the declared 4,096-token context window. This was an input construction error, not a model or decoding failure.
 
 **Decision:** shorten the long prompt from 2,319 to 1,319 words and rerun the complete native/speculative pair from scratch.
+
+### 2026-09-03 21:41–21:45 UTC: Experiment 4, speculative-width sweep
+
+Kept the BF16 70B target, AWQ INT4 8B draft, four development prompts, and 64-token output fixed. All outputs remained exactly equal to native 70B. Wider proposal blocks helped until verifier waste overtook target-call savings.
+
+| Draft width | Median latency | Paired median speedup | Geometric-mean speedup | Exact outputs |
+|---:|---:|---:|---:|---:|
+| 2 | 1,498.6 ms | 1.268× | 1.234× | 4/4 |
+| 4 | **1,391.6 ms** | **1.364×** | **1.298×** | 4/4 |
+| 6 | 1,425.3 ms | 1.330× | 1.226× | 4/4 |
+| 8 | 1,706.2 ms | 1.111× | 1.046× | 4/4 |
+
+At width 4, vLLM reported 73.9% draft-token acceptance and mean accepted length 3.95. Width 8 fell to 62.9% acceptance. The long-context prompt improved only 1.023× at width 4, confirming that this technique primarily reduces decode latency and does not remove duplicate draft prefill.
+
+**Decision:** promote width 4 to repeated disjoint-prompt confirmation. Keep width 2 as a conservative alternative. Drop widths 6 and 8.
+
+### 2026-09-03 21:48–21:52 UTC: confirmation infrastructure failures
+
+Three confirmation launches failed before measurement. The first had the oversized prompt described above. The second left a vLLM engine process holding about 60 GiB on GPU 0 after its parent failed. The third then correctly refused to start because only 18.5 GiB was free. After that process cleared, a separate persistent Qwen3-8B API server appeared on GPU 0 and reserved about 61.7 GiB. A clean retry again failed closed because only 17.9 GiB was free.
+
+These are resource-isolation failures, not latency observations. No incomplete result is being promoted. The focused benchmark tests still pass: 8 vLLM tests and 10 exact Ultravox bridge tests.
+
+**Decision:** do not terminate an unowned API service. Wait for the exclusive lease to become available. Then run native and width-4 confirmation as separate processes, verify GPU memory is clear before each launch, and compare all 12 paired token sequences.
