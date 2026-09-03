@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -89,6 +90,19 @@ def main() -> None:
     assert preview.posts == canonical_posts, "preview copy has drifted from THREAD.md"
     assert len(preview.images) == 4
 
+    manifest = json.loads((HERE / "publication_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["schema_version"] == 1
+    assert manifest["platform"] == "X"
+    assert manifest["publish_action"] == "requires explicit user confirmation"
+    assert [post["text"] for post in manifest["posts"]] == canonical_posts
+    assert [post["x_weighted_length"] for post in manifest["posts"]] == weighted_lengths
+    assert [post["index"] for post in manifest["posts"]] == [1, 2, 3, 4, 5]
+    assert [post["reply_to_previous"] for post in manifest["posts"]] == [False, True, True, True, True]
+    assert [len(post["media"]) for post in manifest["posts"]] == [1, 1, 0, 1, 1]
+    manifest_media = [media for post in manifest["posts"] for media in post["media"]]
+    assert [media["path"] for media in manifest_media] == [image["src"] for image in preview.images]
+    assert [media["alt_text"] for media in manifest_media] == [image["alt"] for image in preview.images]
+
     for attachment in preview.images:
         assert attachment.get("alt"), "every attachment needs alt text"
         assert len(attachment["alt"] or "") <= 1_000, "X image descriptions allow 1,000 characters"
@@ -111,6 +125,7 @@ def main() -> None:
     weighted_counts = ", ".join(str(length) for length in weighted_lengths)
     print(f"PASS: 5 synchronized posts ({raw_counts} Unicode code points)")
     print(f"PASS: twitter-text v3 weighted lengths are {weighted_counts}")
+    print("PASS: upload manifest preserves thread order, reply chaining, media placement, and non-publishing gate")
     print("PASS: 4 accessible, scoped, upload-safe 1600×900 PNG attachments")
     print("PASS: every image description is within X's 1,000-character limit")
     print("PASS: graph text palette meets a 4.5:1 contrast threshold on the paper background")

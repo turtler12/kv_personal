@@ -99,7 +99,8 @@
 
 ```bash
 python3 results/ultravox-audio-optimization-20260831/social-20260904/generate_graphs.py
+python3 results/ultravox-audio-optimization-20260831/social-20260904/build_publication_manifest.py
 python3 results/ultravox-audio-optimization-20260831/social-20260904/validate_publication.py
 ```
 
-The generator writes both 1600×900 PNG files for posting and editable SVG files. PNG metadata includes alt descriptions and scope notes. Open `preview.html` to review the exact thread and image order at desktop or mobile width. The validator fails if preview copy drifts from this file, a post exceeds 280 characters, alt text is absent, or an attachment violates the expected PNG interface.
+The graph generator writes both 1600×900 PNG files for posting and editable SVG files. PNG metadata includes alt descriptions and scope notes. The manifest builder creates a deterministic, explicitly non-publishing payload with thread order, reply chaining, text, media paths, and ALT descriptions. Open `preview.html` to review the exact thread and image order at desktop or mobile width. The validator fails if any public representation drifts, a post exceeds X's weighted limit, alt text is absent, or an attachment violates the expected PNG interface.

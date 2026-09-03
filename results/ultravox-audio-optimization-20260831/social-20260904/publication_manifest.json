@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "platform": "X",
+  "public_title": "The benchmark win that did not generalize",
+  "source_scope": "Ultravox audio KV-cache campaign; inferred from the pre-existing social draft",
+  "publish_action": "requires explicit user confirmation",
+  "posts": [
+    {
+      "index": 1,
+      "reply_to_previous": false,
+      "label": "Hook: the promising historical result",
+      "text": "1/5 We built a co-resident 70B→8B audio KV-cache path. On one 71-example benchmark, it looked like a breakthrough: +12.7 accuracy points over 8B, with 2.38s vs 8.85s for audio + exactly 128 tokens.\n\nThen we ran a prospective test.",
+      "x_weighted_length": 231,
+      "media": [
+        {
+          "path": "01_historical_operating_point.png",
+          "alt_text": "Scatter plot of a one-time 71-example OpenBookQA evaluation. Native 8B reached 69.0% at 2.04 seconds, the 70B-to-8B cache path reached 81.7% at 2.38 seconds, and native 70B reached 90.1% at 8.85 seconds for audio plus 128 generated tokens."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "reply_to_previous": true,
+      "label": "Reality check: the prospective result",
+      "text": "2/5 A subsequent locked candidate did not generalize.\n\nOn a deterministic 192-row VoiceBench sample (64/domain), it beat 8B on MMSU (+6.25 pts), but fell on BBH (−9.38) and IFEval strict (−46.87). Macro: 38.54% vs 55.21%.\n\nWe are not promoting it.",
+      "x_weighted_length": 249,
+      "media": [
+        {
+          "path": "02_prospective_generalization.png",
+          "alt_text": "Prospective VoiceBench comparison with 64 examples per domain. The updated candidate gained 6.25 points over native 8B on MMSU, lost 9.38 on BBH, lost 46.87 on IFEval strict-prompt, and lost 16.67 on the equal-subset macro."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "reply_to_previous": true,
+      "label": "Interpretation: what the failure means",
+      "text": "3/5 Prospective failure is the finding.\n\nOpenBookQA rewarded transferred knowledge. In the updated candidate, instruction-following collapsed. Cache state can preserve task evidence without preserving behavior across domains.\n\nBenchmark diversity belongs in the research loop.",
+      "x_weighted_length": 276,
+      "media": []
+    },
+    {
+      "index": 4,
+      "reply_to_previous": true,
+      "label": "Systems lesson: optimize the real bottleneck",
+      "text": "4/5 The systems result still showed where latency went: 70B audio prefill was 179.7ms, or 78% of the 229.9ms time to first token.\n\nCache transfer took 5.2ms. Mapping took 22.9ms.\n\nThe next speedup has to attack the teacher, not the wire.",
+      "x_weighted_length": 237,
+      "media": [
+        {
+          "path": "03_ttft_bottleneck.png",
+          "alt_text": "Horizontal bar chart of cache-path first-token latency. The 70B audio prefill took 179.7 milliseconds, mapping 22.9, the first 8B token 17.0, selected-cache transfer 5.2, and audio plus setup 3.7."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "reply_to_previous": true,
+      "label": "Engineering lesson and next step",
+      "text": "5/5 Another lesson: cache adapters are precision-specific.\n\nApplying a BF16-trained mapper to NF4 caches cut dev accuracy to 46.9%. Refitting on NF4 caches restored 87.5%.\n\nNext: broader training, instruction-following objectives, and prospective tests before claims.",
+      "x_weighted_length": 267,
+      "media": [
+        {
+          "path": "04_quantization_lesson.png",
+          "alt_text": "Development diagnostic showing 46.9% accuracy when a BF16-trained mapper was applied to NF4 caches and 87.5% after refitting the mapper on NF4 caches."
+        }
+      ]
+    }
+  ]
+}
