@@ -47,6 +47,7 @@ def style() -> None:
             "ytick.color": INK,
             "text.color": INK,
             "svg.fonttype": "none",
+            "svg.hashsalt": "onetriangle-ultravox-20260904",
         }
     )
 
@@ -75,7 +76,7 @@ def footer(fig, text: str) -> None:
 def save(fig, stem: str, description: str, scope: str) -> None:
     svg = HERE / f"{stem}.svg"
     png = HERE / f"{stem}.png"
-    fig.savefig(svg)
+    fig.savefig(svg, metadata={"Date": "2026-09-04"})
     fig.savefig(png, dpi=160)
     plt.close(fig)
     image = Image.open(png)
