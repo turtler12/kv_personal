@@ -56,6 +56,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--prompt")
     parser.add_argument("--prompts-file", type=Path)
     parser.add_argument("--max-new-tokens", type=int, default=64)
+    parser.add_argument(
+        "--ignore-eos",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Force exactly max-new-tokens for fixed-length latency comparisons.",
+    )
     parser.add_argument("--warmups", type=int, default=1)
     parser.add_argument("--repetitions", type=int, default=3)
     parser.add_argument("--tensor-parallel-size", type=int, default=2)
@@ -222,7 +228,11 @@ def main(argv: list[str] | None = None) -> int:
                 "draft_tensor_parallel_size": args.spec_tensor_parallel_size,
             }
     llm = LLM(**kwargs)
-    sampling = SamplingParams(temperature=0.0, max_tokens=args.max_new_tokens)
+    sampling = SamplingParams(
+        temperature=0.0,
+        max_tokens=args.max_new_tokens,
+        ignore_eos=args.ignore_eos,
+    )
     prompts = load_prompts(args)
 
     def invoke(prompt: str) -> tuple[float, float | None, list[int], str, dict[str, Any]]:
@@ -298,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
             else None
         ),
         "max_new_tokens": args.max_new_tokens,
+        "ignore_eos": args.ignore_eos,
         "warmups": args.warmups,
         "repetitions": args.repetitions,
         "prompt_count": len(prompts),

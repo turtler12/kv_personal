@@ -25,6 +25,18 @@ def test_summary_and_cli_contract(tmp_path):
     )
     benchmark.validate_args(args)
     assert benchmark.load_prompts(args) == [benchmark.DEFAULT_PROMPT]
+    assert args.ignore_eos is False
+
+    fixed_length_args = benchmark.build_parser().parse_args(
+        [
+            "--model",
+            "target",
+            "--ignore-eos",
+            "--output",
+            str(tmp_path / "fixed.json"),
+        ]
+    )
+    assert fixed_length_args.ignore_eos is True
 
     prompt_file = tmp_path / "prompts.txt"
     prompt_file.write_text("first\n\nsecond\n")
