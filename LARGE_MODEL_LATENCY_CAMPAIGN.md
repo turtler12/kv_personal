@@ -158,3 +158,34 @@ Three confirmation launches failed before measurement. The first had the oversiz
 These are resource-isolation failures, not latency observations. No incomplete result is being promoted. The focused benchmark tests still pass: 8 vLLM tests and 10 exact Ultravox bridge tests.
 
 **Decision:** do not terminate an unowned API service. Wait for the exclusive lease to become available. Then run native and width-4 confirmation as separate processes, verify GPU memory is clear before each launch, and compare all 12 paired token sequences.
+
+### 2026-09-03 22:03–22:07 UTC: Experiment 5, repeated disjoint confirmation
+
+The complete confirmation succeeded after restoring the disjoint prompt artifact and putting the pinned environment's `ninja` binary on `PATH`. This used four new prompts, 128 forced tokens, one warmup, and three timed repetitions per prompt. The target was full BF16 Llama-3.3-70B with TP=2. The draft was AWQ INT4 Llama-3.1-8B with TP=2 and proposal width 4. Both arms used eager vLLM 0.28 on the same two H100s.
+
+| Prompt | Native median | Speculative median | Speedup | Exact across 3 runs |
+|---:|---:|---:|---:|---:|
+| 0 | 3,792.3 ms | 2,748.7 ms | 1.380× | yes |
+| 1 | 3,774.7 ms | 2,322.9 ms | **1.625×** | yes |
+| 2 | 3,781.0 ms | 2,890.8 ms | 1.308× | yes |
+| 3, long context | 4,301.3 ms | 3,109.0 ms | 1.384× | yes |
+
+The paired median speedup is **1.382×** and the geometric-mean speedup is **1.419×**. A 100,000-sample prompt bootstrap gives a geometric-mean 95% interval of **[1.326, 1.560]**. The aggregate median fell from 3,781.3 to 2,806.0 ms, equivalent to 33.85 versus 45.62 generated tokens/s. All **12/12** measured speculative token sequences exactly matched native 70B, and both arms were internally deterministic.
+
+Draft acceptance varied by prompt from 65.9% to 86.4%. Mean accepted block lengths ranged from 3.64 to 4.46. TTFT still regressed: short-prompt medians rose from 37–41 ms to 77–79 ms, and long-prompt TTFT rose from 498.7 to 599.6 ms. The output-length crossover is therefore important. This is a strong decode and total-latency winner for 128-token responses, not a TTFT winner.
+
+**Decision:** promote BF16-70B plus AWQ-8B width-4 speculation as the confirmed exact winner. Test target-only prompt lookup next because it avoids the draft's duplicate prefill. Keep the mapped-prefill experiment separate because its setup is approximate even though the final verifier is authoritative.
+
+### 2026-09-03 21:52–21:58 UTC: Experiment 6, mapped-prefill exact speculation integration
+
+Added an explicit single-device fallback to the custom Ultravox 70B-authoritative runner so the known NF4 70B target and BF16 8B draft can be tested on one free H100 during contention. The default remains strict two-GPU placement. Also installed the known `PytorchGELUTanh` compatibility alias required by deprecated AutoAWQ. Twelve focused CPU tests pass.
+
+The first GPU attempt correctly exposed the missing AutoAWQ alias. The fixed retry spent about five minutes preparing the 70B NF4 wrapper on CPU, then its SSH execution session ended before model residency or an artifact. The process did not survive, and the log contained no model or decoding exception. No performance claim is drawn.
+
+**Decision:** do not prioritize the one-GPU degraded path over the now-confirmed production vLLM winner. Retry the normal two-GPU mapped/native draft runner only after the exact prompt-lookup arm and only if the H100 lease remains uncontended.
+
+### 2026-09-03 22:07–22:08 UTC: Experiment 7, prompt-lookup launch
+
+The first target-only n-gram speculation launch was blocked during engine initialization. Two unrelated residual-training jobs began on the H100s after Experiment 5 and held 6.8 GiB each, leaving less than the configured 74.43 GiB vLLM reservation. No requests ran and no latency was recorded.
+
+**Decision:** preserve those unrelated training jobs. Retry prompt lookup only when both complete. Do not lower the reservation and report a contended number as comparable.
