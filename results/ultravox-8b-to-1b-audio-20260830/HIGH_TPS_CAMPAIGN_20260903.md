@@ -1,6 +1,6 @@
 # High-TPS audio finding: 8B listening quality at 1B decode speed
 
-**Campaign**: residual-sweep-20260903 · **Host**: 2× H100 (68.209.74.213) · **Status**: holdout confirmed; prospective MMSU pending GPU availability
+**Campaign**: residual-sweep-20260903 · **Host**: 2× H100 (68.209.74.213) · **Status**: holdout confirmed in-domain; prospective MMSU negative, mixed-domain retrain running
 
 ## The question
 
@@ -56,19 +56,32 @@ cache adds noise, not signal.
   2.1× the native 8B's ~64 tok/s and in the same class as the fastest ~1B
   voice decoders.
 
-## Prospective confirmation (pending)
+## Prospective confirmation (MMSU, one-shot): negative
 
 The 71-row holdout is small, so the CI touches zero. A pre-registered MMSU
-confirmation is queued: 64 rows frozen by SHA-256 selection rule on
+confirmation was run 2026-09-04: 64 rows frozen by SHA-256 selection rule on
 2026-08-31 (before any inspection), evaluating native 1B / transfer /
-native 8B on identical rows. This section will be filled in when the GPUs
-free up.
+native 8B on identical rows. The 8B source cache used NF4 (bf16 did not fit
+alongside co-resident vLLM jobs), vs bf16 captures used during training.
 
 | Arm | MMSU accuracy |
 |---|---:|
-| Native 1B | _pending_ |
-| Mapped + residual (ours) | _pending_ |
-| Native 8B | _pending_ |
+| Native 1B | 29.7% (19/64) |
+| Mapped + residual (ours) | 25.0% (16/64) |
+| Native 8B (NF4) | 50.0% (32/64) |
+
+**The OpenBookQA-trained residual does not generalize to MMSU.** Paired vs
+native 1B: 7 fixed, 10 regressed. The 8B ceiling also fell (50% vs 69% on
+OpenBookQA holdout), so MMSU is harder and/or NF4 costs quality, but the
+transfer arm should still at least match native 1B and does not. Diagnosis:
+the residual was trained on 320 OpenBookQA rows only and overfits that
+domain.
+
+**Next iteration (running)**: retrain the residual on a mixed corpus,
+160 OpenBookQA + 160 fresh MMSU training rows (selection: 32+32), with a new
+sealed 64-row MMSU final set pre-registered by hash
+(`data/mixed-obqa-mmsu-20260904/final-manifest.json`, sha256
+`8ac5e549…`) before any model saw the rows.
 
 ## Artifacts
 
@@ -77,3 +90,4 @@ free up.
 - Leaderboard: `~/ultravox_campaign/residual-sweep-20260903/leaderboard.jsonl`
 - Holdout: `~/ultravox_campaign/residual-sweep-20260903/holdout-final-r32-lo-lr-wd.json`
 - Blend exploration: `~/ultravox_campaign/residual-sweep-20260903/blend-selection.json`
+- Prospective MMSU (negative): `~/ultravox_campaign/residual-sweep-20260903/prospective-mmsu-r32-lo-lr-wd.json`
