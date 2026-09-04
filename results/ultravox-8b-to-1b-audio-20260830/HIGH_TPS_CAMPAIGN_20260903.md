@@ -133,6 +133,28 @@ the residual must be trained on data resembling the target domain; residual
 capacity is tiny (rank 16), so broader mixed training is the lever, not
 model size.
 
+## Acceptance flow (real spoken audio, deployment-shaped path)
+
+Ran the exact deployment pipeline on raw demo WAVs (16 kHz mono speech):
+wav -> bf16 8B prefill -> ridge map + mixed-r16 residual -> frozen 1B decode.
+
+| WAV | Reference | Transfer | Native 1B | TTFT (prefill+map+residual) | Decode TPS |
+|---|---|---|---|---:|---:|
+| 386.wav | C | C ✓ | C ✓ | 0.44 s (warmup) | 31.6 (warmup) |
+| 390.wav | C | B ✗ | C ✓ | 0.10 s | 131.8 |
+| 403.wav | A | A ✓ | B ✗ | 0.09 s | 136.7 |
+
+Post-warmup handoff cost is ~100 ms; decode holds 132-137 tok/s. Artifact:
+`~/ultravox_campaign/mixed-sweep-20260904/acceptance-live-wav.json`.
+
+Integrity audit re-run over the whole campaign: final rows exactly match the
+pre-registered manifest; zero overlap between final, train/select, and the
+previously consumed prospective set; checkpoint and mapper hashes match the
+promotion record; all headline numbers re-derived from raw per-row records.
+
+Known constraint: the localhost /live-demo bridge still serves the 70B->8B
+pair, so browser-side serving of this 8B->1B candidate is future work.
+
 ## Artifacts
 
 - Mapper: `~/ultravox_campaign/8b-to-1b-ridge-arms/normalized-k4-ridge-10-train0-319-eval320-383.safetensors`
