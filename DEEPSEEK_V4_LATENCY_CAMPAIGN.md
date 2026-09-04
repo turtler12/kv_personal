@@ -329,6 +329,31 @@ The durable gateway source and documentation were updated to the canonical produ
 
 Raw artifact: [`results/deepseek-v4-latency-20260904/e12-gateway-integration/summary.json`](results/deepseek-v4-latency-20260904/e12-gateway-integration/summary.json).
 
+### E13: repeated public readiness and authentication-boundary validation
+
+**Status:** completed against the live external interfaces after the E12 fix.
+
+The final integration pass tested both missing credentials and an intentionally invalid Bearer token. This distinguishes a reachable authentication service from a static or accidentally unauthenticated endpoint.
+
+| Boundary | Observed behavior |
+|---|---|
+| private engine `/health` | HTTP 200 |
+| loopback gateway `/health` | HTTP 200, `authentication: product_api` |
+| loopback gateway `/ready` | HTTP 200, `model: deepseek-v4-flash` |
+| `https://api.trytrust.ai/health` | HTTP 200, `authentication: product_api` |
+| `https://api.trytrust.ai/ready` | HTTP 200, `model: deepseek-v4-flash` |
+| legacy-edge `/v1/models`, missing key | HTTP 401, `invalid_api_key`, missing-key message |
+| legacy-edge `/v1/models`, invalid key | HTTP 401, `invalid_api_key`, invalid-key message |
+| canonical `/v1/models`, missing key | HTTP 401, `invalid_api_key`, missing-key message |
+| canonical `/v1/models`, invalid key | HTTP 401, `invalid_api_key`, invalid-key message |
+| canonical `/v1/chat/completions`, invalid key | HTTP 401, `invalid_api_key`, invalid-key message |
+| systemd integration | model, gateway, and Cloudflare services all `active` |
+| durable gateway source | local `HEAD` and `origin/main` both `f609d2274fc2799583d1bf84761d7a5f9a89dc34` |
+
+The two public domains therefore reach the same live product authentication boundary, readiness is externally observable, invalid credentials fail closed, and the durable source matches the deployed fix. A real authenticated completion remains untested because no customer credential was available. No credential was invented, recovered, or exposed to close that externally blocked step.
+
+Raw artifact: [`results/deepseek-v4-latency-20260904/e13-public-interface-revalidation/summary.json`](results/deepseek-v4-latency-20260904/e13-public-interface-revalidation/summary.json).
+
 ## Planned iteration order
 
 1. Benchmark the current DSpark width-7 configuration without restarting it.
