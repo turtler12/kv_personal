@@ -375,6 +375,8 @@ The production backend at revision `55e7285229096d3a1f7f7f50297a5dc0589d3116` ha
 
 This closes the functional authentication, inference, streaming, model-rewrite, idempotency, and billing integration loop without reading or modifying the production billing database and without exposing a credential. E13 separately verified the real external TLS domains and their authentication boundary. A single request combining an externally issued customer credential with the public Internet route remains unavailable, so that narrow customer-account boundary is still recorded as externally blocked rather than inferred.
 
+The source tree and deployment workflows contain no approved external smoke-key secret or disposable-customer mechanism. Creating a fake company in the production billing database solely to force this last check would violate the repository's deliberate isolated-smoke design and leave or delete financial ledger state. That unsafe substitute was rejected. The appropriate final check is an authenticated curl from an authorized real customer key when one is supplied through the normal product workflow.
+
 Raw artifact: [`results/deepseek-v4-latency-20260904/e14-authenticated-production-smoke/summary.json`](results/deepseek-v4-latency-20260904/e14-authenticated-production-smoke/summary.json).
 
 ## Planned iteration order
