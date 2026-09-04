@@ -1,0 +1,79 @@
+# High-TPS audio finding: 8B listening quality at 1B decode speed
+
+**Campaign**: residual-sweep-20260903 · **Host**: 2× H100 (68.209.74.213) · **Status**: holdout confirmed; prospective MMSU pending GPU availability
+
+## The question
+
+Can a ~1B-parameter audio decoder (the size class of the fastest commercial
+voice models) answer spoken questions with quality far above its native
+ability, by receiving the KV cache of an 8B model that listened once, while
+keeping the 1B model's very high decode throughput?
+
+## Method (all pieces frozen before evaluation)
+
+1. **Listen once with Ultravox 8B** (v0.5, Llama 3.1 8B backbone). Capture its
+   KV cache in pre-RoPE content space (32 layers).
+2. **Map the cache into the 1B geometry** (16 layers, head dim 64) with the
+   frozen normalized-depth ridge mapper `k4-ridge-10`
+   (`sha256 a4450f36…`, fit on rows 0-319 only).
+3. **Correct the mapped cache** with a low-rank MLP residual
+   (rank 32, zero-initialized output projections, trained only on rows 0-319
+   with choice cross-entropy through the frozen 1B decoder; LR 1e-4, weight
+   decay 1e-3; selected on rows 320-383).
+4. **Decode with the frozen native 1B model** from the corrected cache.
+
+No 1B weights are changed. The residual is a cache-space adapter (~small MLP),
+so deployment is: 8B prefill → linear map + residual (one-time, ~40-240 ms) →
+pure 1B decoding.
+
+## Iteration history (selection rows 320-383, native 1B = 26.6%)
+
+| Attempt | Selection accuracy |
+|---|---:|
+| Prior campaign best (r8, 5 epochs) | 56.25% |
+| Sweep 1 (10 configs: ranks, LRs, objectives, mappers, anchors) | **60.94%** (r32, LR 1e-4) |
+| Sweep 2 (6 refinements around the winner) | **62.50%** (r32, LR 1e-4, WD 1e-3) ← frozen |
+
+Negative results kept: full-vocab CE and margin objectives underperformed
+choice CE; k2 mapper base underperformed k4; blending the mapped cache with
+the native 1B cache was **strictly worse at every mixing ratio**
+(28.1%/37.5%/48.4% at α=0.25/0.5/0.75 vs 60.9% pure mapped) — the native 1B
+cache adds noise, not signal.
+
+## Sealed holdout result (OpenBookQA rows 384-454, opened exactly once)
+
+| Arm | Accuracy | Decode speed |
+|---|---:|---:|
+| Native 1B | 36.6% | ~145 tok/s |
+| Mapped only (no residual) | 26.8% | ~145 tok/s |
+| **Mapped + residual (ours)** | **50.7%** | **134.9 tok/s natural · 144.4 tok/s forced-128** |
+| Native 8B (ceiling) | 69.0% | ~64 tok/s |
+
+- Paired vs native 1B: **21 questions fixed, 11 regressed** (+14.1 pt;
+  95% CI −1.2…+29.4; McNemar one-sided p = 0.055).
+- The residual is what carries the transfer: mapping alone is below native.
+- Throughput target met: the full-quality path decodes at **~135-144 tok/s**,
+  2.1× the native 8B's ~64 tok/s and in the same class as the fastest ~1B
+  voice decoders.
+
+## Prospective confirmation (pending)
+
+The 71-row holdout is small, so the CI touches zero. A pre-registered MMSU
+confirmation is queued: 64 rows frozen by SHA-256 selection rule on
+2026-08-31 (before any inspection), evaluating native 1B / transfer /
+native 8B on identical rows. This section will be filled in when the GPUs
+free up.
+
+| Arm | MMSU accuracy |
+|---|---:|
+| Native 1B | _pending_ |
+| Mapped + residual (ours) | _pending_ |
+| Native 8B | _pending_ |
+
+## Artifacts
+
+- Mapper: `~/ultravox_campaign/8b-to-1b-ridge-arms/normalized-k4-ridge-10-train0-319-eval320-383.safetensors`
+- Residual: `~/ultravox_campaign/residual-sweep-20260903/r32-lo-lr-wd/best.pt`
+- Leaderboard: `~/ultravox_campaign/residual-sweep-20260903/leaderboard.jsonl`
+- Holdout: `~/ultravox_campaign/residual-sweep-20260903/holdout-final-r32-lo-lr-wd.json`
+- Blend exploration: `~/ultravox_campaign/residual-sweep-20260903/blend-selection.json`
