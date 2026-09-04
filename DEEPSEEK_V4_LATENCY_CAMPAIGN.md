@@ -1,0 +1,89 @@
+# DeepSeek V4 Flash Latency Campaign
+
+**Started:** 2026-09-04  
+**Experiment host:** `209.20.157.40`, 8 × NVIDIA H100 80 GB HBM3 with full NVLink  
+**Selected target:** `deepseek-ai/DeepSeek-V4-Flash-0731`  
+**Goal:** reduce real end-to-end latency for a widely used large model while preserving target-authoritative output and production API behavior.
+
+## Why this model
+
+The existing [`PRODUCTION_FASTEST_MODEL_PLAN.md`](PRODUCTION_FASTEST_MODEL_PLAN.md) was re-audited before GPU work. It recorded the following live signals on 2026-09-03:
+
+- number 3 on OpenRouter by weekly use, with 11.4 trillion weekly tokens;
+- 4.43 million monthly downloads for the official Hugging Face checkpoint;
+- 29 public providers;
+- 284B main-model parameters, 13B active per token, and about 304B including attached modules;
+- MIT-licensed official weights and a native DSpark speculative module.
+
+This is a better cost/complexity balance than Kimi K2-class models for the supplied node. Kimi is compelling but its roughly trillion-parameter resident footprint makes a clean 8 × 80 GB experiment materially harder and more expensive. DeepSeek V4 Flash is already large, highly used, and resident on the provided node, so iterations can focus on latency rather than model staging.
+
+## Correctness policy
+
+- DeepSeek V4 remains authoritative for every promoted exact arm.
+- Greedy comparisons must preserve emitted token IDs for matched requests.
+- Cross-model KV regression remains experimental and cannot be presented as exact.
+- Existing Qwen DFlash checkpoints are architecture-incompatible.
+- Native DSpark is exhausted before considering a DeepSeek-specific parallel drafter.
+- Every promoted arm must beat both the frozen no-speculation baseline and the preceding promoted arm on representative end-to-end measurements.
+
+## Measurement contract
+
+For every arm record:
+
+- exact model/runtime/service configuration;
+- prompt and output profile;
+- TTFT, first visible answer, wall time, output tokens per second, aggregate goodput, and failures;
+- GPU topology, memory, and contention state;
+- raw per-request records and a summary;
+- correctness or quality comparison against the frozen target baseline;
+- interpretation and the next experiment.
+
+Primary profiles:
+
+1. short interactive, 128 output-token cap;
+2. decode-heavy, 512 output-token cap;
+3. long-prefill, approximately 10K repeated input tokens and a 64 output-token cap;
+4. repeated-prefix cold versus warm;
+5. concurrency 1, 8, and 16, plus a mixed long/short fairness arm.
+
+## Host audit
+
+Observed before the first new benchmark:
+
+- all eight GPUs are H100 80 GB and connected by NV18 links;
+- `DeepSeek-V4-Flash-0731` is resident with roughly 74–77 GiB used per GPU;
+- the service is vLLM `v0.25.0`, model endpoint on loopback port 8000;
+- layout is DP4 × TP2 with expert parallelism;
+- FP8 KV cache and block size 256 are enabled;
+- current speculation is native DSpark, fixed width 7, greedy proposals;
+- maximum model length is 131,072 and maximum batched tokens is 16,384;
+- gateway and Cloudflare tunnel are active;
+- the node was idle at the audit point, with 0% reported GPU utilization.
+
+## Experiment log
+
+### E00-current: existing DSpark width 7 service
+
+**Status:** running baseline measurement.
+
+Purpose: freeze the performance of the already hosted configuration before any restart or tuning. This is not the no-speculation control. It is the current production-shaped accelerated baseline.
+
+Next: run the production-shaped streaming suite after a sustained uncontended window, then measure an otherwise identical no-speculation control and DSpark width sweep.
+
+## Planned iteration order
+
+1. Benchmark the current DSpark width-7 configuration without restarting it.
+2. Freeze an identical no-speculation baseline.
+3. Sweep DSpark widths 1, 3, 5, 7, and 9 with matched prompts.
+4. Sweep block size, batched-token budget, chunked prefill, scheduler/graph settings, and DP/TP/EP layouts one lever at a time.
+5. Measure exact prefix caching with cold/warm paired requests and cache-miss overhead.
+6. Compare vLLM and SGLang only if a compatible pinned image can load the same checkpoint and parser contract.
+7. Profile proposal, verification, MoE, attention, and collective costs. Consider DeepSeek-native DFlash only if the measured profile leaves at least 10% end-to-end headroom beyond DSpark.
+8. Run held-out confirmation and compare against current public providers with explicit hardware and network boundaries.
+
+## Open risks
+
+- The host appears to back a public preview endpoint. Restarts will be brief and only occur after saving the exact service definition and installing a tested rollback path.
+- A width change may alter sampled distributions even when target-authoritative acceptance is mathematically valid. Greedy exactness is checked first.
+- Cross-model KV transfer is not expected to preserve target behavior and is not on the exact promotion path.
+- Eight H100s are enough for this resident model, but leave little memory headroom per GPU. Co-resident draft models are unlikely to fit without changing precision or layout.
