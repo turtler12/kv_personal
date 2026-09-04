@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "experiment": "e00-cross-rank-baseline",
+  "request_count": 15,
+  "all_responses_exact": true,
+  "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+  "cold_steps_0_to_3_ttft_ms": {
+    "samples": [
+      785.3135890327394,
+      768.2568808086216,
+      713.148782029748,
+      713.545260950923,
+      777.1246121264994,
+      692.9224280174822,
+      777.0233380142599,
+      695.3670450020581,
+      691.4566920604557,
+      774.4699120521545,
+      689.9699151981622,
+      785.7738030143082
+    ],
+    "median": 740.9010708797723,
+    "p95": 785.7738030143082
+  },
+  "other_rank_steps_1_to_3_ttft_ms": {
+    "samples": [
+      768.2568808086216,
+      713.148782029748,
+      713.545260950923,
+      692.9224280174822,
+      777.0233380142599,
+      695.3670450020581,
+      774.4699120521545,
+      689.9699151981622,
+      785.7738030143082
+    ],
+    "median": 713.545260950923,
+    "min": 689.9699151981622,
+    "max": 785.7738030143082
+  },
+  "rank0_local_reuse_step4_ttft_ms": {
+    "samples": [
+      174.82340801507235,
+      219.61212088353932,
+      151.23869315721095
+    ],
+    "median": 174.82340801507235,
+    "min": 151.23869315721095,
+    "max": 219.61212088353932
+  },
+  "cross_rank_transfer_opportunity_ratio": 4.081520141109507,
+  "records": [
+    {
+      "file": "s202609101-step0-r0.json",
+      "seed": 202609101,
+      "rank": 0,
+      "step": 0,
+      "ttft_ms": 785.3135890327394,
+      "wall_ms": 785.5483440216631,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609101-step1-r1.json",
+      "seed": 202609101,
+      "rank": 1,
+      "step": 1,
+      "ttft_ms": 768.2568808086216,
+      "wall_ms": 768.392494879663,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609101-step2-r2.json",
+      "seed": 202609101,
+      "rank": 2,
+      "step": 2,
+      "ttft_ms": 713.148782029748,
+      "wall_ms": 713.2785399444401,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609101-step3-r3.json",
+      "seed": 202609101,
+      "rank": 3,
+      "step": 3,
+      "ttft_ms": 713.545260950923,
+      "wall_ms": 713.6760829016566,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609101-step4-r0.json",
+      "seed": 202609101,
+      "rank": 0,
+      "step": 4,
+      "ttft_ms": 174.82340801507235,
+      "wall_ms": 174.95710495859385,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609102-step0-r0.json",
+      "seed": 202609102,
+      "rank": 0,
+      "step": 0,
+      "ttft_ms": 777.1246121264994,
+      "wall_ms": 777.2590001113713,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609102-step1-r1.json",
+      "seed": 202609102,
+      "rank": 1,
+      "step": 1,
+      "ttft_ms": 692.9224280174822,
+      "wall_ms": 693.0561999324709,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609102-step2-r2.json",
+      "seed": 202609102,
+      "rank": 2,
+      "step": 2,
+      "ttft_ms": 777.0233380142599,
+      "wall_ms": 777.1576789673418,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609102-step3-r3.json",
+      "seed": 202609102,
+      "rank": 3,
+      "step": 3,
+      "ttft_ms": 695.3670450020581,
+      "wall_ms": 695.4992120154202,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609102-step4-r0.json",
+      "seed": 202609102,
+      "rank": 0,
+      "step": 4,
+      "ttft_ms": 219.61212088353932,
+      "wall_ms": 219.7407390922308,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609103-step0-r0.json",
+      "seed": 202609103,
+      "rank": 0,
+      "step": 0,
+      "ttft_ms": 691.4566920604557,
+      "wall_ms": 691.6013639420271,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609103-step1-r1.json",
+      "seed": 202609103,
+      "rank": 1,
+      "step": 1,
+      "ttft_ms": 774.4699120521545,
+      "wall_ms": 774.6758121065795,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609103-step2-r2.json",
+      "seed": 202609103,
+      "rank": 2,
+      "step": 2,
+      "ttft_ms": 689.9699151981622,
+      "wall_ms": 690.1048831641674,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609103-step3-r3.json",
+      "seed": 202609103,
+      "rank": 3,
+      "step": 3,
+      "ttft_ms": 785.7738030143082,
+      "wall_ms": 785.9055399894714,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    },
+    {
+      "file": "s202609103-step4-r0.json",
+      "seed": 202609103,
+      "rank": 0,
+      "step": 4,
+      "ttft_ms": 151.23869315721095,
+      "wall_ms": 151.36617398820817,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber"
+    }
+  ]
+}
