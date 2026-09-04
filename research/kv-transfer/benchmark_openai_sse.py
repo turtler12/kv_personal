@@ -35,6 +35,10 @@ PROFILES: dict[str, list[dict[str, str]]] = {
         {"role": "system", "content": "Classify the request as READ or WRITE. Return only the label."},
         {"role": "user", "content": "Fetch the current account preferences."},
     ],
+    "fixed_decode": [
+        {"role": "system", "content": "Follow the formatting instruction exactly. Do not explain."},
+        {"role": "user", "content": "Write the word latency exactly 64 times, separated by single spaces, and output nothing else."},
+    ],
 }
 
 
