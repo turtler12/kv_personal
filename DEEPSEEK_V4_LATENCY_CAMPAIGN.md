@@ -64,11 +64,36 @@ Observed before the first new benchmark:
 
 ### E00-current: existing DSpark width 7 service
 
-**Status:** running baseline measurement.
+**Status:** completed on the live loopback OpenAI-compatible endpoint, with no request failures.
 
 Purpose: freeze the performance of the already hosted configuration before any restart or tuning. This is not the no-speculation control. It is the current production-shaped accelerated baseline.
 
-Next: run the production-shaped streaming suite after a sustained uncontended window, then measure an otherwise identical no-speculation control and DSpark width sweep.
+The availability watcher observed four consecutive idle samples before launch. The run used cache-busting requests and the service's existing greedy DSpark width-7 configuration.
+
+| Profile | Concurrency | TTFT P50 / P95 | Aggregate rate | Wall P50 |
+|---|---:|---:|---:|---:|
+| short, 128 output cap | 1 | 0.104 / 0.160 s | 152.8 output tok/s | 0.811 s |
+| 10K prefill, 64 output cap | 1 | 0.567 / 0.597 s | 12,462.8 prompt tok/s | 0.784 s |
+| 10K prefill, 64 output cap | 8 | 1.950 / 2.478 s | 28,583.2 prompt tok/s | 2.733 s |
+| 10K prefill, 64 output cap | 16 | 2.892 / 4.754 s | 29,018.2 prompt tok/s | 5.408 s |
+| decode, 512 output cap | 8 | 0.083 / 0.214 s | 1,576.3 output tok/s | 2.246 s |
+| decode, 512 output cap | 16 | 0.142 / 0.221 s | 3,138.3 output tok/s | 2.296 s |
+| mixed 10K-prefill half, 64 output cap | 16 total | 2.132 / 2.919 s | 133.0 output tok/s | 3.398 s |
+| mixed short half, 128 output cap | 16 total | 1.680 / 2.728 s | 266.0 output tok/s | 3.763 s |
+
+The lifetime DSpark counters expose a useful tuning signal: 3,859,030 accepted tokens from 12,253,031 drafted tokens, or 31.49% token acceptance. That is 2.205 accepted tokens per proposal cycle at configured width 7. These are lifetime rather than run-isolated counters, so they are not used as a causal result. They do show that narrower widths deserve a matched test.
+
+Raw artifact: [`results/deepseek-v4-latency-20260904/e00-current-dspark-w7/e00-current-dspark-w7.json`](results/deepseek-v4-latency-20260904/e00-current-dspark-w7/e00-current-dspark-w7.json).
+
+**Interpretation:** the current service is already strong. It exceeds the roughly 151 output tok/s direct-provider comparison noted in the plan on the serial short aggregate rate, although network, request shape, and hardware are not matched. The clean promotion target is therefore not a marketing throughput number. It is a lower paired client-boundary TTFT and wall time at identical outputs.
+
+**Next:** use the new production-shaped SSE harness to establish exact output hashes and post-first-token rate. Then measure an otherwise identical no-speculation control and greedy DSpark widths 3 and 5. Width 9 is attempted only if width 7 is not already over-wide.
+
+### Re-audit of earlier sweeps
+
+The repository contains a prior live campaign from 2026-08-21 through 2026-08-23. It already rejected TP4/DP2, probabilistic DSpark widths 5 and 7, unsupported DeepGEMM MegaMoE on H100, broken EPLB, and batched-token budgets 24,576 and 32,768. It retained TP2/DP4, greedy DSpark width 7, automatic MoE backend selection, memory utilization 0.81, and 16,384 batched tokens after 591/591 requests per scheduler setting plus final public-interface health checks.
+
+Those results reduce the new search space. The campaign will not blindly rerun known failures. The fresh work focuses on greedy width efficiency, client-visible streaming latency, prefix reuse, and any newly available runtime features in the pinned v0.25.0 image.
 
 ## Planned iteration order
 
