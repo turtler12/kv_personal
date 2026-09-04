@@ -19,6 +19,7 @@ import string
 import time
 import uuid
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 
@@ -198,7 +199,39 @@ def run_benchmark(
     token = args.bearer_token or (os.environ.get(args.bearer_token_env) if args.bearer_token_env else None)
     run_id = args.run_id or uuid.uuid4().hex
     pairs: list[dict[str, Any]] = []
+
+    def run_arm(case: dict[str, Any], context: str, references: list[str], salt: str) -> dict[str, Any]:
+        arm_row: dict[str, Any] = {"ok": False, "cache_salt": salt, "input_sha256": sha256_text(context)}
+        try:
+            arm_row.update(request_fn(
+                args.endpoint, build_payload(args, context, case["query"], salt),
+                timeout_seconds=args.timeout_seconds, bearer_token=token,
+            ))
+            arm_row["prompt_tokens"] = _token_count(arm_row.get("usage"), "prompt_tokens")
+            arm_row["exact_expected"] = arm_row["response_text"] == case["expected_answer"]
+            arm_row["contains_reference"] = contains_reference(arm_row["response_text"], references)
+            arm_row["token_f1"] = token_f1(arm_row["response_text"], references)
+            arm_row["ok"] = True
+            arm_row["error"] = None
+        except Exception as exc:
+            arm_row["error"] = {"type": type(exc).__name__, "message": str(exc)}
+        return arm_row
+
+    def finish_pair(pair: dict[str, Any]) -> None:
+        selector_ms = pair["selector_latency_ms"]
+        pair["full_vs_compressed_agreement"] = bool(
+            pair["full"]["ok"] and pair["compressed"]["ok"]
+            and pair["full"]["response_text"] == pair["compressed"]["response_text"]
+        )
+        if pair["compressed"].get("ttft_ms") is not None:
+            pair["compressed"]["effective_ttft_ms"] = float(pair["compressed"]["ttft_ms"]) + selector_ms
+        if pair["compressed"].get("wall_ms") is not None:
+            pair["compressed"]["effective_wall_ms"] = float(pair["compressed"]["wall_ms"]) + selector_ms
+        pair["full"]["effective_ttft_ms"] = pair["full"].get("ttft_ms")
+        pair["full"]["effective_wall_ms"] = pair["full"].get("wall_ms")
+
     for repetition in range(args.repetitions):
+        repetition_pairs: list[tuple[dict[str, Any], dict[str, Any], str]] = []
         for case_index, case in enumerate(cases):
             compressed, selector_ms = select_compressed_context(case, args.compressed_field, compressor, clock)
             references = [str(answer) for answer in case.get("answers", [case["expected_answer"]])]
@@ -208,43 +241,33 @@ def run_benchmark(
                 "dataset": case.get("dataset"),
                 "references": references,
             }
-            for arm, context in (("full", case["context"]), ("compressed", compressed)):
-                salt = f"external-compression:{run_id}:{repetition}:{case_index}:{arm}:{uuid.uuid4().hex}"
-                arm_row: dict[str, Any] = {"ok": False, "cache_salt": salt, "input_sha256": sha256_text(context)}
-                try:
-                    arm_row.update(request_fn(
-                        args.endpoint, build_payload(args, context, case["query"], salt),
-                        timeout_seconds=args.timeout_seconds, bearer_token=token,
-                    ))
-                    arm_row["prompt_tokens"] = _token_count(arm_row.get("usage"), "prompt_tokens")
-                    arm_row["exact_expected"] = arm_row["response_text"] == case["expected_answer"]
-                    arm_row["contains_reference"] = contains_reference(arm_row["response_text"], references)
-                    arm_row["token_f1"] = token_f1(arm_row["response_text"], references)
-                    arm_row["ok"] = True
-                    arm_row["error"] = None
-                except Exception as exc:
-                    arm_row["error"] = {"type": type(exc).__name__, "message": str(exc)}
-                pair[arm] = arm_row
-            pair["full_vs_compressed_agreement"] = bool(
-                pair["full"]["ok"] and pair["compressed"]["ok"]
-                and pair["full"]["response_text"] == pair["compressed"]["response_text"]
-            )
-            if pair["compressed"].get("ttft_ms") is not None:
-                pair["compressed"]["effective_ttft_ms"] = (
-                    float(pair["compressed"]["ttft_ms"]) + selector_ms
-                )
-            if pair["compressed"].get("wall_ms") is not None:
-                pair["compressed"]["effective_wall_ms"] = (
-                    float(pair["compressed"]["wall_ms"]) + selector_ms
-                )
-            pair["full"]["effective_ttft_ms"] = pair["full"].get("ttft_ms")
-            pair["full"]["effective_wall_ms"] = pair["full"].get("wall_ms")
-            pairs.append(pair)
+            if args.concurrency == 1:
+                for arm, context in (("full", case["context"]), ("compressed", compressed)):
+                    salt = f"external-compression:{run_id}:{repetition}:{case_index}:{arm}:{uuid.uuid4().hex}"
+                    pair[arm] = run_arm(case, context, references, salt)
+                finish_pair(pair)
+                pairs.append(pair)
+            else:
+                repetition_pairs.append((pair, case, compressed))
+        if args.concurrency > 1:
+            for arm in ("full", "compressed"):
+                with ThreadPoolExecutor(max_workers=args.concurrency) as executor:
+                    futures = []
+                    for pair, case, compressed in repetition_pairs:
+                        context = case["context"] if arm == "full" else compressed
+                        salt = f"external-compression:{run_id}:{repetition}:{pair['case_index']}:{arm}:{uuid.uuid4().hex}"
+                        futures.append(executor.submit(run_arm, case, context, pair["references"], salt))
+                    for (pair, _, _), future in zip(repetition_pairs, futures):
+                        pair[arm] = future.result()
+            for pair, _, _ in repetition_pairs:
+                finish_pair(pair)
+                pairs.append(pair)
     return {
         "schema_version": 1,
         "configuration": {
             "endpoint": args.endpoint, "model": args.model, "case_count": len(cases),
             "repetitions": args.repetitions, "output_cap": args.output_cap, "seed": args.seed,
+            "concurrency": args.concurrency,
             "run_id": run_id, "compressed_field": args.compressed_field,
             "compressor": args.compressor, "timeout_seconds": args.timeout_seconds,
             "bearer_auth_configured": bool(token),
@@ -263,6 +286,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--compressed-field", default="compressed_context")
     parser.add_argument("--compressor", help="Import path MODULE:CALLABLE; called with context[, query[, case]]")
     parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--concurrency", type=int, default=1)
     parser.add_argument("--output-cap", type=int, default=32)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--run-id", help="Optional reproducibility label; salts remain unique per request")
@@ -275,8 +299,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.repetitions < 1 or args.output_cap < 1 or args.timeout_seconds <= 0:
-        raise ValueError("repetitions, output-cap, and timeout-seconds must be positive")
+    if args.repetitions < 1 or args.concurrency < 1 or args.output_cap < 1 or args.timeout_seconds <= 0:
+        raise ValueError("repetitions, concurrency, output-cap, and timeout-seconds must be positive")
     result = run_benchmark(args)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temporary = args.output.with_suffix(args.output.suffix + ".tmp")

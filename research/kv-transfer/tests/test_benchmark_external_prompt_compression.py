@@ -1,5 +1,7 @@
 import argparse
 import json
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -12,6 +14,7 @@ def args(cases: Path) -> argparse.Namespace:
         cases=cases, compressed_field="compressed_context", compressor=None,
         endpoint="http://example.test/v1/chat/completions", model="mock-model",
         repetitions=1, output_cap=8, seed=7, run_id="test-run",
+        concurrency=1,
         timeout_seconds=2.0, bearer_token=None, bearer_token_env=None,
         system_prompt="Return only the answer.",
     )
@@ -131,6 +134,80 @@ def test_request_failure_remains_in_pair(tmp_path: Path) -> None:
     result = benchmark.run_benchmark(args(cases), request_fn=request)
     assert result["pairs"][0]["compressed"]["error"] == {"type": "TimeoutError", "message": "mock timeout"}
     assert result["paired_summary"]["successful_pair_count"] == 0
+
+
+def test_concurrency_batches_each_repetition_without_mixing_arms(tmp_path: Path) -> None:
+    cases = tmp_path / "cases.jsonl"
+    write_cases(cases, [
+        {"case_id": str(index), "context": f"full-{index}", "compressed_context": f"short-{index}",
+         "query": "Q?", "expected_answer": "A"}
+        for index in range(3)
+    ])
+    options = args(cases)
+    options.concurrency = 2
+    options.repetitions = 2
+    lock = threading.Lock()
+    active = 0
+    max_active = 0
+    arm_sequence = []
+
+    def request(endpoint, payload, **kwargs):
+        nonlocal active, max_active
+        arm = "compressed" if "Context:\nshort-" in payload["messages"][1]["content"] else "full"
+        with lock:
+            arm_sequence.append(arm)
+            active += 1
+            max_active = max(max_active, active)
+        time.sleep(0.01)
+        with lock:
+            active -= 1
+        return response("A", 10, 4, 8)
+
+    result = benchmark.run_benchmark(options, request_fn=request)
+
+    assert result["configuration"]["concurrency"] == 2
+    assert max_active == 2
+    assert arm_sequence == ["full"] * 3 + ["compressed"] * 3 + ["full"] * 3 + ["compressed"] * 3
+    assert [(pair["repetition"], pair["case_id"]) for pair in result["pairs"]] == [
+        (repetition, str(index)) for repetition in range(2) for index in range(3)
+    ]
+
+
+def test_concurrent_failures_remain_attached_to_their_pairs(tmp_path: Path) -> None:
+    cases = tmp_path / "cases.jsonl"
+    write_cases(cases, [
+        {"case_id": str(index), "context": f"full-{index}", "compressed_context": f"short-{index}",
+         "query": "Q?", "expected_answer": "A"}
+        for index in range(3)
+    ])
+    options = args(cases)
+    options.concurrency = 3
+
+    def request(endpoint, payload, **kwargs):
+        content = payload["messages"][1]["content"]
+        if "Context:\nfull-1\n" in content:
+            raise TimeoutError("full-1 failed")
+        if "Context:\nshort-2\n" in content:
+            raise RuntimeError("short-2 failed")
+        return response("A", 10, 4, 8)
+
+    result = benchmark.run_benchmark(options, request_fn=request)
+
+    assert len(result["pairs"]) == 3
+    assert result["pairs"][1]["full"]["error"] == {"type": "TimeoutError", "message": "full-1 failed"}
+    assert result["pairs"][2]["compressed"]["error"] == {"type": "RuntimeError", "message": "short-2 failed"}
+    assert result["pairs"][0]["full"]["ok"] and result["pairs"][0]["compressed"]["ok"]
+    assert result["paired_summary"]["pair_count"] == 3
+    assert result["paired_summary"]["successful_pair_count"] == 1
+
+
+def test_cli_rejects_nonpositive_concurrency(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="concurrency"):
+        benchmark.main([
+            "--cases", str(tmp_path / "unused.jsonl"),
+            "--output", str(tmp_path / "unused.json"),
+            "--concurrency", "0",
+        ])
 
 
 def test_load_cases_rejects_missing_required_field(tmp_path: Path) -> None:
