@@ -183,7 +183,7 @@ Width 7 won seven of the eight aggregate profiles. Width 3's only win was concur
 
 This repeated confirmation overturned E02's apparent width-3 win. E02 measured directly after restarts and too few rounds, so transient compile and warmup effects dominated. The corrected feedback loop says the existing width-7 choice was right. It remains the serving control.
 
-Across the fixed-output confirmation, instruction-exact compliance was 65/78 for width 3 and 64/78 for width 7. Both were affected by the same one-token repetition-count variation across DP replicas. This is not used as evidence that one width is more correct.
+Across the fixed-output confirmation, instruction-exact compliance was 62/78 for width 3 and 64/78 for width 7. Both were affected by the same one-token repetition-count variation across DP replicas. This is not used as evidence that one width is more correct.
 
 Raw artifacts: [`results/deepseek-v4-latency-20260904/e04-confirmation-w3-vs-w7/`](results/deepseek-v4-latency-20260904/e04-confirmation-w3-vs-w7/).
 
@@ -278,6 +278,26 @@ Raw artifacts: [`results/deepseek-v4-latency-20260904/e10-dp-rank-prefix-prewarm
 - Do not use Qwen DFlash, learned bridge regression, or cross-model KV transfer in this exact DeepSeek path. No compatible DeepSeek DFlash checkpoint exists, and prior bridge evidence does not preserve target behavior.
 - Treat the local 237.8 output tok/s versus the plan's approximately 151 tok/s provider snapshot as directional only. The paired prefix-cache experiments are the defensible causal result.
 - The engine and gateway health paths passed after the campaign, and the original width-7 service remained active. Customer chat through the authorization gateway remains externally blocked by the unavailable product API and was not represented as validated.
+
+### E11: fresh end-to-end acceptance pass over the complete result
+
+**Status:** completed after all earlier campaign work, specifically to run the final feedback loop over the whole result rather than only the last experiment.
+
+| User requirement or integration boundary | Fresh check | Observed result |
+|---|---|---|
+| Large, currently used target | Re-read selection evidence and journal | DeepSeek V4 Flash remains the selected 284B/13B-active model, ahead of Kimi on supplied-node fit and attached-draft maturity |
+| Exact speculative control | Re-read all three held-out rounds and regenerated analysis | Width 7 beat width 3 on seven of eight aggregate profiles and remained configured in the live service |
+| Lower latency | Recomputed serial and concurrent summaries from raw JSON | 4.89× serial TTFT and 4.79× concurrency-8 TTFT speedups for a 13,338-token prefix |
+| Benchmark public model behavior | Sent four fresh classification requests to the live OpenAI-compatible engine | 4/4 succeeded and returned exactly `READ` |
+| Exercise every DP cache integration | Sent one live rank-pinned request to each of DP ranks 0 through 3 | 4/4 succeeded through vLLM's `X-data-parallel-rank` interface |
+| Exercise normal post-warmup traffic | Sent a fresh load-balanced concurrency-8 fanout | 8/8 returned exactly `amber` in one hash group; TTFT P50 381.0 ms and maximum 521.5 ms |
+| Packaging and reproducibility | Re-ran focused tests, compilation, analysis, graph generation, and diff checks | 5/5 tests passed; analysis and all four figures regenerated; no scoped diff errors |
+| Runtime restoration | Queried systemd and both health endpoints | DeepSeek width-7 service active, gateway active, engine health HTTP 200, gateway health HTTP 200 |
+| Customer gateway chat | Posted the same OpenAI-shaped request through port 8080 without inventing a credential | HTTP 308 with `Redirecting...` and no completion; customer authorization remains acceptance-blocked |
+
+The requirement trace initially expected 39 serial fixed-output rows and failed. Inspection showed the actual design was 30 serial rows plus 48 concurrency-8 rows per candidate. The assertion was corrected to those recorded counts, then every mapped requirement passed. The journal's width-3 exact-count typo was also corrected from 65/78 to the raw-analysis value of 62/78.
+
+Raw artifacts: [`results/deepseek-v4-latency-20260904/e11-final-acceptance/`](results/deepseek-v4-latency-20260904/e11-final-acceptance/).
 
 ## Planned iteration order
 
