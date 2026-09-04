@@ -12,9 +12,10 @@ import argparse
 import json
 import math
 import re
+import time
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 TERM_RE = re.compile(r"[A-Za-z0-9_]+")
 
@@ -107,6 +108,17 @@ def prompt(context: str, query: str) -> str:
     )
 
 
+def format_query(dataset: str | None, query: str) -> str:
+    """Restore task semantics that are implicit in some LongBench datasets."""
+    if dataset == "passage_retrieval_en":
+        return (
+            "Which numbered paragraph matches the description below? "
+            "Return only the identifier in the form 'Paragraph N'.\n\n"
+            f"Description: {query}"
+        )
+    return query
+
+
 def prepare_row(
     source: dict[str, Any],
     *,
@@ -114,9 +126,12 @@ def prepare_row(
     target_chars: int,
     keep_head: int,
     keep_tail: int,
+    clock: Callable[[], float] = time.perf_counter,
 ) -> dict[str, Any]:
     context = str(source["context"])
-    query = str(source["input"])
+    dataset = source.get("dataset")
+    query = format_query(str(dataset) if dataset is not None else None, str(source["input"]))
+    selection_started = clock()
     chunks = chunk_text(context, target_chars)
     selected, scores = select_chunks(
         chunks,
@@ -126,13 +141,14 @@ def prepare_row(
         keep_tail=keep_tail,
     )
     compressed_context = "\n\n".join(chunks[index] for index in selected)
+    selector_latency_ms = (clock() - selection_started) * 1000.0
     answers = list(source.get("answers") or [])
     if not answers:
         raise ValueError("LongBench row must contain at least one answer")
     return {
         "case_id": str(source.get("_id") or f"{source.get('dataset')}:{query[:48]}"),
         "id": source.get("_id"),
-        "dataset": source.get("dataset"),
+        "dataset": dataset,
         "query": query,
         "answers": answers,
         "expected_answer": str(answers[0]),
@@ -150,6 +166,7 @@ def prepare_row(
             "original_chars": len(context),
             "retained_chars": len(compressed_context),
             "retained_fraction": len(compressed_context) / max(1, len(context)),
+            "selector_latency_ms": selector_latency_ms,
         },
     }
 

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-09-04T19:35:14Z",
+  "host": "209.20.157.40",
+  "model": "deepseek-v4-flash-0731",
+  "malformed_request_http_status": 400,
+  "health_after_malformed": true,
+  "model_service": "active",
+  "gateway_service": "active",
+  "speculative_config": {
+    "method": "dspark",
+    "num_speculative_tokens": 7,
+    "draft_sample_method": "greedy"
+  }
+}
