@@ -120,6 +120,31 @@ The classification output was identical across 16 concurrent requests. Chat and 
 
 Raw artifacts: [`results/deepseek-v4-latency-20260904/e01-sse-dspark-w7/`](results/deepseek-v4-latency-20260904/e01-sse-dspark-w7/).
 
+### E02: no-speculation versus greedy DSpark widths 3, 5, and 7
+
+**Status:** completed with automatic rollback. The original width-7 unit was restored byte-for-byte and both engine and gateway health checks passed.
+
+Each candidate restarted the same model/runtime/topology and changed only the speculative configuration. The SSE suite used identical prompts, seed 20260904, temperature zero, and the same client. All 248 measured SSE requests succeeded.
+
+| Candidate | Chat C1 TTFT / wall | Chat C1 decode | Chat C16 TTFT / wall | Classification C1 wall | Reasoning C1 wall |
+|---|---:|---:|---:|---:|---:|
+| no speculation | 67.5 / 360.0 ms | 98.2 tok/s | 166.1 / 579.3 ms | 87.6 ms | 107.5 ms |
+| **DSpark width 3** | **86.1 / 232.7 ms** | **200.5 tok/s** | **230.0 / 557.4 ms** | **103.9 ms** | **116.0 ms** |
+| DSpark width 5 | 87.6 / 241.6 ms | 187.2 tok/s | 326.5 / 1,021.0 ms | 109.1 ms | 205.2 ms |
+| restored width 7 | 83.3 / 414.4 ms | 87.3 tok/s | 283.1 / 707.3 ms | 112.8 ms | 124.8 ms |
+
+Width 3 cut serial chat wall time by 35.4% versus no speculation and 43.8% versus the freshly restored width-7 run. Its post-first-token rate was 2.04× no speculation and 2.30× width 7. At concurrency 16 it reduced wall time by 3.8% versus no speculation and 21.2% versus width 7. Width 5 was rejected because its concurrent chat wall time was 83.2% worse than width 3.
+
+The isolated width-3 counters accepted 724 of 1,707 drafted tokens, or 42.4%, with 1.27 accepted tokens per proposal cycle. Width 5 accepted 790 of 2,715, or 29.1%, with 1.45 accepted per cycle. The wider candidate gained few committed tokens while paying substantially more verification cost.
+
+**Correctness observation:** all 40 classification responses were exactly `READ` under every candidate. Chat and reasoning exhibited a small set of output hashes even within one unchanged candidate, consistent with DP/MoE numerical nondeterminism rather than a width-specific semantic branch. At least one chat hash and two reasoning hashes were shared by all four candidates. The next confirmation therefore uses repeated rounds and fixed-length output accounting rather than claiming bitwise determinism the runtime does not provide.
+
+**Harness failure caught:** the legacy aggregate suite was accidentally given a base URL already ending in `/v1`, causing requests to `/v1/v1/chat/completions` and HTTP 404. Those zero-throughput records are retained as failed evidence but excluded from all performance comparisons above. The SSE records are valid and successful.
+
+Raw artifacts: [`results/deepseek-v4-latency-20260904/e02-width-sweep/`](results/deepseek-v4-latency-20260904/e02-width-sweep/).
+
+**Next:** screen widths 2 and 4 around the width-3 optimum, then run repeated held-out width-3 versus width-7 rounds after warmup. Promote width 3 only if it retains the client-boundary win without regressing the long-prefill or high-concurrency workloads that motivated the prior width-7 setting.
+
 ## Planned iteration order
 
 1. Benchmark the current DSpark width-7 configuration without restarting it.

@@ -1,0 +1,12 @@
+vllm:spec_decode_num_drafts_total{engine="0",model_name="deepseek-v4-flash-0731"} 1148.0
+vllm:spec_decode_num_drafts_total{engine="1",model_name="deepseek-v4-flash-0731"} 1186.0
+vllm:spec_decode_num_drafts_total{engine="2",model_name="deepseek-v4-flash-0731"} 520.0
+vllm:spec_decode_num_drafts_total{engine="3",model_name="deepseek-v4-flash-0731"} 463.0
+vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="deepseek-v4-flash-0731"} 3444.0
+vllm:spec_decode_num_draft_tokens_total{engine="1",model_name="deepseek-v4-flash-0731"} 3558.0
+vllm:spec_decode_num_draft_tokens_total{engine="2",model_name="deepseek-v4-flash-0731"} 1560.0
+vllm:spec_decode_num_draft_tokens_total{engine="3",model_name="deepseek-v4-flash-0731"} 1389.0
+vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="deepseek-v4-flash-0731"} 2302.0
+vllm:spec_decode_num_accepted_tokens_total{engine="1",model_name="deepseek-v4-flash-0731"} 2526.0
+vllm:spec_decode_num_accepted_tokens_total{engine="2",model_name="deepseek-v4-flash-0731"} 1082.0
+vllm:spec_decode_num_accepted_tokens_total{engine="3",model_name="deepseek-v4-flash-0731"} 1017.0

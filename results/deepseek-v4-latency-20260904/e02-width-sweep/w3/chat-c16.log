@@ -1,0 +1,706 @@
+{
+  "achieved_requests_per_second": 26.498267967068916,
+  "benchmark_wall_seconds": 1.2076260999310762,
+  "configuration": {
+    "bearer_auth_configured": false,
+    "cache_behavior": "default",
+    "concurrency": 16,
+    "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+    "model": "deepseek-v4-flash-0731",
+    "output_cap": 128,
+    "profile": "chat",
+    "repetitions_per_worker": 2,
+    "seed": 20260904,
+    "timeout_seconds": 180.0
+  },
+  "error_count": 0,
+  "exact_match_groups": [
+    {
+      "count": 1,
+      "response_reasoning_hash_pair": "3b3710193bbbbd6516bdbcfeaa72c40a169ac5db0b38281682d7419365533612:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "count": 1,
+      "response_reasoning_hash_pair": "a2a6d0d2cd7e8cdf9d2e2643b61cda3b4b181a6addda1aa98a230a98e5b0bf3d:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "count": 30,
+      "response_reasoning_hash_pair": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "request_count": 32,
+  "rows": [
+    {
+      "decode_tokens_per_second_after_first": 73.8056348178389,
+      "error": null,
+      "first_answer_ms": 236.59194819629192,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 0,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 236.59194819629192,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 629.515876993537
+    },
+    {
+      "decode_tokens_per_second_after_first": 76.4134412427969,
+      "error": null,
+      "first_answer_ms": 234.69989513978362,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 1,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 234.69989513978362,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 614.2142780590802
+    },
+    {
+      "decode_tokens_per_second_after_first": 77.40595911885454,
+      "error": null,
+      "first_answer_ms": 235.49473308958113,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 2,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 235.49473308958113,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 610.1428910624236
+    },
+    {
+      "decode_tokens_per_second_after_first": 73.43324713690386,
+      "error": null,
+      "first_answer_ms": 233.59802295453846,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 3,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 233.59802295453846,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 628.5145101137459
+    },
+    {
+      "decode_tokens_per_second_after_first": 73.56571955550294,
+      "error": null,
+      "first_answer_ms": 231.03013401851058,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 4,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 231.03013401851058,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 625.2354809548706
+    },
+    {
+      "decode_tokens_per_second_after_first": 73.90038100337436,
+      "error": null,
+      "first_answer_ms": 229.02224399149418,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 5,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 229.02224399149418,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 621.4424129575491
+    },
+    {
+      "decode_tokens_per_second_after_first": 73.1861266247584,
+      "error": null,
+      "first_answer_ms": 226.94031288847327,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 6,
+      "response_sha256": "3b3710193bbbbd6516bdbcfeaa72c40a169ac5db0b38281682d7419365533612",
+      "response_text": "Prefix caching reduces latency by reusing previously computed results for repeated input prefixes, avoiding redundant processing.",
+      "sse_chunks": 11,
+      "ttft_ms": 226.94031288847327,
+      "usage": {
+        "completion_tokens": 20,
+        "prompt_tokens": 21,
+        "total_tokens": 41
+      },
+      "wall_ms": 486.55235790647566
+    },
+    {
+      "decode_tokens_per_second_after_first": 91.29093690084667,
+      "error": null,
+      "first_answer_ms": 375.8565990719944,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 7,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 375.8565990719944,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 693.522305926308
+    },
+    {
+      "decode_tokens_per_second_after_first": 111.65181903904775,
+      "error": null,
+      "first_answer_ms": 375.0927320215851,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 8,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 375.0927320215851,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 634.8287600558251
+    },
+    {
+      "decode_tokens_per_second_after_first": 73.65876653846169,
+      "error": null,
+      "first_answer_ms": 223.89396489597857,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 9,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 223.89396489597857,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 617.6013450603932
+    },
+    {
+      "decode_tokens_per_second_after_first": 112.64878083919066,
+      "error": null,
+      "first_answer_ms": 373.723560012877,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 10,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 373.723560012877,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 631.1608778778464
+    },
+    {
+      "decode_tokens_per_second_after_first": 77.27616875632405,
+      "error": null,
+      "first_answer_ms": 222.9942341800779,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 11,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 222.9942341800779,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 598.2716381549835
+    },
+    {
+      "decode_tokens_per_second_after_first": 85.48720737670135,
+      "error": null,
+      "first_answer_ms": 277.8018759563565,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 12,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 277.8018759563565,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 617.0339188538492
+    },
+    {
+      "decode_tokens_per_second_after_first": 111.67122660368116,
+      "error": null,
+      "first_answer_ms": 372.73149308748543,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 13,
+      "response_sha256": "a2a6d0d2cd7e8cdf9d2e2643b61cda3b4b181a6addda1aa98a230a98e5b0bf3d",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batched interactions.",
+      "sse_chunks": 16,
+      "ttft_ms": 372.73149308748543,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 632.422381080687
+    },
+    {
+      "decode_tokens_per_second_after_first": 111.98539013566877,
+      "error": null,
+      "first_answer_ms": 371.195059036836,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 14,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 371.195059036836,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 630.1574108656496
+    },
+    {
+      "decode_tokens_per_second_after_first": 91.81751231795987,
+      "error": null,
+      "first_answer_ms": 369.1713470034301,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 15,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 369.1713470034301,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 685.0152341648936
+    },
+    {
+      "decode_tokens_per_second_after_first": 59.440136785654985,
+      "error": null,
+      "first_answer_ms": 75.67591895349324,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 16,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 75.67591895349324,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 563.5617410298437
+    },
+    {
+      "decode_tokens_per_second_after_first": 70.06929306667541,
+      "error": null,
+      "first_answer_ms": 90.91423894278705,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 17,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 15,
+      "ttft_ms": 90.91423894278705,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 504.7902569640428
+    },
+    {
+      "decode_tokens_per_second_after_first": 64.52043001656853,
+      "error": null,
+      "first_answer_ms": 90.28191305696964,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 18,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 90.28191305696964,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 539.7519490215927
+    },
+    {
+      "decode_tokens_per_second_after_first": 66.96726161706621,
+      "error": null,
+      "first_answer_ms": 86.03387884795666,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 19,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 86.03387884795666,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 519.081300823018
+    },
+    {
+      "decode_tokens_per_second_after_first": 78.51687939987062,
+      "error": null,
+      "first_answer_ms": 153.23450602591038,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 20,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 153.23450602591038,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 522.5818390026689
+    },
+    {
+      "decode_tokens_per_second_after_first": 75.48896401549717,
+      "error": null,
+      "first_answer_ms": 155.10744508355856,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 21,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 155.10744508355856,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 539.2695590853691
+    },
+    {
+      "decode_tokens_per_second_after_first": 75.4867496888126,
+      "error": null,
+      "first_answer_ms": 153.53345009498298,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 22,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 153.53345009498298,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 537.7068330999464
+    },
+    {
+      "decode_tokens_per_second_after_first": 75.85433479743617,
+      "error": null,
+      "first_answer_ms": 153.35374395363033,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 23,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 153.35374395363033,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 535.6654480565339
+    },
+    {
+      "decode_tokens_per_second_after_first": 95.9690786791888,
+      "error": null,
+      "first_answer_ms": 235.21650419570506,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 24,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 235.21650419570506,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 537.3971690423787
+    },
+    {
+      "decode_tokens_per_second_after_first": 90.67347146980684,
+      "error": null,
+      "first_answer_ms": 231.31671990267932,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 25,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 231.31671990267932,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 551.145656965673
+    },
+    {
+      "decode_tokens_per_second_after_first": 91.66385016527312,
+      "error": null,
+      "first_answer_ms": 224.5016759261489,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 26,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 224.5016759261489,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 540.8750330097973
+    },
+    {
+      "decode_tokens_per_second_after_first": 95.67945492947182,
+      "error": null,
+      "first_answer_ms": 222.8046408854425,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 27,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 222.8046408854425,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 525.9000130463392
+    },
+    {
+      "decode_tokens_per_second_after_first": 96.0966285216172,
+      "error": null,
+      "first_answer_ms": 221.59235505387187,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 28,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 221.59235505387187,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 523.3719330281019
+    },
+    {
+      "decode_tokens_per_second_after_first": 95.7769264968789,
+      "error": null,
+      "first_answer_ms": 218.84002001024783,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 29,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 218.84002001024783,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 521.6269339434803
+    },
+    {
+      "decode_tokens_per_second_after_first": 122.93243483829106,
+      "error": null,
+      "first_answer_ms": 246.73795304261148,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 30,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 16,
+      "ttft_ms": 246.73795304261148,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 482.63989412225783
+    },
+    {
+      "decode_tokens_per_second_after_first": 114.98244627249315,
+      "error": null,
+      "first_answer_ms": 247.71567294374108,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 31,
+      "response_sha256": "a53f22267c4eabf6791e9789a64e3fe365f4dcdc103b4ec2a69b1d37a5961c09",
+      "response_text": "Prefix caching reduces latency and computational cost by reusing previously computed results for repeated input prefixes, enabling faster responses in multi-turn or batch processing scenarios.",
+      "sse_chunks": 17,
+      "ttft_ms": 247.71567294374108,
+      "usage": {
+        "completion_tokens": 30,
+        "prompt_tokens": 21,
+        "total_tokens": 51
+      },
+      "wall_ms": 499.9280839692801
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 32,
+  "summaries": {
+    "completion_tokens": {
+      "count": 32,
+      "max": 30.0,
+      "mean": 29.6875,
+      "min": 20.0,
+      "p50": 30.0,
+      "p90": 30.0,
+      "p95": 30.0,
+      "p99": 30.0
+    },
+    "decode_tokens_per_second_after_first": {
+      "count": 32,
+      "max": 122.93243483829106,
+      "mean": 86.22864558651608,
+      "min": 59.440136785654985,
+      "p50": 77.96141925936257,
+      "p90": 111.98539013566877,
+      "p95": 114.98244627249315,
+      "p99": 122.93243483829106
+    },
+    "first_answer_ms": {
+      "count": 32,
+      "max": 375.8565990719944,
+      "mean": 231.14683726453222,
+      "min": 75.67591895349324,
+      "p50": 230.02618900500238,
+      "p90": 372.73149308748543,
+      "p95": 375.0927320215851,
+      "p99": 375.8565990719944
+    },
+    "prompt_tokens": {
+      "count": 32,
+      "max": 21.0,
+      "mean": 21.0,
+      "min": 21.0,
+      "p50": 21.0,
+      "p90": 21.0,
+      "p95": 21.0,
+      "p99": 21.0
+    },
+    "ttft_ms": {
+      "count": 32,
+      "max": 375.8565990719944,
+      "mean": 231.14683726453222,
+      "min": 75.67591895349324,
+      "p50": 230.02618900500238,
+      "p90": 372.73149308748543,
+      "p95": 375.0927320215851,
+      "p99": 375.8565990719944
+    },
+    "wall_ms": {
+      "count": 32,
+      "max": 693.522305926308,
+      "mean": 575.0289163843263,
+      "min": 482.63989412225783,
+      "p50": 557.3536989977583,
+      "p90": 632.422381080687,
+      "p95": 685.0152341648936,
+      "p99": 693.522305926308
+    }
+  }
+}
