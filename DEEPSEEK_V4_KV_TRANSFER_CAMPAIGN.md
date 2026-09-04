@@ -87,7 +87,7 @@ Raw requests and computed summary are in `results/deepseek-v4-kv-transfer-202609
 
 ### K02: LMCache MP startup canary
 
-**Status:** running.
+**Status:** complete.
 
 A separate bounded LMCache 0.5.1 multiprocess server was started from the exact immutable vLLM image. Configuration: 64 GiB lazy CPU L1, 4 GiB initial allocation, 256-token chunks, eight GPU and eight CPU worker slots, LRU eviction, and host IPC/networking. It became ready on `tcp://127.0.0.1:5555` while the baseline model remained healthy. Startup added one 522 MiB CUDA process and left roughly 1 GiB of HBM headroom.
 
@@ -109,4 +109,96 @@ The model is now restarting with only this additional setting:
 }
 ```
 
-A watchdog restores the frozen baseline service if the connector fails startup or readiness. If it starts, first run an exact rank-0-store/rank-1-to-3-load replay before any performance claim.
+A watchdog restores the frozen baseline service if the connector fails startup or readiness. The first attempt exposed invalid systemd JSON quoting before model load. The frozen baseline was restored and returned healthy. The corrected escaped JSON then started successfully in 360.8 seconds and registered all DeepSeek mixed-cache groups with LMCache.
+
+### K03: exact cross-rank target-KV transfer
+
+**Status:** complete and successful.
+
+With fresh cache salts, rank 0 computed each 13,338-token prefix once. Ranks 1–3 then loaded the exact target KV from the shared CPU cache.
+
+Held-out results across five fresh prefixes:
+
+- Candidate cold rank-0 TTFT: **755.08 ms median**, 788.20 ms P95, `n=5`.
+- Shared-KV ranks 1–3 TTFT: **252.24 ms median**, 285.73 ms P95, `n=15`.
+- Speedup: **2.99×** relative to the same candidate's cold computation.
+- Median TTFT reduction: **66.6%**.
+- Relative to the frozen no-transfer other-rank baseline of 713.55 ms, transfer is **2.83× faster** and 64.7% lower.
+- Every one-token validation returned exactly `amber` with the same response and reasoning hashes.
+
+The candidate's fresh-prefix latency is close to the frozen baseline's 740.90 ms median, so the connector does not materially improve cache misses. Its gain comes from moving already-computed, same-model target KV across DP ranks.
+
+### K04: continuation exactness with DSpark still enabled
+
+**Status:** complete and successful.
+
+The benchmark was extended with a 13K-prefix fixed-decode profile so a one-token match could not hide corrupted cache state. Rank 0 computed a fresh prefix, then ranks 1–3 loaded it and generated a 65-token deterministic continuation while DSpark width 7 remained active.
+
+- 12/12 rank-pinned long continuations matched exactly.
+- Each produced 65 completion tokens.
+- Response and reasoning hashes formed one group within the profile.
+- Transferred TTFT remained about 236–282 ms instead of 739–794 ms cold.
+
+A separate held-out concurrency-8 test generated 48 transferred 65-token responses. All 48 matched their rank-0 primes exactly. Client TTFT was **444.08 ms median** and **555.50 ms P95**.
+
+This shows the useful interaction: LMCache transfers authoritative DeepSeek target KV to reduce prefill latency, while DSpark continues accelerating output-token verification. DFlash was not used because no DeepSeek-compatible DFlash head exists.
+
+### K05: concurrency and first-fill behavior
+
+**Status:** complete and successful for warmed prefixes.
+
+Across three fresh cache salts at concurrency 8:
+
+- The first cold wave had **1672.48 ms median** and 1804.48 ms P95 TTFT (`n=24`).
+- Once the shared KV existed, repeated requests had **471.74 ms median** and 779.92 ms P95 (`n=48`).
+- This is a **3.55×** median speedup and **71.8%** lower median TTFT.
+
+The external cache removes the need to prewarm all four DP ranks independently. It does not eliminate the first request that creates a new prefix. A single-flight request coordinator would still help prevent simultaneous first-fill work.
+
+### K06: failure-safe candidate and restart persistence
+
+**Status:** partially successful; recovery orchestration remains the blocker.
+
+The proven connector initially used `kv_load_failure_policy=fail`. It was then changed to `recompute` and tested across model and cache-server failures.
+
+- A known cached prefix survived a full model-process restart while the LMCache server remained alive. Rank 3 returned the exact `amber` result in **558.53 ms**.
+- With the LMCache server stopped, `/health` remained HTTP 200 and a fresh 13K-token request completed exactly via target recomputation. However, TTFT rose to **42.05 s**, dominated by the 30-second message-queue timeout and degraded transition.
+- Restarting only the LMCache server recovered just **5 of 8** worker registrations. Fresh cache-miss requests still completed exactly on every DP rank, but shared-prefix loads on ranks 1 and 2 hung for 90–180 seconds. Rank 3 still transferred in **219.51 ms**.
+- This is not a steady-state correctness failure. It is a cache-server restart recovery bug and a production blocker because `/health` and short requests cannot detect it.
+
+The first low-timeout restart was not a valid timeout result. The new process began before the previous model workers released HBM, so workers saw only 47.85 GiB free instead of the required 64.13 GiB and aborted before model load. A later clean stop revealed why: after the model exits, the LMCache server retains CUDA IPC mappings and about 29 GiB on one GPU. The cache server must stop before model restart or be recreated before model startup.
+
+A clean stack restart with 3-second message-queue timeout released HBM to 659 MiB, then reached KV registration. It still failed because one of the eight workers needed longer than 3 seconds for the server to wrap and register 170 mixed-cache tensors. The exact causal error was `LMCache server did not respond to register_kv_caches within 3.0s`. Thus 3 seconds is below the valid initialization floor. A 10-second arm is now being tested as the next compromise.
+
+The arm must repeat exact all-rank transfers, then intentionally stop and restart the cache server again. If independent recovery remains incomplete, the safe operational contract is a coordinated stack restart: stop the model, restart the cache service to release retained CUDA IPC mappings, then start the model after the cache is ready. Otherwise the frozen no-transfer service will be restored.
+
+### K07: valid timeout floor and coordinated recovery
+
+**Status:** successful with a coordinated-stack operational requirement.
+
+A 10-second message-queue timeout and 2-second heartbeat initialized all eight workers successfully. Three fresh long-continuation prefixes were evaluated on all four DP ranks:
+
+- 12/12 requests completed with one exact response/reasoning hash group.
+- All responses contained 65 completion tokens.
+- Cold rank-0 median TTFT was **767.18 ms** after the one-time post-start compilation request.
+- Cross-rank transfer median TTFT was **286.45 ms** across nine rank-1/2/3 loads.
+- The held-out speedup was **2.68×** relative to candidate cold prefill.
+
+With the cache server deliberately stopped, the model stayed healthy and returned the exact one-token result through target recomputation in **10.73 s**. This is still a degraded path, but it is **3.92× faster** than the 42.05-second fallback observed with a 30-second connector timeout.
+
+Independent cache-server restart is not safe in LMCache 0.5.1 because not every TP worker reliably re-registers. Also, stopping the model first can leave roughly 29 GiB of CUDA IPC mappings retained by the cache server. The validated recovery order is therefore: stop model, stop or recreate cache server, verify HBM release and cache readiness, then start model.
+
+The final coordinated restart completed in 348.7 seconds and registered exactly eight KV workers. The real OpenAI-compatible SSE interface then passed:
+
+- `/health` returned HTTP 200 and `/v1/models` returned `deepseek-v4-flash-0731`.
+- Rank-pinned cold prime plus ranks 1–3 produced 4/4 exact 65-token outputs.
+- Final cross-rank TTFTs were 378.87, 209.92, and 215.40 ms, for a **215.40 ms median**.
+- A concurrency-8, two-repeat run produced 16/16 exact outputs with **591.27 ms median TTFT**.
+- Across the whole frozen analysis set, **127/127 checked responses matched within their deterministic profile**.
+- The model, LMCache server, and gateway containers were all running after validation.
+
+## Result
+
+The successful method is same-model DeepSeek target-KV sharing across the four DP replicas with LMCache MP, while retaining DSpark width-7 speculative decoding. It lowers held-out serial TTFT from a 713.55 ms no-transfer cross-rank baseline to 252.24 ms at the strongest repeated setting, a **2.83× speedup** and **64.7% reduction**. Under concurrency 8, warmed shared KV lowers median TTFT from 1672.48 to 471.74 ms, a **3.55× speedup** and **71.8% reduction**. The hardened 10-second timeout preserves exact output and improves cache-outage fallback from 42.05 to 10.73 seconds, but coordinated cache/model restart is mandatory with LMCache 0.5.1.
+
+Reproducible raw JSON, `summary.json`, `analyze.py`, and four research figures are under `results/deepseek-v4-kv-transfer-20260904/`.

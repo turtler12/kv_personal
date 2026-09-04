@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+  "runtime": "vLLM 0.25.0, DP4 x TP2, FP8 KV, DSpark width 7",
+  "serial": {
+    "baseline_other_dp_recompute_ms": {
+      "n": 9,
+      "median": 713.545260950923,
+      "p95": 785.7738030143082
+    },
+    "lmcache_heldout_cold_ms": {
+      "n": 5,
+      "median": 755.0820801407099,
+      "p95": 788.1986310239881
+    },
+    "lmcache_heldout_transfer_ms": {
+      "n": 15,
+      "median": 252.23735300824046,
+      "p95": 285.7293060515076
+    },
+    "baseline_local_hbm_hit_ms": {
+      "n": 3,
+      "median": 174.82340801507235,
+      "p95": 219.61212088353932
+    },
+    "transfer_speedup_vs_candidate_cold": 2.993537916313456,
+    "transfer_ttft_reduction_vs_candidate_cold": 0.6659471074174665,
+    "transfer_speedup_vs_baseline_other_dp": 2.8288643709625823,
+    "transfer_ttft_reduction_vs_baseline_other_dp": 0.646501256735851
+  },
+  "concurrency_8": {
+    "cold_first_wave_ms": {
+      "n": 24,
+      "median": 1672.4750903667882,
+      "p95": 1804.48236502707
+    },
+    "shared_cache_warm_ms": {
+      "n": 48,
+      "median": 471.7353624291718,
+      "p95": 779.9151169601828
+    },
+    "warm_speedup": 3.545367219778653,
+    "warm_ttft_reduction": 0.7179417707646001,
+    "heldout_fixed_decode_ms": {
+      "n": 48,
+      "median": 444.08403045963496,
+      "p95": 555.5012950208038
+    }
+  },
+  "exactness": {
+    "checked_rows": 127,
+    "response_reasoning_hash_groups_total": 2,
+    "response_reasoning_hash_groups_by_profile": {
+      "long_fixed_decode": 1,
+      "long_prefix": 1
+    },
+    "all_rows_match_within_profile": true,
+    "long_fixed_decode_rows": 12,
+    "long_fixed_decode_completion_tokens": [
+      65
+    ],
+    "heldout_c8_fixed_decode_rows": 48
+  },
+  "hardening": {
+    "post_restart_all_rank_exact_rows": 12,
+    "post_restart_transfer_median_ms": 255.4019638337195,
+    "timeout10_all_rank_exact_rows": 12,
+    "timeout10_transfer_median_ms": 286.44536389037967,
+    "timeout10_cold_median_ms": 767.1755801420659,
+    "timeout30_cache_down_recompute_ms": 42052.402888890356,
+    "timeout10_cache_down_recompute_ms": 10728.784031933174,
+    "cache_down_fallback_speedup": 3.91958704394883,
+    "final_acceptance_exact_rows": 20,
+    "final_acceptance_transfer_median_ms": 215.40144504979253,
+    "final_acceptance_c8_median_ms": 591.274720034562
+  }
+}

@@ -48,6 +48,14 @@ PROFILES: dict[str, list[dict[str, str]]] = {
             + "\n\nWhat is the verification color? Return only the color.",
         },
     ],
+    "long_fixed_decode": [
+        {"role": "system", "content": "Use the supplied context and follow the formatting instruction exactly."},
+        {
+            "role": "user",
+            "content": ("A stable benchmark context sentence states that the verification color is amber. " * 1024)
+            + "\n\nWrite the word amber exactly 64 times, separated by single spaces, and output nothing else.",
+        },
+    ],
 }
 
 

@@ -1,0 +1,41 @@
+{
+  "achieved_requests_per_second": 0.011102948842658375,
+  "benchmark_wall_seconds": 90.06616297806613,
+  "configuration": {
+    "bearer_auth_configured": false,
+    "cache_behavior": "reuse",
+    "cache_run_id": null,
+    "concurrency": 1,
+    "data_parallel_rank": 2,
+    "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+    "model": "deepseek-v4-flash-0731",
+    "output_cap": 1,
+    "profile": "long_prefix",
+    "repetitions_per_worker": 1,
+    "seed": 202609189,
+    "timeout_seconds": 90.0
+  },
+  "error_count": 1,
+  "exact_match_groups": [],
+  "request_count": 1,
+  "rows": [
+    {
+      "error": {
+        "message": "timed out",
+        "type": "TimeoutError"
+      },
+      "ok": false,
+      "request_index": 0
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 0,
+  "summaries": {
+    "completion_tokens": null,
+    "decode_tokens_per_second_after_first": null,
+    "first_answer_ms": null,
+    "prompt_tokens": null,
+    "ttft_ms": null,
+    "wall_ms": null
+  }
+}

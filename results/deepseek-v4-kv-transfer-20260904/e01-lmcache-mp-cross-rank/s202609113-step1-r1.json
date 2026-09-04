@@ -1,0 +1,102 @@
+{
+  "achieved_requests_per_second": 4.214095168733773,
+  "benchmark_wall_seconds": 0.2372988648712635,
+  "configuration": {
+    "bearer_auth_configured": false,
+    "cache_behavior": "reuse",
+    "cache_run_id": null,
+    "concurrency": 1,
+    "data_parallel_rank": 1,
+    "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+    "model": "deepseek-v4-flash-0731",
+    "output_cap": 1,
+    "profile": "long_prefix",
+    "repetitions_per_worker": 1,
+    "seed": 202609113,
+    "timeout_seconds": 120.0
+  },
+  "error_count": 0,
+  "exact_match_groups": [
+    {
+      "count": 1,
+      "response_reasoning_hash_pair": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "request_count": 1,
+  "rows": [
+    {
+      "decode_tokens_per_second_after_first": null,
+      "error": null,
+      "first_answer_ms": 234.96785387396812,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 0,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber",
+      "sse_chunks": 3,
+      "ttft_ms": 234.96785387396812,
+      "usage": {
+        "completion_tokens": 1,
+        "prompt_tokens": 13338,
+        "total_tokens": 13339
+      },
+      "wall_ms": 235.05172482691705
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 1,
+  "summaries": {
+    "completion_tokens": {
+      "count": 1,
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "p50": 1.0,
+      "p90": 1.0,
+      "p95": 1.0,
+      "p99": 1.0
+    },
+    "decode_tokens_per_second_after_first": null,
+    "first_answer_ms": {
+      "count": 1,
+      "max": 234.96785387396812,
+      "mean": 234.96785387396812,
+      "min": 234.96785387396812,
+      "p50": 234.96785387396812,
+      "p90": 234.96785387396812,
+      "p95": 234.96785387396812,
+      "p99": 234.96785387396812
+    },
+    "prompt_tokens": {
+      "count": 1,
+      "max": 13338.0,
+      "mean": 13338.0,
+      "min": 13338.0,
+      "p50": 13338.0,
+      "p90": 13338.0,
+      "p95": 13338.0,
+      "p99": 13338.0
+    },
+    "ttft_ms": {
+      "count": 1,
+      "max": 234.96785387396812,
+      "mean": 234.96785387396812,
+      "min": 234.96785387396812,
+      "p50": 234.96785387396812,
+      "p90": 234.96785387396812,
+      "p95": 234.96785387396812,
+      "p99": 234.96785387396812
+    },
+    "wall_ms": {
+      "count": 1,
+      "max": 235.05172482691705,
+      "mean": 235.05172482691705,
+      "min": 235.05172482691705,
+      "p50": 235.05172482691705,
+      "p90": 235.05172482691705,
+      "p95": 235.05172482691705,
+      "p99": 235.05172482691705
+    }
+  }
+}

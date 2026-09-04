@@ -1,0 +1,111 @@
+{
+  "achieved_requests_per_second": 2.661504667460195,
+  "benchmark_wall_seconds": 0.3757273140363395,
+  "configuration": {
+    "bearer_auth_configured": false,
+    "cache_behavior": "reuse",
+    "cache_run_id": null,
+    "concurrency": 1,
+    "data_parallel_rank": 1,
+    "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+    "model": "deepseek-v4-flash-0731",
+    "output_cap": 128,
+    "profile": "long_fixed_decode",
+    "repetitions_per_worker": 1,
+    "seed": 202609131,
+    "timeout_seconds": 120.0
+  },
+  "error_count": 0,
+  "exact_match_groups": [
+    {
+      "count": 1,
+      "response_reasoning_hash_pair": "ff5efba97538caebacd0e208d92e1441f239f726fd5e59977ee68df5c9bca7fe:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "request_count": 1,
+  "rows": [
+    {
+      "decode_tokens_per_second_after_first": 544.8027894495758,
+      "error": null,
+      "first_answer_ms": 255.65315200947225,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 0,
+      "response_sha256": "ff5efba97538caebacd0e208d92e1441f239f726fd5e59977ee68df5c9bca7fe",
+      "response_text": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber",
+      "sse_chunks": 11,
+      "ttft_ms": 255.65315200947225,
+      "usage": {
+        "completion_tokens": 65,
+        "prompt_tokens": 13347,
+        "total_tokens": 13412
+      },
+      "wall_ms": 373.12685302458704
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 1,
+  "summaries": {
+    "completion_tokens": {
+      "count": 1,
+      "max": 65.0,
+      "mean": 65.0,
+      "min": 65.0,
+      "p50": 65.0,
+      "p90": 65.0,
+      "p95": 65.0,
+      "p99": 65.0
+    },
+    "decode_tokens_per_second_after_first": {
+      "count": 1,
+      "max": 544.8027894495758,
+      "mean": 544.8027894495758,
+      "min": 544.8027894495758,
+      "p50": 544.8027894495758,
+      "p90": 544.8027894495758,
+      "p95": 544.8027894495758,
+      "p99": 544.8027894495758
+    },
+    "first_answer_ms": {
+      "count": 1,
+      "max": 255.65315200947225,
+      "mean": 255.65315200947225,
+      "min": 255.65315200947225,
+      "p50": 255.65315200947225,
+      "p90": 255.65315200947225,
+      "p95": 255.65315200947225,
+      "p99": 255.65315200947225
+    },
+    "prompt_tokens": {
+      "count": 1,
+      "max": 13347.0,
+      "mean": 13347.0,
+      "min": 13347.0,
+      "p50": 13347.0,
+      "p90": 13347.0,
+      "p95": 13347.0,
+      "p99": 13347.0
+    },
+    "ttft_ms": {
+      "count": 1,
+      "max": 255.65315200947225,
+      "mean": 255.65315200947225,
+      "min": 255.65315200947225,
+      "p50": 255.65315200947225,
+      "p90": 255.65315200947225,
+      "p95": 255.65315200947225,
+      "p99": 255.65315200947225
+    },
+    "wall_ms": {
+      "count": 1,
+      "max": 373.12685302458704,
+      "mean": 373.12685302458704,
+      "min": 373.12685302458704,
+      "p50": 373.12685302458704,
+      "p90": 373.12685302458704,
+      "p95": 373.12685302458704,
+      "p99": 373.12685302458704
+    }
+  }
+}
