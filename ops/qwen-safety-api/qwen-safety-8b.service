@@ -10,6 +10,7 @@ Group=ubuntu
 WorkingDirectory=/home/ubuntu/kv_cache
 EnvironmentFile=/etc/qwen-safety-api.env
 Environment=CUDA_VISIBLE_DEVICES=0
+Environment=PATH=/home/ubuntu/kv_cache/.venv-vllm/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ExecStart=/home/ubuntu/kv_cache/.venv-vllm/bin/python -m vllm.entrypoints.openai.api_server --model Qwen/Qwen3-8B --revision b968826d9c46dd6066d109eabc6255188de91218 --served-model-name qwen3-8b-safety-fast --host 127.0.0.1 --port 8020 --api-key ${VLLM_API_KEY} --dtype bfloat16 --tensor-parallel-size 1 --max-model-len 16384 --gpu-memory-utilization 0.75 --max-num-seqs 64 --enable-prefix-caching
 Restart=on-failure
 RestartSec=5
