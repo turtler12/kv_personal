@@ -3,3 +3,5 @@ dada9fab2a82de7587d8df7659d808000be003eae04ff2815aae7e79db8eae1e  qwen3-32b-awq-
 9b81124cbdb24a4a72c1bebc11380083214f1a730ce4baeb208f9b95b68c4d86  qwen3-8b-bf16-no-cache-r30.json
 97c55f5fbc2200e9457d74d1185881d893de77b9e322d63139ee596f8614a95f  qwen3-8b-bf16-prefix-cache-r30.json
 329f6188a52cf42d0a58c856bd34ee3cacfc3e0095fb14a6d4719651be61693f  qwen3-8b-bf16-prefix-cache-wan-r30.json
+04c227aa73bdb489f79e793e73da423a18a985cfc862b40e3e9e561a7473b887  qwen3-8b-safety-fast-onetriangle-coresident-r30.json
+5430ea85e8812cd96cbdeb035392e39086ace580bd9ccbaf943334badce510e1  qwen3-32b-awq-safety-smart-onetriangle-coresident-r30.json

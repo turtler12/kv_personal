@@ -17,6 +17,8 @@ same-model KV prefix reuse.
 | Qwen3-8B BF16, prefix KV cache | macOS client over SSH/WAN | 228.85 ms | **338.42 ms** | 228.92 ms | 30/30 | 30/30 |
 | Qwen3-32B AWQ, prefix KV cache | server loopback | 28.54 ms | 28.82 ms | 40.11 ms | 30/30 | 30/30 |
 | Qwen3-32B AWQ, prefix KV cache | macOS client over SSH/WAN | 257.97 ms | **328.95 ms** | 258.09 ms | 30/30 | 30/30 |
+| Qwen3-8B BF16, constrained co-resident cache | `onetriangle.ai` production gateway | **261.53 ms** | 449.17 ms | 275.48 ms | 30/30 | 30/30 |
+| Qwen3-32B AWQ, constrained co-resident cache | `onetriangle.ai` production gateway | **269.51 ms** | 403.91 ms | 300.30 ms | 30/30 | 30/30 |
 
 For the matched 8B server-side pair, prefix KV reuse cut median TTFT by 86.4%,
 from 159.45 ms to 21.66 ms, a 7.36x speedup. vLLM reported a 96.8% prefix-cache
@@ -27,6 +29,15 @@ The external measurements include the current roughly 200 ms network path from
 the macOS client to the GPU host. Both configurations still cleared 350 ms at
 p95. In a production region close to the caller, observed end-to-end latency
 should be much closer to server-side TTFT.
+
+The final durable customer route is `https://onetriangle.ai/v1`. Its production
+medians also clear 350 ms and are less than half the original 700 ms latency.
+Its p95s do not clear 350 ms because the measurement includes two public network
+legs, Cloudflare, gateway authentication, admission control, and billing. These
+rows were collected after constraining each model to a 2 GiB KV cache so that
+Qwen3-8B, Qwen3-32B-AWQ, and the existing Llama 70B service can remain resident
+across two H100 80GB GPUs. This capacity trade-off preserves the low median but
+reduces cache headroom and concurrency to two sequences per model.
 
 ## Workload
 
@@ -125,6 +136,8 @@ GPU load.
 - `qwen3-8b-bf16-prefix-cache-wan-r30.json`: winning 8B external-client result.
 - `qwen3-32b-awq-prefix-cache-r30.json`: larger-model server-side result.
 - `qwen3-32b-awq-prefix-cache-wan-r30.json`: larger-model external-client result.
+- `qwen3-8b-safety-fast-onetriangle-coresident-r30.json`: durable production 8B result.
+- `qwen3-32b-awq-safety-smart-onetriangle-coresident-r30.json`: durable production 32B result.
 - `server-*.log`: vLLM startup, model, and prefix-hit evidence.
 - `SHA256SUMS`: integrity hashes.
 
