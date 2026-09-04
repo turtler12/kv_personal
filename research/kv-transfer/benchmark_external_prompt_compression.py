@@ -14,8 +14,11 @@ import importlib
 import inspect
 import json
 import os
+import re
+import string
 import time
 import uuid
+from collections import Counter
 from pathlib import Path
 from typing import Any, Callable
 
@@ -23,6 +26,42 @@ from benchmark_openai_sse import _token_count, sha256_text, stream_request, summ
 
 Compressor = Callable[..., str]
 RequestFn = Callable[..., dict[str, Any]]
+
+
+def normalize_answer(text: str) -> str:
+    """Apply the standard English QA normalization used by LongBench/SQuAD."""
+    lowered = text.lower()
+    without_punctuation = "".join(character for character in lowered if character not in string.punctuation)
+    without_articles = re.sub(r"\b(a|an|the)\b", " ", without_punctuation)
+    return " ".join(without_articles.split())
+
+
+def token_f1(prediction: str, references: list[str]) -> float:
+    """Return maximum normalized token F1 against any accepted reference."""
+    prediction_tokens = normalize_answer(prediction).split()
+    best = 0.0
+    for reference in references:
+        reference_tokens = normalize_answer(reference).split()
+        if not prediction_tokens or not reference_tokens:
+            score = float(prediction_tokens == reference_tokens)
+        else:
+            overlap = sum((Counter(prediction_tokens) & Counter(reference_tokens)).values())
+            if not overlap:
+                score = 0.0
+            else:
+                precision = overlap / len(prediction_tokens)
+                recall = overlap / len(reference_tokens)
+                score = 2.0 * precision * recall / (precision + recall)
+        best = max(best, score)
+    return best
+
+
+def contains_reference(prediction: str, references: list[str]) -> bool:
+    normalized_prediction = normalize_answer(prediction)
+    return any(
+        normalized_reference and normalized_reference in normalized_prediction
+        for normalized_reference in map(normalize_answer, references)
+    )
 
 
 def load_cases(path: Path, compressed_field: str) -> list[dict[str, Any]]:
@@ -127,6 +166,10 @@ def _paired_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "successful_pair_count": len(successful),
         "full_vs_compressed_agreement_count": sum(row["full_vs_compressed_agreement"] for row in successful),
         "both_exact_expected_count": sum(row["full"]["exact_expected"] and row["compressed"]["exact_expected"] for row in successful),
+        "full_contains_reference_count": sum(row["full"]["contains_reference"] for row in successful),
+        "compressed_contains_reference_count": sum(row["compressed"]["contains_reference"] for row in successful),
+        "full_token_f1": summary(float(row["full"]["token_f1"]) for row in successful),
+        "compressed_token_f1": summary(float(row["compressed"]["token_f1"]) for row in successful),
         "selector_latency_ms": summary(float(row["selector_latency_ms"]) for row in rows),
         "compressed_minus_full": {metric: deltas(metric) for metric in ("prompt_tokens", "ttft_ms", "wall_ms")},
         "compressed_over_full": {metric: ratios(metric) for metric in ("prompt_tokens", "ttft_ms", "wall_ms")},
@@ -149,9 +192,12 @@ def run_benchmark(
     for repetition in range(args.repetitions):
         for case_index, case in enumerate(cases):
             compressed, selector_ms = select_compressed_context(case, args.compressed_field, compressor, clock)
+            references = [str(answer) for answer in case.get("answers", [case["expected_answer"]])]
             pair: dict[str, Any] = {
                 "case_id": case["case_id"], "case_index": case_index, "repetition": repetition,
                 "selector_latency_ms": selector_ms,
+                "dataset": case.get("dataset"),
+                "references": references,
             }
             for arm, context in (("full", case["context"]), ("compressed", compressed)):
                 salt = f"external-compression:{run_id}:{repetition}:{case_index}:{arm}:{uuid.uuid4().hex}"
@@ -163,6 +209,8 @@ def run_benchmark(
                     ))
                     arm_row["prompt_tokens"] = _token_count(arm_row.get("usage"), "prompt_tokens")
                     arm_row["exact_expected"] = arm_row["response_text"] == case["expected_answer"]
+                    arm_row["contains_reference"] = contains_reference(arm_row["response_text"], references)
+                    arm_row["token_f1"] = token_f1(arm_row["response_text"], references)
                     arm_row["ok"] = True
                     arm_row["error"] = None
                 except Exception as exc:

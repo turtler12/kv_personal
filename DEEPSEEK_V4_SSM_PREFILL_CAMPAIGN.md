@@ -69,3 +69,65 @@ The SSM emits before target prefill finishes, then the target verifies. This low
 - Production rollback is the frozen original systemd service used in the prior KV-transfer campaign.
 
 **Next:** run a rollback-protected distributed Transformers smoke load. If unsupported, pivot teacher capture to a patched vLLM worker path or directly to prompt-compression distillation through the public logits interface.
+
+### E01: distributed teacher-state capture
+
+Four rollback-protected attempts established the integration boundary before the
+fourth attempt was launched:
+
+1. The stock vLLM image loaded all 1,736 checkpoint tensors across eight H100s,
+   then failed because Transformers' fine-grained FP8 path required
+   `kernels==0.15.2`.
+2. A reproducible probe image with that package again loaded the full checkpoint,
+   then failed because DeepGEMM kernel version 2 was absent.
+3. Preloading the default DeepGEMM artifact was insufficient. Transformers asks
+   for the version-2 artifact specifically, and offline version resolution failed.
+4. A corrected image now contains the exact version-2 DeepGEMM artifact and is
+   being exercised with online version resolution. Every prior failure restored
+   the original production model and both `/health` and `/v1/models` passed after
+   rollback.
+
+These failures are runtime provisioning failures, not evidence for or against
+the learned-state hypothesis. The full checkpoint consistently loads in about
+45 seconds. We keep the direct state-prediction lane gated on an actual forward
+pass and usable cache tensors.
+
+### E04a: sparse exact text anchors through the live endpoint
+
+We generated a held-out 16-case LongBench slice from `hotpotqa`, `2wikimqa`,
+`multifieldqa_en`, and `passage_retrieval_en` at offsets not used for selector
+training. Each full prompt was paired with BM25-selected original text chunks.
+Every request used a unique cache salt and the production OpenAI-compatible SSE
+endpoint, so the result measures cold prefill rather than prefix-cache reuse.
+
+| Retained prompt tokens, median | TTFT speedup, paired median | Wall speedup, paired median | Full F1 | Compressed F1 |
+|---:|---:|---:|---:|---:|
+| 14.0% | 2.379× | 2.172× | 0.434 | 0.399 |
+| 26.9% | 1.957× | 1.836× | 0.502 | 0.522 |
+| 53.8% | 1.763× | 1.626× | 0.434 | 0.593 |
+
+The 26.9% arm was promoted to a three-repetition confirmation. Across 48 paired
+rows it retained 26.9% of prompt tokens, reduced median TTFT by **2.187×** and
+median wall latency by **2.040×**, and increased mean normalized token F1 from
+0.454 to 0.547. It contained an accepted reference on 22/48 compressed rows
+versus 16/48 full rows. Full and compressed outputs were byte-identical on
+31/48 rows.
+
+This is a successful *approximate cold-prefill* result, not literal cross-model
+KV synthesis. The current best path transfers selected exact prompt information
+through the target's normal prefill boundary. DSpark width 7 then accelerates
+target-authoritative output decoding. Exact same-target LMCache can still share
+the resulting prefix across workers on reuse, but was intentionally disabled by
+unique salts for this cold test.
+
+The result clears the latency gate and shows no aggregate held-out QA regression.
+It does not yet clear the 95% exact deterministic-control gate. In particular,
+`passage_retrieval_en` exposed an instruction mismatch: both full and compressed
+prompts often returned paragraph content instead of the requested paragraph ID.
+The next acceptance run therefore needs task-specific LongBench formatting and
+a dedicated copy/retrieval control where the full target itself passes.
+
+**Next:** compare the trained DeltaNet selector and a BM25+DeltaNet union against
+the 26.9% control, then run task-correct deterministic controls and concurrent
+SSE confirmation. Promote only if selection overhead remains included and the
+quality gate holds.

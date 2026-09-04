@@ -63,6 +63,30 @@ def test_precompressed_pair_reports_usage_hashes_matches_and_summaries(tmp_path:
     assert paired["compressed_minus_full"]["prompt_tokens"]["mean"] == -88
     assert paired["compressed_over_full"]["ttft_ms"]["mean"] == pytest.approx(1 / 3)
     assert paired["both_exact_expected_count"] == 1
+    assert paired["full_contains_reference_count"] == 1
+    assert paired["compressed_contains_reference_count"] == 1
+    assert paired["full_token_f1"]["mean"] == 1
+    assert paired["compressed_token_f1"]["mean"] == 1
+
+
+def test_normalized_quality_accepts_any_reference_and_scores_partial_overlap(tmp_path: Path) -> None:
+    cases = tmp_path / "cases.jsonl"
+    write_cases(cases, [{
+        "dataset": "qa", "context": "full", "compressed_context": "short", "query": "Q?",
+        "expected_answer": "The Golden Gate Bridge", "answers": ["The Golden Gate Bridge", "Golden Gate"],
+    }])
+
+    def request(endpoint, payload, **kwargs):
+        compressed = "Context:\nshort\n" in payload["messages"][1]["content"]
+        return response("It was GOLDEN GATE." if compressed else "Golden Gate Bridge", 4, 2, 3)
+
+    result = benchmark.run_benchmark(args(cases), request_fn=request)
+    pair = result["pairs"][0]
+    assert pair["references"] == ["The Golden Gate Bridge", "Golden Gate"]
+    assert pair["full"]["contains_reference"] is True
+    assert pair["full"]["token_f1"] == 1
+    assert pair["compressed"]["contains_reference"] is True
+    assert pair["compressed"]["token_f1"] == pytest.approx(2 / 3)
 
 
 def test_callable_selector_latency_and_disagreement(tmp_path: Path) -> None:
