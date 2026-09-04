@@ -202,3 +202,7 @@ The final coordinated restart completed in 348.7 seconds and registered exactly 
 The successful method is same-model DeepSeek target-KV sharing across the four DP replicas with LMCache MP, while retaining DSpark width-7 speculative decoding. It lowers held-out serial TTFT from a 713.55 ms no-transfer cross-rank baseline to 252.24 ms at the strongest repeated setting, a **2.83× speedup** and **64.7% reduction**. Under concurrency 8, warmed shared KV lowers median TTFT from 1672.48 to 471.74 ms, a **3.55× speedup** and **71.8% reduction**. The hardened 10-second timeout preserves exact output and improves cache-outage fallback from 42.05 to 10.73 seconds, but coordinated cache/model restart is mandatory with LMCache 0.5.1.
 
 Reproducible raw JSON, `summary.json`, `analyze.py`, and four research figures are under `results/deepseek-v4-kv-transfer-20260904/`.
+
+### Final host state
+
+The LMCache candidate is a validated research result, not a production promotion. LMCache 0.5.1 did not pass independent cache-server recovery, so the host was safely rolled back after evidence capture. The original no-transfer DeepSeek service is active, `/health` returns HTTP 200, `/v1/models` returns `deepseek-v4-flash-0731`, the gateway is active, the model command contains no KV-transfer configuration, and no LMCache container remains running.
