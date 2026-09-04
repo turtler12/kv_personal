@@ -18,6 +18,7 @@ import os
 import statistics
 import threading
 import time
+import uuid
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urlsplit
@@ -38,6 +39,14 @@ PROFILES: dict[str, list[dict[str, str]]] = {
     "fixed_decode": [
         {"role": "system", "content": "Follow the formatting instruction exactly. Do not explain."},
         {"role": "user", "content": "Write the word latency exactly 64 times, separated by single spaces, and output nothing else."},
+    ],
+    "long_prefix": [
+        {"role": "system", "content": "Answer using only the supplied context, then stop."},
+        {
+            "role": "user",
+            "content": ("A stable benchmark context sentence states that the verification color is amber. " * 1024)
+            + "\n\nWhat is the verification color? Return only the color.",
+        },
     ],
 }
 
@@ -95,6 +104,7 @@ def stream_request(
     *,
     timeout_seconds: float,
     bearer_token: str | None = None,
+    data_parallel_rank: int | None = None,
     clock: Any = time.perf_counter,
 ) -> dict[str, Any]:
     parsed = urlsplit(endpoint)
@@ -108,6 +118,8 @@ def stream_request(
     headers = {"Accept": "text/event-stream", "Content-Type": "application/json"}
     if bearer_token:
         headers["Authorization"] = f"Bearer {bearer_token}"
+    if data_parallel_rank is not None:
+        headers["X-data-parallel-rank"] = str(data_parallel_rank)
 
     started = clock()
     first_token_at: float | None = None
@@ -177,8 +189,6 @@ def stream_request(
 
 def build_payload(args: argparse.Namespace, request_index: int) -> dict[str, Any]:
     messages = [dict(message) for message in PROFILES[args.profile]]
-    if args.cache_behavior == "bust":
-        messages[-1]["content"] += f"\n\n[cache-bust:{request_index}]"
     payload: dict[str, Any] = {
         "model": args.model,
         "messages": messages,
@@ -188,12 +198,17 @@ def build_payload(args: argparse.Namespace, request_index: int) -> dict[str, Any
         "stream": True,
         "stream_options": {"include_usage": True},
     }
-    if args.cache_behavior in {"reuse", "bust"}:
-        payload["cache_prompt"] = args.cache_behavior == "reuse"
+    if args.cache_behavior == "reuse":
+        payload["cache_salt"] = f"benchmark-openai-sse:{args.profile}:{args.seed}"
+    elif args.cache_behavior == "bust":
+        run_id = getattr(args, "cache_run_id", None) or "direct"
+        payload["cache_salt"] = f"benchmark-openai-sse:{args.profile}:{args.seed}:{run_id}:{request_index}"
     return payload
 
 
 def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
+    if args.cache_behavior == "bust" and not getattr(args, "cache_run_id", None):
+        args.cache_run_id = uuid.uuid4().hex
     token = args.bearer_token or (os.environ.get(args.bearer_token_env) if args.bearer_token_env else None)
     total = args.concurrency * args.repetitions
     lock = threading.Lock()
@@ -206,7 +221,15 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
             next_index += 1
         row: dict[str, Any] = {"request_index": index, "ok": False}
         try:
-            row.update(stream_request(args.endpoint, build_payload(args, index), timeout_seconds=args.timeout_seconds, bearer_token=token))
+            row.update(
+                stream_request(
+                    args.endpoint,
+                    build_payload(args, index),
+                    timeout_seconds=args.timeout_seconds,
+                    bearer_token=token,
+                    data_parallel_rank=getattr(args, "data_parallel_rank", None),
+                )
+            )
             row["ok"] = True
             row["error"] = None
         except Exception as exc:  # Every request must remain represented in raw rows.
@@ -238,6 +261,8 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
             "output_cap": args.output_cap,
             "seed": args.seed,
             "cache_behavior": args.cache_behavior,
+            "cache_run_id": getattr(args, "cache_run_id", None),
+            "data_parallel_rank": getattr(args, "data_parallel_rank", None),
             "timeout_seconds": args.timeout_seconds,
             "bearer_auth_configured": bool(token),
         },
@@ -272,6 +297,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-cap", type=int, default=64, help="Maximum completion tokens")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--cache-behavior", choices=("default", "reuse", "bust"), default="default")
+    parser.add_argument("--cache-run-id", help="Optional explicit scope for otherwise unique cache-bust salts")
+    parser.add_argument(
+        "--data-parallel-rank",
+        type=int,
+        help="Optional vLLM X-data-parallel-rank request header, useful for warming each DP cache",
+    )
     parser.add_argument("--timeout-seconds", type=float, default=60.0)
     parser.add_argument("--bearer-token", help="Bearer token (prefer --bearer-token-env to avoid shell history)")
     parser.add_argument("--bearer-token-env", default="OPENAI_API_KEY")
@@ -283,6 +314,8 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.concurrency < 1 or args.repetitions < 1 or args.output_cap < 1 or args.timeout_seconds <= 0:
         raise ValueError("concurrency, repetitions, output-cap, and timeout-seconds must be positive")
+    if args.data_parallel_rank is not None and args.data_parallel_rank < 0:
+        raise ValueError("data-parallel-rank must be non-negative")
     result = run_benchmark(args)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temporary = args.output.with_suffix(args.output.suffix + ".tmp")

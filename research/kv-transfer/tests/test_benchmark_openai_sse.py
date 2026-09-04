@@ -19,7 +19,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        type(self).requests.append((self.headers.get("Authorization"), body))
+        type(self).requests.append(
+            (
+                self.headers.get("Authorization"),
+                body,
+                self.headers.get("X-data-parallel-rank"),
+            )
+        )
         if body["model"] == "fail":
             self.send_response(503)
             self.end_headers()
@@ -99,7 +105,7 @@ def test_benchmark_runs_concurrently_and_summarizes_exact_matches(server):
     assert result["summaries"]["ttft_ms"]["count"] == 4
     assert result["summaries"]["completion_tokens"]["p50"] == 4
     assert result["exact_match_groups"][0]["count"] == 4
-    assert all(request[1]["cache_prompt"] is True for request in Handler.requests)
+    assert len({request[1]["cache_salt"] for request in Handler.requests}) == 1
     assert all(request[1]["max_tokens"] == 8 for request in Handler.requests)
 
 
@@ -112,11 +118,24 @@ def test_failures_are_raw_rows_and_do_not_prevent_json_result(server):
     assert "HTTP 503" in result["rows"][0]["error"]["message"]
 
 
-def test_cache_bust_changes_prompt_and_percentile_is_nearest_rank(server):
+def test_cache_bust_changes_only_salt_and_percentile_is_nearest_rank(server):
     payload0 = MODULE.build_payload(args(server, cache_behavior="bust"), 0)
     payload1 = MODULE.build_payload(args(server, cache_behavior="bust"), 1)
-    assert payload0["cache_prompt"] is False
-    assert payload0["messages"][-1]["content"] != payload1["messages"][-1]["content"]
+    assert payload0["cache_salt"] != payload1["cache_salt"]
+    assert payload0["messages"] == payload1["messages"]
     assert MODULE.percentile([4.0, 1.0, 3.0, 2.0], 0.5) == 2.0
     with pytest.raises(ValueError, match="empty"):
         MODULE.percentile([], 0.5)
+
+    first = MODULE.run_benchmark(args(server, cache_behavior="bust", concurrency=1, repetitions=1))
+    second = MODULE.run_benchmark(args(server, cache_behavior="bust", concurrency=1, repetitions=1))
+    assert first["configuration"]["cache_run_id"] != second["configuration"]["cache_run_id"]
+
+
+def test_explicit_data_parallel_rank_is_sent_and_recorded(server):
+    result = MODULE.run_benchmark(
+        args(server, concurrency=1, repetitions=1, data_parallel_rank=3)
+    )
+
+    assert result["configuration"]["data_parallel_rank"] == 3
+    assert Handler.requests[-1][2] == "3"
