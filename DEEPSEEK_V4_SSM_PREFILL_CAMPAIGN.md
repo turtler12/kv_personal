@@ -274,3 +274,31 @@ research campaign and is healthy on its original configuration.
 
 Reproducible raw data, a machine-readable summary, and PNG/SVG figures are under
 `results/deepseek-v4-ssm-prefill-20260904/`.
+
+## Acceptance traceability
+
+This table reruns the acceptance contract over the whole result, including the
+earlier rejected branches rather than only the final candidate.
+
+| Requirement | Whole-result check | Observed result |
+|---|---|---|
+| Cold TTFT ≥1.5× | 48 serial task-correct pairs and 16 C8 pairs, all with unique cache salts | Pass: 2.680× serial and 2.280× C8 after selector overhead |
+| Deterministic quality ≥95% | 20 seeded interior-record copy controls through the public endpoint | Pass: full 20/20 and sparse 20/20 exact |
+| No held-out QA regression | Three repetitions over 16 task-correct LongBench cases | Pass: mean F1 0.686 → 0.773; reference containment 27/48 → 33/48 |
+| Multi-token causal behavior | Real target rollouts through streaming chat, not hidden cosine or teacher-forced loss | Pass for promoted path; pure DeltaNet rejected after F1 fell 0.439 → 0.284 |
+| Complete latency accounting | Target TTFT/wall plus separately measured chunking, BM25 scoring, selection, and reconstruction | Pass: selector p50 3.59 ms, p95 7.81 ms, maximum 8.91 ms included in reported speedups |
+| Real serving boundary | OpenAI-compatible SSE endpoint on the resident DP4 × TP2 eight-H100 service | Pass: 48/48 serial pairs and 16/16 C8 pairs completed |
+| Concurrency and tail behavior | Matched full-arm and compressed-arm C8 batches | Pass: p50 1,789.77 → 652.11 ms; p95 2,392.70 → 883.76 ms |
+| Short-prompt edge case | Stratify all repeated pairs by full prompt length | Conditional pass: route only at ≥4,000 tokens; 42/42 wins above threshold |
+| Failure recovery | Malformed request followed by health check | Pass: HTTP 400, then healthy model and gateway |
+| Exact cache semantics | Cold/warm deterministic control with target-native cache | Pass: all outputs exact; 7.984× is explicitly full-cold versus sparse-warm |
+| Cross-rank KV safety | Earlier LMCache exactness plus independent restart test | Not promoted: exact transfer worked, but restart recovery was unsafe |
+| Learned recurrent selector | Pure DeltaNet and BM25+DeltaNet live endpoint arms | Pure model rejected; hybrid viable but Pareto-dominated by BM25 |
+| Target-matched parallel decoder | Check available DeepSeek-native and DFlash mechanisms | DSpark width 7 retained; DFlash excluded because no compatible checkpoint exists |
+| Production rollback | Post-experiment `/health`, `/v1/models`, service state, and speculative config | Pass: original DeepSeek V4 Flash + DSpark-7 service remained active |
+
+Changed public outputs were also exercised end to end: the task-specific case
+generator passed its focused tests, the concurrent benchmark passed serial,
+batching, failure-association, and CLI tests, the analysis script regenerated the
+machine-readable summary and all eight PNG/SVG artifacts from committed raw data,
+and whitespace/syntax checks passed on the complete campaign commit.
