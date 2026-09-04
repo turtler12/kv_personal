@@ -346,3 +346,16 @@ Final acceptance checks:
 - The focused CPU suites passed: 8 vLLM benchmark tests and 13 Ultravox target-authoritative tests. Python compilation and whitespace checks also passed.
 
 The campaign therefore ends with a repeated, target-exact 70B latency winner, documented negative controls, a preserved precision boundary, and the original public services restored and exercised through their real interfaces.
+
+## Research figures
+
+The figures below are generated directly from the committed JSON artifacts by
+`results/larger-model-latency-20260903/figures/generate_figures.py`.
+
+![Confirmed native versus speculative FP8 latency](results/larger-model-latency-20260903/figures/figure_1_confirmed_latency.svg)
+
+![Proposal-width latency and speedup frontier](results/larger-model-latency-20260903/figures/figure_2_width_frontier.svg)
+
+![Optimization path from eager BF16 to compiled FP8 speculation](results/larger-model-latency-20260903/figures/figure_3_optimization_path.svg)
+
+![Throughput gain and TTFT trade-off](results/larger-model-latency-20260903/figures/figure_4_throughput_ttft.svg)
