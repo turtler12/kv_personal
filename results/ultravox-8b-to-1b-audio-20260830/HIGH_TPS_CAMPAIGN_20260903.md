@@ -152,8 +152,14 @@ pre-registered manifest; zero overlap between final, train/select, and the
 previously consumed prospective set; checkpoint and mapper hashes match the
 promotion record; all headline numbers re-derived from raw per-row records.
 
-Known constraint: the localhost /live-demo bridge still serves the 70B->8B
-pair, so browser-side serving of this 8B->1B candidate is future work.
+The candidate is now also served over a public HTTP interface
+(`serve_live_8b_to_1b.py`, port 8040 on the GPU host): GET /healthz reports
+readiness plus the pinned residual/mapper sha256 (verified equal to the
+promotion record at load), POST /v1/compare accepts base64 audio and runs all
+three arms. Exercised end to end through an SSH tunnel from the workstation:
+0.9 s HTTP roundtrip, 0.07-0.09 s handoff, 138-141 tok/s decode, correct
+answer on the probe row; malformed base64, out-of-range max_new_tokens, and
+unknown paths all return clean JSON errors without crashing the server.
 
 ## Artifacts
 
