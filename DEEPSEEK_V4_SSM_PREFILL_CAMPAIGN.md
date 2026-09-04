@@ -127,6 +127,14 @@ prompts often returned paragraph content instead of the requested paragraph ID.
 The next acceptance run therefore needs task-specific LongBench formatting and
 a dedicated copy/retrieval control where the full target itself passes.
 
+That dedicated control now passes. We generated 20 seeded 65.6K-character
+ledger contexts, placed one unique record/value pair at a different interior
+position in each context, and verified before serving that BM25 retained every
+answer-bearing chunk. Through the real cold SSE path, the full and compressed
+arms both returned the exact expected value on **20/20** cases. At 25.3% median
+prompt tokens, compression improved median TTFT by **3.012×** and wall latency by
+**2.772×**. This clears the deterministic 95% gate without using a warm cache.
+
 **Next:** compare the trained DeltaNet selector and a BM25+DeltaNet union against
 the 26.9% control, then run task-correct deterministic controls and concurrent
 SSE confirmation. Promote only if selection overhead remains included and the
