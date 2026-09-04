@@ -1,0 +1,111 @@
+{
+  "achieved_requests_per_second": 1.272803072182508,
+  "benchmark_wall_seconds": 0.7856674939393997,
+  "configuration": {
+    "bearer_auth_configured": false,
+    "cache_behavior": "reuse",
+    "cache_run_id": null,
+    "concurrency": 1,
+    "data_parallel_rank": 0,
+    "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+    "model": "deepseek-v4-flash-0731",
+    "output_cap": 16,
+    "profile": "long_prefix",
+    "repetitions_per_worker": 1,
+    "seed": 20260952,
+    "timeout_seconds": 60.0
+  },
+  "error_count": 0,
+  "exact_match_groups": [
+    {
+      "count": 1,
+      "response_reasoning_hash_pair": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "request_count": 1,
+  "rows": [
+    {
+      "decode_tokens_per_second_after_first": 427.6891016120367,
+      "error": null,
+      "first_answer_ms": 780.6953829713166,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 0,
+      "response_sha256": "b1601f694b9d336c35fc456de5697dfde5e1b1ce4e8c40766fb6cb763aba91c7",
+      "response_text": "amber",
+      "sse_chunks": 4,
+      "ttft_ms": 780.6953829713166,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 13338,
+        "total_tokens": 13340
+      },
+      "wall_ms": 783.0335299950093
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 1,
+  "summaries": {
+    "completion_tokens": {
+      "count": 1,
+      "max": 2.0,
+      "mean": 2.0,
+      "min": 2.0,
+      "p50": 2.0,
+      "p90": 2.0,
+      "p95": 2.0,
+      "p99": 2.0
+    },
+    "decode_tokens_per_second_after_first": {
+      "count": 1,
+      "max": 427.6891016120367,
+      "mean": 427.6891016120367,
+      "min": 427.6891016120367,
+      "p50": 427.6891016120367,
+      "p90": 427.6891016120367,
+      "p95": 427.6891016120367,
+      "p99": 427.6891016120367
+    },
+    "first_answer_ms": {
+      "count": 1,
+      "max": 780.6953829713166,
+      "mean": 780.6953829713166,
+      "min": 780.6953829713166,
+      "p50": 780.6953829713166,
+      "p90": 780.6953829713166,
+      "p95": 780.6953829713166,
+      "p99": 780.6953829713166
+    },
+    "prompt_tokens": {
+      "count": 1,
+      "max": 13338.0,
+      "mean": 13338.0,
+      "min": 13338.0,
+      "p50": 13338.0,
+      "p90": 13338.0,
+      "p95": 13338.0,
+      "p99": 13338.0
+    },
+    "ttft_ms": {
+      "count": 1,
+      "max": 780.6953829713166,
+      "mean": 780.6953829713166,
+      "min": 780.6953829713166,
+      "p50": 780.6953829713166,
+      "p90": 780.6953829713166,
+      "p95": 780.6953829713166,
+      "p99": 780.6953829713166
+    },
+    "wall_ms": {
+      "count": 1,
+      "max": 783.0335299950093,
+      "mean": 783.0335299950093,
+      "min": 783.0335299950093,
+      "p50": 783.0335299950093,
+      "p90": 783.0335299950093,
+      "p95": 783.0335299950093,
+      "p99": 783.0335299950093
+    }
+  }
+}

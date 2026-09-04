@@ -163,6 +163,122 @@ The corrected aggregate suite showed an important tradeoff. Width 4 reached 185.
 
 Raw artifacts: [`results/deepseek-v4-latency-20260904/e03-fine-width-sweep/`](results/deepseek-v4-latency-20260904/e03-fine-width-sweep/).
 
+### E04: repeated held-out width 3 versus width 7 confirmation
+
+**Status:** completed, three measured rounds per configuration after equal shape warmup. The width-3 promotion was rejected.
+
+The fixed-output profile produced exactly 64 copies of `latency` when instruction-following was exact. It gives the client a fixed decode workload instead of allowing response length to confound wall time.
+
+| Metric | Width 3 | Width 7 | Winner |
+|---|---:|---:|---:|
+| Fixed decode C1 wall P50, median of rounds | 289.4 ms | **203.8 ms** | width 7, 29.6% lower |
+| Fixed decode C1 post-first-token rate | 326.3 tok/s | **563.0 tok/s** | width 7, 72.5% higher |
+| Fixed decode C8 wall P50, median of rounds | 518.1 ms | **402.9 ms** | width 7, 22.2% lower |
+| Fixed decode C8 post-first-token rate | 197.4 tok/s | **324.4 tok/s** | width 7, 64.3% higher |
+| Serial short aggregate output | 211.4 tok/s | **237.8 tok/s** | width 7, 12.5% higher |
+| Decode C8 aggregate output | 1,643.7 tok/s | **1,737.4 tok/s** | width 7, 5.7% higher |
+| Decode C16 aggregate output | 2,594.4 tok/s | **2,789.9 tok/s** | width 7, 7.5% higher |
+
+Width 7 won seven of the eight aggregate profiles. Width 3's only win was concurrency-16 long-prefill output rate, 195.6 versus 186.3 tok/s, a 5.0% advantage. Width 7 accepted only 57.2% of proposed tokens versus 80.0% for width 3, but committed 4.00 tokens per proposal cycle versus 2.40. That larger useful batch explains its better decode behavior.
+
+This repeated confirmation overturned E02's apparent width-3 win. E02 measured directly after restarts and too few rounds, so transient compile and warmup effects dominated. The corrected feedback loop says the existing width-7 choice was right. It remains the serving control.
+
+Across the fixed-output confirmation, instruction-exact compliance was 65/78 for width 3 and 64/78 for width 7. Both were affected by the same one-token repetition-count variation across DP replicas. This is not used as evidence that one width is more correct.
+
+Raw artifacts: [`results/deepseek-v4-latency-20260904/e04-confirmation-w3-vs-w7/`](results/deepseek-v4-latency-20260904/e04-confirmation-w3-vs-w7/).
+
+### E05: first prefix-cache measurement, invalidated
+
+**Status:** excluded.
+
+The first cache-bust implementation generated salts unique within one process but reused them in a later process with the same seed. The second nominally cold run therefore hit the first run's entries. The benchmark was corrected to generate a unique run scope and its mock-server tests were extended. E05 is retained as failure evidence and is not cited for performance.
+
+### E06: corrected exact long-prefix reuse
+
+**Status:** successful, 40/40 requests completed with one identical `amber` output hash across all cold and warm arms.
+
+The workload contains 13,338 prompt tokens. Two cold runs used unique per-request and per-run cache salts. Two warm runs used a stable shared salt. Each arm had 20 measured serial requests.
+
+| Metric | Cold, unique salt | Warm, shared salt | Improvement |
+|---|---:|---:|---:|
+| TTFT P50 | 698.2 ms | **142.7 ms** | **79.6% lower, 4.89× faster** |
+| TTFT P95 | 728.0 ms | **151.9 ms** | 79.1% lower |
+| Wall P50 | 703.4 ms | **148.5 ms** | **78.9% lower, 4.74× faster** |
+
+This is the first confirmed large latency win beyond the already tuned DSpark configuration. It is exact for the observed target output because the cache reuses the target model's own prefix KV. The deployable technique is to assign a stable cache salt to trusted, identical system/tool/document prefixes and a distinct salt when any identity-defining input changes.
+
+Raw artifacts: [`results/deepseek-v4-latency-20260904/e06-prefix-cache-corrected-w7/`](results/deepseek-v4-latency-20260904/e06-prefix-cache-corrected-w7/).
+
+### E07: production-gateway integration check
+
+**Status:** acceptance blocked outside the engine boundary.
+
+The live gateway health route returned HTTP 200, but authenticated chat could not be exercised with a static service key because `CLIENT_API_KEYS` is empty and the configured product API returned `product_api_unavailable`. The direct OpenAI-compatible engine remained healthy and all GPU measurements succeeded. No customer credential was fabricated or exposed. The cache behavior is therefore validated at the real vLLM API boundary, not yet through the customer authorization service.
+
+### External comparison boundary
+
+The plan's latest direct-provider snapshot put the fastest visible DeepSeek V4 Flash endpoint near 151 output tok/s P50. The held-out local width-7 serial-short median reached 237.8 output tok/s, 1.57× that figure. This is directional, not an apples-to-apples claim: the local number excludes WAN transit and uses our workload and eight H100s. The 4.89× prefix-cache result is a paired result on identical hardware and is the campaign's causal latency claim.
+
+Research figures and reproducible analysis live under [`results/deepseek-v4-latency-20260904/figures/`](results/deepseek-v4-latency-20260904/figures/) and [`results/deepseek-v4-latency-20260904/analyze.py`](results/deepseek-v4-latency-20260904/analyze.py).
+
+### E08: exact prefix reuse under concurrency and the first-fill failure mode
+
+**Status:** completed. The steady-state result was promising, but an unprimed shared prefix exposed a severe first-fill stampede.
+
+The same 13,338-token prompt was measured at concurrency 8. Two cold rounds used unique cache salts. The first shared-salt round introduced a new prefix to all workers at once, while the second reused the resulting entries.
+
+| Arm | TTFT P50 | TTFT P95 | Wall P50 | Observation |
+|---|---:|---:|---:|---|
+| Cold, unique salts, 32 requests | 2,610.5 ms | 13,246.2 ms | 2,957.2 ms | full prefill plus load tails |
+| Shared salt, first concurrent fill, 16 requests | 15,036.4 ms | 20,016.3 ms | 15,048.4 ms | unacceptable stampede |
+| Shared salt, subsequent reuse, 16 requests | 420.6 ms | 644.4 ms | 617.0 ms | strong steady-state reuse |
+
+All 64 responses were exactly `amber` with one response/reasoning hash pair. This experiment prevents an unsafe conclusion from E06: stable salts alone are not enough for a DP4 service. A popular prefix must be warmed before concurrent fanout.
+
+Raw artifacts: [`results/deepseek-v4-latency-20260904/e08-prefix-cache-load-w7/`](results/deepseek-v4-latency-20260904/e08-prefix-cache-load-w7/).
+
+### E09: ordinary serial prewarm is not sufficient for DP4
+
+**Status:** rejected as the deployment procedure.
+
+Eight serial requests were sent before each concurrency-8 round. This lowered median TTFT, but the second round still produced seven approximately 10.7-second tails. Inspection of vLLM v0.25.0 confirmed that each of the four data-parallel engines owns a separate prefix cache and that requests can be routed with the `X-data-parallel-rank` header. An ordinary serial warmup did not guarantee that every replica held the prefix.
+
+Raw artifacts: [`results/deepseek-v4-latency-20260904/e09-prefix-cache-prewarm-w7/`](results/deepseek-v4-latency-20260904/e09-prefix-cache-prewarm-w7/).
+
+### E10: explicit DP-rank prefix prewarm
+
+**Status:** successful. This is the promoted low-latency procedure.
+
+The benchmark was extended with an opt-in `--data-parallel-rank` control. For each of three new cache namespaces, one request explicitly primed ranks 0, 1, 2, and 3. Normal load-balanced concurrency-8 traffic then measured two requests per worker. Focused mock-server tests passed 5/5, including the exact request-header boundary.
+
+| Metric | Cold C8, unique salts | All four DP caches primed | Improvement |
+|---|---:|---:|---:|
+| Requests | 32 | 48 | all successful |
+| TTFT P50 | 2,610.5 ms | **545.6 ms** | **79.1% lower, 4.79× faster** |
+| TTFT P95 | 13,246.2 ms | **756.2 ms** | **94.3% lower** |
+| Maximum TTFT | 13,671.1 ms | **942.0 ms** | **93.1% lower** |
+| Wall P50 | 2,957.2 ms | **634.3 ms** | **78.5% lower, 4.66× faster** |
+
+All 48 measured fanout responses and all 12 prime responses were exactly `amber`. The 48 fanout requests formed one output hash group. Prometheus deltas independently confirmed the mechanism: 800,280 prefix tokens were queried and 626,688 were cache hits, exactly 13,056 cached tokens for each of the 48 measured fanout requests. Every DP rank recorded hits.
+
+This closes the concurrent feedback loop. The production-safe pattern is:
+
+1. derive a stable salt from the full identity of the model, quantization, tokenizer/template, adapters, and immutable prefix;
+2. send one rank-pinned warmup to every DP replica before opening traffic;
+3. single-flight a new namespace so customer requests do not race the first fill;
+4. use a distinct salt whenever any identity-defining input changes;
+5. retain width-7 greedy DSpark for decoding.
+
+Raw artifacts: [`results/deepseek-v4-latency-20260904/e10-dp-rank-prefix-prewarm-w7/`](results/deepseek-v4-latency-20260904/e10-dp-rank-prefix-prewarm-w7/).
+
+### Final research decision
+
+- Keep the existing DP4 × TP2, expert-parallel, FP8-KV, DSpark-width-7 runtime. Repeated held-out testing disproved the apparent width-3 promotion.
+- Add exact target-prefix caching with explicit per-rank prewarm and single-flight namespace creation. This reduced 13K-prefix TTFT by 4.89× serially and 4.79× at concurrency 8.
+- Do not use Qwen DFlash, learned bridge regression, or cross-model KV transfer in this exact DeepSeek path. No compatible DeepSeek DFlash checkpoint exists, and prior bridge evidence does not preserve target behavior.
+- Treat the local 237.8 output tok/s versus the plan's approximately 151 tok/s provider snapshot as directional only. The paired prefix-cache experiments are the defensible causal result.
+- The engine and gateway health paths passed after the campaign, and the original width-7 service remained active. Customer chat through the authorization gateway remains externally blocked by the unavailable product API and was not represented as validated.
+
 ## Planned iteration order
 
 1. Benchmark the current DSpark width-7 configuration without restarting it.

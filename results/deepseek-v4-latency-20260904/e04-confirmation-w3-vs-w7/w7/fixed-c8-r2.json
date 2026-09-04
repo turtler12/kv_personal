@@ -1,0 +1,398 @@
+{
+  "achieved_requests_per_second": 17.591655504855023,
+  "benchmark_wall_seconds": 0.9095221308525652,
+  "configuration": {
+    "bearer_auth_configured": false,
+    "cache_behavior": "default",
+    "concurrency": 8,
+    "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+    "model": "deepseek-v4-flash-0731",
+    "output_cap": 192,
+    "profile": "fixed_decode",
+    "repetitions_per_worker": 2,
+    "seed": 20260904,
+    "timeout_seconds": 180.0
+  },
+  "error_count": 0,
+  "exact_match_groups": [
+    {
+      "count": 13,
+      "response_reasoning_hash_pair": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "count": 3,
+      "response_reasoning_hash_pair": "dfbcc8b51de48f7ceaa036386d1ebecb3eb7f109193d11a289668a3cbe1fde0f:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "request_count": 16,
+  "rows": [
+    {
+      "decode_tokens_per_second_after_first": 301.759138698505,
+      "error": null,
+      "first_answer_ms": 160.03426490351558,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 0,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 160.03426490351558,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 375.43784896843135
+    },
+    {
+      "decode_tokens_per_second_after_first": 322.7242636901745,
+      "error": null,
+      "first_answer_ms": 159.9265499971807,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 1,
+      "response_sha256": "dfbcc8b51de48f7ceaa036386d1ebecb3eb7f109193d11a289668a3cbe1fde0f",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 11,
+      "ttft_ms": 159.9265499971807,
+      "usage": {
+        "completion_tokens": 65,
+        "prompt_tokens": 33,
+        "total_tokens": 98
+      },
+      "wall_ms": 358.23825816623867
+    },
+    {
+      "decode_tokens_per_second_after_first": 240.03707392345837,
+      "error": null,
+      "first_answer_ms": 84.0955909807235,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 2,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 84.0955909807235,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 354.88709388300776
+    },
+    {
+      "decode_tokens_per_second_after_first": 323.7837465248874,
+      "error": null,
+      "first_answer_ms": 156.17897384800017,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 3,
+      "response_sha256": "dfbcc8b51de48f7ceaa036386d1ebecb3eb7f109193d11a289668a3cbe1fde0f",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 11,
+      "ttft_ms": 156.17897384800017,
+      "usage": {
+        "completion_tokens": 65,
+        "prompt_tokens": 33,
+        "total_tokens": 98
+      },
+      "wall_ms": 353.84176787920296
+    },
+    {
+      "decode_tokens_per_second_after_first": 412.5774531709276,
+      "error": null,
+      "first_answer_ms": 225.7303420919925,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 4,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 225.7303420919925,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 383.27651796862483
+    },
+    {
+      "decode_tokens_per_second_after_first": 304.71792318574336,
+      "error": null,
+      "first_answer_ms": 154.0762558579445,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 5,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 154.0762558579445,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 367.3882898874581
+    },
+    {
+      "decode_tokens_per_second_after_first": 300.5367752446653,
+      "error": null,
+      "first_answer_ms": 151.15185594186187,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 6,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 151.15185594186187,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 367.4315440002829
+    },
+    {
+      "decode_tokens_per_second_after_first": 304.11755365713464,
+      "error": null,
+      "first_answer_ms": 150.82623693160713,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 7,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 150.82623693160713,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 364.5593780092895
+    },
+    {
+      "decode_tokens_per_second_after_first": 233.9468200785127,
+      "error": null,
+      "first_answer_ms": 238.87956095859408,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 8,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 238.87956095859408,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 516.7204821482301
+    },
+    {
+      "decode_tokens_per_second_after_first": 233.1968762438523,
+      "error": null,
+      "first_answer_ms": 238.8455260079354,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 9,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 238.8455260079354,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 517.579962965101
+    },
+    {
+      "decode_tokens_per_second_after_first": 233.58277048437535,
+      "error": null,
+      "first_answer_ms": 236.35280085727572,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 10,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 236.35280085727572,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 514.6267500240356
+    },
+    {
+      "decode_tokens_per_second_after_first": 290.87154855986427,
+      "error": null,
+      "first_answer_ms": 280.8601609431207,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 11,
+      "response_sha256": "dfbcc8b51de48f7ceaa036386d1ebecb3eb7f109193d11a289668a3cbe1fde0f",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 11,
+      "ttft_ms": 280.8601609431207,
+      "usage": {
+        "completion_tokens": 65,
+        "prompt_tokens": 33,
+        "total_tokens": 98
+      },
+      "wall_ms": 500.8885560091585
+    },
+    {
+      "decode_tokens_per_second_after_first": 273.52815333629155,
+      "error": null,
+      "first_answer_ms": 280.04112211056054,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 12,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 280.04112211056054,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 517.6766240037978
+    },
+    {
+      "decode_tokens_per_second_after_first": 276.86753889235314,
+      "error": null,
+      "first_answer_ms": 283.3939848933369,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 13,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 283.3939848933369,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 518.1632910389453
+    },
+    {
+      "decode_tokens_per_second_after_first": 276.04236309720477,
+      "error": null,
+      "first_answer_ms": 281.2336040660739,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 14,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 281.2336040660739,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 516.7047081049532
+    },
+    {
+      "decode_tokens_per_second_after_first": 388.1690606531835,
+      "error": null,
+      "first_answer_ms": 349.6391379740089,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 15,
+      "response_sha256": "28834cc5fb94728b7ffe2334516088fa510be45b5d40701e38c0ce3994ac5219",
+      "response_text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "sse_chunks": 12,
+      "ttft_ms": 349.6391379740089,
+      "usage": {
+        "completion_tokens": 66,
+        "prompt_tokens": 33,
+        "total_tokens": 99
+      },
+      "wall_ms": 517.0919480733573
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 16,
+  "summaries": {
+    "completion_tokens": {
+      "count": 16,
+      "max": 66.0,
+      "mean": 65.8125,
+      "min": 65.0,
+      "p50": 66.0,
+      "p90": 66.0,
+      "p95": 66.0,
+      "p99": 66.0
+    },
+    "decode_tokens_per_second_after_first": {
+      "count": 16,
+      "max": 412.5774531709276,
+      "mean": 294.77869121507086,
+      "min": 233.1968762438523,
+      "p50": 295.7041619022648,
+      "p90": 388.1690606531835,
+      "p95": 412.5774531709276,
+      "p99": 412.5774531709276
+    },
+    "first_answer_ms": {
+      "count": 16,
+      "max": 349.6391379740089,
+      "mean": 214.45412302273326,
+      "min": 84.0955909807235,
+      "p50": 231.0415714746341,
+      "p90": 283.3939848933369,
+      "p95": 349.6391379740089,
+      "p99": 349.6391379740089
+    },
+    "prompt_tokens": {
+      "count": 16,
+      "max": 33.0,
+      "mean": 33.0,
+      "min": 33.0,
+      "p50": 33.0,
+      "p90": 33.0,
+      "p95": 33.0,
+      "p99": 33.0
+    },
+    "ttft_ms": {
+      "count": 16,
+      "max": 349.6391379740089,
+      "mean": 214.45412302273326,
+      "min": 84.0955909807235,
+      "p50": 231.0415714746341,
+      "p90": 283.3939848933369,
+      "p95": 349.6391379740089,
+      "p99": 349.6391379740089
+    },
+    "wall_ms": {
+      "count": 16,
+      "max": 518.1632910389453,
+      "mean": 440.2820638206322,
+      "min": 353.84176787920296,
+      "p50": 442.08253698889166,
+      "p90": 517.6766240037978,
+      "p95": 518.1632910389453,
+      "p99": 518.1632910389453
+    }
+  }
+}

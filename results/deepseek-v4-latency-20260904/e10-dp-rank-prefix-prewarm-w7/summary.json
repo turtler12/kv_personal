@@ -1,0 +1,24 @@
+{
+  "cold_unique_salt_c8": {
+    "exact_hash_groups": 1,
+    "request_count": 32,
+    "ttft_max_ms": 13671.078267972916,
+    "ttft_p50_ms": 2610.5224180500954,
+    "ttft_p95_ms": 13246.206546900794,
+    "wall_p50_ms": 2957.2051115101203
+  },
+  "dp_rank_prewarmed_c8": {
+    "exact_hash_groups": 1,
+    "request_count": 48,
+    "ttft_max_ms": 941.9808969832957,
+    "ttft_p50_ms": 545.5526800360531,
+    "ttft_p95_ms": 756.218730006367,
+    "wall_p50_ms": 634.3209135811776
+  },
+  "improvement": {
+    "ttft_reduction_percent": 79.10178145707907,
+    "ttft_speedup": 4.785096863381879,
+    "wall_reduction_percent": 78.54998589336076,
+    "wall_speedup": 4.662001596029153
+  }
+}
