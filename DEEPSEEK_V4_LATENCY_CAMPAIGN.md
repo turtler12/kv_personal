@@ -354,6 +354,29 @@ The two public domains therefore reach the same live product authentication boun
 
 Raw artifact: [`results/deepseek-v4-latency-20260904/e13-public-interface-revalidation/summary.json`](results/deepseek-v4-latency-20260904/e13-public-interface-revalidation/summary.json).
 
+### E14: authenticated production-backend smoke through the real H100 model
+
+**Status:** completed with the repository's documented isolated production smoke workflow.
+
+The production backend at revision `55e7285229096d3a1f7f7f50297a5dc0589d3116` had an active restricted SSH tunnel from `127.0.0.1:18080` to the H100 engine. The tunnel's `/v1/models` endpoint returned HTTP 200 and identified `deepseek-ai/DeepSeek-V4-Flash-0731`. The deployed `smoke_live_developer_api.py` then created a temporary SQLite billing database and temporary API key, exercised the production API implementation against that real upstream, and removed the isolated state in its `finally` path.
+
+| Authenticated production behavior | Observed result |
+|---|---|
+| invalid API key | rejected |
+| authenticated `/v1/models` | passed |
+| authenticated non-streaming completion | passed |
+| idempotent replay | passed |
+| low reasoning-effort completion | passed |
+| authenticated streaming SSE and `[DONE]` | passed |
+| private-to-public model-name rewrite | passed |
+| usage records and debits | 3 and 3 |
+| billing reservations | released |
+| isolated temporary state | removed |
+
+This closes the functional authentication, inference, streaming, model-rewrite, idempotency, and billing integration loop without reading or modifying the production billing database and without exposing a credential. E13 separately verified the real external TLS domains and their authentication boundary. A single request combining an externally issued customer credential with the public Internet route remains unavailable, so that narrow customer-account boundary is still recorded as externally blocked rather than inferred.
+
+Raw artifact: [`results/deepseek-v4-latency-20260904/e14-authenticated-production-smoke/summary.json`](results/deepseek-v4-latency-20260904/e14-authenticated-production-smoke/summary.json).
+
 ## Planned iteration order
 
 1. Benchmark the current DSpark width-7 configuration without restarting it.

@@ -1,0 +1,28 @@
+{
+  "deployed_revision": "55e7285229096d3a1f7f7f50297a5dc0589d3116",
+  "private_tunnel": {
+    "service": "deepseek-api-tunnel.service",
+    "status": "active",
+    "models_http_status": 200,
+    "served_model": "deepseek-v4-flash-0731",
+    "root_model": "deepseek-ai/DeepSeek-V4-Flash-0731"
+  },
+  "authenticated_smoke": {
+    "invalid_key_rejected": true,
+    "models_auth": "ok",
+    "non_streaming_live": "ok",
+    "idempotent_replay": "ok",
+    "reasoning_effort": "ok",
+    "streaming_sse": "ok",
+    "public_model_rewrite": "ok",
+    "usage_records": 3,
+    "usage_debits": 3,
+    "reservations_released": true,
+    "isolated_state_removed": true
+  },
+  "safety_boundary": {
+    "production_billing_database_modified": false,
+    "credential_exposed": false,
+    "external_customer_key_request": "not available"
+  }
+}
