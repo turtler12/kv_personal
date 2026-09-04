@@ -126,11 +126,18 @@ def prepare_row(
         keep_tail=keep_tail,
     )
     compressed_context = "\n\n".join(chunks[index] for index in selected)
+    answers = list(source.get("answers") or [])
+    if not answers:
+        raise ValueError("LongBench row must contain at least one answer")
     return {
+        "case_id": str(source.get("_id") or f"{source.get('dataset')}:{query[:48]}"),
         "id": source.get("_id"),
         "dataset": source.get("dataset"),
         "query": query,
-        "answers": list(source.get("answers") or []),
+        "answers": answers,
+        "expected_answer": str(answers[0]),
+        "context": context,
+        "compressed_context": compressed_context,
         "full_prompt": prompt(context, query),
         "compressed_prompt": prompt(compressed_context, query),
         "compression": {
