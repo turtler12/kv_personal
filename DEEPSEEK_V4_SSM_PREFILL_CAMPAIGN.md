@@ -72,8 +72,7 @@ The SSM emits before target prefill finishes, then the target verifies. This low
 
 ### E01: distributed teacher-state capture
 
-Four rollback-protected attempts established the integration boundary before the
-fourth attempt was launched:
+Six rollback-protected attempts established the integration boundary:
 
 1. The stock vLLM image loaded all 1,736 checkpoint tensors across eight H100s,
    then failed because Transformers' fine-grained FP8 path required
@@ -82,15 +81,27 @@ fourth attempt was launched:
    then failed because DeepGEMM kernel version 2 was absent.
 3. Preloading the default DeepGEMM artifact was insufficient. Transformers asks
    for the version-2 artifact specifically, and offline version resolution failed.
-4. A corrected image now contains the exact version-2 DeepGEMM artifact and is
-   being exercised with online version resolution. Every prior failure restored
-   the original production model and both `/health` and `/v1/models` passed after
-   rollback.
+4. A corrected image contained the exact version-2 DeepGEMM artifact, but the
+   production model-cache mount hid it and was read-only.
+5. A writable shared kernel cache reached the first FP8 projection, where the
+   DeepGEMM path rejected the scale-factor layout.
+6. Forcing the documented Triton FP8 linear fallback completed a real forward
+   pass across all eight H100s. It captured all 44 hidden-state boundaries and
+   40 router-logit tensors from a seven-token prompt. Six selected hidden vectors
+   and cryptographic digests were persisted. The forward returned no
+   `past_key_values`, despite `use_cache=True`.
 
-These failures are runtime provisioning failures, not evidence for or against
-the learned-state hypothesis. The full checkpoint consistently loads in about
-45 seconds. We keep the direct state-prediction lane gated on an actual forward
-pass and usable cache tensors.
+Every attempt restored the original production model. Both `/health` and
+`/v1/models` passed after the successful capture and after every failed attempt.
+
+The full checkpoint consistently loads in about 45 seconds. Hidden-state teacher
+capture is therefore operational. Generic target-cache supervision is not
+available from this public Transformers forward: DeepSeek V4's heterogeneous
+CSA/HCA serving state is constructed inside the optimized runtime rather than
+returned as ordinary KV. This closes E01 with a deliberate pivot. We will train
+the DeltaNet as a query-aware semantic selector and pass selected original text
+through the target's native cache construction, rather than pretending that a
+final hidden vector is an authoritative target cache.
 
 ### E04a: sparse exact text anchors through the live endpoint
 
