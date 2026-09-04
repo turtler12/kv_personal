@@ -17,6 +17,15 @@ The existing [`PRODUCTION_FASTEST_MODEL_PLAN.md`](PRODUCTION_FASTEST_MODEL_PLAN.
 
 This is a better cost/complexity balance than Kimi K2-class models for the supplied node. Kimi is compelling but its roughly trillion-parameter resident footprint makes a clean 8 × 80 GB experiment materially harder and more expensive. DeepSeek V4 Flash is already large, highly used, and resident on the provided node, so iterations can focus on latency rather than model staging.
 
+Fresh public-interface validation on 2026-09-04 strengthened the choice:
+
+- OpenRouter's trailing-month standard-model data placed DeepSeek V4 Flash 0731 first at 48.62T tokens. Its weekly page placed it third at 11.3T tokens through September 3.
+- The official Hugging Face API reported 4,425,868 rolling downloads and 304,180,418,494 total parameters across its files.
+- A separate candidate audit found GLM-5.3-Flash to be the strongest near-term challenger, but with much lower Hugging Face adoption and launch-spiked traffic.
+- Current Kimi K3-class weights are about 1.56 TB, while Kimi K2.6 is about 595 GB with little H100 runtime headroom. Neither has DeepSeek's attached, production-integrated draft layer.
+
+Popularity is not treated as quality. It is used only to establish that optimizing this target has real deployment relevance.
+
 ## Correctness policy
 
 - DeepSeek V4 remains authoritative for every promoted exact arm.
@@ -94,6 +103,22 @@ Raw artifact: [`results/deepseek-v4-latency-20260904/e00-current-dspark-w7/e00-c
 The repository contains a prior live campaign from 2026-08-21 through 2026-08-23. It already rejected TP4/DP2, probabilistic DSpark widths 5 and 7, unsupported DeepGEMM MegaMoE on H100, broken EPLB, and batched-token budgets 24,576 and 32,768. It retained TP2/DP4, greedy DSpark width 7, automatic MoE backend selection, memory utilization 0.81, and 16,384 batched tokens after 591/591 requests per scheduler setting plus final public-interface health checks.
 
 Those results reduce the new search space. The campaign will not blindly rerun known failures. The fresh work focuses on greedy width efficiency, client-visible streaming latency, prefix reuse, and any newly available runtime features in the pinned v0.25.0 image.
+
+### E01: production-shaped SSE instrumentation on width 7
+
+**Status:** completed, 32/32 requests successful.
+
+A new dependency-free client measures the actual streaming boundary: time to first streamed token, first visible answer, wall time, post-first-token rate, usage, errors, and response/reasoning hashes. Focused mock-server validation passed 4/4 tests. This closes a gap in E00, whose aggregate throughput did not retain exact response identity.
+
+| Profile | Requests | TTFT P50 | Wall P50 | Post-first-token P50 |
+|---|---:|---:|---:|---:|
+| chat, serial | 8 | 103.2 ms | 219.0 ms | 185.7 tok/s |
+| simple reasoning, serial | 8 | 102.2 ms | 157.9 ms | 359.5 tok/s |
+| classification, concurrency 8 | 16 | 269.7 ms | 338.0 ms | 14.1 tok/s |
+
+The classification output was identical across 16 concurrent requests. Chat and reasoning intentionally used unique cache-busting suffixes, so their multiple hash groups are expected and are not an exactness failure. The width sweep switches to identical matched prompts for cross-configuration hash comparison.
+
+Raw artifacts: [`results/deepseek-v4-latency-20260904/e01-sse-dspark-w7/`](results/deepseek-v4-latency-20260904/e01-sse-dspark-w7/).
 
 ## Planned iteration order
 
