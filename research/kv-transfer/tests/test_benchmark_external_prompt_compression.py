@@ -40,6 +40,7 @@ def test_precompressed_pair_reports_usage_hashes_matches_and_summaries(tmp_path:
     write_cases(cases, [{
         "case_id": "amber", "context": "long context amber " * 20,
         "compressed_context": "color amber", "query": "Color?", "expected_answer": "amber",
+        "selector": {"latency_ms": 2.5},
     }])
     payloads = []
 
@@ -50,7 +51,7 @@ def test_precompressed_pair_reports_usage_hashes_matches_and_summaries(tmp_path:
 
     result = benchmark.run_benchmark(args(cases), request_fn=request)
     pair = result["pairs"][0]
-    assert pair["selector_latency_ms"] == 0
+    assert pair["selector_latency_ms"] == 2.5
     assert pair["full"]["prompt_tokens"] == 100
     assert pair["compressed"]["response_sha256"] == benchmark.sha256_text("amber")
     assert pair["full"]["exact_expected"] is True
@@ -62,6 +63,7 @@ def test_precompressed_pair_reports_usage_hashes_matches_and_summaries(tmp_path:
     paired = result["paired_summary"]
     assert paired["compressed_minus_full"]["prompt_tokens"]["mean"] == -88
     assert paired["compressed_over_full"]["ttft_ms"]["mean"] == pytest.approx(1 / 3)
+    assert paired["compressed_over_full"]["effective_ttft_ms"]["mean"] == pytest.approx(12.5 / 30)
     assert paired["both_exact_expected_count"] == 1
     assert paired["full_contains_reference_count"] == 1
     assert paired["compressed_contains_reference_count"] == 1

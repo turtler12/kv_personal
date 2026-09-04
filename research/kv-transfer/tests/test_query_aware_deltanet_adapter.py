@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 
+import pytest
 import torch
 
 from experimental.query_aware_deltanet_adapter import (
@@ -78,3 +79,21 @@ def test_train_cli_rejects_overlapping_offsets(tmp_path):
     ], text=True, capture_output=True, env=dict(os.environ, PYTHONPATH=os.environ["PYTHONPATH"]))
     assert result.returncode != 0
     assert "offset ranges overlap" in result.stderr
+
+
+def test_invalid_bm25_weight_is_rejected():
+    with pytest.raises(ValueError, match="bm25_weight"):
+        LongBenchDeltaNetAdapter(tiny_selector(), AdapterConfig(bm25_weight=1.1))
+
+
+def test_bm25_fusion_recovers_query_marker_at_fixed_budget():
+    selector = tiny_selector()
+    context = "head words middle filler unique_record answer_value tail words"
+    pure = LongBenchDeltaNetAdapter(selector, AdapterConfig(.25, 0, 0, 0.0)).select(
+        context, "unique_record"
+    )
+    lexical = LongBenchDeltaNetAdapter(selector, AdapterConfig(.25, 0, 0, 1.0)).select(
+        context, "unique_record"
+    )
+    assert len(pure.selected_indices) == len(lexical.selected_indices)
+    assert "unique_record" in lexical.text

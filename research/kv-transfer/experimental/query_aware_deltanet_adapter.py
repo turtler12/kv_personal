@@ -20,6 +20,7 @@ from typing import Any, Iterable
 import torch
 
 from experimental.query_aware_deltanet_selector import QueryAwareDeltaNetSelector, SelectorConfig
+from prepare_deepseek_longbench_compression import bm25_scores
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,7 @@ class AdapterConfig:
     budget_fraction: float = 0.25
     head_chunks: int = 1
     tail_chunks: int = 1
+    bm25_weight: float = 0.0
 
 
 @dataclass
@@ -61,6 +63,8 @@ class LongBenchDeltaNetAdapter:
             raise ValueError("budget_fraction must be in (0, 1]")
         if config.head_chunks < 0 or config.tail_chunks < 0:
             raise ValueError("forced chunk counts must be non-negative")
+        if not 0.0 <= config.bm25_weight <= 1.0:
+            raise ValueError("bm25_weight must be in [0, 1]")
         self.selector = selector
         self.config = config
 
@@ -72,7 +76,27 @@ class LongBenchDeltaNetAdapter:
         if not context.split():
             return TextSelection(context, [0], [0.0], (time.perf_counter() - started) * 1000.0, 1)
         scores, _ = self.selector.score(context, query)
-        values = scores.detach().cpu().tolist()
+        deltanet_values = scores.detach().cpu().tolist()
+        if self.config.bm25_weight:
+            lexical_values = bm25_scores(chunks, query)
+
+            def rank_normalize(values: list[float]) -> list[float]:
+                order = sorted(range(len(values)), key=lambda index: (values[index], -index))
+                denominator = max(1, len(values) - 1)
+                normalized = [0.0] * len(values)
+                for rank, index in enumerate(order):
+                    normalized[index] = rank / denominator
+                return normalized
+
+            deltanet_ranks = rank_normalize(deltanet_values)
+            lexical_ranks = rank_normalize(lexical_values)
+            weight = self.config.bm25_weight
+            values = [
+                (1.0 - weight) * delta + weight * lexical
+                for delta, lexical in zip(deltanet_ranks, lexical_ranks)
+            ]
+        else:
+            values = deltanet_values
         target = max(1, math.ceil(len(chunks) * self.config.budget_fraction))
         forced = set(range(min(self.config.head_chunks, len(chunks))))
         forced.update(range(max(0, len(chunks) - self.config.tail_chunks), len(chunks)))
@@ -90,7 +114,8 @@ class LongBenchDeltaNetAdapter:
 
     @classmethod
     def load(cls, path: str | Path, *, budget_fraction: float | None = None,
-             head_chunks: int | None = None, tail_chunks: int | None = None) -> "LongBenchDeltaNetAdapter":
+             head_chunks: int | None = None, tail_chunks: int | None = None,
+             bm25_weight: float | None = None) -> "LongBenchDeltaNetAdapter":
         try:
             payload = torch.load(path, map_location="cpu", weights_only=True)
         except TypeError:
@@ -103,6 +128,7 @@ class LongBenchDeltaNetAdapter:
             saved.budget_fraction if budget_fraction is None else budget_fraction,
             saved.head_chunks if head_chunks is None else head_chunks,
             saved.tail_chunks if tail_chunks is None else tail_chunks,
+            saved.bm25_weight if bm25_weight is None else bm25_weight,
         ))
 
 
@@ -116,12 +142,14 @@ def compress_context(context: str, query: str, case: dict[str, Any] | None = Non
     if not checkpoint:
         raise RuntimeError("set DELTANET_SELECTOR_CHECKPOINT before using compress_context")
     key = "|".join((checkpoint, os.environ.get("DELTANET_BUDGET_FRACTION", ""),
-                    os.environ.get("DELTANET_HEAD_CHUNKS", ""), os.environ.get("DELTANET_TAIL_CHUNKS", "")))
+                    os.environ.get("DELTANET_HEAD_CHUNKS", ""), os.environ.get("DELTANET_TAIL_CHUNKS", ""),
+                    os.environ.get("DELTANET_BM25_WEIGHT", "")))
     if _CACHED_CALLABLE is None or _CACHED_CALLABLE[0] != key:
         optional = lambda name, cast: cast(os.environ[name]) if name in os.environ else None
         _CACHED_CALLABLE = (key, LongBenchDeltaNetAdapter.load(
             checkpoint, budget_fraction=optional("DELTANET_BUDGET_FRACTION", float),
-            head_chunks=optional("DELTANET_HEAD_CHUNKS", int), tail_chunks=optional("DELTANET_TAIL_CHUNKS", int)))
+            head_chunks=optional("DELTANET_HEAD_CHUNKS", int), tail_chunks=optional("DELTANET_TAIL_CHUNKS", int),
+            bm25_weight=optional("DELTANET_BM25_WEIGHT", float)))
     return _CACHED_CALLABLE[1](context, query, case)
 
 
@@ -194,10 +222,12 @@ def build_parser() -> argparse.ArgumentParser:
     training.add_argument("--chunk-tokens", type=int, default=64); training.add_argument("--model-dim", type=int, default=32)
     for target in (training,):
         target.add_argument("--budget-fraction", type=float, default=.25); target.add_argument("--head-chunks", type=int, default=1); target.add_argument("--tail-chunks", type=int, default=1)
+        target.add_argument("--bm25-weight", type=float, default=0.0)
     compression = sub.add_parser("compress")
     compression.add_argument("--source", type=Path, required=True); compression.add_argument("--output", type=Path, required=True)
     compression.add_argument("--checkpoint", type=Path, required=True); compression.add_argument("--offset", type=int, default=0); compression.add_argument("--count", type=int)
     compression.add_argument("--budget-fraction", type=float); compression.add_argument("--head-chunks", type=int); compression.add_argument("--tail-chunks", type=int)
+    compression.add_argument("--bm25-weight", type=float)
     return parser
 
 
@@ -208,7 +238,7 @@ def main() -> None:
         heldout_range = range(args.heldout_offset, args.heldout_offset + args.heldout_count)
         if max(train_range.start, heldout_range.start) < min(train_range.stop, heldout_range.stop):
             raise ValueError("training and held-out offset ranges overlap")
-        config = AdapterConfig(args.budget_fraction, args.head_chunks, args.tail_chunks)
+        config = AdapterConfig(args.budget_fraction, args.head_chunks, args.tail_chunks, args.bm25_weight)
         selector = QueryAwareDeltaNetSelector(SelectorConfig(model_dim=args.model_dim, chunk_size=args.chunk_tokens))
         metrics = train(selector, read_rows(args.source, args.train_offset, args.train_count), epochs=args.epochs, learning_rate=args.learning_rate)
         adapter = LongBenchDeltaNetAdapter(selector, config)
@@ -216,14 +246,16 @@ def main() -> None:
         save_checkpoint(args.checkpoint, selector, config); print(json.dumps(metrics, sort_keys=True))
     else:
         adapter = LongBenchDeltaNetAdapter.load(args.checkpoint, budget_fraction=args.budget_fraction,
-                                                head_chunks=args.head_chunks, tail_chunks=args.tail_chunks)
+                                                head_chunks=args.head_chunks, tail_chunks=args.tail_chunks,
+                                                bm25_weight=args.bm25_weight)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("w", encoding="utf-8") as output:
             for row in read_rows(args.source, args.offset, args.count):
                 context, query, _ = _fields(row); result = adapter.select(context, query)
                 record = dict(row); record["compressed_context"] = result.text
                 record["selector"] = {"latency_ms": result.selector_latency_ms, "selected_indices": result.selected_indices,
-                                      "chunk_count": result.chunk_count, "budget_fraction": adapter.config.budget_fraction}
+                                      "chunk_count": result.chunk_count, "budget_fraction": adapter.config.budget_fraction,
+                                      "bm25_weight": adapter.config.bm25_weight}
                 output.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 

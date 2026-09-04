@@ -1,0 +1,1 @@
+{"examples_used": 378, "examples_without_answer_chunk": 134, "heldout": {"answer_chunk_recall": 0.8, "eligible_rows": 10}, "mean_loss": 0.2095281730785414}

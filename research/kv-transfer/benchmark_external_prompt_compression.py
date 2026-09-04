@@ -105,7 +105,10 @@ def select_compressed_context(
     case: dict[str, Any], compressed_field: str, compressor: Compressor | None, clock: Callable[[], float]
 ) -> tuple[str, float]:
     if compressed_field in case:
-        return case[compressed_field], 0.0
+        selector = case.get("selector") or {}
+        compression = case.get("compression") or {}
+        latency = selector.get("latency_ms", compression.get("selector_latency_ms", 0.0))
+        return case[compressed_field], float(latency)
     if compressor is None:
         raise ValueError(f"case {case['case_id']!r} has no {compressed_field!r} and no compressor was configured")
     started = clock()
@@ -171,8 +174,14 @@ def _paired_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "full_token_f1": summary(float(row["full"]["token_f1"]) for row in successful),
         "compressed_token_f1": summary(float(row["compressed"]["token_f1"]) for row in successful),
         "selector_latency_ms": summary(float(row["selector_latency_ms"]) for row in rows),
-        "compressed_minus_full": {metric: deltas(metric) for metric in ("prompt_tokens", "ttft_ms", "wall_ms")},
-        "compressed_over_full": {metric: ratios(metric) for metric in ("prompt_tokens", "ttft_ms", "wall_ms")},
+        "compressed_minus_full": {
+            metric: deltas(metric)
+            for metric in ("prompt_tokens", "ttft_ms", "wall_ms", "effective_ttft_ms", "effective_wall_ms")
+        },
+        "compressed_over_full": {
+            metric: ratios(metric)
+            for metric in ("prompt_tokens", "ttft_ms", "wall_ms", "effective_ttft_ms", "effective_wall_ms")
+        },
     }
 
 
@@ -220,6 +229,16 @@ def run_benchmark(
                 pair["full"]["ok"] and pair["compressed"]["ok"]
                 and pair["full"]["response_text"] == pair["compressed"]["response_text"]
             )
+            if pair["compressed"].get("ttft_ms") is not None:
+                pair["compressed"]["effective_ttft_ms"] = (
+                    float(pair["compressed"]["ttft_ms"]) + selector_ms
+                )
+            if pair["compressed"].get("wall_ms") is not None:
+                pair["compressed"]["effective_wall_ms"] = (
+                    float(pair["compressed"]["wall_ms"]) + selector_ms
+                )
+            pair["full"]["effective_ttft_ms"] = pair["full"].get("ttft_ms")
+            pair["full"]["effective_wall_ms"] = pair["full"].get("wall_ms")
             pairs.append(pair)
     return {
         "schema_version": 1,
