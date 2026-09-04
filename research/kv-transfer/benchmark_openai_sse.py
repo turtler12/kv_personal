@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Benchmark an OpenAI-compatible streaming chat endpoint.
+
+The tool has no GPU dependencies. It measures requests at the client boundary and
+keeps every attempt as a raw JSON row, including failures. Cache experiments use
+an identical prompt (``reuse``), or append a per-request nonce (``bust``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import hashlib
+import http.client
+import json
+import math
+import os
+import statistics
+import threading
+import time
+from pathlib import Path
+from typing import Any, Iterable
+from urllib.parse import urlsplit
+
+PROFILES: dict[str, list[dict[str, str]]] = {
+    "chat": [
+        {"role": "system", "content": "You are a concise production assistant."},
+        {"role": "user", "content": "Name one benefit of prefix caching in one sentence."},
+    ],
+    "reasoning": [
+        {"role": "system", "content": "Solve carefully, then give a concise final answer."},
+        {"role": "user", "content": "If a service handles 12 requests per second for 15 seconds, how many requests does it handle?"},
+    ],
+    "classification": [
+        {"role": "system", "content": "Classify the request as READ or WRITE. Return only the label."},
+        {"role": "user", "content": "Fetch the current account preferences."},
+    ],
+}
+
+
+def sha256_text(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def percentile(values: Iterable[float], quantile: float) -> float:
+    ordered = sorted(values)
+    if not ordered:
+        raise ValueError("cannot summarize an empty sample")
+    index = max(0, min(len(ordered) - 1, math.ceil(len(ordered) * quantile) - 1))
+    return ordered[index]
+
+
+def summary(values: Iterable[float]) -> dict[str, float | int] | None:
+    sample = list(values)
+    if not sample:
+        return None
+    return {
+        "count": len(sample),
+        "min": min(sample),
+        "p50": statistics.median(sample),
+        "p90": percentile(sample, 0.90),
+        "p95": percentile(sample, 0.95),
+        "p99": percentile(sample, 0.99),
+        "mean": statistics.fmean(sample),
+        "max": max(sample),
+    }
+
+
+def _delta_strings(chunk: dict[str, Any]) -> tuple[str, str]:
+    choices = chunk.get("choices") or []
+    if not choices or not isinstance(choices[0], dict):
+        return "", ""
+    delta = choices[0].get("delta") or {}
+    content = delta.get("content")
+    answer: str = content if isinstance(content, str) else ""
+    reasoning = ""
+    for key in ("reasoning_content", "reasoning"):
+        if isinstance(delta.get(key), str):
+            reasoning += delta[key]
+    return answer, reasoning
+
+
+def _token_count(usage: dict[str, Any] | None, key: str) -> int | None:
+    value = usage.get(key) if usage else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def stream_request(
+    endpoint: str,
+    payload: dict[str, Any],
+    *,
+    timeout_seconds: float,
+    bearer_token: str | None = None,
+    clock: Any = time.perf_counter,
+) -> dict[str, Any]:
+    parsed = urlsplit(endpoint)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("endpoint must be an absolute http(s) URL")
+    connection_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+    connection = connection_cls(parsed.hostname, parsed.port, timeout=timeout_seconds)
+    path = parsed.path or "/v1/chat/completions"
+    if parsed.query:
+        path += "?" + parsed.query
+    headers = {"Accept": "text/event-stream", "Content-Type": "application/json"}
+    if bearer_token:
+        headers["Authorization"] = f"Bearer {bearer_token}"
+
+    started = clock()
+    first_token_at: float | None = None
+    first_answer_at: float | None = None
+    answer_parts: list[str] = []
+    reasoning_parts: list[str] = []
+    usage: dict[str, Any] | None = None
+    chunks = 0
+    try:
+        connection.request("POST", path, body=json.dumps(payload).encode(), headers=headers)
+        response = connection.getresponse()
+        if response.status < 200 or response.status >= 300:
+            body = response.read().decode("utf-8", errors="replace")[:4096]
+            raise RuntimeError(f"HTTP {response.status}: {body}")
+        while True:
+            raw = response.readline()
+            if not raw:
+                break
+            line = raw.decode("utf-8", errors="replace").strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if not data or data == "[DONE]":
+                continue
+            try:
+                chunk = json.loads(data)
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(f"invalid SSE JSON: {exc.msg}") from exc
+            chunks += 1
+            if isinstance(chunk.get("usage"), dict):
+                usage = chunk["usage"]
+            answer, reasoning = _delta_strings(chunk)
+            if answer or reasoning:
+                now = clock()
+                if first_token_at is None:
+                    first_token_at = now
+                if answer and first_answer_at is None:
+                    first_answer_at = now
+                answer_parts.append(answer)
+                reasoning_parts.append(reasoning)
+        finished = clock()
+    finally:
+        connection.close()
+
+    if first_token_at is None:
+        raise RuntimeError("stream ended before an answer or reasoning token arrived")
+    answer = "".join(answer_parts)
+    reasoning = "".join(reasoning_parts)
+    completion_tokens = _token_count(usage, "completion_tokens")
+    decode_seconds = max(0.0, finished - first_token_at)
+    decode_tps = None
+    if completion_tokens is not None and completion_tokens > 1 and decode_seconds > 0:
+        decode_tps = (completion_tokens - 1) / decode_seconds
+    return {
+        "ttft_ms": (first_token_at - started) * 1000.0,
+        "first_answer_ms": None if first_answer_at is None else (first_answer_at - started) * 1000.0,
+        "wall_ms": (finished - started) * 1000.0,
+        "decode_tokens_per_second_after_first": decode_tps,
+        "usage": usage,
+        "response_text": answer,
+        "reasoning_text": reasoning,
+        "response_sha256": sha256_text(answer),
+        "reasoning_sha256": sha256_text(reasoning),
+        "sse_chunks": chunks,
+    }
+
+
+def build_payload(args: argparse.Namespace, request_index: int) -> dict[str, Any]:
+    messages = [dict(message) for message in PROFILES[args.profile]]
+    if args.cache_behavior == "bust":
+        messages[-1]["content"] += f"\n\n[cache-bust:{request_index}]"
+    payload: dict[str, Any] = {
+        "model": args.model,
+        "messages": messages,
+        "max_tokens": args.output_cap,
+        "seed": args.seed,
+        "temperature": 0,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+    }
+    if args.cache_behavior in {"reuse", "bust"}:
+        payload["cache_prompt"] = args.cache_behavior == "reuse"
+    return payload
+
+
+def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
+    token = args.bearer_token or (os.environ.get(args.bearer_token_env) if args.bearer_token_env else None)
+    total = args.concurrency * args.repetitions
+    lock = threading.Lock()
+    next_index = 0
+
+    def attempt(_: int) -> dict[str, Any]:
+        nonlocal next_index
+        with lock:
+            index = next_index
+            next_index += 1
+        row: dict[str, Any] = {"request_index": index, "ok": False}
+        try:
+            row.update(stream_request(args.endpoint, build_payload(args, index), timeout_seconds=args.timeout_seconds, bearer_token=token))
+            row["ok"] = True
+            row["error"] = None
+        except Exception as exc:  # Every request must remain represented in raw rows.
+            row["error"] = {"type": type(exc).__name__, "message": str(exc)}
+        return row
+
+    started = time.perf_counter()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as pool:
+        rows = list(pool.map(attempt, range(total)))
+    elapsed = time.perf_counter() - started
+    rows.sort(key=lambda row: row["request_index"])
+    good = [row for row in rows if row["ok"]]
+
+    def metric(name: str) -> dict[str, float | int] | None:
+        return summary(float(row[name]) for row in good if row.get(name) is not None)
+
+    exact_pairs: dict[str, int] = {}
+    for row in good:
+        pair = f'{row["response_sha256"]}:{row["reasoning_sha256"]}'
+        exact_pairs[pair] = exact_pairs.get(pair, 0) + 1
+    return {
+        "schema_version": 1,
+        "configuration": {
+            "endpoint": args.endpoint,
+            "model": args.model,
+            "profile": args.profile,
+            "concurrency": args.concurrency,
+            "repetitions_per_worker": args.repetitions,
+            "output_cap": args.output_cap,
+            "seed": args.seed,
+            "cache_behavior": args.cache_behavior,
+            "timeout_seconds": args.timeout_seconds,
+            "bearer_auth_configured": bool(token),
+        },
+        "request_count": total,
+        "success_count": len(good),
+        "error_count": total - len(good),
+        "benchmark_wall_seconds": elapsed,
+        "achieved_requests_per_second": total / elapsed if elapsed else None,
+        "summaries": {
+            "ttft_ms": metric("ttft_ms"),
+            "first_answer_ms": metric("first_answer_ms"),
+            "wall_ms": metric("wall_ms"),
+            "decode_tokens_per_second_after_first": metric("decode_tokens_per_second_after_first"),
+            "prompt_tokens": summary(float(value) for row in good if (value := _token_count(row.get("usage"), "prompt_tokens")) is not None),
+            "completion_tokens": summary(float(value) for row in good if (value := _token_count(row.get("usage"), "completion_tokens")) is not None),
+        },
+        "exact_match_groups": [
+            {"response_reasoning_hash_pair": pair, "count": count}
+            for pair, count in sorted(exact_pairs.items())
+        ],
+        "rows": rows,
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--endpoint", default="http://127.0.0.1:8000/v1/chat/completions")
+    parser.add_argument("--model", default="default")
+    parser.add_argument("--profile", choices=sorted(PROFILES), default="chat")
+    parser.add_argument("--concurrency", type=int, default=1)
+    parser.add_argument("--repetitions", type=int, default=3, help="Requests per concurrent worker")
+    parser.add_argument("--output-cap", type=int, default=64, help="Maximum completion tokens")
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--cache-behavior", choices=("default", "reuse", "bust"), default="default")
+    parser.add_argument("--timeout-seconds", type=float, default=60.0)
+    parser.add_argument("--bearer-token", help="Bearer token (prefer --bearer-token-env to avoid shell history)")
+    parser.add_argument("--bearer-token-env", default="OPENAI_API_KEY")
+    parser.add_argument("--output", type=Path, required=True)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.concurrency < 1 or args.repetitions < 1 or args.output_cap < 1 or args.timeout_seconds <= 0:
+        raise ValueError("concurrency, repetitions, output-cap, and timeout-seconds must be positive")
+    result = run_benchmark(args)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = args.output.with_suffix(args.output.suffix + ".tmp")
+    temporary.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.replace(args.output)
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0 if result["error_count"] == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
