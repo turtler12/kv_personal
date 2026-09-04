@@ -293,11 +293,41 @@ Raw artifacts: [`results/deepseek-v4-latency-20260904/e10-dp-rank-prefix-prewarm
 | Exercise normal post-warmup traffic | Sent a fresh load-balanced concurrency-8 fanout | 8/8 returned exactly `amber` in one hash group; TTFT P50 381.0 ms and maximum 521.5 ms |
 | Packaging and reproducibility | Re-ran focused tests, compilation, analysis, graph generation, and diff checks | 5/5 tests passed; analysis and all four figures regenerated; no scoped diff errors |
 | Runtime restoration | Queried systemd and both health endpoints | DeepSeek width-7 service active, gateway active, engine health HTTP 200, gateway health HTTP 200 |
-| Customer gateway chat | Posted the same OpenAI-shaped request through port 8080 without inventing a credential | HTTP 308 with `Redirecting...` and no completion; customer authorization remains acceptance-blocked |
+| Customer gateway chat | Posted the same OpenAI-shaped request through port 8080 without inventing a credential | Initially returned HTTP 308 with `Redirecting...` and no completion; E12 traced and fixed this integration failure |
 
 The requirement trace initially expected 39 serial fixed-output rows and failed. Inspection showed the actual design was 30 serial rows plus 48 concurrency-8 rows per candidate. The assertion was corrected to those recorded counts, then every mapped requirement passed. The journal's width-3 exact-count typo was also corrected from 65/78 to the raw-analysis value of 62/78.
 
 Raw artifacts: [`results/deepseek-v4-latency-20260904/e11-final-acceptance/`](results/deepseek-v4-latency-20260904/e11-final-acceptance/).
+
+### E12: external gateway integration root cause and production fix
+
+**Status:** fixed live, validated externally, committed, and pushed.
+
+The fresh acceptance pass found that both loopback and public gateway requests returned an unusable HTTP 308 with no `Location` header. Source inspection established the full boundary:
+
+1. `/etc/deepseek-gateway.env` still used `PRODUCT_API_BASE_URL=https://trytrust.ai`.
+2. The retired product origin permanently redirects API paths to `https://onetriangle.ai`.
+3. The transparent gateway deliberately forwards only an allowlist of response headers that excludes `Location`.
+4. The result was a dead 308 response rather than authentication or inference.
+
+The live environment was backed up to `/etc/deepseek-gateway.env.bak-jcode-20260904T0211Z`, changed to the canonical `https://onetriangle.ai` origin, and restarted under an automatic rollback trap. No model process was restarted. Post-fix observations were:
+
+| Boundary | Observed behavior |
+|---|---|
+| private model engine health | HTTP 200 |
+| loopback gateway health | HTTP 200 |
+| loopback `/v1/models` without a key | HTTP 401, `invalid_api_key` |
+| loopback `/v1/chat/completions` without a key | HTTP 401, `invalid_api_key` |
+| `https://api.trytrust.ai/health` | HTTP 200, `authentication: product_api` |
+| `https://api.trytrust.ai/v1/models` without a key | HTTP 401, `invalid_api_key` |
+| `https://onetriangle.ai/v1/models` without a key | HTTP 401, `invalid_api_key` |
+| `https://onetriangle.ai/v1/chat/completions` without a key | HTTP 401, `invalid_api_key` |
+
+The external interface now fails closed at the correct authentication boundary instead of returning a broken redirect. An authenticated billable completion was not attempted because no customer credential was available in scope. That final credential-dependent behavior remains acceptance-blocked rather than inferred.
+
+The durable gateway source and documentation were updated to the canonical product origin and OneTriangle API examples. The complete gateway suite passed 27/27 tests and Ruff passed. Pyright was attempted but is neither configured nor installed in this project. Commit `f609d22` was pushed to `origin/main` in the gateway repository.
+
+Raw artifact: [`results/deepseek-v4-latency-20260904/e12-gateway-integration/summary.json`](results/deepseek-v4-latency-20260904/e12-gateway-integration/summary.json).
 
 ## Planned iteration order
 
