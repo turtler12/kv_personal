@@ -145,6 +145,24 @@ Raw artifacts: [`results/deepseek-v4-latency-20260904/e02-width-sweep/`](results
 
 **Next:** screen widths 2 and 4 around the width-3 optimum, then run repeated held-out width-3 versus width-7 rounds after warmup. Promote width 3 only if it retains the client-boundary win without regressing the long-prefill or high-concurrency workloads that motivated the prior width-7 setting.
 
+### E03: fine screen of greedy DSpark widths 2 and 4
+
+**Status:** completed, with the original width-7 unit restored and healthy.
+
+Width 2 and width 4 were screened with the same SSE workload plus the corrected aggregate suite. All requests succeeded. Neither displaced width 3 on the client-boundary screen:
+
+| Candidate | Chat C1 TTFT / wall | Chat C1 decode | Chat C16 TTFT / wall | Classification C1 wall | Reasoning C1 wall |
+|---|---:|---:|---:|---:|---:|
+| width 2 | 78.4 / 246.0 ms | 174.8 tok/s | 487.8 / 943.0 ms | 106.9 ms | 114.6 ms |
+| **width 3 from E02** | 86.1 / **232.7 ms** | **200.5 tok/s** | 230.0 / **557.4 ms** | **103.9 ms** | 116.0 ms |
+| width 4 | **80.3** / 240.0 ms | 185.5 tok/s | 325.1 / 666.9 ms | 242.5 ms | 284.0 ms |
+
+The corrected aggregate suite showed an important tradeoff. Width 4 reached 185.6 output tok/s on serial short requests and 199.8 output tok/s on concurrency-16 long-prefill requests. Against the long-running E00 width-7 control, however, it lost 54.1% of concurrency-8 decode throughput and 65.6% of concurrency-16 decode throughput. Width 2 was slower still on decode-heavy load. The isolated proposal counters were 82.0% acceptance and 1.64 accepted tokens/cycle for width 2, versus 68.4% and 2.74 for width 4.
+
+**Decision:** reject widths 2 and 4. Width 3 remains the low-latency candidate, while width 7 remains the high-throughput control. The next run measures both after equal warmup with the corrected aggregate suite and repeated disjoint client-boundary rounds.
+
+Raw artifacts: [`results/deepseek-v4-latency-20260904/e03-fine-width-sweep/`](results/deepseek-v4-latency-20260904/e03-fine-width-sweep/).
+
 ## Planned iteration order
 
 1. Benchmark the current DSpark width-7 configuration without restarting it.
