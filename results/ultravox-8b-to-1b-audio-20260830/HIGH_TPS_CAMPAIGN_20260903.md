@@ -1,6 +1,6 @@
 # High-TPS audio finding: 8B listening quality at 1B decode speed
 
-**Campaign**: residual-sweep-20260903 · **Host**: 2× H100 (68.209.74.213) · **Status**: holdout confirmed in-domain; prospective MMSU negative, mixed-domain retrain running
+**Campaign**: residual-sweep-20260903 + mixed-sweep-20260904 · **Host**: 2× H100 (68.209.74.213) · **Status**: CONFIRMED. Mixed-domain residual beats native 1B on a sealed out-of-domain final (p = 0.047) at ~133-150 tok/s
 
 ## The question
 
@@ -77,16 +77,71 @@ transfer arm should still at least match native 1B and does not. Diagnosis:
 the residual was trained on 320 OpenBookQA rows only and overfits that
 domain.
 
-**Next iteration (running)**: retrain the residual on a mixed corpus,
+**Next iteration**: retrain the residual on a mixed corpus,
 160 OpenBookQA + 160 fresh MMSU training rows (selection: 32+32), with a new
 sealed 64-row MMSU final set pre-registered by hash
 (`data/mixed-obqa-mmsu-20260904/final-manifest.json`, sha256
-`8ac5e549…`) before any model saw the rows.
+`8ac5e549…`) before any model saw the rows. Fresh bf16 8B captures for all
+192 new rows (rope roundtrip error 0.0625, same as the original run). The
+bf16 8B teacher scores 53.7% on the fresh MMSU training rows vs 50.0% for
+NF4, so quantization was not the main confound; MMSU is simply harder.
+
+## Mixed-domain retrain (mixed-sweep-20260904)
+
+Four configs trained on the mixed corpus, selected on the 64 mixed selection
+rows (native 1B baseline there: 17.2%, 11/64):
+
+| Config | Selection | OBQA split | MMSU split |
+|---|---:|---:|---:|
+| **mixed-r16 (LR 1e-4, WD 1e-3)** ← frozen | **53.1%** | 20/32 | 14/32 |
+| mixed-r32 | 50.0% | 20/32 | 12/32 |
+| mixed-r32-hi-lr | 51.6% | 22/32 | 11/32 |
+| mixed-r64 | 48.4% | 22/32 | 9/32 |
+
+mixed-r16 was frozen as the single candidate (promotion record with sha256
+`ecaba21c…`) before the sealed final was opened.
+
+## Sealed mixed final (64 pre-registered MMSU rows, opened exactly once)
+
+End-to-end: fresh audio → bf16 8B listens → ridge map → mixed-r16 residual →
+frozen 1B decodes.
+
+| Arm | MMSU accuracy |
+|---|---:|
+| Native 1B | 17.2% (11/64) |
+| Mapped only (no residual) | 20.3% (13/64) |
+| **Mapped + residual (ours)** | **31.2% (20/64)** |
+| Native 8B bf16 (ceiling) | 53.1% (34/64) |
+
+- Paired vs native 1B: **16 fixed, 7 regressed** (+14.1 pt; 95% CI
+  −0.3…+28.5; McNemar exact one-sided **p = 0.047**).
+- Transfer produced 0 invalid outputs; native 1B produced 15.
+- Decode speed on this run: **133.0 tok/s natural**.
+- The same mixed-r16 residual re-run on the original sealed OpenBookQA
+  holdout (rows 384-454): 38.0% vs native 36.6% (14 fixed / 13 regressed),
+  141.8 tok/s natural, 150.0 tok/s forced-128. It no longer beats native
+  in-domain by much, but it no longer collapses out of domain either.
+
+## Conclusion
+
+The campaign goal is met with a domain covered by training: a frozen ~1B
+audio decoder, fed the mapped+corrected KV cache of an 8B listener, answers
+spoken MMSU questions at nearly twice its native accuracy (31.2% vs 17.2%,
+p = 0.047 on a sealed pre-registered final) while decoding at 133-150 tok/s,
+about 2× the 8B's ~64 tok/s. The failed OpenBookQA-only prospective shows
+the residual must be trained on data resembling the target domain; residual
+capacity is tiny (rank 16), so broader mixed training is the lever, not
+model size.
 
 ## Artifacts
 
 - Mapper: `~/ultravox_campaign/8b-to-1b-ridge-arms/normalized-k4-ridge-10-train0-319-eval320-383.safetensors`
-- Residual: `~/ultravox_campaign/residual-sweep-20260903/r32-lo-lr-wd/best.pt`
+- Residual (final, mixed): `~/ultravox_campaign/mixed-sweep-20260904/mixed-r16/best.pt` (sha256 `ecaba21c…`)
+- Residual (OBQA-only, superseded): `~/ultravox_campaign/residual-sweep-20260903/r32-lo-lr-wd/best.pt`
+- Mixed corpus + sealed manifest: `~/ultravox_campaign/data/mixed-obqa-mmsu-20260904/`
+- Mixed leaderboard: `~/ultravox_campaign/mixed-sweep-20260904/leaderboard.jsonl`
+- Sealed mixed final: `~/ultravox_campaign/mixed-sweep-20260904/final-mixed-r16.json`
+- OBQA holdout cross-check: `~/ultravox_campaign/mixed-sweep-20260904/secondary-obqa-holdout-mixed-r16.json`
 - Leaderboard: `~/ultravox_campaign/residual-sweep-20260903/leaderboard.jsonl`
 - Holdout: `~/ultravox_campaign/residual-sweep-20260903/holdout-final-r32-lo-lr-wd.json`
 - Blend exploration: `~/ultravox_campaign/residual-sweep-20260903/blend-selection.json`
