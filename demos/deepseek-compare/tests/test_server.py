@@ -89,6 +89,9 @@ class DemoTests(unittest.TestCase):
         self.assertTrue(all(r["authorization"] == "Bearer super-secret-test-key" for r in MockUpstream.requests))
         self.assertEqual(result["normal"]["answer"], "mock answer")
         self.assertIsNotNone(result["normal"]["ttft_ms"])
+        self.assertGreaterEqual(result["compression"]["selector_latency_ms"], 0)
+        self.assertTrue(all(r["body"]["temperature"] == 0 for r in MockUpstream.requests))
+        self.assertTrue(all(r["body"]["max_tokens"] == demo.OUTPUT_CAP for r in MockUpstream.requests))
         self.assertNotIn("super-secret-test-key", json.dumps(result))
 
     def test_short_context_bypasses_compression_but_sends_two_requests(self):

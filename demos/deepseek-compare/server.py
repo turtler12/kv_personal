@@ -20,6 +20,7 @@ TOKEN_THRESHOLD = int(os.environ.get("COMPRESSION_TOKEN_THRESHOLD", 4000))
 BUDGET_FRACTION = float(os.environ.get("COMPRESSION_BUDGET_FRACTION", 0.25))
 CHUNK_CHARS = int(os.environ.get("COMPRESSION_CHUNK_CHARS", 1600))
 UPSTREAM_TIMEOUT = float(os.environ.get("DEEPSEEK_TIMEOUT_SECONDS", 180))
+OUTPUT_CAP = int(os.environ.get("DEEPSEEK_MAX_TOKENS", 128))
 
 
 def _load_selector():
@@ -85,6 +86,8 @@ def stream_completion(context: str, question: str) -> dict[str, Any]:
         body = json.dumps({
             "model": os.environ.get("DEEPSEEK_MODEL", "deepseek-v4-flash-0731"),
             "messages": [{"role": "user", "content": prompt(context, question)}],
+            "temperature": 0,
+            "max_tokens": OUTPUT_CAP,
             "stream": True,
         }).encode()
         request = urllib.request.Request(
@@ -125,13 +128,21 @@ def stream_completion(context: str, question: str) -> dict[str, Any]:
 
 
 def compare(context: str, question: str) -> dict[str, Any]:
+    selection_started = time.perf_counter()
     optimized_context, metadata = select_context(context, question)
+    selector_latency_ms = 1000.0 * (time.perf_counter() - selection_started)
+    metadata["selector_latency_ms"] = round(selector_latency_ms, 2)
     with ThreadPoolExecutor(max_workers=2) as pool:
         normal_future = pool.submit(stream_completion, context, question)
         optimized_future = pool.submit(stream_completion, optimized_context, question)
         normal, optimized = normal_future.result(), optimized_future.result()
     normal["retained_percentage"] = 100.0
     optimized["retained_percentage"] = metadata["retained_percentage"]
+    if optimized["ttft_ms"] is not None:
+        optimized["ttft_ms"] = round(optimized["ttft_ms"] + selector_latency_ms, 2)
+    optimized["total_latency_ms"] = round(
+        optimized["total_latency_ms"] + selector_latency_ms, 2
+    )
     return {"normal": normal, "optimized": optimized, "compression": metadata}
 
 

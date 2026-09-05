@@ -29,8 +29,9 @@ Credentials stay in the server environment and are never returned or sent to the
 | `COMPRESSION_CHUNK_CHARS` | `1600` |
 | `MAX_REQUEST_BYTES` | `2097152` (2 MiB) |
 | `DEEPSEEK_TIMEOUT_SECONDS` | `180` |
+| `DEEPSEEK_MAX_TOKENS` | `128` |
 
-`POST /api/compare` accepts `{"context":"...","question":"..."}`. Each arm reports answer, actual streaming time-to-first-content, total wall latency, input characters, retained percentage, and an error if applicable. Compression metadata is returned separately. `GET /health` returns readiness. Only `/`, `/index.html`, `/health`, and `/api/compare` are routed, so arbitrary filesystem paths are never resolved.
+`POST /api/compare` accepts `{"context":"...","question":"..."}`. Each arm reports answer, actual streaming time-to-first-content, total wall latency, input characters, retained percentage, and an error if applicable. Optimized latency includes BM25 selection time, which is also returned in the compression metadata. Both arms use temperature zero. `GET /health` returns readiness. Only `/`, `/index.html`, `/health`, and `/api/compare` are routed, so arbitrary filesystem paths are never resolved.
 
 ## Test
 
