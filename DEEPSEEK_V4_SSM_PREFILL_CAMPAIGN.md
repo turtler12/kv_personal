@@ -302,3 +302,29 @@ generator passed its focused tests, the concurrent benchmark passed serial,
 batching, failure-association, and CLI tests, the analysis script regenerated the
 machine-readable summary and all eight PNG/SVG artifacts from committed raw data,
 and whitespace/syntax checks passed on the complete campaign commit.
+
+## Established LongBench v2 pilot
+
+We additionally ran the pinned public `THUDM/LongBench-v2` 60-item pilot at
+revision `2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9`. This is a harder,
+multiple-choice benchmark covering all six official task categories. Each full
+prompt was matched with a 25% BM25 evidence selection. Both arms used the real
+DeepSeek V4 Flash streaming endpoint at concurrency 8 with unique cache salts.
+
+| Metric | Full prompt | BM25 sparse prompt |
+|---|---:|---:|
+| Accuracy | 31/60 (51.7%) | 31/60 (51.7%) |
+| Median prompt-token ratio | 100% | 26.3% |
+| Median TTFT | 5,425.86 ms | 1,588.94 ms |
+| Median wall latency | 6,204.24 ms | 2,074.66 ms |
+| Successful requests | 60/60 | 60/60 |
+
+The paired median TTFT speedup was **3.243×**. Answers agreed on 42/60 items.
+Five items were correct only with full context and five only with BM25, so the
+aggregate retention was exactly 100% but the methods are not interchangeable on
+individual questions. The paired-bootstrap 95% interval for the accuracy change
+was -10 to +10 percentage points. Category slices were mostly tied; BM25 gained
+one code-repository item and lost one long-dialogue item. This supports BM25 as
+a latency-quality tradeoff, not a universal quality-preserving transformation.
+The raw result is
+`results/deepseek-v4-ssm-prefill-20260904/raw/longbench-v2-60-bm25-20260905.json`.
