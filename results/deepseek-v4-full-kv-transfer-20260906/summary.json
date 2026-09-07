@@ -1,0 +1,33 @@
+{
+  "schema": "deepseek-v4-full-kv-transfer-summary/v1",
+  "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+  "no_prompt_compression": true,
+  "exact_repeated_prefix": {
+    "other_dp_recompute_ttft_p50_ms": 713.545260950923,
+    "lmcache_transfer_ttft_p50_ms": 252.23735300824046,
+    "serial_speedup": 2.8288643709625823,
+    "c8_cold_ttft_p50_ms": 1672.4750903667882,
+    "c8_shared_ttft_p50_ms": 471.7353624291718,
+    "c8_speedup": 3.545367219778653,
+    "exact_rows": 127,
+    "quality_degradation_observed": false
+  },
+  "cold_state_surrogate": {
+    "n": 16,
+    "native_accuracy": 0.5,
+    "candidate_accuracy": 0.5625,
+    "answer_agreement": 0.8125,
+    "candidate_only_correct": 2,
+    "native_only_correct": 1,
+    "paired_ttft_speedup_median": 1.1560711268339752,
+    "ratio_of_ttft_medians": 1.0477668419751405,
+    "native_ttft_p50_ms": 2028.3262290176935,
+    "candidate_ttft_p50_ms": 1935.8564785216004,
+    "native_longbench60_accuracy": 0.5166666666666667,
+    "candidate_longbench60_accuracy": 0.55,
+    "candidate_c8_ttft_p50_ms": 9020.09552103118,
+    "native_c8_ttft_p50_ms": 5425.856916990597,
+    "production_ready": false
+  },
+  "decision": "Promote exact repeated-prefix routing/transfer design; retain cold state surrogate as research only."
+}

@@ -1,0 +1,1064 @@
+{
+  "configuration": {
+    "cutoff": 30,
+    "alpha": 0,
+    "no_prompt_compression": true,
+    "concurrency": 8
+  },
+  "summary": {
+    "n": 60,
+    "successful": 60,
+    "accuracy": 0.5166666666666667,
+    "ttft_p50_ms": 5823.80406250013,
+    "ttft_p95_ms": 16593.723749974743,
+    "wall_p50_ms": 6882.418749999488,
+    "by_category": {
+      "Code Repository Understanding": {
+        "n": 6,
+        "accuracy": 0.6666666666666666
+      },
+      "Long In-context Learning": {
+        "n": 13,
+        "accuracy": 0.7692307692307693
+      },
+      "Long Structured Data Understanding": {
+        "n": 2,
+        "accuracy": 0.0
+      },
+      "Long-dialogue History Understanding": {
+        "n": 13,
+        "accuracy": 0.23076923076923078
+      },
+      "Multi-Document QA": {
+        "n": 13,
+        "accuracy": 0.38461538461538464
+      },
+      "Single-Document QA": {
+        "n": 13,
+        "accuracy": 0.6923076923076923
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "66ebc95f5a08c7b9b35df497",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 3308.944499993231,
+      "wall_ms": 14386.786166985985,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66ebd9895a08c7b9b35e0c7c",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 16546.903375012334,
+      "wall_ms": 26463.120625005104,
+      "usage": {
+        "prompt_tokens": 35004,
+        "total_tokens": 35006,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66ebdadd5a08c7b9b35e0e5b",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "D",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 14347.877166990656,
+      "wall_ms": 15057.545249990653,
+      "usage": {
+        "prompt_tokens": 34270,
+        "total_tokens": 34272,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66ec052a5a08c7b9b35e29c7",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 16512.1003750246,
+      "wall_ms": 26429.50899997959,
+      "usage": {
+        "prompt_tokens": 34677,
+        "total_tokens": 34679,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66ec18a7821e116aacb1a72e",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "D",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 26460.331625014078,
+      "wall_ms": 27032.833875040524,
+      "usage": {
+        "prompt_tokens": 40570,
+        "total_tokens": 40572,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66ed0cb0821e116aacb1e6c1",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "A",
+      "answer": "A",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 14365.97141600214,
+      "wall_ms": 15792.704332969151,
+      "usage": {
+        "prompt_tokens": 43922,
+        "total_tokens": 43926,
+        "completion_tokens": 4
+      },
+      "response_text": "A. A sharp"
+    },
+    {
+      "id": "66ed3ae5821e116aacb1f729",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 28310.061541968025,
+      "wall_ms": 29236.052874999586,
+      "usage": {
+        "prompt_tokens": 32507,
+        "total_tokens": 32509,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66f36490821e116aacb2cc22",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "D",
+      "answer": "D",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 14361.731249955483,
+      "wall_ms": 15819.735249970108,
+      "usage": {
+        "prompt_tokens": 35293,
+        "total_tokens": 35297,
+        "completion_tokens": 4
+      },
+      "response_text": "D. Use advanced"
+    },
+    {
+      "id": "66f37635821e116aacb2d017",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "C",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 12618.875082989689,
+      "wall_ms": 13194.657250016462,
+      "usage": {
+        "prompt_tokens": 18465,
+        "total_tokens": 18467,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66f53b9b821e116aacb332fc",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "A",
+      "answer": "A",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 12549.444916949142,
+      "wall_ms": 14150.330916978419,
+      "usage": {
+        "prompt_tokens": 27437,
+        "total_tokens": 27441,
+        "completion_tokens": 4
+      },
+      "response_text": "A. The fluorescence"
+    },
+    {
+      "id": "66f618f1bb02136c067c16f9",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "B",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 13444.929165998474,
+      "wall_ms": 14097.755666007288,
+      "usage": {
+        "prompt_tokens": 17526,
+        "total_tokens": 17528,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66f91f2cbb02136c067c4b1e",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 14098.049041000195,
+      "wall_ms": 14786.43583302619,
+      "usage": {
+        "prompt_tokens": 12673,
+        "total_tokens": 12675,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "670493d4bb02136c067cdcd9",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 5066.8142499635,
+      "wall_ms": 5853.878624970093,
+      "usage": {
+        "prompt_tokens": 41742,
+        "total_tokens": 41744,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66ec0874821e116aacb194a4",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "C",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4185.5272079701535,
+      "wall_ms": 5003.676583000924,
+      "usage": {
+        "prompt_tokens": 39653,
+        "total_tokens": 39655,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66f2a557821e116aacb2a510",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "B",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 6067.9164589964785,
+      "wall_ms": 6887.526875012554,
+      "usage": {
+        "prompt_tokens": 53248,
+        "total_tokens": 53250,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66f2a98a821e116aacb2a8bf",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 7071.682042034809,
+      "wall_ms": 7635.758374992292,
+      "usage": {
+        "prompt_tokens": 49344,
+        "total_tokens": 49346,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66f2ad2b821e116aacb2ac0f",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "A",
+      "answer": "A",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 5406.7802500212565,
+      "wall_ms": 6726.7846670001745,
+      "usage": {
+        "prompt_tokens": 49840,
+        "total_tokens": 49844,
+        "completion_tokens": 4
+      },
+      "response_text": "A. Be able"
+    },
+    {
+      "id": "66f2e0bc821e116aacb2bf37",
+      "category": "Multi-Document QA",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "B",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4713.961917033885,
+      "wall_ms": 5344.289291999303,
+      "usage": {
+        "prompt_tokens": 10634,
+        "total_tokens": 10636,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66f3c1c3821e116aacb2eaf6",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "A",
+      "answer": "D",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4721.859999990556,
+      "wall_ms": 5317.825500038452,
+      "usage": {
+        "prompt_tokens": 33226,
+        "total_tokens": 33228,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66f3de02821e116aacb2f73b",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "D",
+      "answer": "A",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 8298.987458983902,
+      "wall_ms": 8832.98858400667,
+      "usage": {
+        "prompt_tokens": 56810,
+        "total_tokens": 56812,
+        "completion_tokens": 2
+      },
+      "response_text": "A"
+    },
+    {
+      "id": "66f41348821e116aacb30c89",
+      "category": "Multi-Document QA",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "D",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 3777.394042001106,
+      "wall_ms": 4441.618459008168,
+      "usage": {
+        "prompt_tokens": 11806,
+        "total_tokens": 11808,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66f7a96cbb02136c067c3255",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "A",
+      "answer": "B",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 5356.593959033489,
+      "wall_ms": 6072.589125018567,
+      "usage": {
+        "prompt_tokens": 43968,
+        "total_tokens": 43970,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66f7aa19bb02136c067c327e",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 4433.457707986236,
+      "wall_ms": 4959.540665964596,
+      "usage": {
+        "prompt_tokens": 39867,
+        "total_tokens": 39869,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66f8c6b4bb02136c067c4480",
+      "category": "Multi-Document QA",
+      "length_bucket": "short",
+      "expected": "C",
+      "answer": null,
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 3020.4489169991575,
+      "wall_ms": 4829.635957954451,
+      "usage": {
+        "prompt_tokens": 12946,
+        "total_tokens": 12950,
+        "completion_tokens": 4
+      },
+      "response_text": "To determine which duration"
+    },
+    {
+      "id": "66f96115bb02136c067c541c",
+      "category": "Multi-Document QA",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "D",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 4233.955250005238,
+      "wall_ms": 4953.706500004046,
+      "usage": {
+        "prompt_tokens": 21725,
+        "total_tokens": 21727,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66fb5f73bb02136c067c7ae7",
+      "category": "Multi-Document QA",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "A",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 16045.309666951653,
+      "wall_ms": 17317.384374968242,
+      "usage": {
+        "prompt_tokens": 20807,
+        "total_tokens": 20811,
+        "completion_tokens": 4
+      },
+      "response_text": "A. The company"
+    },
+    {
+      "id": "66ec3a46821e116aacb1c49f",
+      "category": "Long In-context Learning",
+      "length_bucket": "short",
+      "expected": "A",
+      "answer": "A",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 4293.507915979717,
+      "wall_ms": 16069.900583010167,
+      "usage": {
+        "prompt_tokens": 23564,
+        "total_tokens": 23568,
+        "completion_tokens": 4
+      },
+      "response_text": "A. When I"
+    },
+    {
+      "id": "66ece358821e116aacb1dc08",
+      "category": "Long In-context Learning",
+      "length_bucket": "short",
+      "expected": "C",
+      "answer": "D",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 16593.723749974743,
+      "wall_ms": 17170.52479099948,
+      "usage": {
+        "prompt_tokens": 26559,
+        "total_tokens": 26561,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66f118e1821e116aacb26b79",
+      "category": "Long In-context Learning",
+      "length_bucket": "medium",
+      "expected": "A",
+      "answer": "A",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 15522.457292012405,
+      "wall_ms": 17274.03129200684,
+      "usage": {
+        "prompt_tokens": 58608,
+        "total_tokens": 58612,
+        "completion_tokens": 4
+      },
+      "response_text": "A. B,E"
+    },
+    {
+      "id": "66f2aac2821e116aacb2a9de",
+      "category": "Long In-context Learning",
+      "length_bucket": "short",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 13093.895290978253,
+      "wall_ms": 13618.684707966167,
+      "usage": {
+        "prompt_tokens": 15864,
+        "total_tokens": 15866,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66f3edfb821e116aacb2fc91",
+      "category": "Long In-context Learning",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "D",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 15324.984457984101,
+      "wall_ms": 16245.1933749835,
+      "usage": {
+        "prompt_tokens": 43869,
+        "total_tokens": 43871,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66f53f2b821e116aacb3335a",
+      "category": "Long In-context Learning",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 18671.691125025973,
+      "wall_ms": 20111.942792020272,
+      "usage": {
+        "prompt_tokens": 40600,
+        "total_tokens": 40604,
+        "completion_tokens": 4
+      },
+      "response_text": "C. When the"
+    },
+    {
+      "id": "66f56c9c821e116aacb33a45",
+      "category": "Long In-context Learning",
+      "length_bucket": "short",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 16235.16112496145,
+      "wall_ms": 16949.982457968872,
+      "usage": {
+        "prompt_tokens": 24855,
+        "total_tokens": 24857,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66f578fa821e116aacb33c58",
+      "category": "Long In-context Learning",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "D",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 3685.297542018816,
+      "wall_ms": 4459.501709032338,
+      "usage": {
+        "prompt_tokens": 25861,
+        "total_tokens": 25863,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66f67c1bbb02136c067c21b9",
+      "category": "Long In-context Learning",
+      "length_bucket": "medium",
+      "expected": "D",
+      "answer": "B",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4648.474249988794,
+      "wall_ms": 5586.161874991376,
+      "usage": {
+        "prompt_tokens": 38716,
+        "total_tokens": 38718,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66f68b33bb02136c067c2303",
+      "category": "Long In-context Learning",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "D",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 7058.885416015983,
+      "wall_ms": 7747.44466599077,
+      "usage": {
+        "prompt_tokens": 29490,
+        "total_tokens": 29492,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66f6909bbb02136c067c2380",
+      "category": "Long In-context Learning",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 5778.680999996141,
+      "wall_ms": 6450.994332961272,
+      "usage": {
+        "prompt_tokens": 40809,
+        "total_tokens": 40811,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "66f6a14dbb02136c067c2453",
+      "category": "Long In-context Learning",
+      "length_bucket": "medium",
+      "expected": "D",
+      "answer": "D",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 4649.2687910213135,
+      "wall_ms": 5318.417790986132,
+      "usage": {
+        "prompt_tokens": 34241,
+        "total_tokens": 34243,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "66f9625fbb02136c067c5456",
+      "category": "Long In-context Learning",
+      "length_bucket": "short",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 3898.089832975529,
+      "wall_ms": 4585.730416991282,
+      "usage": {
+        "prompt_tokens": 12641,
+        "total_tokens": 12643,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "6719b96abb02136c067d4358",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": null,
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4543.794625031296,
+      "wall_ms": 5981.791209022049,
+      "usage": {
+        "prompt_tokens": 34483,
+        "total_tokens": 34487,
+        "completion_tokens": 4
+      },
+      "response_text": "To find the player"
+    },
+    {
+      "id": "6719bce5bb02136c067d4447",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "short",
+      "expected": "C",
+      "answer": "B",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4585.496874991804,
+      "wall_ms": 5270.179666986223,
+      "usage": {
+        "prompt_tokens": 23552,
+        "total_tokens": 23554,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "671b080abb02136c067d4dde",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 4332.066375005525,
+      "wall_ms": 5087.495709012728,
+      "usage": {
+        "prompt_tokens": 39054,
+        "total_tokens": 39056,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "671b08c8bb02136c067d4e19",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "short",
+      "expected": "C",
+      "answer": "A",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 6105.027457990218,
+      "wall_ms": 6877.310624986421,
+      "usage": {
+        "prompt_tokens": 25838,
+        "total_tokens": 25840,
+        "completion_tokens": 2
+      },
+      "response_text": "A"
+    },
+    {
+      "id": "671b13f5bb02136c067d4ee3",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "short",
+      "expected": "B",
+      "answer": "A",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 3646.731249988079,
+      "wall_ms": 4568.617374985479,
+      "usage": {
+        "prompt_tokens": 25818,
+        "total_tokens": 25820,
+        "completion_tokens": 2
+      },
+      "response_text": "A"
+    },
+    {
+      "id": "671b170cbb02136c067d4f4a",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "A",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 6253.60620894935,
+      "wall_ms": 7669.791249965783,
+      "usage": {
+        "prompt_tokens": 60974,
+        "total_tokens": 60978,
+        "completion_tokens": 4
+      },
+      "response_text": "A. player_"
+    },
+    {
+      "id": "671b17d5bb02136c067d4f7d",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "medium",
+      "expected": "D",
+      "answer": "A",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 5417.342875036411,
+      "wall_ms": 6189.294084033463,
+      "usage": {
+        "prompt_tokens": 39155,
+        "total_tokens": 39159,
+        "completion_tokens": 4
+      },
+      "response_text": "A. player_"
+    },
+    {
+      "id": "671b2b57bb02136c067d508b",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "medium",
+      "expected": "D",
+      "answer": "B",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4748.600583989173,
+      "wall_ms": 5520.419124979526,
+      "usage": {
+        "prompt_tokens": 39067,
+        "total_tokens": 39069,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "671b2c05bb02136c067d50c8",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "medium",
+      "expected": "A",
+      "answer": "D",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 6794.672999996692,
+      "wall_ms": 7577.653333020862,
+      "usage": {
+        "prompt_tokens": 39155,
+        "total_tokens": 39157,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "671b2c67bb02136c067d50f7",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "medium",
+      "expected": "D",
+      "answer": "D",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 9901.499458006583,
+      "wall_ms": 10649.624999961816,
+      "usage": {
+        "prompt_tokens": 39156,
+        "total_tokens": 39158,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "671b3cabbb02136c067d5252",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 5492.05266602803,
+      "wall_ms": 5974.065707996488,
+      "usage": {
+        "prompt_tokens": 42861,
+        "total_tokens": 42863,
+        "completion_tokens": 2
+      },
+      "response_text": "B"
+    },
+    {
+      "id": "671b3d9fbb02136c067d52b2",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "A",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 3819.3519160267897,
+      "wall_ms": 4504.335125035141,
+      "usage": {
+        "prompt_tokens": 30287,
+        "total_tokens": 30289,
+        "completion_tokens": 2
+      },
+      "response_text": "A"
+    },
+    {
+      "id": "671b3fa1bb02136c067d5353",
+      "category": "Long-dialogue History Understanding",
+      "length_bucket": "short",
+      "expected": "C",
+      "answer": null,
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 3559.5727500040084,
+      "wall_ms": 5847.803374985233,
+      "usage": {
+        "prompt_tokens": 30488,
+        "total_tokens": 30492,
+        "completion_tokens": 4
+      },
+      "response_text": "To find which players"
+    },
+    {
+      "id": "66ecf139821e116aacb1e0e1",
+      "category": "Code Repository Understanding",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 8033.991416974459,
+      "wall_ms": 8795.813750009984,
+      "usage": {
+        "prompt_tokens": 53304,
+        "total_tokens": 53306,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66ed3e90821e116aacb1f82f",
+      "category": "Code Repository Understanding",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 11798.037291038781,
+      "wall_ms": 11798.146250017453,
+      "usage": {
+        "prompt_tokens": 68368,
+        "total_tokens": 68370,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66f3ad93821e116aacb2e29f",
+      "category": "Code Repository Understanding",
+      "length_bucket": "short",
+      "expected": "C",
+      "answer": "A",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4403.354917012621,
+      "wall_ms": 5836.48495801026,
+      "usage": {
+        "prompt_tokens": 33471,
+        "total_tokens": 33475,
+        "completion_tokens": 4
+      },
+      "response_text": "A. When one"
+    },
+    {
+      "id": "66f530ce821e116aacb32f09",
+      "category": "Code Repository Understanding",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 5868.92712500412,
+      "wall_ms": 6598.80591602996,
+      "usage": {
+        "prompt_tokens": 51871,
+        "total_tokens": 51873,
+        "completion_tokens": 2
+      },
+      "response_text": "C"
+    },
+    {
+      "id": "66fcfb5fbb02136c067c93ae",
+      "category": "Code Repository Understanding",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "D",
+      "correct": true,
+      "ok": true,
+      "ttft_ms": 7444.584999990184,
+      "wall_ms": 8012.819708965253,
+      "usage": {
+        "prompt_tokens": 34577,
+        "total_tokens": 34579,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "6708a096bb02136c067d1789",
+      "category": "Code Repository Understanding",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": null,
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4505.033875000663,
+      "wall_ms": 5991.158000018913,
+      "usage": {
+        "prompt_tokens": 25950,
+        "total_tokens": 25954,
+        "completion_tokens": 4
+      },
+      "response_text": "Let\u2019s analyze"
+    },
+    {
+      "id": "66ed2c87821e116aacb1f149",
+      "category": "Long Structured Data Understanding",
+      "length_bucket": "short",
+      "expected": "A",
+      "answer": "D",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 2947.8398750070482,
+      "wall_ms": 3639.7369999904186,
+      "usage": {
+        "prompt_tokens": 16362,
+        "total_tokens": 16364,
+        "completion_tokens": 2
+      },
+      "response_text": "D"
+    },
+    {
+      "id": "67062a63bb02136c067cf5ac",
+      "category": "Long Structured Data Understanding",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "A",
+      "correct": false,
+      "ok": true,
+      "ttft_ms": 4678.154709050432,
+      "wall_ms": 5134.341125027277,
+      "usage": {
+        "prompt_tokens": 42606,
+        "total_tokens": 42608,
+        "completion_tokens": 2
+      },
+      "response_text": "A"
+    }
+  ]
+}

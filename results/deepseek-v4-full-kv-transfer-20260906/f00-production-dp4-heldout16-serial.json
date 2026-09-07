@@ -1,0 +1,266 @@
+{
+  "summary": {
+    "n": 16,
+    "accuracy": 0.5,
+    "ttft_p50_ms": 2028.3262290176935,
+    "wall_p50_ms": 2059.9459375080187
+  },
+  "rows": [
+    {
+      "id": "66ebc95f5a08c7b9b35df497",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ttft_ms": 1633.6509169777855,
+      "wall_ms": 1665.1249999995343,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      },
+      "text": "B"
+    },
+    {
+      "id": "66ebd9895a08c7b9b35e0c7c",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ttft_ms": 1820.9369580144994,
+      "wall_ms": 1852.9602499911562,
+      "usage": {
+        "prompt_tokens": 35004,
+        "total_tokens": 35006,
+        "completion_tokens": 2
+      },
+      "text": "C"
+    },
+    {
+      "id": "66ebdadd5a08c7b9b35e0e5b",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "D",
+      "correct": false,
+      "ttft_ms": 12031.668208015617,
+      "wall_ms": 12063.777291041333,
+      "usage": {
+        "prompt_tokens": 34270,
+        "total_tokens": 34272,
+        "completion_tokens": 2
+      },
+      "text": "D"
+    },
+    {
+      "id": "66ec052a5a08c7b9b35e29c7",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ttft_ms": 1917.7568750455976,
+      "wall_ms": 1949.8017500154674,
+      "usage": {
+        "prompt_tokens": 34677,
+        "total_tokens": 34679,
+        "completion_tokens": 2
+      },
+      "text": "C"
+    },
+    {
+      "id": "66ec18a7821e116aacb1a72e",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "D",
+      "correct": false,
+      "ttft_ms": 2154.2979999794625,
+      "wall_ms": 2185.59958395781,
+      "usage": {
+        "prompt_tokens": 40570,
+        "total_tokens": 40572,
+        "completion_tokens": 2
+      },
+      "text": "D"
+    },
+    {
+      "id": "66ed0cb0821e116aacb1e6c1",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "A",
+      "answer": "A",
+      "correct": true,
+      "ttft_ms": 2510.0035420036875,
+      "wall_ms": 2541.7939579929225,
+      "usage": {
+        "prompt_tokens": 43922,
+        "total_tokens": 43926,
+        "completion_tokens": 4
+      },
+      "text": "A. A sharp"
+    },
+    {
+      "id": "66ed3ae5821e116aacb1f729",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "C",
+      "correct": true,
+      "ttft_ms": 1759.7446669824421,
+      "wall_ms": 1791.715374973137,
+      "usage": {
+        "prompt_tokens": 32507,
+        "total_tokens": 32509,
+        "completion_tokens": 2
+      },
+      "text": "C"
+    },
+    {
+      "id": "66f36490821e116aacb2cc22",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "D",
+      "answer": "D",
+      "correct": true,
+      "ttft_ms": 1983.4023330477066,
+      "wall_ms": 2015.736416040454,
+      "usage": {
+        "prompt_tokens": 35293,
+        "total_tokens": 35295,
+        "completion_tokens": 2
+      },
+      "text": "D"
+    },
+    {
+      "id": "66f37635821e116aacb2d017",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "C",
+      "correct": false,
+      "ttft_ms": 1057.7365410281345,
+      "wall_ms": 1089.839041000232,
+      "usage": {
+        "prompt_tokens": 18465,
+        "total_tokens": 18467,
+        "completion_tokens": 2
+      },
+      "text": "C"
+    },
+    {
+      "id": "66f53b9b821e116aacb332fc",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "A",
+      "answer": "B",
+      "correct": false,
+      "ttft_ms": 1540.548624994699,
+      "wall_ms": 1571.70683296863,
+      "usage": {
+        "prompt_tokens": 27437,
+        "total_tokens": 27439,
+        "completion_tokens": 2
+      },
+      "text": "B"
+    },
+    {
+      "id": "66f618f1bb02136c067c16f9",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "D",
+      "answer": "B",
+      "correct": false,
+      "ttft_ms": 1063.537832989823,
+      "wall_ms": 1095.8506669849157,
+      "usage": {
+        "prompt_tokens": 17526,
+        "total_tokens": 17528,
+        "completion_tokens": 2
+      },
+      "text": "B"
+    },
+    {
+      "id": "66f91f2cbb02136c067c4b1e",
+      "category": "Single-Document QA",
+      "length_bucket": "short",
+      "expected": "B",
+      "answer": "D",
+      "correct": false,
+      "ttft_ms": 10366.388375055976,
+      "wall_ms": 10397.7535830345,
+      "usage": {
+        "prompt_tokens": 12673,
+        "total_tokens": 12675,
+        "completion_tokens": 2
+      },
+      "text": "D"
+    },
+    {
+      "id": "670493d4bb02136c067cdcd9",
+      "category": "Single-Document QA",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ttft_ms": 12173.876582994126,
+      "wall_ms": 12205.876749998424,
+      "usage": {
+        "prompt_tokens": 41742,
+        "total_tokens": 41744,
+        "completion_tokens": 2
+      },
+      "text": "B"
+    },
+    {
+      "id": "66ec0874821e116aacb194a4",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "C",
+      "correct": false,
+      "ttft_ms": 2073.2501249876805,
+      "wall_ms": 2104.1554589755833,
+      "usage": {
+        "prompt_tokens": 39653,
+        "total_tokens": 39655,
+        "completion_tokens": 2
+      },
+      "text": "C"
+    },
+    {
+      "id": "66f2a557821e116aacb2a510",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "C",
+      "answer": "B",
+      "correct": false,
+      "ttft_ms": 2835.300082981121,
+      "wall_ms": 2867.354666988831,
+      "usage": {
+        "prompt_tokens": 53248,
+        "total_tokens": 53250,
+        "completion_tokens": 2
+      },
+      "text": "B"
+    },
+    {
+      "id": "66f2a98a821e116aacb2a8bf",
+      "category": "Multi-Document QA",
+      "length_bucket": "medium",
+      "expected": "B",
+      "answer": "B",
+      "correct": true,
+      "ttft_ms": 2473.4213749761693,
+      "wall_ms": 2505.7054159697145,
+      "usage": {
+        "prompt_tokens": 49344,
+        "total_tokens": 49346,
+        "completion_tokens": 2
+      },
+      "text": "B"
+    }
+  ]
+}

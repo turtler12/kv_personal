@@ -1,0 +1,107 @@
+{
+  "configuration": {
+    "mode": "projection",
+    "cutoff": 30,
+    "alpha": 0,
+    "no_prompt_compression": true,
+    "concurrency": 1
+  },
+  "summary": {
+    "n": 8,
+    "ttft_p50_ms": 1634.67445797869,
+    "wall_p50_ms": 1666.7789370112587,
+    "texts": [
+      "B"
+    ]
+  },
+  "rows": [
+    {
+      "i": 0,
+      "text": "B",
+      "ttft_ms": 1845.0551670393907,
+      "wall_ms": 1877.987167041283,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      }
+    },
+    {
+      "i": 1,
+      "text": "B",
+      "ttft_ms": 1911.2501670024358,
+      "wall_ms": 1943.5729580000043,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      }
+    },
+    {
+      "i": 2,
+      "text": "B",
+      "ttft_ms": 1651.6503329621628,
+      "wall_ms": 1683.7821659864858,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      }
+    },
+    {
+      "i": 3,
+      "text": "B",
+      "ttft_ms": 1553.6899999715388,
+      "wall_ms": 1585.6278329738416,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      }
+    },
+    {
+      "i": 4,
+      "text": "B",
+      "ttft_ms": 1869.227832998149,
+      "wall_ms": 1902.1419159835204,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      }
+    },
+    {
+      "i": 5,
+      "text": "B",
+      "ttft_ms": 1540.2586670243181,
+      "wall_ms": 1574.0955420187674,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      }
+    },
+    {
+      "i": 6,
+      "text": "B",
+      "ttft_ms": 1617.6985829952173,
+      "wall_ms": 1649.7757080360316,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      }
+    },
+    {
+      "i": 7,
+      "text": "B",
+      "ttft_ms": 1461.1865829792805,
+      "wall_ms": 1493.2816659566015,
+      "usage": {
+        "prompt_tokens": 28916,
+        "total_tokens": 28918,
+        "completion_tokens": 2
+      }
+    }
+  ]
+}
