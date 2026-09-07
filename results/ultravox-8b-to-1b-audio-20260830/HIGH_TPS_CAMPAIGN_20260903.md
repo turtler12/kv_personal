@@ -159,6 +159,55 @@ objective is the required next step, not optional polish.
 
 Artifacts: `~/ultravox_campaign/freeform-20260906/{manifest,responses,judged}.json`
 
+## Conversational fix (freeform-fix-20260907): CONFIRMED
+
+The free-form failure was fixed in one campaign (~4 GPU-hours) with two changes:
+1. **Conversational mapper**: the ridge mapper was refit on ~50k positions of
+   paired 8B/1B caches from conversational audio (alpacaeval + ifeval +
+   commoneval training rows) instead of OpenBookQA only.
+2. **Sequence distillation residual**: a rank-64 residual trained
+   teacher-forced over the bf16 8B's own greedy continuations (96 tokens,
+   conversational prompt), interleaved 1:1 with MC letter targets.
+
+All splits pre-registered by hash (registration sha 0771eb61…); candidate
+convmap-r64 frozen by checksum (073ce4d3…, mapper dedce628…) before opening
+both sealed finals exactly once.
+
+### Sealed final A: free-form (28 fresh AlpacaEval rows, blind 70B judge)
+
+| Arm | Judge mean | Refusals |
+|---|---:|---:|
+| Native 1B | 4.11 | 1 |
+| **Transfer (convmap-r64)** | **4.11** | **0** |
+| Native 8B | 4.57 | 0 |
+
+Paired: 9 wins / 9 losses / 10 ties. The transfer now MATCHES native-1B
+free-form quality (previous candidate: 2.60 vs 3.94) with zero refusals,
+decoding at 136.3 tok/s.
+
+### Sealed final B: MC (64 fresh MMSU rows, never used anywhere)
+
+| Arm | Accuracy |
+|---|---:|
+| Native 1B | 17.2% (11/64) |
+| **Transfer (convmap-r64)** | **37.5% (24/64)** |
+| Native 8B | 43.8% (28/64) |
+
+Paired: 21 fixed / 8 regressed, McNemar exact one-sided **p = 0.012**. This
++20.3-point gap is larger than the previous candidate's +14.1 and reaches
+86% of the 8B ceiling on these rows.
+
+### Cross-check: original OBQA holdout (rows 384-454)
+
+Transfer 34/71 (47.9%) vs native 26/71 (36.6%): still clearly above native
+in the original domain.
+
+**Deployed**: the prod bridge now serves convmap-r64 (verified live via the
+public gateway; health endpoint pins the new hashes).
+
+Artifacts: `~/ultravox_campaign/freeform-fix-20260907/`
+(registration, promotion-record, final-results, final-judged, obqa-holdout).
+
 ## Acceptance flow (real spoken audio, deployment-shaped path)
 
 Ran the exact deployment pipeline on raw demo WAVs (16 kHz mono speech):
