@@ -133,6 +133,32 @@ the residual must be trained on data resembling the target domain; residual
 capacity is tiny (rank 16), so broader mixed training is the lever, not
 model size.
 
+## Free-form conversation test (2026-09-06): negative
+
+48 spoken AlpacaEval prompts pre-registered by hash, 96-token free-form
+answers with a conversational system prompt, blind-judged by local
+Llama 3.3 70B using the official VoiceBench open-ended 1-5 rubric
+(3 trials per response, median, hash-shuffled unlabeled order).
+
+| Arm | Judge score (mean / median) |
+|---|---:|
+| Native 1B | 3.94 / 4.0 |
+| Transfer (mixed-r16) | 2.60 / 2.5 |
+| Native 8B | 4.44 / 4.5 |
+
+Paired: transfer wins 2, loses 27, ties 19. The transfer decodes fluent
+text at 137.4 tok/s, but the corrected cache degrades free-form behavior:
+observed failure modes are spurious safety refusals on benign questions
+("tell me about pearls" -> refusal) and entity corruption ("Suez" -> "Suzy"
+plus inverted premises). The rank-16 residual was trained only on
+multiple-choice QA (choice cross-entropy on A-D tokens), so this is the
+expected domain-fit boundary, now measured: the current candidate is a
+multiple-choice specialist and NOT a general conversational system.
+Training the residual on broad conversational audio with a distillation
+objective is the required next step, not optional polish.
+
+Artifacts: `~/ultravox_campaign/freeform-20260906/{manifest,responses,judged}.json`
+
 ## Acceptance flow (real spoken audio, deployment-shaped path)
 
 Ran the exact deployment pipeline on raw demo WAVs (16 kHz mono speech):
