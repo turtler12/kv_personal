@@ -1,0 +1,22 @@
+{
+  "schema_version": "qwen-live-phase-breakdown/v1",
+  "measured_at": "2026-09-10T07:31:55Z",
+  "measurement_scope": "One warm live comparison request with max_new_tokens=1",
+  "prompt": "Explain why the sky is blue during the day but red at sunset.",
+  "arm": "mapped_4b_to_32b_speculative",
+  "ttft_ms": 280.0576819572598,
+  "total_ms": 280.10553889907897,
+  "mapped_setup_total_ms": 193.88067699037492,
+  "phases_ms": {
+    "4B prompt prefill": 27.078017010353506,
+    "KV transfer and mapping": 2.8944569639861584,
+    "32-token 32B suffix repair": 76.42000401392579,
+    "32B boundary decode": 86.95340203121305,
+    "First proposal and 32B verification": 86.17700496688488
+  },
+  "provenance": {
+    "interface": "live-qwen /v1/compare",
+    "response_status": 200,
+    "notes": "The final phase is TTFT minus mapped_setup_total_ms. This is a single live request, not a multi-prompt latency distribution."
+  }
+}
