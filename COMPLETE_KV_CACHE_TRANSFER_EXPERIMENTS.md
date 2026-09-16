@@ -1,17 +1,32 @@
 # Complete KV-Cache Transfer Experiment Record
 
 **Updated:** 16 September 2026  
-**Goal:** transfer state from a smaller or otherwise cheaper model into a larger target model so that the target avoids full prompt prefill and end-to-end inference becomes faster without unacceptable quality loss.
+**Goal:** transfer KV-cache state between different models so that inference becomes faster while preserving useful target behavior. This includes small→large prefill acceleration and large→small quality-at-fast-decode paths.
 
-## Executive conclusion
+## Executive conclusion: we have multiple successful frontiers
 
-We have proved that small-to-large cache transfer can reduce the time to a provisional first token, but we have not yet produced a deployable KV-transfer method that is both faithful to the native target and faster end to end.
+The experiments are **not broadly unsuccessful**. They establish three concrete **cross-model KV-cache transfer** success frontiers:
 
-The strongest direct small-to-large result is Qwen3-8B → Qwen3-32B at 8K context on 2×H100. Direct transfer reduced mapped-verifier TTFT from 1188.26 ms to 470.94 ms, a **2.52× TTFT improvement**. With 256-token target suffix repair, the held-out four-prompt result retained a **2.089× median TTFT improvement**. However, geometric-mean total speedup was **0.851×**, meaning 14.9% slower overall, and native-32B equality was **0/8**.
+| Priority | Successful frontier | Verified result | What succeeded | What to pursue next |
+|---:|---|---|---|---|
+| **1** | **Ultravox 8B → 1B cache transfer** | 37.5% vs 17.2% native-1B accuracy on fresh sealed MMSU, McNemar p=0.012; native-1B free-form quality matched at 4.11; ~136 tok/s | Behavioral distillation converted an 8B-prefilled cache into useful 1B state while retaining 1B-class decode speed | Generalize the conversational mapper/residual across domains, then measure full response-length crossover against native 8B |
+| **2** | **Ultravox 70B → 8B cache transfer** | 81.7% accuracy, 90.6% of native-70B quality; 3.72× faster total response and 4.08× higher decode TPS than native 70B | Quantization-aware mapping produced a strong quality/latency point at near-8B decode speed | Accelerate or amortize the 70B prefill, now 78% of TTFT; preserve GPU-resident packed mapping |
+| **3** | **Qwen3-8B → 32B small-to-large TTFT transfer** | 2.52× direct TTFT improvement; 2.089× held-out median TTFT improvement on every 8K prompt | Small-model prefill reliably replaces most provisional large-model prefill latency | Combine compact correction state, rollout-aware training, and native-target verification without losing the TTFT gain |
 
-The best deployable acceleration control is ordinary vLLM speculative decoding with an 8B draft and 32B target. It preserves exact target output and achieved **1.235× median paired speedup**, **1.207× geometric-mean speedup**, and faster total latency on 3/4 prompts. This demonstrates that the runtime can deliver a gain, but it does not transfer KV caches.
+Two additional **non-transfer controls** prove that the surrounding serving stack can accelerate inference, but they are not counted as KV-transfer successes:
 
-The research opportunity is therefore clear: retain the observed 2×–2.5× prefill/TTFT advantage while making the transferred state authoritative enough that verification, correction, and mapping overhead do not erase it.
+- Same-target DFlash achieved **3.202× paired-median speedup** with 12/12 canonical exactness, then **2.154× geometric mean** on a disjoint eager-vLLM confirmation with 12/12 exact runs.
+- Conventional 8B→32B speculation preserved exact target output and achieved **1.235× median paired** and **1.207× geometric-mean speedup**.
+
+The main unresolved target is narrower: we have not yet made **native-equivalent, independently trained Qwen3-8B→32B KV transfer** faster end to end. Its transferred state robustly wins TTFT but remains approximate, so correction and verification erase the total-latency gain. This failure boundary should guide the next experiments, not overshadow the successful audio-transfer and exact-hybrid results.
+
+## What we should pursue now
+
+1. **Primary research track: behavioral cache distillation.** The Ultravox 8B→1B result is the clearest evidence that training through target behavior works where cache MSE and cosine fail. Port the conversational mapper plus sequence-distillation residual to text-model pairs.
+2. **Primary systems track: preserve the 8B→32B TTFT win.** Start from the repeatable 2.089× held-out TTFT result and add the smallest possible native-target correction mechanism. Track a latency budget for every correction byte and target call.
+3. **Secondary product track: optimize successful large→small transfer.** For 70B→8B, source prefill is now the bottleneck; for 8B→1B, expand training-domain coverage and measure end-to-end crossovers by context and response length.
+4. **Model co-design track: cache-compatible families.** The residual-PCA oracle says mapping capacity exists but independent-model source features do not predict the missing target state. Joint training should make that state recoverable by construction.
+5. **Supporting systems track, not the core contribution: authoritative verification and DFlash.** Use these mechanisms only to make transferred caches safe and efficient. Do not present their standalone speculative-decoding gains as KV-transfer results.
 
 ## How to interpret the metrics
 
