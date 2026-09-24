@@ -1,0 +1,6 @@
+{
+  "stopped_unix": 1790211604.140927,
+  "pid": 37664,
+  "reason": "Native baseline truncated both answers at the frozen 1024-token cap. This smoke is incomplete and cannot qualify. Next paired run uses a separately frozen 2048-token budget.",
+  "scope": "Only this local MPS benchmark process was stopped."
+}

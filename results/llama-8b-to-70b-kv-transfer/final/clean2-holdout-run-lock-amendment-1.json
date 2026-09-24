@@ -1,0 +1,31 @@
+{
+  "schema_version": "llama-8b-to-70b-holdout-lock-amendment/v1",
+  "original_lock_sha256": "8936068329f6fa4ee6172c9876b2a1b14cbba614c532316856c871be5998a81c",
+  "reason": "Move the unchanged 8B source stage from GPU0 to GPU1 after the first 130K-token case exhausted GPU0 beside an unrelated 40 GiB resident production process. The four partial checkpoints are discarded and the source artifact is restarted because placement is hash-bound operational metadata.",
+  "quality_method_changed": false,
+  "benchmark_cases_changed": false,
+  "changes": {
+    "source_max_memory": {
+      "1": "50GiB",
+      "cpu": "300GiB"
+    },
+    "pytorch_cuda_alloc_conf": "expandable_segments:True"
+  },
+  "unchanged_method": {
+    "cache_mode": "sparse_exact",
+    "selection_mode": "mean",
+    "selected_token_budget": 39680,
+    "selected_token_fraction": 0.25,
+    "category_selected_token_fractions": {
+      "Single-Document QA": 0.395
+    },
+    "min_selected_token_budget": 1536,
+    "block_size": 64,
+    "block_halo": 8,
+    "source_logit_weight": 0.0,
+    "category_source_logit_weights": {
+      "Multi-Document QA": 0.15,
+      "Single-Document QA": 0.4
+    }
+  }
+}

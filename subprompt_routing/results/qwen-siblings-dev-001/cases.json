@@ -1,0 +1,128 @@
+[
+  {
+    "id": "ledger-102-32-0000",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-d417b1d3: 3427\nitem-553e4661: 6869\nitem-60a46829: 3780\nitem-b008561a: 3989\nitem-31c9d4e6: 7296\nitem-8289b8b9: 5797\nitem-6d6a95a5: 8030\nitem-bf6359a4: 1708\nitem-9a586d20: 9685\nitem-6e5984bb: 9896\nitem-d7199a29: 9513\nitem-65ffe0bc: 4036\nitem-2229201f: 7178\nitem-e856c8d6: 8233\nitem-ce04d900: 4716\nitem-2ac10b72: 9357\nitem-5d0b0234: 3097\nitem-3515a814: 2391\nitem-12622881: 1866\nitem-96bc505d: 4010\nitem-3cbc3a72: 8237\nitem-a1a34aeb: 9209\nitem-4b7cea37: 4637\nitem-6ece5cd8: 9690\nitem-20b060c5: 9612\nitem-8edd192e: 3381\nitem-9d6ff30e: 9040\nitem-70ca155e: 7750\nitem-f6f329c5: 8842\nitem-ab2e8a42: 2122\nitem-c4688275: 5037\nitem-e38993b5: 2507",
+    "tasks": [
+      {
+        "question": "What is the value of item-3515a814? Return only the integer.",
+        "scorer": {
+          "type": "exact",
+          "expected": "2391"
+        }
+      },
+      {
+        "question": "What is the value of item-c4688275? Return only the integer.",
+        "scorer": {
+          "type": "exact",
+          "expected": "5037"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ledger-102-32-0001",
+    "category": "addition",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-999f6050: 9379\nitem-7ace143a: 4397\nitem-8821ad00: 7401\nitem-3adb9d48: 5003\nitem-029a0e6e: 4358\nitem-14a57ab5: 9895\nitem-3ddb3391: 3660\nitem-639fa25d: 9743\nitem-4685b5f0: 7056\nitem-2673750a: 9644\nitem-1da1fb65: 1792\nitem-1e6d7d08: 7527\nitem-c6b331e5: 2954\nitem-268e0d82: 8765\nitem-011bb718: 3818\nitem-6aee56d6: 6035\nitem-4604b104: 2186\nitem-515ebb8d: 9570\nitem-444c0848: 7299\nitem-ba71ee3a: 5173\nitem-71fbdbed: 7805\nitem-6a1485a5: 3819\nitem-be25051b: 4491\nitem-3e44c519: 6157\nitem-6e15edd8: 8337\nitem-30230555: 4135\nitem-af9cce72: 3569\nitem-4c0fe6a0: 4617\nitem-d558eeeb: 9448\nitem-be49bc68: 7797\nitem-ae036e37: 3248\nitem-339769f0: 3341",
+    "tasks": [
+      {
+        "question": "Add the values of item-7ace143a and item-be49bc68. Return only the integer sum.",
+        "scorer": {
+          "type": "exact",
+          "expected": "12194"
+        }
+      },
+      {
+        "question": "Add the values of item-c6b331e5 and item-268e0d82. Return only the integer sum.",
+        "scorer": {
+          "type": "exact",
+          "expected": "11719"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ledger-102-32-0002",
+    "category": "comparison",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-f49582b4: 4716\nitem-c2e6e6ea: 5243\nitem-57604217: 2521\nitem-8b1df30a: 3786\nitem-22658783: 7384\nitem-77ec5986: 8687\nitem-ea1d0492: 3283\nitem-c9c7192d: 1124\nitem-741e9cb4: 5173\nitem-ae79c7fd: 5527\nitem-3faa33fb: 7659\nitem-cb14c370: 4586\nitem-23651985: 4027\nitem-b6e9c473: 7994\nitem-025053be: 4870\nitem-42c3ee3b: 3601\nitem-952b54d1: 2197\nitem-faa9fa82: 3006\nitem-47efa8ec: 8779\nitem-e67886d2: 2843\nitem-8e6c6e16: 3574\nitem-26a1eee3: 5489\nitem-eca1ad3f: 3676\nitem-ffe3a636: 4066\nitem-7bfe6acc: 1989\nitem-fc69e956: 4088\nitem-f4126184: 3327\nitem-323ecbe9: 3227\nitem-1119cb4e: 8392\nitem-170284f7: 7601\nitem-c20f655a: 8898\nitem-8ee4560d: 2219",
+    "tasks": [
+      {
+        "question": "Which has the larger value: item-23651985 or item-1119cb4e? Return only its item identifier.",
+        "scorer": {
+          "type": "exact",
+          "expected": "item-1119cb4e"
+        }
+      },
+      {
+        "question": "Which has the larger value: item-c2e6e6ea or item-952b54d1? Return only its item identifier.",
+        "scorer": {
+          "type": "exact",
+          "expected": "item-c2e6e6ea"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ledger-102-32-0003",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-0a512eca: 9301\nitem-b0c22f7d: 8877\nitem-a9affd48: 3656\nitem-56d09276: 8719\nitem-58ee85f3: 5159\nitem-7cae998c: 5471\nitem-8969ae42: 2626\nitem-b159a9e8: 4016\nitem-b8d65e54: 5255\nitem-16be77c2: 2301\nitem-9899f2fd: 2718\nitem-0df31285: 2997\nitem-c51df262: 4389\nitem-b001b065: 3497\nitem-749c4d87: 2105\nitem-fe66b6cd: 3897\nitem-363e2c94: 7506\nitem-04bacb20: 4734\nitem-f2a9cfe5: 7904\nitem-73c53045: 3202\nitem-06956356: 6547\nitem-fea1a5c1: 8737\nitem-1cea3bf3: 5499\nitem-d541b477: 6871\nitem-f44ab5e2: 5273\nitem-fd480092: 8316\nitem-4cf27d52: 4934\nitem-8778f3a9: 4408\nitem-ba01b61a: 8923\nitem-f8c5e353: 4361\nitem-059b8b48: 7442\nitem-0e531951: 2787",
+    "tasks": [
+      {
+        "question": "What is the value of item-059b8b48? Return only the integer.",
+        "scorer": {
+          "type": "exact",
+          "expected": "7442"
+        }
+      },
+      {
+        "question": "What is the value of item-56d09276? Return only the integer.",
+        "scorer": {
+          "type": "exact",
+          "expected": "8719"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ledger-102-32-0004",
+    "category": "addition",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-ba13dff3: 4227\nitem-665ad9f8: 8357\nitem-7d81b6a7: 7221\nitem-d0209566: 4780\nitem-830792c2: 5163\nitem-0288e22d: 6283\nitem-cf0e386b: 3992\nitem-8958dde6: 5529\nitem-05fdede1: 4234\nitem-6f89140f: 2827\nitem-e5830217: 4327\nitem-48726cdc: 5647\nitem-80f61a6c: 2394\nitem-108e3283: 2867\nitem-f1dd2ec7: 5340\nitem-85fb512b: 5745\nitem-3cd86305: 9421\nitem-5564459c: 4157\nitem-6b780db4: 4387\nitem-18edd2db: 2317\nitem-c84cd1a0: 1386\nitem-66c4ca6b: 3851\nitem-ebc5c519: 9915\nitem-ade9255f: 4585\nitem-f5fa92a8: 4891\nitem-1460e998: 5452\nitem-6c75b2e7: 1039\nitem-c9039edd: 4363\nitem-bd98ffba: 8198\nitem-155148bf: 7583\nitem-7fff6a1c: 5014\nitem-78780954: 3793",
+    "tasks": [
+      {
+        "question": "Add the values of item-f1dd2ec7 and item-ade9255f. Return only the integer sum.",
+        "scorer": {
+          "type": "exact",
+          "expected": "9925"
+        }
+      },
+      {
+        "question": "Add the values of item-ba13dff3 and item-cf0e386b. Return only the integer sum.",
+        "scorer": {
+          "type": "exact",
+          "expected": "8219"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ledger-102-32-0005",
+    "category": "comparison",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-456765c5: 5820\nitem-4a3bb02a: 1186\nitem-a9af8a8d: 6316\nitem-a617a09b: 9084\nitem-195a3480: 9353\nitem-e572e40a: 1643\nitem-e8dc4b70: 3991\nitem-3dec564f: 4141\nitem-450f8178: 4371\nitem-5b19b486: 7303\nitem-30421bdd: 4931\nitem-288301d6: 7276\nitem-c6ef1d6a: 6441\nitem-5d79c993: 9742\nitem-242d28fd: 3535\nitem-63735381: 9236\nitem-f057a796: 1231\nitem-17f71205: 2349\nitem-61c5f370: 9232\nitem-a52926a5: 9668\nitem-a54cff00: 5638\nitem-5804c1e3: 1636\nitem-2e5c0ec5: 9180\nitem-ce85c388: 7244\nitem-e399df68: 7121\nitem-3e25c1eb: 7921\nitem-6bdf5ef2: 1546\nitem-bbe82708: 1474\nitem-5c8052d8: 8817\nitem-facb0c38: 6683\nitem-e715e671: 9915\nitem-2b4c6f4c: 7029",
+    "tasks": [
+      {
+        "question": "Which has the larger value: item-61c5f370 or item-ce85c388? Return only its item identifier.",
+        "scorer": {
+          "type": "exact",
+          "expected": "item-61c5f370"
+        }
+      },
+      {
+        "question": "Which has the larger value: item-3e25c1eb or item-facb0c38? Return only its item identifier.",
+        "scorer": {
+          "type": "exact",
+          "expected": "item-3e25c1eb"
+        }
+      }
+    ]
+  }
+]

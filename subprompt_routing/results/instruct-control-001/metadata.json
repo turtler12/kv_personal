@@ -1,0 +1,67 @@
+{
+  "schema": "subprompt-routing-benchmark/v1",
+  "config": {
+    "source": {
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "target": {
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "reader": "source",
+    "worker": "target",
+    "checker": "source",
+    "transfer": "direct_approximate",
+    "reader_briefing": false,
+    "generated_checklist": false,
+    "mapper_path": null,
+    "dtype": "bfloat16",
+    "max_new_tokens": 48,
+    "reader_tokens": 32,
+    "checklist_tokens": 48,
+    "checker_tokens": 16,
+    "force_final_answer": true
+  },
+  "args": {
+    "command": "benchmark",
+    "config": "subprompt_routing/config-instruct-control.json",
+    "device": "mps",
+    "output": "subprompt_routing/results/instruct-control-001",
+    "context_file": null,
+    "question": null,
+    "arm": "native_cached",
+    "arms": "native_cached,mapped,no_context",
+    "suite": "ledger",
+    "cases": null,
+    "count": 3,
+    "records": 32,
+    "seed": 101,
+    "repeats": 1,
+    "limit": null,
+    "max_new_tokens": null
+  },
+  "case_sha256": "d8c2092889205f413a0b1ca11d7137804178ee26731dd4f1d9c201a784fb8e86",
+  "case_count": 3,
+  "model_load_ms": 22827.13491699542,
+  "torch": "2.9.1",
+  "transformers": "4.57.3",
+  "python": "3.11.4",
+  "platform": "macOS-26.5.1-arm64-arm-64bit",
+  "started_unix": 1790203829.1464589,
+  "timing": "synchronized warm-resident request wall time, serial branches",
+  "flops": "Analytical matmul operations; not hardware counters. See README.",
+  "quality": "Task scorer independent of model checker; truncations score zero.",
+  "scope": "Experimental task-quality evaluation; not trajectory equivalence or production certification.",
+  "peak_memory_available": false,
+  "git_head": "9990a0a2f4d5bb23d4220a2743e83ffc502ac9f9",
+  "code_sha256": {
+    "__init__.py": "669f3c3aa35a7123cb560e46476c4da784bc618c5e9abeaed659f857fcf85ea3",
+    "__main__.py": "10996b6bf394ec3a51993e0b8f3597609ea962bcb3607c961b396f882ed17e30",
+    "data.py": "f551dbd2aa87c6f139b55de3312a635e104a4273af95d2712f85e2d65446b1b1",
+    "evaluation.py": "ad7ca70c30fcfdfdc92588154f6a3b8f58ad9158f581d6eb66cf3fbf5a1ed091",
+    "report.py": "679c83f7309661e80b06bd252ee184499e5d0142f5d8031fcc1fde0540d26f46",
+    "runtime.py": "c0511f678246446d8514337b6f39601a8ab5b0cb29ae8cba6232ffb59d675064",
+    "workflow.py": "70197dee31ba882fd9bea864854f59307160cfccf8d681f967cd723faa517329"
+  }
+}

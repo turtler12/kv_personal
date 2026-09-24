@@ -1,0 +1,56 @@
+{
+  "args": {
+    "command": "benchmark",
+    "config": "subprompt_routing/config-free-agreement.json",
+    "device": "mps",
+    "output": "subprompt_routing/results/free-agreement-smoke-001",
+    "context_file": null,
+    "question": null,
+    "arm": "native_cached",
+    "arms": "native_cached,mapped,singleB",
+    "suite": "ledger",
+    "cases": null,
+    "count": 1,
+    "records": 64,
+    "seed": 20260929,
+    "repeats": 1,
+    "limit": null,
+    "max_new_tokens": null,
+    "warmup_tokens": 16,
+    "choice_mode": false,
+    "categories": "lookup"
+  },
+  "config": {
+    "source": {
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "target": {
+      "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+      "revision": "768f209d9ea81521153ed38c47d515654e938aea"
+    },
+    "reader": "source",
+    "worker": "target",
+    "checker": "source",
+    "transfer": "direct_approximate",
+    "reader_briefing": false,
+    "generated_checklist": false,
+    "mapper_path": null,
+    "dtype": "bfloat16",
+    "max_new_tokens": 1024,
+    "reader_tokens": 32,
+    "checklist_tokens": 48,
+    "checker_tokens": 32,
+    "force_final_answer": false,
+    "worker_thinking": true,
+    "checker_mode": "source_answer_agreement",
+    "canonical_answers": true
+  },
+  "case_sha256": "3fe847328298d13d567ed4623ebb70a425fa238a3a67fad19a2de814b9d994f1",
+  "arms": [
+    "native_cached",
+    "mapped",
+    "singleB"
+  ],
+  "gate": "At least 40 unique cases, quality >=80%, paired 95% quality delta lower bound >=-5pp, p50 speedup >=1.1x and p95 >=1.0x versus native_cached; no-context <=20% where measured. This is an MVP task-quality screen only."
+}

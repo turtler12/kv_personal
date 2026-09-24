@@ -84,6 +84,7 @@ We are continuing prospective VoiceBench evaluation across broader audio tasks b
 
 1. **LinkedIn and post 1/5:** `results/ultravox-70b-to-8b-audio-20260830/blog/01_quality_latency_frontier.png`
 2. **Post 3/5:** `results/ultravox-70b-to-8b-audio-20260830/blog/02_ttft_waterfall.png`
+
 3. **Post 5/5:** `results/ultravox-70b-to-8b-audio-20260830/blog/03_cost_per_million_requests.png`
 
 ## Claim boundaries and source notes

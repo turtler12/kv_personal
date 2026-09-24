@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ledger-20260930-32-0000",
+    "category": "addition",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-33deb2f4: 8582\nitem-be745064: 7643\nitem-c5dc1591: 4642\nitem-9e6e133c: 6040\nitem-883918e4: 9223\nitem-be8073ed: 7858\nitem-2a1bcd38: 1363\nitem-e44b5de6: 1816\nitem-44d7e8c3: 5535\nitem-c0731e7f: 8650\nitem-597526c8: 8041\nitem-c5257b71: 1439\nitem-8e2471d9: 1653\nitem-6a93fea9: 9148\nitem-873d1a80: 2384\nitem-46e6e676: 3905\nitem-25627256: 9731\nitem-bea3fac5: 6721\nitem-2e218e1b: 2256\nitem-edd05a71: 7155\nitem-08d09109: 6279\nitem-dc0b98b7: 2058\nitem-64f855f2: 7605\nitem-0a4a1cc6: 1752\nitem-7e475e59: 4982\nitem-a89b4baf: 1112\nitem-a5294043: 9285\nitem-92b38d61: 5563\nitem-88653f55: 8286\nitem-43e18961: 9387\nitem-43fd9cce: 9927\nitem-b38373bb: 2647",
+    "tasks": [
+      {
+        "question": "Add the values of item-33deb2f4 and item-08d09109. Return only the integer sum.",
+        "scorer": {
+          "type": "exact",
+          "expected": "14861"
+        }
+      },
+      {
+        "question": "Add the values of item-8e2471d9 and item-dc0b98b7. Return only the integer sum.",
+        "scorer": {
+          "type": "exact",
+          "expected": "3711"
+        }
+      }
+    ]
+  }
+]

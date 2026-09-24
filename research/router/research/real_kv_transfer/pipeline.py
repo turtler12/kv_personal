@@ -62,7 +62,9 @@ _QWEN3_LAYER_COUNTS = {
     "Qwen/Qwen3-30B-A3B-Instruct-2507": 48,
     "Qwen/Qwen3-30B-A3B-Thinking-2507": 48,
     "NousResearch/Meta-Llama-3.1-8B": 32,
+    "NousResearch/Meta-Llama-3.1-8B-Instruct": 32,
     "nvidia/Llama-3.1-Minitron-4B-Width-Base": 32,
+    "mlx-community/Llama-3.3-70B-Instruct-bf16": 80,
 }
 _QWEN3_KV_HEAD_COUNTS = {
     "Qwen/Qwen3-0.6B": 8,
@@ -76,7 +78,9 @@ _QWEN3_KV_HEAD_COUNTS = {
     "Qwen/Qwen3-30B-A3B-Instruct-2507": 4,
     "Qwen/Qwen3-30B-A3B-Thinking-2507": 4,
     "NousResearch/Meta-Llama-3.1-8B": 8,
+    "NousResearch/Meta-Llama-3.1-8B-Instruct": 8,
     "nvidia/Llama-3.1-Minitron-4B-Width-Base": 8,
+    "mlx-community/Llama-3.3-70B-Instruct-bf16": 8,
 }
 _QWEN3_POSITIONAL_CONFIGS = {
     "Qwen/Qwen3-0.6B": (1_000_000.0, 40_960),
@@ -90,7 +94,9 @@ _QWEN3_POSITIONAL_CONFIGS = {
     "Qwen/Qwen3-30B-A3B-Instruct-2507": (10_000_000.0, 262_144),
     "Qwen/Qwen3-30B-A3B-Thinking-2507": (10_000_000.0, 262_144),
     "NousResearch/Meta-Llama-3.1-8B": (500_000.0, 131_072),
+    "NousResearch/Meta-Llama-3.1-8B-Instruct": (500_000.0, 131_072),
     "nvidia/Llama-3.1-Minitron-4B-Width-Base": (500_000.0, 131_072),
+    "mlx-community/Llama-3.3-70B-Instruct-bf16": (500_000.0, 131_072),
 }
 
 

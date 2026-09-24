@@ -31,14 +31,20 @@ from .ruler_recall_runner import (
 )
 
 
-def _encode_boundary(tokenizer: Any, prefix_text: str, probe_text: str) -> tuple[list[int], list[int]]:
+def _encode_boundary(
+    tokenizer: Any,
+    prefix_text: str,
+    probe_text: str,
+    *,
+    add_special_tokens: bool = True,
+) -> tuple[list[int], list[int]]:
     """Split one-shot tokenization without putting a straddling token in cache."""
     full_text = prefix_text + probe_text
     boundary = len(prefix_text)
     try:
         encoded = tokenizer(
             full_text,
-            add_special_tokens=True,
+            add_special_tokens=add_special_tokens,
             return_offsets_mapping=True,
         )
         full_ids = [int(token) for token in encoded["input_ids"]]
@@ -56,8 +62,8 @@ def _encode_boundary(tokenizer: Any, prefix_text: str, probe_text: str) -> tuple
         )
         if split_at is not None and 0 < split_at < len(full_ids):
             return full_ids[:split_at], full_ids[split_at:]
-    full = tokenizer.encode(full_text, add_special_tokens=True)
-    prefix = tokenizer.encode(prefix_text, add_special_tokens=True)
+    full = tokenizer.encode(full_text, add_special_tokens=add_special_tokens)
+    prefix = tokenizer.encode(prefix_text, add_special_tokens=add_special_tokens)
     full_ids = list(full) if not isinstance(full, list) else full
     prefix_ids = list(prefix) if not isinstance(prefix, list) else prefix
     if full_ids[: len(prefix_ids)] != prefix_ids or len(prefix_ids) == len(full_ids):

@@ -1,0 +1,47 @@
+{
+  "schema_version": "llama-8b-to-70b-holdout-lock/v1",
+  "locked_at_utc": "2026-09-23T12:29:08Z",
+  "purpose": "One-shot disjoint LongBench-v2 holdout; no tuning after this lock",
+  "cases_path": "results/llama-8b-to-70b-kv-transfer/benchmarks/holdout-20260923-100k-cases.jsonl",
+  "cases_file_sha256": "a3b90e43158931e2fdff216971f7d90f67224add2ce2e331b5646b3b558d2ad1",
+  "cases_stable_json_sha256": "b28843022d601c2ab5df5ca945b74cc077bd7b8a1e18e715def00e30bfe4a3a8",
+  "excluded_calibration_case_count": 60,
+  "overlap_with_calibration": 0,
+  "case_count": 60,
+  "max_context_tokens": 100000,
+  "source": {
+    "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+    "revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "dtype": "bfloat16",
+    "max_memory": {"0": "24GiB", "cpu": "300GiB"}
+  },
+  "target": {
+    "model": "mlx-community/Llama-3.3-70B-Instruct-bf16",
+    "revision": "7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
+    "quantization": "bitsandbytes-nf4",
+    "max_memory": {"0": "6GiB", "1": "61GiB", "cpu": "300GiB"}
+  },
+  "method": {
+    "cache_mode": "sparse_exact",
+    "block_size": 64,
+    "block_halo": 8,
+    "selected_token_budget": 4096,
+    "category_selector_max_tokens": {
+      "Long-dialogue History Understanding": 2048,
+      "Code Repository Understanding": 2048
+    },
+    "selected_token_fraction": 0.15,
+    "min_selected_token_budget": 1536,
+    "raw_head": 128,
+    "raw_tail": 128,
+    "attention_layer_count": 4,
+    "prefill_chunk_size": 2048,
+    "attention_query_chunk_size": 4,
+    "selection_mode": "mean",
+    "source_logit_weight": 0.0,
+    "category_source_logit_weight": {
+      "Single-Document QA": 0.15,
+      "Multi-Document QA": 0.15
+    }
+  }
+}

@@ -15,8 +15,9 @@ import random
 import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from .ruler_recall import atomic_write_json, atomic_write_jsonl, read_jsonl
 
@@ -26,8 +27,8 @@ REPORT_SCHEMA = "kv-transfer-longbench-v2-report/v2"
 UPSTREAM_DATASET = "THUDM/LongBench-v2"
 DEFAULT_UPSTREAM_REVISION = "2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9"
 MAX_CONTEXT_TOKENS = 65_536
+MAX_SUPPORTED_CONTEXT_TOKENS = 131_072
 SHORT_CONTEXT_TOKENS = 32_768
-MAX_FALLBACK_CHARACTERS = MAX_CONTEXT_TOKENS * 4
 DEFAULT_SEED = 20260819
 PILOT_CASE_COUNT = 60
 CATEGORIES = (
@@ -50,12 +51,44 @@ VARIANTS = ("target_native", "direct", "mapped", "optimized_mapped")
 CHOICE_RE = re.compile(r"(?:^|[^A-Za-z])([ABCD])(?:[^A-Za-z]|$)", re.I | re.S)
 
 
+@dataclass(frozen=True)
+class ExclusionCaseFile:
+    path: Path
+    cases: tuple[Mapping[str, Any], ...]
+    raw_sha256: str
+
+
 def stable_json_sha256(obj: Any) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
 
 
 def text_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def read_exclusion_case_files(paths: Sequence[Path]) -> list[ExclusionCaseFile]:
+    """Read and bind exclusion freezes, rejecting ambiguous duplicate IDs."""
+    files: list[ExclusionCaseFile] = []
+    seen_ids: set[str] = set()
+    for path in paths:
+        raw = path.read_bytes()
+        cases = read_jsonl(path)
+        if path.read_bytes() != raw:
+            raise ValueError(f"exclusion file changed while being read: {path}")
+        validate_cases(cases)
+        ids = {str(case["id"]) for case in cases}
+        overlap = seen_ids & ids
+        if overlap:
+            raise ValueError(f"duplicate case IDs across exclusion files: {sorted(overlap)}")
+        seen_ids.update(ids)
+        files.append(
+            ExclusionCaseFile(
+                path=path,
+                cases=tuple(cases),
+                raw_sha256=hashlib.sha256(raw).hexdigest(),
+            )
+        )
+    return files
 
 
 def build_prompt(row: Mapping[str, Any]) -> tuple[str, str]:
@@ -70,12 +103,13 @@ def build_prompt(row: Mapping[str, Any]) -> tuple[str, str]:
         choices = [choices.get(k) for k in "ABCD"]
     if not (isinstance(choices, list) and len(choices) == 4 and all(isinstance(x, str) and x.strip() for x in choices)):
         raise ValueError("row choices/options must provide non-empty A/B/C/D strings")
+    validated_choices = cast(list[str], choices)
     evidence = f"Evidence:\n{str(context).strip()}\n\n" if str(context).strip() else ""
     prompt = (
         "You are answering a LongBench v2 multiple-choice task.\n"
         "Choose exactly one option. Return only A, B, C, or D.\n\n"
         f"{evidence}Question:\n{q.strip()}\n\n"
-        f"A. {choices[0].strip()}\nB. {choices[1].strip()}\nC. {choices[2].strip()}\nD. {choices[3].strip()}\n\nAnswer:"
+        f"A. {validated_choices[0].strip()}\nB. {validated_choices[1].strip()}\nC. {validated_choices[2].strip()}\nD. {validated_choices[3].strip()}\n\nAnswer:"
     )
     return prompt, " "
 
@@ -122,11 +156,11 @@ def _category(row: Mapping[str, Any]) -> str:
     raise ValueError(f"row category/domain must map to one of official categories: {CATEGORIES}")
 
 
-def _encode_for_eligibility(tokenizer: Any, text: str) -> list[int]:
-    """Encode at most 64K+1 tokens, enough to prove exact-fit eligibility.
+def _encode_for_eligibility(tokenizer: Any, text: str, *, max_context_tokens: int) -> list[int]:
+    """Encode at most the configured limit plus one sentinel token.
 
     Retained prompts are not truncated because their returned length is at
-    most ``MAX_CONTEXT_TOKENS``.  Oversized upstream contexts stop at one
+    most ``max_context_tokens``.  Oversized upstream contexts stop at one
     sentinel token beyond the cap, avoiding model-limit warnings and large
     temporary token arrays solely to reject the row.
     """
@@ -135,7 +169,7 @@ def _encode_for_eligibility(tokenizer: Any, text: str) -> list[int]:
             text,
             add_special_tokens=True,
             truncation=True,
-            max_length=MAX_CONTEXT_TOKENS + 1,
+            max_length=max_context_tokens + 1,
         )
     except TypeError:
         ids = tokenizer.encode(text, add_special_tokens=True)
@@ -149,20 +183,29 @@ def _would_truncate(tokenizer: Any, text: str, full_len: int) -> bool:
     return False
 
 
-def make_case(row: Mapping[str, Any], *, source_tokenizer: Any, target_tokenizer: Any, dataset_revision: str, seed: int) -> dict[str, Any]:
+def make_case(
+    row: Mapping[str, Any],
+    *,
+    source_tokenizer: Any,
+    target_tokenizer: Any,
+    dataset_revision: str,
+    seed: int,
+    max_context_tokens: int = MAX_CONTEXT_TOKENS,
+) -> dict[str, Any]:
+    if not 0 < max_context_tokens <= MAX_SUPPORTED_CONTEXT_TOKENS:
+        raise ValueError(f"max_context_tokens must be between 1 and {MAX_SUPPORTED_CONTEXT_TOKENS}")
     rid = _row_id(row)
     cat = _category(row)
     prefix, probe = build_prompt(row)
     full_text = prefix + probe
-    s_ids = _encode_for_eligibility(source_tokenizer, full_text)
-    t_ids = _encode_for_eligibility(target_tokenizer, full_text)
-    if len(s_ids) > MAX_CONTEXT_TOKENS or len(t_ids) > MAX_CONTEXT_TOKENS:
-        raise ValueError(f"{rid}: tokenized length exceeds 64K")
+    s_ids = _encode_for_eligibility(source_tokenizer, full_text, max_context_tokens=max_context_tokens)
+    t_ids = _encode_for_eligibility(target_tokenizer, full_text, max_context_tokens=max_context_tokens)
+    if len(s_ids) > max_context_tokens or len(t_ids) > max_context_tokens:
+        raise ValueError(f"{rid}: tokenized length exceeds {max_context_tokens} tokens")
     if _would_truncate(source_tokenizer, full_text, len(s_ids)) or _would_truncate(target_tokenizer, full_text, len(t_ids)):
         raise ValueError(f"{rid}: tokenizer would truncate fully formatted evidence")
-    # This pilot is intentionally restricted to the <=64K subset.  Split that
-    # range at 32K so both strata are meaningful for LongBench v2, whose
-    # nominal "short" examples are still commonly well above 8K tokens.
+    # Split the configured exact-fit range at 32K so both strata are meaningful
+    # for LongBench v2, whose nominal "short" examples commonly exceed 8K.
     length_bucket = "short" if max(len(s_ids), len(t_ids)) <= SHORT_CONTEXT_TOKENS else "medium"
     return {
         "schema_version": CASE_SCHEMA,
@@ -174,25 +217,50 @@ def make_case(row: Mapping[str, Any], *, source_tokenizer: Any, target_tokenizer
         "expected_answer": _answer(row),
         "source_token_count": len(s_ids),
         "target_token_count": len(t_ids),
+        "max_context_tokens": max_context_tokens,
         "length_bucket": length_bucket,
         "upstream_length": row.get("length"),
         "provenance": {"dataset": UPSTREAM_DATASET, "dataset_revision": dataset_revision, "seed": seed, "row_sha256": stable_json_sha256(row)},
     }
 
 
-def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, target_tokenizer: Any, seed: int = DEFAULT_SEED, per_category: int = 10, dataset_revision: str = DEFAULT_UPSTREAM_REVISION) -> list[dict[str, Any]]:
+def freeze_sample(
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    source_tokenizer: Any,
+    target_tokenizer: Any,
+    seed: int = DEFAULT_SEED,
+    per_category: int = 10,
+    dataset_revision: str = DEFAULT_UPSTREAM_REVISION,
+    exclude_case_ids: set[str] | None = None,
+    max_context_tokens: int = MAX_CONTEXT_TOKENS,
+) -> list[dict[str, Any]]:
+    if not 0 < max_context_tokens <= MAX_SUPPORTED_CONTEXT_TOKENS:
+        raise ValueError(f"max_context_tokens must be between 1 and {MAX_SUPPORTED_CONTEXT_TOKENS}")
+    excluded_ids = exclude_case_ids or set()
     eligible: list[dict[str, Any]] = []
     deferred_long: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
 
     def add_if_eligible(r: Mapping[str, Any]) -> bool:
         try:
-            eligible.append(make_case(r, source_tokenizer=source_tokenizer, target_tokenizer=target_tokenizer, dataset_revision=dataset_revision, seed=seed))
+            eligible.append(
+                make_case(
+                    r,
+                    source_tokenizer=source_tokenizer,
+                    target_tokenizer=target_tokenizer,
+                    dataset_revision=dataset_revision,
+                    seed=seed,
+                    max_context_tokens=max_context_tokens,
+                )
+            )
             return True
         except ValueError as exc:
-            if "64K" in str(exc) or "truncate" in str(exc):
+            if "tokenized length exceeds" in str(exc) or "truncate" in str(exc):
                 return False
             raise
     for r in rows:
+        if _row_id(r) in excluded_ids:
+            continue
         # Tokenize the upstream short/medium strata first. Extremely large
         # upstream `long` rows are considered only as a deterministic fallback
         # for categories that otherwise cannot supply ten exact-fit examples.
@@ -211,7 +279,7 @@ def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, t
                 row
                 for row in deferred_long.get(cat, [])
                 if len(str(row.get("context", row.get("evidence", row.get("passage", "")))))
-                <= MAX_FALLBACK_CHARACTERS
+                <= max_context_tokens * 4
             ),
             key=lambda r: (len(str(r.get("context", r.get("evidence", r.get("passage", ""))))), _row_id(r)),
         )
@@ -222,7 +290,7 @@ def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, t
                 break
     rng = random.Random(seed)
     # `per_category` is the preferred balanced quota.  The pinned upstream
-    # dataset can contain fewer than ten exact-fit <=64K examples in one
+    # dataset can contain fewer than ten exact-fit examples in one
     # category (notably Code Repository Understanding).  Preserve the frozen
     # 60-item pilot by redistributing only the unavoidable shortfall, one item
     # per other category per round, rather than truncating benchmark evidence.
@@ -241,7 +309,7 @@ def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, t
         if not advanced:
             available = sum(len(by_cat.get(cat, [])) for cat in CATEGORIES)
             raise ValueError(
-                f"only {available} exact-fit rows remain after 64K/no-truncation filtering; "
+                f"only {available} exact-fit rows remain after {max_context_tokens}-token/no-truncation filtering; "
                 f"need {per_category * len(CATEGORIES)}"
             )
 
@@ -261,7 +329,7 @@ def freeze_sample(rows: Sequence[Mapping[str, Any]], *, source_tokenizer: Any, t
         if len(chosen) < quota:
             raise ValueError(
                 f"category {cat!r} has only {len(chosen)} eligible short/medium rows "
-                f"after 64K/no-truncation filtering, need {quota}"
+                f"after {max_context_tokens}-token/no-truncation filtering, need {quota}"
             )
         selected.extend(sorted(chosen, key=lambda x: x["id"]))
     return selected
@@ -283,19 +351,87 @@ def validate_cases(cases: Sequence[Mapping[str, Any]]) -> None:
         seen.add(cid)
         if c.get("expected_answer") not in set("ABCD"):
             raise ValueError("invalid expected answer")
-        if int(c.get("source_token_count", MAX_CONTEXT_TOKENS + 1)) > MAX_CONTEXT_TOKENS or int(c.get("target_token_count", MAX_CONTEXT_TOKENS + 1)) > MAX_CONTEXT_TOKENS:
-            raise ValueError("case exceeds 64K")
+        try:
+            case_limit = int(c.get("max_context_tokens", MAX_CONTEXT_TOKENS))
+            source_count = int(c["source_token_count"])
+            target_count = int(c["target_token_count"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("case has invalid token counts or context limit") from exc
+        if not 0 < case_limit <= MAX_SUPPORTED_CONTEXT_TOKENS:
+            raise ValueError(f"case context limit exceeds supported maximum {MAX_SUPPORTED_CONTEXT_TOKENS}")
+        if source_count < 0 or target_count < 0 or source_count > case_limit or target_count > case_limit:
+            raise ValueError("case exceeds its declared context limit")
         if not c.get("prompt_sha256"):
             raise ValueError("case missing prompt hash")
 
 
-def write_freeze(cases: Sequence[Mapping[str, Any]], out_dir: Path, *, seed: int, per_category: int, dataset_revision: str) -> None:
+def write_freeze(
+    cases: Sequence[Mapping[str, Any]],
+    out_dir: Path,
+    *,
+    seed: int,
+    per_category: int,
+    dataset_revision: str,
+    exclusion_cases: Sequence[Mapping[str, Any]] | None = None,
+    exclusion_case_files: Sequence[ExclusionCaseFile] | None = None,
+    max_context_tokens: int = MAX_CONTEXT_TOKENS,
+) -> None:
+    if not 0 < max_context_tokens <= MAX_SUPPORTED_CONTEXT_TOKENS:
+        raise ValueError(f"max_context_tokens must be between 1 and {MAX_SUPPORTED_CONTEXT_TOKENS}")
     validate_cases(cases)
+    if any(int(c.get("max_context_tokens", MAX_CONTEXT_TOKENS)) != max_context_tokens for c in cases):
+        raise ValueError("case context limit does not match freeze context limit")
+    if exclusion_cases is not None and exclusion_case_files is not None:
+        raise ValueError("provide exclusion_cases or exclusion_case_files, not both")
+    exclusion_files = list(exclusion_case_files or [])
+    if exclusion_files:
+        exclusion_cases = [case for exclusion_file in exclusion_files for case in exclusion_file.cases]
+        seen_ids: set[str] = set()
+        for exclusion_file in exclusion_files:
+            if hashlib.sha256(exclusion_file.path.read_bytes()).hexdigest() != exclusion_file.raw_sha256:
+                raise ValueError(f"exclusion file changed after validation: {exclusion_file.path}")
+            validate_cases(exclusion_file.cases)
+            file_ids = {str(case["id"]) for case in exclusion_file.cases}
+            overlap = seen_ids & file_ids
+            if overlap:
+                raise ValueError(f"duplicate case IDs across exclusion files: {sorted(overlap)}")
+            seen_ids.update(file_ids)
+    exclusion_ids: list[str] = []
+    if exclusion_cases is not None:
+        if not exclusion_files:
+            validate_cases(exclusion_cases)
+        exclusion_ids = [str(c["id"]) for c in exclusion_cases]
+        overlap = set(exclusion_ids) & {str(c["id"]) for c in cases}
+        if overlap:
+            raise ValueError(f"new freeze overlaps excluded cases: {sorted(overlap)}")
     out_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_jsonl(out_dir / "cases.jsonl", cases)
     ids = [c["id"] for c in cases]
     counts = Counter(c["category"] for c in cases)
-    atomic_write_json(out_dir / "manifest.json", {"schema_version": "kv-transfer-longbench-v2-freeze/v2", "dataset": UPSTREAM_DATASET, "dataset_revision": dataset_revision, "seed": seed, "preferred_per_category": per_category, "max_context_tokens": MAX_CONTEXT_TOKENS, "exact_fit_long_fallback_max_characters": MAX_FALLBACK_CHARACTERS, "length_bucket_thresholds": {"short_max_tokens": SHORT_CONTEXT_TOKENS, "medium_max_tokens": MAX_CONTEXT_TOKENS}, "category_counts": dict(sorted(counts.items())), "category_exact_fit_shortfalls": {cat: per_category - counts[cat] for cat in CATEGORIES if counts[cat] < per_category}, "case_count": len(cases), "ids": ids, "cases_sha256": stable_json_sha256(list(cases)), "ids_sha256": stable_json_sha256(ids)})
+    manifest = {"schema_version": "kv-transfer-longbench-v2-freeze/v2", "dataset": UPSTREAM_DATASET, "dataset_revision": dataset_revision, "seed": seed, "preferred_per_category": per_category, "max_context_tokens": max_context_tokens, "exact_fit_long_fallback_max_characters": max_context_tokens * 4, "length_bucket_thresholds": {"short_max_tokens": SHORT_CONTEXT_TOKENS, "medium_max_tokens": max_context_tokens}, "category_counts": dict(sorted(counts.items())), "category_exact_fit_shortfalls": {cat: per_category - counts[cat] for cat in CATEGORIES if counts[cat] < per_category}, "case_count": len(cases), "ids": ids, "cases_sha256": stable_json_sha256(list(cases)), "ids_sha256": stable_json_sha256(ids)}
+    if exclusion_cases is not None:
+        unique_exclusion_ids = sorted(set(exclusion_ids))
+        manifest.update(
+            {
+                "exclusion_case_count": len(exclusion_cases),
+                "exclusion_cases_sha256": stable_json_sha256(list(exclusion_cases)),
+                "exclusion_ids_sha256": stable_json_sha256(exclusion_ids),
+                "exclusion_unique_case_count": len(unique_exclusion_ids),
+                "exclusion_unique_ids_sha256": stable_json_sha256(unique_exclusion_ids),
+            }
+        )
+    if exclusion_files:
+        manifest["exclusion_files"] = [
+            {
+                "path": str(exclusion_file.path),
+                "case_count": len(exclusion_file.cases),
+                "raw_sha256": exclusion_file.raw_sha256,
+                "stable_sha256": stable_json_sha256(list(exclusion_file.cases)),
+                "ids_sha256": stable_json_sha256([str(case["id"]) for case in exclusion_file.cases]),
+            }
+            for exclusion_file in exclusion_files
+        ]
+    atomic_write_json(out_dir / "manifest.json", manifest)
 
 
 def _answer_for(row: Mapping[str, Any]) -> str | None:
@@ -378,6 +514,14 @@ def build_parser() -> argparse.ArgumentParser:
     fr.add_argument("--target-revision", required=True)
     fr.add_argument("--seed", type=int, default=DEFAULT_SEED)
     fr.add_argument("--per-category", type=int, default=10)
+    fr.add_argument("--max-context-tokens", type=int, default=MAX_CONTEXT_TOKENS)
+    fr.add_argument(
+        "--exclude-cases",
+        type=Path,
+        action="append",
+        default=[],
+        help="previously frozen cases.jsonl whose IDs must be excluded; repeat for multiple freezes",
+    )
     sc = sub.add_parser("score", help="score raw per-example results, no LLM judge")
     sc.add_argument("--cases", type=Path, required=True)
     sc.add_argument("--results", type=Path, required=True)
@@ -402,13 +546,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.cmd == "freeze":
         if args.per_category != 10:
             raise SystemExit("LongBench v2 pilot freezes exactly --per-category 10")
+        if not 0 < args.max_context_tokens <= MAX_SUPPORTED_CONTEXT_TOKENS:
+            raise SystemExit(f"--max-context-tokens must be between 1 and {MAX_SUPPORTED_CONTEXT_TOKENS}")
+        exclusion_files = read_exclusion_case_files(args.exclude_cases)
+        exclusion_cases = [case for exclusion_file in exclusion_files for case in exclusion_file.cases]
         from datasets import load_dataset
         from transformers import AutoTokenizer
         ds = load_dataset(UPSTREAM_DATASET, split="train", revision=args.dataset_revision)
         source_tok = AutoTokenizer.from_pretrained(args.source_tokenizer, revision=args.source_revision, trust_remote_code=False, use_fast=True)
         target_tok = AutoTokenizer.from_pretrained(args.target_tokenizer, revision=args.target_revision, trust_remote_code=False, use_fast=True)
-        cases = freeze_sample(list(ds), source_tokenizer=source_tok, target_tokenizer=target_tok, seed=args.seed, per_category=10, dataset_revision=args.dataset_revision)
-        write_freeze(cases, args.out_dir, seed=args.seed, per_category=10, dataset_revision=args.dataset_revision)
+        excluded_ids = {str(c["id"]) for c in exclusion_cases} or None
+        cases = freeze_sample(list(ds), source_tokenizer=source_tok, target_tokenizer=target_tok, seed=args.seed, per_category=10, dataset_revision=args.dataset_revision, exclude_case_ids=excluded_ids, max_context_tokens=args.max_context_tokens)
+        write_freeze(cases, args.out_dir, seed=args.seed, per_category=10, dataset_revision=args.dataset_revision, exclusion_case_files=exclusion_files or None, max_context_tokens=args.max_context_tokens)
         return 0
     if args.cmd == "score":
         atomic_write_json(args.report, score_results(read_jsonl(args.cases), read_jsonl(args.results), bootstrap_seed=args.bootstrap_seed, bootstrap_samples=args.bootstrap_samples))

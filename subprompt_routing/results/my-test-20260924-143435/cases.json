@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ledger-20261002-32-0000",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-caf0327d: 3637\nitem-5377fd2a: 3318\nitem-7bbc73ff: 9869\nitem-97a92b4c: 7069\nitem-c5d68ab1: 7649\nitem-3d43f2c7: 6788\nitem-7db7c8c2: 2534\nitem-d0e7a455: 9166\nitem-b02cb9ed: 6184\nitem-643e238d: 5457\nitem-6599818f: 8815\nitem-2ff73db8: 5371\nitem-6223415b: 1222\nitem-df0975bb: 8371\nitem-afaa322a: 4409\nitem-31f4b240: 5687\nitem-0d539c6e: 7200\nitem-cea9b134: 9466\nitem-963bd679: 2365\nitem-f858c4d6: 9393\nitem-cf1bac6c: 2873\nitem-3a1e9668: 1262\nitem-795c8392: 4509\nitem-5935c64e: 2793\nitem-fe9c27ba: 3101\nitem-022809ee: 6525\nitem-a9aa4026: 2233\nitem-41222a40: 1841\nitem-f5879817: 3348\nitem-e4067ade: 8439\nitem-2586b6fe: 7959\nitem-b64b7539: 5267",
+    "tasks": [
+      {
+        "question": "What is the value of item-022809ee? Return only the integer.",
+        "scorer": {
+          "type": "exact",
+          "expected": "6525"
+        }
+      },
+      {
+        "question": "What is the value of item-795c8392? Return only the integer.",
+        "scorer": {
+          "type": "exact",
+          "expected": "4509"
+        }
+      }
+    ]
+  }
+]

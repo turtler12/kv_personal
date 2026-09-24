@@ -1,0 +1,455 @@
+{
+  "checks": [
+    {
+      "category": "validity",
+      "details": "",
+      "name": "manifest_schema",
+      "observed": "llama-8b-to-70b-kv-final-manifest/v2",
+      "passed": true,
+      "threshold": "llama-8b-to-70b-kv-final-manifest/v1 or llama-8b-to-70b-kv-final-manifest/v2"
+    },
+    {
+      "category": "validity",
+      "details": "The mapped arm must not execute any native 70B prompt prefill.",
+      "name": "mapped_without_native_prefill",
+      "observed": true,
+      "passed": true,
+      "threshold": "true"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "declared_context_lengths",
+      "observed": [
+        8192,
+        65536
+      ],
+      "passed": true,
+      "threshold": "one or more unique positive integer lengths"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "paired_ttft_length_coverage",
+      "observed": {
+        "declared": [
+          8192,
+          65536
+        ],
+        "observed": [
+          8192,
+          65536
+        ]
+      },
+      "passed": true,
+      "threshold": "exactly one latency row for every declared length"
+    },
+    {
+      "category": "performance",
+      "details": "",
+      "name": "paired_median_ttft_ratio_by_length",
+      "observed": {
+        "8192": 0.4335165295926152,
+        "65536": 0.35337945096816464
+      },
+      "passed": true,
+      "threshold": "every ratio <= 0.5"
+    },
+    {
+      "category": "validity",
+      "details": "Recorded for deployment accounting; no numeric acceptance gate is applied.",
+      "name": "end_to_end_latency_present",
+      "observed": {
+        "mapped_median_ms": 19793.61379146576,
+        "native_median_ms": 55755.64475497231
+      },
+      "passed": true,
+      "threshold": "positive native and mapped median milliseconds"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "memory_present",
+      "observed": {
+        "mapped_peak_gpu_memory_gib": 55.99775409698486,
+        "native_peak_gpu_memory_gib": 60.44717025756836
+      },
+      "passed": true,
+      "threshold": "positive native and mapped peak GPU memory GiB"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "helmet_longqa_peak_cuda_memory_evidence",
+      "observed": {
+        "mapped_cache": {
+          "0": {
+            "max_allocated_bytes": 24790401536.0,
+            "median_allocated_bytes": 24282503680.0,
+            "sample_count": 229
+          },
+          "1": {
+            "max_allocated_bytes": 35336729088.0,
+            "median_allocated_bytes": 34735796736.0,
+            "sample_count": 229
+          }
+        },
+        "target_native": {
+          "0": {
+            "max_allocated_bytes": 25525406208.0,
+            "median_allocated_bytes": 24996365312.0,
+            "sample_count": 229
+          },
+          "1": {
+            "max_allocated_bytes": 39379248640.0,
+            "median_allocated_bytes": 38535471616.0,
+            "sample_count": 229
+          }
+        }
+      },
+      "passed": true,
+      "threshold": "non-negative per-variant/device max and median allocated bytes"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "controls_passed",
+      "observed": true,
+      "passed": true,
+      "threshold": "true"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "controls_artifact_validated",
+      "observed": true,
+      "passed": true,
+      "threshold": "true"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "frozen_cases_verified",
+      "observed": true,
+      "passed": true,
+      "threshold": "true"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "artifact_identities_verified",
+      "observed": true,
+      "passed": true,
+      "threshold": "true"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "hashes_verified",
+      "observed": true,
+      "passed": true,
+      "threshold": "true"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "truncation_passed",
+      "observed": true,
+      "passed": true,
+      "threshold": "true"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "completeness_passed",
+      "observed": true,
+      "passed": true,
+      "threshold": "true"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "cryptographically_bound_evidence",
+      "observed": {
+        "frozen_cases": {
+          "helmet_longqa": {
+            "case_count": 229,
+            "expected_sha256": "0c59011b59511e48aac2f629fa9a98a54669d01d0c16aeb05f6a4fd5fc840028",
+            "sha256": "0c59011b59511e48aac2f629fa9a98a54669d01d0c16aeb05f6a4fd5fc840028"
+          },
+          "ruler": {
+            "case_count": 80,
+            "expected_sha256": "34966fb22062d9c8a08c19add46c933bb1eb31c55585da6edf1152675e519d94",
+            "sha256": "34966fb22062d9c8a08c19add46c933bb1eb31c55585da6edf1152675e519d94"
+          }
+        },
+        "source_artifacts": {
+          "controls": {
+            "expected_sha256": "2aba23a6f3d72e1d5305128f7ff1d4a928d80de4aa2c886648f1ac6b356ce18e",
+            "sha256": "2aba23a6f3d72e1d5305128f7ff1d4a928d80de4aa2c886648f1ac6b356ce18e"
+          },
+          "freeze_manifest": {
+            "expected_sha256": "c1942e6d064a097f0de57fdf37ae79ce78e6f6aadf2aa2d3bd00450a479c685d",
+            "sha256": "c1942e6d064a097f0de57fdf37ae79ce78e6f6aadf2aa2d3bd00450a479c685d"
+          },
+          "helmet_longqa": {
+            "expected_sha256": "32557ebdda91e31c5f76c8202612e5523afb81dbd3da98a7a2911c81bc60d960",
+            "sha256": "32557ebdda91e31c5f76c8202612e5523afb81dbd3da98a7a2911c81bc60d960"
+          },
+          "helmet_longqa_report": {
+            "expected_sha256": "6664861fd77f55975febebcd3f9d5b821af1952cd268ef67d2529aaa622bd847",
+            "sha256": "6664861fd77f55975febebcd3f9d5b821af1952cd268ef67d2529aaa622bd847"
+          },
+          "method_amendments": [],
+          "method_lock": {
+            "expected_sha256": "2be9dc6f270475a4e007738f05489d8d7f9ab0bf52b45170193922f5a1fe3ade",
+            "sha256": "2be9dc6f270475a4e007738f05489d8d7f9ab0bf52b45170193922f5a1fe3ade"
+          },
+          "ruler": {
+            "expected_sha256": "b3ed8ee5d3de54a90e2b24968ee730b1d6d468858b4342f2fef50dfc4d9fe9e1",
+            "sha256": "b3ed8ee5d3de54a90e2b24968ee730b1d6d468858b4342f2fef50dfc4d9fe9e1"
+          }
+        }
+      },
+      "passed": true,
+      "threshold": "pinned SHA-256 identities and exact RULER80/HELMET229 case counts"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "regression_tests_passed",
+      "observed": true,
+      "passed": true,
+      "threshold": "true"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "development_evidence_role",
+      "observed": {
+        "benchmark": null,
+        "presence": [
+          false,
+          false,
+          false
+        ]
+      },
+      "passed": true,
+      "threshold": "absent everywhere or present and bound everywhere as development_only"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "benchmark_set",
+      "observed": [
+        "helmet_longqa",
+        "ruler"
+      ],
+      "passed": true,
+      "threshold": "exactly RULER and HELMET LongQA, with optional development evidence"
+    },
+    {
+      "category": "validity",
+      "details": "Expected exactly 80 frozen cases.",
+      "name": "ruler_score_evidence_present",
+      "observed": {
+        "candidate_score": 1.0,
+        "native_score": 1.0,
+        "sample_count": 80
+      },
+      "passed": true,
+      "threshold": "finite native/candidate scores and sample_count == 80"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "ruler_paired_ci_present",
+      "observed": [
+        1.0,
+        1.0
+      ],
+      "passed": true,
+      "threshold": "finite ordered paired_ci_95 = [lower, upper]"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "ruler_critical_slices_complete",
+      "observed": {
+        "context_length:8192": 1.0,
+        "task:niah_multikey_1": 1.0,
+        "task:niah_multiquery": 1.0,
+        "task:niah_multivalue": 1.0,
+        "task:niah_single_2": 1.0
+      },
+      "passed": true,
+      "threshold": "one or more uniquely named slices with finite retention"
+    },
+    {
+      "category": "quality",
+      "details": "",
+      "name": "ruler_quality_retention",
+      "observed": 1.0,
+      "passed": true,
+      "threshold": ">= 0.95"
+    },
+    {
+      "category": "quality",
+      "details": "",
+      "name": "ruler_paired_ci_lower_bound",
+      "observed": 1.0,
+      "passed": true,
+      "threshold": ">= 0.95"
+    },
+    {
+      "category": "quality",
+      "details": "",
+      "name": "ruler_critical_slice_retention",
+      "observed": {
+        "context_length:8192": 1.0,
+        "task:niah_multikey_1": 1.0,
+        "task:niah_multiquery": 1.0,
+        "task:niah_multivalue": 1.0,
+        "task:niah_single_2": 1.0
+      },
+      "passed": true,
+      "threshold": "every slice >= 0.95"
+    },
+    {
+      "category": "validity",
+      "details": "Expected exactly 229 frozen cases.",
+      "name": "helmet_longqa_score_evidence_present",
+      "observed": {
+        "candidate_score": 0.5982532751091703,
+        "native_score": 0.4585152838427948,
+        "sample_count": 229
+      },
+      "passed": true,
+      "threshold": "finite native/candidate scores and sample_count == 229"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "helmet_longqa_paired_ci_present",
+      "observed": [
+        1.1465517241379313,
+        1.5
+      ],
+      "passed": true,
+      "threshold": "finite ordered paired_ci_95 = [lower, upper]"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "helmet_longqa_critical_slices_complete",
+      "observed": {
+        "context_length:65536": 1.3047619047619046,
+        "split:longbook_choice_eng": 1.3047619047619046
+      },
+      "passed": true,
+      "threshold": "one or more uniquely named slices with finite retention"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "helmet_longqa_official_provenance",
+      "observed": {
+        "benchmark": "HELMET",
+        "context_length": 65536,
+        "helmet_revision": "aeadacc6593e9a222a84b0660b186a4e23d2efda",
+        "max_new_tokens": 10,
+        "metric": "exact_match",
+        "sample_count": 229,
+        "shots": 2,
+        "source_dataset": "xinrongzhang2022/InfiniteBench",
+        "source_dataset_revision": "90f0394333616266d9fe85824ceaf505093cbaa5",
+        "source_split": "longbook_choice_eng",
+        "task": "infbench_choice_eng_65326"
+      },
+      "passed": true,
+      "threshold": "exact pinned HELMET/InfiniteBench LongQA provenance contract"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "helmet_longqa_primary_metric_protocol",
+      "observed": {
+        "metric_protocol": {
+          "auxiliary": "constrained_abcd_first_token_logits",
+          "bootstrap": {
+            "method": "paired_percentile_relative_retention",
+            "resamples": 10000,
+            "seed": 43
+          },
+          "maximum_new_tokens": 10,
+          "metric": "exact_match",
+          "primary": "official_10_token_greedy_generation_with_pinned_helmet_parser"
+        },
+        "official_audit_evidence": {
+          "bootstrap_resamples": 10000,
+          "bootstrap_seed": 43,
+          "expected_report_sha256": "6664861fd77f55975febebcd3f9d5b821af1952cd268ef67d2529aaa622bd847",
+          "expected_target_artifact_sha256": "32557ebdda91e31c5f76c8202612e5523afb81dbd3da98a7a2911c81bc60d960",
+          "raw_rows_recomputed": true,
+          "report_path": "/Users/medha/Desktop/yc/kv_cache/results/llama-8b-to-70b-kv-transfer/remote/helmet-longqa-full229-report.json",
+          "report_schema_version": "kv-transfer-helmet-longqa-report/v1",
+          "report_sha256": "6664861fd77f55975febebcd3f9d5b821af1952cd268ef67d2529aaa622bd847",
+          "target_artifact_path": "/Users/medha/Desktop/yc/kv_cache/results/llama-8b-to-70b-kv-transfer/remote/helmet-longqa-full229-target.json",
+          "target_artifact_sha256": "32557ebdda91e31c5f76c8202612e5523afb81dbd3da98a7a2911c81bc60d960"
+        }
+      },
+      "passed": true,
+      "threshold": "official 10-token greedy metric recomputed from SHA-bound raw rows"
+    },
+    {
+      "category": "validity",
+      "details": "",
+      "name": "helmet_longqa_score_arithmetic",
+      "observed": {
+        "candidate_correct": 137,
+        "candidate_score": 0.5982532751091703,
+        "native_correct": 105,
+        "native_score": 0.4585152838427948,
+        "quality_retention": 1.3047619047619046
+      },
+      "passed": true,
+      "threshold": "integer correct counts exactly reproduce scores and retention over 229 cases"
+    },
+    {
+      "category": "quality",
+      "details": "",
+      "name": "helmet_longqa_quality_retention",
+      "observed": 1.3047619047619046,
+      "passed": true,
+      "threshold": ">= 0.95"
+    },
+    {
+      "category": "quality",
+      "details": "",
+      "name": "helmet_longqa_paired_ci_lower_bound",
+      "observed": 1.1465517241379313,
+      "passed": true,
+      "threshold": ">= 0.95"
+    },
+    {
+      "category": "quality",
+      "details": "",
+      "name": "helmet_longqa_critical_slice_retention",
+      "observed": {
+        "context_length:65536": 1.3047619047619046,
+        "split:longbook_choice_eng": 1.3047619047619046
+      },
+      "passed": true,
+      "threshold": "every slice >= 0.95"
+    }
+  ],
+  "outcome": "pass",
+  "passed": true,
+  "schema_version": "llama-8b-to-70b-kv-acceptance/v2",
+  "thresholds": {
+    "max_paired_median_ttft_ratio": 0.5,
+    "min_critical_slice_retention": 0.95,
+    "min_paired_ci_lower_bound": 0.95,
+    "min_quality_retention": 0.95
+  }
+}

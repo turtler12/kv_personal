@@ -1,0 +1,1232 @@
+[
+  {
+    "id": "ledger-20260926-64-0000",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-cdc04d97: 2194\nitem-fed390d0: 1759\nitem-37d921af: 1259\nitem-a55a5fb4: 4752\nitem-84bf593f: 9283\nitem-748c8606: 4028\nitem-e91481a3: 1591\nitem-656c247c: 2887\nitem-13144a6f: 7084\nitem-c158ed90: 9115\nitem-dca7998d: 5040\nitem-23d5549a: 4697\nitem-daa793b8: 3107\nitem-0842592c: 7699\nitem-5a1b73b5: 1861\nitem-26076b2b: 6076\nitem-6de5a142: 9903\nitem-a410c96c: 4294\nitem-7cd52c91: 8391\nitem-6914a9c4: 3673\nitem-7771d30a: 4167\nitem-faf149a4: 3043\nitem-60423d7e: 9588\nitem-c5b55b79: 6292\nitem-416aef1e: 6652\nitem-4fd525b4: 5112\nitem-90dfd6ff: 4912\nitem-f6021642: 6507\nitem-8856b3ba: 1221\nitem-83c7621d: 7937\nitem-8ee28f8d: 6856\nitem-e64cc8c7: 5107\nitem-9efab924: 1397\nitem-e9a95cfc: 2463\nitem-086c4414: 3926\nitem-6cd09da8: 7174\nitem-f4d9aa98: 8923\nitem-4e6f81cb: 3865\nitem-8c916b9d: 7764\nitem-ed0996c3: 2759\nitem-d786c0fe: 3452\nitem-2b4d2919: 7549\nitem-204612b6: 3540\nitem-65b82658: 3569\nitem-0362d129: 3873\nitem-932894c2: 4124\nitem-02239da1: 2333\nitem-d12a05bd: 7011\nitem-90034828: 1664\nitem-ff373ddc: 1994\nitem-0d45ff9f: 8575\nitem-4cc3002a: 4805\nitem-3e50a6aa: 5442\nitem-7dffbb66: 5908\nitem-2bbe6349: 8028\nitem-2f35a0df: 1639\nitem-3ee69583: 2787\nitem-7b4fa736: 3083\nitem-aae7d23d: 6736\nitem-9b033807: 2685\nitem-b9a8548c: 2927\nitem-058fd441: 9973\nitem-16993414: 1975\nitem-76cab958: 4629",
+    "tasks": [
+      {
+        "question": "What is the value of item-65b82658?",
+        "scorer": {
+          "type": "exact",
+          "expected": "3569"
+        },
+        "choices": [
+          "6106",
+          "1307",
+          "3569",
+          "1506",
+          "3946",
+          "2674",
+          "7366",
+          "9880"
+        ]
+      },
+      {
+        "question": "What is the value of item-8c916b9d?",
+        "scorer": {
+          "type": "exact",
+          "expected": "7764"
+        },
+        "choices": [
+          "1328",
+          "5086",
+          "1830",
+          "6779",
+          "7764",
+          "9333",
+          "1936",
+          "8981"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0001",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-506367a7: 6969\nitem-0772c313: 1283\nitem-3dbd3e81: 8198\nitem-4b83a17f: 6118\nitem-aac24af1: 8334\nitem-c25ab9ee: 2953\nitem-a40aa4d0: 7855\nitem-32233869: 1143\nitem-18d582ec: 8645\nitem-6945db65: 8594\nitem-52a3b9d8: 2161\nitem-25449144: 3469\nitem-6a1d991a: 8255\nitem-91c72617: 7679\nitem-d3970b73: 7554\nitem-ee26a884: 1011\nitem-f7cc779e: 3056\nitem-0d93751e: 1845\nitem-6fd51dfe: 4159\nitem-4c47fb18: 3360\nitem-9f658e9c: 2390\nitem-a06ab8d2: 2158\nitem-36646080: 5220\nitem-d90dda63: 7155\nitem-a36aaca4: 5328\nitem-9fbd0771: 5644\nitem-b2e338cc: 6406\nitem-1d7dc3b1: 3362\nitem-372231f3: 7908\nitem-ecf99df1: 3908\nitem-2c0447c0: 1823\nitem-c6ebf363: 4210\nitem-5a870dd1: 8618\nitem-eaa8d0ff: 2808\nitem-05540c36: 1020\nitem-c8e8ab6b: 2116\nitem-0b679956: 1046\nitem-9b37cef9: 7054\nitem-16091457: 7652\nitem-7e635c6a: 9670\nitem-ee4787f4: 1181\nitem-669f9905: 2901\nitem-7aba1e58: 7400\nitem-b91059b1: 1705\nitem-1836c93d: 1811\nitem-473d9b6a: 7400\nitem-6c0151eb: 7990\nitem-c0244055: 9509\nitem-b8dea8d8: 3641\nitem-1bec36cf: 2779\nitem-e297c2d4: 1377\nitem-27e0e61f: 9022\nitem-1046cead: 1434\nitem-ece336ce: 5246\nitem-f3ffab02: 7086\nitem-83e0a120: 9632\nitem-c77692bf: 3827\nitem-9d9cf242: 2417\nitem-97fabc8c: 9215\nitem-97af250e: 1427\nitem-07e96a41: 8601\nitem-87827884: 1060\nitem-f85b14bb: 4063\nitem-87d89ecd: 1265",
+    "tasks": [
+      {
+        "question": "What is the value of item-97fabc8c?",
+        "scorer": {
+          "type": "exact",
+          "expected": "9215"
+        },
+        "choices": [
+          "7359",
+          "8164",
+          "8709",
+          "1203",
+          "4010",
+          "7431",
+          "5999",
+          "9215"
+        ]
+      },
+      {
+        "question": "What is the value of item-32233869?",
+        "scorer": {
+          "type": "exact",
+          "expected": "1143"
+        },
+        "choices": [
+          "4516",
+          "8705",
+          "9470",
+          "3409",
+          "5667",
+          "1143",
+          "4353",
+          "5127"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0002",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-33988e9b: 8452\nitem-b91f9dcc: 2762\nitem-02da341b: 4839\nitem-4ec2d972: 4191\nitem-c0689aa3: 6072\nitem-a753394e: 1797\nitem-705e9161: 2786\nitem-a87b111f: 4323\nitem-dc3d19dd: 1648\nitem-02e5e091: 1846\nitem-bcd90d22: 8943\nitem-2be5bfb7: 8275\nitem-8c2847dc: 3210\nitem-11aa0f06: 4837\nitem-aceaba14: 4816\nitem-b347fbeb: 4323\nitem-164483f1: 2800\nitem-c44609c4: 7569\nitem-9c40cd8c: 1326\nitem-1e847f22: 7389\nitem-5eabd230: 7830\nitem-1666f933: 9761\nitem-0ef06149: 3443\nitem-2e053e4b: 4381\nitem-3a633f95: 7665\nitem-ac32174f: 8182\nitem-a49aec12: 2567\nitem-9982a551: 9250\nitem-9dd602bb: 5595\nitem-ba57f41e: 8401\nitem-37324f56: 6470\nitem-3f4f6cd4: 4371\nitem-1d063669: 5533\nitem-7ce9d6b3: 2877\nitem-62331117: 9476\nitem-4e361445: 9729\nitem-a0c35e83: 8454\nitem-2ae59f00: 3494\nitem-b93fd8fa: 6502\nitem-6475b471: 3450\nitem-21525dce: 9418\nitem-c84d80e6: 7383\nitem-03faa2a1: 5947\nitem-d0f36ba9: 7341\nitem-e98a264e: 6499\nitem-a8d66bef: 7656\nitem-c3ba82fa: 7382\nitem-194b68a6: 7488\nitem-274a6766: 5110\nitem-2885d0e8: 6917\nitem-569aa7ce: 3211\nitem-3603c499: 3699\nitem-18914fa6: 6176\nitem-337318f5: 5556\nitem-5f78a26a: 5248\nitem-ed29e847: 1176\nitem-419579fd: 5777\nitem-c56f718b: 3347\nitem-a5f83127: 6334\nitem-6efe603d: 9439\nitem-67954a81: 4376\nitem-fc4ce03f: 3281\nitem-c4534e68: 6086\nitem-aec65db5: 4148",
+    "tasks": [
+      {
+        "question": "What is the value of item-d0f36ba9?",
+        "scorer": {
+          "type": "exact",
+          "expected": "7341"
+        },
+        "choices": [
+          "6162",
+          "7857",
+          "9560",
+          "7341",
+          "2517",
+          "7092",
+          "6363",
+          "9478"
+        ]
+      },
+      {
+        "question": "What is the value of item-c4534e68?",
+        "scorer": {
+          "type": "exact",
+          "expected": "6086"
+        },
+        "choices": [
+          "6086",
+          "9533",
+          "2522",
+          "4483",
+          "5650",
+          "4898",
+          "8876",
+          "9777"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0003",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-9cb3ad80: 4579\nitem-0c2c22cd: 8642\nitem-81e0e729: 9793\nitem-5ae420cf: 8625\nitem-b19da9aa: 8365\nitem-56fe9f20: 4812\nitem-4560945f: 9714\nitem-c6b34f6b: 7635\nitem-dcc4166b: 8033\nitem-097dc6db: 4042\nitem-f593a582: 8398\nitem-21d4d7cb: 8722\nitem-2e01baa6: 3333\nitem-48dc7abc: 1386\nitem-cd87409b: 3715\nitem-55b9a038: 9568\nitem-678dc11e: 5534\nitem-cc07eaf2: 8281\nitem-e301b701: 1478\nitem-fb3eb0eb: 5645\nitem-1acb7d5c: 4791\nitem-f86102af: 1307\nitem-5a462fa7: 9102\nitem-7692bdd4: 2503\nitem-4d264257: 5799\nitem-1cfd5815: 1046\nitem-9b59be6f: 3852\nitem-74f1ef4a: 2446\nitem-befc35d4: 3815\nitem-77b18db9: 2481\nitem-7c28dad7: 3783\nitem-c795e32e: 4868\nitem-dafee183: 4547\nitem-a1ebb51c: 7705\nitem-fd2d61cd: 7490\nitem-45f4a60e: 7229\nitem-e3037432: 2577\nitem-2a53ebe4: 1862\nitem-48f92061: 7495\nitem-0f0effe3: 6685\nitem-3e49cfa9: 9776\nitem-c049beaa: 6222\nitem-c1366907: 3888\nitem-cdae80b8: 4117\nitem-bbe609a1: 4523\nitem-11029e4e: 4131\nitem-eba2d292: 2938\nitem-1bd2e1af: 3036\nitem-f4401906: 2787\nitem-b12759d3: 8270\nitem-0e8a406a: 6249\nitem-56950264: 1012\nitem-140309c1: 7848\nitem-315b2b13: 6068\nitem-74f53788: 3541\nitem-249339e2: 2756\nitem-c3fe8814: 3960\nitem-f22b72b8: 2515\nitem-35c23ad9: 4501\nitem-d4cbd107: 2358\nitem-fa5cf495: 6355\nitem-61e2f9bc: 6169\nitem-aa5d15ad: 4884\nitem-322274c8: 1631",
+    "tasks": [
+      {
+        "question": "What is the value of item-140309c1?",
+        "scorer": {
+          "type": "exact",
+          "expected": "7848"
+        },
+        "choices": [
+          "1526",
+          "6067",
+          "7848",
+          "7929",
+          "5659",
+          "8599",
+          "3674",
+          "6759"
+        ]
+      },
+      {
+        "question": "What is the value of item-1acb7d5c?",
+        "scorer": {
+          "type": "exact",
+          "expected": "4791"
+        },
+        "choices": [
+          "3981",
+          "1495",
+          "2566",
+          "4791",
+          "9216",
+          "5213",
+          "2668",
+          "7342"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0004",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-e2f9a9a3: 7803\nitem-10d34cac: 4727\nitem-a7a9a632: 7860\nitem-9de9f500: 5948\nitem-c736e4bb: 6747\nitem-c4a9a42b: 4948\nitem-86d9e48a: 6342\nitem-a5daef5d: 8690\nitem-7b81d218: 2569\nitem-0d334fc6: 9754\nitem-b2ca9483: 1254\nitem-59883ff8: 6583\nitem-b4a52b57: 9452\nitem-f8c5c8e2: 6470\nitem-67561462: 2911\nitem-1d78ed4c: 2908\nitem-486e0241: 7426\nitem-6a47908f: 5484\nitem-ad5d475e: 8361\nitem-60c37e33: 5644\nitem-25e7e7e0: 5020\nitem-6ebbe2dc: 6836\nitem-cc7baf2a: 4428\nitem-263c4931: 7867\nitem-8481f235: 5764\nitem-b9d75b17: 8600\nitem-28c18102: 3916\nitem-90ab4406: 8234\nitem-3aa92493: 7471\nitem-4e69dfb9: 6717\nitem-365e3a24: 2596\nitem-86ef8c12: 2918\nitem-ff6c6273: 4763\nitem-d327a115: 9932\nitem-97638d9b: 8896\nitem-8ecb76f7: 3373\nitem-f4cf4a8e: 9453\nitem-ff2a2e26: 9289\nitem-eeb79747: 2911\nitem-da13e2a3: 2471\nitem-37880556: 3078\nitem-fcd68f3c: 2108\nitem-070b52db: 9853\nitem-63d0dd0a: 5074\nitem-f4180851: 1012\nitem-35545eec: 4701\nitem-95d90ca4: 8096\nitem-bf5ccf03: 3220\nitem-eb432a62: 1149\nitem-11d4951b: 2897\nitem-4dd9fa51: 3313\nitem-b2012348: 5557\nitem-6da36bd1: 1330\nitem-3eed4c92: 2130\nitem-7831eaa1: 5689\nitem-e624a3c8: 6041\nitem-cd173838: 1014\nitem-60ea5123: 1216\nitem-cda09475: 2735\nitem-14b8516c: 6468\nitem-1c0825aa: 2774\nitem-0014e914: 1045\nitem-d000f014: 9559\nitem-13f95783: 5034",
+    "tasks": [
+      {
+        "question": "What is the value of item-9de9f500?",
+        "scorer": {
+          "type": "exact",
+          "expected": "5948"
+        },
+        "choices": [
+          "9812",
+          "7767",
+          "2382",
+          "5948",
+          "5301",
+          "7946",
+          "2237",
+          "9647"
+        ]
+      },
+      {
+        "question": "What is the value of item-b4a52b57?",
+        "scorer": {
+          "type": "exact",
+          "expected": "9452"
+        },
+        "choices": [
+          "1613",
+          "9579",
+          "1286",
+          "6962",
+          "9918",
+          "3924",
+          "9452",
+          "2502"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0005",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-60c23f9c: 7953\nitem-42c2c94c: 2090\nitem-945cc5f6: 2286\nitem-987376ee: 2634\nitem-3599430e: 2526\nitem-da6c55b6: 2299\nitem-6a8a39ca: 7259\nitem-5d63f220: 9041\nitem-e4a4d5d8: 9120\nitem-7ab7b175: 2002\nitem-6e8a3f0e: 7418\nitem-96651764: 3343\nitem-a0b746e0: 9920\nitem-1fea6f99: 2656\nitem-9b4601df: 5372\nitem-67027b32: 7415\nitem-00813310: 2243\nitem-3e4ba4f4: 9678\nitem-a8ed8004: 7132\nitem-e6a11805: 9157\nitem-77906415: 2053\nitem-418a05d2: 2473\nitem-b7059a51: 6812\nitem-60d33f46: 8854\nitem-2d0ffbe1: 3769\nitem-6675fce6: 8479\nitem-0152ec90: 1821\nitem-b3667572: 6075\nitem-c8a87507: 7589\nitem-7e698e59: 8546\nitem-e86cc29f: 3245\nitem-4d3333ab: 9090\nitem-4336a964: 7232\nitem-b70e6c09: 9534\nitem-d619b1a0: 1077\nitem-369ea6a2: 1955\nitem-88c76f07: 2685\nitem-2247b7ed: 6088\nitem-98c2cb0d: 4315\nitem-621d6a65: 6126\nitem-e330a136: 6773\nitem-12ac8c3c: 5225\nitem-3c1af109: 5805\nitem-8c24133b: 7877\nitem-a0382b97: 8607\nitem-102bf915: 2603\nitem-ba1b864c: 5662\nitem-cb2aeb3b: 3260\nitem-fb6aeecf: 1487\nitem-d44b3c62: 7519\nitem-a93c18ae: 6975\nitem-161cdc93: 9401\nitem-b80e5a2f: 1225\nitem-19f28443: 1397\nitem-8157125a: 7897\nitem-aeac1e2c: 3879\nitem-ff1d3375: 5297\nitem-68d966c4: 4786\nitem-2c99b168: 1041\nitem-47c65fdd: 2140\nitem-be2a9f0a: 5703\nitem-37065890: 1498\nitem-1c4192f2: 3441\nitem-053f334b: 8494",
+    "tasks": [
+      {
+        "question": "What is the value of item-da6c55b6?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2299"
+        },
+        "choices": [
+          "7432",
+          "8555",
+          "7517",
+          "4091",
+          "9021",
+          "1839",
+          "2299",
+          "5726"
+        ]
+      },
+      {
+        "question": "What is the value of item-3599430e?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2526"
+        },
+        "choices": [
+          "1084",
+          "5744",
+          "8247",
+          "5699",
+          "7092",
+          "2526",
+          "9378",
+          "3032"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0006",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-21465ab2: 4403\nitem-95001b0d: 7363\nitem-c169496e: 9729\nitem-665d4df5: 4688\nitem-4b475176: 3240\nitem-1e7c6dc5: 6899\nitem-86ec8d97: 4477\nitem-56a280e3: 8675\nitem-aca86766: 6338\nitem-750da3d2: 8148\nitem-958dbc92: 3420\nitem-b3d86eb6: 9439\nitem-58896585: 5297\nitem-96593aba: 9853\nitem-ab05b48a: 7193\nitem-1669c532: 5465\nitem-2c4d40d3: 2585\nitem-44d7927c: 8452\nitem-b68d80dc: 4818\nitem-b91608f6: 6892\nitem-e58e7ca0: 4534\nitem-3e15803e: 4379\nitem-de0772c6: 3329\nitem-55e118a5: 6078\nitem-cf703ede: 5683\nitem-60f7fdd2: 4696\nitem-d30d5245: 5986\nitem-1f9c0a15: 5135\nitem-b7b16840: 8759\nitem-21a3f8de: 4709\nitem-7de5a4bc: 2412\nitem-d585b390: 9258\nitem-06a48749: 1759\nitem-3a664c28: 5244\nitem-b6d1fc53: 5328\nitem-7e9cfdfa: 9857\nitem-18c93f87: 5635\nitem-02456222: 9615\nitem-c57ec7c2: 6360\nitem-24ec339a: 7468\nitem-b85bf7ca: 7828\nitem-5f777511: 2600\nitem-c1b8c8bb: 7251\nitem-7fecbb0f: 2230\nitem-f45e934d: 5488\nitem-adb0a407: 7266\nitem-162de6df: 7966\nitem-fbf25692: 4993\nitem-3be65841: 8767\nitem-72f293d7: 1956\nitem-19f52f28: 7453\nitem-8a1dc5b7: 7889\nitem-3f6566d3: 5117\nitem-fe5ce690: 6950\nitem-bf9c7c11: 8516\nitem-304dd4c5: 6931\nitem-fd2f6ee2: 9221\nitem-1f281f78: 7194\nitem-ab006767: 4862\nitem-6b3970e1: 5574\nitem-8a2507b5: 7026\nitem-0becefd6: 2818\nitem-86a631d3: 5356\nitem-6f084006: 7982",
+    "tasks": [
+      {
+        "question": "What is the value of item-3be65841?",
+        "scorer": {
+          "type": "exact",
+          "expected": "8767"
+        },
+        "choices": [
+          "8767",
+          "3949",
+          "4158",
+          "4174",
+          "6885",
+          "4070",
+          "9904",
+          "8301"
+        ]
+      },
+      {
+        "question": "What is the value of item-58896585?",
+        "scorer": {
+          "type": "exact",
+          "expected": "5297"
+        },
+        "choices": [
+          "6875",
+          "1122",
+          "3574",
+          "5297",
+          "6700",
+          "8792",
+          "3460",
+          "8675"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0007",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-640ebc79: 9399\nitem-83f47a53: 7432\nitem-22907e02: 7409\nitem-d1deb5f3: 6724\nitem-19fe3da5: 9200\nitem-d8feb13a: 9654\nitem-6e51d239: 5171\nitem-0d849c17: 7021\nitem-76b1b2ee: 3088\nitem-28de2c00: 6578\nitem-ed675367: 1223\nitem-9023f5d0: 6865\nitem-e81a4f5c: 4277\nitem-26374017: 1379\nitem-1dfd3283: 7720\nitem-e1d63205: 7576\nitem-dbdfbf4f: 2478\nitem-4b81c683: 2132\nitem-cf325ad9: 7182\nitem-851d5b3e: 3539\nitem-1f32cac0: 9109\nitem-11f46d65: 9334\nitem-3ba64d0d: 7083\nitem-32c85e85: 6325\nitem-e811c8a0: 9203\nitem-5b26605a: 2674\nitem-c5ba6dae: 5609\nitem-7cb9b0e8: 1998\nitem-03c83282: 7856\nitem-1ff6402e: 8823\nitem-02bcfe49: 5450\nitem-39512a03: 4146\nitem-78714e3a: 1430\nitem-51afe2e4: 5345\nitem-7d20628f: 7286\nitem-c5a22fd8: 7620\nitem-cb945165: 4979\nitem-c98a3599: 5364\nitem-b215b980: 4552\nitem-ae47a543: 4365\nitem-abf43c11: 9561\nitem-9ba70db4: 1341\nitem-1e4ae05a: 3385\nitem-8a6e0580: 6829\nitem-a30f78b3: 6184\nitem-9b8d29e6: 3701\nitem-ba06b0f8: 2145\nitem-c1d144f8: 9651\nitem-dceddef2: 4583\nitem-77065664: 4691\nitem-2b2c2ad9: 5473\nitem-fa0a8bce: 2387\nitem-b5d10eb3: 4493\nitem-b0d1eb3e: 4055\nitem-51bebbfd: 5253\nitem-20d5b86c: 3208\nitem-b378d9a9: 6412\nitem-d94580de: 9655\nitem-95721fef: 8227\nitem-6db8b6be: 9439\nitem-e05fc93f: 5945\nitem-ab3ccde1: 8301\nitem-8e0a44cf: 3803\nitem-62937be1: 9426",
+    "tasks": [
+      {
+        "question": "What is the value of item-4b81c683?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2132"
+        },
+        "choices": [
+          "5074",
+          "4055",
+          "1963",
+          "3496",
+          "5759",
+          "1458",
+          "2132",
+          "4358"
+        ]
+      },
+      {
+        "question": "What is the value of item-95721fef?",
+        "scorer": {
+          "type": "exact",
+          "expected": "8227"
+        },
+        "choices": [
+          "7647",
+          "6674",
+          "7331",
+          "3365",
+          "8227",
+          "4464",
+          "6585",
+          "2344"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0008",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-75e30ae4: 5625\nitem-342f0f86: 5515\nitem-e554ee2f: 4085\nitem-a420cadb: 5363\nitem-7480e8e0: 9236\nitem-ef7c9ff3: 8054\nitem-ce031fbf: 2012\nitem-721e9895: 1307\nitem-22656274: 8818\nitem-3325fda9: 2021\nitem-ff995b0f: 6023\nitem-e6a4c358: 6219\nitem-ef68636e: 2015\nitem-26854b10: 6484\nitem-562dd637: 9830\nitem-f685cbbe: 5477\nitem-5e6113d1: 4006\nitem-9bf3babc: 7541\nitem-f33c437e: 5948\nitem-395e9038: 3672\nitem-2de8dbef: 1038\nitem-911e0bec: 9964\nitem-0bcb3128: 2081\nitem-c636cfae: 5639\nitem-bb2b1833: 4033\nitem-40ac76af: 4008\nitem-7f75a278: 2811\nitem-96aad375: 9875\nitem-9252a2c2: 3744\nitem-c1a57d18: 5673\nitem-4d6db1a0: 4640\nitem-969c58fa: 4877\nitem-3a07a1b1: 6467\nitem-9f9cb646: 7520\nitem-f51e7962: 8606\nitem-1476f077: 2691\nitem-7e70aab4: 8019\nitem-8b36dda4: 8509\nitem-3c422223: 7267\nitem-d90b1cc7: 2141\nitem-4637511d: 9384\nitem-609b7550: 8207\nitem-0d6c4a1b: 6650\nitem-316b0a32: 7016\nitem-7e2945e2: 1112\nitem-0eb0e3c2: 2759\nitem-9f263ff1: 7865\nitem-7e2cdf04: 1705\nitem-b2618181: 2061\nitem-d1539e73: 8857\nitem-2f45d244: 2141\nitem-e510ef87: 3102\nitem-685f0521: 5929\nitem-9b346b0c: 8802\nitem-26f41519: 9145\nitem-1ce3fb74: 2698\nitem-a687d529: 7358\nitem-bf0406d5: 6838\nitem-98ab5afe: 9007\nitem-9474bc88: 3865\nitem-f21a8718: 4585\nitem-29875d24: 8255\nitem-39111fff: 3041\nitem-2e4abfcf: 9832",
+    "tasks": [
+      {
+        "question": "What is the value of item-b2618181?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2061"
+        },
+        "choices": [
+          "3993",
+          "4106",
+          "2061",
+          "2496",
+          "6901",
+          "1075",
+          "9128",
+          "9722"
+        ]
+      },
+      {
+        "question": "What is the value of item-f21a8718?",
+        "scorer": {
+          "type": "exact",
+          "expected": "4585"
+        },
+        "choices": [
+          "5923",
+          "3268",
+          "8330",
+          "8896",
+          "4399",
+          "4585",
+          "1236",
+          "6970"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0009",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-bfe29341: 4793\nitem-f845ce3d: 5163\nitem-8961d90c: 1225\nitem-eaeb31e9: 9198\nitem-57e1154a: 4769\nitem-eebf83db: 7009\nitem-8763c750: 5716\nitem-d06e0ff5: 7548\nitem-fe059bc2: 8861\nitem-892c8b22: 6192\nitem-00592fce: 4882\nitem-f95bcfe8: 5379\nitem-9d505475: 3163\nitem-aaebf6fd: 3055\nitem-b4c58bde: 1259\nitem-6bb2ed26: 7484\nitem-1db3ddfa: 8718\nitem-fbfe483d: 6374\nitem-fd6c81e1: 7935\nitem-e8cf17d9: 5252\nitem-192e6be6: 4216\nitem-d0ef1f73: 4145\nitem-5d4a92a3: 7712\nitem-da3674f3: 2195\nitem-ff9ca10f: 5463\nitem-3f058e1a: 5354\nitem-29087b2b: 3423\nitem-b83a9411: 4166\nitem-055c1d99: 2132\nitem-d7d51995: 9763\nitem-1d750dc5: 6751\nitem-2c16eb7f: 3728\nitem-a5094400: 7901\nitem-8bd8a898: 4142\nitem-cd11077d: 1396\nitem-9512d690: 2839\nitem-8ca39332: 3184\nitem-91cfd977: 1394\nitem-c6d24158: 2855\nitem-09fe55b7: 5501\nitem-f3d4d114: 6211\nitem-0dd13a08: 6596\nitem-d4e8942b: 9470\nitem-a3f4a6ad: 2339\nitem-96b32893: 5157\nitem-b9dd1ac8: 8533\nitem-d7c4c9c0: 8292\nitem-0f1016db: 2923\nitem-99b3d327: 8795\nitem-24f9b954: 8523\nitem-c18a79fd: 2479\nitem-773a76d6: 9945\nitem-51bc7581: 1967\nitem-2c4e818d: 2914\nitem-a9e4040b: 5373\nitem-3b2caa16: 9371\nitem-e60aadec: 8263\nitem-9764886f: 5626\nitem-a5032584: 4980\nitem-27aa3773: 9049\nitem-afb55c31: 1521\nitem-ccebd15c: 7523\nitem-3e3d2d34: 3291\nitem-8f974a3a: 4856",
+    "tasks": [
+      {
+        "question": "What is the value of item-f95bcfe8?",
+        "scorer": {
+          "type": "exact",
+          "expected": "5379"
+        },
+        "choices": [
+          "6282",
+          "2708",
+          "1921",
+          "1733",
+          "5103",
+          "6945",
+          "9900",
+          "5379"
+        ]
+      },
+      {
+        "question": "What is the value of item-8ca39332?",
+        "scorer": {
+          "type": "exact",
+          "expected": "3184"
+        },
+        "choices": [
+          "1870",
+          "4769",
+          "2901",
+          "4144",
+          "9954",
+          "4241",
+          "3184",
+          "5183"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0010",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-f2ff1076: 2054\nitem-226a6307: 9399\nitem-d75101ac: 1868\nitem-4adf16c6: 9300\nitem-650d0e94: 6606\nitem-b7ab45ac: 6361\nitem-c087beba: 4379\nitem-43e129e9: 7201\nitem-9ee5c7ad: 8429\nitem-b618a4ed: 9459\nitem-e3aa0e22: 4981\nitem-6993e204: 9738\nitem-cda54b98: 7916\nitem-566e4ce8: 8295\nitem-76a6cafb: 9554\nitem-58c7d352: 5121\nitem-e3c37c6f: 8051\nitem-7f6b43d5: 3881\nitem-c5d88001: 9719\nitem-12000019: 3905\nitem-d1150679: 3695\nitem-28fb233a: 5214\nitem-08feaa94: 1394\nitem-e378bedf: 7188\nitem-91463c63: 4106\nitem-99bf1b7e: 3892\nitem-9412343c: 4579\nitem-9064bf5e: 6430\nitem-2843b643: 1373\nitem-4481ca59: 3385\nitem-bd793b19: 5903\nitem-b3861c4b: 9694\nitem-b734812a: 8307\nitem-7e30b523: 6151\nitem-b167015e: 1287\nitem-b4c191c7: 8187\nitem-05116c40: 9541\nitem-b1a0b35d: 9167\nitem-0bb5c135: 5302\nitem-bce32e44: 1908\nitem-3822b366: 5664\nitem-2f380ffd: 8783\nitem-2bf6d63c: 1768\nitem-3e03dcbe: 4381\nitem-9a54c5b3: 2826\nitem-f8025999: 6182\nitem-7a620e3a: 1478\nitem-96db1ce7: 8544\nitem-ac51bf71: 2101\nitem-68fa3505: 2379\nitem-5c5563c4: 1478\nitem-b264479b: 6650\nitem-d6cf34d7: 2728\nitem-e17f4fac: 4152\nitem-07f14fb0: 3402\nitem-8d2d7cc2: 2535\nitem-df227c85: 3735\nitem-b4c8c3a2: 1955\nitem-fc6502dd: 6635\nitem-dfa07069: 9991\nitem-1d3dce65: 9456\nitem-39d0470e: 5360\nitem-f3fbccbe: 6484\nitem-6d886fb5: 2964",
+    "tasks": [
+      {
+        "question": "What is the value of item-99bf1b7e?",
+        "scorer": {
+          "type": "exact",
+          "expected": "3892"
+        },
+        "choices": [
+          "3826",
+          "8713",
+          "5753",
+          "7141",
+          "1068",
+          "3892",
+          "2024",
+          "2004"
+        ]
+      },
+      {
+        "question": "What is the value of item-9ee5c7ad?",
+        "scorer": {
+          "type": "exact",
+          "expected": "8429"
+        },
+        "choices": [
+          "2600",
+          "5627",
+          "7214",
+          "7097",
+          "6210",
+          "4658",
+          "8429",
+          "8455"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0011",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-8d6b550f: 4873\nitem-b49bc6c9: 7989\nitem-587ab892: 7275\nitem-da00fbfc: 1209\nitem-b46cc673: 1443\nitem-b8e238ce: 8802\nitem-66ffba9e: 1535\nitem-4e940888: 8229\nitem-78075954: 5909\nitem-7967c4c6: 9688\nitem-ebbf815b: 8438\nitem-606cd479: 4015\nitem-3f795059: 2903\nitem-feccbca1: 5518\nitem-61ba58a7: 5890\nitem-b376ac49: 8695\nitem-b0aa0d35: 1764\nitem-a87f6248: 5330\nitem-41d026b4: 2640\nitem-eb883ed9: 5146\nitem-f3fb4a29: 7394\nitem-1cefab72: 9241\nitem-d4a52e38: 7142\nitem-971f56f8: 9927\nitem-a1eec807: 7792\nitem-d2d5b38e: 4796\nitem-eb6e85fb: 4201\nitem-eaf3ed2a: 6431\nitem-a84be1f5: 1676\nitem-85bb2c2e: 9308\nitem-e404a443: 5350\nitem-3bdc7bd3: 1820\nitem-1beab692: 7123\nitem-28c02985: 1881\nitem-298e1fd6: 2481\nitem-a31b55d7: 4667\nitem-7f905d44: 6122\nitem-40a5182b: 7363\nitem-a1a8ec96: 9713\nitem-4c90548d: 1991\nitem-74acd96d: 9116\nitem-5ea0b227: 1707\nitem-5f94f807: 5258\nitem-1e8f2027: 1707\nitem-e00e5b15: 8657\nitem-2697b97b: 4718\nitem-e4604ae0: 1245\nitem-e7b59766: 5969\nitem-64ea79c6: 4820\nitem-30599658: 5788\nitem-6da8d22f: 1551\nitem-d93dd267: 7087\nitem-57e73b5b: 4711\nitem-3bc14347: 2222\nitem-d1569b92: 8243\nitem-40841183: 4565\nitem-e4075510: 6009\nitem-48ffaa37: 7214\nitem-478d3d7f: 3923\nitem-478fc89f: 4911\nitem-19ae22d4: 2478\nitem-13eb1091: 6770\nitem-7fe0cbe8: 9548\nitem-9606b31b: 3548",
+    "tasks": [
+      {
+        "question": "What is the value of item-41d026b4?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2640"
+        },
+        "choices": [
+          "3137",
+          "2640",
+          "3191",
+          "7518",
+          "3045",
+          "5354",
+          "5536",
+          "8005"
+        ]
+      },
+      {
+        "question": "What is the value of item-28c02985?",
+        "scorer": {
+          "type": "exact",
+          "expected": "1881"
+        },
+        "choices": [
+          "3323",
+          "9894",
+          "5765",
+          "1881",
+          "1189",
+          "9108",
+          "8482",
+          "6275"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0012",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-7253252f: 3906\nitem-18bf419d: 6674\nitem-fde02778: 2520\nitem-4ee42154: 6375\nitem-767ac2d7: 1206\nitem-5725e97d: 6777\nitem-c0852ec0: 2125\nitem-f9201f1c: 3517\nitem-b2b034ea: 8086\nitem-ee19a227: 4824\nitem-1a63fae0: 2975\nitem-0ee79cdf: 4200\nitem-6dc5ee70: 5235\nitem-58c4dc75: 3129\nitem-cdb4f8b3: 2096\nitem-9bffb92a: 8807\nitem-6f022661: 2283\nitem-d4b0772f: 2990\nitem-538defb8: 2043\nitem-91dd339c: 9632\nitem-32ada2d3: 3546\nitem-4a17db56: 9234\nitem-a6ab74fb: 2348\nitem-18a72690: 6318\nitem-2cf2d5b9: 3694\nitem-cb75061a: 7603\nitem-20b489e3: 9217\nitem-b62e14b7: 6903\nitem-bdb6bb94: 3772\nitem-0a48e694: 6930\nitem-c79db383: 3619\nitem-eb05f69b: 3628\nitem-2a44153e: 2248\nitem-fe889050: 6231\nitem-bac85972: 3159\nitem-f0f4ed6b: 4198\nitem-d2652a20: 8186\nitem-a7eabec4: 6813\nitem-ad8cd57e: 2328\nitem-741eb28b: 7591\nitem-b4bf2244: 2416\nitem-3c8232f5: 7253\nitem-39327b2a: 1705\nitem-172a2c1d: 8514\nitem-a262284d: 4381\nitem-6a866fad: 3109\nitem-1ab91e35: 6038\nitem-532e2683: 8700\nitem-1951bca8: 5372\nitem-786fb11f: 6356\nitem-743c11a3: 6328\nitem-817abbac: 6875\nitem-69bfddac: 5768\nitem-6bae13fa: 4716\nitem-3661dc3c: 2423\nitem-2e440fb2: 5531\nitem-88abc2a8: 8033\nitem-aa368178: 6486\nitem-3dd26dd1: 3617\nitem-18d3f4db: 4494\nitem-fe1a3782: 1443\nitem-7298fd64: 6699\nitem-260eaadd: 1626\nitem-279c8620: 3171",
+    "tasks": [
+      {
+        "question": "What is the value of item-a7eabec4?",
+        "scorer": {
+          "type": "exact",
+          "expected": "6813"
+        },
+        "choices": [
+          "1965",
+          "5793",
+          "8049",
+          "2632",
+          "6813",
+          "6678",
+          "2346",
+          "7851"
+        ]
+      },
+      {
+        "question": "What is the value of item-d4b0772f?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2990"
+        },
+        "choices": [
+          "2176",
+          "4216",
+          "2990",
+          "5273",
+          "7521",
+          "7474",
+          "6847",
+          "9389"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0013",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-19a23205: 1368\nitem-18bbc594: 8961\nitem-73867b78: 8813\nitem-3ecbe767: 7478\nitem-7b2d8145: 9199\nitem-2ab6cd9f: 5453\nitem-e9e3d88f: 7697\nitem-56958fe1: 6883\nitem-838ee1fb: 3525\nitem-a03a9461: 7339\nitem-58351bad: 2016\nitem-1afa49a8: 4854\nitem-029bcd37: 6381\nitem-d03185b3: 9753\nitem-1a6413ec: 5290\nitem-29aa7fda: 2093\nitem-51632ba7: 4769\nitem-687d28d4: 4205\nitem-927239a6: 9677\nitem-e4916e62: 4068\nitem-0628aeec: 4707\nitem-d4b278da: 4139\nitem-948f9837: 9283\nitem-0e5e0445: 9560\nitem-788ae57d: 8072\nitem-3ec20071: 8694\nitem-b9a1514c: 9172\nitem-216eab46: 1384\nitem-75a802d1: 6663\nitem-adda9539: 8828\nitem-205ddf8a: 1896\nitem-a7845612: 7103\nitem-b546e977: 8713\nitem-672c3e3f: 1105\nitem-769187fb: 4260\nitem-6f917f4d: 7981\nitem-9b21ac82: 9306\nitem-5b44cd15: 2019\nitem-3ef3628d: 1367\nitem-11b0e03d: 8524\nitem-957d098b: 8981\nitem-9d23db77: 3847\nitem-b0ca3342: 4002\nitem-8423e75e: 3179\nitem-406c7966: 7243\nitem-3a05264c: 4143\nitem-d2f54cce: 7853\nitem-7d63fe41: 3995\nitem-3f3c9926: 5985\nitem-e9c0fff3: 3880\nitem-28408a13: 9938\nitem-be6a6c32: 6494\nitem-c4db9630: 9724\nitem-67414d56: 6938\nitem-a6775463: 3869\nitem-208e14e7: 7526\nitem-5f79aed2: 6762\nitem-f93b02ea: 5346\nitem-301a29b6: 4193\nitem-27cc7056: 5132\nitem-5720f5d7: 9965\nitem-3fd7f183: 6231\nitem-2fcfcea6: 7488\nitem-74ad0dce: 6694",
+    "tasks": [
+      {
+        "question": "What is the value of item-301a29b6?",
+        "scorer": {
+          "type": "exact",
+          "expected": "4193"
+        },
+        "choices": [
+          "4188",
+          "8902",
+          "7356",
+          "4193",
+          "1714",
+          "3241",
+          "8844",
+          "4306"
+        ]
+      },
+      {
+        "question": "What is the value of item-3a05264c?",
+        "scorer": {
+          "type": "exact",
+          "expected": "4143"
+        },
+        "choices": [
+          "1286",
+          "6293",
+          "2424",
+          "3456",
+          "1810",
+          "4143",
+          "9101",
+          "6254"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0014",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-08b3b96a: 6481\nitem-7950ba52: 7020\nitem-9e601792: 7229\nitem-cae31b8e: 7003\nitem-ea79f948: 7257\nitem-81a9eaa2: 1819\nitem-fdfd3f77: 6838\nitem-eef8d57a: 9420\nitem-73c5af70: 8178\nitem-792c3989: 6854\nitem-4bcaba65: 2477\nitem-f7a5629b: 4828\nitem-2ef1ccb2: 5702\nitem-5e062b97: 8648\nitem-427cc4df: 6929\nitem-31b90d34: 7691\nitem-3b7713e8: 1632\nitem-1300c25c: 5954\nitem-ef98129e: 9187\nitem-4b86182a: 5931\nitem-4587ba87: 7983\nitem-6943572e: 4557\nitem-ce4574e0: 6521\nitem-2b82409e: 2571\nitem-2010e9b1: 7463\nitem-32f719e2: 6125\nitem-9f2f1970: 2237\nitem-cfa86ada: 4874\nitem-2a19fd6b: 6347\nitem-acf7abb7: 8705\nitem-0024aaaa: 6678\nitem-88d65f3e: 2640\nitem-54c972c5: 9158\nitem-9704c5c9: 9708\nitem-baf899e9: 4513\nitem-0e8f6ba8: 3221\nitem-58839608: 1942\nitem-12648ff6: 3248\nitem-f81628cd: 1673\nitem-dd8ee482: 8694\nitem-cf9dbc65: 6435\nitem-27b78a7e: 5158\nitem-53a0da62: 6271\nitem-2e48e0a9: 6605\nitem-a2565202: 8680\nitem-30b58bb4: 5127\nitem-c2671820: 1312\nitem-a5abd1c8: 6423\nitem-579c40a8: 8228\nitem-175dd1af: 1975\nitem-37b84910: 2171\nitem-a9d56a5b: 5353\nitem-bfbd9846: 8796\nitem-20230874: 5147\nitem-a793df23: 8599\nitem-534a2cf2: 7814\nitem-cd7408dc: 6634\nitem-7113592f: 6942\nitem-d637b3c5: 3569\nitem-63194bf4: 6949\nitem-33fdb1a0: 9732\nitem-06828a9b: 4213\nitem-eee22ee3: 1905\nitem-45c0191b: 4845",
+    "tasks": [
+      {
+        "question": "What is the value of item-427cc4df?",
+        "scorer": {
+          "type": "exact",
+          "expected": "6929"
+        },
+        "choices": [
+          "6929",
+          "8009",
+          "2483",
+          "1490",
+          "8519",
+          "5805",
+          "1263",
+          "9884"
+        ]
+      },
+      {
+        "question": "What is the value of item-a793df23?",
+        "scorer": {
+          "type": "exact",
+          "expected": "8599"
+        },
+        "choices": [
+          "2039",
+          "5146",
+          "3555",
+          "7963",
+          "1675",
+          "9115",
+          "8599",
+          "3071"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0015",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-dcc26897: 2546\nitem-a052c288: 1798\nitem-8c41e7c8: 2348\nitem-35f16954: 2632\nitem-abb029bd: 5770\nitem-bf4d205e: 4444\nitem-b5751dc2: 4928\nitem-357284b4: 9766\nitem-4b82108d: 8821\nitem-de19c19c: 8215\nitem-4314639e: 5170\nitem-d48fad90: 7658\nitem-e830c0ba: 5618\nitem-30b3f5ef: 2338\nitem-837522bc: 1397\nitem-4c92e3b7: 8751\nitem-63946bda: 5636\nitem-69590443: 9362\nitem-4018971d: 3986\nitem-34ab8898: 8120\nitem-e5a9dab0: 9125\nitem-edbab69c: 4537\nitem-9e276a05: 3380\nitem-311ec3d4: 1720\nitem-43789f52: 4707\nitem-82bd85ed: 6216\nitem-24268c0f: 5799\nitem-5c82e6f0: 8696\nitem-055a6399: 5543\nitem-37f839fd: 7284\nitem-93319130: 1669\nitem-8d684134: 7840\nitem-d95de27a: 5246\nitem-7044db0f: 2153\nitem-1cb03205: 7213\nitem-1cca4b72: 1841\nitem-86a989bd: 9921\nitem-c9ca800f: 3333\nitem-f1213279: 1414\nitem-f7f5ddf9: 5669\nitem-5d13ac39: 2152\nitem-070ffff7: 7551\nitem-13ef33fa: 9314\nitem-d1834501: 5897\nitem-4492fd6a: 4065\nitem-1659ff26: 7724\nitem-55c1defc: 5928\nitem-02690832: 8679\nitem-0d05a6af: 1369\nitem-d5d55c62: 2901\nitem-6e14c453: 8431\nitem-e9fc8322: 5411\nitem-545e9ef6: 7297\nitem-b00d9244: 9358\nitem-98eaf525: 8049\nitem-57de2ccb: 6475\nitem-b777343a: 2635\nitem-3c05dacc: 7786\nitem-adfca492: 7914\nitem-2fadadbc: 5596\nitem-3a80fe8a: 5068\nitem-15192145: 3379\nitem-aa13901d: 8098\nitem-c9a4c0ea: 7456",
+    "tasks": [
+      {
+        "question": "What is the value of item-e830c0ba?",
+        "scorer": {
+          "type": "exact",
+          "expected": "5618"
+        },
+        "choices": [
+          "4451",
+          "1027",
+          "5545",
+          "4723",
+          "4467",
+          "7443",
+          "5618",
+          "4028"
+        ]
+      },
+      {
+        "question": "What is the value of item-f1213279?",
+        "scorer": {
+          "type": "exact",
+          "expected": "1414"
+        },
+        "choices": [
+          "4091",
+          "1414",
+          "4397",
+          "6459",
+          "5223",
+          "9435",
+          "9087",
+          "3807"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0016",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-cbb2bcc5: 1149\nitem-69cb7dbf: 8310\nitem-78feceb4: 4386\nitem-b977e619: 4306\nitem-f590bb00: 7915\nitem-b54b4812: 4628\nitem-ff4e83d3: 7344\nitem-883b0400: 3656\nitem-45c764c8: 7274\nitem-8f3a23f3: 2840\nitem-7850eb49: 9562\nitem-62f1865b: 1205\nitem-f4b667d5: 5278\nitem-ae483af6: 1201\nitem-badbf700: 7556\nitem-74bb8f94: 3535\nitem-512e97d0: 5184\nitem-2cdb14f6: 6939\nitem-b6a89a6c: 1137\nitem-7d8efd01: 9345\nitem-e64141d3: 8764\nitem-bc9db87d: 2638\nitem-1b9d0b82: 6946\nitem-a5c74b6d: 9785\nitem-065369db: 3022\nitem-2f49841a: 2384\nitem-43b86261: 7422\nitem-db927652: 6506\nitem-a6982248: 9422\nitem-2c9d7010: 1777\nitem-9cc803cb: 6499\nitem-57ae09d7: 7110\nitem-5a3b469f: 1533\nitem-12491045: 7633\nitem-3e065238: 7648\nitem-ae1e7a0c: 6646\nitem-3b470c68: 9487\nitem-b37f225d: 9360\nitem-eb5a6cd5: 6219\nitem-ec5ca2a9: 3385\nitem-33ab7ff1: 7676\nitem-1f28aa2c: 3112\nitem-1b8d05f2: 1502\nitem-e59bdaa3: 6364\nitem-d798e57f: 8668\nitem-c795a6c2: 5812\nitem-d585d3a2: 4099\nitem-da6bacd5: 9282\nitem-f2d22af4: 6353\nitem-e79a461d: 6532\nitem-a9c1c55f: 1509\nitem-d5e8c4d1: 2091\nitem-272db3fa: 5303\nitem-05c34de1: 6389\nitem-be355020: 4033\nitem-614204f3: 8241\nitem-a107bae0: 1974\nitem-670bb0c3: 6768\nitem-f29fb3f8: 5883\nitem-1885e236: 4636\nitem-7cbfc0b2: 4526\nitem-843ad553: 8000\nitem-fbab2157: 2884\nitem-eff975bc: 8288",
+    "tasks": [
+      {
+        "question": "What is the value of item-a107bae0?",
+        "scorer": {
+          "type": "exact",
+          "expected": "1974"
+        },
+        "choices": [
+          "1974",
+          "7720",
+          "6374",
+          "5255",
+          "1069",
+          "2371",
+          "6378",
+          "1574"
+        ]
+      },
+      {
+        "question": "What is the value of item-2f49841a?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2384"
+        },
+        "choices": [
+          "8202",
+          "8025",
+          "7962",
+          "7531",
+          "2384",
+          "2820",
+          "8003",
+          "4016"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0017",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-06faeb14: 5064\nitem-05be4498: 8453\nitem-f1bb1d90: 3323\nitem-c1c562a5: 7895\nitem-ececf588: 3995\nitem-8cf2757e: 5496\nitem-97ce7140: 7710\nitem-d6914867: 3717\nitem-0efcadf1: 3600\nitem-6e2723ce: 2234\nitem-ba0dbcb9: 2359\nitem-9bc02dbf: 7356\nitem-ffd55b4b: 5519\nitem-73f821b2: 5994\nitem-d4e80268: 9502\nitem-b086ec78: 8300\nitem-0dc28fce: 2711\nitem-79152271: 3524\nitem-36fe7b81: 7320\nitem-27bf4fbd: 2152\nitem-804f5023: 5256\nitem-ed811d5a: 8326\nitem-6b51148a: 9017\nitem-e1d0ff36: 7884\nitem-4d980512: 1663\nitem-f0ba28ad: 6652\nitem-9472272a: 5359\nitem-111c7872: 5471\nitem-daae6250: 9695\nitem-b383eee7: 8627\nitem-7af0a808: 4928\nitem-782bf37a: 1838\nitem-4e0a99b1: 7459\nitem-39c05b13: 9307\nitem-24b3fe78: 2151\nitem-aadeaf99: 1950\nitem-4cb4882f: 4941\nitem-8dd23313: 5821\nitem-7ac8aa8d: 6645\nitem-1cb38d0e: 4064\nitem-ab1010ee: 1508\nitem-621cfe01: 9635\nitem-a105b8b9: 8030\nitem-0fde29e9: 1261\nitem-ab374cd6: 8492\nitem-7297d2bb: 5317\nitem-1374863b: 4207\nitem-7db308fd: 8900\nitem-9cf857dc: 5912\nitem-ca8ed5db: 8853\nitem-c3fb66e1: 9388\nitem-3c29b9d7: 2154\nitem-2f55b21d: 6731\nitem-a10a199e: 7460\nitem-5da7e053: 2329\nitem-1feb7d06: 8441\nitem-edb0fcc6: 1823\nitem-41bf9d0e: 4998\nitem-dd60be6c: 9931\nitem-a3897840: 9041\nitem-5f77bb83: 7959\nitem-038e24a5: 1321\nitem-df4444ca: 5252\nitem-420e0d5b: 4082",
+    "tasks": [
+      {
+        "question": "What is the value of item-41bf9d0e?",
+        "scorer": {
+          "type": "exact",
+          "expected": "4998"
+        },
+        "choices": [
+          "3072",
+          "8354",
+          "5683",
+          "9477",
+          "4357",
+          "3919",
+          "6371",
+          "4998"
+        ]
+      },
+      {
+        "question": "What is the value of item-0fde29e9?",
+        "scorer": {
+          "type": "exact",
+          "expected": "1261"
+        },
+        "choices": [
+          "5283",
+          "1261",
+          "6721",
+          "1139",
+          "3844",
+          "6603",
+          "6295",
+          "4255"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0018",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-0d8a3c4f: 5108\nitem-13b07d2d: 5816\nitem-b11592f4: 9638\nitem-89bbf056: 4493\nitem-82dffe55: 8972\nitem-65b6a9fa: 8899\nitem-50041f5d: 7519\nitem-b487f52b: 5663\nitem-4624a8fa: 1113\nitem-f3adf4e7: 5741\nitem-f7fb0ea4: 8762\nitem-ed02d66a: 4425\nitem-e0f404f6: 7352\nitem-b67e8dcb: 8900\nitem-ed574a84: 7160\nitem-76e72b6b: 5778\nitem-49765ed1: 6255\nitem-3a0cd6c4: 9937\nitem-1e0dcf51: 5816\nitem-35136908: 7152\nitem-91d08518: 4706\nitem-efe2d2a7: 4187\nitem-9dbee262: 3785\nitem-fc62a35a: 8226\nitem-cdd91bb9: 8387\nitem-b0937310: 2672\nitem-54ced81f: 1313\nitem-a8cbf4bc: 3528\nitem-0c50982d: 9543\nitem-6a757a95: 3351\nitem-fc05dc67: 6445\nitem-eb5f498d: 1532\nitem-4c0fb109: 4494\nitem-06746f76: 5284\nitem-b9fe8213: 5105\nitem-f88ae107: 5564\nitem-4ed1e920: 4955\nitem-6b034615: 5944\nitem-2801393c: 2396\nitem-9fc5a236: 7344\nitem-6ba9e034: 6394\nitem-96c91f9f: 4506\nitem-87cb7c73: 8098\nitem-d512a70c: 8310\nitem-3a3dbf4c: 7628\nitem-b9d4661f: 5123\nitem-55e977ce: 9338\nitem-1fc5b148: 7142\nitem-12604810: 1028\nitem-e1d17562: 7181\nitem-c583bcc2: 1299\nitem-1a901e79: 2656\nitem-bb3fb6b7: 8661\nitem-4f7acc49: 5765\nitem-49fc0ce1: 7501\nitem-b6a4d493: 4454\nitem-861a59b8: 6030\nitem-0706955d: 2340\nitem-c42cb26d: 1963\nitem-ec6228c2: 6156\nitem-879f135b: 3864\nitem-9a7edcf6: 2403\nitem-cfe34031: 8863\nitem-13d86f9c: 5810",
+    "tasks": [
+      {
+        "question": "What is the value of item-0d8a3c4f?",
+        "scorer": {
+          "type": "exact",
+          "expected": "5108"
+        },
+        "choices": [
+          "9548",
+          "9895",
+          "5741",
+          "4402",
+          "6720",
+          "5403",
+          "5783",
+          "5108"
+        ]
+      },
+      {
+        "question": "What is the value of item-0706955d?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2340"
+        },
+        "choices": [
+          "6503",
+          "8326",
+          "9367",
+          "6998",
+          "2448",
+          "2340",
+          "9060",
+          "9534"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0019",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-ced43bc6: 6353\nitem-7a3f47c7: 8784\nitem-0301a924: 8583\nitem-b90e6cdb: 7127\nitem-3190d171: 9851\nitem-f8cf3d76: 1965\nitem-2679cfd8: 9445\nitem-abc50f5e: 7182\nitem-1cc6aff5: 2908\nitem-d43a89b7: 4177\nitem-e4bd6e8b: 2207\nitem-336d6776: 5049\nitem-244e3ef7: 9188\nitem-c83b19e6: 7763\nitem-7457cbfd: 6295\nitem-f3c40811: 4655\nitem-d0eb11b0: 8667\nitem-f086238a: 7641\nitem-3ad48090: 5793\nitem-4f4094fc: 9757\nitem-904a77d6: 5487\nitem-ae1417d2: 4632\nitem-2c087f94: 5476\nitem-4bb04e3e: 3614\nitem-18d36b9d: 4131\nitem-92dbd218: 2100\nitem-ee9df993: 5368\nitem-cdfc416c: 4908\nitem-35685ebb: 5083\nitem-622259aa: 3985\nitem-a9a01a7e: 4271\nitem-e12095c6: 7251\nitem-aba8c354: 3754\nitem-0d6e0f73: 6213\nitem-086977d2: 4839\nitem-3c02b188: 3763\nitem-670e17d5: 1508\nitem-457f2c4b: 7156\nitem-00a022bd: 9080\nitem-618e9b85: 8249\nitem-d0070c96: 4479\nitem-1faaebf7: 5547\nitem-d453b7ff: 5251\nitem-4b7b2961: 4003\nitem-d04d5dc4: 3071\nitem-b12e5b20: 1378\nitem-7c83274d: 8850\nitem-d76da5d6: 8594\nitem-15a1e038: 3396\nitem-aee715c4: 7079\nitem-6be35250: 6262\nitem-58fc810a: 9437\nitem-9a8466e8: 2095\nitem-22a1bc01: 3457\nitem-d1cd2a98: 4771\nitem-40c2a804: 9066\nitem-76292dee: 5556\nitem-efab0749: 2063\nitem-3bba9307: 4708\nitem-7044cbc7: 8646\nitem-b49b6e2c: 8804\nitem-520a90ad: 3413\nitem-7ffb3c79: 7918\nitem-9d983270: 4064",
+    "tasks": [
+      {
+        "question": "What is the value of item-aee715c4?",
+        "scorer": {
+          "type": "exact",
+          "expected": "7079"
+        },
+        "choices": [
+          "7079",
+          "7514",
+          "6259",
+          "6401",
+          "7640",
+          "5560",
+          "6084",
+          "3982"
+        ]
+      },
+      {
+        "question": "What is the value of item-2c087f94?",
+        "scorer": {
+          "type": "exact",
+          "expected": "5476"
+        },
+        "choices": [
+          "5380",
+          "1246",
+          "9514",
+          "8577",
+          "8584",
+          "7545",
+          "6665",
+          "5476"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0020",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-3ada4bcd: 3594\nitem-f11b7d36: 4025\nitem-f61a9a7a: 5413\nitem-e479f419: 6664\nitem-e69f8761: 8185\nitem-d127359e: 3326\nitem-881cabd3: 5049\nitem-773842e2: 8934\nitem-8eb03580: 7647\nitem-13b3d87c: 5723\nitem-72c10d90: 6498\nitem-cb1b6c85: 7837\nitem-717ab9bd: 5522\nitem-d7560d71: 8131\nitem-cc8072bf: 8452\nitem-35d92846: 5301\nitem-94c0c7a0: 7015\nitem-4e317975: 6293\nitem-f28796e1: 7050\nitem-57165f2f: 3754\nitem-a8a8598d: 4621\nitem-9c223e41: 4118\nitem-d0e27d7a: 6365\nitem-fce7964d: 2758\nitem-1d03ef7e: 9683\nitem-4d0a9472: 7041\nitem-ea62ef92: 5623\nitem-8fde1c28: 7464\nitem-bbdc217a: 5154\nitem-03e403fc: 8408\nitem-51ff5d1f: 2921\nitem-c240742a: 8095\nitem-9989424f: 4291\nitem-dd53db17: 4954\nitem-787dd6dd: 9945\nitem-925b63d1: 7355\nitem-cb5fbe03: 3143\nitem-e0627003: 5954\nitem-0b6048fe: 1839\nitem-87a4bef8: 5221\nitem-dfa191a1: 6203\nitem-ec0cb3c3: 9010\nitem-e13fb62c: 9148\nitem-66dee118: 5378\nitem-564f679d: 3753\nitem-a756a1d1: 8051\nitem-42af36a8: 2574\nitem-c550406d: 2851\nitem-56343c08: 4245\nitem-ff1e35a1: 9188\nitem-eb1f4f14: 6590\nitem-0841fe21: 2198\nitem-52c233cf: 4141\nitem-4fdbaa21: 2601\nitem-6b2a356d: 6832\nitem-ed748995: 5166\nitem-03889322: 1634\nitem-dbf40bbe: 6025\nitem-97a7e849: 6149\nitem-e41d6a6a: 9263\nitem-691cfbde: 1629\nitem-2820dca4: 7469\nitem-acfad3e1: 5900\nitem-50535d23: 3719",
+    "tasks": [
+      {
+        "question": "What is the value of item-42af36a8?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2574"
+        },
+        "choices": [
+          "5958",
+          "1742",
+          "9924",
+          "2574",
+          "8225",
+          "8816",
+          "2703",
+          "9989"
+        ]
+      },
+      {
+        "question": "What is the value of item-acfad3e1?",
+        "scorer": {
+          "type": "exact",
+          "expected": "5900"
+        },
+        "choices": [
+          "7626",
+          "3767",
+          "2742",
+          "5900",
+          "5805",
+          "7646",
+          "2955",
+          "4247"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0021",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-159b367f: 8869\nitem-be6d4c47: 7993\nitem-7aed8e19: 8319\nitem-01c3f9bc: 6932\nitem-f89bf9b1: 7116\nitem-89b5f1f2: 4015\nitem-b5656daf: 3446\nitem-8721a72f: 8891\nitem-0a50e7ba: 2496\nitem-a76daf32: 7734\nitem-80ab0b9e: 4192\nitem-e64397df: 8366\nitem-4207ff0e: 4662\nitem-a6786bda: 6083\nitem-40b806ea: 7101\nitem-7472259e: 6437\nitem-7d1fa1de: 4943\nitem-b65f53b5: 4210\nitem-a01b98e5: 2328\nitem-17ac4cf2: 6210\nitem-ea502117: 9376\nitem-3bb9746a: 9126\nitem-4f8cc16e: 8499\nitem-35967d59: 1520\nitem-b998a7fc: 1190\nitem-df88e734: 4685\nitem-73fe85a2: 5179\nitem-0d47d1a2: 3457\nitem-6b9f65a1: 9273\nitem-48f7cda7: 2077\nitem-e9d4cc90: 6304\nitem-cd971ea3: 1611\nitem-5fb6b404: 6896\nitem-8702c017: 2887\nitem-ed61f407: 7340\nitem-54b570aa: 7074\nitem-b4cba76f: 3358\nitem-db7ee452: 1292\nitem-fd61dff6: 4950\nitem-3d1f8ac8: 7254\nitem-9e7a0c5b: 3472\nitem-6b9465a6: 7102\nitem-71d3dcdc: 7102\nitem-4d9c7f8b: 4991\nitem-a27e9ea1: 1198\nitem-00dd8229: 5055\nitem-2d6d5df9: 4037\nitem-9a059da1: 3857\nitem-750767ab: 8197\nitem-c09c2a63: 5837\nitem-a89c9114: 3624\nitem-5a6237c9: 2870\nitem-a58b8625: 1458\nitem-5fad2584: 4582\nitem-c6768820: 2243\nitem-36d3361f: 8142\nitem-205d9a30: 6276\nitem-58f0673e: 3655\nitem-67f5d28d: 2577\nitem-2e227029: 8467\nitem-3d2ac628: 9886\nitem-94ec09f4: 2249\nitem-bd63c12d: 8810\nitem-481b326c: 6532",
+    "tasks": [
+      {
+        "question": "What is the value of item-a76daf32?",
+        "scorer": {
+          "type": "exact",
+          "expected": "7734"
+        },
+        "choices": [
+          "9592",
+          "2988",
+          "9618",
+          "4100",
+          "8034",
+          "7734",
+          "8351",
+          "5222"
+        ]
+      },
+      {
+        "question": "What is the value of item-01c3f9bc?",
+        "scorer": {
+          "type": "exact",
+          "expected": "6932"
+        },
+        "choices": [
+          "7857",
+          "5709",
+          "5216",
+          "1631",
+          "7040",
+          "8993",
+          "6263",
+          "6932"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0022",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-dc9b5fd6: 5222\nitem-09e823ef: 3234\nitem-05ec8401: 5873\nitem-bc5f5562: 6961\nitem-d3e44cf2: 2530\nitem-5b737fb9: 1038\nitem-3c1234d7: 7239\nitem-32ae6734: 4514\nitem-6a8efd7a: 9416\nitem-d710b019: 4263\nitem-5637335b: 4235\nitem-85a1e7b6: 8039\nitem-3b7bb31a: 7634\nitem-f810fb4c: 8139\nitem-23f58a9e: 6153\nitem-826e24a5: 3220\nitem-b6c527bd: 5360\nitem-f98abe2c: 5440\nitem-28c78fce: 4568\nitem-97709c20: 8006\nitem-4ad8f11d: 5234\nitem-cebd7a5b: 5510\nitem-c1ba76a2: 5293\nitem-9edacfbf: 7478\nitem-47b79b30: 9659\nitem-4372d37e: 1180\nitem-24500dff: 8608\nitem-cd572713: 8712\nitem-a3526689: 7680\nitem-43fa0d83: 7674\nitem-d9ca7ff5: 8161\nitem-32a59981: 4738\nitem-51d68be6: 3543\nitem-f87e14ac: 1677\nitem-988e668e: 6689\nitem-cda37f57: 3061\nitem-0dd7fe22: 4790\nitem-ab5b5fe5: 9494\nitem-a8966eec: 4333\nitem-73fb7e41: 4816\nitem-c685141a: 2185\nitem-590c0907: 5406\nitem-0e2fd361: 3566\nitem-13f29ec1: 4322\nitem-8e7b68d1: 1153\nitem-fe232af1: 4531\nitem-c87ceaf9: 2545\nitem-c2a1c7d5: 3387\nitem-fe76f6fd: 4642\nitem-9b921734: 2457\nitem-94336cd8: 5794\nitem-cdc502c6: 3674\nitem-55d42c29: 5236\nitem-77fba8ec: 5809\nitem-71b4b0be: 7816\nitem-d53fae57: 9451\nitem-74ee42e3: 3831\nitem-adc65130: 5323\nitem-2032462c: 8390\nitem-84b2e6d8: 6672\nitem-8d3baa8a: 3998\nitem-f46f157e: 6353\nitem-aed3b9b3: 7798\nitem-891b42e7: 7628",
+    "tasks": [
+      {
+        "question": "What is the value of item-84b2e6d8?",
+        "scorer": {
+          "type": "exact",
+          "expected": "6672"
+        },
+        "choices": [
+          "8560",
+          "8439",
+          "6672",
+          "9474",
+          "5149",
+          "2921",
+          "9774",
+          "7406"
+        ]
+      },
+      {
+        "question": "What is the value of item-cd572713?",
+        "scorer": {
+          "type": "exact",
+          "expected": "8712"
+        },
+        "choices": [
+          "3272",
+          "4543",
+          "2649",
+          "7627",
+          "9949",
+          "4524",
+          "3773",
+          "8712"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0023",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-d8a48a36: 1570\nitem-cc4b05bd: 4612\nitem-a3fd5084: 2734\nitem-69381ba2: 3804\nitem-b79e292b: 3551\nitem-6a22f6a3: 2403\nitem-84301a8a: 3264\nitem-19ea31ad: 8995\nitem-ebe09a69: 7900\nitem-7fa7490d: 9122\nitem-2f384288: 8195\nitem-d65db3f1: 7015\nitem-eabc7cf3: 2794\nitem-0def5674: 6509\nitem-60eff5bd: 9324\nitem-fdcc53e8: 6686\nitem-08262003: 4191\nitem-ae374f51: 7613\nitem-30a9ffdb: 2700\nitem-93c62a7a: 3916\nitem-a96328f2: 6700\nitem-03872a94: 4539\nitem-a32c43a4: 8615\nitem-e93daa69: 5611\nitem-caec4040: 7212\nitem-4a3d0cbe: 5890\nitem-8ee5bfc0: 2795\nitem-07b14b55: 9493\nitem-aed575d7: 7685\nitem-cb3100cc: 1276\nitem-48f23ee7: 7019\nitem-ea77779f: 9495\nitem-88f3504d: 4083\nitem-7497d959: 1522\nitem-59fa3e30: 1469\nitem-f5e91396: 7913\nitem-8ae17359: 9736\nitem-8446dc05: 7583\nitem-a1da010a: 3305\nitem-673fc815: 1911\nitem-3e992cf1: 9284\nitem-78aec65d: 3772\nitem-5f29bf2f: 1365\nitem-4161109a: 1047\nitem-f92f8e76: 4600\nitem-c667146d: 5461\nitem-d569ecc7: 7661\nitem-808b62cd: 4516\nitem-ade65d4d: 6911\nitem-a000ba28: 1106\nitem-8add0aee: 5505\nitem-c352a8c8: 3633\nitem-b233d42b: 3524\nitem-66bcf578: 5151\nitem-9d7a06b0: 1638\nitem-5c98eaaa: 1620\nitem-a1071d55: 4336\nitem-2b64343a: 1778\nitem-a160118f: 5166\nitem-9c528fba: 4703\nitem-8c37c9bf: 7257\nitem-0adf0aed: 3335\nitem-a32b98df: 4739\nitem-a5715d2f: 3719",
+    "tasks": [
+      {
+        "question": "What is the value of item-2f384288?",
+        "scorer": {
+          "type": "exact",
+          "expected": "8195"
+        },
+        "choices": [
+          "1438",
+          "3210",
+          "7211",
+          "8195",
+          "8774",
+          "9247",
+          "1597",
+          "5266"
+        ]
+      },
+      {
+        "question": "What is the value of item-9c528fba?",
+        "scorer": {
+          "type": "exact",
+          "expected": "4703"
+        },
+        "choices": [
+          "2219",
+          "9357",
+          "1832",
+          "5389",
+          "7945",
+          "4703",
+          "3966",
+          "3811"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0024",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-d539d598: 4849\nitem-03a64a98: 3419\nitem-b1c276d6: 7629\nitem-9a5a49bb: 4914\nitem-74b034ae: 1301\nitem-7722cad4: 8435\nitem-0501b30f: 4942\nitem-5990dc5b: 1343\nitem-3a1bd794: 5513\nitem-f6034c76: 3866\nitem-e7798a50: 5513\nitem-ec3f1e08: 1232\nitem-72e0cfac: 7286\nitem-f7ea66ca: 2545\nitem-5aa8c966: 7277\nitem-ee017e02: 3142\nitem-e20c297e: 1461\nitem-46562f75: 4300\nitem-1e7aadb0: 5510\nitem-be14d684: 6211\nitem-5d0723b9: 6161\nitem-c76d1df1: 4495\nitem-42a49bbd: 6864\nitem-10746ec4: 1828\nitem-b2dd805b: 7896\nitem-0e159379: 9651\nitem-2fe84c43: 2275\nitem-f0b5b5cf: 9021\nitem-423903e7: 8557\nitem-38851330: 2125\nitem-eda3f7bc: 9370\nitem-5a3fabb2: 1158\nitem-bb5fa4e2: 9120\nitem-833eaf46: 2961\nitem-779c11cd: 2820\nitem-19f5f5a7: 4016\nitem-18e16518: 9282\nitem-8d9d12b9: 9392\nitem-4b3e7a77: 4683\nitem-a7866bc9: 8404\nitem-25812433: 9433\nitem-2b140d3a: 9017\nitem-5a3244da: 4466\nitem-dddc68ba: 5748\nitem-dd2000da: 2867\nitem-01c5129a: 3844\nitem-13bf8993: 2769\nitem-bab6a164: 8082\nitem-d2d9c7c4: 9534\nitem-8cfa332e: 3019\nitem-353a05cc: 8903\nitem-13114b6e: 9498\nitem-f98a0107: 9351\nitem-f93eb8c1: 8392\nitem-073495cc: 1474\nitem-861e6d04: 4471\nitem-e9366115: 8002\nitem-d80059e7: 5539\nitem-c6a7e4b2: 5472\nitem-febf89fe: 4592\nitem-28cb6e63: 6504\nitem-d6af4278: 1622\nitem-c1d4297b: 9465\nitem-f60461ac: 8779",
+    "tasks": [
+      {
+        "question": "What is the value of item-5990dc5b?",
+        "scorer": {
+          "type": "exact",
+          "expected": "1343"
+        },
+        "choices": [
+          "4072",
+          "9539",
+          "1343",
+          "8357",
+          "1392",
+          "5050",
+          "2837",
+          "2107"
+        ]
+      },
+      {
+        "question": "What is the value of item-2fe84c43?",
+        "scorer": {
+          "type": "exact",
+          "expected": "2275"
+        },
+        "choices": [
+          "1556",
+          "5780",
+          "2427",
+          "8278",
+          "6519",
+          "1165",
+          "2275",
+          "7763"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0025",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-c223a9a4: 6800\nitem-b1b64b2f: 5170\nitem-3db5967f: 9344\nitem-f1b6e4d0: 3747\nitem-e22a203a: 3907\nitem-78042469: 9792\nitem-97e98822: 6698\nitem-548ec810: 7462\nitem-d8b75f4c: 3305\nitem-a95f669b: 8585\nitem-92a390bf: 1915\nitem-3d9137ea: 9772\nitem-942c8614: 8732\nitem-abac52af: 5445\nitem-aefd665b: 5321\nitem-6314874e: 9918\nitem-4e0440be: 7706\nitem-23f2c2d6: 5736\nitem-07eb21fc: 2116\nitem-6d16ec54: 8527\nitem-40437cc5: 3931\nitem-4ad8dc35: 7039\nitem-8d7ad12a: 7514\nitem-0d819040: 2700\nitem-3ef2df72: 3765\nitem-bff3cfa1: 3477\nitem-f36587db: 4477\nitem-9b80d13e: 3962\nitem-3f295162: 2889\nitem-8de6faa8: 9432\nitem-099adba4: 9155\nitem-450e1c86: 1287\nitem-3df03434: 4940\nitem-57a44dc7: 1046\nitem-ecfe929b: 3662\nitem-2f7322ce: 4676\nitem-e125983a: 7498\nitem-efeeb09a: 2459\nitem-fb18a16c: 5571\nitem-1bba43ab: 6526\nitem-f729b011: 3283\nitem-41cdc415: 1350\nitem-5b850476: 7469\nitem-045810a4: 9884\nitem-936691a5: 7552\nitem-db16d962: 4228\nitem-737f3cb4: 6972\nitem-9a23070f: 2907\nitem-09f1d26d: 4966\nitem-b99452e3: 6576\nitem-8eb976e8: 3765\nitem-eaa71bf3: 2464\nitem-6f8d0fd1: 4126\nitem-7d676851: 7733\nitem-54e7636c: 8489\nitem-3741e4d9: 4896\nitem-b796d0be: 4107\nitem-6d77a99d: 6934\nitem-f4c51117: 6961\nitem-d171bc77: 7661\nitem-11da2692: 9254\nitem-5a64e95f: 2367\nitem-16ab0c63: 9267\nitem-d476dc8b: 1406",
+    "tasks": [
+      {
+        "question": "What is the value of item-8d7ad12a?",
+        "scorer": {
+          "type": "exact",
+          "expected": "7514"
+        },
+        "choices": [
+          "2925",
+          "9466",
+          "6406",
+          "5132",
+          "8789",
+          "6883",
+          "7514",
+          "6551"
+        ]
+      },
+      {
+        "question": "What is the value of item-548ec810?",
+        "scorer": {
+          "type": "exact",
+          "expected": "7462"
+        },
+        "choices": [
+          "4166",
+          "4016",
+          "9151",
+          "1998",
+          "7774",
+          "9912",
+          "5460",
+          "7462"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0026",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-74ee2711: 9801\nitem-42f6ba80: 1589\nitem-bb46d2f9: 7503\nitem-eb57e5a0: 6437\nitem-8c893f2d: 7522\nitem-07aef94c: 5338\nitem-4b1c55e3: 9997\nitem-e1e64ad6: 3617\nitem-34116d9c: 4687\nitem-363f39b5: 4950\nitem-a0fb8002: 4405\nitem-760f2cc4: 5565\nitem-3e9a9333: 5358\nitem-c371a332: 6330\nitem-a225eb57: 9497\nitem-c215a210: 4489\nitem-c923b829: 8995\nitem-4b1af63a: 4967\nitem-8d22661d: 8284\nitem-504b84fd: 1488\nitem-e5922025: 1388\nitem-0d4ee190: 4539\nitem-c079e370: 3941\nitem-12842887: 9231\nitem-47beb292: 6101\nitem-8b2d45aa: 7878\nitem-6986423d: 2251\nitem-f897df6e: 3577\nitem-5719e2cc: 9808\nitem-dbb71368: 2487\nitem-6d5e0fef: 1036\nitem-7ce29cde: 4862\nitem-53eb51f1: 8137\nitem-8fb2af9f: 3095\nitem-8d019566: 9535\nitem-91c3e5f3: 5522\nitem-0c7f9415: 8546\nitem-d8838282: 2518\nitem-ff3b965e: 6048\nitem-cb1d34ec: 5437\nitem-c5047a71: 3954\nitem-665d8175: 2796\nitem-9dfae1f8: 8511\nitem-db245bb4: 2690\nitem-fa741736: 8644\nitem-a8bcd08a: 1470\nitem-6b57c27d: 9365\nitem-13936520: 1266\nitem-497f31d8: 5131\nitem-5bcce476: 5828\nitem-b8bed5bc: 3648\nitem-7290258f: 2020\nitem-69d26c84: 3555\nitem-2eb19d81: 6557\nitem-0b355fab: 2966\nitem-f00e0c6e: 2117\nitem-522cefd1: 6721\nitem-d74d1292: 2475\nitem-62177a00: 2647\nitem-efe4703e: 4814\nitem-0cb7e0d7: 1990\nitem-9ac0a3db: 3779\nitem-231895f6: 7528\nitem-6292b158: 1402",
+    "tasks": [
+      {
+        "question": "What is the value of item-b8bed5bc?",
+        "scorer": {
+          "type": "exact",
+          "expected": "3648"
+        },
+        "choices": [
+          "1216",
+          "8609",
+          "8512",
+          "3648",
+          "7585",
+          "4722",
+          "5560",
+          "1580"
+        ]
+      },
+      {
+        "question": "What is the value of item-42f6ba80?",
+        "scorer": {
+          "type": "exact",
+          "expected": "1589"
+        },
+        "choices": [
+          "3080",
+          "1589",
+          "6937",
+          "1640",
+          "2756",
+          "6411",
+          "4121",
+          "9157"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0027",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-39de20c8: 3851\nitem-8c9b2ec3: 8781\nitem-a75ba6be: 6303\nitem-61c7bdfa: 4348\nitem-f3842bd1: 3590\nitem-ffffe93c: 7971\nitem-d908fd58: 8082\nitem-6ce6b96f: 3317\nitem-f59ca62a: 9377\nitem-8b607b88: 5868\nitem-1ce272f5: 4661\nitem-fd02959b: 8188\nitem-85f4590b: 6859\nitem-9a62a5db: 5622\nitem-fb860818: 1702\nitem-58e35100: 6595\nitem-972feecc: 8097\nitem-2a25f90b: 7363\nitem-dc09a174: 3783\nitem-b9dd9752: 5608\nitem-acffd03f: 5952\nitem-be565bf8: 6063\nitem-0d13e4af: 8068\nitem-da37e53d: 8411\nitem-05820f9e: 1876\nitem-4992d8ed: 5046\nitem-cb209540: 3347\nitem-2f0ac22a: 9029\nitem-bb5fdd0a: 1169\nitem-8f5181af: 5076\nitem-5bb699ad: 8544\nitem-ab1e0e84: 3081\nitem-860389a1: 1040\nitem-49fee2c8: 5444\nitem-20dfeb50: 9045\nitem-a0df830a: 6008\nitem-78cabc3f: 7160\nitem-4cbd7aa8: 8800\nitem-763dc649: 4217\nitem-7c0578e6: 3307\nitem-be539c18: 2616\nitem-285967d8: 2159\nitem-b38121f3: 8002\nitem-906d8754: 6658\nitem-384b0a9f: 3466\nitem-781162da: 7304\nitem-d79f3ca5: 1317\nitem-dc159108: 6141\nitem-26c65f06: 2152\nitem-79ce10cf: 8962\nitem-1f00e25f: 2442\nitem-9efe47b2: 5787\nitem-db66e850: 2066\nitem-d34571e2: 1157\nitem-ed8adda1: 9774\nitem-7f630a5b: 2078\nitem-703b9a15: 1489\nitem-861c4da2: 1348\nitem-d9300659: 7209\nitem-4e87e48f: 5673\nitem-4e6ebcdd: 6663\nitem-2debd2a5: 4493\nitem-e196c61a: 6070\nitem-44be1374: 1507",
+    "tasks": [
+      {
+        "question": "What is the value of item-906d8754?",
+        "scorer": {
+          "type": "exact",
+          "expected": "6658"
+        },
+        "choices": [
+          "3007",
+          "6658",
+          "8356",
+          "6524",
+          "1452",
+          "1583",
+          "6096",
+          "9112"
+        ]
+      },
+      {
+        "question": "What is the value of item-861c4da2?",
+        "scorer": {
+          "type": "exact",
+          "expected": "1348"
+        },
+        "choices": [
+          "4147",
+          "4905",
+          "2703",
+          "1348",
+          "8958",
+          "3801",
+          "6455",
+          "1382"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0028",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-be174fff: 3840\nitem-f9db08ea: 4613\nitem-e7785130: 5814\nitem-50ed5767: 3798\nitem-de163445: 2165\nitem-c3b4e545: 6117\nitem-9e2e6942: 3034\nitem-18484a05: 9456\nitem-65e2e7e5: 9592\nitem-cad859d6: 1403\nitem-998bff19: 9266\nitem-e959538c: 5805\nitem-a7ddc701: 5996\nitem-24afea47: 2194\nitem-8f72ca82: 3698\nitem-e14cc044: 7447\nitem-30f8fa1d: 7010\nitem-76a2a638: 1853\nitem-234acedb: 3884\nitem-6bb0ec83: 7757\nitem-43648482: 5763\nitem-bfa81ca0: 4513\nitem-98bd4b25: 6397\nitem-a4262815: 8961\nitem-3eb9820b: 3459\nitem-00f4b3a1: 8543\nitem-f282bac1: 4902\nitem-654eff55: 6498\nitem-768e6910: 3830\nitem-a1800122: 5547\nitem-044ca194: 9755\nitem-2324d5e2: 9393\nitem-61c3c7bc: 9668\nitem-8e560cad: 2498\nitem-de8335fe: 9436\nitem-2a6ca084: 2932\nitem-08641882: 1834\nitem-1bd70b25: 2445\nitem-bf9d272a: 9794\nitem-b5120288: 2929\nitem-65a576ec: 5048\nitem-2b581791: 6526\nitem-6eeb365a: 7583\nitem-d72ce3f2: 7140\nitem-dc16876f: 8261\nitem-6ba74cdf: 8202\nitem-bae8578f: 7625\nitem-5f079d9e: 5746\nitem-1f3d7354: 4359\nitem-5b8a4fcc: 3673\nitem-28ff8f71: 8079\nitem-9163bbf4: 4305\nitem-3cb3a0f8: 9934\nitem-f22cf548: 8484\nitem-312b4a80: 1770\nitem-ccbc0465: 5810\nitem-79a94c1d: 4438\nitem-33f7e8b2: 1267\nitem-b6f68524: 1154\nitem-dca8db9e: 7164\nitem-0fc44bbf: 1744\nitem-4030a952: 4094\nitem-ac7789f6: 2443\nitem-1f1471ec: 8767",
+    "tasks": [
+      {
+        "question": "What is the value of item-998bff19?",
+        "scorer": {
+          "type": "exact",
+          "expected": "9266"
+        },
+        "choices": [
+          "2324",
+          "4526",
+          "4421",
+          "8233",
+          "5173",
+          "4401",
+          "4302",
+          "9266"
+        ]
+      },
+      {
+        "question": "What is the value of item-be174fff?",
+        "scorer": {
+          "type": "exact",
+          "expected": "3840"
+        },
+        "choices": [
+          "6008",
+          "6416",
+          "3840",
+          "9104",
+          "4788",
+          "4822",
+          "7458",
+          "4471"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-20260926-64-0029",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-c29a0a72: 8371\nitem-4605acb6: 1052\nitem-415cb023: 7217\nitem-d12bddf6: 5875\nitem-c6b53f52: 3222\nitem-cdeedcb7: 3736\nitem-f8ccd607: 5248\nitem-9b191273: 8215\nitem-a41fcf95: 6602\nitem-f852bc38: 7974\nitem-122bbae2: 4128\nitem-66394618: 7503\nitem-fd8c14cf: 2299\nitem-69ee6cf6: 8519\nitem-5a6c1328: 8848\nitem-5a06fa98: 6428\nitem-d91fd11b: 5150\nitem-f8986aa1: 3817\nitem-54dac701: 6007\nitem-f1ff4537: 9893\nitem-845ab5be: 4708\nitem-3f31d975: 8710\nitem-810cedd2: 9025\nitem-fdfe624b: 9196\nitem-edbbcd66: 3426\nitem-5d3a99e5: 4272\nitem-f9af1efc: 5788\nitem-5d7a0104: 2927\nitem-e520821f: 8496\nitem-6077358b: 7808\nitem-3b15d610: 7743\nitem-ffe93b3d: 6358\nitem-cd26583e: 6616\nitem-55da4447: 6816\nitem-a0164ed9: 7848\nitem-f36a2d5a: 4530\nitem-8a8f9263: 1259\nitem-91f2312e: 7563\nitem-e1916db4: 4259\nitem-d17fa23c: 4888\nitem-2f1398e5: 9402\nitem-7e9a27cf: 4467\nitem-2b8e338c: 3488\nitem-8eda38db: 7353\nitem-479a6c1f: 1472\nitem-475a67f2: 3764\nitem-7b69872e: 4144\nitem-096e2d34: 6548\nitem-4398db9a: 6932\nitem-debb0efc: 9849\nitem-3a4652b4: 6419\nitem-a97d9d36: 5161\nitem-77b562b1: 7624\nitem-59a5cec1: 2860\nitem-d51c2600: 7562\nitem-3eced96e: 9348\nitem-cb0fa511: 3621\nitem-640105a4: 6607\nitem-24617a5e: 5052\nitem-3af862b6: 3924\nitem-e854f34f: 3477\nitem-cdd85a0f: 4126\nitem-fdb3ff44: 3051\nitem-561c6309: 3133",
+    "tasks": [
+      {
+        "question": "What is the value of item-3f31d975?",
+        "scorer": {
+          "type": "exact",
+          "expected": "8710"
+        },
+        "choices": [
+          "5813",
+          "8835",
+          "8710",
+          "7933",
+          "2920",
+          "9610",
+          "4252",
+          "2448"
+        ]
+      },
+      {
+        "question": "What is the value of item-a97d9d36?",
+        "scorer": {
+          "type": "exact",
+          "expected": "5161"
+        },
+        "choices": [
+          "1868",
+          "4791",
+          "9763",
+          "5331",
+          "5901",
+          "5218",
+          "5161",
+          "9098"
+        ]
+      }
+    ]
+  }
+]

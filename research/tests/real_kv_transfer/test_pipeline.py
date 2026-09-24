@@ -92,6 +92,17 @@ def test_supported_llama_minitron_pair_pins_cache_and_rope_geometry() -> None:
         assert _expected_qwen3_positional_config(model_id) == (500_000.0, 131_072)
 
 
+def test_supported_llama_8b_to_70b_pair_pins_cache_and_rope_geometry() -> None:
+    assert _expected_qwen3_layer_count("NousResearch/Meta-Llama-3.1-8B-Instruct") == 32
+    assert _expected_qwen3_layer_count("mlx-community/Llama-3.3-70B-Instruct-bf16") == 80
+    for model_id in (
+        "NousResearch/Meta-Llama-3.1-8B-Instruct",
+        "mlx-community/Llama-3.3-70B-Instruct-bf16",
+    ):
+        assert _expected_qwen3_kv_head_count(model_id) == 8
+        assert _expected_qwen3_positional_config(model_id) == (500_000.0, 131_072)
+
+
 @pytest.mark.parametrize(
     ("config_name", "source_id", "target_id"),
     (

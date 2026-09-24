@@ -1,0 +1,50 @@
+{
+  "args": {
+    "command": "benchmark",
+    "config": "subprompt_routing/config-instruct-control.json",
+    "device": "mps",
+    "output": "subprompt_routing/results/instruct-control-001",
+    "context_file": null,
+    "question": null,
+    "arm": "native_cached",
+    "arms": "native_cached,mapped,no_context",
+    "suite": "ledger",
+    "cases": null,
+    "count": 3,
+    "records": 32,
+    "seed": 101,
+    "repeats": 1,
+    "limit": null,
+    "max_new_tokens": null
+  },
+  "config": {
+    "source": {
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "target": {
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "reader": "source",
+    "worker": "target",
+    "checker": "source",
+    "transfer": "direct_approximate",
+    "reader_briefing": false,
+    "generated_checklist": false,
+    "mapper_path": null,
+    "dtype": "bfloat16",
+    "max_new_tokens": 48,
+    "reader_tokens": 32,
+    "checklist_tokens": 48,
+    "checker_tokens": 16,
+    "force_final_answer": true
+  },
+  "case_sha256": "d8c2092889205f413a0b1ca11d7137804178ee26731dd4f1d9c201a784fb8e86",
+  "arms": [
+    "native_cached",
+    "mapped",
+    "no_context"
+  ],
+  "gate": "At least 40 unique cases, quality >=80%, paired 95% quality delta lower bound >=-5pp, p50 speedup >=1.1x and p95 >=1.0x versus native_cached; no-context <=20% where measured. This is an MVP task-quality screen only."
+}

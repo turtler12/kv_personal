@@ -1,0 +1,70 @@
+{
+  "schema_version": "llama-8b-to-70b-helmet-run-lock/v1",
+  "locked_before_gpu_execution": true,
+  "benchmark": {
+    "name": "HELMET LongQA infbench_choice_eng_65326",
+    "case_count": 229,
+    "official_standard_100_count": 100,
+    "independent_final_complement_count": 129,
+    "cases_path": "results/llama-8b-to-70b-kv-transfer/benchmarks/helmet-longqa-full229/cases.jsonl",
+    "cases_raw_sha256": "0c59011b59511e48aac2f629fa9a98a54669d01d0c16aeb05f6a4fd5fc840028",
+    "freeze_manifest_sha256": "c1942e6d064a097f0de57fdf37ae79ce78e6f6aadf2aa2d3bd00450a479c685d",
+    "helmet_revision": "aeadacc6593e9a222a84b0660b186a4e23d2efda",
+    "infinitebench_revision": "90f0394333616266d9fe85824ceaf505093cbaa5",
+    "seed": 42,
+    "shots": 2,
+    "context_window": 65536,
+    "model_input_max_tokens": 65526
+  },
+  "models": {
+    "source": {
+      "id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "dtype": "bfloat16"
+    },
+    "target": {
+      "id": "mlx-community/Llama-3.3-70B-Instruct-bf16",
+      "revision": "7ced2d99aa416177f4a9b582bb1d7f6f45457e44",
+      "quantization": "bitsandbytes-nf4-double-quant"
+    }
+  },
+  "method": {
+    "name": "source-attention sparse-exact target cache",
+    "block_size": 64,
+    "selected_token_budget": 39680,
+    "selected_token_fraction": 0.25,
+    "category_selected_token_fractions": {
+      "Single-Document QA": 0.395
+    },
+    "min_selected_token_budget": 1536,
+    "raw_head": 128,
+    "raw_tail": 128,
+    "attention_layer_count": 4,
+    "attention_query_chunk_size": 16,
+    "attention_query_chunk_token_ceiling": 400000,
+    "prefill_chunk_size": 2048,
+    "block_halo": 8,
+    "selection_mode": "mean",
+    "source_logit_weight": 0.0,
+    "category_source_logit_weights": {
+      "Multi-Document QA": 0.15,
+      "Single-Document QA": 0.4
+    }
+  },
+  "evaluation": {
+    "primary": "official greedy generation up to 10 tokens with pinned HELMET parser",
+    "auxiliary": "constrained A/B/C/D first-token logits",
+    "quality_gate": "candidate accuracy divided by native accuracy is at least 0.95",
+    "confidence_gate": "paired bootstrap 95% lower bound for relative retention is at least 0.95",
+    "latency_gate": "paired median candidate/native TTFT ratio is at most 0.5",
+    "bootstrap_seed": 42,
+    "bootstrap_samples": 10000,
+    "development_protocol": "select one global source-logit weight on the official seeded 100-case subset over integer steps 0..100; maximize accuracy, then choose closest to step 40, then lower step",
+    "independent_final_protocol": "evaluate the selected weight once on the disjoint 129-case complement"
+  },
+  "implementation": {
+    "launcher_sha256": "771d05887ea196a5f82b6f5ded3ead13ce14415bf65e1a78cb7ea2631e2f50b3",
+    "helmet_module_sha256": "5f971054a5b24fbf2250ee40e0aa1be9c5a1f25ec854918be2ccf29ca58c4bc7",
+    "sequential_runner_sha256": "b5cab205f04eb527e8221fd281627ded8bc7beb4c898aa77d2938c4ace0d7137"
+  }
+}

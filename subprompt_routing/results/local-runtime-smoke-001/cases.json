@@ -1,0 +1,32 @@
+[
+  {
+    "id": "exact_recall_01",
+    "category": "exact_recall",
+    "context": "Memorize this case-sensitive access code for a later question: X7Q-19v-K2. Do not alter its capitalization.",
+    "tasks": [
+      {
+        "question": "What was the access code? Output only the code.",
+        "scorer": {
+          "type": "exact",
+          "expected": "X7Q-19v-K2",
+          "case_sensitive": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "exact_recall_02",
+    "category": "exact_recall",
+    "context": "Remember this ordered sequence exactly: amber | quartz | cedar | indigo | nickel.",
+    "tasks": [
+      {
+        "question": "Repeat the ordered sequence, including the separators. Output nothing else.",
+        "scorer": {
+          "type": "exact",
+          "expected": "amber | quartz | cedar | indigo | nickel",
+          "case_sensitive": true
+        }
+      }
+    ]
+  }
+]

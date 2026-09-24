@@ -1,0 +1,53 @@
+{
+  "args": {
+    "command": "benchmark",
+    "config": "subprompt_routing/config.json",
+    "device": "mps",
+    "output": "subprompt_routing/results/qwen-siblings-dev-001",
+    "context_file": null,
+    "question": null,
+    "arm": "native_cached",
+    "arms": "native_cached,mapped,adaptive,singleB,no_context,shuffled",
+    "suite": "ledger",
+    "cases": null,
+    "count": 6,
+    "records": 32,
+    "seed": 102,
+    "repeats": 1,
+    "limit": null,
+    "max_new_tokens": 64
+  },
+  "config": {
+    "source": {
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "target": {
+      "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+      "revision": "768f209d9ea81521153ed38c47d515654e938aea"
+    },
+    "reader": "source",
+    "worker": "target",
+    "checker": "source",
+    "transfer": "direct_approximate",
+    "reader_briefing": false,
+    "generated_checklist": false,
+    "mapper_path": null,
+    "dtype": "bfloat16",
+    "max_new_tokens": 64,
+    "reader_tokens": 32,
+    "checklist_tokens": 48,
+    "checker_tokens": 16,
+    "force_final_answer": true
+  },
+  "case_sha256": "b2c5ed18e6f513a0a19a31d977007e94b5f87506a2189b9a6863cd2700bed8af",
+  "arms": [
+    "native_cached",
+    "mapped",
+    "adaptive",
+    "singleB",
+    "no_context",
+    "shuffled"
+  ],
+  "gate": "At least 40 unique cases, quality >=80%, paired 95% quality delta lower bound >=-5pp, p50 speedup >=1.1x and p95 >=1.0x versus native_cached; no-context <=20% where measured. This is an MVP task-quality screen only."
+}

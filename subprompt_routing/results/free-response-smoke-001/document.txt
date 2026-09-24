@@ -1,0 +1,9 @@
+The following is the complete inventory ledger. Each identifier is unique.
+item-e998164b: 1320
+item-2aac70ea: 4241
+item-1adccb0f: 4729
+item-e5394260: 7406
+item-25a70552: 6417
+item-1e3ce260: 1110
+item-138b5984: 3049
+item-a7c3a1c0: 1273

@@ -1,0 +1,56 @@
+{
+  "args": {
+    "command": "benchmark",
+    "config": "subprompt_routing/config-ledger-evidence-eager.json",
+    "device": "mps",
+    "output": "subprompt_routing/results/ledger-evidence-eager-regression-001",
+    "context_file": null,
+    "question": null,
+    "arm": "native_cached",
+    "arms": "native_cached,mapped",
+    "suite": "ledger",
+    "cases": null,
+    "count": 1,
+    "records": 32,
+    "seed": 20260930,
+    "repeats": 1,
+    "limit": null,
+    "max_new_tokens": null,
+    "warmup_tokens": 16,
+    "choice_mode": false,
+    "categories": "addition"
+  },
+  "config": {
+    "source": {
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "target": {
+      "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+      "revision": "768f209d9ea81521153ed38c47d515654e938aea"
+    },
+    "reader": "source",
+    "worker": "target",
+    "checker": "source",
+    "transfer": "direct_approximate",
+    "reader_briefing": false,
+    "generated_checklist": false,
+    "mapper_path": null,
+    "dtype": "bfloat16",
+    "attention_implementation": "eager",
+    "max_new_tokens": 2048,
+    "reader_tokens": 32,
+    "checklist_tokens": 48,
+    "checker_tokens": 32,
+    "force_final_answer": false,
+    "worker_thinking": true,
+    "checker_mode": "ledger_evidence",
+    "canonical_answers": true
+  },
+  "case_sha256": "4bb298667d384d164caef56f58fb81d3a63499c6da870f1369bc68222328eac4",
+  "arms": [
+    "native_cached",
+    "mapped"
+  ],
+  "gate": "At least 40 unique cases, quality >=80%, paired 95% quality delta lower bound >=-5pp, p50 speedup >=1.1x and p95 >=1.0x versus native_cached; no-context <=20% where measured. This is an MVP task-quality screen only."
+}

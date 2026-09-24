@@ -1,0 +1,21 @@
+{
+  "id": "ledger-104-8-0000",
+  "category": "lookup",
+  "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-e998164b: 1320\nitem-2aac70ea: 4241\nitem-1adccb0f: 4729\nitem-e5394260: 7406\nitem-25a70552: 6417\nitem-1e3ce260: 1110\nitem-138b5984: 3049\nitem-a7c3a1c0: 1273",
+  "tasks": [
+    {
+      "question": "What is the value of item-1e3ce260? Return only the integer.",
+      "scorer": {
+        "type": "exact",
+        "expected": "1110"
+      }
+    },
+    {
+      "question": "What is the value of item-a7c3a1c0? Return only the integer.",
+      "scorer": {
+        "type": "exact",
+        "expected": "1273"
+      }
+    }
+  ]
+}

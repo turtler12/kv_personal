@@ -1,0 +1,21 @@
+{
+  "recorded_unix": 1790214622.7864,
+  "result": "passed",
+  "code_matches_83_test_validation": true,
+  "code_and_configs_match_v4_archive": true,
+  "pilot_coverage": "9/9",
+  "case_manifest_verified": true,
+  "prepared_inputs_unchanged": true,
+  "answers_correct": "18/18 across three arms; 6 unique task answers",
+  "checked_answers_accepted": "12/12 across native and mapped",
+  "truncations": 0,
+  "invalid_checker_references": 0,
+  "qualification": "inconclusive: only three paired cases",
+  "run_artifact_sha256": {
+    "cases.json": "016f6a8e0bd8cd7e55f35a1629bb654c62440440ad0b89b38670ea49baade298",
+    "protocol.json": "80eb666c16705349d501cafb0199df7794ea3606745ce0a226bb3c508fb06c59",
+    "metadata.json": "21bf2f73c2560e11d742103bbdce124cde94ce982b03e6ad4918ea61fa948fd8",
+    "rows.jsonl": "e2465627704938b71a7535f552b6576ef2cf15becfe52a209386920b13adf59b",
+    "report.json": "59afaeaf128eec32f20962ac00b74f9c67c215bdf78050ea7b6d00659a5aa676"
+  }
+}

@@ -1,0 +1,248 @@
+[
+  {
+    "id": "ledger-103-32-0000",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-e820f281: 8475\nitem-373dcbf9: 4520\nitem-c1fd2f60: 2278\nitem-fc826259: 2997\nitem-873b2d72: 7262\nitem-e2f74191: 8555\nitem-cda6742c: 6539\nitem-e5020483: 2944\nitem-75a9f345: 9013\nitem-87504a9f: 2347\nitem-316fa8f0: 3164\nitem-b558af9a: 4645\nitem-8602391d: 1405\nitem-4be6b68e: 1721\nitem-0a9af241: 4689\nitem-7b483435: 2756\nitem-d53236b1: 3091\nitem-2542348a: 9575\nitem-2193f471: 5811\nitem-6b8e4d2d: 4005\nitem-8347e3d4: 7708\nitem-40b12ab1: 7799\nitem-eb66ba69: 4712\nitem-199812f6: 5077\nitem-7b318d8e: 2410\nitem-eb60affa: 7047\nitem-591b1583: 4318\nitem-18c03dd3: 4580\nitem-d729a3ef: 9354\nitem-d01c42cd: 8777\nitem-a86a61a0: 5111\nitem-b3179ccc: 5609",
+    "tasks": [
+      {
+        "question": "What is the value of item-e2f74191?",
+        "scorer": {
+          "type": "exact",
+          "expected": "8555"
+        },
+        "choices": [
+          "8555",
+          "7280",
+          "7249",
+          "2561",
+          "1327",
+          "7456",
+          "5780",
+          "8820"
+        ]
+      },
+      {
+        "question": "What is the value of item-b3179ccc?",
+        "scorer": {
+          "type": "exact",
+          "expected": "5609"
+        },
+        "choices": [
+          "6320",
+          "5846",
+          "4895",
+          "1164",
+          "5609",
+          "4585",
+          "9904",
+          "4926"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-103-32-0001",
+    "category": "addition",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-c57a2874: 1461\nitem-de899f45: 8821\nitem-cfd98b8d: 8443\nitem-49471629: 6419\nitem-98dd69df: 2458\nitem-b973e659: 3382\nitem-eaf2ee2e: 1577\nitem-be68b27d: 6370\nitem-8a451feb: 5502\nitem-519a2dfb: 4800\nitem-6a07d465: 9789\nitem-4089b2b9: 2553\nitem-4454e379: 8471\nitem-8567a10b: 6070\nitem-08aa3d8f: 7498\nitem-665436b1: 3966\nitem-cf09969c: 3980\nitem-980f2246: 5384\nitem-7389a80e: 6954\nitem-54021803: 9676\nitem-cc78245b: 1533\nitem-cb649d77: 8978\nitem-cb9891b3: 6661\nitem-6b98ee9a: 3190\nitem-242c0209: 6444\nitem-22da4632: 2093\nitem-755fd9dc: 1460\nitem-c647af1a: 7291\nitem-71a0b203: 3668\nitem-e520a8e1: 7723\nitem-fa868e1a: 8024\nitem-ae60bea9: 5736",
+    "tasks": [
+      {
+        "question": "Add the values of item-c57a2874 and item-be68b27d.",
+        "scorer": {
+          "type": "exact",
+          "expected": "7831"
+        },
+        "choices": [
+          "13341",
+          "4845",
+          "16118",
+          "9546",
+          "8924",
+          "5965",
+          "7831",
+          "11928"
+        ]
+      },
+      {
+        "question": "Add the values of item-ae60bea9 and item-de899f45.",
+        "scorer": {
+          "type": "exact",
+          "expected": "14557"
+        },
+        "choices": [
+          "2577",
+          "5499",
+          "14557",
+          "5754",
+          "12497",
+          "9302",
+          "18345",
+          "19417"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-103-32-0002",
+    "category": "comparison",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-1b9f5ae0: 5872\nitem-112fd7fd: 4182\nitem-a652a884: 7738\nitem-f84f0737: 9429\nitem-5057b2e2: 8655\nitem-c379c7f1: 4792\nitem-7420c65b: 6439\nitem-d3a55fd9: 2755\nitem-b58ca635: 6828\nitem-ecdbd4c4: 5709\nitem-462cdc1c: 9421\nitem-25a7a825: 5661\nitem-709335f5: 2390\nitem-e0c42274: 8702\nitem-52d64135: 8550\nitem-e135b071: 7555\nitem-52f91233: 1857\nitem-b739b2fe: 5572\nitem-aa933d83: 8967\nitem-4659a41b: 1368\nitem-193833d8: 3202\nitem-8fa89e07: 3911\nitem-664bdf22: 9550\nitem-de92211e: 2663\nitem-1c1bc0f6: 4929\nitem-4cdabc28: 6325\nitem-ab811580: 5763\nitem-fe83e723: 6842\nitem-4c436f41: 7144\nitem-2838f28d: 6386\nitem-f70e08f9: 4244\nitem-bba84fda: 3046",
+    "tasks": [
+      {
+        "question": "Which of the listed identifiers has the largest value in the ledger?",
+        "scorer": {
+          "type": "exact",
+          "expected": "item-664bdf22"
+        },
+        "choices": [
+          "item-b739b2fe",
+          "item-112fd7fd",
+          "item-664bdf22",
+          "item-5057b2e2",
+          "item-e135b071",
+          "item-1c1bc0f6",
+          "item-c379c7f1",
+          "item-e0c42274"
+        ]
+      },
+      {
+        "question": "Which of the listed identifiers has the largest value in the ledger?",
+        "scorer": {
+          "type": "exact",
+          "expected": "item-4c436f41"
+        },
+        "choices": [
+          "item-1b9f5ae0",
+          "item-b58ca635",
+          "item-193833d8",
+          "item-4c436f41",
+          "item-ab811580",
+          "item-4cdabc28",
+          "item-de92211e",
+          "item-2838f28d"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-103-32-0003",
+    "category": "lookup",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-537f3508: 6757\nitem-ea7ae608: 7974\nitem-15850a7a: 2675\nitem-c6ec6818: 5381\nitem-2b4f4f5b: 6789\nitem-4ca6ae00: 2805\nitem-6f9b52ac: 5137\nitem-3c6ad44f: 1710\nitem-5670bc39: 1456\nitem-8989d225: 8545\nitem-2f63dc27: 9920\nitem-7233df1a: 4157\nitem-abc546d4: 6913\nitem-ca31edb7: 5650\nitem-c6458175: 1323\nitem-a6fae397: 6455\nitem-e011834d: 5287\nitem-be19cdf7: 2744\nitem-4f42635f: 7038\nitem-9a69fc18: 1119\nitem-ca75a2e2: 5416\nitem-438efa36: 6739\nitem-c0b5683c: 3549\nitem-be73bafc: 4232\nitem-b2d6f254: 8475\nitem-fb45b4c5: 5943\nitem-ffd5178f: 7722\nitem-a31fe9aa: 4478\nitem-2ba3496f: 4496\nitem-b6009c2c: 5792\nitem-47134c53: 4566\nitem-3bc4b11e: 8595",
+    "tasks": [
+      {
+        "question": "What is the value of item-3c6ad44f?",
+        "scorer": {
+          "type": "exact",
+          "expected": "1710"
+        },
+        "choices": [
+          "1362",
+          "2992",
+          "6222",
+          "4581",
+          "1785",
+          "1710",
+          "9773",
+          "2449"
+        ]
+      },
+      {
+        "question": "What is the value of item-47134c53?",
+        "scorer": {
+          "type": "exact",
+          "expected": "4566"
+        },
+        "choices": [
+          "4938",
+          "3171",
+          "7365",
+          "4272",
+          "4566",
+          "4899",
+          "1184",
+          "2322"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-103-32-0004",
+    "category": "addition",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-97d8c6e0: 3266\nitem-603782a4: 1421\nitem-c80258ad: 7327\nitem-bb5a5a1e: 1841\nitem-ab91c7ba: 7182\nitem-4e2f7fbc: 2033\nitem-05606793: 8421\nitem-d48e1f6e: 8101\nitem-55ccff58: 7047\nitem-bf24c28c: 3063\nitem-84acddbe: 8996\nitem-f18785c4: 7600\nitem-447de846: 3991\nitem-2773615c: 8233\nitem-d8fc81e5: 5502\nitem-dc6f4b1a: 4858\nitem-614264e1: 1077\nitem-b69c4d12: 5935\nitem-7d636b5f: 3398\nitem-2eb5e8d3: 2844\nitem-f59c956f: 5973\nitem-e94f9e37: 4251\nitem-86480751: 1288\nitem-809eaeaf: 2465\nitem-98843516: 9171\nitem-2d8b0f32: 5905\nitem-178b1695: 1382\nitem-35b03b70: 9288\nitem-bfd293a2: 9741\nitem-ffc1b594: 7053\nitem-67a4e58a: 1782\nitem-cd613143: 7780",
+    "tasks": [
+      {
+        "question": "Add the values of item-55ccff58 and item-d8fc81e5.",
+        "scorer": {
+          "type": "exact",
+          "expected": "12549"
+        },
+        "choices": [
+          "10467",
+          "12142",
+          "12549",
+          "2244",
+          "15997",
+          "5080",
+          "2841",
+          "6038"
+        ]
+      },
+      {
+        "question": "Add the values of item-86480751 and item-ffc1b594.",
+        "scorer": {
+          "type": "exact",
+          "expected": "8341"
+        },
+        "choices": [
+          "14009",
+          "8341",
+          "16915",
+          "8903",
+          "1954",
+          "2529",
+          "11381",
+          "6219"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledger-103-32-0005",
+    "category": "comparison",
+    "context": "The following is the complete inventory ledger. Each identifier is unique.\nitem-9477aeb0: 3024\nitem-1902e6df: 2679\nitem-5f1877bd: 7609\nitem-0c6a0ef5: 7130\nitem-a2b0f6d0: 2068\nitem-734606bb: 6728\nitem-25c5b762: 9653\nitem-d6ca399b: 2611\nitem-eec7fc95: 7163\nitem-c23f682e: 3641\nitem-40c87cda: 6583\nitem-ef7b6db5: 9302\nitem-1ef5c5e7: 6725\nitem-c7699bc4: 4067\nitem-5f7e5b5b: 9623\nitem-9e23afb8: 3902\nitem-50ef170a: 9373\nitem-9a0ab9d5: 1780\nitem-50734d52: 5197\nitem-f571fc98: 7310\nitem-0c20b057: 9333\nitem-21295b2e: 8572\nitem-89076bbb: 1726\nitem-8521fe8c: 2690\nitem-fa0e2243: 5288\nitem-8b7c9b77: 3951\nitem-f5ec5d85: 3698\nitem-03a44f76: 2027\nitem-35bdbbe9: 1460\nitem-e0015423: 1937\nitem-f6b8feb3: 9807\nitem-ae0513d1: 7927",
+    "tasks": [
+      {
+        "question": "Which of the listed identifiers has the largest value in the ledger?",
+        "scorer": {
+          "type": "exact",
+          "expected": "item-50ef170a"
+        },
+        "choices": [
+          "item-d6ca399b",
+          "item-03a44f76",
+          "item-9a0ab9d5",
+          "item-50ef170a",
+          "item-f5ec5d85",
+          "item-5f1877bd",
+          "item-eec7fc95",
+          "item-fa0e2243"
+        ]
+      },
+      {
+        "question": "Which of the listed identifiers has the largest value in the ledger?",
+        "scorer": {
+          "type": "exact",
+          "expected": "item-5f7e5b5b"
+        },
+        "choices": [
+          "item-ae0513d1",
+          "item-d6ca399b",
+          "item-c7699bc4",
+          "item-50734d52",
+          "item-03a44f76",
+          "item-ef7b6db5",
+          "item-8521fe8c",
+          "item-5f7e5b5b"
+        ]
+      }
+    ]
+  }
+]

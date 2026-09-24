@@ -1,0 +1,16 @@
+VALIDATE arm=s02 step=20
+COMPLETE validation arm=s02 step=20
+VALIDATE arm=s02 step=40
+COMPLETE validation arm=s02 step=40
+VALIDATE arm=s02 step=60
+COMPLETE validation arm=s02 step=60
+VALIDATE arm=s02 step=80
+COMPLETE validation arm=s02 step=80
+VALIDATE arm=s09 step=20
+COMPLETE validation arm=s09 step=20
+VALIDATE arm=s09 step=40
+COMPLETE validation arm=s09 step=40
+VALIDATE arm=s09 step=60
+COMPLETE validation arm=s09 step=60
+VALIDATE arm=s09 step=80
+COMPLETE validation arm=s09 step=80
