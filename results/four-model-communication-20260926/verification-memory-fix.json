@@ -1,0 +1,54 @@
+{
+  "schema": "four-model-mesh-verification/v1",
+  "recorded_at_utc": "2026-09-26T10:39:18Z",
+  "scope": {
+    "mesh_modules": 13,
+    "mesh_test_files": 13,
+    "code_glob": "research/router/research/real_kv_transfer/mesh_*.py",
+    "test_glob": "research/tests/real_kv_transfer/test_mesh_*.py"
+  },
+  "overall_result": "passed",
+  "checks": [
+    {
+      "name": "full_mesh_pytest",
+      "command": "/usr/bin/time -p research/kv-transfer/.venv/bin/pytest -q research/tests/real_kv_transfer/test_mesh_*.py",
+      "exit_code": 0,
+      "result": "170 passed in 103.52s (0:01:43)",
+      "timing_seconds": {
+        "real": 104.48,
+        "user": 98.30,
+        "sys": 1.71
+      }
+    },
+    {
+      "name": "ruff",
+      "command": "/usr/bin/time -p ruff check research/router/research/real_kv_transfer/mesh_*.py research/tests/real_kv_transfer/test_mesh_*.py",
+      "exit_code": 0,
+      "result": "All checks passed!",
+      "timing_seconds": {
+        "real": 0.05,
+        "user": 0.01,
+        "sys": 0.05
+      }
+    },
+    {
+      "name": "pyright",
+      "command": "/usr/bin/time -p research/kv-transfer/.venv/bin/pyright --pythonpath research/kv-transfer/.venv/bin/python research/router/research/real_kv_transfer/mesh_*.py research/tests/real_kv_transfer/test_mesh_*.py",
+      "exit_code": 0,
+      "result": "0 errors, 0 warnings, 0 informations",
+      "timing_seconds": {
+        "real": 8.64,
+        "user": 15.87,
+        "sys": 0.70
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "command": "/usr/bin/time -p research/kv-transfer/.venv/bin/pyright research/router/research/real_kv_transfer/mesh_*.py research/tests/real_kv_transfer/test_mesh_*.py",
+      "exit_code": 1,
+      "result": "8 reportMissingImports errors for transformers when the repository-root invocation did not specify the project interpreter",
+      "resolution": "Reran with --pythonpath research/kv-transfer/.venv/bin/python; the authoritative check passed with zero diagnostics."
+    }
+  ]
+}

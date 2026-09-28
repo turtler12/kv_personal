@@ -1,0 +1,131 @@
+{
+  "quality_certified": false,
+  "scope": "development screen only",
+  "run_complete": true,
+  "hypothesis_sha256": "32a7d6a6a62df50d18e8381bd947b94f509834afe01a30c9b2678b4d87c0e199",
+  "evaluator_sha256": "965aecf67e78efae6ccd0815da632956ed3c1c9156697d6c36d7dec2effffe9c",
+  "thresholds": {
+    "native_regressions_maximum": 55,
+    "mean_nll_delta_maximum": 0.8801303745945915,
+    "natural_documents_improved_minimum": 192
+  },
+  "evaluations": [
+    {
+      "step": 0,
+      "quality_certified": false,
+      "mapped_correct": 11,
+      "native_correct": 122,
+      "native_regressions": 111,
+      "mean_nll_delta": 1.2573291065637022,
+      "natural_documents_improved": 0,
+      "conditions": {
+        "native_regressions": false,
+        "natural_mean_nll": false,
+        "natural_documents_improved": false
+      },
+      "joint_development_screen_passed": false,
+      "exact_mapped_response_histogram": {
+        "lilac": 8,
+        "olive": 120
+      },
+      "mapped_forward_calls": 648,
+      "mapped_prefix_tokens_forwarded": 0,
+      "checkpoint_sha256": "e4444c58262bc43517731b7f28fecfc1688d4a2e36e9ed2ac0e47a837af7e432",
+      "rows_sha256": "e5acf4034aa9a11224d525795e9a7bed89b20d55dd2ee8cf3d0f3f8cdc82903b"
+    },
+    {
+      "step": 1536,
+      "quality_certified": false,
+      "mapped_correct": 21,
+      "native_correct": 122,
+      "native_regressions": 103,
+      "mean_nll_delta": 0.5794567924458534,
+      "natural_documents_improved": 250,
+      "conditions": {
+        "native_regressions": false,
+        "natural_mean_nll": true,
+        "natural_documents_improved": true
+      },
+      "joint_development_screen_passed": false,
+      "exact_mapped_response_histogram": {
+        "peach": 32,
+        "azure": 93,
+        "umber": 3
+      },
+      "mapped_forward_calls": 547,
+      "mapped_prefix_tokens_forwarded": 0,
+      "checkpoint_sha256": "5444012b28353bb4917ae6278d92a7e34e38b934e0deffd3f4c041adb03063e7",
+      "rows_sha256": "1d97e8d450b067d79c2e0190b6dececd79d8037369c99356a0ab2918d498d497"
+    },
+    {
+      "step": 3072,
+      "quality_certified": false,
+      "mapped_correct": 12,
+      "native_correct": 122,
+      "native_regressions": 110,
+      "mean_nll_delta": 0.5268677223939449,
+      "natural_documents_improved": 255,
+      "conditions": {
+        "native_regressions": false,
+        "natural_mean_nll": true,
+        "natural_documents_improved": true
+      },
+      "joint_development_screen_passed": false,
+      "exact_mapped_response_histogram": {
+        "olive": 128
+      },
+      "mapped_forward_calls": 640,
+      "mapped_prefix_tokens_forwarded": 0,
+      "checkpoint_sha256": "e53e2eed4d1175b8ba91c23990851e70e0b9d5b6bec3b08ca5dd1db5b1a5b69c",
+      "rows_sha256": "08b9bfde42f9e11baa91faa9aa40e15435e4901c902d34d0b6cd433e2ecf0b4a"
+    },
+    {
+      "step": 4608,
+      "quality_certified": false,
+      "mapped_correct": 24,
+      "native_correct": 122,
+      "native_regressions": 99,
+      "mean_nll_delta": 0.6350681765470654,
+      "natural_documents_improved": 237,
+      "conditions": {
+        "native_regressions": false,
+        "natural_mean_nll": true,
+        "natural_documents_improved": true
+      },
+      "joint_development_screen_passed": false,
+      "exact_mapped_response_histogram": {
+        "azure": 128
+      },
+      "mapped_forward_calls": 512,
+      "mapped_prefix_tokens_forwarded": 0,
+      "checkpoint_sha256": "b44799c43d52f3e005057c46d05b12024b488abdd41499105f399450bd122c1d",
+      "rows_sha256": "3b722968344375d78c1c89050f0ef531dacea3beda6b4cabbdba9cf9ded196b9"
+    },
+    {
+      "step": 6144,
+      "quality_certified": false,
+      "mapped_correct": 9,
+      "native_correct": 122,
+      "native_regressions": 114,
+      "mean_nll_delta": 0.5419300876092166,
+      "natural_documents_improved": 255,
+      "conditions": {
+        "native_regressions": false,
+        "natural_mean_nll": true,
+        "natural_documents_improved": true
+      },
+      "joint_development_screen_passed": false,
+      "exact_mapped_response_histogram": {
+        "ivory": 94,
+        "peach": 34
+      },
+      "mapped_forward_calls": 640,
+      "mapped_prefix_tokens_forwarded": 0,
+      "checkpoint_sha256": "a8bd4bf5ee577bb87974c8ede6d4bb59bae48d40376d8d94c437f051581bf165",
+      "rows_sha256": "f9b6be2c54ee218aeb71d111b8ddb12638d700c5e0c80083552d0d16fb2b52ea"
+    }
+  ],
+  "selected_step_from_completed_evaluations": 4608,
+  "selected_joint_development_screen_passed": false,
+  "decision": "inspect diagnostic evidence for next bounded hypothesis"
+}

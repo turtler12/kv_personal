@@ -1,0 +1,24 @@
+{
+  "quality_certified": false,
+  "scientific_hypothesis_unchanged": "iteration-scale-v1-hypothesis.json",
+  "stopped_run": "mps-qwen-phi-train-scale-v1",
+  "reason": "active swapping after 9 updates, about 0.9 GB swap-in and swap-out in 3 seconds",
+  "changes": [
+    "MPS per-process allocator ceiling: 0.75 of recommended maximum",
+    "release unused MPS buffers after every training step",
+    "per-step timing and allocator telemetry",
+    "stream normalized MSE over layers with equivalent predicted gradients; drop stale loaded checkpoint payload"
+  ],
+  "diagnostic": "second20-step longest-prefix memory stress probe after first hit cap at step5",
+  "restart_rule": "same frozen train/dev, warmstart, seed, losses, schedule and quality gates if stress probe is healthy",
+  "unit_evidence": {
+    "campaign_tests": 19,
+    "value_gradient_equivalence": [
+      "float32",
+      "float64"
+    ],
+    "gradcheck": true,
+    "ruff": "passed",
+    "pyright": "0 errors"
+  }
+}

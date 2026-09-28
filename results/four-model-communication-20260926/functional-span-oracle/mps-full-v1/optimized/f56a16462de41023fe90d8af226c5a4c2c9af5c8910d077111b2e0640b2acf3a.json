@@ -1,0 +1,3051 @@
+{
+  "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+  "arm": "oracle_functional_full_cache",
+  "path": "f56a16462de41023fe90d8af226c5a4c2c9af5c8910d077111b2e0640b2acf3a.pt",
+  "file_sha256": "7f2771af880d975d06d5a0f705212120f70e5917eacc3dc1f226c87374b7f749",
+  "content_sha256": "d6067a287f53e3889b7c7f297015753bf5a2d46ac6567d505e7b7ac30f543a1e",
+  "oracle_target_prefill_used": true,
+  "quality_certified": false,
+  "checkpoint_promotion_allowed": false,
+  "mapped_reconstruction_max_abs": 4.100799560546875e-05,
+  "mapped_reconstruction_relative_error": 8.533565392099263e-07,
+  "full_vs_span_initial_max_abs": 1.9073486328125e-06,
+  "full_vs_span_initial_relative_error": 7.818067082610014e-09,
+  "steps": 64,
+  "optimizer": "Adam",
+  "learning_rate": 0.01,
+  "gradient_clip_norm": 1.0,
+  "telemetry": [
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 1,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.6322209239006042,
+      "gradient_norm_before_clip": 0.0288893673568964,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8144230912,
+        "driver_allocated_bytes": 9698459648
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.2521677499753423
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 2,
+      "probe_index": 0,
+      "probe_id": "lookup-1",
+      "loss": 1.0161042213439941,
+      "gradient_norm_before_clip": 0.03615138307213783,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.21009612502530217
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 3,
+      "probe_index": 1,
+      "probe_id": "lookup-2",
+      "loss": 0.685877799987793,
+      "gradient_norm_before_clip": 0.027027998119592667,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.21660437498940155
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 4,
+      "probe_index": 2,
+      "probe_id": "lookup-3",
+      "loss": 0.8037225604057312,
+      "gradient_norm_before_clip": 0.06119595840573311,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.2652688329690136
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 5,
+      "probe_index": 3,
+      "probe_id": "lookup-4",
+      "loss": 0.907050371170044,
+      "gradient_norm_before_clip": 0.03176704794168472,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.5851701249484904
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 6,
+      "probe_index": 4,
+      "probe_id": "lookup-5",
+      "loss": 0.5663912892341614,
+      "gradient_norm_before_clip": 0.030376091599464417,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.3347995420335792
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 7,
+      "probe_index": 5,
+      "probe_id": "lookup-6",
+      "loss": 1.1268366575241089,
+      "gradient_norm_before_clip": 0.038842134177684784,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.2923952920245938
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 8,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.45643386244773865,
+      "gradient_norm_before_clip": 0.018809646368026733,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.3504319590283558
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 9,
+      "probe_index": 0,
+      "probe_id": "lookup-1",
+      "loss": 0.838071346282959,
+      "gradient_norm_before_clip": 0.032090041786432266,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.4282278749742545
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 10,
+      "probe_index": 1,
+      "probe_id": "lookup-2",
+      "loss": 0.5718856453895569,
+      "gradient_norm_before_clip": 0.021774346008896828,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.3575804170104675
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 11,
+      "probe_index": 2,
+      "probe_id": "lookup-3",
+      "loss": 0.6989641785621643,
+      "gradient_norm_before_clip": 0.07409091293811798,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.33304441696964204
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 12,
+      "probe_index": 3,
+      "probe_id": "lookup-4",
+      "loss": 0.8409553170204163,
+      "gradient_norm_before_clip": 0.03489618003368378,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "step_seconds": 0.36408449994632974
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 13,
+      "probe_index": 4,
+      "probe_id": "lookup-5",
+      "loss": 0.5624754428863525,
+      "gradient_norm_before_clip": 0.03231431543827057,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9807511552
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.36617933301022276
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 14,
+      "probe_index": 5,
+      "probe_id": "lookup-6",
+      "loss": 1.0125967264175415,
+      "gradient_norm_before_clip": 0.036931101232767105,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.35645645804470405
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 15,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.44374072551727295,
+      "gradient_norm_before_clip": 0.01659666933119297,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3461922500282526
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 16,
+      "probe_index": 0,
+      "probe_id": "lookup-1",
+      "loss": 0.7820127606391907,
+      "gradient_norm_before_clip": 0.032034311443567276,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3653895410243422
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 17,
+      "probe_index": 1,
+      "probe_id": "lookup-2",
+      "loss": 0.5413243174552917,
+      "gradient_norm_before_clip": 0.019046636298298836,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3614336249884218
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 18,
+      "probe_index": 2,
+      "probe_id": "lookup-3",
+      "loss": 0.6485223770141602,
+      "gradient_norm_before_clip": 0.05931226164102554,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.36896925000473857
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 19,
+      "probe_index": 3,
+      "probe_id": "lookup-4",
+      "loss": 0.8162705302238464,
+      "gradient_norm_before_clip": 0.029734069481492043,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.34685837500728667
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 20,
+      "probe_index": 4,
+      "probe_id": "lookup-5",
+      "loss": 0.5882410407066345,
+      "gradient_norm_before_clip": 0.030870147049427032,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.36097312497440726
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 21,
+      "probe_index": 5,
+      "probe_id": "lookup-6",
+      "loss": 0.9153804183006287,
+      "gradient_norm_before_clip": 0.03509312495589256,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.36748841602820903
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 22,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.4491884112358093,
+      "gradient_norm_before_clip": 0.016758721321821213,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3501301250071265
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 23,
+      "probe_index": 0,
+      "probe_id": "lookup-1",
+      "loss": 0.7523655891418457,
+      "gradient_norm_before_clip": 0.0302949957549572,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3556384590337984
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 24,
+      "probe_index": 1,
+      "probe_id": "lookup-2",
+      "loss": 0.5240929126739502,
+      "gradient_norm_before_clip": 0.018983889371156693,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3648267090320587
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 25,
+      "probe_index": 2,
+      "probe_id": "lookup-3",
+      "loss": 0.6168423295021057,
+      "gradient_norm_before_clip": 0.057866405695676804,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3630185420042835
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 26,
+      "probe_index": 3,
+      "probe_id": "lookup-4",
+      "loss": 0.7925114631652832,
+      "gradient_norm_before_clip": 0.030337706208229065,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3620710839750245
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 27,
+      "probe_index": 4,
+      "probe_id": "lookup-5",
+      "loss": 0.6063045859336853,
+      "gradient_norm_before_clip": 0.03299614042043686,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.339115250040777
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 28,
+      "probe_index": 5,
+      "probe_id": "lookup-6",
+      "loss": 0.8228297233581543,
+      "gradient_norm_before_clip": 0.033045683056116104,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3759842080180533
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 29,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.45791006088256836,
+      "gradient_norm_before_clip": 0.017636319622397423,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.406529291998595
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 30,
+      "probe_index": 0,
+      "probe_id": "lookup-1",
+      "loss": 0.7191343307495117,
+      "gradient_norm_before_clip": 0.032240524888038635,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.371934249997139
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 31,
+      "probe_index": 1,
+      "probe_id": "lookup-2",
+      "loss": 0.5194263458251953,
+      "gradient_norm_before_clip": 0.019364846870303154,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3455025829607621
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 32,
+      "probe_index": 2,
+      "probe_id": "lookup-3",
+      "loss": 0.6003147959709167,
+      "gradient_norm_before_clip": 0.06142742931842804,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3575479579740204
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 33,
+      "probe_index": 3,
+      "probe_id": "lookup-4",
+      "loss": 0.7603731155395508,
+      "gradient_norm_before_clip": 0.03163662925362587,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.34871516696875915
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 34,
+      "probe_index": 4,
+      "probe_id": "lookup-5",
+      "loss": 0.609747588634491,
+      "gradient_norm_before_clip": 0.03349601477384567,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3570977500057779
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 35,
+      "probe_index": 5,
+      "probe_id": "lookup-6",
+      "loss": 0.7429416179656982,
+      "gradient_norm_before_clip": 0.03266975283622742,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.36900345800677314
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 36,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.4683532118797302,
+      "gradient_norm_before_clip": 0.01893628016114235,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3582172089954838
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 37,
+      "probe_index": 0,
+      "probe_id": "lookup-1",
+      "loss": 0.700263261795044,
+      "gradient_norm_before_clip": 0.03211013600230217,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.34706608299165964
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 38,
+      "probe_index": 1,
+      "probe_id": "lookup-2",
+      "loss": 0.5115929841995239,
+      "gradient_norm_before_clip": 0.02066824398934841,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3760844999924302
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 39,
+      "probe_index": 2,
+      "probe_id": "lookup-3",
+      "loss": 0.5696011781692505,
+      "gradient_norm_before_clip": 0.05480184033513069,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.39958233397919685
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 40,
+      "probe_index": 3,
+      "probe_id": "lookup-4",
+      "loss": 0.732516348361969,
+      "gradient_norm_before_clip": 0.031487371772527695,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.368601625028532
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 41,
+      "probe_index": 4,
+      "probe_id": "lookup-5",
+      "loss": 0.614289402961731,
+      "gradient_norm_before_clip": 0.033988989889621735,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.36251258302945644
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 42,
+      "probe_index": 5,
+      "probe_id": "lookup-6",
+      "loss": 0.6655701398849487,
+      "gradient_norm_before_clip": 0.03307925537228584,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3547772919991985
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 43,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.4851909875869751,
+      "gradient_norm_before_clip": 0.02065565064549446,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3896618749713525
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 44,
+      "probe_index": 0,
+      "probe_id": "lookup-1",
+      "loss": 0.6752490997314453,
+      "gradient_norm_before_clip": 0.03244095668196678,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.35884150001220405
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 45,
+      "probe_index": 1,
+      "probe_id": "lookup-2",
+      "loss": 0.49717578291893005,
+      "gradient_norm_before_clip": 0.0200131144374609,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.38009441702160984
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 46,
+      "probe_index": 2,
+      "probe_id": "lookup-3",
+      "loss": 0.5381923913955688,
+      "gradient_norm_before_clip": 0.05925257131457329,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3760537499911152
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 47,
+      "probe_index": 3,
+      "probe_id": "lookup-4",
+      "loss": 0.7062243819236755,
+      "gradient_norm_before_clip": 0.03320663794875145,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3455721669597551
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 48,
+      "probe_index": 4,
+      "probe_id": "lookup-5",
+      "loss": 0.6124703288078308,
+      "gradient_norm_before_clip": 0.03588981181383133,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3644422910292633
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 49,
+      "probe_index": 5,
+      "probe_id": "lookup-6",
+      "loss": 0.5825453996658325,
+      "gradient_norm_before_clip": 0.031677450984716415,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.40982270799577236
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 50,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.4934062361717224,
+      "gradient_norm_before_clip": 0.022379959002137184,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3947364170453511
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 51,
+      "probe_index": 0,
+      "probe_id": "lookup-1",
+      "loss": 0.6539308428764343,
+      "gradient_norm_before_clip": 0.033541981130838394,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.392880207975395
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 52,
+      "probe_index": 1,
+      "probe_id": "lookup-2",
+      "loss": 0.4870266914367676,
+      "gradient_norm_before_clip": 0.023673303425312042,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.43287987500661984
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 53,
+      "probe_index": 2,
+      "probe_id": "lookup-3",
+      "loss": 0.5015375018119812,
+      "gradient_norm_before_clip": 0.054997462779283524,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.36823500000173226
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 54,
+      "probe_index": 3,
+      "probe_id": "lookup-4",
+      "loss": 0.6800525784492493,
+      "gradient_norm_before_clip": 0.03348761051893234,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3502739579998888
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 55,
+      "probe_index": 4,
+      "probe_id": "lookup-5",
+      "loss": 0.5995361804962158,
+      "gradient_norm_before_clip": 0.03696722164750099,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.47455283295130357
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 56,
+      "probe_index": 5,
+      "probe_id": "lookup-6",
+      "loss": 0.5043597221374512,
+      "gradient_norm_before_clip": 0.03135262802243233,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.4494896670221351
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 57,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.5011664628982544,
+      "gradient_norm_before_clip": 0.024436507374048233,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3425285000121221
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 58,
+      "probe_index": 0,
+      "probe_id": "lookup-1",
+      "loss": 0.6335851550102234,
+      "gradient_norm_before_clip": 0.03646726533770561,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3738955840235576
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 59,
+      "probe_index": 1,
+      "probe_id": "lookup-2",
+      "loss": 0.4862857162952423,
+      "gradient_norm_before_clip": 0.021770501509308815,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3762273750035092
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 60,
+      "probe_index": 2,
+      "probe_id": "lookup-3",
+      "loss": 0.48021915555000305,
+      "gradient_norm_before_clip": 0.05533268302679062,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.46058095805346966
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 61,
+      "probe_index": 3,
+      "probe_id": "lookup-4",
+      "loss": 0.6523728966712952,
+      "gradient_norm_before_clip": 0.03452051058411598,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3959032919956371
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 62,
+      "probe_index": 4,
+      "probe_id": "lookup-5",
+      "loss": 0.5799999833106995,
+      "gradient_norm_before_clip": 0.03832288086414337,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.32634779100771993
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 63,
+      "probe_index": 5,
+      "probe_id": "lookup-6",
+      "loss": 0.4155920743942261,
+      "gradient_norm_before_clip": 0.031155496835708618,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3760682920110412
+    },
+    {
+      "schema": "mesh-functional-training-step/v1",
+      "oracle_target_prefill_used": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+      "arm": "oracle_functional_full_cache",
+      "step": 64,
+      "probe_index": 6,
+      "probe_id": "lookup-7",
+      "loss": 0.5084055066108704,
+      "gradient_norm_before_clip": 0.025416238233447075,
+      "trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "allocator_before_step": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "allocator_after_cleanup": {
+        "current_allocated_bytes": 8361286400,
+        "driver_allocated_bytes": 9794928640
+      },
+      "step_seconds": 0.3621101659955457
+    }
+  ],
+  "probes": [
+    {
+      "probe_id": "lookup-1",
+      "probe_kind": "alternate_record",
+      "probe_text": "<|user|>\nWhat value is assigned to KDA1C48C100? Reply with only the single lowercase value, without explanation.<|end|>\n<|assistant|>\n",
+      "suffix_ids": [
+        32010,
+        1724,
+        995,
+        338,
+        9859,
+        304,
+        476,
+        7698,
+        29896,
+        29907,
+        29946,
+        29947,
+        29907,
+        29896,
+        29900,
+        29900,
+        29973,
+        10088,
+        368,
+        411,
+        871,
+        278,
+        2323,
+        5224,
+        4878,
+        995,
+        29892,
+        1728,
+        8252,
+        29889,
+        32007,
+        32001
+      ],
+      "suffix_ids_sha256": "9385324842d54d59788d66db49fa7f47c511e268692a89970feb71a6a080ac60",
+      "expected_answer": "amber",
+      "generated_ids": [
+        626,
+        495,
+        32007
+      ],
+      "generated_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "teacher_logits_sha256": "9bfdc834c783eb0b434eff14a92eea3a8954f05e3cc271b4a192acd9248aca7e",
+      "generation_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 32,
+          "input_ids_sha256": "bb7000fe6d3e898ef113602c6f2e3f6d43a51120f04327f07476ab5caaff9fb5",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "0a0c6d722f4adea25ceaa36150df6443b467070fa5f2d17c0ddd090d52e33aac",
+          "cache_present": true,
+          "cache_seq_length": 170,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "3bf2502a77f6a2238e226fe76a230816299af3c084e881dab1d23cd871127f23",
+          "cache_present": true,
+          "cache_seq_length": 171,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "teacher_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "9f3be81d227b49396c171db4fc8d156737568c72c067471424ce9b888b7898c2",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "native_response": "amber",
+      "native_correct": true
+    },
+    {
+      "probe_id": "lookup-2",
+      "probe_kind": "alternate_record",
+      "probe_text": "<|user|>\nWhat value is assigned to KD261D9C201? Reply with only the single lowercase value, without explanation.<|end|>\n<|assistant|>\n",
+      "suffix_ids": [
+        32010,
+        1724,
+        995,
+        338,
+        9859,
+        304,
+        476,
+        29928,
+        29906,
+        29953,
+        29896,
+        29928,
+        29929,
+        29907,
+        29906,
+        29900,
+        29896,
+        29973,
+        10088,
+        368,
+        411,
+        871,
+        278,
+        2323,
+        5224,
+        4878,
+        995,
+        29892,
+        1728,
+        8252,
+        29889,
+        32007,
+        32001
+      ],
+      "suffix_ids_sha256": "044b1090a8a75dc559adb8c2d620001055b6319f705c4fd4bc1a81dbea47c3bb",
+      "expected_answer": "olive",
+      "generated_ids": [
+        288,
+        9258,
+        32007
+      ],
+      "generated_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "teacher_logits_sha256": "580dfc182519b92b175a278d92020dce262dd594feb85e86a37a1bf06395fcef",
+      "generation_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "940b4ae522d879c925f49db6817afc095956fb93ba282185e6413232cf40efe6",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "ba8be0c6869fd310bd0de21965956d78b3eff57926f14a1eeb40e7f5e924da67",
+          "cache_present": true,
+          "cache_seq_length": 171,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "f98034b20ba4100ff33f3fd81e230928d0b808f7ff52535bb38be0ef790d3f31",
+          "cache_present": true,
+          "cache_seq_length": 172,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "teacher_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "5fb74214b4f03bc14912d00ea17d5920a049d57bd81f36339fb494bec3b57f7c",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "native_response": "olive",
+      "native_correct": true
+    },
+    {
+      "probe_id": "lookup-3",
+      "probe_kind": "alternate_record",
+      "probe_text": "<|user|>\nWhat value is assigned to K4DA0ED7302? Reply with only the single lowercase value, without explanation.<|end|>\n<|assistant|>\n",
+      "suffix_ids": [
+        32010,
+        1724,
+        995,
+        338,
+        9859,
+        304,
+        476,
+        29946,
+        7698,
+        29900,
+        3352,
+        29955,
+        29941,
+        29900,
+        29906,
+        29973,
+        10088,
+        368,
+        411,
+        871,
+        278,
+        2323,
+        5224,
+        4878,
+        995,
+        29892,
+        1728,
+        8252,
+        29889,
+        32007,
+        32001
+      ],
+      "suffix_ids_sha256": "e2f13b95df29c7c6238e450a17cfe8c876228c0b358a1a9ac943ac94099f7f14",
+      "expected_answer": "ivory",
+      "generated_ids": [
+        20444,
+        706,
+        32007
+      ],
+      "generated_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "teacher_logits_sha256": "d3b822cfb2453c55c6172f69df94022c97bfe24cb1b87201e249457f318e4c9c",
+      "generation_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 31,
+          "input_ids_sha256": "7eea4a78ce79bbe9d4b4e182912dc5403250a59e51173cb63824bd81662b345a",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "aec28326dfa0a921a1504e40adbb2824bc30b26572cddb867e28954b500d523c",
+          "cache_present": true,
+          "cache_seq_length": 169,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "a735abbd4843d634f006175aecf494c957173d44d3d01946dff7236eacbdae11",
+          "cache_present": true,
+          "cache_seq_length": 170,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "teacher_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "9bcc4a0e5447bed3ae378fffa8b285b7c3782723cc66e12fbc5459a07b733a77",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "native_response": "ivory",
+      "native_correct": true
+    },
+    {
+      "probe_id": "lookup-4",
+      "probe_kind": "alternate_record",
+      "probe_text": "<|user|>\nWhat value is assigned to K74BCAD7403? Reply with only the single lowercase value, without explanation.<|end|>\n<|assistant|>\n",
+      "suffix_ids": [
+        32010,
+        1724,
+        995,
+        338,
+        9859,
+        304,
+        476,
+        29955,
+        29946,
+        5371,
+        3035,
+        29955,
+        29946,
+        29900,
+        29941,
+        29973,
+        10088,
+        368,
+        411,
+        871,
+        278,
+        2323,
+        5224,
+        4878,
+        995,
+        29892,
+        1728,
+        8252,
+        29889,
+        32007,
+        32001
+      ],
+      "suffix_ids_sha256": "aa1e121308bd321822c02b220cb5b530c06027fd30f29e887f4d1821af29ea25",
+      "expected_answer": "coral",
+      "generated_ids": [
+        1034,
+        284,
+        32007
+      ],
+      "generated_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "teacher_logits_sha256": "302f4c39316f62d0d8d494128a4bf202d4fa86f9e4a33968ae394525f1690550",
+      "generation_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 31,
+          "input_ids_sha256": "dea0265cd6559de1adad80ba7e692ac2f033ab4045a8cbc4da3755353f7ad4f8",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "adae5550ca91964b0664b7a95acca9f73cf220e9049440bad5c22c0b1b1300b9",
+          "cache_present": true,
+          "cache_seq_length": 169,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "13a9e0d3bf80981dfeb8aa0dbf59b8cde754fb0f091d6f1a1e93193b5fab45e4",
+          "cache_present": true,
+          "cache_seq_length": 170,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "teacher_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "3108b6f23bf7e3f01f743dda7843dfa2a081aca46066da62292f6b095dc7ac01",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "native_response": "coral",
+      "native_correct": true
+    },
+    {
+      "probe_id": "lookup-5",
+      "probe_kind": "alternate_record",
+      "probe_text": "<|user|>\nWhat value is assigned to KE09EB9FB04? Reply with only the single lowercase value, without explanation.<|end|>\n<|assistant|>\n",
+      "suffix_ids": [
+        32010,
+        1724,
+        995,
+        338,
+        9859,
+        304,
+        476,
+        29923,
+        29900,
+        29929,
+        25752,
+        29929,
+        18426,
+        29900,
+        29946,
+        29973,
+        10088,
+        368,
+        411,
+        871,
+        278,
+        2323,
+        5224,
+        4878,
+        995,
+        29892,
+        1728,
+        8252,
+        29889,
+        32007,
+        32001
+      ],
+      "suffix_ids_sha256": "527df656f516897f7cb98d0089a8f77f471b281d39beb2d6b63a258bbd6c4fec",
+      "expected_answer": "peach",
+      "generated_ids": [
+        1236,
+        496,
+        32007
+      ],
+      "generated_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "teacher_logits_sha256": "69cda0576acd889844dc3ac3d37ae1aecd878ce5fc41ef6935eb1f2b7cd299fe",
+      "generation_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 31,
+          "input_ids_sha256": "d07daf5e599a9f1e378877e7bf046dc5a2dd2774a50e5b28b1edb6e47a7646c9",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "9fd613ee26dd0241b383549a9b53e2b660d5178b63f11b921c3915185190114b",
+          "cache_present": true,
+          "cache_seq_length": 169,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "3e696fa242325f578b181fb3c09628571c7b90bafd653bc9f37cce8020f8fe85",
+          "cache_present": true,
+          "cache_seq_length": 170,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "teacher_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "fd837a983acfa33cebe9a836bba29721dac4be115018a186c137e881fdd90cfe",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "native_response": "peach",
+      "native_correct": true
+    },
+    {
+      "probe_id": "lookup-6",
+      "probe_kind": "alternate_record",
+      "probe_text": "<|user|>\nWhat value is assigned to KA59513F505? Reply with only the single lowercase value, without explanation.<|end|>\n<|assistant|>\n",
+      "suffix_ids": [
+        32010,
+        1724,
+        995,
+        338,
+        9859,
+        304,
+        476,
+        29909,
+        29945,
+        29929,
+        29945,
+        29896,
+        29941,
+        29943,
+        29945,
+        29900,
+        29945,
+        29973,
+        10088,
+        368,
+        411,
+        871,
+        278,
+        2323,
+        5224,
+        4878,
+        995,
+        29892,
+        1728,
+        8252,
+        29889,
+        32007,
+        32001
+      ],
+      "suffix_ids_sha256": "ce03dcef753fda67973d9ddab11b2cf3ef97feae76e640f2d7934fc5d13e4204",
+      "expected_answer": "umber",
+      "generated_ids": [
+        1922,
+        495,
+        32007
+      ],
+      "generated_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "teacher_logits_sha256": "3dafd66b3f9976a77851347c3fa194959d0f56b1861497c0c571bb5c24cc3b6d",
+      "generation_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 33,
+          "input_ids_sha256": "20ef93dbf36e99d2031c14d0bbb74030f023c287a90aa5b37df712de45c5a95e",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "f5f8051c71a20b8e9f07a708932866172a15aa077a275717d63540969af944ce",
+          "cache_present": true,
+          "cache_seq_length": 171,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "3bf2502a77f6a2238e226fe76a230816299af3c084e881dab1d23cd871127f23",
+          "cache_present": true,
+          "cache_seq_length": 172,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "teacher_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 35,
+          "input_ids_sha256": "ae5061d67c12562e2a3d1f0e73ac37c4210ffd19da7753d2b44167c4869c3ef1",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "native_response": "umber",
+      "native_correct": true
+    },
+    {
+      "probe_id": "lookup-7",
+      "probe_kind": "alternate_record",
+      "probe_text": "<|user|>\nWhat value is assigned to KD9E6ABC206? Reply with only the single lowercase value, without explanation.<|end|>\n<|assistant|>\n",
+      "suffix_ids": [
+        32010,
+        1724,
+        995,
+        338,
+        9859,
+        304,
+        476,
+        29928,
+        29929,
+        29923,
+        29953,
+        19658,
+        29906,
+        29900,
+        29953,
+        29973,
+        10088,
+        368,
+        411,
+        871,
+        278,
+        2323,
+        5224,
+        4878,
+        995,
+        29892,
+        1728,
+        8252,
+        29889,
+        32007,
+        32001
+      ],
+      "suffix_ids_sha256": "f898d4031667fd72c3a3b108290ef3147e8956170e99358d04c71c14ea5128d4",
+      "expected_answer": "lilac",
+      "generated_ids": [
+        301,
+        309,
+        562,
+        32007
+      ],
+      "generated_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "teacher_logits_sha256": "9117e9302fbd13c22daa00e60ef479797b488a834dc7c16c3f46d389f1be8c89",
+      "generation_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 31,
+          "input_ids_sha256": "4095fa92fdf85e4481f43e085d610c575f3ed5ffba17721beb2f6a674caf9523",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "730553361715b3e8c3ae5a4d5469f7df932352a75fe34b8bd425a0497c75bcc7",
+          "cache_present": true,
+          "cache_seq_length": 169,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "6f4e17c15e2b970e5e9ef9536fef9385699baeb8132142fb2ba8740cad885778",
+          "cache_present": true,
+          "cache_seq_length": 170,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        },
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 1,
+          "input_ids_sha256": "d4518d8a5ba53c92c844276ec2a2c77f2aaeeb4ae97c8eb0467cf906f2d0e037",
+          "cache_present": true,
+          "cache_seq_length": 171,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "teacher_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 47176,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 34,
+          "input_ids_sha256": "314f19e29530fb28d4227361da9ce227272a6497c2fa063c9f40055fc7aa7c51",
+          "cache_present": true,
+          "cache_seq_length": 138,
+          "prefix_tokens_forwarded": 0,
+          "used_native_prefix": false,
+          "generated_native_prefix": false
+        }
+      ],
+      "native_response": "lilac",
+      "native_correct": true
+    }
+  ]
+}

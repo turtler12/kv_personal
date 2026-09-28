@@ -1,0 +1,9 @@
+{
+  "stage": "behavioral optimization",
+  "error": "NaN losses/gradients after the first optimization step",
+  "stopped_process": 28508,
+  "valid_artifacts": ["ridge.pt", "captures.pt", "dev-ridge-rows.jsonl", "dev-ridge-summary.json"],
+  "invalid_artifacts": "All behavioral checkpoints from this run are nonfinite and must not be used",
+  "success_claim": false,
+  "superseding_run": "../mps-train-v3-eager"
+}

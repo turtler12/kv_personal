@@ -1,0 +1,27 @@
+{
+  "arguments": {
+    "manifest": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+    "path": [
+      "qwen3",
+      "phi3"
+    ],
+    "checkpoint": [
+      "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-v2/best.pt"
+    ],
+    "case": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/sender-cli-case-v1.json",
+    "output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-sender-cli-v1",
+    "device": "mps",
+    "dtype": "float16",
+    "attention": "eager",
+    "memory_fraction": 0.3,
+    "max_new_tokens": 8,
+    "research": true
+  },
+  "manifest_sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+  "case_sha256": "6ff8957e3ea1bb0402021af5a58f85419160e4d69a63c62277144db73ae7b4e9",
+  "checkpoint_sha256": [
+    "8ca514752cc9cfda0d8a39f19705c49d6d68e2cc42d7ba41f8bf4a92646e9a6e"
+  ],
+  "execution_source_sha256": "ba0cd46752db39e7c5f771003af86042022755f03a00a4833cd5ad0b92c96848",
+  "quality_certified": false
+}

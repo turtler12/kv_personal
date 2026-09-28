@@ -1,0 +1,24 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 32.83it/s]
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 93, "total": 128}
+{"done": 17, "event": "capture", "source_tokens": 141, "target_tokens": 90, "total": 128}
+{"done": 33, "event": "capture", "source_tokens": 138, "target_tokens": 91, "total": 128}
+{"done": 49, "event": "capture", "source_tokens": 139, "target_tokens": 93, "total": 128}
+{"done": 65, "event": "capture", "source_tokens": 138, "target_tokens": 91, "total": 128}
+{"done": 81, "event": "capture", "source_tokens": 141, "target_tokens": 92, "total": 128}
+{"done": 97, "event": "capture", "source_tokens": 142, "target_tokens": 92, "total": 128}
+{"done": 113, "event": "capture", "source_tokens": 138, "target_tokens": 91, "total": 128}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 478, in <module>
+    main()
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 461, in main
+    exp.mapper.fit(captured, args.ridge, exp.device)
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 190, in fit
+    coefficient = torch.linalg.solve(xtx.to(solve_device, torch.float64), rhs.to(solve_device, torch.float64)).to(device, torch.float32)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Cannot convert a float64 Tensor to MPS as the MPS framework doesn't support float64. Please use float32 instead.

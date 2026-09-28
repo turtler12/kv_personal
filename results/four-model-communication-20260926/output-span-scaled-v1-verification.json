@@ -1,0 +1,23 @@
+{
+  "quality_certified": false,
+  "oracle_target_prefill_used": true,
+  "checkpoint_promotion_allowed": false,
+  "rows": 36,
+  "cases": 12,
+  "forward_calls": 94,
+  "prefix_tokens_forwarded": 0,
+  "rank_histogram": {
+    "319": 2,
+    "315": 1,
+    "320": 29
+  },
+  "maximum_basis_orthogonality_error": 2.384185791015625e-06,
+  "summary_sha256": "966792144502febff4545e2c407ec04d424613039e0471503c84d1e8afcdf2d8",
+  "summary_counts_recomputed": true,
+  "exit": {
+    "exit_code": 0,
+    "finished_unix": 1790489815.690593,
+    "quality_certified": false,
+    "oracle_target_prefill_used": true
+  }
+}

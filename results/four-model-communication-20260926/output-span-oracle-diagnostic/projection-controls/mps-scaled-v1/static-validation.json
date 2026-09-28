@@ -1,0 +1,89 @@
+{
+  "schema": "mesh-projection-controls-static/v1",
+  "quality_certified": false,
+  "oracle_target_prefill_used": true,
+  "checkpoint_promotion_allowed": false,
+  "cases": 12,
+  "case_hashes": [
+    "94f9c87217583a16b5fd7f8a6ac42c387f5ddac2bd9ea177ffeb052d3ff8c8e4",
+    "859f53b313b59d93c26e0b903da28013d77d93d5d84930cdba7e9d8b39c85029",
+    "7d9efad84da1bab0416dc29a31e77a29cafb5ecfb58ef84f1496b7d63c8ac917",
+    "66a42fcc5e6455591d4a1ea9cbc6d4ae12838d9c98ac1abc52d1c780dc8b2444",
+    "84c43457630f3fa869cd4279611fabcc24ae901d5846b8309df2352bfca88d68",
+    "29a3acb93ef1779ebbce5677f91db7dc8225f5732c7f0d238a5ed9411df4807d",
+    "b89fd6cbfe7ef0db6eb260cdc4b3fd473fce386d87d33beaf2a412b0f0e87219",
+    "0aebe48d3e659edc3a5ab7229b31c0351a2a5fd914cdd3071aa2295dbbfb7883",
+    "3d65d7efdb729c0d44bf8b00712f0cb100a28e3621d59da4b255b53305ad3eba",
+    "b7745dfa41f8c5fdc87a8aa22820d20bb3b47a00489b2a565759391f5b416f94",
+    "d5012f937c204ce854eabe7668fd71358fe35f93e5403c60bff5c311904f0e50",
+    "167b5588f3fd7f13639166a7e774c9da6477ba2cc269c5646353db284e0b4b62"
+  ],
+  "selection_sha256": "66616d29b7cc8720ac762f0bf46bb20d27fcaae291ec0580199bc284c391eb71",
+  "checkpoint_sha256": "787a01042c7127ef6052cc62dc65051eee9827d727c134fb62c47dd74367befe",
+  "checkpoint_step": 4608,
+  "training_done_sha256": "f89491b0a9bb58726f0004ada55ce08465efe25374fb120ff3df240749257801",
+  "training_selection_sha256": "97d6e5f5b25c63143a13850d1f6908494c24f61e4ecae2d14a060979dee05454",
+  "hypothesis_sha256": "5ab6fb06e526a142a9274d23d76138599c1cfde9f9ddaf56dce506428c28d404",
+  "base_script_sha256": "59b6669d6a6d84f2ffc3b3b1079c2af9485b737c60476eb98726108febc9cb6b",
+  "script_sha256": "945f3441ddab684d29eb1e4f60cb41028552f1f54acc77a727a659f779c15fb7",
+  "manifest_sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+  "exact_cases_sha256": "f9533824cc06baff29143deb71ba13490a3820d5b3161f0f261b4c9e9afbc530",
+  "natural_cases_sha256": "517d1825da4888d556cf5a3ebeda14562718e5029df3c1d03c3dd1b065949562",
+  "source_capture_config_sha256": "dfc83d893d2939f65a9f05dc265902d4412e96948db6db1b1402ab13849cf7b8",
+  "target_capture_config_sha256": "bed3104c11e3e71c96aa8f11ed05514b6f5fc1c986ac649c527c5b2835a6fa6b",
+  "capture_memory_profile": {
+    "assumptions": {
+      "maximum_retained_rank": 320,
+      "basis_dtype": "float32",
+      "source_capture_working_dtype": "float32",
+      "target_content_working_dtype": "float32",
+      "target_cache_dtype": "float16",
+      "content_buffers_at_peak": 2
+    },
+    "maximum_selected_source_tokens": 330,
+    "maximum_selected_target_tokens": 337,
+    "checkpoint_file_bytes": 392223805,
+    "resident_adapter_state_bytes": 391971072,
+    "all_layer_basis_bytes_upper_bound": 251658240,
+    "source_content_bytes_upper_bound": 97320960,
+    "each_target_content_bytes_upper_bound": 265027584,
+    "target_dynamic_cache_bytes_upper_bound": 132513792,
+    "estimated_non_phi_working_set_bytes": 1403519232,
+    "estimated_non_phi_working_set_gib": 1.307129144668579,
+    "excludes": [
+      "Phi3 model weights and framework overhead",
+      "BLAS/SVD workspace",
+      "allocator retention",
+      "generation activations and logits"
+    ]
+  },
+  "projection_fixture": {
+    "raw_rank": 3,
+    "normalized_rank": 3,
+    "raw_idempotence_max_abs": 1.7763568394002505e-15,
+    "normalized_idempotence_max_abs": 3.552713678800501e-14,
+    "raw_span_reconstruction_max_abs": 2.842170943040401e-14,
+    "normalized_span_reconstruction_max_abs": 2.1316282072803006e-14,
+    "raw_residual_orthogonality_max_abs": 2.327864697245021e-15,
+    "normalized_residual_orthogonality_max_abs": 1.2641571842280235e-14,
+    "raw_metric_error_raw_projection": 187.20213227683215,
+    "raw_metric_error_normalized_projection": 2996.3454116594216,
+    "normalized_metric_error_raw_projection": 2522.2212609066883,
+    "normalized_metric_error_normalized_projection": 1782.6850676656372,
+    "projection_difference_max_abs": 22.759023597957533
+  },
+  "weak_direction_fixture": {
+    "retained_rank_float64": 2,
+    "float64_tolerance": 1.7763568394002505e-15,
+    "comparison_float32_tolerance": 9.5367431640625e-07,
+    "weak_singular_value": 1e-08
+  },
+  "interpretation_limits": [
+    "Oracle target-native prefix content is used in every comparison panel.",
+    "A metric-specific projection failure does not prove the algebraic span incapable.",
+    "The combined row span is an optimistic containing space; actual decoder coefficients are coupled.",
+    "Results apply only to this frozen selected checkpoint and cannot establish a globally optimal rank."
+  ],
+  "language_model_loaded": false,
+  "gpu_used": false
+}

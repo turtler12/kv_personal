@@ -1,0 +1,50 @@
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:00,  2.82it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:00<00:00,  2.80it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00,  4.15it/s]
+{"bytes": 49399992, "done": 1, "event": "capture", "model": "qwen3", "time": 1790417544.891475, "total": 384}
+{"bytes": 119146680, "done": 9, "event": "capture", "model": "qwen3", "time": 1790417553.337655, "total": 384}
+{"bytes": 50137272, "done": 17, "event": "capture", "model": "qwen3", "time": 1790417561.655244, "total": 384}
+{"bytes": 94816440, "done": 25, "event": "capture", "model": "qwen3", "time": 1790417573.2960079, "total": 384}
+{"bytes": 95406264, "done": 33, "event": "capture", "model": "qwen3", "time": 1790417580.1740081, "total": 384}
+{"bytes": 92604600, "done": 41, "event": "capture", "model": "qwen3", "time": 1790417588.6402729, "total": 384}
+{"bytes": 90392760, "done": 49, "event": "capture", "model": "qwen3", "time": 1790417597.092366, "total": 384}
+{"bytes": 179161272, "done": 57, "event": "capture", "model": "qwen3", "time": 1790417608.173114, "total": 384}
+{"bytes": 178276536, "done": 65, "event": "capture", "model": "qwen3", "time": 1790417619.775846, "total": 384}
+{"bytes": 119441592, "done": 73, "event": "capture", "model": "qwen3", "time": 1790417628.479815, "total": 384}
+{"bytes": 34949304, "done": 81, "event": "capture", "model": "qwen3", "time": 1790417634.956216, "total": 384}
+{"bytes": 118409400, "done": 89, "event": "capture", "model": "qwen3", "time": 1790417647.1983309, "total": 384}
+{"bytes": 32442552, "done": 97, "event": "capture", "model": "qwen3", "time": 1790417652.512439, "total": 384}
+{"bytes": 19466424, "done": 105, "event": "capture", "model": "qwen3", "time": 1790417661.338274, "total": 384}
+{"bytes": 171641016, "done": 113, "event": "capture", "model": "qwen3", "time": 1790417675.2018108, "total": 384}
+{"bytes": 48220344, "done": 121, "event": "capture", "model": "qwen3", "time": 1790417682.998837, "total": 384}
+{"bytes": 36128952, "done": 129, "event": "capture", "model": "qwen3", "time": 1790417689.68551, "total": 384}
+{"bytes": 33474744, "done": 137, "event": "capture", "model": "qwen3", "time": 1790417694.8501692, "total": 384}
+{"bytes": 32147640, "done": 145, "event": "capture", "model": "qwen3", "time": 1790417699.6452029, "total": 384}
+{"bytes": 35981496, "done": 153, "event": "capture", "model": "qwen3", "time": 1790417705.0482528, "total": 384}
+{"bytes": 33474744, "done": 161, "event": "capture", "model": "qwen3", "time": 1790417710.03334, "total": 384}
+{"bytes": 36718776, "done": 169, "event": "capture", "model": "qwen3", "time": 1790417715.101322, "total": 384}
+{"bytes": 32737464, "done": 177, "event": "capture", "model": "qwen3", "time": 1790417720.2472901, "total": 384}
+{"bytes": 39815352, "done": 185, "event": "capture", "model": "qwen3", "time": 1790417725.27866, "total": 384}
+{"bytes": 39962808, "done": 193, "event": "capture", "model": "qwen3", "time": 1790417730.0113542, "total": 384}
+{"bytes": 39667896, "done": 201, "event": "capture", "model": "qwen3", "time": 1790417735.1302311, "total": 384}
+{"bytes": 35244216, "done": 209, "event": "capture", "model": "qwen3", "time": 1790417740.06872, "total": 384}
+{"bytes": 31262904, "done": 217, "event": "capture", "model": "qwen3", "time": 1790417744.746057, "total": 384}
+{"bytes": 33179832, "done": 225, "event": "capture", "model": "qwen3", "time": 1790417749.824577, "total": 384}
+{"bytes": 31852728, "done": 233, "event": "capture", "model": "qwen3", "time": 1790417755.2345622, "total": 384}
+{"bytes": 28903608, "done": 241, "event": "capture", "model": "qwen3", "time": 1790417759.786602, "total": 384}
+{"bytes": 35096760, "done": 249, "event": "capture", "model": "qwen3", "time": 1790417764.874296, "total": 384}
+{"bytes": 37750968, "done": 257, "event": "capture", "model": "qwen3", "time": 1790417769.70403, "total": 384}
+{"bytes": 37308600, "done": 265, "event": "capture", "model": "qwen3", "time": 1790417774.895366, "total": 384}
+{"bytes": 42617016, "done": 273, "event": "capture", "model": "qwen3", "time": 1790417780.097897, "total": 384}
+{"bytes": 34064568, "done": 281, "event": "capture", "model": "qwen3", "time": 1790417784.802492, "total": 384}
+{"bytes": 34654392, "done": 289, "event": "capture", "model": "qwen3", "time": 1790417789.7209768, "total": 384}
+{"bytes": 36718776, "done": 297, "event": "capture", "model": "qwen3", "time": 1790417794.708691, "total": 384}
+{"bytes": 44091576, "done": 305, "event": "capture", "model": "qwen3", "time": 1790417799.805801, "total": 384}
+{"bytes": 32442552, "done": 313, "event": "capture", "model": "qwen3", "time": 1790417804.703784, "total": 384}
+{"bytes": 37898424, "done": 321, "event": "capture", "model": "qwen3", "time": 1790417809.57134, "total": 384}
+{"bytes": 30525624, "done": 329, "event": "capture", "model": "qwen3", "time": 1790417814.20641, "total": 384}
+{"bytes": 33917112, "done": 337, "event": "capture", "model": "qwen3", "time": 1790417819.013669, "total": 384}
+{"bytes": 34506936, "done": 345, "event": "capture", "model": "qwen3", "time": 1790417824.236864, "total": 384}
+{"bytes": 30967992, "done": 353, "event": "capture", "model": "qwen3", "time": 1790417829.270866, "total": 384}
+{"bytes": 30967992, "done": 361, "event": "capture", "model": "qwen3", "time": 1790417834.420765, "total": 384}
+{"bytes": 33474744, "done": 369, "event": "capture", "model": "qwen3", "time": 1790417839.355812, "total": 384}
+{"bytes": 33327288, "done": 377, "event": "capture", "model": "qwen3", "time": 1790417844.341803, "total": 384}
+{"bytes": 34212024, "done": 384, "event": "capture", "model": "qwen3", "time": 1790417848.591706, "total": 384}

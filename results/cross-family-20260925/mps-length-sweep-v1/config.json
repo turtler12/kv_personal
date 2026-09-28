@@ -1,0 +1,12 @@
+{
+  "schema": "cross-family-length-sweep-run/v1",
+  "quality_certified": false,
+  "training_performed": false,
+  "protocol_sha256": "989aa5cc7f45990b31fb851e477b690eab3904d9bfa43560f02901075391cf4f",
+  "checkpoint_sha256": "9abcc5dec735d82cff0f226833657272daddda35acecb28b24d8164b488455ad",
+  "run_source_sha256": "21bc76dd7299fb21d759c3f902c0adeb9459ff192bc971adf5b1b261d7c5a89b",
+  "device": "mps",
+  "model_load_seconds_excluded_from_latency": 18.374942791007925,
+  "network_time_excluded": true,
+  "disk_load_time_excluded": true
+}

@@ -1,0 +1,84 @@
+{
+  "arguments": {
+    "manifest": "results/four-model-communication-20260926/candidate-v3-local.json",
+    "mode": "baseline",
+    "output": "results/four-model-communication-20260926/mps-native-granite8b-v1",
+    "model": "granite",
+    "source": null,
+    "target": null,
+    "cases": null,
+    "per_category": 8,
+    "seed": 20260927,
+    "records": [
+      8
+    ],
+    "device": "mps",
+    "dtype": "float16",
+    "attention": "eager",
+    "memory_fraction": 0.3,
+    "max_new_tokens": 32,
+    "controls": true,
+    "source_capture": null,
+    "target_capture": null,
+    "dev_source_capture": null,
+    "dev_target_capture": null,
+    "checkpoint": null,
+    "rank": 256,
+    "residual_rank": 64,
+    "initialize_documents": 64,
+    "initialize_tokens": 8192,
+    "ridge": 0.01,
+    "steps": 2048,
+    "eval_every": 256,
+    "lr": 3e-05,
+    "mse_weight": 0.02,
+    "kl_weight": 1.0
+  },
+  "models": {
+    "qwen3": {
+      "repo": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "model_type": "qwen3",
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "phi3": {
+      "repo": "microsoft/Phi-3.5-mini-instruct",
+      "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "model_type": "phi3",
+      "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77"
+    },
+    "olmo2": {
+      "repo": "allenai/OLMo-2-1124-7B-Instruct",
+      "revision": "470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "model_type": "olmo2",
+      "path": "/private/tmp/four-model-communication-models/models--allenai--OLMo-2-1124-7B-Instruct/snapshots/470b1fba1ae01581f270116362ee4aa1b97f4c84"
+    },
+    "granite": {
+      "repo": "ibm-granite/granite-3.3-8b-instruct",
+      "revision": "51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+      "identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+      "model_type": "granite",
+      "path": "/private/tmp/four-model-communication-models/models--ibm-granite--granite-3.3-8b-instruct/snapshots/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b"
+    }
+  },
+  "manifest_sha256": "bc1ef737bc9d6c4833501eb890ac13256e59f529e4ceae55f9da507adee8ac10",
+  "execution_sources": {
+    "mesh_acceptance.py": "3d6ee92a4d3e8c5c89e381df654a74ca99e0129fdbc74160cc079e7f70a424be",
+    "mesh_adapter.py": "3996fe71c5406961acad9dbabbca54265e5f994df0ab500df1e02f8c65291f3a",
+    "mesh_architectures.py": "71782e6b0d8f5203818760dfe4a3ec438c4ec3f3fe8ee1eeb4ccb7a6d30db209",
+    "mesh_campaign.py": "b52e40017034921380050ac6021982335f4d0df04a090594c98f11abf39fccbc",
+    "mesh_data.py": "1645bfce8b93a2e0b90d44f01b8d312b61b46233e0c89d80504cd5b11d71d732",
+    "mesh_evaluation.py": "42c682acb6f578e6043216ff28edbb429080fa0a0a126df34c98346dae14945d",
+    "mesh_manifest.py": "058a5d3a580fbbbccd2e532420ad44ab51e9cd3f23779a5a01b29ff6bfd4f5e2",
+    "mesh_receiver.py": "08da65535544ffe4ba879076d69697741f843155920923bf4b7f8bd9c0365f6f",
+    "mesh_rendering.py": "5c4115cf1439db6a621359438a95f75a16bcae9b800cbf7af30b5deb8d18da52",
+    "mesh_transport.py": "79ee7f87afdcfa747c18f8514c24bba255179b04620a02e7f5bffb0882db8e24"
+  },
+  "torch": "2.9.1",
+  "transformers": "4.57.3",
+  "pid": 75095,
+  "quality_certified": false
+}

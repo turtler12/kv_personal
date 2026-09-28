@@ -1,0 +1,180 @@
+{
+  "schema": "mesh-multiquery-memory3-oom-diagnosis/v1",
+  "quality_certified": false,
+  "gpu_used": false,
+  "model_weights_loaded": false,
+  "scope": "read-only CPU schedule replay, tokenizer rendering, and geometry-only alignment reconstruction",
+  "failure": {
+    "completed_updates": 973,
+    "completed_query_backwards": 2709,
+    "failed_update": 974,
+    "traceback_site": "query_loss.backward()",
+    "mps_allocated_gib_reported": 17.79,
+    "other_allocations_mib_reported": 68.77,
+    "maximum_allowed_gib_reported": 18.72,
+    "requested_mib": 966.75,
+    "approximate_reported_headroom_mib_before_request": 883.55,
+    "approximate_shortfall_mib_from_rounded_counters": 83.2
+  },
+  "schedule_reconstruction": {
+    "seed": 20260926,
+    "case_count": 1536,
+    "all_973_completed_case_ids_match": true,
+    "logged_completed_query_count_matches": true,
+    "failed_case_id": "mesh-relation-32-2f0b917ef0c8106fcfaf15e3",
+    "category": "relation",
+    "visit": 1,
+    "query_count": 8,
+    "failed_query_index": null,
+    "failed_query_index_reason": "The run writes query metrics only after an update completes, and the traceback contains no per-query marker.",
+    "query_keys": [
+      "K7BCD853301",
+      "KB7AF1CD202",
+      "K57A7C43F03",
+      "KAD3C64C004",
+      "KDDBEBE6C05",
+      "KC2521C4506",
+      "K0FF5900007",
+      "K0371CEEF08"
+    ],
+    "training_suffix_tokens_by_query": [38, 37, 39, 38, 37, 38, 38, 37],
+    "target_prefix_plus_suffix_by_query": [1327, 1326, 1328, 1327, 1326, 1327, 1327, 1326],
+    "attention_proxy_by_query": [50426, 49062, 51792, 50426, 49062, 50426, 50426, 49062]
+  },
+  "failed_case_geometry": {
+    "source_prefix_tokens": 1219,
+    "target_prefix_tokens": 1289,
+    "alignment_edges": 1307,
+    "alignment_edges_per_target_token": 1.0139643134212568,
+    "maximum_training_suffix_tokens": 39,
+    "maximum_target_prefix_plus_suffix_tokens": 1328,
+    "maximum_attention_proxy": 51792
+  },
+  "requested_tensor_match": {
+    "target_layers": 32,
+    "target_tokens": 1289,
+    "target_content_width": 6144,
+    "dtype_bytes": 4,
+    "elements": 253427712,
+    "bytes": 1013710848,
+    "mib": 966.75,
+    "exact_match_to_reported_request": true,
+    "likely_identity": "one full fp32 target-content-shaped backward gradient or temporary",
+    "interpretation_limit": "The size and backward-only traceback identify the shape, not the precise autograd or MPS operation. Both the receiver CE/KL branch and cache-MSE branch meet at mapped target content."
+  },
+  "memory2_probe_comparison": {
+    "completed_updates": 36,
+    "completed_query_backwards": 148,
+    "target_max_case_completed_visits": 4,
+    "target_max_case_completed_steps": [5, 13, 27, 33],
+    "panel": [
+      {"case_id": "mesh-comparison-32-efc7c2e22d91fb684dcfde12", "source_tokens": 816, "target_tokens": 870, "max_query_tokens": 33, "target_plus_query": 903, "attention_proxy": 29799, "alignment_edges": 885},
+      {"case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2", "source_tokens": 460, "target_tokens": 515, "max_query_tokens": 36, "target_plus_query": 551, "attention_proxy": 19836, "alignment_edges": 532},
+      {"case_id": "wikitext-train-55c05134846d47f5fe012c8d", "source_tokens": 357, "target_tokens": 372, "max_query_tokens": 64, "target_plus_query": 436, "attention_proxy": 27904, "alignment_edges": 381},
+      {"case_id": "wikitext-train-847813aadf49425e79f3a1cc", "source_tokens": 344, "target_tokens": 373, "max_query_tokens": 64, "target_plus_query": 437, "attention_proxy": 27968, "alignment_edges": 376},
+      {"case_id": "wikitext-train-a6c56dfc43158b68405fb045", "source_tokens": 333, "target_tokens": 358, "max_query_tokens": 64, "target_plus_query": 422, "attention_proxy": 27008, "alignment_edges": 363},
+      {"case_id": "wikitext-train-acc6af1e2d5ce7a78bb85a98", "source_tokens": 331, "target_tokens": 344, "max_query_tokens": 64, "target_plus_query": 408, "attention_proxy": 26112, "alignment_edges": 348},
+      {"case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce", "source_tokens": 659, "target_tokens": 745, "max_query_tokens": 43, "target_plus_query": 788, "attention_proxy": 33884, "alignment_edges": 761},
+      {"case_id": "mesh-relation-32-325b9d72d133c921cc7a505f", "source_tokens": 1257, "target_tokens": 1309, "max_query_tokens": 40, "target_plus_query": 1349, "attention_proxy": 53960, "alignment_edges": 1327},
+      {"case_id": "mesh-relation-32-d7f7bca41690130e492545e4", "source_tokens": 1251, "target_tokens": 1321, "max_query_tokens": 40, "target_plus_query": 1361, "attention_proxy": 54440, "alignment_edges": 1336}
+    ],
+    "failed_case_fraction_of_probe_max": {
+      "target_tokens": 0.975775927327782,
+      "alignment_edges": 0.9782934131736527,
+      "maximum_query_tokens": 0.975,
+      "attention_proxy": 0.9513592946362969
+    },
+    "grounded_conclusion": "The completed short probe strictly exceeded the failed case in target length, edge count, maximum query length, target-plus-query length, and attention proxy. Maximum prefix alone therefore does not explain the later backward OOM."
+  },
+  "long_run_memory_evidence": {
+    "mps_allocated_after_cleanup_bytes": {
+      "first": 9265171200,
+      "last": 9263550208,
+      "median": 9272704768,
+      "maximum": 9400100608,
+      "maximum_step": 299
+    },
+    "mps_driver_after_cleanup_bytes": {
+      "first": 15046918144,
+      "last": 11832934400,
+      "median": 12882657280,
+      "maximum": 15046918144,
+      "maximum_step": 1
+    },
+    "interpretation": "Post-cleanup counters do not show a monotonic live-allocation leak. They do not measure backward peaks, free-block contiguity, allocator fragmentation, or retained compiled-graph/cache state."
+  },
+  "findings_and_hypotheses": [
+    {
+      "status": "grounded",
+      "finding": "The failed request is exactly one target-content-shaped fp32 tensor for the failed 1289-token prefix, and the failure occurred during backward."
+    },
+    {
+      "status": "grounded",
+      "finding": "The 36-update probe covered larger static geometry four times but only 148 query backwards, versus 2709 successful query backwards before the full-run failure."
+    },
+    {
+      "status": "grounded",
+      "finding": "The failed query index and exact backward operator are not recorded."
+    },
+    {
+      "status": "not_supported_by_counters",
+      "hypothesis": "A simple monotonic live-tensor leak caused the failure.",
+      "reason": "Allocated and driver bytes after cleanup were stable or lower at update 973 than early in the run."
+    },
+    {
+      "status": "plausible_not_proven",
+      "hypothesis": "Long-horizon shape diversity changes allocator fragmentation or retained backend graph/cache state, reducing contiguous backward headroom despite stable post-cleanup counters."
+    },
+    {
+      "status": "plausible_not_proven",
+      "hypothesis": "The combined query-zero receiver CE/KL and cache-MSE graph raises backward peak memory because both branches meet at full mapped target content.",
+      "limit": "The probe also executed combined query-zero backwards for a larger prefix, and the failed query index is unknown."
+    }
+  ],
+  "recommended_stress_panel": {
+    "fresh_process_static_cases": [
+      "mesh-relation-32-d7f7bca41690130e492545e4",
+      "mesh-relation-32-2f0b917ef0c8106fcfaf15e3",
+      "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "wikitext-train-847813aadf49425e79f3a1cc"
+    ],
+    "requirements": [
+      "exercise every stored query of the exact failed case, because the failed query index is unavailable",
+      "record phase-local memory before and after receiver backward and cache-MSE backward",
+      "retain the unchanged 0.75 MPS cap and original V2 warmstart",
+      "validate any split/recomputed backward against the unchanged scalar objective and parameter gradients on CPU",
+      "add a deterministic shape-diversity soak; a repeated nine-case, 36-update probe cannot validate update-974 allocator state",
+      "fail closed on any source-only prefix replay or changed query weighting"
+    ],
+    "strongest_falsification": "Replay the immutable schedule through update 974 with per-query and per-backward-phase telemetry. A shorter bounded soak should deliberately vary prefix, suffix, and alignment shapes and is operational evidence only."
+  },
+  "prepared_followup_probe": {
+    "selection_path": "multiquery-memory3-probe-selection.json",
+    "selection_sha256": "743e824d54de4dbb0c823ed74557a538f7c1eb307b425c33acd47d70541cf3f6",
+    "selected_case_count": 53,
+    "steps": 212,
+    "query_loss_items": 1472,
+    "long_prefix_case_count": 42,
+    "policy": "prior nine cases, both failures, all Phi prefixes >=1200 tokens, and deduplicated global alignment-density and source/target expansion extrema",
+    "claim_limit": "This increases static-shape diversity and repeated backward coverage but remains shorter than the 973-update failure horizon."
+  },
+  "evidence_sha256": {
+    "full_FAILED.json": "cde1ebcc44d9c4cd65eb7b33f69c1af7d9d19ee774b7adf809330f6bac71d36a",
+    "full_config.json": "058fcc8c0a450eb00c07395ee37aeb5d94c87272a7ef702479374140a25e7ebf",
+    "full_training.jsonl": "935e5a7e2875386ba74a736892ee55484d200c7938456d07c7d284b40ccf8c5c",
+    "full_cases.json": "7a5cf3ecea1718997f694d43566409d3f76493a171c4a0ff352c7013da67ee96",
+    "full_log": "41ec5c4db246f50929fb77550ce444cf78aec8b5e49087b4f623e066be90265d",
+    "execution_mesh_adapter.py": "35accbea3d1d27eba1dd5c710c60a5de76845d5a06688e2846e4c0ebec674070",
+    "execution_mesh_campaign.py": "603190a237ee9040e7541bbd1222a3b02b55486579083b1743c36f0426d80c47",
+    "execution_mesh_rendering.py": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded",
+    "probe_selection.json": "08b4e41b9cc4ebc3fad45008f7abcbd30f9c6facc45966123430fcf1eb9f9a43",
+    "probe_result.json": "d137a2d287786899c6025a857f447d07a52ca330b4bca671ead639449cb70964",
+    "probe_config.json": "9a44d081f01b2db2428b2160250c03398b7d166285c2901c4b6e32e085526dc5",
+    "probe_training.jsonl": "ee803e8850cf077bfe22a57a2bf736cd559bf234ecd571eea4565ec7db20c9c3",
+    "probe_DONE.json": "8e837e6e0df5eebba7f80f08701ee06e1a25d42b009b033e88e4a45c6a5dcc6d",
+    "source_capture_index.json": "c1a69da40f9183cb7ab9d16193cb4251858cb19281d0fc167844c8b8be581e65",
+    "manifest.json": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+    "launch.json": "103963774dceede1e9fe69a93a34b0702ba2e0a028bd389b9e71738887275fe8",
+    "exit.json": "7bb6da6e01189f1271c2ed75f98561c257b516cb680242e87953ff13ba6ff9c6"
+  }
+}

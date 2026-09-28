@@ -1,0 +1,14 @@
+{
+  "checked_at_unix": 1790430389.385165,
+  "quality_certified": false,
+  "pid": 13171,
+  "training_step": 1142,
+  "completed_evaluation_steps": [
+    0
+  ],
+  "next_evaluation_step": 1536,
+  "recent100_median_step_seconds": 1.2415889789990615,
+  "recent100_max_driver_bytes_after_cleanup": 13651968000,
+  "log_age_seconds": 0.11823892593383789,
+  "action": "existing process advances with stable memory; no duplicate job"
+}

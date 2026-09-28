@@ -1,0 +1,4 @@
+{
+  "reason": "Eight-query FP32 training had excessive latency with severe observed system memory pressure; stopped owned PID42536 before a trained checkpoint was selected. Initial checkpoint remains valid; run incomplete.",
+  "time": 1790382889.8072
+}

@@ -1,0 +1,21 @@
+{
+  "quality_certified": false,
+  "hypothesis": "Two causal latent blocks learn neighbor dependencies absent from pointwise v2.",
+  "same_data": "48train40dev data-v1; nofinaltest",
+  "warmstart": "v2/best.pt step64",
+  "schedule": {
+    "steps": 512,
+    "mixer_only_steps": 256,
+    "mixer_lr": 0.0001,
+    "full_lr": 3e-05,
+    "evaluate_every": 64
+  },
+  "promotion_screen": {
+    "mapped_correct_minimum": 9,
+    "native_regressions_maximum": 21,
+    "mean_nll_delta_maximum": 1.1583983302116394,
+    "natural_documents_improved_minimum": 6,
+    "natural_reference": "v1 step64 per-document NLL"
+  },
+  "if_failed": "Do not increase local depth or rank further on this small dataset. Reassess data scale and source-only versus explicitly labeled repair."
+}

@@ -1,0 +1,43 @@
+{
+  "created_unix": 1790574250.400651,
+  "quality_certified": false,
+  "gpu_benchmark_launched": false,
+  "default_changed": false,
+  "tests": {
+    "cross_family_and_mesh_cpu": 286,
+    "passed": true,
+    "seconds": 177.85
+  },
+  "ruff": "passed",
+  "pyright": "0errors0warnings",
+  "core_independent_review": "approved; mesh subsequent docstring-only clarification verified",
+  "file_sha256": {
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+    "research/router/research/real_kv_transfer/mesh_alignment_fast.py": "af9c4f12790dc8b5c03954e828135cca5d427b3a4854e5e1dc5a8cb073bf5d55",
+    "research/router/research/real_kv_transfer/cross_family_preprocessing.py": "8d2c3cda88936532a31da7cb2b50f605ba1498fef2339559c477f52cba6a78aa",
+    "research/router/research/real_kv_transfer/cross_family_fast_pipeline.py": "83a595f509f4ab5bb0932a697b16f692f712ccf51628d76657cb144fbab04179",
+    "research/tests/real_kv_transfer/test_cross_family_alignment_fast.py": "0a4583fca8a4884efc14520c32351c4c4b72890738c942adfc4b3345aca5af40",
+    "research/tests/real_kv_transfer/test_mesh_alignment_fast.py": "700ef113072833ee77423e6cd9e6d2ad970874fa00b1f877a05e08d38f351538",
+    "research/tests/real_kv_transfer/test_cross_family_preprocessing.py": "462255303016a3676ea0054c9d804c93a7e5b6e11d9b22c37d364e8ad4de9641",
+    "research/tests/real_kv_transfer/test_cross_family_fast_pipeline.py": "bde428804d8cf8924cabaed99f8cac255fa043061d2ed9d5679faecc0da9c4dc",
+    "results/cache-alignment-optimization-20260928/cpu-results.json": "ffb0a4440dd18610a0212c7b78bdc8cba2e87c6e0a1acdf1b93f4afa66ab83b0",
+    "results/cache-alignment-optimization-20260928/cpu-results-v1.json": "f6383498c80bb84bcdf24bcfea111dd11f065c98a9c42c77f3a6fabbd864b2bd",
+    "results/cache-alignment-optimization-20260928/cpu-results-v2.json": "ca0ffdb021444a50d6dea8a2e352f9c74a9bd05498173cb00344093df51e3770",
+    "results/cache-alignment-optimization-20260928/mesh-cpu-results.json": "4ac644404d9529623f5697702047ea5e8ee7ad1a8e890b6378a3bb96c33c856f",
+    "results/cache-alignment-optimization-20260928/benchmark_cpu.py": "43b6370427c1ed269f9a9c31d42fbcc47f9043f262bed54e0a952962f07693b7",
+    "results/cache-alignment-optimization-20260928/benchmark_mesh_cpu.py": "7001f90515510e1f84b6d028995066d6cf22da248f837e22aaabc45a51ec5b3d"
+  },
+  "cpu_cross_unused_mesh_binding_note": {
+    "recorded_old_sha256": "b127e1fc76371210579f5f64a0e4f282bc7df678c18819c397b8f4c876393a94",
+    "current_sha256": "af9c4f12790dc8b5c03954e828135cca5d427b3a4854e5e1dc5a8cb073bf5d55",
+    "change": "only module docstring clarifying complexity; reconstructed old header hashes exactly to prior binding; mesh is not imported by cross CPU benchmark",
+    "runtime_change": false
+  },
+  "limits": [
+    "shared-host CPU timings, existing MPS training active",
+    "sparse CPU pooling regression preserved",
+    "real-model answer parity and GPU speed not evaluated",
+    "historical11/16long accuracy remains unqualified",
+    "four-model routes0/48qualified"
+  ]
+}

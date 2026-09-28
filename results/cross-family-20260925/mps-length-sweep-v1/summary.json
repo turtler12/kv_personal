@@ -1,0 +1,426 @@
+{
+  "schema": "cross-family-length-sweep-summary/v1",
+  "quality_certified": false,
+  "scope": "benign filler length generalization for the frozen v8 translator",
+  "historic_ttft_comparable": false,
+  "buckets": {
+    "90": {
+      "native": {
+        "count": 16,
+        "correct": 16,
+        "accuracy": 1,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 0.9737710061017424,
+          "source_prefill_ms": null,
+          "inverse_rope_pool_ms": null,
+          "mapping_target_cache_ms": null,
+          "native_full_first_forward_ms": 272.66266650985926,
+          "recipient_first_forward_ms": null
+        },
+        "median_pipeline_to_first_token_ms": 274.3173959897831,
+        "pipeline_latency_comparable": true
+      },
+      "mapped": {
+        "count": 16,
+        "correct": 16,
+        "accuracy": 1,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 8.587625488871709,
+          "source_prefill_ms": 157.67793750273995,
+          "inverse_rope_pool_ms": 10.316999512724578,
+          "mapping_target_cache_ms": 18.428520997986197,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 106.14089597947896
+        },
+        "median_pipeline_to_first_token_ms": 309.61668750387616,
+        "pipeline_latency_comparable": true
+      },
+      "no_context": {
+        "count": 16,
+        "correct": 2,
+        "accuracy": 0.125,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 0.8053749916143715,
+          "source_prefill_ms": null,
+          "inverse_rope_pool_ms": null,
+          "mapping_target_cache_ms": null,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 165.6619374989532
+        },
+        "median_pipeline_to_first_token_ms": 166.86579151428305,
+        "pipeline_latency_comparable": false
+      },
+      "targetzero": {
+        "count": 16,
+        "correct": 0,
+        "accuracy": 0,
+        "eos_termination_rate": 0,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 7.695062493439764,
+          "source_prefill_ms": 141.5403125283774,
+          "inverse_rope_pool_ms": 8.018104010261595,
+          "mapping_target_cache_ms": 16.924916475545615,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 80.3107290121261
+        },
+        "median_pipeline_to_first_token_ms": 256.19652098976076,
+        "pipeline_latency_comparable": false
+      },
+      "sourcezero": {
+        "count": 16,
+        "correct": 0,
+        "accuracy": 0,
+        "eos_termination_rate": 0,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 7.9314165050163865,
+          "source_prefill_ms": 137.29541646898724,
+          "inverse_rope_pool_ms": 8.247499994467944,
+          "mapping_target_cache_ms": 14.426416979404166,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 90.45535454060882
+        },
+        "median_pipeline_to_first_token_ms": 252.95016702148132,
+        "pipeline_latency_comparable": false
+      },
+      "wrongsource": {
+        "count": 16,
+        "correct": 16,
+        "accuracy": 1,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 7.934874971397221,
+          "source_prefill_ms": 145.76112499344163,
+          "inverse_rope_pool_ms": 9.786937473108992,
+          "mapping_target_cache_ms": 17.199666501255706,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 106.46931250812486
+        },
+        "median_pipeline_to_first_token_ms": 305.8461880136747,
+        "pipeline_latency_comparable": false
+      }
+    },
+    "256": {
+      "native": {
+        "count": 16,
+        "correct": 16,
+        "accuracy": 1,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 1.3352919777389616,
+          "source_prefill_ms": null,
+          "inverse_rope_pool_ms": null,
+          "mapping_target_cache_ms": null,
+          "native_full_first_forward_ms": 622.0056670135818,
+          "recipient_first_forward_ms": null
+        },
+        "median_pipeline_to_first_token_ms": 625.8306039962918,
+        "pipeline_latency_comparable": true
+      },
+      "mapped": {
+        "count": 16,
+        "correct": 11,
+        "accuracy": 0.6875,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 48.90493748825975,
+          "source_prefill_ms": 319.120103988098,
+          "inverse_rope_pool_ms": 9.559166501276195,
+          "mapping_target_cache_ms": 41.19439600617625,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 109.76179150748067
+        },
+        "median_pipeline_to_first_token_ms": 530.5755420122296,
+        "pipeline_latency_comparable": true
+      },
+      "no_context": {
+        "count": 16,
+        "correct": 2,
+        "accuracy": 0.125,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 0.7462915382348001,
+          "source_prefill_ms": null,
+          "inverse_rope_pool_ms": null,
+          "mapping_target_cache_ms": null,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 142.37585398950614
+        },
+        "median_pipeline_to_first_token_ms": 143.96418750402518,
+        "pipeline_latency_comparable": false
+      },
+      "targetzero": {
+        "count": 16,
+        "correct": 0,
+        "accuracy": 0,
+        "eos_termination_rate": 0,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 49.55639649415389,
+          "source_prefill_ms": 303.01454151049256,
+          "inverse_rope_pool_ms": 12.185333034722134,
+          "mapping_target_cache_ms": 38.908229471417144,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 110.86483296821825
+        },
+        "median_pipeline_to_first_token_ms": 522.5508960138541,
+        "pipeline_latency_comparable": false
+      },
+      "sourcezero": {
+        "count": 16,
+        "correct": 0,
+        "accuracy": 0,
+        "eos_termination_rate": 0,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 49.40156251541339,
+          "source_prefill_ms": 315.9666459832806,
+          "inverse_rope_pool_ms": 10.012270970037207,
+          "mapping_target_cache_ms": 38.23491701041348,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 99.90658349124715
+        },
+        "median_pipeline_to_first_token_ms": 517.1466039901134,
+        "pipeline_latency_comparable": false
+      },
+      "wrongsource": {
+        "count": 16,
+        "correct": 12,
+        "accuracy": 0.75,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 49.170312500791624,
+          "source_prefill_ms": 296.705541521078,
+          "inverse_rope_pool_ms": 9.902353980578482,
+          "mapping_target_cache_ms": 40.00902103143744,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 109.26662498968653
+        },
+        "median_pipeline_to_first_token_ms": 509.9308960197959,
+        "pipeline_latency_comparable": false
+      }
+    },
+    "512": {
+      "native": {
+        "count": 16,
+        "correct": 16,
+        "accuracy": 1,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 2.165250014513731,
+          "source_prefill_ms": null,
+          "inverse_rope_pool_ms": null,
+          "mapping_target_cache_ms": null,
+          "native_full_first_forward_ms": 1166.4576040057,
+          "recipient_first_forward_ms": null
+        },
+        "median_pipeline_to_first_token_ms": 1170.7671459880657,
+        "pipeline_latency_comparable": true
+      },
+      "mapped": {
+        "count": 16,
+        "correct": 11,
+        "accuracy": 0.6875,
+        "eos_termination_rate": 0.9375,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 188.52170850732364,
+          "source_prefill_ms": 604.5027084765024,
+          "inverse_rope_pool_ms": 10.332937992643565,
+          "mapping_target_cache_ms": 64.89816651446745,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 103.76435401849449
+        },
+        "median_pipeline_to_first_token_ms": 997.4621665314771,
+        "pipeline_latency_comparable": true
+      },
+      "no_context": {
+        "count": 16,
+        "correct": 2,
+        "accuracy": 0.125,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 0.7555620104540139,
+          "source_prefill_ms": null,
+          "inverse_rope_pool_ms": null,
+          "mapping_target_cache_ms": null,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 130.23570898803882
+        },
+        "median_pipeline_to_first_token_ms": 132.50893747317605,
+        "pipeline_latency_comparable": false
+      },
+      "targetzero": {
+        "count": 16,
+        "correct": 0,
+        "accuracy": 0,
+        "eos_termination_rate": 0,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 188.37954144692048,
+          "source_prefill_ms": 568.9792704943102,
+          "inverse_rope_pool_ms": 9.895854047499597,
+          "mapping_target_cache_ms": 64.67560399323702,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 108.549229480559
+        },
+        "median_pipeline_to_first_token_ms": 942.2468330012634,
+        "pipeline_latency_comparable": false
+      },
+      "sourcezero": {
+        "count": 16,
+        "correct": 0,
+        "accuracy": 0,
+        "eos_termination_rate": 0,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 188.48339599207975,
+          "source_prefill_ms": 524.8576250160113,
+          "inverse_rope_pool_ms": 11.978937516687438,
+          "mapping_target_cache_ms": 60.43460400542244,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 101.35547904064879
+        },
+        "median_pipeline_to_first_token_ms": 890.7805005146656,
+        "pipeline_latency_comparable": false
+      },
+      "wrongsource": {
+        "count": 16,
+        "correct": 10,
+        "accuracy": 0.625,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 189.39545899047516,
+          "source_prefill_ms": 568.9354579953942,
+          "inverse_rope_pool_ms": 9.766833478352055,
+          "mapping_target_cache_ms": 63.37147898739204,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 105.42472949600779
+        },
+        "median_pipeline_to_first_token_ms": 938.2764995098114,
+        "pipeline_latency_comparable": false
+      }
+    },
+    "1024": {
+      "native": {
+        "count": 16,
+        "correct": 16,
+        "accuracy": 1,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 3.5180834820494056,
+          "source_prefill_ms": null,
+          "inverse_rope_pool_ms": null,
+          "mapping_target_cache_ms": null,
+          "native_full_first_forward_ms": 2487.379062542459,
+          "recipient_first_forward_ms": null
+        },
+        "median_pipeline_to_first_token_ms": 2494.04985451838,
+        "pipeline_latency_comparable": true
+      },
+      "mapped": {
+        "count": 16,
+        "correct": 11,
+        "accuracy": 0.6875,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 748.9638955157716,
+          "source_prefill_ms": 1205.6029169762041,
+          "inverse_rope_pool_ms": 36.26427048584446,
+          "mapping_target_cache_ms": 161.30787550355308,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 158.3358959760517
+        },
+        "median_pipeline_to_first_token_ms": 2313.633917015977,
+        "pipeline_latency_comparable": true
+      },
+      "no_context": {
+        "count": 16,
+        "correct": 2,
+        "accuracy": 0.125,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 0.7558749930467457,
+          "source_prefill_ms": null,
+          "inverse_rope_pool_ms": null,
+          "mapping_target_cache_ms": null,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 148.1690000218805
+        },
+        "median_pipeline_to_first_token_ms": 151.74285401008092,
+        "pipeline_latency_comparable": false
+      },
+      "targetzero": {
+        "count": 16,
+        "correct": 0,
+        "accuracy": 0,
+        "eos_termination_rate": 0,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 753.1953539873939,
+          "source_prefill_ms": 1204.3564789637458,
+          "inverse_rope_pool_ms": 46.100124483928084,
+          "mapping_target_cache_ms": 163.91152096912265,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 168.20116649614647
+        },
+        "median_pipeline_to_first_token_ms": 2335.587937501259,
+        "pipeline_latency_comparable": false
+      },
+      "sourcezero": {
+        "count": 16,
+        "correct": 0,
+        "accuracy": 0,
+        "eos_termination_rate": 0,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 752.7412914787419,
+          "source_prefill_ms": 1222.905416507274,
+          "inverse_rope_pool_ms": 32.33847950468771,
+          "mapping_target_cache_ms": 152.63054150273092,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 161.22349997749552
+        },
+        "median_pipeline_to_first_token_ms": 2331.3037079933565,
+        "pipeline_latency_comparable": false
+      },
+      "wrongsource": {
+        "count": 16,
+        "correct": 12,
+        "accuracy": 0.75,
+        "eos_termination_rate": 1,
+        "median_stage_ms": {
+          "tokenize_alignment_ms": 751.4799795171712,
+          "source_prefill_ms": 1197.6507914660033,
+          "inverse_rope_pool_ms": 49.45008351933211,
+          "mapping_target_cache_ms": 158.6988955095876,
+          "native_full_first_forward_ms": null,
+          "recipient_first_forward_ms": 177.9542914882768
+        },
+        "median_pipeline_to_first_token_ms": 2322.548937489046,
+        "pipeline_latency_comparable": false
+      }
+    }
+  },
+  "paired_mapped_vs_native": {
+    "90": {
+      "count": 16,
+      "median_mapped_minus_native_ms": 30.87120846612379,
+      "median_mapped_over_native_ratio": 1.123985667692018,
+      "computed_from_per_case_synchronized_pipeline_values": true
+    },
+    "256": {
+      "count": 16,
+      "median_mapped_minus_native_ms": -108.75004201079719,
+      "median_mapped_over_native_ratio": 0.8364000647171486,
+      "computed_from_per_case_synchronized_pipeline_values": true
+    },
+    "512": {
+      "count": 16,
+      "median_mapped_minus_native_ms": -183.3990829763934,
+      "median_mapped_over_native_ratio": 0.8444767312757177,
+      "computed_from_per_case_synchronized_pipeline_values": true
+    },
+    "1024": {
+      "count": 16,
+      "median_mapped_minus_native_ms": -186.3023545301985,
+      "median_mapped_over_native_ratio": 0.9256740432001347,
+      "computed_from_per_case_synchronized_pipeline_values": true
+    }
+  }
+}

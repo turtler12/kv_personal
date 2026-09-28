@@ -1,0 +1,75 @@
+{
+  "checked_at_unix": 1790424706.808646,
+  "quality_certified": false,
+  "pid": 13171,
+  "training_step": 600,
+  "completed_evaluation_steps": [
+    0
+  ],
+  "next_evaluation_step": 1536,
+  "recent100_median_step_seconds": 1.3254677705117501,
+  "recent100_max_driver_bytes_after_cleanup": 13668122624,
+  "large_wall_time_gaps": [
+    {
+      "after_step": 133,
+      "unaccounted_wall_seconds": 16.75049162999494
+    },
+    {
+      "after_step": 152,
+      "unaccounted_wall_seconds": 17.612996487354394
+    },
+    {
+      "after_step": 185,
+      "unaccounted_wall_seconds": 218.8065971180913
+    },
+    {
+      "after_step": 199,
+      "unaccounted_wall_seconds": 297.9804235344636
+    },
+    {
+      "after_step": 228,
+      "unaccounted_wall_seconds": 153.86375629884424
+    },
+    {
+      "after_step": 256,
+      "unaccounted_wall_seconds": 547.1857533834409
+    },
+    {
+      "after_step": 275,
+      "unaccounted_wall_seconds": 34.3163776830188
+    },
+    {
+      "after_step": 310,
+      "unaccounted_wall_seconds": 133.2897750090924
+    },
+    {
+      "after_step": 343,
+      "unaccounted_wall_seconds": 5.303384090599138
+    },
+    {
+      "after_step": 379,
+      "unaccounted_wall_seconds": 45.93644649744965
+    },
+    {
+      "after_step": 395,
+      "unaccounted_wall_seconds": 571.0100487983436
+    },
+    {
+      "after_step": 418,
+      "unaccounted_wall_seconds": 607.0351656557759
+    },
+    {
+      "after_step": 443,
+      "unaccounted_wall_seconds": 14.604378908639774
+    },
+    {
+      "after_step": 551,
+      "unaccounted_wall_seconds": 76.75955703563523
+    },
+    {
+      "after_step": 580,
+      "unaccounted_wall_seconds": 815.690188570472
+    }
+  ],
+  "gap_interpretation": "Wall-clock elapsed exceeds measured step elapsed; consistent with host suspension, but cause not yet established. Log is actively advancing; no restart is justified."
+}

@@ -1,0 +1,7 @@
+{
+  "stage": "initial ridge fit after 128 captures",
+  "error": "MPS cannot create float64 tensors during a combined device/dtype conversion",
+  "repair": "Move normal equations to CPU first, then cast to float64; cast solve result to float32 before returning to MPS",
+  "success_claim": false,
+  "superseding_run": "../mps-train-v2"
+}

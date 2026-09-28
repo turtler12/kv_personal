@@ -1,0 +1,226 @@
+[
+  {
+    "id": "wikitext-dev-06f0241e63b7c9456f2f84e8",
+    "split": "dev",
+    "document": "= Masked shrike = The masked shrike ( Lanius nubicus ) is a bird in the shrike family , Laniidae . It breeds in southeastern Europe and at the eastern end of the Mediterranean , with a separate population in eastern Iraq and western Iran . It is migratory , wintering mainly in northeast Africa . Although it is a short @-@ range migrant , vagrants have occurred widely elsewhere , including northern and western Europe . It is the smallest member of its genus , long @-@ tailed and with a hooked bill . The male has mainly black upperparts , with white on its crown , forehead and supercilium and large white patches on the shoulders and wings . The throat , neck sides and underparts are white , with orange flanks and breast . The female is a duller version of the male , with brownish black upperparts and a grey or buff tone to the shoulders and underparts . The juvenile has grey @-@ brown upperparts with a paler forehead and barring from the head to rump , barred off @-@ white underparts and brown wings \u0430part from",
+    "continuation": " the white primary patches . The species ' calls are short and grating , but the song has melodic warbler @-@ like components . The masked shrike 's preferred habitat is open woodland with bushes and some large trees . It is less conspicuous than its relatives , avoiding very open country and often perching in less exposed locations . The nest is a neat cup built in a tree by both adults , and the clutch is normally 4 \u2013 6 eggs , which are incubated by the female for 14 \u2013 16 days until hatching . The chicks are",
+    "article_sha256": "06f0241e63b7c9456f2f84e863c14d8eeb23fef50ed3490d69372080a1e1f6d4",
+    "document_sha256": "5409c0155d1cd83f61a940f3fd8982479063f996e0bf0df57e6004c98fd3575a",
+    "continuation_sha256": "029dd4363dfc7d9228c289f27102e8293c9bf71e8be60a29656ae23636480f9e",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-379c638f20667bd92af17fbc",
+    "split": "dev",
+    "document": "= Chris Sheridan ( writer ) = Christopher \" Chris \" Sheridan ( born September 19 , 1967 ) is an American television writer , producer , and occasional voice actor . Born in the Philippines , Sheridan grew up in New Hampshire . He attended Gilford High School , where he decided that he wanted to become a writer . After graduating from Union College , he moved back to his home , where he worked at several short @-@ term jobs before relocating to California to start his career . His first job came in 1992 when he was hired as a writer 's assistant for the Fox sitcom Shaky Ground . Following that , he was hired as an assistant on Living Single , a Fox sitcom , where he was eventually promoted to writer . He stayed with the show until its cancellation in 1998 . After the show was cancelled and Sheridan became unemployed , he began writing for the animated television series Family Guy . Although initially skeptical , he accepted the job as he did not have other options . Sheridan was one of the first writers hired",
+    "continuation": " , and has continued to write for the show through its eleventh season . For his work on Family Guy , he has been nominated for five Primetime Emmy Awards , a British Academy Television Award , and has won a DVD Exclusive Award . Sheridan has also written episodes of Titus and Yes , Dear . He is divorced and has one daughter . = = Early life = = Christopher Sheridan was born on September 19 , 1967 in the Philippines . He grew up in New Hampshire and attended Gilford High School . While there , Sheridan discovered",
+    "article_sha256": "379c638f20667bd92af17fbcf6193a618ff2fcfce8fc5e24c894054c19c478a6",
+    "document_sha256": "24bb96cabd1e054d535294e309666c77f98c451534993af622c8ad3c00643fcc",
+    "continuation_sha256": "43a459fd323efe565c43b41f804212ed92d35d2d76c6c39b2f10ebb21777b603",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-1dcda23c693f843ae8912fb0",
+    "split": "dev",
+    "document": "= Anderson Street ( NJT station ) = Anderson Street is a New Jersey Transit rail station on the Pascack Valley Line . The station is one of two rail stations in Hackensack ( the other being Essex Street ) and located at Anderson Street near Linden Street . All normal scheduled trains service this station seven days a week except for the Metro @-@ North Railroad Express trains to Spring Valley , New York . The station house was built in 1869 ( and opened on September 9 , 1869 ) by the Hackensack and New York Railroad on a track extension from Passaic Street in Hackensack . The station was turned over to the Erie Railroad in 1896 and New Jersey Transit in 1983 . The next year , the station was listed on the National Register of Historic Places . The station building , which was 139 years old , was destroyed in a three @-@ alarm fire and explosion at 5 : 55 a.m. on January 10 , 2009 . At the time the station house was the second @-@ oldest ( active service ) in New Jersey ( second to Ramsey 's Main Street",
+    "continuation": " station ) . The station building was also the site for the Green Caboose Thrift Shop , a charity gift shop maintained by a branch of the Hackensack University Medical Center from 1962 until the station depot burned in 2009 . = = Layout and service = = The Anderson Street station is located at the intersection with Anderson Street and Linden Avenue in Hackensack . The station has one track running through it , with one lone asphalt side platform appearing on the northbound side . The station has a nearby parking",
+    "article_sha256": "1dcda23c693f843ae8912fb01579ce5ae088bf862a175add9c92c3dda7aee753",
+    "document_sha256": "5c03254f04846fb456d8e31e4720cdad78adda0845236678eecf10ff752b232e",
+    "continuation_sha256": "8b282eb9d95ea66b948da4971a4c74f4509e538eefff99a83acb39bb4bd2e13a",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-28e44541c7736cb200961b36",
+    "split": "dev",
+    "document": "= Turtle Rock Studios = Turtle Rock Studios is an American video game developer founded in March 2002 by Michael Booth . It was acquired by Valve Corporation in 2008 , but was re @-@ founded in 2011 as an independent company by Phil Robb and Chris Ashton . Turtle Rock Studios is involved in the creation of original titles as well as the provision of consulting services to the digital entertainment industry . The company 's most notable games are the first Left 4 Dead , which was published by Valve , and Evolve , which was originally set to be published by THQ but was later published by 2K Games . The founder of the company had worked for Westwood Pacific , and assisted in the development of the Counter @-@ Strike series . The company expanded from six employees to more than seventy staff members in 2011 to 2014 , and opened a subsidiary company called Turtle Rock Garage in 2011 , which specialized in developing casual games . = = History = = = = = Prior to founding = = = Turtle Rock Studios was initially",
+    "continuation": " founded by Michael Booth . Prior to the company 's establishment , Booth , Phil Robb and Chris Ashton worked for Westwood Pacific and participated in the development of real @-@ time strategy games like Command & Conquer : Red Alert . Ashton , who had also worked for Presto Studios , was impressed by Counter @-@ Strike , which was a popular mod of Half @-@ Life , and decided to join the mod team as a texture artist . Eventually , Seattle @-@ based Valve Corporation , the publisher of Half @-@ Life , purchased",
+    "article_sha256": "28e44541c7736cb200961b3653351044603112b1cd9a0abe7268e25ab65b7f50",
+    "document_sha256": "d41447ee160871fb97023c431024956861e4039ceeec6052414bf4b9521a9417",
+    "continuation_sha256": "ff71cc7f85a89fbec91a4083bcf032341bea5ac029eef27dd239587efe4013ee",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-7f0b073ed4dbd2a165d24e70",
+    "split": "dev",
+    "document": "= Wanted ( 2008 film ) = Wanted is a 2008 American @-@ German action thriller film based on the comic book miniseries of the same name by Mark Millar and J. G. Jones . The film , written by Chris Morgan , Michael Brandt , and Derek Haas and directed by Timur Bekmambetov stars James McAvoy , Morgan Freeman , and Angelina Jolie . The storyline follows Wesley Gibson ( McAvoy ) , a frustrated account manager who discovers that he is the son of a professional assassin and decides to join the Fraternity , a secret society in which his father worked . Universal Studios acquired the adaptation rights from Millar in 2004 , and while the eventual script drifted from the comic book supervillain mythos in the original miniseries , Millar was content to see most of the comic 's darker content was retained . Production began in April 2007 , with filming in the Czech Republic , Budapest , and the story 's main setting , Chicago . Wanted was released in June 2008 to both critical and commercial success , with box office",
+    "continuation": " earnings of $ 341 million worldwide and reviews praising the fast pacing and stylized action scenes . A sequel was planned the same year as the film 's release , but ultimately stalled in the development phase . = = Plot = = In Chicago , 24 @-@ year @-@ old Wesley Gibson ( James McAvoy ) works at a dead @-@ end desk job with an overbearing boss , takes anti @-@ anxiety medication for panic attacks , and has an unfaithful live @-@ in girlfriend who cheats on him with his friend and colleague , Barry ( Chris",
+    "article_sha256": "7f0b073ed4dbd2a165d24e70deed445712d7c5f813604a7f46cd493b88ec97ba",
+    "document_sha256": "1a80c0ebf000363e15fbccd8090b2c72ed07d63fd3df567b0b6a2cde0a201670",
+    "continuation_sha256": "e19c3db3ffbdfad7d35c0c6604c9a2dc913f4c38d340ffc1642b1e7f8ea09a18",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-4f034bd4a8fcd2f56d433e20",
+    "split": "dev",
+    "document": "= Bonsh\u014d = Bonsh\u014d ( Japanese : \u68b5\u9418 , Buddhist bells ) , also known as tsurigane ( \u91e3\u308a\u9418 , hanging bells ) or \u014dgane ( \u5927\u9418 , great bells ) are large bells found in Buddhist temples throughout Japan , used to summon the monks to prayer and to demarcate periods of time . Rather than containing a clapper , bonsh\u014d are struck from the outside , using either a handheld mallet or a beam suspended on ropes . The bells are usually made from bronze , using a form of expendable mould casting . They are typically augmented and ornamented with a variety of bosses , raised bands and inscriptions . The earliest of these bells in Japan date to around 600 CE , although the general design is of much earlier Chinese origin and shares some of the features seen in ancient Chinese bells . The bells ' penetrating and pervasive tone carries over considerable distances , which led to their use as signals , timekeepers and alarms . In addition , the sound of the bell is thought to have supernatural properties ; it is believed , for example",
+    "continuation": " , that it can be heard in the underworld . The spiritual significance of bonsh\u014d means that they play an important role in Buddhist ceremonies , particularly the New Year and Bon festivals . Throughout Japanese history these bells have become associated with stories and legends , both fictional , such as the Benkei Bell of Mii @-@ dera , and historical , such as the bell of H\u014dk\u014d @-@ ji . In modern times , bonsh\u014d have become symbols of world peace . = = Origin = = The bonsh\u014d is derived from the bianzhong ( hensh\u014d",
+    "article_sha256": "4f034bd4a8fcd2f56d433e20cef01166e95285671fb3a23b762a6254b472e730",
+    "document_sha256": "274a2447308e61344495a2dbfdd06ee1f7c6fe31eea7aa566fbc5889ae83ddc5",
+    "continuation_sha256": "e2be4f4ec1ab20a3862a0a847b6d6cc5aaa3112c653189d73492aa8b49d47464",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-4e0279badf8a3f1b3a1c364f",
+    "split": "dev",
+    "document": "= Paul Gascoigne = Paul John Gascoigne ( born 27 May 1967 ) is a former England international footballer and football manager . He is also known by his nickname , Gazza . He earned 57 caps during his England career and has been described by the National Football Museum as \" the most naturally gifted English midfielder of his generation \" . Born and raised in Gateshead , the midfielder signed schoolboy terms with Newcastle United , before turning professional with the top tier ( pre @-@ Premier League creation ) club in 1985 . Three years later he was sold on to Tottenham Hotspur for a \u00a3 2 @.@ 2 million fee . He won the FA Cup with Spurs in 1991 , before he was sold to Italian club Lazio for \u00a3 5 @.@ 5 million the following year . In July 1995 , he was transferred to Rangers for \u00a3 4 @.@ 3 million , and helped the club to two league titles and two trophies . He returned to England in a \u00a3 3 @.@ 4 million move to Middlesbrough in March 1998 . He made his debut in the Premier League in the 1998 \u2013 99 season , having",
+    "continuation": " already featured in the 1998 Football League Cup Final . He switched to Everton in July 2000 , and later had spells with Burnley , Gansu Tianma ( China ) , and Boston United . He was part of the England squad that reached fourth place in the 1990 FIFA World Cup , where he was reduced to tears after receiving a yellow card in the semi @-@ final with West Germany , which meant he would be suspended for the final itself had England won the game . He also helped the team to the semi @-@ finals of UEFA Euro 1996",
+    "article_sha256": "4e0279badf8a3f1b3a1c364f315ae48a94a091dedfbc07dd34c78f8382a49ba9",
+    "document_sha256": "3f2fc1d97dd4bbc758786e840b98227bc16e1397b5832cb85eea0bc44fcc3614",
+    "continuation_sha256": "d4b30dee069dfe2e4eceb4bc6c54ab35d1123060a026956dc6d1b305d74be214",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-1b184af4cce8401f37a921b6",
+    "split": "dev",
+    "document": "= Lesbian = A lesbian is a female homosexual : a female who experiences romantic love or sexual attraction to other females . The term lesbian is also used to express sexual identity or sexual behavior regardless of sexual orientation , or as an adjective to characterize or associate nouns with female homosexuality or same @-@ sex attraction . The concept of \" lesbian \" , to differentiate women with a shared sexual orientation , is a 20th @-@ century construct . Throughout history , women have not had the same freedom or independence to pursue homosexual relationships as men , but neither have they met the same harsh punishment as homosexual men in some societies . Instead , lesbian relationships have often been regarded as harmless and incomparable to heterosexual ones unless the participants attempted to assert privileges traditionally enjoyed by men . As a result , little in history was documented to give an accurate description of how female homosexuality is expressed . When early sexologists in the late",
+    "continuation": " 19th century began to categorize and describe homosexual behavior , hampered by a lack of knowledge about homosexuality or women 's sexuality , they distinguished lesbians as women who did not adhere to female gender roles and incorrectly designated them mentally ill \u2014 a designation which has been reversed in the global scientific community . Women in homosexual relationships responded to this designation either by hiding their personal lives or accepting the label of outcast and creating a subculture and identity",
+    "article_sha256": "1b184af4cce8401f37a921b6c2e46022182622afbdb2ebb0b5eba8cc9618f157",
+    "document_sha256": "5a1116af938e2c644eae4087943f349fec501292d2e331e0a1a9311397c809ea",
+    "continuation_sha256": "4d43acf0b1f4a2b3b55d3e91ac4f7f77840866db152b1df07a53866e9c6a2c27",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-eb737320c5201f5abef62b98",
+    "split": "dev",
+    "document": "= Daydream ( Mariah Carey album ) = Daydream is the fifth studio album by American singer and songwriter Mariah Carey , released on October 3 , 1995 , by Columbia Records . The follow @-@ up to her internationally successful album Music Box ( 1993 ) and holiday album Merry Christmas ( 1994 ) , Daydream differed from the two by leaning increasingly towards R & B and hip hop . Throughout the project , Carey collaborated with Walter Afanasieff , with whom she wrote and produced most of her two previous albums . With Daydream , Carey took more control over the musical direction as well as the album 's composition . Carey said she considered Daydream the beginning of her musical and vocal transformation , a change that became more apparent in her sixth album Butterfly ( 1997 ) . During the album 's production , Carey endured many creative differences with her label and husband Tommy Mottola . On Daydream , Carey collaborated with Jermaine Dupri for the first time , and co @-@ wrote and produced a song with Kenneth",
+    "continuation": " \" Babyface \" Edmonds , with whom she had collaborated on Music Box . It was also the first time she had worked with Boyz II Men , an R & B group consisting of four male vocalists . Together , they wrote the concept and lyrics for \" One Sweet Day , \" a song that Carey co @-@ produced with Afanasieff . With his assistance and the addition of a few contemporary producers , she was able to make a subtle transition into the R & B market . Daydream was nominated for six Grammy Awards at the 38th annual ceremony ,",
+    "article_sha256": "eb737320c5201f5abef62b98f9262d9e5a5734cdc79934c430982c5f9ae7934b",
+    "document_sha256": "37a355095e12f08baec69679687fed0e330efab68144da75add9699715de4aaf",
+    "continuation_sha256": "5740cd60e7cdb71d8504e8d433a43a348f630746188a7d9d77feabf8113b834f",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-de375233d1496d418a05882b",
+    "split": "dev",
+    "document": "= Cordyline australis = Cordyline australis , commonly known as the cabbage tree , cabbage @-@ palm or t\u012b k\u014duka , is a widely branched monocot tree endemic to New Zealand . It grows up to 20 metres ( 66 feet ) tall with a stout trunk and sword @-@ like leaves , which are clustered at the tips of the branches and can be up to 1 metre ( 3 @.@ 3 feet ) long . With its tall , straight trunk and dense , rounded heads , C. australis is a characteristic feature of the New Zealand landscape . Its fruit is a favourite food source for the New Zealand pigeon and other native birds . It is common over a wide latitudinal range from the far north of the North Island at 34 \u00b0 25'S to the south of the South Island at 46 \u00b0 30'S . Absent from much of Fiordland , it was probably introduced by M\u0101ori to the Chatham Islands at 44 \u00b0 00'S and to Stewart Island at 46 \u00b0 50'S . It grows in a broad range of habitats , including forest margins , river banks and open places , and is abundant near swamps . The largest known tree with a",
+    "continuation": " single trunk is growing at Pakawau , Golden Bay . It is estimated to be 400 or 500 years old , and stands 17 metres ( 56 feet ) tall with a circumference of 9 metres ( 30 feet ) at the base . Known to M\u0101ori as t\u012b k\u014duka , the tree was used as a source of food , particularly in the South Island , where it was cultivated in areas where other crops would not grow . It provided durable fibre for textiles , anchor ropes , fishing lines , baskets , waterproof rain capes and cloaks , and sandals . Hardy and fast growing",
+    "article_sha256": "de375233d1496d418a05882b9a83cc34fb5f86041c2dc41518956487726f3e2e",
+    "document_sha256": "6361ec0d85a435e750fc9b98f04689c728e2a76043d43b5eef21b9dba9a77e13",
+    "continuation_sha256": "5a033a4f22dd80f376d1383b203b93b615775fc1188256d404b02528e11a0a61",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-0c86f210adea5ea640e47e53",
+    "split": "dev",
+    "document": "= Huw Edwards ( conductor ) = Huw Edwards is a Welsh conductor currently serving as music director of Olympia , Washington 's Olympia Symphony Orchestra and orchestra conductor at the University of Puget Sound . Edwards ' conducting career began at age seventeen when he became music director of the Maidstone Opera Company in England . He later attended the University of Surrey , where he conducted the college orchestra along with an ensemble that he formed himself . At age twenty @-@ three , he won a conducting competition which sent him to Southern Methodist University in Dallas , Texas . He then held a lecturer position at Northwestern University in Chicago , where he was also a doctoral candidate . Edwards was conductor and music director of the Portland Youth Philharmonic from 1995 to 2002 followed by the Seattle Youth Symphony from 2002 to 2005 . He served as music director of the Portland Columbia Symphony Orchestra from 2000 to 2012 and has been with the Olympia Symphony Orchestra since 2002 . In May",
+    "continuation": " 2012 Edwards accepted a position as orchestra conductor at the University of Puget Sound . = = Early life and education = = Born in South Wales , Edwards moved with his parents to England and sang in choirs as a child . He witnessed his first opera ( Giuseppe Verdi 's Un ballo in maschera ) at eleven years old when his parents took him to the Royal Opera House in Covent Garden . Seven years later , he was conducting Gilbert and Sullivan 's operetta H.M.S. Pinafore on that same podium . Edwards played violin",
+    "article_sha256": "0c86f210adea5ea640e47e53b7232f31e9c90ea95d1387c8d32ba6ca554e6f93",
+    "document_sha256": "6ab1fa4abeb10b4834ae63a4b370aa62514c64ce5c1219078c7454c06d55995d",
+    "continuation_sha256": "66b8a58a5dab617f41d2cd803cbbde36640d60eb4dcd152572774bce2b56bee0",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-794bbe68751c375ee380b39d",
+    "split": "dev",
+    "document": "= Frankie Rayder = Francesca \" Frankie \" Rayder ( born Heidi Rayder ; January 26 , 1975 ) is an American model who appeared in the annual Victoria 's Secret Fashion Show four times and in the Sports Illustrated Swimsuit Issue twice . She has an extensive portfolio of covergirl appearances for numerous high fashion magazines and was once a VH1 / Vogue Fashion Awards for Model of the Year nominee . She has performed in many runway shows and has been featured in numerous print ad campaigns . At the peak of her fame , she was an it girl according to The New York Times and GQ once named her the Sexiest Woman in the World . She is well known for her print work for Sports Illustrated Swimsuit issues ( including the 40th Anniversary ) , The Gap holiday ads ( along with her sisters ) , a Godiva Chocolatier ad campaign and the 50th anniversary Ann Taylor ad campaign . She has appeared on the cover of US Vogue , Vogue Paris , Vogue Italia , British Vogue , German Vogue and Vogue Espa\u00f1a . Rayder was engaged to Red Hot",
+    "continuation": " Chili Peppers bass player , Flea , with whom she has one child . After giving birth in 2005 , she took a hiatus from modeling until 2008 . At first , she only returned to print work , but she has also returned to runway modeling in 2009 . In her comeback , she achieved a Vogue Espa\u00f1a cover in February 2009 . She has a younger sister , Missy Rayder , who is also a fashion model . = = Early years = = Rayder was born in River Falls , Wisconsin , where she was known as Heidi Rayder . As a teenager , she moved to",
+    "article_sha256": "794bbe68751c375ee380b39deade4292feb2fc7ecffc2f321132d819b4f8e3ac",
+    "document_sha256": "aabc49a0927134ff16b66790142c1495308d550f9c3f9ffa63d9922d661901fd",
+    "continuation_sha256": "0e672ee29e5f85c1b6bbd2431b542bb917080f92d12c1138142494c24f1fe07b",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-a1c8d41b2552005007490195",
+    "split": "dev",
+    "document": "= Choe Bu = Choe Bu ( 1454 \u2013 1504 ) was a Korean official during the early Joseon Dynasty ( 1392 \u2013 1910 ) . He is most well known for the account of his shipwrecked travels in China from February to July 1488 , during the Ming dynasty ( 1368 \u2013 1644 ) . He was eventually banished from the Joseon court in 1498 and executed in 1504 during two political purges . However , in 1506 he was exonerated and given posthumous honors by the Joseon court . Choe 's diary accounts of his travels in China became widely printed in the 16th century in both Korea and Japan . Modern historians also refer to his written works , since his travel diary provides a unique outsider 's perspective on Chinese culture in the 15th century and valuable information on China 's cities and regional differences . The attitudes and opinions expressed in his writing represent in part the standpoints and views of the 15th century Confucian Korean literati , who viewed Chinese culture as compatible with and similar to their own . His description of",
+    "continuation": " cities , people , customs , cuisines , and maritime commerce along China 's Grand Canal provides insight into the daily life of China and how it differed between northern and southern China during the 15th century . = = Official career = = Choe Bu of the Tamjin Choe clan was born in 1454 in the prefectural town of Naju in Jeollanam @-@ do , Korea . Choe passed the jinsa examinations in 1477 , which was a lower examination that did not immediately ensure a post in government ; rather , it permitted enrollment",
+    "article_sha256": "a1c8d41b2552005007490195e9861d05ec1d78175f22fe728b7327e27178bbe1",
+    "document_sha256": "3f1e74f1e02bd71e9825946324501f4cac4780429ef6e7aba53853c5eabe0be8",
+    "continuation_sha256": "136427da6ea474f750024c77d92c88a5cbcc5f007ac2d95431b25af3855c8585",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-eb05e958b141aa308d2b9991",
+    "split": "dev",
+    "document": "= House of the Rising Sun ( Lost ) = \" House of the Rising Sun \" is the sixth episode of the first season of the American television series Lost . It centers on Jin @-@ Soo Kwon ( Daniel Dae Kim ) , who brutally attacks Michael Dawson ( Harold Perrineau ) ; the survivors do not know why since Jin and his wife Sun @-@ Hwa Kwon ( Yunjin Kim ) only speak Korean . Meanwhile , Jack Shephard ( Matthew Fox ) proposes that the survivors move to the caves from the beach . The episode was the first to feature the backstory of Sun and Jin , and the former is shown in the episode 's flashbacks . It was directed by Michael Zinberg and written by Javier Grillo @-@ Marxuach . After being cast , Yunjin Kim and Daniel Dae Kim were nervous that their characters ' relationship would foster negative perceptions of Korean people ; the former felt that it was an outdated depiction which would influence a society little exposed to Korean culture . The actors discussed this with the series ' producers , leading to the writing of \"",
+    "continuation": " House of the Rising Sun \" and the multifaceted depiction of their relationship . \" House of the Rising Sun \" first aired on October 27 , 2004 , on the American network ABC . An estimated 16 @.@ 83 million viewers watched the episode on its first broadcast , and it earned a ratings share of 6 @.@ 4 / 17 , a slight increase from the previous episode . It received mainly positive reviews , with critics focusing on the revelations surrounding Jin and Sun 's relationship . = = Plot = = = = = Flashbacks = = = Sun",
+    "article_sha256": "eb05e958b141aa308d2b99910f1e43472346dd81409e26e0a3107b867345ef8f",
+    "document_sha256": "7d3ed021903a57ba79b29f6091882f42679fd366124d1ae2b0ed6e8034d945d9",
+    "continuation_sha256": "4a6979b1555ebc02c5a45cf6985545c0bb84a051f76280c43fd7e4104e46121d",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-a8bcacc29a74382c9242921c",
+    "split": "dev",
+    "document": "= Phantom Power ( Super Furry Animals album ) = Phantom Power is the sixth album by Welsh indie rock band Super Furry Animals , released on 21 July 2003 by Epic Records in the United Kingdom . The record was originally conceived as a ten song concept album using D @-@ A @-@ D @-@ D @-@ A @-@ D guitar tuning , but the band chose to abandon this idea during recording as they didn 't want to constrain themselves . The group did attempt to create a \" more coherent \" album than their past efforts by choosing songs which worked well together . Phantom Power was recorded at the band 's own studio , AV Happenings , in Cardiff with the Super Furries producing and engineering themselves for the first time . The album features a range of musical styles , from country rock to techno , although many of the tracks are based around the acoustic guitar . According to chief songwriter and vocalist Gruff Rhys , the album 's lyrics deal with \" broken relationships and war \" . The album , like their previous record Rings Around",
+    "continuation": " the World , was simultaneously released on CD , vinyl and DVD . The DVD featured a surround sound mix of the album along with animations , commentary by Mario Caldato Jr . ( who mixed the record ) and remixes . The majority of these remixes were re @-@ released as the album Phantom Phorce in 2004 . Phantom Power was well received , with many critics suggesting it was the best album of the band 's career . = = Origins and recording = = Phantom Power was originally conceived as a ten song cycle in the \" unconventional",
+    "article_sha256": "a8bcacc29a74382c9242921cd00420a3e4ead108b2cb8e9676de101f3dea73cf",
+    "document_sha256": "2d366c5562a4260f3b43c493c5d6dff67851d6c25ddbda77bd839b421c4ab1e2",
+    "continuation_sha256": "b3de471a3f1cd548fb661d58ef0522d6449318971cc3e4b3ff113cc4e3ba4c23",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-dev-03f1a5d79fe0b7e56c48f5b8",
+    "split": "dev",
+    "document": "= Battle of Marston Moor = The Battle of Marston Moor was fought on 2 July 1644 , during the First English Civil War of 1642 \u2013 1646 . The combined forces of the English Parliamentarians under Lord Fairfax and the Earl of Manchester and the Scottish Covenanters under the Earl of Leven defeated the Royalists commanded by Prince Rupert of the Rhine and the Marquess of Newcastle . During the summer of 1644 , the Covenanters and Parliamentarians had been besieging York , which was defended by the Marquess of Newcastle . Rupert had gathered an army which marched through the northwest of England , gathering reinforcements and fresh recruits on the way , and across the Pennines to relieve the city . The convergence of these forces made the ensuing battle the largest of the civil wars . On 1 July , Rupert outmanoeuvred the Covenanters and Parliamentarians to relieve the city . The next day , he sought battle with them even though he was outnumbered . He was dissuaded from attacking immediately and during the day both",
+    "continuation": " sides gathered their full strength on Marston Moor , an expanse of wild meadow west of York . Towards evening , the Covenanters and Parliamentarians themselves launched a surprise attack . After a confused fight lasting two hours , Parliamentarian cavalry under Oliver Cromwell routed the Royalist cavalry from the field and , with Leven 's infantry , annihilated the remaining Royalist infantry . After their defeat the Royalists effectively abandoned Northern England , losing much of the manpower from the northern",
+    "article_sha256": "03f1a5d79fe0b7e56c48f5b8c14839622464b11a37f812cb890694e9159895c7",
+    "document_sha256": "f83ca3f74aa93b5dc25f1361306c896642b83fe664b0434462199faf3205aff0",
+    "continuation_sha256": "ce0a5fbccad37085c8383006c1577a84c758234c0f3e3d86cb0e17008f57bb5b",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  }
+]

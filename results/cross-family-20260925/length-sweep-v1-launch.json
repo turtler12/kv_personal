@@ -1,0 +1,23 @@
+{
+  "schema": "cross-family-length-sweep-launch/v1",
+  "pid": 4041,
+  "power_assertion_pid": 4042,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/length-sweep-v1/launch.py",
+    "--child"
+  ],
+  "output": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-length-sweep-v1",
+  "log": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-length-sweep-v1.log",
+  "started_unix": 1790557837.056548,
+  "mps_memory_fraction": 0.75,
+  "quality_certified": false,
+  "frozen_file_sha256": {
+    "run.py": "21bc76dd7299fb21d759c3f902c0adeb9459ff192bc971adf5b1b261d7c5a89b",
+    "protocol.json": "989aa5cc7f45990b31fb851e477b690eab3904d9bfa43560f02901075391cf4f",
+    "test_run.py": "4af9fcacb0d93751468ab3bc21c6f6b61a08baef27004b084d27ff745c538b5a",
+    "design-review.md": "c3a70b0185423250e41af6a61b1d251c69f0bc6f01a4f5c7f1e362f4e4d5285f"
+  },
+  "launcher_sha256": "3b34f1b1054e3d45287ed01077205332633a31ba5a3fd70580660b2410df7f40"
+}

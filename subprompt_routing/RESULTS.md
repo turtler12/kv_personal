@@ -1,14 +1,52 @@
 # Subprompt routing experiment results
 
-23 September 2026. **The prototype transfers a shared prefix between two Qwen
+Updated 24 September 2026. **The prototype transfers a shared prefix between two Qwen
 checkpoints and reduces repeated prefill work on the measured tasks.** The
 original checker failed. Independent checking improves the tested lookup and
 ledger tasks, with the limitations and failed experiments retained below.
 
-**Latest complete eager pilot:** all three variants scored 6/6; native and
+**Latest user test:** transfer answered 2/2 questions correctly and reduced
+estimated matmul FLOPs by 16.7%, but took **188.799 s versus 135.948 s** for
+native routing (38.9% longer). One lookup document is insufficient to establish
+a reliable latency or quality difference. See the new run below.
+
+**Earlier complete mixed eager pilot:** all three variants scored 6/6; native and
 transferred routes accepted every answer. Transfer's median was 80.727 s versus
 154.590 s for native routing, with 34.7% fewer estimated matmul FLOPs. Three
 documents and one timing repetition remain **INCONCLUSIVE** for qualification.
+
+## Latest user lookup test
+
+`my-test-20260924-143435`: one fresh document with 32 records, two free-response
+lookup questions, seed 20261002, one timing repetition. Same 4B sibling models,
+MPS/BF16/eager attention, ledger-evidence checker, and 2048-token generation cap
+as the earlier eager pilot. Every arm completed, answered both questions
+correctly, and avoided truncation. Both checked workflows accepted both answers.
+
+- **Native cached:** 135.948 s; estimated 20.356 TFLOPs/request.
+- **Transferred:** 188.799 s; estimated 16.954 TFLOPs/request.
+- **Target only:** 133.449 s; estimated 15.377 TFLOPs/request; no checker.
+
+Transfer reduced estimated compute by **16.7%** versus native, but its complete
+request took **38.9% longer** (0.720x native/transfer speedup). Source plus target
+document prefills took 5.556 s in native; source prefill took 1.806 s in transfer,
+with a 0.200 ms transfer phase. Worker time dominated: 179.330 s in transfer
+versus 124.240 s in native. The worker generated 1333 versus 1216 tokens.
+Observed worker duration per generated token also increased, approximately
+134.5 versus 102.2 ms; the single sample does not isolate the reason for that
+slowdown. Extra generation alone does not explain the entire timing difference.
+
+All timings cover two serial questions with warm weights; model loading and
+warmup are excluded. FLOPs are analytical matrix-operation estimates. Reported
+first-worker-token times are 2.077 s for transfer and 5.845 s for native, but
+these can be reasoning tokens, not completed or verified answers. The run is
+**INCONCLUSIVE**, fails the speed thresholds, and has only one of the required
+40 paired cases. It is direct evidence against treating the earlier pilot's
+speedup as guaranteed.
+
+Source: [latest report](results/my-test-20260924-143435/REPORT.md),
+[raw measurements](results/my-test-20260924-143435/rows.jsonl), and
+[frozen protocol](results/my-test-20260924-143435/protocol.json).
 
 ## Implementation and hardware
 

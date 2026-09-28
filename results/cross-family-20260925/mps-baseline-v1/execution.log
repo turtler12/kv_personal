@@ -1,0 +1,9 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 42.11it/s]
+{"answers": {"native": "yellow", "no_context": "green", "split_native": "yellow"}, "done": 1, "event": "evaluation", "label": "baseline", "total": 6}
+{"answers": {"native": "black", "no_context": "violet", "split_native": "black"}, "done": 2, "event": "evaluation", "label": "baseline", "total": 6}
+{"answers": {"native": "green", "no_context": "green", "split_native": "green"}, "done": 3, "event": "evaluation", "label": "baseline", "total": 6}
+{"answers": {"native": "white", "no_context": "green", "split_native": "white"}, "done": 4, "event": "evaluation", "label": "baseline", "total": 6}
+{"answers": {"native": "purple", "no_context": "yellow", "split_native": "purple"}, "done": 5, "event": "evaluation", "label": "baseline", "total": 6}
+{"answers": {"native": "purple", "no_context": "red", "split_native": "purple"}, "done": 6, "event": "evaluation", "label": "baseline", "total": 6}
+{"event": "summary", "label": "baseline", "metrics": {"native": {"accuracy": 1, "correct": 6, "count": 6, "median_total_ms": 489.3662079848582, "median_ttft_ms": 367.9934999818215}, "no_context": {"accuracy": 0.16666666666666666, "correct": 1, "count": 6, "median_total_ms": 278.4609999944223, "median_ttft_ms": 185.1145000109682}, "split_native": {"accuracy": 1, "correct": 6, "count": 6, "median_total_ms": 661.3174164958764, "median_ttft_ms": 548.9341045031324}}}

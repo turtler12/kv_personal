@@ -1,0 +1,46 @@
+{
+  "quality_certified": false,
+  "scope": "eight preselected development cases only",
+  "counts": {
+    "original/native": [
+      8,
+      8
+    ],
+    "original/split_native": [
+      8,
+      8
+    ],
+    "original/mapped": [
+      1,
+      8
+    ],
+    "original/no_context": [
+      0,
+      8
+    ],
+    "original/zero": [
+      0,
+      8
+    ],
+    "counterfactual/native": [
+      8,
+      8
+    ],
+    "counterfactual/split_native": [
+      8,
+      8
+    ],
+    "counterfactual/mapped": [
+      0,
+      8
+    ],
+    "original/wrong_source": [
+      1,
+      8
+    ]
+  },
+  "mapped_receiver_prefix_forwarded": 0,
+  "transport_verified": true,
+  "producer_process_id": 87949,
+  "receiver_process_id": 88267
+}

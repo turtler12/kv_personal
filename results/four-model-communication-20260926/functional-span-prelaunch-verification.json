@@ -1,0 +1,45 @@
+{
+  "recorded_unix": 1790492526.6294432,
+  "quality_certified": false,
+  "oracle_target_prefill_used": true,
+  "checkpoint_promotion_allowed": false,
+  "tests_passed": 15,
+  "ruff": "passed",
+  "pyright": "0errors",
+  "independent_review": "functional-span-implementation-review.md",
+  "file_hashes": {
+    "functional-span-oracle/run.py": "f81eb5b9e55357ec944c88fdbeaff19cdd89b716c09baa1b3ac48eb7794f855d",
+    "functional-span-oracle/parameterization.py": "8f1a7b09707f85f53a30212415a8ade50381f15c17badeec1dc0f4690a0d562a",
+    "functional-span-oracle/prepare_calibration.py": "a1c6950ff335df9503388f17ae55dd8351acbfc87b7aa3ff6adf38b1e5194915",
+    "functional-span-oracle/calibration-manifest.json": "6438e7ade023443b771f5da44dd381498f4ec8684e789c3933adcde76b349759",
+    "functional-span-oracle/test_run.py": "da0769448d167690375a243415a30ba3918141e514a8b9dc1bd5ab94d659f4fc",
+    "functional-span-oracle/test_parameterization.py": "e64b39043a033d81c84717dc7aa801e25a5e400ba846447113c4d08a417480ab",
+    "functional-span-oracle/test_calibration.py": "6c00d65bf0b8fc315c7e0746ef67a1051ff75d3db1c3b675f4e30e700bf304bd",
+    "functional-span-hypothesis.json": "ce4638bf644cbea5682f52de4feb1512b67ea202f812fb7f1ca89c862de16b29",
+    "run-functional-span-v1.py": "a2329631176329ed2bfaaf4db4c56bc2a867a1e651acc0192fdbe6658932bef6"
+  },
+  "gpu_probe_launch": {
+    "quality_certified": false,
+    "oracle_target_prefill_used": true,
+    "checkpoint_promotion_allowed": false,
+    "execution_probe": true,
+    "pid": 46950,
+    "power_assertion_pid": 46951,
+    "command": [
+      "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+      "-u",
+      "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/functional-span-oracle/run.py",
+      "--output",
+      "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/functional-span-oracle/mps-probe-v1",
+      "--device",
+      "mps",
+      "--dtype",
+      "float16",
+      "--attention",
+      "eager",
+      "--execution-probe"
+    ],
+    "started_unix": 1790492510.539561,
+    "output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/functional-span-oracle/mps-probe-v1"
+  }
+}

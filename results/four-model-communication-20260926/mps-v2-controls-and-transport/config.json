@@ -1,0 +1,28 @@
+{
+  "arguments": {
+    "manifest": "configs/kv-transfer/four-model-mesh-local.json",
+    "path": [
+      "qwen3",
+      "phi3"
+    ],
+    "checkpoint": [
+      "results/four-model-communication-20260926/mps-qwen-phi-train-v2/best.pt"
+    ],
+    "cases": "results/four-model-communication-20260926/dev-control-smoke-v1.json",
+    "kind": "exact",
+    "output": "results/four-model-communication-20260926/mps-v2-controls-and-transport",
+    "transport_proof_case": "results/four-model-communication-20260926/transport-case-v1.json",
+    "device": "mps",
+    "dtype": "float16",
+    "attention": "eager",
+    "memory_fraction": 0.3,
+    "max_new_tokens": 8
+  },
+  "manifest_sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+  "cases_sha256": "f82ed8bdca97b272e7c246ba613f6fae066283db01e984f41be8095ad7e8bc26",
+  "checkpoint_sha256": [
+    "8ca514752cc9cfda0d8a39f19705c49d6d68e2cc42d7ba41f8bf4a92646e9a6e"
+  ],
+  "execution_source_sha256": "cd8b2e35fe5175d515cca4b2d5b4753a6b87ff69c35c0c93ef7eaf53a7afe7ec",
+  "quality_certified": false
+}

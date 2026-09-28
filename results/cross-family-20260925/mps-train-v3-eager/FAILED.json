@@ -1,0 +1,7 @@
+{
+  "stage": "first behavioral backward pass",
+  "error": "Nonfinite gradient norm with eager attention and bfloat16 target on MPS",
+  "valid_artifacts": ["ridge.pt", "dev-ridge-rows.jsonl", "dev-ridge-summary.json"],
+  "success_claim": false,
+  "superseding_run": "../mps-train-v4-fp32"
+}

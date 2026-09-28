@@ -1,0 +1,14 @@
+{
+  "capture_config_sha256": "4700cfdf689687ceaefc36259f934c228994b3f255abee2ef08a00ae728fad98",
+  "capture_path": "results/cross-family-20260925/mps-capture-1024-v1/captures.pt",
+  "capture_bytes": 16018995637,
+  "source_cache_precision": "bfloat16",
+  "source_capture_attention": "sdpa",
+  "source_runtime_attention": "sdpa",
+  "teacher_target_precision": "bfloat16",
+  "teacher_target_attention": "sdpa",
+  "behavioral_target_precision": "float16",
+  "behavioral_target_attention": "eager",
+  "interpretation": "MSE uses approximate BF16 teacher caches; behavioral cross-entropy and development evaluate the intended FP16 eager receiver.",
+  "parent_checkpoint": "results/cross-family-20260925/mps-train-v7-fp16-all-queries/best.pt"
+}

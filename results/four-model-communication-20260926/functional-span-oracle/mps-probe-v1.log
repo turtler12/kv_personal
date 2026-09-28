@@ -1,0 +1,9 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.35it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.21it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.23it/s]
+{"event": "functional_fit_start", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_span", "steps": 4, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_span", "step": 4, "steps": 4, "loss": 0.7668032646179199}
+{"event": "functional_fit_start", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_full_cache", "steps": 4, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_full_cache", "step": 4, "steps": 4, "loss": 0.7160944938659668}
+{"event": "functional_fit_start", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_span", "steps": 4, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_span", "step": 4, "steps": 4, "loss": 1.2335548400878906}
+{"event": "functional_fit_start", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_full_cache", "steps": 4, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_full_cache", "step": 4, "steps": 4, "loss": 1.21238374710083}

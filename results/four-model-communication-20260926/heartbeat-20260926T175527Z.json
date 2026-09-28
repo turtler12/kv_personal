@@ -1,0 +1,16 @@
+{
+  "checked_at_unix": 1790445368.856873,
+  "quality_certified": false,
+  "pid": 13171,
+  "training_step": 4608,
+  "phase": "scheduled development evaluation",
+  "evaluation_rows_written": 311,
+  "evaluation_rows_required": 384,
+  "evaluation_log_age_seconds": 0.9132125377655029,
+  "completed_evaluation_steps": [
+    0,
+    1536,
+    3072
+  ],
+  "action": "allow existing evaluation to finish; do not score partial rows or launch another GPU job"
+}

@@ -1,0 +1,30 @@
+{
+  "checked_unix": 1790490637.9073112,
+  "trigger_heartbeat": "2026-09-26T19:10:45.438Z",
+  "scaled_training": "complete; all five scheduled joint screens failed",
+  "scale_result": "iteration-scale-v1-result.json",
+  "selected_checkpoint_step": 4608,
+  "first_oracle": "complete; native8/8, mapped2/8, projected2/8; oldfloat32truncation approximation",
+  "oracle_verification": "output-span-scaled-v1-verification.json",
+  "next_gpu_experiment": {
+    "status": "running",
+    "pid": 41047,
+    "power_assertion_pid": 41048,
+    "tool_session": 40635,
+    "launch": "projection-controls-v1-launch.json",
+    "output": "output-span-oracle-diagnostic/projection-controls/mps-scaled-v1",
+    "hypothesis": "projection-controls-hypothesis.json",
+    "review": "output-span-interpretation-review.md",
+    "tests_passed": 4,
+    "ruff": "passed",
+    "pyright": "0errors",
+    "quality_certified": false,
+    "oracle_target_prefill_used": true,
+    "checkpoint_promotion_allowed": false
+  },
+  "source_only_protocol_and_source_zero_controls_preserved": true,
+  "quality_certified": false,
+  "qualified_routes": 0,
+  "required_routes": 48,
+  "remote_upload_attempted": false
+}

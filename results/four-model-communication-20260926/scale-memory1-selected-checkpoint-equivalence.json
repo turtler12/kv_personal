@@ -1,0 +1,9 @@
+{
+  "quality_certified": false,
+  "best_step": 4608,
+  "all_checkpoint_fields_equal": true,
+  "tensor_fields_bit_equal": 14,
+  "best_file_sha256": "787a01042c7127ef6052cc62dc65051eee9827d727c134fb62c47dd74367befe",
+  "scheduled_file_sha256": "b44799c43d52f3e005057c46d05b12024b488abdd41499105f399450bd122c1d",
+  "note": "Different serialized file bytes; same tensors and checkpoint metadata."
+}

@@ -1,0 +1,112 @@
+"""Launch the frozen multiquery source-only experiment after verified prerequisites."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+
+def sha(path):
+    result = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b''):
+            result.update(chunk)
+    return result.hexdigest()
+
+
+def require_exited(path):
+    old_pid = json.loads(path.read_text())['pid']
+    try:
+        os.kill(old_pid, 0)
+    except ProcessLookupError:
+        return
+    raise RuntimeError(f'Prior PID {old_pid} exists; inspect before launching')
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--execution-probe', action='store_true')
+args = parser.parse_args()
+base = Path(__file__).resolve().parent
+root = base.parents[1]
+mode = 'probe' if args.execution_probe else 'train'
+name = f'multiquery-{mode}-v1'
+output = base / ('mps-qwen-phi-multiquery-probe-v1' if args.execution_probe
+                 else 'mps-qwen-phi-train-multiquery-v1')
+if output.exists():
+    raise FileExistsError(output)
+require_exited(base / 'functional-span-full-v1-launch.json')
+if json.loads((base / 'functional-span-full-v1-exit.json').read_text())['exit_code'] != 0:
+    raise RuntimeError('Prior diagnostic has not exited successfully')
+ready = json.loads((base / 'multiquery-prelaunch-verification.json').read_text())
+if not ready['passed']:
+    raise RuntimeError('Prelaunch checks failed')
+for relative, expected in ready['frozen_files'].items():
+    if sha(root / relative) != expected:
+        raise RuntimeError(f'Frozen prelaunch file changed: {relative}')
+if not args.execution_probe:
+    require_exited(base / 'multiquery-probe-v1-launch.json')
+    if json.loads((base / 'multiquery-probe-v1-exit.json').read_text())['exit_code'] != 0:
+        raise RuntimeError('Execution probe failed')
+    # Recompute the probe's 20-update / 69-query contract from immutable rows.
+    subprocess.run([str(root / 'research/kv-transfer/.venv/bin/python'),
+                    str(base / 'verify-multiquery-probe-v1.py')], check=True,
+                   stdout=subprocess.DEVNULL)
+    probe = json.loads((base / 'multiquery-probe-v1-result.json').read_text())
+    if not probe['execution_passed'] or probe['completed_steps'] != 20 or probe['query_loss_items'] != 69:
+        raise RuntimeError('Execution probe verification failed')
+    for relative, expected in probe['file_sha256'].items():
+        if sha(base / relative) != expected:
+            raise RuntimeError(f'Probe evidence changed: {relative}')
+# Broad read-only process check protects against an unrecorded second model run.
+processes = subprocess.check_output(['ps', '-Ao', 'pid=,command='], text=True)
+for line in processes.splitlines():
+    if ('python' in line.lower() and any(marker in line for marker in (
+        'router.research.real_kv_transfer.mesh_campaign',
+        'functional-span-oracle/run.py', 'output-span-oracle-diagnostic/run.py',
+    ))):
+        raise RuntimeError(f'Another model experiment may be active: {line}')
+subset = 'memory-probe-v1' if args.execution_probe else 'scale-v1'
+for split in ('train', 'dev'):
+    if not (base / f'mps-capture-qwen3-{split}-{subset}/DONE.json').exists():
+        raise RuntimeError(f'Missing completed {split} capture')
+steps, interval = (20, 20) if args.execution_probe else (6144, 1536)
+command = [str(root / 'research/kv-transfer/.venv/bin/python'), '-u', '-m',
+           'router.research.real_kv_transfer.mesh_campaign',
+           '--manifest', str(base / 'candidate-v3-frozen-local.json'),
+           '--mode', 'train', '--source', 'qwen3', '--target', 'phi3',
+           '--device', 'mps', '--dtype', 'float16', '--attention', 'eager',
+           '--cases', str(base / f'mps-capture-qwen3-train-{subset}/cases.json'),
+           '--source-capture', str(base / f'mps-capture-qwen3-train-{subset}'),
+           '--dev-source-capture', str(base / f'mps-capture-qwen3-dev-{subset}'),
+           '--target-supervision', 'online', '--switch-target-supervision',
+           '--checkpoint', str(base / 'mps-qwen-phi-train-v2/best.pt'),
+           '--adapter-kind', 'position', '--rank', '256', '--residual-rank', '64',
+           '--queries-per-prefix', '8', '--steps', str(steps), '--eval-every', str(interval),
+           '--max-new-tokens', '8', '--lr', '0.00003', '--kl-weight', '1.0', '--mse-weight', '0.02',
+           '--mps-memory-fraction', '0.75', '--mps-empty-cache-every', '1',
+           '--seed', '20260926', '--output', str(output)]
+with (base / f'{name}-launch.json').open('x') as record:
+    with output.with_suffix('.log').open('x') as log:
+        process = subprocess.Popen(command, cwd=root,
+                                   env={**os.environ, 'PYTHONPATH': str(root / 'research')},
+                                   stdout=log, stderr=subprocess.STDOUT)
+        assertion = subprocess.Popen(['caffeinate', '-is', '-w', str(process.pid)])
+        launch = {'pid': process.pid, 'power_assertion_pid': assertion.pid,
+                  'command': command, 'started_unix': time.time(), 'output': str(output),
+                  'quality_certified': False, 'execution_probe': args.execution_probe,
+                  'hypothesis_sha256': sha(base / 'iteration-multiquery-v1-hypothesis.json'),
+                  'prelaunch_sha256': sha(base / 'multiquery-prelaunch-verification.json'),
+                  'launcher_sha256': sha(Path(__file__))}
+        json.dump(launch, record, indent=2)
+        record.write('\n')
+        record.flush()
+        print(json.dumps(launch), flush=True)
+        result = process.wait()
+        assertion.wait()
+(base / f'{name}-exit.json').write_text(json.dumps({
+    'exit_code': result, 'finished_unix': time.time(), 'quality_certified': False,
+    'execution_probe': args.execution_probe,
+}, indent=2) + '\n')
+raise SystemExit(result)

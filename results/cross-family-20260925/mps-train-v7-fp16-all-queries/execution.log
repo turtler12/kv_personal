@@ -1,0 +1,351 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:02<00:05,  2.67s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:05<00:02,  2.72s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:05<00:00,  1.83s/it]
+{"event": "checkpoint_loaded", "path": "results/cross-family-20260925/mps-train-v5-query-augmentation/best.pt", "step": 200, "time": 1790382960.0287979}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "yellow", "wrong_source": "red"}, "done": 1, "event": "evaluation", "label": "dev-ridge", "time": 1790382965.177203, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "blue", "wrong_source": "green"}, "done": 2, "event": "evaluation", "label": "dev-ridge", "time": 1790382966.573339, "total": 48}
+{"answers": {"mapped": "red", "native": "red", "no_context": "black", "wrong_source": "purple"}, "done": 3, "event": "evaluation", "label": "dev-ridge", "time": 1790382967.735153, "total": 48}
+{"answers": {"mapped": "green", "native": "orange", "no_context": "red", "wrong_source": "green"}, "done": 4, "event": "evaluation", "label": "dev-ridge", "time": 1790382969.01716, "total": 48}
+{"answers": {"mapped": "white", "native": "white", "no_context": "green", "wrong_source": "purple"}, "done": 5, "event": "evaluation", "label": "dev-ridge", "time": 1790382970.273589, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "green", "wrong_source": "purple"}, "done": 6, "event": "evaluation", "label": "dev-ridge", "time": 1790382971.517565, "total": 48}
+{"answers": {"mapped": "green", "native": "white", "no_context": "Red", "wrong_source": "green"}, "done": 7, "event": "evaluation", "label": "dev-ridge", "time": 1790382972.739636, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "Yellow", "wrong_source": "black"}, "done": 8, "event": "evaluation", "label": "dev-ridge", "time": 1790382973.9159648, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "red", "wrong_source": "white"}, "done": 9, "event": "evaluation", "label": "dev-ridge", "time": 1790382975.35059, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "violet", "wrong_source": "white"}, "done": 10, "event": "evaluation", "label": "dev-ridge", "time": 1790382976.651084, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "green", "wrong_source": "orange"}, "done": 11, "event": "evaluation", "label": "dev-ridge", "time": 1790382977.921757, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "brown", "wrong_source": "purple"}, "done": 12, "event": "evaluation", "label": "dev-ridge", "time": 1790382979.282657, "total": 48}
+{"answers": {"mapped": "white", "native": "white", "no_context": "green", "wrong_source": "green"}, "done": 13, "event": "evaluation", "label": "dev-ridge", "time": 1790382980.52376, "total": 48}
+{"answers": {"mapped": "red", "native": "red", "no_context": "red", "wrong_source": "red"}, "done": 14, "event": "evaluation", "label": "dev-ridge", "time": 1790382981.827338, "total": 48}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "Red", "wrong_source": "green"}, "done": 15, "event": "evaluation", "label": "dev-ridge", "time": 1790382983.361993, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "orange"}, "done": 16, "event": "evaluation", "label": "dev-ridge", "time": 1790382984.74129, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "black"}, "done": 17, "event": "evaluation", "label": "dev-ridge", "time": 1790382986.0508091, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "Yellow", "wrong_source": "purple"}, "done": 18, "event": "evaluation", "label": "dev-ridge", "time": 1790382987.386573, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "yellow", "wrong_source": "yellow"}, "done": 19, "event": "evaluation", "label": "dev-ridge", "time": 1790382988.5079732, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "Yellow", "wrong_source": "black"}, "done": 20, "event": "evaluation", "label": "dev-ridge", "time": 1790382989.699507, "total": 48}
+{"answers": {"mapped": "purple", "native": "red", "no_context": "Red", "wrong_source": "purple"}, "done": 21, "event": "evaluation", "label": "dev-ridge", "time": 1790382990.945367, "total": 48}
+{"answers": {"mapped": "white", "native": "white", "no_context": "brown", "wrong_source": "purple"}, "done": 22, "event": "evaluation", "label": "dev-ridge", "time": 1790382992.15295, "total": 48}
+{"answers": {"mapped": "blue", "native": "green", "no_context": "Red", "wrong_source": "white"}, "done": 23, "event": "evaluation", "label": "dev-ridge", "time": 1790382993.346663, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "yellow"}, "done": 24, "event": "evaluation", "label": "dev-ridge", "time": 1790382994.5492961, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "brown", "wrong_source": "blue"}, "done": 25, "event": "evaluation", "label": "dev-ridge", "time": 1790382995.795085, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "brown", "wrong_source": "orange"}, "done": 26, "event": "evaluation", "label": "dev-ridge", "time": 1790382996.969195, "total": 48}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "blue", "wrong_source": "blue"}, "done": 27, "event": "evaluation", "label": "dev-ridge", "time": 1790382998.667794, "total": 48}
+{"answers": {"mapped": "white", "native": "white", "no_context": "brown", "wrong_source": "purple"}, "done": 28, "event": "evaluation", "label": "dev-ridge", "time": 1790382999.998899, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "red"}, "done": 29, "event": "evaluation", "label": "dev-ridge", "time": 1790383001.251133, "total": 48}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "green", "wrong_source": "purple"}, "done": 30, "event": "evaluation", "label": "dev-ridge", "time": 1790383002.4631171, "total": 48}
+{"answers": {"mapped": "purple", "native": "green", "no_context": "green", "wrong_source": "black"}, "done": 31, "event": "evaluation", "label": "dev-ridge", "time": 1790383003.6563652, "total": 48}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "green", "wrong_source": "white"}, "done": 32, "event": "evaluation", "label": "dev-ridge", "time": 1790383004.904497, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "red"}, "done": 33, "event": "evaluation", "label": "dev-ridge", "time": 1790383006.1412039, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "blue", "wrong_source": "blue"}, "done": 34, "event": "evaluation", "label": "dev-ridge", "time": 1790383007.4043121, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "blue", "wrong_source": "blue"}, "done": 35, "event": "evaluation", "label": "dev-ridge", "time": 1790383008.6382122, "total": 48}
+{"answers": {"mapped": "red", "native": "red", "no_context": "white", "wrong_source": "blue"}, "done": 36, "event": "evaluation", "label": "dev-ridge", "time": 1790383009.818683, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "violet", "wrong_source": "yellow"}, "done": 37, "event": "evaluation", "label": "dev-ridge", "time": 1790383011.136974, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "yellow", "wrong_source": "yellow"}, "done": 38, "event": "evaluation", "label": "dev-ridge", "time": 1790383012.628596, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "gray", "wrong_source": "yellow"}, "done": 39, "event": "evaluation", "label": "dev-ridge", "time": 1790383014.047928, "total": 48}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "violet", "wrong_source": "green"}, "done": 40, "event": "evaluation", "label": "dev-ridge", "time": 1790383015.525336, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "red", "wrong_source": "yellow"}, "done": 41, "event": "evaluation", "label": "dev-ridge", "time": 1790383016.779596, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "blue", "wrong_source": "blue"}, "done": 42, "event": "evaluation", "label": "dev-ridge", "time": 1790383018.037282, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "brown", "wrong_source": "yellow"}, "done": 43, "event": "evaluation", "label": "dev-ridge", "time": 1790383019.3798, "total": 48}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "Red", "wrong_source": "green"}, "done": 44, "event": "evaluation", "label": "dev-ridge", "time": 1790383020.552022, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "Yellow", "wrong_source": "yellow"}, "done": 45, "event": "evaluation", "label": "dev-ridge", "time": 1790383021.7849169, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "white", "wrong_source": "orange"}, "done": 46, "event": "evaluation", "label": "dev-ridge", "time": 1790383022.935758, "total": 48}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "green", "wrong_source": "yellow"}, "done": 47, "event": "evaluation", "label": "dev-ridge", "time": 1790383024.1373382, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "red", "wrong_source": "red"}, "done": 48, "event": "evaluation", "label": "dev-ridge", "time": 1790383025.308002, "total": 48}
+{"event": "summary", "label": "dev-ridge", "metrics": {"mapped": {"accuracy": 0.875, "correct": 42, "count": 48, "counterfactual_accuracy": 0.041666666666666664, "median_total_ms": 375.41024999518413, "median_ttft_ms": 312.4777085031383, "termination_rate": 1}, "native": {"accuracy": 0.9791666666666666, "correct": 47, "count": 48, "counterfactual_accuracy": 0, "median_total_ms": 336.0028125025565, "median_ttft_ms": 260.2616665099049, "termination_rate": 1}, "no_context": {"accuracy": 0.10416666666666667, "correct": 5, "count": 48, "counterfactual_accuracy": 0.16666666666666666, "median_total_ms": 198.7853125028778, "median_ttft_ms": 136.313416500343, "termination_rate": 1}, "wrong_source": {"accuracy": 0.041666666666666664, "correct": 2, "count": 48, "counterfactual_accuracy": 0.8958333333333334, "median_total_ms": 310.71793698356487, "median_ttft_ms": 253.60445799014997, "termination_rate": 1}}, "time": 1790383025.308671}
+{"ce": 0.7516608834266663, "document_index": 450, "event": "train", "grad_norm": 11.886809349060059, "loss": 0.7545951008796692, "mse": 0.05868417024612427, "queries": 8, "step": 1, "time": 1790383028.85664}
+{"ce": 0.26736584305763245, "document_index": 605, "event": "train", "grad_norm": 16.263669967651367, "loss": 0.270755797624588, "mse": 0.06779910624027252, "queries": 8, "step": 10, "time": 1790383035.411788}
+{"ce": 0.5552001595497131, "document_index": 1003, "event": "train", "grad_norm": 22.78757667541504, "loss": 0.5581079125404358, "mse": 0.058154888451099396, "queries": 8, "step": 20, "time": 1790383044.12684}
+{"ce": 0.09957141429185867, "document_index": 943, "event": "train", "grad_norm": 20.86513328552246, "loss": 0.10261552780866623, "mse": 0.06088230013847351, "queries": 8, "step": 30, "time": 1790383052.4263349}
+{"ce": 0.07811898738145828, "document_index": 345, "event": "train", "grad_norm": 20.87037467956543, "loss": 0.08106344938278198, "mse": 0.058889240026474, "queries": 8, "step": 40, "time": 1790383060.5336561}
+{"ce": 0.08742872625589371, "document_index": 702, "event": "train", "grad_norm": 12.448070526123047, "loss": 0.09041178226470947, "mse": 0.05966116860508919, "queries": 8, "step": 50, "time": 1790383068.480648}
+{"ce": 0.060595959424972534, "document_index": 191, "event": "train", "grad_norm": 15.763046264648438, "loss": 0.06329748034477234, "mse": 0.05403035879135132, "queries": 8, "step": 60, "time": 1790383077.287029}
+{"ce": 0.0005609961226582527, "document_index": 846, "event": "train", "grad_norm": 0.3368907868862152, "loss": 0.0033610376995056868, "mse": 0.056000832468271255, "queries": 8, "step": 70, "time": 1790383085.609922}
+{"ce": 0.04755765572190285, "document_index": 248, "event": "train", "grad_norm": 8.448853492736816, "loss": 0.05048733949661255, "mse": 0.05859364941716194, "queries": 8, "step": 80, "time": 1790383095.8491058}
+{"ce": 0.00010869201651075855, "document_index": 240, "event": "train", "grad_norm": 0.006504144053906202, "loss": 0.0029859431087970734, "mse": 0.057545021176338196, "queries": 8, "step": 90, "time": 1790383104.495848}
+{"ce": 0.012559376657009125, "document_index": 106, "event": "train", "grad_norm": 6.346971035003662, "loss": 0.015659647062420845, "mse": 0.0620054192841053, "queries": 8, "step": 100, "time": 1790383113.282916}
+{"ce": 0.3556402623653412, "document_index": 279, "event": "train", "grad_norm": 9.194330215454102, "loss": 0.35867613554000854, "mse": 0.06071772053837776, "queries": 8, "step": 110, "time": 1790383121.673228}
+{"ce": 0.002255017403513193, "document_index": 271, "event": "train", "grad_norm": 0.12814626097679138, "loss": 0.005083050578832626, "mse": 0.056560665369033813, "queries": 8, "step": 120, "time": 1790383129.583728}
+{"ce": 0.01308386866003275, "document_index": 719, "event": "train", "grad_norm": 3.720078945159912, "loss": 0.016626864671707153, "mse": 0.07085990160703659, "queries": 8, "step": 130, "time": 1790383138.018523}
+{"ce": 0.10212485492229462, "document_index": 42, "event": "train", "grad_norm": 14.818623542785645, "loss": 0.1052447110414505, "mse": 0.06239718943834305, "queries": 8, "step": 140, "time": 1790383145.7167518}
+{"ce": 0.0004367594374343753, "document_index": 90, "event": "train", "grad_norm": 0.07802237570285797, "loss": 0.0034622293896973133, "mse": 0.060509394854307175, "queries": 8, "step": 150, "time": 1790383153.449246}
+{"ce": 2.8229238523636013e-05, "document_index": 664, "event": "train", "grad_norm": 0.0023077446967363358, "loss": 0.00315814558416605, "mse": 0.0625983253121376, "queries": 8, "step": 160, "time": 1790383162.667913}
+{"ce": 0.015278683044016361, "document_index": 177, "event": "train", "grad_norm": 5.653812408447266, "loss": 0.018506072461605072, "mse": 0.06454780697822571, "queries": 8, "step": 170, "time": 1790383171.908821}
+{"ce": 0.25017860531806946, "document_index": 904, "event": "train", "grad_norm": 22.475385665893555, "loss": 0.2533118724822998, "mse": 0.06266548484563828, "queries": 8, "step": 180, "time": 1790383179.867996}
+{"ce": 0.002385612577199936, "document_index": 290, "event": "train", "grad_norm": 0.5030502676963806, "loss": 0.005314741283655167, "mse": 0.058582574129104614, "queries": 8, "step": 190, "time": 1790383188.192927}
+{"ce": 0.38956454396247864, "document_index": 405, "event": "train", "grad_norm": 8.901591300964355, "loss": 0.39263513684272766, "mse": 0.06141206622123718, "queries": 8, "step": 200, "time": 1790383196.168798}
+{"ce": 0.010564592666924, "document_index": 137, "event": "train", "grad_norm": 0.7117155194282532, "loss": 0.013862423598766327, "mse": 0.06595661491155624, "queries": 8, "step": 210, "time": 1790383203.757354}
+{"ce": 0.0009889125358313322, "document_index": 560, "event": "train", "grad_norm": 0.03777987137436867, "loss": 0.0040230704471468925, "mse": 0.060683153569698334, "queries": 8, "step": 220, "time": 1790383212.027054}
+{"ce": 0.2971039414405823, "document_index": 221, "event": "train", "grad_norm": 29.436349868774414, "loss": 0.29993391036987305, "mse": 0.05659966543316841, "queries": 8, "step": 230, "time": 1790383220.761808}
+{"ce": 0.00026153845828957856, "document_index": 787, "event": "train", "grad_norm": 0.026615604758262634, "loss": 0.003224250627681613, "mse": 0.0592542439699173, "queries": 8, "step": 240, "time": 1790383229.534303}
+{"ce": 0.030496468767523766, "document_index": 293, "event": "train", "grad_norm": 10.168890953063965, "loss": 0.03360395506024361, "mse": 0.06214971840381622, "queries": 8, "step": 250, "time": 1790383237.955224}
+{"answers": {"mapped": "orange"}, "done": 1, "event": "evaluation", "label": "dev-step-00256", "time": 1790383244.191435, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 2, "event": "evaluation", "label": "dev-step-00256", "time": 1790383244.488249, "total": 48}
+{"answers": {"mapped": "red"}, "done": 3, "event": "evaluation", "label": "dev-step-00256", "time": 1790383244.759868, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 4, "event": "evaluation", "label": "dev-step-00256", "time": 1790383245.0449789, "total": 48}
+{"answers": {"mapped": "white"}, "done": 5, "event": "evaluation", "label": "dev-step-00256", "time": 1790383245.318361, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 6, "event": "evaluation", "label": "dev-step-00256", "time": 1790383245.6039119, "total": 48}
+{"answers": {"mapped": "white"}, "done": 7, "event": "evaluation", "label": "dev-step-00256", "time": 1790383245.970669, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 8, "event": "evaluation", "label": "dev-step-00256", "time": 1790383246.359085, "total": 48}
+{"answers": {"mapped": "green"}, "done": 9, "event": "evaluation", "label": "dev-step-00256", "time": 1790383246.686243, "total": 48}
+{"answers": {"mapped": "black"}, "done": 10, "event": "evaluation", "label": "dev-step-00256", "time": 1790383247.003572, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 11, "event": "evaluation", "label": "dev-step-00256", "time": 1790383247.3397372, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 12, "event": "evaluation", "label": "dev-step-00256", "time": 1790383247.696031, "total": 48}
+{"answers": {"mapped": "white"}, "done": 13, "event": "evaluation", "label": "dev-step-00256", "time": 1790383248.051522, "total": 48}
+{"answers": {"mapped": "black"}, "done": 14, "event": "evaluation", "label": "dev-step-00256", "time": 1790383248.372216, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 15, "event": "evaluation", "label": "dev-step-00256", "time": 1790383248.692808, "total": 48}
+{"answers": {"mapped": "green"}, "done": 16, "event": "evaluation", "label": "dev-step-00256", "time": 1790383249.02787, "total": 48}
+{"answers": {"mapped": "green"}, "done": 17, "event": "evaluation", "label": "dev-step-00256", "time": 1790383249.3676171, "total": 48}
+{"answers": {"mapped": "green"}, "done": 18, "event": "evaluation", "label": "dev-step-00256", "time": 1790383249.732915, "total": 48}
+{"answers": {"mapped": "black"}, "done": 19, "event": "evaluation", "label": "dev-step-00256", "time": 1790383250.041924, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 20, "event": "evaluation", "label": "dev-step-00256", "time": 1790383250.347754, "total": 48}
+{"answers": {"mapped": "red"}, "done": 21, "event": "evaluation", "label": "dev-step-00256", "time": 1790383250.7107131, "total": 48}
+{"answers": {"mapped": "white"}, "done": 22, "event": "evaluation", "label": "dev-step-00256", "time": 1790383251.061405, "total": 48}
+{"answers": {"mapped": "green"}, "done": 23, "event": "evaluation", "label": "dev-step-00256", "time": 1790383251.431421, "total": 48}
+{"answers": {"mapped": "green"}, "done": 24, "event": "evaluation", "label": "dev-step-00256", "time": 1790383251.845531, "total": 48}
+{"answers": {"mapped": "black"}, "done": 25, "event": "evaluation", "label": "dev-step-00256", "time": 1790383252.196, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 26, "event": "evaluation", "label": "dev-step-00256", "time": 1790383252.609366, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 27, "event": "evaluation", "label": "dev-step-00256", "time": 1790383253.021769, "total": 48}
+{"answers": {"mapped": "white"}, "done": 28, "event": "evaluation", "label": "dev-step-00256", "time": 1790383253.360839, "total": 48}
+{"answers": {"mapped": "green"}, "done": 29, "event": "evaluation", "label": "dev-step-00256", "time": 1790383253.707801, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 30, "event": "evaluation", "label": "dev-step-00256", "time": 1790383254.071288, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 31, "event": "evaluation", "label": "dev-step-00256", "time": 1790383254.408556, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 32, "event": "evaluation", "label": "dev-step-00256", "time": 1790383254.7778728, "total": 48}
+{"answers": {"mapped": "green"}, "done": 33, "event": "evaluation", "label": "dev-step-00256", "time": 1790383255.158284, "total": 48}
+{"answers": {"mapped": "green"}, "done": 34, "event": "evaluation", "label": "dev-step-00256", "time": 1790383255.503119, "total": 48}
+{"answers": {"mapped": "white"}, "done": 35, "event": "evaluation", "label": "dev-step-00256", "time": 1790383255.8687959, "total": 48}
+{"answers": {"mapped": "red"}, "done": 36, "event": "evaluation", "label": "dev-step-00256", "time": 1790383256.215646, "total": 48}
+{"answers": {"mapped": "green"}, "done": 37, "event": "evaluation", "label": "dev-step-00256", "time": 1790383256.583383, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 38, "event": "evaluation", "label": "dev-step-00256", "time": 1790383256.949506, "total": 48}
+{"answers": {"mapped": "green"}, "done": 39, "event": "evaluation", "label": "dev-step-00256", "time": 1790383257.2732139, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 40, "event": "evaluation", "label": "dev-step-00256", "time": 1790383257.604186, "total": 48}
+{"answers": {"mapped": "black"}, "done": 41, "event": "evaluation", "label": "dev-step-00256", "time": 1790383257.996768, "total": 48}
+{"answers": {"mapped": "black"}, "done": 42, "event": "evaluation", "label": "dev-step-00256", "time": 1790383258.381397, "total": 48}
+{"answers": {"mapped": "black"}, "done": 43, "event": "evaluation", "label": "dev-step-00256", "time": 1790383258.737987, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 44, "event": "evaluation", "label": "dev-step-00256", "time": 1790383259.058793, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 45, "event": "evaluation", "label": "dev-step-00256", "time": 1790383259.378474, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 46, "event": "evaluation", "label": "dev-step-00256", "time": 1790383259.680201, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 47, "event": "evaluation", "label": "dev-step-00256", "time": 1790383260.0148962, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 48, "event": "evaluation", "label": "dev-step-00256", "time": 1790383260.3632069, "total": 48}
+{"event": "summary", "label": "dev-step-00256", "metrics": {"mapped": {"accuracy": 0.9375, "correct": 45, "count": 48, "counterfactual_accuracy": 0.020833333333333332, "median_total_ms": 346.5510835085297, "median_ttft_ms": 276.734666491393, "termination_rate": 1}}, "time": 1790383260.364395}
+{"ce": 0.019900210201740265, "document_index": 574, "event": "train", "grad_norm": 10.315502166748047, "loss": 0.022923585027456284, "mse": 0.06046748161315918, "queries": 8, "step": 260, "time": 1790383264.343188}
+{"ce": 0.003818906843662262, "document_index": 609, "event": "train", "grad_norm": 0.9918587803840637, "loss": 0.006770002190023661, "mse": 0.059021905064582825, "queries": 8, "step": 270, "time": 1790383272.150599}
+{"ce": 0.02303195744752884, "document_index": 71, "event": "train", "grad_norm": 6.947656631469727, "loss": 0.02608693763613701, "mse": 0.06109962239861488, "queries": 8, "step": 280, "time": 1790383280.033634}
+{"ce": 0.32918238639831543, "document_index": 861, "event": "train", "grad_norm": 55.28471755981445, "loss": 0.3327830135822296, "mse": 0.07201257348060608, "queries": 8, "step": 290, "time": 1790383288.442581}
+{"ce": 0.007417613174766302, "document_index": 357, "event": "train", "grad_norm": 1.8179899454116821, "loss": 0.01030471920967102, "mse": 0.057742126286029816, "queries": 8, "step": 300, "time": 1790383296.656731}
+{"ce": 0.007769293151795864, "document_index": 108, "event": "train", "grad_norm": 3.096328020095825, "loss": 0.01060374267399311, "mse": 0.056688982993364334, "queries": 8, "step": 310, "time": 1790383304.510474}
+{"ce": 0.0016486009117215872, "document_index": 180, "event": "train", "grad_norm": 0.4522821009159088, "loss": 0.004808800760656595, "mse": 0.06320399791002274, "queries": 8, "step": 320, "time": 1790383312.7359061}
+{"ce": 0.16158117353916168, "document_index": 459, "event": "train", "grad_norm": 25.751516342163086, "loss": 0.16449327766895294, "mse": 0.058242131024599075, "queries": 8, "step": 330, "time": 1790383322.144465}
+{"ce": 0.0010662040440365672, "document_index": 772, "event": "train", "grad_norm": 0.05066018924117088, "loss": 0.00466884532943368, "mse": 0.07205282151699066, "queries": 8, "step": 340, "time": 1790383331.165935}
+{"ce": 0.08882148563861847, "document_index": 428, "event": "train", "grad_norm": 14.027602195739746, "loss": 0.09234671294689178, "mse": 0.07050451636314392, "queries": 8, "step": 350, "time": 1790383339.2821581}
+{"ce": 0.0041603706777095795, "document_index": 228, "event": "train", "grad_norm": 0.8849712610244751, "loss": 0.007404078729450703, "mse": 0.06487415730953217, "queries": 8, "step": 360, "time": 1790383347.881595}
+{"ce": 0.0022035869769752026, "document_index": 549, "event": "train", "grad_norm": 0.5723199248313904, "loss": 0.005488768219947815, "mse": 0.0657036304473877, "queries": 8, "step": 370, "time": 1790383355.896727}
+{"ce": 0.006712255533784628, "document_index": 250, "event": "train", "grad_norm": 1.0779415369033813, "loss": 0.0096244215965271, "mse": 0.05824333056807518, "queries": 8, "step": 380, "time": 1790383363.72432}
+{"ce": 0.04968545585870743, "document_index": 339, "event": "train", "grad_norm": 19.660804748535156, "loss": 0.052746523171663284, "mse": 0.061221346259117126, "queries": 8, "step": 390, "time": 1790383371.904046}
+{"ce": 0.00031194102484732866, "document_index": 620, "event": "train", "grad_norm": 0.03808547183871269, "loss": 0.0038442835211753845, "mse": 0.07064684480428696, "queries": 8, "step": 400, "time": 1790383380.4852989}
+{"ce": 0.000580360705498606, "document_index": 265, "event": "train", "grad_norm": 0.3549756705760956, "loss": 0.003994223661720753, "mse": 0.0682772547006607, "queries": 8, "step": 410, "time": 1790383388.344648}
+{"ce": 0.0017755350563675165, "document_index": 332, "event": "train", "grad_norm": 0.21596108376979828, "loss": 0.004951869137585163, "mse": 0.06352667510509491, "queries": 8, "step": 420, "time": 1790383396.194664}
+{"ce": 0.28278204798698425, "document_index": 411, "event": "train", "grad_norm": 29.31491470336914, "loss": 0.2858854830265045, "mse": 0.06206861138343811, "queries": 8, "step": 430, "time": 1790383404.0999439}
+{"ce": 0.0005238725570961833, "document_index": 723, "event": "train", "grad_norm": 0.22587984800338745, "loss": 0.003800522070378065, "mse": 0.06553298979997635, "queries": 8, "step": 440, "time": 1790383412.206371}
+{"ce": 0.00022205422283150256, "document_index": 283, "event": "train", "grad_norm": 0.0370795875787735, "loss": 0.0033455637749284506, "mse": 0.06247018650174141, "queries": 8, "step": 450, "time": 1790383420.183858}
+{"ce": 0.00011417773202992976, "document_index": 778, "event": "train", "grad_norm": 0.005046340171247721, "loss": 0.0035877092741429806, "mse": 0.06947062909603119, "queries": 8, "step": 460, "time": 1790383428.0641432}
+{"ce": 0.00022335020184982568, "document_index": 386, "event": "train", "grad_norm": 0.010093692690134048, "loss": 0.0037781589198857546, "mse": 0.07109617441892624, "queries": 8, "step": 470, "time": 1790383436.403769}
+{"ce": 0.0811031386256218, "document_index": 301, "event": "train", "grad_norm": 18.313119888305664, "loss": 0.08410274237394333, "mse": 0.05999213829636574, "queries": 8, "step": 480, "time": 1790383444.2778418}
+{"ce": 0.2706323564052582, "document_index": 834, "event": "train", "grad_norm": 42.66266632080078, "loss": 0.2736704647541046, "mse": 0.06076231598854065, "queries": 8, "step": 490, "time": 1790383452.051878}
+{"ce": 0.0008157994598150253, "document_index": 738, "event": "train", "grad_norm": 0.307987242937088, "loss": 0.0038390138652175665, "mse": 0.0604642853140831, "queries": 8, "step": 500, "time": 1790383459.915339}
+{"ce": 5.019974923925474e-05, "document_index": 1, "event": "train", "grad_norm": 0.0022038875613361597, "loss": 0.0031921006739139557, "mse": 0.06283801794052124, "queries": 8, "step": 510, "time": 1790383468.6939561}
+{"answers": {"mapped": "orange"}, "done": 1, "event": "evaluation", "label": "dev-step-00512", "time": 1790383471.345045, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 2, "event": "evaluation", "label": "dev-step-00512", "time": 1790383471.641036, "total": 48}
+{"answers": {"mapped": "red"}, "done": 3, "event": "evaluation", "label": "dev-step-00512", "time": 1790383471.950282, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 4, "event": "evaluation", "label": "dev-step-00512", "time": 1790383472.253487, "total": 48}
+{"answers": {"mapped": "white"}, "done": 5, "event": "evaluation", "label": "dev-step-00512", "time": 1790383472.536993, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 6, "event": "evaluation", "label": "dev-step-00512", "time": 1790383472.8183239, "total": 48}
+{"answers": {"mapped": "white"}, "done": 7, "event": "evaluation", "label": "dev-step-00512", "time": 1790383473.145946, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 8, "event": "evaluation", "label": "dev-step-00512", "time": 1790383473.552175, "total": 48}
+{"answers": {"mapped": "green"}, "done": 9, "event": "evaluation", "label": "dev-step-00512", "time": 1790383473.893912, "total": 48}
+{"answers": {"mapped": "black"}, "done": 10, "event": "evaluation", "label": "dev-step-00512", "time": 1790383474.211974, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 11, "event": "evaluation", "label": "dev-step-00512", "time": 1790383474.5428438, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 12, "event": "evaluation", "label": "dev-step-00512", "time": 1790383474.8961651, "total": 48}
+{"answers": {"mapped": "white"}, "done": 13, "event": "evaluation", "label": "dev-step-00512", "time": 1790383475.243485, "total": 48}
+{"answers": {"mapped": "black"}, "done": 14, "event": "evaluation", "label": "dev-step-00512", "time": 1790383475.562698, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 15, "event": "evaluation", "label": "dev-step-00512", "time": 1790383475.892261, "total": 48}
+{"answers": {"mapped": "green"}, "done": 16, "event": "evaluation", "label": "dev-step-00512", "time": 1790383476.307887, "total": 48}
+{"answers": {"mapped": "green"}, "done": 17, "event": "evaluation", "label": "dev-step-00512", "time": 1790383476.662276, "total": 48}
+{"answers": {"mapped": "green"}, "done": 18, "event": "evaluation", "label": "dev-step-00512", "time": 1790383477.005471, "total": 48}
+{"answers": {"mapped": "black"}, "done": 19, "event": "evaluation", "label": "dev-step-00512", "time": 1790383477.2977102, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 20, "event": "evaluation", "label": "dev-step-00512", "time": 1790383477.570017, "total": 48}
+{"answers": {"mapped": "red"}, "done": 21, "event": "evaluation", "label": "dev-step-00512", "time": 1790383477.897645, "total": 48}
+{"answers": {"mapped": "white"}, "done": 22, "event": "evaluation", "label": "dev-step-00512", "time": 1790383478.219243, "total": 48}
+{"answers": {"mapped": "green"}, "done": 23, "event": "evaluation", "label": "dev-step-00512", "time": 1790383478.550952, "total": 48}
+{"answers": {"mapped": "green"}, "done": 24, "event": "evaluation", "label": "dev-step-00512", "time": 1790383478.90044, "total": 48}
+{"answers": {"mapped": "black"}, "done": 25, "event": "evaluation", "label": "dev-step-00512", "time": 1790383479.226242, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 26, "event": "evaluation", "label": "dev-step-00512", "time": 1790383479.5426219, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 27, "event": "evaluation", "label": "dev-step-00512", "time": 1790383479.8689542, "total": 48}
+{"answers": {"mapped": "white"}, "done": 28, "event": "evaluation", "label": "dev-step-00512", "time": 1790383480.1825411, "total": 48}
+{"answers": {"mapped": "green"}, "done": 29, "event": "evaluation", "label": "dev-step-00512", "time": 1790383480.5054688, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 30, "event": "evaluation", "label": "dev-step-00512", "time": 1790383480.828264, "total": 48}
+{"answers": {"mapped": "green"}, "done": 31, "event": "evaluation", "label": "dev-step-00512", "time": 1790383481.144172, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 32, "event": "evaluation", "label": "dev-step-00512", "time": 1790383481.488637, "total": 48}
+{"answers": {"mapped": "green"}, "done": 33, "event": "evaluation", "label": "dev-step-00512", "time": 1790383481.811072, "total": 48}
+{"answers": {"mapped": "green"}, "done": 34, "event": "evaluation", "label": "dev-step-00512", "time": 1790383482.1212978, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 35, "event": "evaluation", "label": "dev-step-00512", "time": 1790383482.4541209, "total": 48}
+{"answers": {"mapped": "red"}, "done": 36, "event": "evaluation", "label": "dev-step-00512", "time": 1790383482.765161, "total": 48}
+{"answers": {"mapped": "green"}, "done": 37, "event": "evaluation", "label": "dev-step-00512", "time": 1790383483.0814772, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 38, "event": "evaluation", "label": "dev-step-00512", "time": 1790383483.405487, "total": 48}
+{"answers": {"mapped": "green"}, "done": 39, "event": "evaluation", "label": "dev-step-00512", "time": 1790383483.7280178, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 40, "event": "evaluation", "label": "dev-step-00512", "time": 1790383484.0475352, "total": 48}
+{"answers": {"mapped": "black"}, "done": 41, "event": "evaluation", "label": "dev-step-00512", "time": 1790383484.380955, "total": 48}
+{"answers": {"mapped": "black"}, "done": 42, "event": "evaluation", "label": "dev-step-00512", "time": 1790383484.7057621, "total": 48}
+{"answers": {"mapped": "black"}, "done": 43, "event": "evaluation", "label": "dev-step-00512", "time": 1790383485.0256739, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 44, "event": "evaluation", "label": "dev-step-00512", "time": 1790383485.3729348, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 45, "event": "evaluation", "label": "dev-step-00512", "time": 1790383485.821603, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 46, "event": "evaluation", "label": "dev-step-00512", "time": 1790383486.649743, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 47, "event": "evaluation", "label": "dev-step-00512", "time": 1790383487.366165, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 48, "event": "evaluation", "label": "dev-step-00512", "time": 1790383487.792133, "total": 48}
+{"event": "summary", "label": "dev-step-00512", "metrics": {"mapped": {"accuracy": 0.9791666666666666, "correct": 47, "count": 48, "counterfactual_accuracy": 0.020833333333333332, "median_total_ms": 324.97912501276005, "median_ttft_ms": 264.98649999848567, "termination_rate": 1}}, "time": 1790383487.7937}
+{"ce": 0.0006224062526598573, "document_index": 1000, "event": "train", "grad_norm": 0.021440373733639717, "loss": 0.0038667996414005756, "mse": 0.0648878663778305, "queries": 8, "step": 520, "time": 1790383496.341913}
+{"ce": 0.016746411100029945, "document_index": 513, "event": "train", "grad_norm": 5.809100151062012, "loss": 0.020204123109579086, "mse": 0.06915422528982162, "queries": 8, "step": 530, "time": 1790383504.7407181}
+{"ce": 0.00015442771837115288, "document_index": 367, "event": "train", "grad_norm": 0.008216632530093193, "loss": 0.0032957028597593307, "mse": 0.06282550096511841, "queries": 8, "step": 540, "time": 1790383512.7515361}
+{"ce": 0.036997079849243164, "document_index": 667, "event": "train", "grad_norm": 11.136763572692871, "loss": 0.04018021374940872, "mse": 0.06366270780563354, "queries": 8, "step": 550, "time": 1790383521.759446}
+{"ce": 0.002689630025997758, "document_index": 89, "event": "train", "grad_norm": 0.5641155242919922, "loss": 0.005790314637124538, "mse": 0.062013689428567886, "queries": 8, "step": 560, "time": 1790383531.3738}
+{"ce": 5.3849649702897295e-05, "document_index": 934, "event": "train", "grad_norm": 0.001747955335304141, "loss": 0.0031626515556126833, "mse": 0.062176041305065155, "queries": 8, "step": 570, "time": 1790383539.285256}
+{"ce": 0.0002020026877289638, "document_index": 333, "event": "train", "grad_norm": 0.04295799881219864, "loss": 0.0035446484107524157, "mse": 0.06685291230678558, "queries": 8, "step": 580, "time": 1790383546.856686}
+{"ce": 0.5205854177474976, "document_index": 488, "event": "train", "grad_norm": 11.402544975280762, "loss": 0.5237469673156738, "mse": 0.06323143094778061, "queries": 8, "step": 590, "time": 1790383555.543314}
+{"ce": 0.0017099790275096893, "document_index": 397, "event": "train", "grad_norm": 0.40238621830940247, "loss": 0.005627524107694626, "mse": 0.07835090160369873, "queries": 8, "step": 600, "time": 1790383563.234432}
+{"ce": 0.01636793650686741, "document_index": 52, "event": "train", "grad_norm": 4.025325298309326, "loss": 0.019407913088798523, "mse": 0.06079952046275139, "queries": 8, "step": 610, "time": 1790383570.792088}
+{"ce": 8.51195291033946e-05, "document_index": 81, "event": "train", "grad_norm": 0.002991100074723363, "loss": 0.0032328239176422358, "mse": 0.06295408308506012, "queries": 8, "step": 620, "time": 1790383578.501399}
+{"ce": 0.00012158223398728296, "document_index": 819, "event": "train", "grad_norm": 0.012427963316440582, "loss": 0.003376343520358205, "mse": 0.06509522348642349, "queries": 8, "step": 630, "time": 1790383586.659711}
+{"ce": 0.0011293820571154356, "document_index": 204, "event": "train", "grad_norm": 0.2159305065870285, "loss": 0.00446619838476181, "mse": 0.06673632562160492, "queries": 8, "step": 640, "time": 1790383594.673908}
+{"ce": 5.163925015949644e-05, "document_index": 124, "event": "train", "grad_norm": 0.010163431987166405, "loss": 0.00337840523570776, "mse": 0.06653531640768051, "queries": 8, "step": 650, "time": 1790383602.865291}
+{"ce": 0.5157023072242737, "document_index": 416, "event": "train", "grad_norm": 28.057430267333984, "loss": 0.5188076496124268, "mse": 0.06210726127028465, "queries": 8, "step": 660, "time": 1790383610.565954}
+{"ce": 0.21877919137477875, "document_index": 942, "event": "train", "grad_norm": 27.89194679260254, "loss": 0.2218795120716095, "mse": 0.06200655922293663, "queries": 8, "step": 670, "time": 1790383619.033997}
+{"ce": 0.0011261302279308438, "document_index": 937, "event": "train", "grad_norm": 0.11211508512496948, "loss": 0.004427581559866667, "mse": 0.06602902710437775, "queries": 8, "step": 680, "time": 1790383627.1260958}
+{"ce": 0.0019054778385907412, "document_index": 771, "event": "train", "grad_norm": 1.1825202703475952, "loss": 0.005581127479672432, "mse": 0.0735129863023758, "queries": 8, "step": 690, "time": 1790383636.552638}
+{"ce": 0.30486905574798584, "document_index": 216, "event": "train", "grad_norm": 26.99247169494629, "loss": 0.3077707588672638, "mse": 0.05803416296839714, "queries": 8, "step": 700, "time": 1790383645.813888}
+{"ce": 0.00012660594074986875, "document_index": 351, "event": "train", "grad_norm": 0.01493745669722557, "loss": 0.003188184229657054, "mse": 0.06123156473040581, "queries": 8, "step": 710, "time": 1790383654.7246678}
+{"ce": 2.9376224119914696e-05, "document_index": 186, "event": "train", "grad_norm": 0.0024932974483817816, "loss": 0.0029180629644542933, "mse": 0.057773735374212265, "queries": 8, "step": 720, "time": 1790383663.570852}
+{"ce": 8.568080374971032e-06, "document_index": 493, "event": "train", "grad_norm": 0.000712921260856092, "loss": 0.003479561535641551, "mse": 0.06941986829042435, "queries": 8, "step": 730, "time": 1790383672.357595}
+{"ce": 0.006932191085070372, "document_index": 19, "event": "train", "grad_norm": 3.1334636211395264, "loss": 0.010146514512598515, "mse": 0.06428646296262741, "queries": 8, "step": 740, "time": 1790383681.51212}
+{"ce": 0.00010066648246720433, "document_index": 994, "event": "train", "grad_norm": 0.011945756152272224, "loss": 0.0032910523004829884, "mse": 0.06380771845579147, "queries": 8, "step": 750, "time": 1790383690.2352252}
+{"ce": 0.014233098365366459, "document_index": 447, "event": "train", "grad_norm": 6.479742050170898, "loss": 0.017405131831765175, "mse": 0.06344068050384521, "queries": 8, "step": 760, "time": 1790383698.97938}
+{"answers": {"mapped": "orange"}, "done": 1, "event": "evaluation", "label": "dev-step-00768", "time": 1790383707.8475718, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 2, "event": "evaluation", "label": "dev-step-00768", "time": 1790383708.161025, "total": 48}
+{"answers": {"mapped": "red"}, "done": 3, "event": "evaluation", "label": "dev-step-00768", "time": 1790383708.443535, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 4, "event": "evaluation", "label": "dev-step-00768", "time": 1790383708.769154, "total": 48}
+{"answers": {"mapped": "white"}, "done": 5, "event": "evaluation", "label": "dev-step-00768", "time": 1790383709.184917, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 6, "event": "evaluation", "label": "dev-step-00768", "time": 1790383709.701035, "total": 48}
+{"answers": {"mapped": "white"}, "done": 7, "event": "evaluation", "label": "dev-step-00768", "time": 1790383710.007896, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 8, "event": "evaluation", "label": "dev-step-00768", "time": 1790383710.392343, "total": 48}
+{"answers": {"mapped": "green"}, "done": 9, "event": "evaluation", "label": "dev-step-00768", "time": 1790383710.8526552, "total": 48}
+{"answers": {"mapped": "black"}, "done": 10, "event": "evaluation", "label": "dev-step-00768", "time": 1790383711.183574, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 11, "event": "evaluation", "label": "dev-step-00768", "time": 1790383711.504419, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 12, "event": "evaluation", "label": "dev-step-00768", "time": 1790383711.875822, "total": 48}
+{"answers": {"mapped": "white"}, "done": 13, "event": "evaluation", "label": "dev-step-00768", "time": 1790383712.229831, "total": 48}
+{"answers": {"mapped": "black"}, "done": 14, "event": "evaluation", "label": "dev-step-00768", "time": 1790383712.5752478, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 15, "event": "evaluation", "label": "dev-step-00768", "time": 1790383712.923512, "total": 48}
+{"answers": {"mapped": "green"}, "done": 16, "event": "evaluation", "label": "dev-step-00768", "time": 1790383713.332035, "total": 48}
+{"answers": {"mapped": "green"}, "done": 17, "event": "evaluation", "label": "dev-step-00768", "time": 1790383713.722599, "total": 48}
+{"answers": {"mapped": "green"}, "done": 18, "event": "evaluation", "label": "dev-step-00768", "time": 1790383714.205024, "total": 48}
+{"answers": {"mapped": "black"}, "done": 19, "event": "evaluation", "label": "dev-step-00768", "time": 1790383714.501395, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 20, "event": "evaluation", "label": "dev-step-00768", "time": 1790383714.7908149, "total": 48}
+{"answers": {"mapped": "red"}, "done": 21, "event": "evaluation", "label": "dev-step-00768", "time": 1790383715.158517, "total": 48}
+{"answers": {"mapped": "white"}, "done": 22, "event": "evaluation", "label": "dev-step-00768", "time": 1790383715.554226, "total": 48}
+{"answers": {"mapped": "green"}, "done": 23, "event": "evaluation", "label": "dev-step-00768", "time": 1790383715.938735, "total": 48}
+{"answers": {"mapped": "green"}, "done": 24, "event": "evaluation", "label": "dev-step-00768", "time": 1790383716.307622, "total": 48}
+{"answers": {"mapped": "black"}, "done": 25, "event": "evaluation", "label": "dev-step-00768", "time": 1790383716.654798, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 26, "event": "evaluation", "label": "dev-step-00768", "time": 1790383716.985612, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 27, "event": "evaluation", "label": "dev-step-00768", "time": 1790383717.35232, "total": 48}
+{"answers": {"mapped": "white"}, "done": 28, "event": "evaluation", "label": "dev-step-00768", "time": 1790383717.706303, "total": 48}
+{"answers": {"mapped": "green"}, "done": 29, "event": "evaluation", "label": "dev-step-00768", "time": 1790383718.073577, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 30, "event": "evaluation", "label": "dev-step-00768", "time": 1790383718.4492118, "total": 48}
+{"answers": {"mapped": "green"}, "done": 31, "event": "evaluation", "label": "dev-step-00768", "time": 1790383718.798749, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 32, "event": "evaluation", "label": "dev-step-00768", "time": 1790383719.170625, "total": 48}
+{"answers": {"mapped": "green"}, "done": 33, "event": "evaluation", "label": "dev-step-00768", "time": 1790383719.542924, "total": 48}
+{"answers": {"mapped": "green"}, "done": 34, "event": "evaluation", "label": "dev-step-00768", "time": 1790383719.899636, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 35, "event": "evaluation", "label": "dev-step-00768", "time": 1790383720.292177, "total": 48}
+{"answers": {"mapped": "red"}, "done": 36, "event": "evaluation", "label": "dev-step-00768", "time": 1790383720.638583, "total": 48}
+{"answers": {"mapped": "green"}, "done": 37, "event": "evaluation", "label": "dev-step-00768", "time": 1790383720.998785, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 38, "event": "evaluation", "label": "dev-step-00768", "time": 1790383721.403776, "total": 48}
+{"answers": {"mapped": "green"}, "done": 39, "event": "evaluation", "label": "dev-step-00768", "time": 1790383722.297469, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 40, "event": "evaluation", "label": "dev-step-00768", "time": 1790383722.581011, "total": 48}
+{"answers": {"mapped": "black"}, "done": 41, "event": "evaluation", "label": "dev-step-00768", "time": 1790383722.857141, "total": 48}
+{"answers": {"mapped": "black"}, "done": 42, "event": "evaluation", "label": "dev-step-00768", "time": 1790383723.136437, "total": 48}
+{"answers": {"mapped": "black"}, "done": 43, "event": "evaluation", "label": "dev-step-00768", "time": 1790383723.450806, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 44, "event": "evaluation", "label": "dev-step-00768", "time": 1790383723.863986, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 45, "event": "evaluation", "label": "dev-step-00768", "time": 1790383724.25204, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 46, "event": "evaluation", "label": "dev-step-00768", "time": 1790383724.566899, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 47, "event": "evaluation", "label": "dev-step-00768", "time": 1790383724.898946, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 48, "event": "evaluation", "label": "dev-step-00768", "time": 1790383725.243028, "total": 48}
+{"event": "summary", "label": "dev-step-00768", "metrics": {"mapped": {"accuracy": 1, "correct": 48, "count": 48, "counterfactual_accuracy": 0, "median_total_ms": 355.0278545008041, "median_ttft_ms": 292.66995799844153, "termination_rate": 1}}, "time": 1790383725.2454982}
+{"ce": 0.007479595486074686, "document_index": 877, "event": "train", "grad_norm": 2.73730731010437, "loss": 0.010393301956355572, "mse": 0.058274127542972565, "queries": 8, "step": 770, "time": 1790383727.834076}
+{"ce": 0.19264332950115204, "document_index": 223, "event": "train", "grad_norm": 20.08107566833496, "loss": 0.19595380127429962, "mse": 0.0662093460559845, "queries": 8, "step": 780, "time": 1790383737.6691031}
+{"ce": 0.0568932369351387, "document_index": 563, "event": "train", "grad_norm": 10.341358184814453, "loss": 0.06012628227472305, "mse": 0.06466087698936462, "queries": 8, "step": 790, "time": 1790383746.38315}
+{"ce": 0.07256153970956802, "document_index": 863, "event": "train", "grad_norm": 28.6236572265625, "loss": 0.07588695734739304, "mse": 0.06650832295417786, "queries": 8, "step": 800, "time": 1790383755.117725}
+{"ce": 9.784924623090774e-05, "document_index": 264, "event": "train", "grad_norm": 0.020592428743839264, "loss": 0.0032059692312031984, "mse": 0.06216239929199219, "queries": 8, "step": 810, "time": 1790383763.421925}
+{"ce": 0.0807066336274147, "document_index": 671, "event": "train", "grad_norm": 34.78824234008789, "loss": 0.08392171561717987, "mse": 0.06430160254240036, "queries": 8, "step": 820, "time": 1790383771.5799959}
+{"ce": 0.6933767199516296, "document_index": 522, "event": "train", "grad_norm": 18.757122039794922, "loss": 0.6963808536529541, "mse": 0.0600823238492012, "queries": 8, "step": 830, "time": 1790383779.783472}
+{"ce": 0.0001764639455359429, "document_index": 946, "event": "train", "grad_norm": 0.03146282956004143, "loss": 0.003241283353418112, "mse": 0.06129638850688934, "queries": 8, "step": 840, "time": 1790383787.770368}
+{"ce": 6.270674930419773e-05, "document_index": 596, "event": "train", "grad_norm": 0.0020907993894070387, "loss": 0.003099010093137622, "mse": 0.060726068913936615, "queries": 8, "step": 850, "time": 1790383796.154196}
+{"ce": 0.0005004513659514487, "document_index": 0, "event": "train", "grad_norm": 0.3094720244407654, "loss": 0.004027543123811483, "mse": 0.07054183632135391, "queries": 8, "step": 860, "time": 1790383803.961188}
+{"ce": 2.2738362531526946e-05, "document_index": 437, "event": "train", "grad_norm": 0.0009381327545270324, "loss": 0.003119862172752619, "mse": 0.06194247305393219, "queries": 8, "step": 870, "time": 1790383811.891546}
+{"ce": 7.681972056161612e-05, "document_index": 269, "event": "train", "grad_norm": 0.003358833258971572, "loss": 0.003534966381266713, "mse": 0.06916293501853943, "queries": 8, "step": 880, "time": 1790383819.812994}
+{"ce": 6.331485201371834e-05, "document_index": 921, "event": "train", "grad_norm": 0.00879290234297514, "loss": 0.0034025278873741627, "mse": 0.06678426265716553, "queries": 8, "step": 890, "time": 1790383828.0184681}
+{"ce": 0.020154817029833794, "document_index": 655, "event": "train", "grad_norm": 16.00977897644043, "loss": 0.023325862362980843, "mse": 0.06342090666294098, "queries": 8, "step": 900, "time": 1790383835.915734}
+{"ce": 0.0002638599253259599, "document_index": 944, "event": "train", "grad_norm": 0.03402554988861084, "loss": 0.0033464611042290926, "mse": 0.06165201961994171, "queries": 8, "step": 910, "time": 1790383843.7277591}
+{"ce": 6.421779107768089e-05, "document_index": 692, "event": "train", "grad_norm": 0.0018519451841711998, "loss": 0.0033329911530017853, "mse": 0.06537546962499619, "queries": 8, "step": 920, "time": 1790383851.510445}
+{"ce": 0.00020347190729808062, "document_index": 731, "event": "train", "grad_norm": 0.021183321252465248, "loss": 0.003148117568343878, "mse": 0.05889291316270828, "queries": 8, "step": 930, "time": 1790383859.7249181}
+{"ce": 0.0009653616580180824, "document_index": 350, "event": "train", "grad_norm": 0.3049619197845459, "loss": 0.004393674898892641, "mse": 0.06856626272201538, "queries": 8, "step": 940, "time": 1790383867.5890272}
+{"ce": 0.3261587917804718, "document_index": 762, "event": "train", "grad_norm": 30.884044647216797, "loss": 0.32943210005760193, "mse": 0.06546594202518463, "queries": 8, "step": 950, "time": 1790383875.3502998}
+{"ce": 0.007826033048331738, "document_index": 625, "event": "train", "grad_norm": 2.5776255130767822, "loss": 0.011548275128006935, "mse": 0.07444484531879425, "queries": 8, "step": 960, "time": 1790383884.186827}
+{"ce": 5.0710717914626e-05, "document_index": 701, "event": "train", "grad_norm": 0.002200063783675432, "loss": 0.003218588884919882, "mse": 0.06335756182670593, "queries": 8, "step": 970, "time": 1790383892.253876}
+{"ce": 0.21261143684387207, "document_index": 44, "event": "train", "grad_norm": 40.861289978027344, "loss": 0.21642710268497467, "mse": 0.07631342113018036, "queries": 8, "step": 980, "time": 1790383899.9863522}
+{"ce": 0.0021058348938822746, "document_index": 392, "event": "train", "grad_norm": 1.6383723020553589, "loss": 0.005456953309476376, "mse": 0.06702236086130142, "queries": 8, "step": 990, "time": 1790383907.737477}
+{"ce": 0.1368807852268219, "document_index": 224, "event": "train", "grad_norm": 40.60875701904297, "loss": 0.14025847613811493, "mse": 0.06755392253398895, "queries": 8, "step": 1000, "time": 1790383916.0571148}
+{"ce": 0.018415333703160286, "document_index": 316, "event": "train", "grad_norm": 5.6440629959106445, "loss": 0.021714579313993454, "mse": 0.06598489731550217, "queries": 8, "step": 1010, "time": 1790383923.77187}
+{"ce": 0.0015176073648035526, "document_index": 179, "event": "train", "grad_norm": 0.1045222207903862, "loss": 0.005005413666367531, "mse": 0.06975612789392471, "queries": 8, "step": 1020, "time": 1790383931.6999528}
+{"answers": {"mapped": "orange"}, "done": 1, "event": "evaluation", "label": "dev-step-01024", "time": 1790383935.99875, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 2, "event": "evaluation", "label": "dev-step-01024", "time": 1790383936.3209631, "total": 48}
+{"answers": {"mapped": "red"}, "done": 3, "event": "evaluation", "label": "dev-step-01024", "time": 1790383936.616825, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 4, "event": "evaluation", "label": "dev-step-01024", "time": 1790383936.901796, "total": 48}
+{"answers": {"mapped": "white"}, "done": 5, "event": "evaluation", "label": "dev-step-01024", "time": 1790383937.183553, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 6, "event": "evaluation", "label": "dev-step-01024", "time": 1790383937.448024, "total": 48}
+{"answers": {"mapped": "white"}, "done": 7, "event": "evaluation", "label": "dev-step-01024", "time": 1790383937.736131, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 8, "event": "evaluation", "label": "dev-step-01024", "time": 1790383938.100796, "total": 48}
+{"answers": {"mapped": "green"}, "done": 9, "event": "evaluation", "label": "dev-step-01024", "time": 1790383938.4812002, "total": 48}
+{"answers": {"mapped": "black"}, "done": 10, "event": "evaluation", "label": "dev-step-01024", "time": 1790383938.816376, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 11, "event": "evaluation", "label": "dev-step-01024", "time": 1790383939.150007, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 12, "event": "evaluation", "label": "dev-step-01024", "time": 1790383939.47564, "total": 48}
+{"answers": {"mapped": "white"}, "done": 13, "event": "evaluation", "label": "dev-step-01024", "time": 1790383939.8135731, "total": 48}
+{"answers": {"mapped": "red"}, "done": 14, "event": "evaluation", "label": "dev-step-01024", "time": 1790383940.156954, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 15, "event": "evaluation", "label": "dev-step-01024", "time": 1790383940.5217211, "total": 48}
+{"answers": {"mapped": "green"}, "done": 16, "event": "evaluation", "label": "dev-step-01024", "time": 1790383940.8687701, "total": 48}
+{"answers": {"mapped": "green"}, "done": 17, "event": "evaluation", "label": "dev-step-01024", "time": 1790383941.193843, "total": 48}
+{"answers": {"mapped": "green"}, "done": 18, "event": "evaluation", "label": "dev-step-01024", "time": 1790383941.537073, "total": 48}
+{"answers": {"mapped": "black"}, "done": 19, "event": "evaluation", "label": "dev-step-01024", "time": 1790383941.835668, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 20, "event": "evaluation", "label": "dev-step-01024", "time": 1790383942.153455, "total": 48}
+{"answers": {"mapped": "red"}, "done": 21, "event": "evaluation", "label": "dev-step-01024", "time": 1790383942.654171, "total": 48}
+{"answers": {"mapped": "white"}, "done": 22, "event": "evaluation", "label": "dev-step-01024", "time": 1790383943.005842, "total": 48}
+{"answers": {"mapped": "green"}, "done": 23, "event": "evaluation", "label": "dev-step-01024", "time": 1790383943.385943, "total": 48}
+{"answers": {"mapped": "green"}, "done": 24, "event": "evaluation", "label": "dev-step-01024", "time": 1790383943.798453, "total": 48}
+{"answers": {"mapped": "black"}, "done": 25, "event": "evaluation", "label": "dev-step-01024", "time": 1790383944.1548018, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 26, "event": "evaluation", "label": "dev-step-01024", "time": 1790383944.476465, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 27, "event": "evaluation", "label": "dev-step-01024", "time": 1790383944.8793652, "total": 48}
+{"answers": {"mapped": "white"}, "done": 28, "event": "evaluation", "label": "dev-step-01024", "time": 1790383945.232984, "total": 48}
+{"answers": {"mapped": "green"}, "done": 29, "event": "evaluation", "label": "dev-step-01024", "time": 1790383945.5832179, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 30, "event": "evaluation", "label": "dev-step-01024", "time": 1790383945.94367, "total": 48}
+{"answers": {"mapped": "green"}, "done": 31, "event": "evaluation", "label": "dev-step-01024", "time": 1790383946.26773, "total": 48}
+{"answers": {"mapped": "black"}, "done": 32, "event": "evaluation", "label": "dev-step-01024", "time": 1790383946.6104221, "total": 48}
+{"answers": {"mapped": "green"}, "done": 33, "event": "evaluation", "label": "dev-step-01024", "time": 1790383946.938745, "total": 48}
+{"answers": {"mapped": "green"}, "done": 34, "event": "evaluation", "label": "dev-step-01024", "time": 1790383947.258239, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 35, "event": "evaluation", "label": "dev-step-01024", "time": 1790383947.624408, "total": 48}
+{"answers": {"mapped": "red"}, "done": 36, "event": "evaluation", "label": "dev-step-01024", "time": 1790383947.9445949, "total": 48}
+{"answers": {"mapped": "green"}, "done": 37, "event": "evaluation", "label": "dev-step-01024", "time": 1790383948.275367, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 38, "event": "evaluation", "label": "dev-step-01024", "time": 1790383948.616745, "total": 48}
+{"answers": {"mapped": "green"}, "done": 39, "event": "evaluation", "label": "dev-step-01024", "time": 1790383948.937183, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 40, "event": "evaluation", "label": "dev-step-01024", "time": 1790383949.268515, "total": 48}
+{"answers": {"mapped": "black"}, "done": 41, "event": "evaluation", "label": "dev-step-01024", "time": 1790383949.612612, "total": 48}
+{"answers": {"mapped": "black"}, "done": 42, "event": "evaluation", "label": "dev-step-01024", "time": 1790383949.955667, "total": 48}
+{"answers": {"mapped": "black"}, "done": 43, "event": "evaluation", "label": "dev-step-01024", "time": 1790383950.28605, "total": 48}
+{"answers": {"mapped": "purple"}, "done": 44, "event": "evaluation", "label": "dev-step-01024", "time": 1790383950.60958, "total": 48}
+{"answers": {"mapped": "orange"}, "done": 45, "event": "evaluation", "label": "dev-step-01024", "time": 1790383950.9607658, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 46, "event": "evaluation", "label": "dev-step-01024", "time": 1790383951.2842538, "total": 48}
+{"answers": {"mapped": "blue"}, "done": 47, "event": "evaluation", "label": "dev-step-01024", "time": 1790383951.635332, "total": 48}
+{"answers": {"mapped": "yellow"}, "done": 48, "event": "evaluation", "label": "dev-step-01024", "time": 1790383951.967411, "total": 48}
+{"event": "summary", "label": "dev-step-01024", "metrics": {"mapped": {"accuracy": 0.9583333333333334, "correct": 46, "count": 48, "counterfactual_accuracy": 0, "median_total_ms": 336.17158350534737, "median_ttft_ms": 268.847375002224, "termination_rate": 1}}, "time": 1790383951.968816}

@@ -1,0 +1,8 @@
+{
+  "exit_code": 0,
+  "finished_unix": 1790492559.248744,
+  "quality_certified": false,
+  "oracle_target_prefill_used": true,
+  "checkpoint_promotion_allowed": false,
+  "execution_probe": true
+}

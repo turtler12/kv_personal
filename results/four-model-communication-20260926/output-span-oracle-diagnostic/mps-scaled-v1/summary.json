@@ -1,0 +1,50 @@
+{
+  "schema": "mesh-output-span-oracle-summary/v1",
+  "quality_certified": false,
+  "oracle_target_prefill_used": true,
+  "checkpoint_promotion_allowed": false,
+  "interpretation": "This oracle isolates the frozen selected V2 decoder affine subspace. It cannot establish a globally optimal rank bound or a source-only route.",
+  "arms": {
+    "mapped": {
+      "quality_certified": false,
+      "oracle_target_prefill_used": true,
+      "exact_cases": 8,
+      "correct": 2,
+      "native_cache_correct": 8,
+      "native_cache_regressions": 6,
+      "mean_gold_teacher_ce": 0.653241615742445,
+      "natural_documents": 4,
+      "mean_nll": 2.375267446041107,
+      "mean_paired_native_cache_nll_delta": 0.6924830079078674
+    },
+    "oracle_native_projected_to_decoder_span": {
+      "quality_certified": false,
+      "oracle_target_prefill_used": true,
+      "exact_cases": 8,
+      "correct": 2,
+      "native_cache_correct": 8,
+      "native_cache_regressions": 6,
+      "mean_gold_teacher_ce": 2.3810959136135352,
+      "natural_documents": 4,
+      "mean_nll": 2.6908242404460907,
+      "mean_paired_native_cache_nll_delta": 1.008039802312851
+    },
+    "oracle_native_cache": {
+      "quality_certified": false,
+      "oracle_target_prefill_used": true,
+      "exact_cases": 8,
+      "correct": 8,
+      "native_cache_correct": 8,
+      "native_cache_regressions": 0,
+      "mean_gold_teacher_ce": 0.00010701665002255112,
+      "natural_documents": 4,
+      "mean_nll": 1.6827844381332397,
+      "mean_paired_native_cache_nll_delta": 0.0
+    }
+  },
+  "selection_sha256": "66616d29b7cc8720ac762f0bf46bb20d27fcaae291ec0580199bc284c391eb71",
+  "checkpoint_sha256": "787a01042c7127ef6052cc62dc65051eee9827d727c134fb62c47dd74367befe",
+  "basis_sha256": "a4b8cf611b2bd18d46b0cd1634103d0b464a6ebbf6e2979be737c3e8500b24e4",
+  "runtime_seconds": 6340.065579175949,
+  "source_model_loaded": false
+}

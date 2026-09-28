@@ -1,0 +1,45 @@
+{"basis_layer": 0, "retained_rank": 319}
+{"basis_layer": 1, "retained_rank": 315}
+{"basis_layer": 2, "retained_rank": 319}
+{"basis_layer": 3, "retained_rank": 320}
+{"basis_layer": 4, "retained_rank": 320}
+{"basis_layer": 5, "retained_rank": 320}
+{"basis_layer": 6, "retained_rank": 320}
+{"basis_layer": 7, "retained_rank": 320}
+{"basis_layer": 8, "retained_rank": 320}
+{"basis_layer": 9, "retained_rank": 320}
+{"basis_layer": 10, "retained_rank": 320}
+{"basis_layer": 11, "retained_rank": 320}
+{"basis_layer": 12, "retained_rank": 320}
+{"basis_layer": 13, "retained_rank": 320}
+{"basis_layer": 14, "retained_rank": 320}
+{"basis_layer": 15, "retained_rank": 320}
+{"basis_layer": 16, "retained_rank": 320}
+{"basis_layer": 17, "retained_rank": 320}
+{"basis_layer": 18, "retained_rank": 320}
+{"basis_layer": 19, "retained_rank": 320}
+{"basis_layer": 20, "retained_rank": 320}
+{"basis_layer": 21, "retained_rank": 320}
+{"basis_layer": 22, "retained_rank": 320}
+{"basis_layer": 23, "retained_rank": 320}
+{"basis_layer": 24, "retained_rank": 320}
+{"basis_layer": 25, "retained_rank": 320}
+{"basis_layer": 26, "retained_rank": 320}
+{"basis_layer": 27, "retained_rank": 320}
+{"basis_layer": 28, "retained_rank": 320}
+{"basis_layer": 29, "retained_rank": 320}
+{"basis_layer": 30, "retained_rank": 320}
+{"basis_layer": 31, "retained_rank": 320}
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.93s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  3.06s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:05<00:00,  2.89s/it]
+{"case": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "done": 1, "total": 12}
+{"case": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "done": 2, "total": 12}
+{"case": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "done": 3, "total": 12}
+{"case": "mesh-lookup-8-366f65047f8a38c210646ae7", "done": 4, "total": 12}
+{"case": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "done": 5, "total": 12}
+{"case": "mesh-prose-8-256e366e6824fd56f5655466", "done": 6, "total": 12}
+{"case": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "done": 7, "total": 12}
+{"case": "mesh-relation-8-3f1ef33db24a63c281803856", "done": 8, "total": 12}
+{"case": "wikitext-dev-01eb519e6c44880308a965da", "done": 9, "total": 12}
+{"case": "wikitext-dev-382bec17c7291fe3c7a0660a", "done": 10, "total": 12}
+{"case": "wikitext-dev-51171293e7db5e4b79177077", "done": 11, "total": 12}
+{"case": "wikitext-dev-6252ae0949159842bdb360a3", "done": 12, "total": 12}

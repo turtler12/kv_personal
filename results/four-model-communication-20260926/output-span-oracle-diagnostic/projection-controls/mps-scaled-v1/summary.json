@@ -1,0 +1,80 @@
+{
+  "schema": "mesh-projection-controls-summary/v1",
+  "quality_certified": false,
+  "oracle_target_prefill_used": true,
+  "checkpoint_promotion_allowed": false,
+  "native_control_valid": true,
+  "predeclared_descriptive_rescue_screen": {
+    "exact_correct_required": 8,
+    "natural_documents_required": 4,
+    "scored_tokens_per_natural_document": 64,
+    "maximum_mean_paired_native_nll_delta": 0.02,
+    "qualification_effect": "none; descriptive oracle result only"
+  },
+  "arms": {
+    "mapped": {
+      "quality_certified": false,
+      "oracle_target_prefill_used": true,
+      "checkpoint_promotion_allowed": false,
+      "rows": 12,
+      "exact_cases": 8,
+      "exact_correct": 2,
+      "native_control_exact_correct": 8,
+      "natural_documents": 4,
+      "all_natural_documents_scored_64_tokens": true,
+      "mean_nll": 2.375267446041107,
+      "mean_paired_native_nll_delta": 0.6924830079078674,
+      "descriptive_rescue_screen_passed": false
+    },
+    "oracle_native_projected_raw_metric": {
+      "quality_certified": false,
+      "oracle_target_prefill_used": true,
+      "checkpoint_promotion_allowed": false,
+      "rows": 12,
+      "exact_cases": 8,
+      "exact_correct": 2,
+      "native_control_exact_correct": 8,
+      "natural_documents": 4,
+      "all_natural_documents_scored_64_tokens": true,
+      "mean_nll": 2.6911867558956146,
+      "mean_paired_native_nll_delta": 1.0084023177623749,
+      "descriptive_rescue_screen_passed": false
+    },
+    "oracle_native_projected_normalized_metric": {
+      "quality_certified": false,
+      "oracle_target_prefill_used": true,
+      "checkpoint_promotion_allowed": false,
+      "rows": 12,
+      "exact_cases": 8,
+      "exact_correct": 1,
+      "native_control_exact_correct": 8,
+      "natural_documents": 4,
+      "all_natural_documents_scored_64_tokens": true,
+      "mean_nll": 2.633500397205353,
+      "mean_paired_native_nll_delta": 0.950715959072113,
+      "descriptive_rescue_screen_passed": false
+    },
+    "oracle_native_cache": {
+      "quality_certified": false,
+      "oracle_target_prefill_used": true,
+      "checkpoint_promotion_allowed": false,
+      "rows": 12,
+      "exact_cases": 8,
+      "exact_correct": 8,
+      "native_control_exact_correct": 8,
+      "natural_documents": 4,
+      "all_natural_documents_scored_64_tokens": true,
+      "mean_nll": 1.6827844381332397,
+      "mean_paired_native_nll_delta": 0.0,
+      "descriptive_rescue_screen_passed": true
+    }
+  },
+  "interpretation": "Partial improvements are descriptive only. Projection failure under either metric does not prove that the shared algebraic span is incapable, and no result promotes a checkpoint.",
+  "rows": 48,
+  "config_sha256": "a9455204672607ff693a9939996e930c3929d17ec3a8b5b119e47f1e727b391f",
+  "checkpoint_sha256": "787a01042c7127ef6052cc62dc65051eee9827d727c134fb62c47dd74367befe",
+  "selection_sha256": "66616d29b7cc8720ac762f0bf46bb20d27fcaae291ec0580199bc284c391eb71",
+  "basis_sha256": "f00c490b0e1affc30ed3ab5784d0bbc4393bd84b80c53119b317eca0d6f157e3",
+  "runtime_seconds": 59.95018196105957,
+  "source_model_loaded": false
+}

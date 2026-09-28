@@ -1,0 +1,243 @@
+{
+  "budgets": {
+    "dev": 512,
+    "train": 1024
+  },
+  "checkpoint": {
+    "path": "results/four-model-communication-20260926/mps-qwen-phi-train-v1/best.pt",
+    "rank": 256,
+    "schema": "mesh-directed-adapter/v1",
+    "step": 64
+  },
+  "diagnostic": {
+    "capacity_binding_signal": "localized",
+    "conclusion": "Rank 256 is a held-out capacity bottleneck at layer 0, but not at the sampled middle and final layers, where the full map fits training much more closely yet generalizes worse. The main factorization is therefore not the global bottleneck; data volume, regularization, and token-position ambiguity remain stronger candidates.",
+    "interpretation": "A ratio above one means the fixed rank-256 encoder loses held-out linear predictive capacity relative to a full affine ridge map. This probe does not measure generation quality.",
+    "median_dev_mse_ratio_rank256_over_full": 0.8073484914637062
+  },
+  "layers": [
+    {
+      "dev_mse_ratio_rank256_over_full": {
+        "all": 2.097578848476929,
+        "exact": 1.3626239135172693,
+        "natural": 3.391594788399355
+      },
+      "full_ridge": {
+        "dev_normalized_mse": {
+          "all": 0.1862270087003708,
+          "exact": 0.14617839455604553,
+          "natural": 0.35977110266685486
+        },
+        "train_normalized_mse": 0.06822195649147034
+      },
+      "normalization": {
+        "x_scale_min": 0.009999999776482582,
+        "y_scale_min": 0.009999999776482582
+      },
+      "rank256_encoder_refit": {
+        "dev_normalized_mse": {
+          "all": 0.39062583446502686,
+          "exact": 0.19918617606163025,
+          "natural": 1.2201977968215942
+        },
+        "train_normalized_mse": 0.10097616910934448
+      },
+      "rows": {
+        "dev": 512,
+        "train": 1024
+      },
+      "source_layer": 0,
+      "target_layer": 0,
+      "train_mse_ratio_rank256_over_full": 1.4801124784799942
+    },
+    {
+      "dev_mse_ratio_rank256_over_full": {
+        "all": 0.742477299606336,
+        "exact": 0.776790325597428,
+        "natural": 0.6929934949824852
+      },
+      "full_ridge": {
+        "dev_normalized_mse": {
+          "all": 0.8374635577201843,
+          "exact": 0.6086641550064087,
+          "natural": 1.8289276361465454
+        },
+        "train_normalized_mse": 0.00788846705108881
+      },
+      "normalization": {
+        "x_scale_min": 0.009999999776482582,
+        "y_scale_min": 0.2718302309513092
+      },
+      "rank256_encoder_refit": {
+        "dev_normalized_mse": {
+          "all": 0.6217976808547974,
+          "exact": 0.4728044271469116,
+          "natural": 1.2674349546432495
+        },
+        "train_normalized_mse": 0.3467446565628052
+      },
+      "rows": {
+        "dev": 512,
+        "train": 1024
+      },
+      "source_layer": 18,
+      "target_layer": 16,
+      "train_mse_ratio_rank256_over_full": 43.95589844226396
+    },
+    {
+      "dev_mse_ratio_rank256_over_full": {
+        "all": 0.8073484914637062,
+        "exact": 0.8626996123524027,
+        "natural": 0.7589746513832968
+      },
+      "full_ridge": {
+        "dev_normalized_mse": {
+          "all": 0.7522174119949341,
+          "exact": 0.4317654073238373,
+          "natural": 2.140842914581299
+        },
+        "train_normalized_mse": 0.009021401405334473
+      },
+      "normalization": {
+        "x_scale_min": 0.009999999776482582,
+        "y_scale_min": 0.3096618056297302
+      },
+      "rank256_encoder_refit": {
+        "dev_normalized_mse": {
+          "all": 0.6073015928268433,
+          "exact": 0.37248384952545166,
+          "natural": 1.6248455047607422
+        },
+        "train_normalized_mse": 0.30039823055267334
+      },
+      "rows": {
+        "dev": 512,
+        "train": 1024
+      },
+      "source_layer": 35,
+      "target_layer": 31,
+      "train_mse_ratio_rank256_over_full": 33.29839977800388
+    }
+  ],
+  "method": {
+    "full_map": "dual ridge over all 4096 normalized source features",
+    "normalization": "per-coordinate mean/std fitted on sampled training rows only; scale floor 0.01",
+    "rank_map": "best-v1 learned rank-256 encoder slice with ridge decoder refit on identical rows",
+    "ridge": 0.01,
+    "ridge_diagonal": "lambda * training_rows",
+    "sampling": "equal rows per document with deterministic evenly spaced token positions",
+    "source_features": "aligned raw source content from selected source layer concatenated with source layer 0",
+    "threads": 4
+  },
+  "route": "qwen3->phi3",
+  "runtime": {
+    "peak_rss_gib": 0.5787506103515625,
+    "python": "3.11.4",
+    "seconds": 59.085277795791626,
+    "torch": "2.9.1"
+  },
+  "sampling": {
+    "dev_label_rows": {
+      "exact": 416,
+      "natural": 96
+    },
+    "dev_per_document": {
+      "mesh-comparison-8-01a973a3da9b28d6f89ee3d7": 13,
+      "mesh-comparison-8-3fa3de2dec3b15ec5067f081": 13,
+      "mesh-comparison-8-4e4bb76c0f2c645b9af70ff5": 13,
+      "mesh-comparison-8-55e31b309c145de719bc4f80": 13,
+      "mesh-comparison-8-8276ae0a9ad974caa485f7b5": 13,
+      "mesh-comparison-8-9860e8ebf74e6910214fe256": 13,
+      "mesh-comparison-8-d129fb751db478087840b647": 13,
+      "mesh-comparison-8-eacf2f9ae94629d3a1ea184c": 13,
+      "mesh-lookup-8-22608c56ad8c8b0b4140c7c6": 13,
+      "mesh-lookup-8-366f65047f8a38c210646ae7": 13,
+      "mesh-lookup-8-595caf9313d10da891c5d439": 13,
+      "mesh-lookup-8-9746b73fc126c929f9e8fcc5": 13,
+      "mesh-lookup-8-a1245c4009a73c702409a5a7": 13,
+      "mesh-lookup-8-adeb0b3f0f0a44d5ba5d159d": 13,
+      "mesh-lookup-8-b7118f0840b79f712eeec7ab": 13,
+      "mesh-lookup-8-cbbb5f67ce55845774d447e2": 13,
+      "mesh-prose-8-1e989e159e40f8d9f0b5afec": 13,
+      "mesh-prose-8-256e366e6824fd56f5655466": 13,
+      "mesh-prose-8-36d6768696c735a59441a514": 13,
+      "mesh-prose-8-3d52fcf6bf2279923076da49": 13,
+      "mesh-prose-8-5d652a17d34a22e8ff7e7657": 13,
+      "mesh-prose-8-b8e8b2781f2593290d044c4b": 13,
+      "mesh-prose-8-f621d1f5dfc7e9d7b15dd7bf": 13,
+      "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9": 13,
+      "mesh-relation-8-1dc9d3a2bcead7b883b7fe55": 13,
+      "mesh-relation-8-3f1ef33db24a63c281803856": 13,
+      "mesh-relation-8-482eb1e9bd79242f107c5b2f": 13,
+      "mesh-relation-8-aeafe7b3a2a5376de389efb5": 13,
+      "mesh-relation-8-b8a0f4c439e354fe993407cd": 13,
+      "mesh-relation-8-cb10c3ec82404ca943979092": 13,
+      "mesh-relation-8-f5f440077fb0d772bc416bff": 13,
+      "mesh-relation-8-fad0e9de801cdeb113dff2ef": 13,
+      "wikitext-dev-01eb519e6c44880308a965da": 12,
+      "wikitext-dev-382bec17c7291fe3c7a0660a": 12,
+      "wikitext-dev-51171293e7db5e4b79177077": 12,
+      "wikitext-dev-6252ae0949159842bdb360a3": 12,
+      "wikitext-dev-63d73f7a9731c0fdac88c1d5": 12,
+      "wikitext-dev-c57658f8b810b0e5faeea0b1": 12,
+      "wikitext-dev-e0304cd2b9aa2fdca135b6cf": 12,
+      "wikitext-dev-e4e7414c996babb720610e01": 12
+    },
+    "train_label_rows": {
+      "exact": 688,
+      "natural": 336
+    },
+    "train_per_document": {
+      "mesh-comparison-8-213f051dba6215b38ced6ced": 21,
+      "mesh-comparison-8-2bde83f519955fe5ba2ef424": 21,
+      "mesh-comparison-8-48a6bfaa2324a054ff104eae": 21,
+      "mesh-comparison-8-b22107619601f44d324e2b0d": 22,
+      "mesh-comparison-8-ce6fcacb8bd9dcec7f604df4": 21,
+      "mesh-comparison-8-e04c9d05c01b3594b4cc2816": 21,
+      "mesh-comparison-8-f7502cb7839b4b0b557ac475": 22,
+      "mesh-comparison-8-fd61dba98c14ed551a7ce341": 22,
+      "mesh-lookup-8-22a21896faa262c7c3beec93": 22,
+      "mesh-lookup-8-5fc88b0bbd80d5fb8827cefb": 21,
+      "mesh-lookup-8-899d5ef4af0f6d6f120ad7bd": 22,
+      "mesh-lookup-8-8d5eca751d747e4c171d4015": 22,
+      "mesh-lookup-8-905af7cd247d7210797be58d": 22,
+      "mesh-lookup-8-aeee7a401158bf1c2b48e2ba": 22,
+      "mesh-lookup-8-e8b47dcb782f2b503fa69cc5": 21,
+      "mesh-lookup-8-f2d1b6bc89474a303947b1d9": 21,
+      "mesh-prose-8-04e5afc81e4d6b177a78ec2e": 21,
+      "mesh-prose-8-26988922eea084a6351c514a": 22,
+      "mesh-prose-8-4af398bb774e8233ced6152a": 21,
+      "mesh-prose-8-53b712f6f115b16adfc82645": 22,
+      "mesh-prose-8-7b450ca8b276c6ff6714f910": 22,
+      "mesh-prose-8-9c5a121b03e79d576ad23849": 22,
+      "mesh-prose-8-da2cbdad77a004a480f39d0b": 21,
+      "mesh-prose-8-e611578005748d2da460d3d5": 22,
+      "mesh-relation-8-172de94b91face2b7c7efe3c": 22,
+      "mesh-relation-8-2ba1b13e3749bb9ec66ba9c6": 21,
+      "mesh-relation-8-3a7d9cabe0d030ef163e9edc": 21,
+      "mesh-relation-8-62565bd46701081fc590e85a": 21,
+      "mesh-relation-8-63aaaef691c40aa51a9246c6": 22,
+      "mesh-relation-8-9009bb33e81d80894bb38060": 21,
+      "mesh-relation-8-d6955222513ee9d7c3f2bc1c": 22,
+      "mesh-relation-8-fb8a214a0e697c9711fde79c": 21,
+      "wikitext-train-02ecfb482231303b262c6684": 21,
+      "wikitext-train-14126d27807537e67f39851c": 21,
+      "wikitext-train-1941b1a9200cf68e2bd76312": 21,
+      "wikitext-train-1b47588246bcb8e2ffe74e7f": 21,
+      "wikitext-train-3c37c9d87bf66b1bdb9cb16f": 21,
+      "wikitext-train-3e2ccf88f7758e3490334573": 21,
+      "wikitext-train-54c4129290f9b2dc4ff4f9f3": 21,
+      "wikitext-train-64c3133b401a5e024b613205": 21,
+      "wikitext-train-74b45bb02a978f6a16da0199": 21,
+      "wikitext-train-82d1709a0b7c1caa1173e366": 21,
+      "wikitext-train-92b6a0100a00c3082d4be023": 21,
+      "wikitext-train-98764427bc6bce4207c699d9": 21,
+      "wikitext-train-a310a1deeed1579ea72dc6dd": 21,
+      "wikitext-train-b5230ae9f8bbdec60016c182": 21,
+      "wikitext-train-c2187a311a8f04792598f3f6": 21,
+      "wikitext-train-d59cbdeb060aecb3ef66049a": 21
+    }
+  },
+  "schema": "mesh-capacity-probe/v1",
+  "scope": "held-out development representation diagnostic; not a quality claim"
+}

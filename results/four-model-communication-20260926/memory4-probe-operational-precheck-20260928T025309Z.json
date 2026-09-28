@@ -1,0 +1,344 @@
+{
+  "assessment": {
+    "limits": [
+      "The probe had not completed at snapshot time, so this is not the final operational review.",
+      "Memory samples are point samples, not allocator or paging peaks.",
+      "Paging counters are system-wide and are not exclusive to PID 7564.",
+      "Four visits over the 53-case stress panel cannot establish memory stability for a 6144-step training run.",
+      "No quality inference is made from operational telemetry."
+    ],
+    "new_actionable_blocker_observed": false,
+    "observations": [
+      "After-cleanup MPS allocation is stable across completed visits and in matched visit-1/visit-4 cases; no monotonic allocation leak is evident in this bounded snapshot.",
+      "Matched repeated-case step times do not worsen in aggregate by visit 4, and all compared repeated geometry signatures are stable.",
+      "System-wide swap use increased and paging remained nonzero, so a longer 6144-step run still requires continuous monitoring; these counters include other processes.",
+      "No sampling pause or counter-reset gap was observed at the 10-second monitor cadence."
+    ]
+  },
+  "checkpoint_promotion_allowed": false,
+  "execution_complete": false,
+  "frozen_source_bindings": {
+    "all_match": true,
+    "archived_execution_copies": {
+      "mesh_adapter.py": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+      "mesh_architectures.py": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+      "mesh_campaign.py": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af"
+    },
+    "config": {
+      "mesh_adapter.py": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+      "mesh_architectures.py": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+      "mesh_campaign.py": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af"
+    },
+    "current": {
+      "mesh_adapter.py": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+      "mesh_architectures.py": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+      "mesh_campaign.py": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af"
+    },
+    "expected": {
+      "mesh_adapter.py": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+      "mesh_architectures.py": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+      "mesh_campaign.py": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af"
+    },
+    "selection": {
+      "mesh_adapter.py": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+      "mesh_architectures.py": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+      "mesh_campaign.py": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af"
+    }
+  },
+  "full_restart_approved": false,
+  "paging": {
+    "counter_scope": "system_wide_not_process_exclusive",
+    "interpretation": "System-wide paging continued throughout the snapshot but its measured rate was lower in the later interval than at startup. It cannot be attributed exclusively to this process.",
+    "intervals": {
+      "later_3000s_to_snapshot": {
+        "duration_seconds": 2720.002631790994,
+        "process_rss_gib_point_sample": {
+          "max": 1.746795654296875,
+          "median": 0.6089324951171875,
+          "min": 0.237274169921875,
+          "p95": 1.2105651855468746
+        },
+        "samples": 273,
+        "swapin_gib": 1.8835601806640625,
+        "swapin_mib_per_second": 0.7091043230829517,
+        "swapout_gib": 2.5840301513671875,
+        "swapout_mib_per_second": 0.9728104098405604,
+        "system_swap_used_gib_at_end": 10.924013671465218
+      },
+      "middle_600_3000s": {
+        "duration_seconds": 2389.996468208963,
+        "process_rss_gib_point_sample": {
+          "max": 1.658935546875,
+          "median": 0.6135787963867188,
+          "min": 0.27056884765625,
+          "p95": 1.2799545288085936
+        },
+        "samples": 240,
+        "swapin_gib": 4.0073089599609375,
+        "swapin_mib_per_second": 1.716941606225513,
+        "swapout_gib": 5.3056640625,
+        "swapout_mib_per_second": 2.273225116550666,
+        "system_swap_used_gib_at_end": 10.252812500111759
+      },
+      "startup_0_600s": {
+        "duration_seconds": 590.0136490419973,
+        "process_rss_gib_point_sample": {
+          "max": 1.7023162841796875,
+          "median": 0.5270614624023438,
+          "min": 0.1718292236328125,
+          "p95": 1.1443420410156246
+        },
+        "samples": 60,
+        "swapin_gib": 1.8962860107421875,
+        "swapin_mib_per_second": 3.291105007744969,
+        "swapout_gib": 5.1739501953125,
+        "swapout_mib_per_second": 8.97966514605644,
+        "system_swap_used_gib_at_end": 9.350703124888241
+      }
+    },
+    "rss_semantics": "point_sample_not_peak",
+    "swap_page_counters_monotonic": true,
+    "system_swap_used_gib": {
+      "first": 6.385136718861759,
+      "last": 10.924013671465218,
+      "max": 12.224062499590218,
+      "min": 6.377324218861759
+    }
+  },
+  "quality_certified": false,
+  "sampling_continuity": {
+    "gaps_over_12_seconds": 0,
+    "max_unix_vs_monitor_gap_discrepancy_seconds": 0.004232709179632366,
+    "negative_swap_counter_deltas": 0,
+    "sample_gap_seconds": {
+      "max": 10.100329499982763,
+      "median": 9.999755146011012,
+      "min": 9.894380917015951,
+      "p95": 10.008758271188707
+    },
+    "sleep_or_monitor_gap_observed": false
+  },
+  "schema": "mesh-memory4-probe-operational-precheck/v1",
+  "scope": "read-only operational precheck of an incomplete active-run snapshot",
+  "snapshot": {
+    "completed_query_objectives": 1341,
+    "completed_training_rows": 193,
+    "files": {
+      "config": {
+        "bytes": 14634,
+        "sha256": "3028f1e9485a7e91be80964fe13374106a68048d963d7b66a7eeb94ee711aabb"
+      },
+      "memory_samples": {
+        "complete_prefix_bytes": 1140503,
+        "complete_prefix_sha256": "23f062e3bdc01e51c84592bfc8088200d24db636c4c243795148f2f0b9d53a5c",
+        "observed_bytes": 1140503
+      },
+      "phase": {
+        "complete_prefix_bytes": 1866647,
+        "complete_prefix_sha256": "f1966e8bc48c94ffedd1c12d9b2ae210628b45d7d4b5ad9fb56a93aee1f6e0dc",
+        "observed_bytes": 1866647
+      },
+      "selection": {
+        "bytes": 149982,
+        "sha256": "974461fbac803798c694141b06d82be5c35b0ba703b30b3c1d899d17a3dfb04f"
+      },
+      "training": {
+        "complete_prefix_bytes": 1261486,
+        "complete_prefix_sha256": "03cdb236283c790721ff0ffed66d8dd2e4e636efd097366c487988180b2ef02e",
+        "observed_bytes": 1261486
+      }
+    },
+    "last_sample_completed_step": 193,
+    "memory_samples": 573,
+    "monitor_span_seconds": 5720.007771875011,
+    "phase_events_through_completed_rows": 3068,
+    "receiver_backward_complete_events": 1341,
+    "train_events": 193
+  },
+  "snapshot_time_utc": "2026-09-28T02:55:17.792930+00:00",
+  "training_operational_metrics": {
+    "after_cleanup_linear_slope_mib_per_100_steps": {
+      "allocated": 1.2171351879709367,
+      "driver": 22.01473174342982
+    },
+    "paired_repeated_case_controls": {
+      "cases_with_four_completed_visits": 34,
+      "visit4_minus_visit1_allocated_after_cleanup_mib": {
+        "max": 26.45361328125,
+        "median": -0.08203125,
+        "min": -21.745361328125,
+        "p95": 25.166442871093746
+      },
+      "visit4_minus_visit1_driver_after_cleanup_mib": {
+        "max": 1070.546875,
+        "median": 1.109375,
+        "min": -1023.609375,
+        "p95": 1035.6304687499999
+      },
+      "visit4_minus_visit1_query_allocated_max_mib": {
+        "max": 725.718505859375,
+        "median": 9.7420654296875,
+        "min": -839.687255859375,
+        "p95": 583.3641967773435
+      },
+      "visit4_over_visit1_step_seconds_ratio": {
+        "max": 1.0825646458037117,
+        "median": 0.9947466631425808,
+        "min": 0.7085744638556255,
+        "p95": 1.0706367549681342
+      }
+    },
+    "repeated_shapes": {
+      "all_compared_shapes_stable": false,
+      "cases_with_at_least_two_completed_visits": 53,
+      "cases_with_stable_query_cache_suffix_answer_shape": 8
+    },
+    "slowest_completed_step": {
+      "cache_seq_length": 1290,
+      "case_id": "mesh-relation-32-babcfe3f96efebb2e4cd019d",
+      "query_count": 8,
+      "seconds": 55.57880858302815,
+      "step": 150
+    },
+    "step_seconds_all": {
+      "max": 55.57880858302815,
+      "median": 34.47051420796197,
+      "min": 1.4397944579832256,
+      "p95": 39.00767503322565
+    },
+    "visits": {
+      "1": {
+        "allocated_after_cleanup_gib": {
+          "max": 8.662394046783447,
+          "median": 8.593789100646973,
+          "min": 8.571370363235474,
+          "p95": 8.616742515563965
+        },
+        "completed_rows": 53,
+        "driver_after_cleanup_gib": {
+          "max": 12.68218994140625,
+          "median": 12.080230712890625,
+          "min": 11.047576904296875,
+          "p95": 12.092465209960938
+        },
+        "query_allocated_observed_max_gib": {
+          "max": 11.585002422332764,
+          "median": 10.875515937805176,
+          "min": 9.051262855529785,
+          "p95": 11.528563070297242
+        },
+        "query_driver_observed_max_gib": {
+          "max": 18.242218017578125,
+          "median": 18.162750244140625,
+          "min": 11.516220092773438,
+          "p95": 18.231414794921875
+        },
+        "step_seconds": {
+          "max": 50.06760512501933,
+          "median": 34.97083745896816,
+          "min": 1.447922833962366,
+          "p95": 41.97294610819081
+        }
+      },
+      "2": {
+        "allocated_after_cleanup_gib": {
+          "max": 8.656943559646606,
+          "median": 8.593708992004395,
+          "min": 8.571242570877075,
+          "p95": 8.61654191017151
+        },
+        "completed_rows": 53,
+        "driver_after_cleanup_gib": {
+          "max": 12.094924926757812,
+          "median": 12.081253051757812,
+          "min": 11.081192016601562,
+          "p95": 12.092910766601562
+        },
+        "query_allocated_observed_max_gib": {
+          "max": 11.608171701431274,
+          "median": 10.8729829788208,
+          "min": 9.248404502868652,
+          "p95": 11.4356999874115
+        },
+        "query_driver_observed_max_gib": {
+          "max": 18.245315551757812,
+          "median": 18.167190551757812,
+          "min": 12.278518676757812,
+          "p95": 18.23747863769531
+        },
+        "step_seconds": {
+          "max": 40.46070770797087,
+          "median": 34.31158645800315,
+          "min": 1.5040463749901392,
+          "p95": 36.2468447996187
+        }
+      },
+      "3": {
+        "allocated_after_cleanup_gib": {
+          "max": 8.626274585723877,
+          "median": 8.593708992004395,
+          "min": 8.571250200271606,
+          "p95": 8.600868320465088
+        },
+        "completed_rows": 53,
+        "driver_after_cleanup_gib": {
+          "max": 12.094955444335938,
+          "median": 12.081283569335938,
+          "min": 11.081283569335938,
+          "p95": 12.093014526367188
+        },
+        "query_allocated_observed_max_gib": {
+          "max": 11.608587503433228,
+          "median": 10.881039142608643,
+          "min": 9.219480991363525,
+          "p95": 11.487010478973389
+        },
+        "query_driver_observed_max_gib": {
+          "max": 18.245346069335938,
+          "median": 18.163314819335938,
+          "min": 12.278549194335938,
+          "p95": 18.227389526367187
+        },
+        "step_seconds": {
+          "max": 55.57880858302815,
+          "median": 34.50475720799295,
+          "min": 1.4397944579832256,
+          "p95": 38.558388166769866
+        }
+      },
+      "4": {
+        "allocated_after_cleanup_gib": {
+          "max": 8.65621042251587,
+          "median": 8.593549847602844,
+          "min": 8.571285009384155,
+          "p95": 8.621212875843048
+        },
+        "completed_rows": 34,
+        "driver_after_cleanup_gib": {
+          "max": 12.094985961914062,
+          "median": 12.081314086914062,
+          "min": 11.081314086914062,
+          "p95": 12.093063354492188
+        },
+        "query_allocated_observed_max_gib": {
+          "max": 11.602887392044067,
+          "median": 10.925217747688293,
+          "min": 9.336931705474854,
+          "p95": 11.575760161876678
+        },
+        "query_driver_observed_max_gib": {
+          "max": 18.237564086914062,
+          "median": 18.128189086914062,
+          "min": 11.286392211914062,
+          "p95": 18.229946899414063
+        },
+        "step_seconds": {
+          "max": 36.654408291040454,
+          "median": 34.72681493748678,
+          "min": 1.5200806659995578,
+          "p95": 36.1564097561466
+        }
+      }
+    }
+  }
+}

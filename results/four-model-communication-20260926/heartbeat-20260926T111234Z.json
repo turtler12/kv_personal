@@ -1,0 +1,26 @@
+{
+  "checked_at_unix": 1790421192.792314,
+  "quality_certified": false,
+  "baseline_summary_identical": false,
+  "baseline_rows": 384,
+  "exact_behavior_differences": [
+    "mesh-comparison-16-c006dc93a2f08afcbdc8a40d"
+  ],
+  "maximum_natural_nll_delta_difference": 0.0027441978454589844,
+  "training_steps": 251,
+  "recent100_median_step_seconds": 1.2394700619915966,
+  "recent100_maximum_step_seconds": 33.55390254204394,
+  "recent100_maximum_driver_bytes_after_cleanup": 13689061376,
+  "next_evaluation_step": 1536,
+  "completed_evaluation_steps": [
+    0
+  ],
+  "baseline_accuracy_counts_identical": true,
+  "baseline_difference_interpretation": "One incorrect mapped answer changed from lilac to olive; native/mapped correct counts and regressions are identical. Per-document natural NLL differs by at most 0.0027442; mean differs by -0.00001004. Floating-point baseline is not bit-identical.",
+  "process_status": "PID13171 active and log advancing",
+  "swap_page_delta_3s": {
+    "swapins": 1478,
+    "swapouts": 0
+  },
+  "latest_observed_step": 343
+}

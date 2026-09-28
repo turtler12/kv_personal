@@ -1,0 +1,35 @@
+{
+  "qualified": false,
+  "scope": "development screen",
+  "categories": {
+    "comparison": {
+      "count": 32,
+      "native_accuracy": 0.8125,
+      "mapped_accuracy": 0.0625,
+      "native_regressions": 24
+    },
+    "lookup": {
+      "count": 32,
+      "native_accuracy": 1.0,
+      "mapped_accuracy": 0.09375,
+      "native_regressions": 29
+    },
+    "prose": {
+      "count": 32,
+      "native_accuracy": 1.0,
+      "mapped_accuracy": 0.09375,
+      "native_regressions": 29
+    },
+    "relation": {
+      "count": 32,
+      "native_accuracy": 1.0,
+      "mapped_accuracy": 0.09375,
+      "native_regressions": 29
+    }
+  },
+  "mapped_correct": 11,
+  "native_correct": 122,
+  "native_regressions": 111,
+  "natural_documents": 256,
+  "mean_nll_delta": 1.2573407574091107
+}

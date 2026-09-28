@@ -1,0 +1,7 @@
+{
+  "route_id": "direct:qwen3->phi3",
+  "kind": "exact",
+  "cases": 8,
+  "rows": 72,
+  "quality_certified": false
+}

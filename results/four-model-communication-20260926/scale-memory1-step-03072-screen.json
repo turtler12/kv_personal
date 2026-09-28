@@ -1,0 +1,60 @@
+{
+  "quality_certified": false,
+  "run_complete": false,
+  "scope": "scheduled development checkpoint; not final qualification",
+  "step": 3072,
+  "summary": {
+    "qualified": false,
+    "scope": "development screen",
+    "categories": {
+      "comparison": {
+        "count": 32,
+        "native_accuracy": 0.8125,
+        "mapped_accuracy": 0.09375,
+        "native_regressions": 23
+      },
+      "lookup": {
+        "count": 32,
+        "native_accuracy": 1.0,
+        "mapped_accuracy": 0.09375,
+        "native_regressions": 29
+      },
+      "prose": {
+        "count": 32,
+        "native_accuracy": 1.0,
+        "mapped_accuracy": 0.09375,
+        "native_regressions": 29
+      },
+      "relation": {
+        "count": 32,
+        "native_accuracy": 1.0,
+        "mapped_accuracy": 0.09375,
+        "native_regressions": 29
+      }
+    },
+    "mapped_correct": 12,
+    "native_correct": 122,
+    "native_regressions": 110,
+    "natural_documents": 256,
+    "mean_nll_delta": 0.5268677223939449
+  },
+  "natural_documents_improved": 255,
+  "thresholds": {
+    "native_regressions_maximum": 55,
+    "mean_nll_delta_maximum": 0.8801303745945915,
+    "natural_documents_improved_minimum": 192
+  },
+  "conditions": {
+    "native_regressions": false,
+    "natural_mean_nll": true,
+    "natural_documents_improved": true
+  },
+  "joint_development_screen_passed": false,
+  "mapped_forward_calls": 640,
+  "mapped_prefix_tokens_forwarded": 0,
+  "exact_mapped_response_histogram": {
+    "olive": 128
+  },
+  "checkpoint_sha256": "e53e2eed4d1175b8ba91c23990851e70e0b9d5b6bec3b08ca5dd1db5b1a5b69c",
+  "decision": "retain selected step1536; continue original6144-step schedule, because exact retention fails"
+}

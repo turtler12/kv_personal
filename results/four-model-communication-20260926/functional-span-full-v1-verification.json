@@ -1,0 +1,226 @@
+{
+  "schema": "mesh-functional-span-full-verification/v1",
+  "oracle_target_prefill_used": true,
+  "quality_certified": false,
+  "checkpoint_promotion_allowed": false,
+  "verified_output": "results/four-model-communication-20260926/functional-span-oracle/mps-full-v1",
+  "verification_passed": true,
+  "errors": [],
+  "cpu_only": true,
+  "gpu_used": false,
+  "language_model_loaded": false,
+  "counts": {
+    "training_steps": 1536,
+    "fit_records": 24,
+    "optimized_payloads": 24,
+    "evaluation_rows": 48,
+    "natural_rows_scored_64": 16
+  },
+  "lineage": {
+    "config_sha256": "3f43931331507072283fde252bbfb935a2b5abd6144d5a4c8263dcc2f2698442",
+    "summary_sha256": "72a3ff98da2f41acb9b673b9ab9f6303048433c9b09fc881543b9f92c15d4f0d",
+    "fits_frozen_sha256": "bf52e8232c76ac0fc334109a5377c7aee3d9fccb7e695d5bdb23bfaa8ad86096",
+    "training_sha256": "e03f292e8c5f61d16f260b22f0b1c9642b7f99e2110f4eeb23bc9ea41fb5ead1",
+    "rows_sha256": "aedcee97fa75c0552b86e20e9d5e484da50f034cc964c12530f61b9690b417be",
+    "source_hashes": {
+      "checkpoint_sha256": "787a01042c7127ef6052cc62dc65051eee9827d727c134fb62c47dd74367befe",
+      "calibration_manifest_sha256": "6438e7ade023443b771f5da44dd381498f4ec8684e789c3933adcde76b349759",
+      "run_script_sha256": "f81eb5b9e55357ec944c88fdbeaff19cdd89b716c09baa1b3ac48eb7794f855d",
+      "parameterization_sha256": "8f1a7b09707f85f53a30212415a8ade50381f15c17badeec1dc0f4690a0d562a",
+      "prepare_script_sha256": "a1c6950ff335df9503388f17ae55dd8351acbfc87b7aa3ff6adf38b1e5194915",
+      "base_script_sha256": "59b6669d6a6d84f2ffc3b3b1079c2af9485b737c60476eb98726108febc9cb6b",
+      "projection_script_sha256": "945f3441ddab684d29eb1e4f60cb41028552f1f54acc77a727a659f779c15fb7",
+      "basis_report_sha256": "f00c490b0e1affc30ed3ab5784d0bbc4393bd84b80c53119b317eca0d6f157e3",
+      "basis_summary_sha256": "f77805dff13197c00a5d7f94c2fa068fd59ae82ee273233cd022cb2afab424c7",
+      "launcher_sha256": "a2329631176329ed2bfaaf4db4c56bc2a867a1e651acc0192fdbe6658932bef6",
+      "hypothesis_sha256": "ce4638bf644cbea5682f52de4feb1512b67ea202f812fb7f1ca89c862de16b29"
+    }
+  },
+  "phase_boundary": {
+    "all_optimized_mtime_before_fits_frozen": true,
+    "fits_frozen_mtime_before_rows": true
+  },
+  "strict_suffix_only": {
+    "verified_training_traces": 1536,
+    "verified_evaluation_rows": 48,
+    "process_ids": [
+      47176
+    ]
+  },
+  "recomputed_arms": {
+    "mapped": {
+      "exact_correct": 2,
+      "exact_cases": 8,
+      "natural_documents": 4,
+      "all_natural_scored_64": true,
+      "mean_nll": 2.375267446041107,
+      "mean_paired_native_nll_delta": 0.6924830079078674,
+      "descriptive_rescue": false
+    },
+    "oracle_functional_span": {
+      "exact_correct": 0,
+      "exact_cases": 8,
+      "natural_documents": 4,
+      "all_natural_scored_64": true,
+      "mean_nll": 2.251083165407181,
+      "mean_paired_native_nll_delta": 0.568298727273941,
+      "descriptive_rescue": false
+    },
+    "oracle_functional_full_cache": {
+      "exact_correct": 1,
+      "exact_cases": 8,
+      "natural_documents": 4,
+      "all_natural_scored_64": true,
+      "mean_nll": 2.2438825070858,
+      "mean_paired_native_nll_delta": 0.5610980689525604,
+      "descriptive_rescue": false
+    },
+    "oracle_native_cache": {
+      "exact_correct": 8,
+      "exact_cases": 8,
+      "natural_documents": 4,
+      "all_natural_scored_64": true,
+      "mean_nll": 1.6827844381332397,
+      "mean_paired_native_nll_delta": 0.0,
+      "descriptive_rescue": true
+    }
+  },
+  "recomputed_paired_cases": {
+    "mesh-comparison-8-01a973a3da9b28d6f89ee3d7": {
+      "kind": "exact",
+      "native_correct": true,
+      "mapped_correct": false,
+      "span_correct": false,
+      "full_correct": true,
+      "span_pairwise_rescue": false,
+      "full_pairwise_rescue": true
+    },
+    "mesh-comparison-8-3fa3de2dec3b15ec5067f081": {
+      "kind": "exact",
+      "native_correct": true,
+      "mapped_correct": false,
+      "span_correct": false,
+      "full_correct": false,
+      "span_pairwise_rescue": false,
+      "full_pairwise_rescue": false
+    },
+    "mesh-lookup-8-22608c56ad8c8b0b4140c7c6": {
+      "kind": "exact",
+      "native_correct": true,
+      "mapped_correct": false,
+      "span_correct": false,
+      "full_correct": false,
+      "span_pairwise_rescue": false,
+      "full_pairwise_rescue": false
+    },
+    "mesh-lookup-8-366f65047f8a38c210646ae7": {
+      "kind": "exact",
+      "native_correct": true,
+      "mapped_correct": true,
+      "span_correct": false,
+      "full_correct": false,
+      "span_pairwise_rescue": false,
+      "full_pairwise_rescue": false
+    },
+    "mesh-prose-8-1e989e159e40f8d9f0b5afec": {
+      "kind": "exact",
+      "native_correct": true,
+      "mapped_correct": false,
+      "span_correct": false,
+      "full_correct": false,
+      "span_pairwise_rescue": false,
+      "full_pairwise_rescue": false
+    },
+    "mesh-prose-8-256e366e6824fd56f5655466": {
+      "kind": "exact",
+      "native_correct": true,
+      "mapped_correct": false,
+      "span_correct": false,
+      "full_correct": false,
+      "span_pairwise_rescue": false,
+      "full_pairwise_rescue": false
+    },
+    "mesh-relation-8-1dc9d3a2bcead7b883b7fe55": {
+      "kind": "exact",
+      "native_correct": true,
+      "mapped_correct": true,
+      "span_correct": false,
+      "full_correct": false,
+      "span_pairwise_rescue": false,
+      "full_pairwise_rescue": false
+    },
+    "mesh-relation-8-3f1ef33db24a63c281803856": {
+      "kind": "exact",
+      "native_correct": true,
+      "mapped_correct": false,
+      "span_correct": false,
+      "full_correct": false,
+      "span_pairwise_rescue": false,
+      "full_pairwise_rescue": false
+    },
+    "wikitext-dev-01eb519e6c44880308a965da": {
+      "kind": "natural",
+      "mapped_nll_delta": 0.9615980386734009,
+      "span_nll_delta": 0.8133164644241333,
+      "full_nll_delta": 0.8127580881118774
+    },
+    "wikitext-dev-382bec17c7291fe3c7a0660a": {
+      "kind": "natural",
+      "mapped_nll_delta": 0.4092702865600586,
+      "span_nll_delta": 0.32048463821411133,
+      "full_nll_delta": 0.2939424514770508
+    },
+    "wikitext-dev-51171293e7db5e4b79177077": {
+      "kind": "natural",
+      "mapped_nll_delta": 0.5264161825180054,
+      "span_nll_delta": 0.36585021018981934,
+      "full_nll_delta": 0.4095785617828369
+    },
+    "wikitext-dev-6252ae0949159842bdb360a3": {
+      "kind": "natural",
+      "mapped_nll_delta": 0.8726475238800049,
+      "span_nll_delta": 0.7735435962677002,
+      "full_nll_delta": 0.7281131744384766
+    }
+  },
+  "calibration_probe_native_accuracy": {
+    "comparison": {
+      "correct": 9,
+      "total": 14
+    },
+    "lookup": {
+      "correct": 14,
+      "total": 14
+    },
+    "prose": {
+      "correct": 14,
+      "total": 14
+    },
+    "relation": {
+      "correct": 14,
+      "total": 14
+    }
+  },
+  "calibration_loss_descriptive_only": {
+    "oracle_functional_span": {
+      "mean_step_1": 1.2844626704851787,
+      "mean_step_64": 0.44307592883706093,
+      "cases_step64_below_step1": 11
+    },
+    "oracle_functional_full_cache": {
+      "mean_step_1": 1.2836397538582485,
+      "mean_step_64": 0.3272896526226153,
+      "cases_step64_below_step1": 11
+    }
+  },
+  "memory_telemetry": {
+    "maximum_current_allocated_bytes": 8830786304,
+    "maximum_driver_allocated_bytes": 11041259520
+  },
+  "interpretation_limits": [
+    "This is target-native per-prefix oracle evidence and does not qualify source-only transfer.",
+    "Span 0/8 and unrestricted 1/8 exact, with large natural NLL deltas, do not establish a general span or cache-capacity impossibility.",
+    "The unrestricted comparator failed on 7/8 exact cases, and all 4/4 natural documents exceeded the per-document +0.02 native-NLL delta; optimization or calibration insufficiency remains viable.",
+    "One exact prefix showed unrestricted rescue with span failure, but this pairwise observation does not prove a span restriction even for that prefix because the finite optimization is not a certified optimum."
+  ]
+}

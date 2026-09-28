@@ -1,0 +1,14 @@
+{
+  "quality_certified": false,
+  "execution_probe_complete": true,
+  "all_three_sample_windows_swapout_pages": [
+    0,
+    0,
+    0
+  ],
+  "global_swapout_bytes_between_first_and_last_samples": 2039414784,
+  "interpretation": "Three 3-second samples observed no active swap-outs; cumulative system swap-outs did increase between samples. This does not establish a swap-free run or attribute system paging to this process. Both longest-prefix updates completed in about 40.6 seconds; per-query live memory fell after query zero and stayed stable. Full-run monitoring remains required.",
+  "maximum_observed_query_driver_bytes": 18956107776,
+  "maximum_driver_bytes_after_cleanup": 14076035072,
+  "true_peak_memory_measured": false
+}

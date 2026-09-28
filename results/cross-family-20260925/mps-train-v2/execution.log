@@ -1,0 +1,133 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 38.06it/s]
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 93, "total": 128}
+{"done": 17, "event": "capture", "source_tokens": 141, "target_tokens": 90, "total": 128}
+{"done": 33, "event": "capture", "source_tokens": 138, "target_tokens": 91, "total": 128}
+{"done": 49, "event": "capture", "source_tokens": 139, "target_tokens": 93, "total": 128}
+{"done": 65, "event": "capture", "source_tokens": 138, "target_tokens": 91, "total": 128}
+{"done": 81, "event": "capture", "source_tokens": 141, "target_tokens": 92, "total": 128}
+{"done": 97, "event": "capture", "source_tokens": 142, "target_tokens": 92, "total": 128}
+{"done": 113, "event": "capture", "source_tokens": 138, "target_tokens": 91, "total": 128}
+{"event": "ridge", "layer": 0, "rows": 11768}
+{"event": "ridge", "layer": 8, "rows": 11768}
+{"event": "ridge", "layer": 16, "rows": 11768}
+{"event": "ridge", "layer": 24, "rows": 11768}
+{"event": "ridge", "layer": 32, "rows": 11768}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "green", "wrong_source": "blue"}, "done": 1, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "purple", "native": "black", "no_context": "violet", "wrong_source": "blue"}, "done": 2, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "green", "no_context": "green", "wrong_source": "purple"}, "done": 3, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "white", "native": "white", "no_context": "green", "wrong_source": "purple"}, "done": 4, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "orange", "native": "purple", "no_context": "yellow", "wrong_source": "orange"}, "done": 5, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "green", "native": "purple", "no_context": "red", "wrong_source": "green"}, "done": 6, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "black", "native": "black", "no_context": "green", "wrong_source": "white"}, "done": 7, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "black", "native": "red", "no_context": "white", "wrong_source": "yellow"}, "done": 8, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "Yellow", "wrong_source": "white"}, "done": 9, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "brown", "wrong_source": "white"}, "done": 10, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "brown", "wrong_source": "red"}, "done": 11, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "red", "no_context": "brown", "wrong_source": "blue"}, "done": 12, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"event": "summary", "label": "dev-ridge", "metrics": {"mapped": {"accuracy": 0.5, "correct": 6, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 380.87418749637436, "median_ttft_ms": 331.7199585144408, "termination_rate": 1}, "native": {"accuracy": 1, "correct": 12, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 544.0493544883793, "median_ttft_ms": 466.6229795111576, "termination_rate": 1}, "no_context": {"accuracy": 0.08333333333333333, "correct": 1, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 282.76522901433054, "median_ttft_ms": 205.01631249499042, "termination_rate": 1}, "wrong_source": {"accuracy": 0, "correct": 0, "count": 12, "counterfactual_accuracy": 0.6666666666666666, "median_total_ms": 330.2012085041497, "median_ttft_ms": 277.55116650951095, "termination_rate": 1}}}
+{"ce": 0.00021590110554825515, "event": "train", "grad_norm": 0.07795611768960953, "loss": 0.002422931371256709, "mse": 0.04414060339331627, "step": 1}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 10}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 20}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 30}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 40}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 50}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 1, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 2, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 3, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 4, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 5, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 6, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 7, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 8, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 9, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 10, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 11, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 12, "event": "evaluation", "label": "dev-step-00050", "total": 12}
+{"event": "summary", "label": "dev-step-00050", "metrics": {"mapped": {"accuracy": 0, "correct": 0, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 873.2011670072097, "median_ttft_ms": 270.1856035128003, "termination_rate": 0}}}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 60}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 70}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 80}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 90}
+{"ce": NaN, "event": "train", "grad_norm": NaN, "loss": NaN, "mse": NaN, "step": 100}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 1, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 2, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 3, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 4, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 5, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 6, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 7, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 8, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 9, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "!!!!!!!!"}, "done": 10, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 512, in <module>
+    main()
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 497, in main
+    exp.train(train, captured, dev)
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 400, in train
+    summary = self.evaluate(validation, f"dev-step-{step:05}", ("mapped",))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 297, in evaluate
+    x, source_tokens, translated_length = self.source_features(document)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 246, in source_features
+    out = self.source(input_ids=ids, use_cache=True, logits_to_keep=1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/utils/generic.py", line 918, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/models/llama/modeling_llama.py", line 459, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/utils/generic.py", line 1072, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/models/llama/modeling_llama.py", line 395, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/modeling_layers.py", line 94, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/utils/deprecation.py", line 172, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/models/llama/modeling_llama.py", line 292, in forward
+    hidden_states = self.input_layernorm(hidden_states)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1775, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1786, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/models/llama/modeling_llama.py", line 67, in forward
+    return self.weight * hidden_states.to(input_dtype)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

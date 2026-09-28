@@ -1,0 +1,410 @@
+[
+  {
+    "id": "mesh-comparison-8-8276ae0a9ad974caa485f7b5",
+    "category": "comparison",
+    "instruction": "Compare only candidate scores. Answer with exactly one lowercase label.",
+    "document": "K6471AA5000 is a candidate record with label peach and score 114.\nK6FFCAB5901 is a candidate record with label umber and score 121.\nK1765759102 is a candidate record with label olive and score 100.\nK1FC29C7903 is a candidate record with label lilac and score 142.\nK79AD8E0204 is a candidate record with label azure and score 135.\nKE4EC274B05 is a candidate record with label coral and score 128.\nK177FE27306 is a candidate record with label amber and score 107.\nK4A53617607 is a candidate record with label ivory and score 149.",
+    "question": "Among the eight candidate records, what label has the highest score? Reply with only the single lowercase value, without explanation.",
+    "answer": "ivory",
+    "counterfactual_document": "K6471AA5000 is a candidate record with label peach and score 121.\nK6FFCAB5901 is a candidate record with label umber and score 100.\nK1765759102 is a candidate record with label olive and score 142.\nK1FC29C7903 is a candidate record with label lilac and score 135.\nK79AD8E0204 is a candidate record with label azure and score 128.\nKE4EC274B05 is a candidate record with label coral and score 107.\nK177FE27306 is a candidate record with label amber and score 149.\nK4A53617607 is a candidate record with label ivory and score 114.",
+    "counterfactual_answer": "amber",
+    "records": [
+      {
+        "key": "K6471AA5000",
+        "value": "peach",
+        "score": 114,
+        "candidate": true
+      },
+      {
+        "key": "K6FFCAB5901",
+        "value": "umber",
+        "score": 121,
+        "candidate": true
+      },
+      {
+        "key": "K1765759102",
+        "value": "olive",
+        "score": 100,
+        "candidate": true
+      },
+      {
+        "key": "K1FC29C7903",
+        "value": "lilac",
+        "score": 142,
+        "candidate": true
+      },
+      {
+        "key": "K79AD8E0204",
+        "value": "azure",
+        "score": 135,
+        "candidate": true
+      },
+      {
+        "key": "KE4EC274B05",
+        "value": "coral",
+        "score": 128,
+        "candidate": true
+      },
+      {
+        "key": "K177FE27306",
+        "value": "amber",
+        "score": 107,
+        "candidate": true
+      },
+      {
+        "key": "K4A53617607",
+        "value": "ivory",
+        "score": 149,
+        "candidate": true
+      }
+    ],
+    "record_count": 8
+  },
+  {
+    "id": "mesh-comparison-8-9860e8ebf74e6910214fe256",
+    "category": "comparison",
+    "instruction": "Compare only candidate scores. Answer with exactly one lowercase label.",
+    "document": "KBAD1B6F200 is a candidate record with label azure and score 149.\nK8F1E0A0801 is a candidate record with label umber and score 121.\nK0CC38A1802 is a candidate record with label coral and score 142.\nK427788AB03 is a candidate record with label amber and score 128.\nKA56A2C2104 is a candidate record with label olive and score 114.\nK0FDABB4F05 is a candidate record with label lilac and score 107.\nK3F07763D06 is a candidate record with label peach and score 135.\nK0A34FF0D07 is a candidate record with label ivory and score 100.",
+    "question": "Among the eight candidate records, what label has the highest score? Reply with only the single lowercase value, without explanation.",
+    "answer": "azure",
+    "counterfactual_document": "KBAD1B6F200 is a candidate record with label azure and score 121.\nK8F1E0A0801 is a candidate record with label umber and score 142.\nK0CC38A1802 is a candidate record with label coral and score 128.\nK427788AB03 is a candidate record with label amber and score 114.\nKA56A2C2104 is a candidate record with label olive and score 107.\nK0FDABB4F05 is a candidate record with label lilac and score 135.\nK3F07763D06 is a candidate record with label peach and score 100.\nK0A34FF0D07 is a candidate record with label ivory and score 149.",
+    "counterfactual_answer": "ivory",
+    "records": [
+      {
+        "key": "KBAD1B6F200",
+        "value": "azure",
+        "score": 149,
+        "candidate": true
+      },
+      {
+        "key": "K8F1E0A0801",
+        "value": "umber",
+        "score": 121,
+        "candidate": true
+      },
+      {
+        "key": "K0CC38A1802",
+        "value": "coral",
+        "score": 142,
+        "candidate": true
+      },
+      {
+        "key": "K427788AB03",
+        "value": "amber",
+        "score": 128,
+        "candidate": true
+      },
+      {
+        "key": "KA56A2C2104",
+        "value": "olive",
+        "score": 114,
+        "candidate": true
+      },
+      {
+        "key": "K0FDABB4F05",
+        "value": "lilac",
+        "score": 107,
+        "candidate": true
+      },
+      {
+        "key": "K3F07763D06",
+        "value": "peach",
+        "score": 135,
+        "candidate": true
+      },
+      {
+        "key": "K0A34FF0D07",
+        "value": "ivory",
+        "score": 100,
+        "candidate": true
+      }
+    ],
+    "record_count": 8
+  },
+  {
+    "id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+    "category": "lookup",
+    "instruction": "Read the assignments. Answer with exactly one lowercase value.",
+    "document": "KD8844B2500 = coral.\nKE39A372401 = peach.\nK6A6C5AAC02 = olive.\nKD917C8C003 = amber.\nK8CC93FC204 = lilac.\nK8DC2028005 = azure.\nK12E90C3A06 = ivory.\nKEC67563407 = umber.",
+    "question": "What value is assigned to K6A6C5AAC02? Reply with only the single lowercase value, without explanation.",
+    "answer": "olive",
+    "counterfactual_document": "KD8844B2500 = peach.\nKE39A372401 = olive.\nK6A6C5AAC02 = amber.\nKD917C8C003 = lilac.\nK8CC93FC204 = azure.\nK8DC2028005 = ivory.\nK12E90C3A06 = umber.\nKEC67563407 = coral.",
+    "counterfactual_answer": "amber",
+    "records": [
+      {
+        "key": "KD8844B2500",
+        "value": "coral"
+      },
+      {
+        "key": "KE39A372401",
+        "value": "peach"
+      },
+      {
+        "key": "K6A6C5AAC02",
+        "value": "olive"
+      },
+      {
+        "key": "KD917C8C003",
+        "value": "amber"
+      },
+      {
+        "key": "K8CC93FC204",
+        "value": "lilac"
+      },
+      {
+        "key": "K8DC2028005",
+        "value": "azure"
+      },
+      {
+        "key": "K12E90C3A06",
+        "value": "ivory"
+      },
+      {
+        "key": "KEC67563407",
+        "value": "umber"
+      }
+    ],
+    "record_count": 8
+  },
+  {
+    "id": "mesh-lookup-8-366f65047f8a38c210646ae7",
+    "category": "lookup",
+    "instruction": "Read the assignments. Answer with exactly one lowercase value.",
+    "document": "KDA1C48C100 = amber.\nKD261D9C201 = olive.\nK4DA0ED7302 = ivory.\nK74BCAD7403 = coral.\nKE09EB9FB04 = peach.\nKA59513F505 = umber.\nKD9E6ABC206 = lilac.\nKE084B68E07 = azure.",
+    "question": "What value is assigned to KE084B68E07? Reply with only the single lowercase value, without explanation.",
+    "answer": "azure",
+    "counterfactual_document": "KDA1C48C100 = olive.\nKD261D9C201 = ivory.\nK4DA0ED7302 = coral.\nK74BCAD7403 = peach.\nKE09EB9FB04 = umber.\nKA59513F505 = lilac.\nKD9E6ABC206 = azure.\nKE084B68E07 = amber.",
+    "counterfactual_answer": "amber",
+    "records": [
+      {
+        "key": "KDA1C48C100",
+        "value": "amber"
+      },
+      {
+        "key": "KD261D9C201",
+        "value": "olive"
+      },
+      {
+        "key": "K4DA0ED7302",
+        "value": "ivory"
+      },
+      {
+        "key": "K74BCAD7403",
+        "value": "coral"
+      },
+      {
+        "key": "KE09EB9FB04",
+        "value": "peach"
+      },
+      {
+        "key": "KA59513F505",
+        "value": "umber"
+      },
+      {
+        "key": "KD9E6ABC206",
+        "value": "lilac"
+      },
+      {
+        "key": "KE084B68E07",
+        "value": "azure"
+      }
+    ],
+    "record_count": 8
+  },
+  {
+    "id": "mesh-prose-8-b8e8b2781f2593290d044c4b",
+    "category": "prose",
+    "instruction": "Use only the archive description. Answer with exactly one lowercase seal.",
+    "document": "The archive entry named K247483E800 carries the umber seal. The archive entry named KF7F6D6E901 carries the olive seal. The archive entry named KE72BD1BB02 carries the azure seal. The archive entry named K1F597C2F03 carries the coral seal. The archive entry named KF31EE69204 carries the peach seal. The archive entry named KD9C69A6705 carries the amber seal. The archive entry named K2FD3C65106 carries the ivory seal. The archive entry named KE5D75A4D07 carries the lilac seal.",
+    "question": "Which seal does archive entry K1F597C2F03 carry? Reply with only the single lowercase value, without explanation.",
+    "answer": "coral",
+    "counterfactual_document": "The archive entry named K247483E800 carries the olive seal. The archive entry named KF7F6D6E901 carries the azure seal. The archive entry named KE72BD1BB02 carries the coral seal. The archive entry named K1F597C2F03 carries the peach seal. The archive entry named KF31EE69204 carries the amber seal. The archive entry named KD9C69A6705 carries the ivory seal. The archive entry named K2FD3C65106 carries the lilac seal. The archive entry named KE5D75A4D07 carries the umber seal.",
+    "counterfactual_answer": "peach",
+    "records": [
+      {
+        "key": "K247483E800",
+        "value": "umber"
+      },
+      {
+        "key": "KF7F6D6E901",
+        "value": "olive"
+      },
+      {
+        "key": "KE72BD1BB02",
+        "value": "azure"
+      },
+      {
+        "key": "K1F597C2F03",
+        "value": "coral"
+      },
+      {
+        "key": "KF31EE69204",
+        "value": "peach"
+      },
+      {
+        "key": "KD9C69A6705",
+        "value": "amber"
+      },
+      {
+        "key": "K2FD3C65106",
+        "value": "ivory"
+      },
+      {
+        "key": "KE5D75A4D07",
+        "value": "lilac"
+      }
+    ],
+    "record_count": 8
+  },
+  {
+    "id": "mesh-prose-8-1e989e159e40f8d9f0b5afec",
+    "category": "prose",
+    "instruction": "Use only the archive description. Answer with exactly one lowercase seal.",
+    "document": "The archive entry named K62CFBE5C00 carries the lilac seal. The archive entry named K71CA465401 carries the umber seal. The archive entry named K23E301F802 carries the ivory seal. The archive entry named K2C19977E03 carries the coral seal. The archive entry named KDA17158904 carries the amber seal. The archive entry named K7F6A050305 carries the azure seal. The archive entry named KA0F20C9E06 carries the olive seal. The archive entry named KC2C9EC5707 carries the peach seal.",
+    "question": "Which seal does archive entry K62CFBE5C00 carry? Reply with only the single lowercase value, without explanation.",
+    "answer": "lilac",
+    "counterfactual_document": "The archive entry named K62CFBE5C00 carries the umber seal. The archive entry named K71CA465401 carries the ivory seal. The archive entry named K23E301F802 carries the coral seal. The archive entry named K2C19977E03 carries the amber seal. The archive entry named KDA17158904 carries the azure seal. The archive entry named K7F6A050305 carries the olive seal. The archive entry named KA0F20C9E06 carries the peach seal. The archive entry named KC2C9EC5707 carries the lilac seal.",
+    "counterfactual_answer": "umber",
+    "records": [
+      {
+        "key": "K62CFBE5C00",
+        "value": "lilac"
+      },
+      {
+        "key": "K71CA465401",
+        "value": "umber"
+      },
+      {
+        "key": "K23E301F802",
+        "value": "ivory"
+      },
+      {
+        "key": "K2C19977E03",
+        "value": "coral"
+      },
+      {
+        "key": "KDA17158904",
+        "value": "amber"
+      },
+      {
+        "key": "K7F6A050305",
+        "value": "azure"
+      },
+      {
+        "key": "KA0F20C9E06",
+        "value": "olive"
+      },
+      {
+        "key": "KC2C9EC5707",
+        "value": "peach"
+      }
+    ],
+    "record_count": 8
+  },
+  {
+    "id": "mesh-relation-8-fad0e9de801cdeb113dff2ef",
+    "category": "relation",
+    "instruction": "Follow the stated links. Answer with exactly one lowercase value.",
+    "document": "KCFDE0F1A00 points to LCFDE0F1A00. LCFDE0F1A00 has value umber.\nKD22E6AEE01 points to LD22E6AEE01. LD22E6AEE01 has value amber.\nK81FE58B902 points to L81FE58B902. L81FE58B902 has value olive.\nK6BBC601903 points to L6BBC601903. L6BBC601903 has value peach.\nK466451E504 points to L466451E504. L466451E504 has value azure.\nK83BC34D805 points to L83BC34D805. L83BC34D805 has value lilac.\nK6D0BBA5E06 points to L6D0BBA5E06. L6D0BBA5E06 has value coral.\nKD5A43F2707 points to LD5A43F2707. LD5A43F2707 has value ivory.",
+    "question": "Following the link from K6D0BBA5E06, what value is found? Reply with only the single lowercase value, without explanation.",
+    "answer": "coral",
+    "counterfactual_document": "KCFDE0F1A00 points to LCFDE0F1A00. LCFDE0F1A00 has value amber.\nKD22E6AEE01 points to LD22E6AEE01. LD22E6AEE01 has value olive.\nK81FE58B902 points to L81FE58B902. L81FE58B902 has value peach.\nK6BBC601903 points to L6BBC601903. L6BBC601903 has value azure.\nK466451E504 points to L466451E504. L466451E504 has value lilac.\nK83BC34D805 points to L83BC34D805. L83BC34D805 has value coral.\nK6D0BBA5E06 points to L6D0BBA5E06. L6D0BBA5E06 has value ivory.\nKD5A43F2707 points to LD5A43F2707. LD5A43F2707 has value umber.",
+    "counterfactual_answer": "ivory",
+    "records": [
+      {
+        "key": "KCFDE0F1A00",
+        "link": "LCFDE0F1A00",
+        "value": "umber"
+      },
+      {
+        "key": "KD22E6AEE01",
+        "link": "LD22E6AEE01",
+        "value": "amber"
+      },
+      {
+        "key": "K81FE58B902",
+        "link": "L81FE58B902",
+        "value": "olive"
+      },
+      {
+        "key": "K6BBC601903",
+        "link": "L6BBC601903",
+        "value": "peach"
+      },
+      {
+        "key": "K466451E504",
+        "link": "L466451E504",
+        "value": "azure"
+      },
+      {
+        "key": "K83BC34D805",
+        "link": "L83BC34D805",
+        "value": "lilac"
+      },
+      {
+        "key": "K6D0BBA5E06",
+        "link": "L6D0BBA5E06",
+        "value": "coral"
+      },
+      {
+        "key": "KD5A43F2707",
+        "link": "LD5A43F2707",
+        "value": "ivory"
+      }
+    ],
+    "record_count": 8
+  },
+  {
+    "id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55",
+    "category": "relation",
+    "instruction": "Follow the stated links. Answer with exactly one lowercase value.",
+    "document": "KBEF23F8D00 points to LBEF23F8D00. LBEF23F8D00 has value amber.\nK8687320C01 points to L8687320C01. L8687320C01 has value coral.\nK265739DE02 points to L265739DE02. L265739DE02 has value olive.\nK1FF3B2A003 points to L1FF3B2A003. L1FF3B2A003 has value lilac.\nK4705066E04 points to L4705066E04. L4705066E04 has value ivory.\nK11842CF505 points to L11842CF505. L11842CF505 has value peach.\nKA3B879EF06 points to LA3B879EF06. LA3B879EF06 has value umber.\nK96FAB20D07 points to L96FAB20D07. L96FAB20D07 has value azure.",
+    "question": "Following the link from K96FAB20D07, what value is found? Reply with only the single lowercase value, without explanation.",
+    "answer": "azure",
+    "counterfactual_document": "KBEF23F8D00 points to LBEF23F8D00. LBEF23F8D00 has value coral.\nK8687320C01 points to L8687320C01. L8687320C01 has value olive.\nK265739DE02 points to L265739DE02. L265739DE02 has value lilac.\nK1FF3B2A003 points to L1FF3B2A003. L1FF3B2A003 has value ivory.\nK4705066E04 points to L4705066E04. L4705066E04 has value peach.\nK11842CF505 points to L11842CF505. L11842CF505 has value umber.\nKA3B879EF06 points to LA3B879EF06. LA3B879EF06 has value azure.\nK96FAB20D07 points to L96FAB20D07. L96FAB20D07 has value amber.",
+    "counterfactual_answer": "amber",
+    "records": [
+      {
+        "key": "KBEF23F8D00",
+        "link": "LBEF23F8D00",
+        "value": "amber"
+      },
+      {
+        "key": "K8687320C01",
+        "link": "L8687320C01",
+        "value": "coral"
+      },
+      {
+        "key": "K265739DE02",
+        "link": "L265739DE02",
+        "value": "olive"
+      },
+      {
+        "key": "K1FF3B2A003",
+        "link": "L1FF3B2A003",
+        "value": "lilac"
+      },
+      {
+        "key": "K4705066E04",
+        "link": "L4705066E04",
+        "value": "ivory"
+      },
+      {
+        "key": "K11842CF505",
+        "link": "L11842CF505",
+        "value": "peach"
+      },
+      {
+        "key": "KA3B879EF06",
+        "link": "LA3B879EF06",
+        "value": "umber"
+      },
+      {
+        "key": "K96FAB20D07",
+        "link": "L96FAB20D07",
+        "value": "azure"
+      }
+    ],
+    "record_count": 8
+  }
+]

@@ -1,0 +1,65 @@
+{
+  "native": {
+    "correct": 4,
+    "count": 4,
+    "accuracy": 1,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 1,
+    "median_ttft_ms": 252.19006297993474,
+    "median_total_ms": 346.55739599838853
+  },
+  "split_native": {
+    "correct": 4,
+    "count": 4,
+    "accuracy": 1,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 1,
+    "median_ttft_ms": 491.5551875019446,
+    "median_total_ms": 582.1076875145081
+  },
+  "mapped": {
+    "correct": 4,
+    "count": 4,
+    "accuracy": 1,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 1,
+    "median_ttft_ms": 287.1731455088593,
+    "median_total_ms": 345.64935401431285
+  },
+  "wrong_source": {
+    "correct": 0,
+    "count": 4,
+    "accuracy": 0,
+    "counterfactual_accuracy": 1,
+    "termination_rate": 1,
+    "median_ttft_ms": 227.5257290166337,
+    "median_total_ms": 283.88129151426256
+  },
+  "wrong_native": {
+    "correct": 0,
+    "count": 4,
+    "accuracy": 0,
+    "counterfactual_accuracy": 1,
+    "termination_rate": 1,
+    "median_ttft_ms": 228.29539599479176,
+    "median_total_ms": 307.436853996478
+  },
+  "zero": {
+    "correct": 0,
+    "count": 4,
+    "accuracy": 0,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 0,
+    "median_ttft_ms": 260.6500205001794,
+    "median_total_ms": 762.356291001197
+  },
+  "no_context": {
+    "correct": 0,
+    "count": 4,
+    "accuracy": 0,
+    "counterfactual_accuracy": 0.25,
+    "termination_rate": 1,
+    "median_ttft_ms": 141.23483348521404,
+    "median_total_ms": 214.88683350617066
+  }
+}

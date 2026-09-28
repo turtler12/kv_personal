@@ -1,0 +1,674 @@
+[
+  {
+    "id": "wikitext-train-2c928e07bfbf7122b5ebd7fd",
+    "split": "train",
+    "document": "= Interstate 470 ( Kansas ) = Interstate 470 ( I @-@ 470 ) is a 13 @.@ 72 @-@ mile ( 22 @.@ 08 km ) loop highway that bypasses the downtown area of Topeka , Kansas . I @-@ 470 begins at an interchange with Interstate 70 in western Topeka and heads generally southeast , running concurrent with U.S. Route 75 ( US @-@ 75 ) . The concurrency with US @-@ 75 ends 5 @.@ 74 miles ( 9 @.@ 24 km ) later at the Burlingame Road interchange . I @-@ 470 becomes part of the Kansas Turnpike at its junction with Interstate 335 . From there , the highway heads generally northeast through the southeastern sections of Topeka . After traveling 7 @.@ 03 miles ( 11 @.@ 31 km ) as the Kansas Turnpike , I @-@ 470 reaches its eastern terminus with Interstate 70 . The highway has annual average daily traffic values as high as 43 @,@ 000 west of Gage Boulevard to as low as 10 @,@ 370 near the eastern terminus with Interstate 70 . As an interstate highway , Interstate 470 is a part of the United States National Highway System . The non",
+    "continuation": " @-@ turnpike portions of the highway are maintained by the Kansas Department of Transportation , while the turnpike portion is maintained by the Kansas Turnpike Authority . The Kansas Turnpike was opened in the 1950s , comprising the eastern portion of the route . In the late 1950s construction began on the western portion of I @-@ 470 , and on October 21 , 1960 , the western section of I @-@ 470 was dedicated and opened to traffic . In 1982 , Interstate 470 was designated as \" Martin Luther King Jr . Memorial",
+    "article_sha256": "2c928e07bfbf7122b5ebd7fde36fed6db9a1111f181c4cd1c32885c26ffd69bb",
+    "document_sha256": "af5a28022cc6966cb3e1e376fb4673745b2d7c42aafc5f40f5a1f0b925300904",
+    "continuation_sha256": "68c803c4076b54634ca9ee117aa7d45a24e8ce803ebb00cdff8f71f501ae8e3a",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-dfdbc7d146c7b0e03a9f1e68",
+    "split": "train",
+    "document": "= Dreadnought = The dreadnought was the predominant type of battleship in the early 20th century . The first of its kind , the Royal Navy 's Dreadnought , made such a strong impression on people 's minds when launched in 1906 that similar battleships built subsequently were referred to generically as \" dreadnoughts \" , and earlier battleships became known as \" pre @-@ dreadnoughts \" . Dreadnought 's design had two revolutionary features : an \" all @-@ big @-@ gun \" armament scheme , with more heavy @-@ calibre guns than previous ships , and steam turbine propulsion . As dreadnoughts became a symbol of national power , the arrival of these new warships was a crucial catalyst in the intensifying naval arms race between the United Kingdom and Germany . With the launch of a single ship , Dreadnought , the scales of naval power were reset overnight . As a result , dreadnought races sprang up around the world , including in South America , during the lead up to the beginning of World War I. Successive designs",
+    "continuation": " increased rapidly in size and made use of improvements in armament , armour , and propulsion throughout the dreadnought era . Within five years , new battleships had outclassed Dreadnought . These more powerful vessels were known as \" super @-@ dreadnoughts . \" Most of the original dreadnoughts were scrapped after the end of World War I under the terms of the Washington Naval Treaty , but many of the newer super @-@ dreadnoughts continued to be used throughout World War II . The only surviving dreadnought is",
+    "article_sha256": "dfdbc7d146c7b0e03a9f1e685e0da725b6a072878d9ad10f7bc288a402fe288b",
+    "document_sha256": "5fb3f0cc1ac45a97fac406baf558a34671ae645021c4ae6e42c7688734a80f6f",
+    "continuation_sha256": "80dfea9d5659a311c0b7162ff5d83534dc083dffb00198348d4a02a1d85d8216",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-afdd406ab841c23ee412144d",
+    "split": "train",
+    "document": "= Session of Christ = The Christian doctrine of the Session of Christ or heavenly session says that Jesus Christ is seated at the right hand of God the Father in Heaven \u2014 the word \" session \" is an archaic noun meaning \" sitting . \" Although the word formerly meant \" the act of sitting down , \" its meaning is somewhat broader in current English usage , and is used to refer to a sitting for various reasons , such as a teaching session , or a court or council being in session . The New Testament also depicts Jesus as standing and walking in Heaven , but the Session of Christ has special theological significance because of its connection to the role of Christ as King . The Session of Christ is one of the doctrines specifically mentioned in the Apostles ' Creed , where \" sitteth on the right hand of God the Father Almighty \" immediately follows the statement of the Ascension . = = Biblical references = = According to the Book of Acts , Acts 2 : 33 , after Jesus ' resurrection and ascension , he was \" exalted to",
+    "continuation": " the right hand of God . \" Preaching on the Day of Pentecost , Peter saw Jesus ' exaltation as a fulfilment of Psalm 110 : 1 , The LORD says to my Lord : \" Sit at my right hand until I make your enemies a footstool for your feet . \" In the Bible , the \" right hand \" is the special place of honour . The idea of Christ 's heavenly session appears a second time in the account of Peter 's preaching in the Book of Acts . In Acts 5 : 31 , Peter says that God exalted Jesus , \" to his own right hand \" ( NIV ) , though",
+    "article_sha256": "afdd406ab841c23ee412144d0819fdd67b875fbb2e26f43ad5760645c578c354",
+    "document_sha256": "518e75fd00d6c41bfc07bc46a190058cc53215d3134f72ac80b10c43e5da8cd4",
+    "continuation_sha256": "2b2557cbeebd19e4d6479c3784e652dc1661a84efab714c4e14badf2baff4afa",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-879962d4c07f1976de6085d6",
+    "split": "train",
+    "document": "= Red @-@ necked grebe = The red @-@ necked grebe ( Podiceps grisegena ) is a migratory aquatic bird found in the temperate regions of the northern hemisphere . Its wintering habitat is largely restricted to calm waters just beyond the waves around ocean coasts , although some birds may winter on large lakes . Grebes prefer shallow bodies of fresh water such as lakes , marshes or fish @-@ ponds as breeding sites . The red @-@ necked grebe is a nondescript dusky @-@ grey bird in winter . During the breeding season , it acquires the distinctive red neck plumage , black cap and contrasting pale grey face from which its name was derived . It also has an elaborate courtship display and a variety of loud mating calls . Once paired , it builds a nest from water plants on top of floating vegetation in a shallow lake or bog . Like all grebes , the Red @-@ necked is a good swimmer , a particularly swift diver , and responds to danger by diving rather than flying . The feet are positioned far back on the body , near the",
+    "continuation": " tail , which makes the bird ungainly on land . It dives for fish or picks insects off vegetation ; it also swallows its own feathers , possibly to protect the digestive system . The conservation status of its two subspecies \u2014 P. g. grisegena found in Europe and western Asia , and the larger P. g. holboelii ( formerly Holb\u0153ll grebe ) , in North America and eastern Siberia \u2014 is evaluated as Least Concern , and the global population is stable or growing . = = Taxonomy = = Grebes are small to medium @-@ large water",
+    "article_sha256": "879962d4c07f1976de6085d624a7119fc76c7b30c4da3c38f23534add97d4ae1",
+    "document_sha256": "35c42087027f598060ce5f4fd7efc1acc691ea3451f4ed6b7f0607d493446c4c",
+    "continuation_sha256": "0577453120eefab73180f75f2012d3eeb92c1046eeb7ca8c5314f23cba645552",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-c0a2dc6b1221899a8ceaa3c2",
+    "split": "train",
+    "document": "= Neosho @-@ class monitor = The Neosho @-@ class monitors were a pair of ironclad river monitors laid down in the summer of 1862 . After completion in mid @-@ 1863 , both ships spent time patrolling the Mississippi River against Confederate raids and ambushes as part of Rear Admiral David Porter 's Mississippi Squadron . Both ships participated in the Red River Campaign in March \u2013 May 1864 , although Osage supported the capture of Fort DeRussy in March and participated in the Battle of Blair 's Landing in April . Osage was grounded on a sandbar for six months after the end of the campaign while Neosho resumed her patrols on the Mississippi . The latter ship supported the Union Army 's operations on the Cumberland River and provided fire support during the Battle of Nashville in December . Osage , after being refloated and repaired , was transferred to the West Gulf Blockading Squadron in early 1865 for the campaign against Mobile , Alabama . During the Battle of Spanish Fort in March 1865 she struck a mine",
+    "continuation": " and rapidly sank . The ship was later salvaged and sold in 1867 . Neosho was decommissioned after the war and remained in reserve until sold in 1873 . = = Design and description = = The original plans for the Neosho @-@ class ships , designed by James Eads , resembled the City @-@ class ironclads with a draft of 5 feet 6 inches ( 1 @.@ 7 m ) , but the successful performance of the Monitor during the Battle of Hampton Roads caused the navy to revise its requirement to include a gun turret . Eads responded with",
+    "article_sha256": "c0a2dc6b1221899a8ceaa3c26328a96be141b97c581003f352050088b854ca6b",
+    "document_sha256": "975a35183c82aaa6a44aa9e70d2e2454182ab47172fdc9dbeac4291f98cfcd79",
+    "continuation_sha256": "dae230f424bb1efd5359e75664c36f7be791ac78c236f0bc3ca9bf4278f96b8f",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-cf7b2d8f68a45d5f70003061",
+    "split": "train",
+    "document": "= Tzachas = Tzachas ( Greek : \u03a4\u03b6\u03b1\u03c7\u1fb6\u03c2 ) , also known as Chaka Bey ( Turkish : \u00c7aka Bey ) was an 11th @-@ century Seljuk Turkish military commander who ruled an independent state based in Smyrna ( present @-@ day Izmir ) . Originally in Byzantine service , he rebelled and seized Smyrna , much of the Aegean coastlands of Asia Minor and the islands lying off shore in 1088 \u2013 91 . At the peak of his power , he even declared himself Byzantine emperor , and sought to assault Constantinople in conjunction with the Pechenegs . In 1092 , a Byzantine naval expedition under John Doukas inflicted a heavy defeat on him and retook Lesbos , while in the next year he was treacherously slain by his son @-@ in @-@ law Kilij Arslan I. Smyrna and the rest of Tzachas ' former domain were recovered by the Byzantines a few years later , in c . 1097 . = = Life = = Very little is known about his life , and that mostly from only one source , the Alexiad of the Byzantine princess Anna Komnene , daughter of Emperor Alexios I Komnenos ( r",
+    "continuation": " . 1081 \u2013 1118 ) . He is also mentioned in the 13th @-@ century Danishmendname , but it is not a very reliable source due to the semi @-@ legendary nature of its material . According to the Alexiad , Tzachas was originally a raider , who was taken as a prisoner by the Byzantines during the reign of Nikephoros III Botaneiates ( ruled 1078 \u2013 81 ) . Tzachas entered Byzantine service and advanced rapidly through imperial favour , receiving the title of protonobilissimus and rich gifts . However , when Alexios I",
+    "article_sha256": "cf7b2d8f68a45d5f7000306133bdbcc77147ff581a3ff800f9339287b943b54d",
+    "document_sha256": "2af7472dd396e36e22d44459e6f7f2635be801deba7a65a0dee3135b64184e90",
+    "continuation_sha256": "c7d831c2e80794a03739a5ef5d1d1a4ba5a6da82f7f76954c7cc453a36055c3e",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-aefd0152564cd498af4729a3",
+    "split": "train",
+    "document": "= Cranial nerves = Cranial nerves are the nerves that emerge directly from the brain ( including the brainstem ) , in contrast to spinal nerves ( which emerge from segments of the spinal cord ) . Cranial nerves relay information between the brain and parts of the body , primarily to and from regions of the head and neck . Spinal nerves emerge sequentially from the spinal cord with the spinal nerve closest to the head ( C1 ) emerging in the space above the first cervical vertebra . The cranial nerves , however , emerge from the central nervous system above this level . Each cranial nerve is paired and is present on both sides . Depending on definition in humans there are twelve or thirteen cranial nerves pairs , which are assigned Roman numerals I \u2013 XII , sometimes also including cranial nerve zero . The numbering of the cranial nerves is based on the order in which they emerge from the brain , front to back ( brainstem ) . The terminal nerves , olfactory nerves ( I ) and optic nerves ( II ) emerge from the",
+    "continuation": " cerebrum or forebrain , and the remaining ten pairs arise from the brainstem , which is the lower part of the brain . The cranial nerves are considered components of the peripheral nervous system ( PNS ) , although on a structural level the olfactory , optic and terminal nerves are more accurately considered part of the central nervous system ( CNS ) . = = Anatomy = = Most typically , humans are considered to have twelve pairs of cranial nerves ( I \u2013 XII ) . They are : the olfactory nerve ( I ) , the optic",
+    "article_sha256": "aefd0152564cd498af4729a339f81276616d9891967546edbdb97ea9d051f3c0",
+    "document_sha256": "799db94cd9c6ad1903a5b5b7dac8a4064368e616823d29dbd55de5f21abeaa20",
+    "continuation_sha256": "9a3926e5d9bc61a2e37c0d04be4dad4c5f5e47e8c0d47a11a0614ddb1e2eb67f",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-36f70f92f647d97000c9beb7",
+    "split": "train",
+    "document": "= 0 yet have integrals that are different . According to Lebesgue integration theory , if f and g are functions such that f = g almost everywhere , then f is integrable if and only if g is integrable and the integrals of f and g are identical . Rigorous treatment of the Dirac delta requires measure theory or the theory of distributions . The Dirac delta is used to model a tall narrow spike function ( an impulse ) , and other similar abstractions such as a point charge , point mass or electron point . For example , to calculate the dynamics of a baseball being hit by a bat , one can approximate the force of the bat hitting the baseball by a delta function . In doing so , one not only simplifies the equations , but one also is able to calculate the motion of the baseball by only considering the total impulse of the bat against the ball rather than requiring knowledge of the details of how the bat transferred energy to the ball . In applied mathematics , the delta function is often manipulated as a kind of limit",
+    "continuation": " ( a weak limit ) of a sequence of functions , each member of which has a tall spike at the origin : for example , a sequence of Gaussian distributions centered at the origin with variance tending to zero . = = History = = Joseph Fourier presented what is now called the Fourier integral theorem in his treatise Th\u00e9orie analytique de la chaleur in the form : <formula> which is tantamount to the introduction of the \u03b4 @-@ function in the form : <formula> Later , Augustin Cauchy expressed the theorem using exponentials",
+    "article_sha256": "36f70f92f647d97000c9beb749245c75add44995323f75b942c0ecb3dce826c4",
+    "document_sha256": "41251443884d42c2172f4252ee55e2a5ab2afe914b786d9680f00a3b477140d9",
+    "continuation_sha256": "5e8969f73e701c5c4d9a26870bc263178ae0d0bbf456cf144ffb9d98621e281c",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-b41ca35e622b852af5e89940",
+    "split": "train",
+    "document": "= Claire Underwood = Claire Hale Underwood is a fictional character in House of Cards , played by Robin Wright . She is the wife of the show 's protagonist Francis J. \" Frank \" Underwood . She is a lobbyist and runs an environmental nonprofit organization , but in later seasons ascends to the position of Second Lady of the United States , and finally First Lady of the United States and the United States Ambassador to the United Nations . Underwood made her first appearance in the series ' pilot episode , \" Chapter 1 \" . The character is based on Elizabeth Urquhart , a character from the British miniseries from which the current series is derived . Unlike the original character , however , Claire has her own storylines . The role has been critically acclaimed . Wright won the Golden Globe Award for Best Actress \u2013 Television Series Drama for this role at the 71st Golden Globe Awards , becoming the first actress to win a Golden Globe Award for a web television online @-@ only role in a series . She was nominated",
+    "continuation": " for the Primetime Emmy Award for Outstanding Lead Actress in a Drama Series for this role at the 65th , 66th and 67th Primetime Emmy Awards . = = Character overview = = Claire Hale Underwood is originally from the exclusive Highland Park enclave of Dallas , Texas . Her late father was a major Texas Republican . While at Radcliffe College in Cambridge , she met a Harvard Law student from South Carolina . That student was Francis J. Underwood . She is of wealthy background and the show characterizes her as a",
+    "article_sha256": "b41ca35e622b852af5e899401ea2a0195f040071ffe3adacd9f2d9de91ffb820",
+    "document_sha256": "6355b85d6d93cf5a8f202e4d5d38e0bf63198b26f331dc623d5030b54789a0ff",
+    "continuation_sha256": "4b38f3b8709e77d37972a3014155732f351b9b16873512d2ec199b2a8fd1de29",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-c09e0223ff5200a4da2470db",
+    "split": "train",
+    "document": "= Hurricane Bret ( 1999 ) = Hurricane Bret was the first of five Category 4 hurricanes that developed during the 1999 Atlantic hurricane season and the first tropical cyclone since Hurricane Jerry in 1989 to make landfall in Texas at hurricane intensity . Forming from a tropical wave on August 18 , Bret slowly organized within weak steering currents in the Bay of Campeche . By August 20 , the storm began to track northward and underwent rapid intensification on August 21 . After this period of strengthening , Bret attained its peak intensity with winds of 145 mph ( 230 km / h ) and a barometric pressure of 944 mbar ( hPa ; 27 @.@ 88 inHg ) . Later that day , the storm weakened to a Category 3 hurricane and made landfall on Padre Island , Texas . Shortly thereafter , the storm weakened further , becoming a tropical depression 24 hours after moving inland . The remnants of the storm eventually dissipated early on August 26 over northern Mexico . Along the Texas coastline , Bret threatened several cities ,",
+    "continuation": " prompting 180 @,@ 000 residents to evacuate . Numerous shelters were opened throughout the region and prisons were evacuated . Several days prior to the storm 's arrival , the NHC issued hurricane watches , and later warnings for areas near the Texas \u2013 Mexico border . Several major roads leading to barrier island towns were shut down to prevent residents from crossing bridges during the hurricane . In nearby Mexico , roughly 7 @,@ 000 people left coastal areas in advance of the storm . Officials also set up",
+    "article_sha256": "c09e0223ff5200a4da2470dbba3fbff3c5db0c639ed8c8e8e67bf3b90632a0ef",
+    "document_sha256": "7ef79676edd7b4c1f69158689afcd4e547f5c8e35f93e5ce1cc9843764b61ba7",
+    "continuation_sha256": "8d011c94a0133f6f27e44647104c25cb7905c34429fad11cac3b85272c0e6788",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-71e7aca0385b9a32719424d7",
+    "split": "train",
+    "document": "= Pleasant Dreams = Pleasant Dreams is the sixth studio album by the American punk rock band the Ramones released on July 20 , 1981 , through Sire Records . While the band members wanted Steve Lillywhite to produce , Sire chose Graham Gouldman in an attempt to gain popularity through a well @-@ known recording manager . The recording process brought about many conflicts between band members , most notably the strife between Joey Ramone and Johnny Ramone , where Johnny began dating one of Joey 's ex @-@ girlfriends . There were also disputes about the overall genre of the album , with Johnny leaning towards hard rock and Joey towards pop music . Ultimately , the album incorporated a high production value and a variation of tone throughout the album . Pleasant Dreams featured songs such as \" We Want the Airwaves , \" \" She 's a Sensation , \" and \" Come On Now , \" strayed from traditional punk rock and took on different styles . The album was not commercially acclaimed , which came as a surprise to Sire since",
+    "continuation": " they had insisted the band record with Gouldman in an effort to increase fan @-@ base ; it peaked at number fifty @-@ eight on the Billboard 200 and only charted outside of the US in Sweden . The album was not critically acclaimed either , as it received several mixed articles by reviewers , who insisted the album to be less playable than their first four albums . = = Conception = = The writing process for Pleasant Dreams began in January 1981 . With Sire Records management being insistent on allowing a celebrity",
+    "article_sha256": "71e7aca0385b9a32719424d74b30b580aba9d9b0fdedf0aae592a6e56b840540",
+    "document_sha256": "a9a08f147067dc8afc579937c9bc89aeb395a3a9a209705bf80b85c08e3bd8fa",
+    "continuation_sha256": "614238f1c9b116a6a26d08acb8c6db0160aba30d511ec8cf208ab755d3f1681f",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-5fabfae7b77c721eef606816",
+    "split": "train",
+    "document": "= Moral rights in United Kingdom law = Moral rights in United Kingdom law are parts of copyright law that protect the personal interests of the author of a copyrighted work , as well as the economic interests protected by other elements of copyright . Found in the Copyright , Designs and Patents Act 1988 , the moral rights are the right to be identified as the author of a work , known as the right of paternity , the right to object to derogatory treatment of a work , known as the right of integrity , the right not to be identified as the author of someone else 's work , and the right to privacy . The right of paternity exists for the entire copyright term , and requires individuals who commercially broadcast , sell , perform or exhibit literary , dramatic , musical or artistic works to identify the author of the work \u2013 but this does not apply to things such as typefaces , encyclopaedias or works subject to crown copyright . The right of integrity protects authors from having their copyrighted works altered in",
+    "continuation": " such a fashion as to constitute a \" distortion \" or \" mutilation \" of the original work , or in a way that harms the author 's reputation or honour . Cases vary as to how the right of integrity should be interpreted , with some judges saying that \" distortion \" or \" mutilation \" should be taken to be part of the wider clause on reputation and honour to avoid subjective decisions , and others interpreting each clause as distinct types of violation . The right to object to false attribution protects individuals",
+    "article_sha256": "5fabfae7b77c721eef606816ad09b1df3e1f78d25d33eaffa07631f9c6883e2f",
+    "document_sha256": "565bf8de3d89b8e6b01ba1d05a10be50d9052234e235222fcfb142f1415504be",
+    "continuation_sha256": "0cc99b3fb74ac2fcfeb4846f91754e95c2b0e8c5ba9628e021043be2c5d00880",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-915af074fd975fb586122660",
+    "split": "train",
+    "document": "= 1946 Atlantic hurricane season = The 1946 Atlantic hurricane season resulted in no fatalities in the United States . The season officially began on June 16 , 1946 , and lasted until November 15 , 1946 . These dates conventionally delimit the period of each year when most tropical cyclones form in the Atlantic basin . However , the first storm , developed in the Gulf of Mexico on June 13 , while the final system dissipated just offshore Florida on November 3 . There were seven tropical storm ; three of them attained hurricane status , while none intensified into major hurricanes , which are Category 3 or higher on the modern @-@ day Saffir \u2013 Simpson hurricane wind scale . This had not occurred since 1940 and would not again until 1968 . Operationally , the fifth tropical storm , which existed near the Azores in early October , was not considered a tropical cyclone , but was added to HURDAT in 2014 . Although every tropical storm impacted land , effects overall were light , with less than $ 10 million ( 1946",
+    "continuation": " USD ) in damage and no deaths in the United States throughout the season . The season 's most intense cyclone was the fourth hurricane . While the storm was moving northeastward offshore the East Coast of the United States , the Norwegian tanker Maril II was destroyed at sea , causing 16 drownings ; the incident could not be directly attributed to the hurricane . The second storm brought relatively minor damage to the Cape Fear region of North Carolina after striking the state early in its duration . While",
+    "article_sha256": "915af074fd975fb5861226601daa63a13438829d2e0aad6edf1fa20db8dd3449",
+    "document_sha256": "6f86b36ebc406fdb2cbd7f16576a840c431227dca94566670a162a291df01b17",
+    "continuation_sha256": "27c0e7b76fd671c5e212274db82cfbb4d02138cb5987093577bee06b7bf2afec",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-12a359080e3fd98567a4f13a",
+    "split": "train",
+    "document": "= Heraclius = Heraclius ( Latin : Flavius Heraclius Augustus , Greek : \u03a6\u03bb\u03ac\u03b2\u03b9\u03bf\u03c2 \u1f29\u03c1\u03ac\u03ba\u03bb\u03b5\u03b9\u03bf\u03c2 , Armenian : \u0540\u0565\u0580\u0561\u056f\u056c\u0565\u057d \u0553\u056c\u0561\u057e\u056b\u0578\u057d , c . 575 \u2013 February 11 , 641 ) was Byzantine Emperor from 610 to 641 . He was responsible for introducing Greek as the Eastern Empire 's official language . His rise to power began in 608 , when he and his father , Heraclius the Elder , the exarch of Africa , led a revolt against the unpopular usurper Phocas . Heraclius 's reign was marked by several military campaigns . The year Heraclius came to power , the empire was threatened on multiple frontiers . Heraclius immediately took charge of the Byzantine \u2013 Sassanid War of 602 \u2013 628 . The first battles of the campaign ended in defeat for the Byzantines ; the Persian army fought their way to the Bosphorus but Constantinople was protected by impenetrable walls and a strong navy and Heraclius was able to avoid total defeat . Soon after , he initiated reforms to rebuild and strengthen the military . Heraclius drove the Persians out of Asia Minor",
+    "continuation": " and pushed deep into their territory , defeating them decisively in 627 at the Battle of Nineveh . The Persian king Khosrau II was overthrown and executed by his son Kavadh II , who soon sued for a peace treaty , agreeing to withdraw from all occupied territory . This way peaceful relations were restored to the two deeply strained empires . Heraclius soon experienced a new event , the Muslim conquests . Emerging from the Arabian Peninsula , the Muslims quickly conquered the Sassanid empire . In 634 the Muslims",
+    "article_sha256": "12a359080e3fd98567a4f13a83fcc9d163090fc1abad4c044fa025de31de4fdc",
+    "document_sha256": "573f69d3cc7595fb3659c040db200bccb381c9f12a1cd3a0726ba3c1d6b6e61f",
+    "continuation_sha256": "4851a7f5997f243a3a3f1e8351df1822b10ff92ca091075c85cf6a096ed5e608",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-64f6094d48c8901b853f02cc",
+    "split": "train",
+    "document": "= Anna Laetitia Barbauld = Anna Laetitia Barbauld ( / b\u0251\u02d0r\u02c8bo\u028ald / , by herself possibly / b\u0251\u02d0r\u02c8bo\u028a / , as in French , n\u00e9e Aikin ; 20 June 1743 \u2013 9 March 1825 ) was a prominent English poet , essayist , literary critic , editor , and children 's author . A \" woman of letters \" who published in multiple genres , Barbauld had a successful writing career at a time when female professional writers were rare . She was a noted teacher at the Palgrave Academy and an innovative children 's writer ; her primers provided a model for pedagogy for more than a century . Her essays demonstrated that it was possible for a woman to be publicly engaged in politics , and other women authors such as Elizabeth Benger emulated her . Barbauld 's literary career spanned numerous periods in British literary history : her work promoted the values of both the Enlightenment and Sensibility , and her poetry was foundational to the development of British Romanticism . Barbauld was also a literary critic , and her anthology of 18th @-@",
+    "continuation": " century British novels helped establish the canon as known today . Barbauld 's career as a poet ended abruptly in 1812 with the publication of Eighteen Hundred and Eleven , which criticised Britain 's participation in the Napoleonic Wars . Vicious reviews shocked Barbauld , and she published nothing else during her lifetime . Her reputation was further damaged when many of the Romantic poets she had inspired in the heyday of the French Revolution turned against her in their later , more conservative , years",
+    "article_sha256": "64f6094d48c8901b853f02ccb3643802531341ef29f113376dfe7b2f17138bd4",
+    "document_sha256": "6a040188c1f888cdcd6e5dedaeeeab6c7ecefa7e52de69cd907b675b68b2dfa6",
+    "continuation_sha256": "05fe6c00184948dbc9f99b89df52035bc309bf5ba9f2fdabf5a8edafd89fdf14",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-fe7a3e7842323242e0c98f3e",
+    "split": "train",
+    "document": "= Adlington Hall = For Adlington Hall , Lancashire see Adlington Hall , Lancashire Adlington Hall is a country house near Adlington , Cheshire . The oldest part of the existing building , the Great Hall , was constructed between 1480 and 1505 ; the east wing was added in 1581 . The Legh family has lived in the hall and in previous buildings on the same site since the early 14th century . After the house was occupied by Parliamentary forces during the Civil War , changes were made to the north wing , including encasing the Great Hall in brick , inserting windows , and installing an organ in the Great Hall . In the 18th century the house was inherited by Charles Legh who organised a series of major changes . These included building a new west wing , which incorporated a ballroom , and a south wing with a large portico . It is possible that Charles Legh himself was the architect for these additions . He also played a large part in planning and designing the gardens , woodland and parkland , which included a",
+    "continuation": " number of buildings of various types , including a bridge known as the Chinese Bridge that carried a summerhouse . The hall was reconstructed and reduced in size in 1928 . The work included demolition of much of the west wing , building a screen wall to fill the gap , and removing parts of the south wing . During the 19th and early 20th centuries the gardens , parkland and woodland became overgrown , and the condition of some of the buildings in them deteriorated . From the middle of the 20th century , work",
+    "article_sha256": "fe7a3e7842323242e0c98f3e107aa7508a18e9185aeb5df721242b5f86107a41",
+    "document_sha256": "55bd8321ee8a7861430e607389126c2535f3ee30e5c997ccdfcac674b239958e",
+    "continuation_sha256": "428bc3222701c557bee1ec67b6aba81fb376660d28c5db53107910257bac6c0d",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-05ab59c26b43d43d879cdf90",
+    "split": "train",
+    "document": "= Homer the Smithers = \" Homer the Smithers \" is the 17th episode of The Simpsons ' seventh season . It originally aired on the Fox network in the United States on February 25 , 1996 . In the episode , Mr. Smithers takes a vacation and hires Homer to take over as Mr. Burns ' assistant . The episode was written by John Swartzwelder and directed by Steven Dean Moore . The story came from another writer on the show , Mike Scully . The episode features cultural references to The Little Rascals , a series of comedy short films from the 1930s , and the 1971 film A Clockwork Orange . Since airing , the episode has received mostly positive reviews from fans and television critics . It acquired a Nielsen rating of 8 @.@ 8 , and was the fifth highest @-@ rated show on the Fox network the week it aired . = = Plot = = After a company night out to the Springfield drag races , Smithers fails to protect Mr. Burns from being harassed by a drunken Lenny . Though he tries to make amends the next day , Smithers again bungles",
+    "continuation": " his duties and attempts to drown himself in the water cooler out of guilt , so Burns suggests he take a vacation . Seeking a replacement who will not outshine him , Smithers purposely selects Homer for the job . He then proceeds to go on vacation to what appears to be a gay male resort . However , Burns soon proves to be ridiculously demanding for someone who has not devoted his life to him like Smithers had . After putting up with Mr. Burns 's constant abuse for several days , Homer finally snaps and punches",
+    "article_sha256": "05ab59c26b43d43d879cdf909ceb72e8aadb8a899244e6c60ac5249c0c8d637d",
+    "document_sha256": "81c9082741fa5fdd701c0dc536abd2ebc29984fbb680fa5e3561970fa3532a08",
+    "continuation_sha256": "a6388a3cb788b1e592547b698dc14327a1964ebedeec7da7a379f098f9db36cf",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-086e461bd4c8eb1630460138",
+    "split": "train",
+    "document": "= One Breath ( The X @-@ Files ) = \" One Breath \" is the eighth episode of the second season of the American science fiction television series The X @-@ Files . It premiered on the Fox network on November 11 , 1994 . It was written by Glen Morgan and James Wong , directed by R. W. Goodwin , and featured guest appearances by Melinda McGraw , Sheila Larken and Don S. Davis . The episode helped to explore the series ' overarching mythology . \" One Breath \" earned a Nielsen household rating of 9 @.@ 5 , being watched by 9 @.@ 1 million households in its initial broadcast . The episode received mostly positive reviews from television critics . The show centers on FBI special agents Fox Mulder ( David Duchovny ) and Dana Scully ( Gillian Anderson ) who work on cases linked to the paranormal , called X @-@ Files . In the episode , Scully is found comatose in hospital after her abduction in the earlier episode \" Ascension \" . Mulder attempts to investigate what has happened to her , but finds himself hindered by a",
+    "continuation": " man he had believed to be an ally . Anderson returned to the series only days after having given birth , missing the previous episode due to her pregnancy . Morgan and Wong attempted to create a version of the earlier episode \" Beyond the Sea \" , this time centered on Duchovny 's character Mulder . The episode also introduced the character of Melissa Scully , an attempt to provide a romantic lead for Mulder which was later dropped . = = Plot = = = = = Background = = = FBI special agent Dana Scully ( Gillian",
+    "article_sha256": "086e461bd4c8eb16304601381a25960576671ef01f7ba5ff49958430d0e6a933",
+    "document_sha256": "e00da6917842ba671b6003d70f3fbe39b2374985c7d2744c7e012dbf73256dc9",
+    "continuation_sha256": "94782e8ba8a7a20c6535d5ee2d51992c515a6799713ce43fec09cf2bc4a1780c",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-4988311719fa430fdefa3690",
+    "split": "train",
+    "document": "= 2009 Sony Ericsson Open = The 2009 Sony Ericsson Open ( also known as 2009 Miami Masters ) was a men 's and women 's tennis tournament held from March 23 to April 5 , 2009 . It was the 25th edition of the Miami Masters event and was played on outdoor hard courts at the Tennis Center at Crandon Park in Key Biscayne , Florida , located near Miami . The tournament was part of 2009 ATP World Tour and 2009 WTA Tour , classified as ATP World Tour Masters 1000 and Premier Mandatory event respectively . The men 's singles event was won by British player Andy Murray , who defeated Novak Djokovic in the final . Victoria Azarenka of Belarus won the women 's singles event by defeating defending champion Serena Williams . Both Murray and Azarenka were first @-@ time winners at the tournament and also the first to win from their respective countries . In the doubles events , Max Mirnyi and Andy Ram won the men 's title by defeating the team of Ashley Fisher and Stephen Huss . The women 's doubles title was won by",
+    "continuation": " Svetlana Kuznetsova and Am\u00e9lie Mauresmo who overcame Kv\u011bta Peschke and Lisa Raymond in the final match . = = Tournament = = The 2009 Sony Ericsson Open was the 25th edition of the Miami Masters tournament and was held at Tennis Center at Crandon Park , Key Biscayne near Miami , Florida . The tournament was a joint event between the Association of Tennis Professionals ( ATP ) and the Women 's Tennis Association ( WTA ) and was part of the 2009 ATP World Tour and the 2009 WTA Tour calendars . The tournament consisted",
+    "article_sha256": "4988311719fa430fdefa3690e15b7a63522763b8dfc38072b46eb31ac39f0473",
+    "document_sha256": "d79cabdbf6781806214307bf0b4b2559942b19f625a3c292d0051312ac1cbddc",
+    "continuation_sha256": "288b16ae57702b94de8e0320965fec6476fd25cf4e88efe6aaa32b5d7c4b1c01",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-78b591553fdb7d5ac7d3c379",
+    "split": "train",
+    "document": "= Live & Kicking = Live & Kicking is a BBC Saturday morning children 's magazine programme , running from 1993 to 2001 . The fourth in a succession of Saturday morning shows , it was the replacement for Going Live ! , and took many of its features from it , such as phone @-@ ins , games , comedy , competitions and the showing of cartoons . Once Live & Kicking had become established in series two , it reached its height in popularity during series four , when it was presented by Zo\u00eb Ball and Jamie Theakston ; their final episode won a BAFTA award . After this the series ratings dropped with the launch of SMTV Live on ITV and was eventually cancelled in 2001 . = = History = = Live & Kicking was conceived as a replacement for Going Live ! , a successful Saturday morning programme that had been running for six years . It was first broadcast on 2 October 1993 at 9 am on BBC1 . The original hosts were Andi Peters , Emma Forbes who had presented a cookery segment in Going Live ! , and John Barrowman . For the second",
+    "continuation": " series , John was relegated to host the showbiz Electric Circus segment , leaving Andi and Emma to become the main hosts . He left after one series of Electric Circus to concentrate on acting . Comedy duo Trevor and Simon and Peter Simon , in the Run the Risk segment , were also regulars who had featured on Going Live ! . While the first series was not as popular as its predecessor , the second series was more successful . It was broadcast during the winter months , from September to April , with Fully Booked",
+    "article_sha256": "78b591553fdb7d5ac7d3c379f8423802bed6ff5567ced570e4f07bbdb83930e2",
+    "document_sha256": "dde74d8db429f1b2e4ff83762f10df39474e8eb7a8e0b66a390ae16297f21c7b",
+    "continuation_sha256": "ac8e3a9ea6268be8e2362180a1a01215684f557ee7cffd2ec45354e12e9005b7",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-3103c97684118d605bbafb93",
+    "split": "train",
+    "document": "= 2008 NHL Winter Classic = The 2008 NHL Winter Classic ( known via corporate sponsorship as the AMP Energy NHL Winter Classic ) an outdoor regular season National Hockey League ( NHL ) game played on January 1 , 2008 , at Ralph Wilson Stadium in Orchard Park , New York . The Pittsburgh Penguins defeated the Buffalo Sabres , 2 \u2013 1 , in a shootout , on a goal by captain Sidney Crosby . It was the first outdoor regular @-@ season professional ice hockey game to be played in the United States , and was sponsored by AMP Energy . It was the successor to the 2003 Heritage Classic , the NHL 's first regular @-@ season outdoor game , played in Edmonton , Alberta , Canada . The game was televised in the United States on NBC and in Canada on CBC and RDS . Due to the snowy conditions , the game was at the time colloquially referred to as the \" Ice Bowl \" by residents of the area and Sabres fans . The game , which was played at a temporary ice rink built on the football field , set an NHL attendance record of 71 @,@ 217",
+    "continuation": " . The Sabres held a Winter Classic \" house party \" at HSBC Arena during the game where another 11 @,@ 000 fans saw the game shown live on the arena 's video scoreboard with synched @-@ up audio from the team 's radio coverage . The Buffalo Sabres Alumni Hockey Team played a pre @-@ game at the HSBC Arena as part of the house party festivities . Buffalo Sabres anthem singer Doug Allen sang the Canadian national anthem , as is customary at Sabres home games . Irish tenor Ronan Tynan performed \" God Bless America",
+    "article_sha256": "3103c97684118d605bbafb9329794d9692747d6d36485f65f74c75ebe7cc631c",
+    "document_sha256": "18e40d0e4df72162e88add7bd2eecc7513dfe72fab604020b96453c28da7dd5b",
+    "continuation_sha256": "2ac2f7a70f68c4dd572248fdfad3f948308ee4e71a27a4f22278837020f9c2f4",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-5836808897f590f641d29d13",
+    "split": "train",
+    "document": "= MediEvil = MediEvil is an action @-@ adventure hack and slash video game developed by SCE Cambridge Studio and published by Sony Computer Entertainment for the PlayStation . It was first released in Europe and North America on 1 October 1998 and in Japan on 17 June 1999 . It was followed by a sequel , MediEvil 2 , released in 2000 , and a PlayStation Portable remake released in 2005 titled MediEvil : Resurrection . It was also re @-@ released on the PlayStation Network in 2007 . The game is set in the medieval Kingdom of Gallowmere and centres around the charlatan protagonist , Sir Daniel Fortesque , as he makes an attempt to stop antagonist Zarok 's invasion of the kingdom whilst simultaneously redeeming himself . Development began in 1995 at Millenium Interactive in Cambridge under the working title of \" Dead Man Dan \" . The game 's visuals are heavily influenced by Tim Burton 's The Nightmare Before Christmas . Originally conceived as an arcade @-@ style shooter for platforms such as Windows and the Sega",
+    "continuation": " Saturn , Sony 's purchase of SCE Cambridge Studio evolved the game into a PlayStation title . The game received mostly positive praise from critics upon release , with praise including its blend of Hallowe 'en themed visuals but was criticised for its controls and cumbersome camera work . = = Gameplay = = The game takes place across a variety of levels , many of which require certain objectives to be performed to progress . Sir Daniel Fortesque can use a variety of weapons , consisting of close range weapons",
+    "article_sha256": "5836808897f590f641d29d13ca12065582caf8cc3b81697f269074252024b8e4",
+    "document_sha256": "25166cf583e62ee0aef4d00665d10b134eb7bfdd7e398939ebc7d3e2673f5a49",
+    "continuation_sha256": "5846410e26584978701956e419085968db3fda7c13061ce1822c7c0fc18b7d3c",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-fe06dd4ec26074e09a2d8251",
+    "split": "train",
+    "document": "= Walkabout ( Millennium ) = \" ' Walkabout \" is the seventeenth episode of the first season of the American crime @-@ thriller television series Millennium . It premiered on the Fox network on March 28 , 1997 . The episode was written by Chip Johannessen and Tim Tankosic , and directed by Cliff Bole . \" Walkabout \" featured guest appearances by \u017deljko Ivanek and Gregory Itzin . Forensic profiler Frank Black ( Lance Henriksen ) , a member of the private investigative organisation Millennium Group , finds himself suffering from amnesia after taking part in a nightmarish drug trial . Fearing that someone may have died as a result , Black attempts to track down the doctor responsible . \" Walkabout \" was the only episode of the series to feature contributions from either Bole or Tankosic . The episode , which opens with a quotation from Cicero , was viewed by approximately 6 @.@ 1 million households in its initial broadcast , and earned mixed to positive reviews from critics . = = Plot = = In a medical clinic , a",
+    "continuation": " nurse escapes to the shops from a room , locking it just before someone inside can rape her . Inside the room , a group of people are screaming , panicking and self @-@ mutilating ; one man \u2014 Frank Black ( Lance Henriksen ) \u2014 begins pounding on a reinforced glass window until his fists bleed . Millennium Group investigator Peter Watts ( Terry O 'Quinn ) visits Catherine Black ( Megan Gallagher ) to tell her that Frank , her husband and a fellow Group member , disappeared on his way to Yakima , Washington .",
+    "article_sha256": "fe06dd4ec26074e09a2d82517485d2ebd3ba706d08fc15534771c3b4ae2359da",
+    "document_sha256": "e7789ecbff384b155e21770dfc84691aead7f483f644426dd1c6156f1d7a794a",
+    "continuation_sha256": "e606d2e58fb4af2a11e68ec703e5e3bbfb262529023ae73531195399baf1a81b",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-b8ba4d714bc78b00576ca4e8",
+    "split": "train",
+    "document": "= Lynching of Jesse Washington = Jesse Washington , a teenage black farmhand , was lynched in Waco , Texas , on May 15 , 1916 , in what became a well @-@ known example of racially motivated lynching . Washington was convicted of raping and murdering Lucy Fryer , the wife of his white employer in rural Robinson , Texas . There were no eyewitnesses to the crime , but during his interrogation by the McLennan County sheriff he signed a confession and described the location of the murder weapon . Washington was tried for murder in Waco , in a courtroom filled with furious locals . He entered a guilty plea and was quickly sentenced to death . After his sentence was pronounced , he was dragged out of the court by observers and lynched in front of Waco 's city hall . Over 10 @,@ 000 spectators , including city officials and police , gathered to watch the attack . There was a celebratory atmosphere at the event , and many children attended during their lunch hour . Members of the mob castrated Washington , cut off his",
+    "continuation": " fingers , and hung him over a bonfire . He was repeatedly lowered and raised over the fire for about two hours . After the fire was extinguished , his charred torso was dragged through the town and parts of his body were sold as souvenirs . A professional photographer took pictures as the event unfolded , providing rare imagery of a lynching in progress . The pictures were printed and sold as postcards in Waco . Although the lynching was supported by many Waco residents , it was condemned by newspapers around",
+    "article_sha256": "b8ba4d714bc78b00576ca4e891e4891aa3820c4179b7a37649db0cf2298d2d1b",
+    "document_sha256": "b3c1365d75447ec71c59c9dd5c6918510c53d34acc045e420e4c00bca23a7d3f",
+    "continuation_sha256": "e48a655e6cf2a3e85b4439740fbaa8ceb3b3d5da4ead3a24eb9a0818ea162946",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-cbee01fd2e13b1996cb3dcf0",
+    "split": "train",
+    "document": "= Moors murders = The Moors murders were carried out by Ian Brady and Myra Hindley between July 1963 and October 1965 , in and around what is now Greater Manchester , England . The victims were five children aged between 10 and 17 \u2014 Pauline Reade , John Kilbride , Keith Bennett , Lesley Ann Downey and Edward Evans \u2014 at least four of whom were sexually assaulted . The murders are so named because two of the victims were discovered in graves dug on Saddleworth Moor ; a third grave was discovered on the moor in 1987 , more than 20 years after Brady and Hindley 's trial in 1966 . The body of a fourth victim , Keith Bennett , is also suspected to be buried there , but despite repeated searches it remains undiscovered . The police were initially aware of only three killings , those of Edward Evans , Lesley Ann Downey and John Kilbride . The investigation was reopened in 1985 , after Brady was reported in the press as having confessed to the murders of Pauline Reade and Keith Bennett . Brady and Hindley were taken",
+    "continuation": " separately to Saddleworth Moor to assist the police in their search for the graves , both by then having confessed to the additional murders . Characterised by the press as \" the most evil woman in Britain \" , Hindley made several appeals against her life sentence , claiming she was a reformed woman and no longer a danger to society , but she was never released . She died in 2002 , aged 60 . Brady was declared criminally insane in 1985 , since when he has been confined in the high @-@ security Ashworth Hospital",
+    "article_sha256": "cbee01fd2e13b1996cb3dcf0c00a69319769929598078a9d4c8a72ca568d550f",
+    "document_sha256": "a2257a930bb4df8c17db45c44fa82b951796bfa4d6c13c10909bc7029fc42d68",
+    "continuation_sha256": "0246b0e3150e03aa18ee9e7345c6f4a3ef627e05f3bafd4dd1f79edf277a2078",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-99771e0aa12927a937c684b5",
+    "split": "train",
+    "document": "= Cafe Disco = \" Cafe Disco \" is the twenty @-@ seventh episode of the fifth season of the American comedy television series The Office , and the 99th overall episode of the series . It originally aired on NBC in the United States on May 7 , 2009 . Feeling the office is overworked after the recent reign of Charles Miner , Michael sets up a \" cafe disco \" in his old Michael Scott Paper Company office . Phyllis injures her back dancing at the cafe disco and bonds with Dwight as he tries to relieve her back . Meanwhile , Jim and Pam plan to elope . The episode was written by Warren Lieberstein & Halsted Sullivan and directed by Randall Einhorn . Several songs are featured in the episode , including \" Car Wash \" by Rose Royce , \" Cat People \" by David Bowie , \" Everybody Dance Now \" by C + C Music Factory and \" Y.M.C.A. \" by Village People . The episode received generally positive reviews and , according to Nielsen ratings , was watched by 7 @.@ 71 million viewers during its original broadcast . = = Plot = =",
+    "continuation": " Michael ( Steve Carell ) still has his lease on the closet he used as the office space for the Michael Scott Paper Company . Concerned that the office is still tense from the recent management by Dunder Mifflin vice president Charles Miner , Michael decides to convert the closet into a dance hall called Cafe Disco for his employees to socialize , drink coffee and dance . None of the employees care to join him , much to the disappointment of Michael , who plays music through the ventilation system to try tempting",
+    "article_sha256": "99771e0aa12927a937c684b504dac66a8e2be4fcc03250510feac4c810e0246b",
+    "document_sha256": "233ba4ac9ca9ccdc5d7b18ebf552c7b42d4df95e45879ce35c54a6e6ad680af9",
+    "continuation_sha256": "024553fada2dff8af022d06b5f34aa0353809236adf7bf157bed92a25e8f0709",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-23ffe4dbec14214519b48684",
+    "split": "train",
+    "document": "= Just Give Me a Cool Drink of Water ' fore I Diiie = Just Give Me a Cool Drink of Water ' fore I Diiie ( 1971 ) is the first collection of poems by African @-@ American writer and poet , Maya Angelou . Many of the poems in Diiie were originally song lyrics , written during Angelou 's career as a night club performer , and recorded on two albums before the publication of Angelou 's first autobiography I Know Why the Caged Bird Sings ( 1969 ) . Angelou considers herself a poet and a playwright , but is best known for her seven autobiographies . She began , early in her writing career , of alternating the publication of an autobiography and a volume of poetry . Although her poetry collections have been best @-@ sellers , they have not received serious critical attention and are more interesting when read aloud . Diiie is made up of two sections of 38 poems . The 20 poems in the first section , \" Where Love is a Scream of Anguish \" , center on love . Many of the poems in this section and the next are structured",
+    "continuation": " like blues and jazz music , and have universal themes of love and loss . The eighteen poems in the second section , \" Just Before the World Ends \" , focus on the experience of the survival of African Americans despite living in a society dominated by whites . Angelou uses the vernacular of African Americans , irony , understatement , and humor to make her statements about race and racism in America . She acts as a spokesperson for her race in these poems , in which her use of irony and humor allows her to speak",
+    "article_sha256": "23ffe4dbec14214519b4868467efba6b74893e20618065fb15ecec23000d28d9",
+    "document_sha256": "535537fb8d98ab2d82435733e789ca78971516b562c0623bbc63b565da3152c6",
+    "continuation_sha256": "dbd327b7eb2912690684640e81b5c48a771fe540fdad5f47ce1b86cd9d09447b",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-7e32af6db1768abd08ca0159",
+    "split": "train",
+    "document": "= Bovista pila = Bovista pila , commonly known as the tumbling puffball , is a species of puffball fungus in the family Agaricaceae . A temperate species , it is widely distributed in North America , where it grows on the ground on road sides , in pastures , grassy areas , and open woods . There are few well @-@ documented occurrences of B. pila outside North America . B. pila closely resembles the European B. nigrescens , from which it can be reliably distinguished only by microscopic characteristics . The egg @-@ shaped to spherical puffball of B. pila measures up to 8 cm ( 3 in ) in diameter . Its white outer skin flakes off in age to reveal a shiny , bronze @-@ colored inner skin that encloses a spore sac . The spores are more or less spherical , with short tube @-@ like extensions . The puffballs are initially attached to the ground by a small cord that readily breaks off , leaving the mature puffball to be blown about . Young puffballs are edible while their internal tissue is still white and firm . B.",
+    "continuation": " pila puffballs have been used by the Chippewa people of North America as a charm , and as an ethnoveterinary medicine for livestock farming in western Canada . = = Taxonomy = = The species was described as new to science in 1873 by Miles Joseph Berkeley and Moses Ashley Curtis , from specimens collected in Wisconsin . In their short description , they emphasize the short pedicels ( tube @-@ like extensions ) on the spores , and indicate that these pedicels \u2014 initially about as long as the spore is wide \u2014 soon",
+    "article_sha256": "7e32af6db1768abd08ca01593094ec30cd4a67ddf72f0b85a68202ffb5e74254",
+    "document_sha256": "9ec12f578a25944e244c3b786ba75640e93bce7f4c0c55490ce3c4b202293e72",
+    "continuation_sha256": "8940b59561bb176f3060ca32ad82378c5a0ffcb4a19552837aeb5da6fdd51902",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-5fada743c60cd9c0218ab2d4",
+    "split": "train",
+    "document": "= Greg LeMond = Gregory James \" Greg \" LeMond ( born June 26 , 1961 ) is an American former professional road racing cyclist who won the Road Race World Championship twice ( 1983 and 1989 ) and the Tour de France three times ( 1986 , 1989 and 1990 ) . He is also an entrepreneur and anti @-@ doping advocate . LeMond was born in Lakewood , California , and raised in ranch country on the eastern slopes of the Sierra Nevada mountain range , near Reno . He is married and has three children with his wife Kathy , with whom he supports a variety of charitable causes and organizations . In 1986 , LeMond became the first non @-@ European professional cyclist to win the Tour de France , and he remains the only official winner from the United States . LeMond was accidentally shot with multiple pellets while hunting in 1987 and missed the next two Tours . He returned to the 1989 Tour , completing an improbable comeback by winning in dramatic fashion on the race 's final stage . He successfully defended his title the",
+    "continuation": " following year , claiming his third and final Tour victory in 1990 , which made LeMond one of only seven riders who have won three or more Tours . He retired from competition in December 1994 . He was inducted into the United States Bicycling Hall of Fame in 1996 . LeMond was the first American to win the elite Road World Championship , the first professional cyclist to sign a million @-@ dollar contract , and the first cyclist to appear on the cover of Sports Illustrated when the magazine named him as its",
+    "article_sha256": "5fada743c60cd9c0218ab2d48cb687453cf1534320569564be4cc6b850c35dbd",
+    "document_sha256": "8570a1c86539f69d5ab164ca870a1ac7b888ffe8bf4fa3358de75cbb94a15fa4",
+    "continuation_sha256": "8a05311b143d4c273a222feec39f63dab277d95cf033ea92a87c5851153f469d",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-1652a872d9bb0a12964423e9",
+    "split": "train",
+    "document": "= Bernard Bosanquet ( cricketer ) = Bernard James Tindal Bosanquet ( 13 October 1877 \u2013 12 October 1936 ) was an English cricketer best known for inventing the googly , a delivery designed to deceive the batsman . When bowled , it appears to be a leg break , but after pitching the ball turns in the opposite direction to that which is expected , behaving as an off break instead . Bosanquet , who played first @-@ class cricket for Middlesex between 1898 and 1919 , appeared in seven Test matches for England as an all @-@ rounder . He was chosen as a Wisden Cricketer of the Year in 1905 . Bosanquet played cricket for Eton College from 1891 to 1896 , before gaining his Blue at Oriel College , Oxford . He was a moderately successful batsman who bowled at fast @-@ medium pace for Oxford University between 1898 and 1900 . As a student , he made several appearances for Middlesex and achieved a regular place in the county side as an amateur . While playing a tabletop game , Bosanquet devised a new technique for",
+    "continuation": " delivering a ball , later named the \" googly \" , which he practised during his time at Oxford . He first used it in cricket matches around 1900 , abandoning his faster style of bowling , but it was not until 1903 , when he had a successful season with the ball , that his new delivery began to attract attention . Having gone on several minor overseas tours , Bosanquet was selected in 1903 \u2013 04 for the fully representative Marylebone Cricket Club ( MCC ) tour of Australia . During that tour , he made his Test",
+    "article_sha256": "1652a872d9bb0a12964423e9ebba76c7c284b8e2b805270977b5e70f54c1e48c",
+    "document_sha256": "fdfa72aa94548b74c014660219a3523fced18a423d0e48a7e8fb8afcd8ecbda2",
+    "continuation_sha256": "e10f1b91a8a19cab367a9313ff4bf894b60f7100db50b8236d242a6cab955b56",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-b2b47853bd31bd3ccfab8681",
+    "split": "train",
+    "document": "= Roads to Vegas = \" Roads to Vegas \" is the twenty @-@ first episode of the eleventh season and the 209th overall episode of Family Guy . It follows Brian and Stewie as they head off to Vegas using a teleporting machine , which malfunctions and creates clones of themselves . The episode , which is the seventh in the series of Road to ... episodes , originally aired on Fox in the United States on May 19 , 2013 , airing before the episode \" No Country Club for Old Men \" . Together , the two episodes were promoted as being the season finale . First announced at the 2012 San Diego Comic @-@ Con International , the episode was written by Steve Callaghan and directed by Greg Colton . The episode received generally positive reviews from critics upon release . According to Nielsen ratings , it was viewed in 5 @.@ 28 million homes in its original airing . The episode featured guest performances from Alexandra Breckenridge , Ralph Garman , Gary Janetti , Joe Lomonaco , Patrick Meighan , Emily Osment , Danny Smith ,",
+    "continuation": " Alec Sulkin , and John Viener . = = Plot = = At the Quahog Gay Pride Day festivities , in a raffle sponsored by Weenie and the Butt , Brian wins tickets to see Celine Dion in Las Vegas . As they prepare to travel , Stewie convinces Brian to use the new teleportation device he has been working on instead . Stewie 's device appears to have malfunctioned , and he believes it failed to work , when it instead created a duplicate set of Brian and Stewie which was teleported to Vegas . The real Brian and Stewie then",
+    "article_sha256": "b2b47853bd31bd3ccfab868114150826ad2486e3fdd528a42ae751b92185190a",
+    "document_sha256": "4b443cdd4d0983c8caa614c85a2bc903869540b9e30798f372e2467785612677",
+    "continuation_sha256": "e58a7c70f8f9ac0c20f08deb56e6648600add93baf090d7b12bb181d49ab13fe",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-2c7327f1233eb26eb1359ea6",
+    "split": "train",
+    "document": "= Thomas Bates = Thomas Bates ( 1567 \u2013 30 January 1606 ) was a member of the group of provincial English Catholics who planned the failed Gunpowder Plot of 1605 . Bates was born at Lapworth in Warwickshire , and became a retainer to Robert Catesby , who from 1604 planned to kill King James I by blowing up the House of Lords with gunpowder , and inciting a popular revolt during which a Catholic monarch would be restored to the English throne . Bates was invited to join the conspiracy after he accidentally became aware of it . As he rode with Catesby to prepare for the group 's planned uprising on 5 November 1605 , Guy Fawkes was found guarding the gunpowder stored under the House of Lords and arrested . Bates subsequently accompanied Catesby and his small group of fugitives to Holbeche House in Staffordshire , but left shortly before his master was killed there by government forces on 8 November . He was subsequently captured and taken to London . Bates was the only member of the group to implicate the Jesuits",
+    "continuation": " in the conspiracy , but may have done so only to alleviate his punishment . He retracted his statement when it became clear he was to be executed . Three days after his trial on 27 January 1606 , he was hanged , drawn and quartered . = = Biography = = = = = Servant = = = Bates was born at Lapworth in Warwickshire , and was married to Martha Bates . He was employed as a retainer to Sir Robert Catesby 's family , and with his wife lived in a cottage on the Catesby family estate . He was allowed his own servant",
+    "article_sha256": "2c7327f1233eb26eb1359ea6743f9bb6cb18dda8395edafa686a6e3a2fb69688",
+    "document_sha256": "b18a87b1a396ceaf62d9cdb378bea381721b1a5c8783b0843b9da5fd9a7d16cd",
+    "continuation_sha256": "7b9762387f6ffc277fabd8d324c27b770dc1d858e893004f6a679174f285709a",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-35f13b49cff1857732f28b11",
+    "split": "train",
+    "document": "= Battle of the Lippe = The Battle of the Lippe was a cavalry action fought on 2 September 1595 on the banks of the Lippe river , in Germany , between a corps of Spanish cavalry led by Juan de C\u00f3rdoba and a corps of Dutch cavalry , supported by English troops , led by Philip of Nassau . The Dutch statholder Maurice of Nassau , taking advantage of the fact that the bulk of the Spanish army was busied in operations in France , besieged the town of Groenlo in Gelderland , but the elderly governor of the citadel of Antwerp , Crist\u00f3bal de Mondrag\u00f3n , organized a relief army and forced Maurice to lift the siege . Mondrag\u00f3n next moved to Wesel , positioning his troops on the southern bank of the Lippe river to cover Rheinberg from a Dutch attack . Maurice aimed then , relying on his superior army , to entice Mondrag\u00f3n into a pitched battle , planning to use an ambush to draw the Spanish army into a trap . However , the plan was discovered by the Spanish commander , who organized a counter @-@ ambush . The Dutch",
+    "continuation": " intended to overtake a Spanish foraging convoy and deliver it into their camp in order to draw the Spanish army in pursuit to the banks of the Lippe , where Maurice was awaiting with the Dutch States Army in order of battle . However , Mondrag\u00f3n reinforced the escort of the convoy and hid a large force of cavalry in a wood nearby under his lieutenant Juan de C\u00f3rdoba . Thanks to Mondrag\u00f3n 's long experience , the Spanish routed the Dutch force and inflicted a number of casualties upon Philip of Nassau 's men",
+    "article_sha256": "35f13b49cff1857732f28b113802d3ea33224f40dda36dcf6830e95a4b26fd5a",
+    "document_sha256": "f95dcc45145b10831138e93980e1417fa2cf678bd0331e8138344ca93d71f087",
+    "continuation_sha256": "39f74aaf769ea62ed16baf94c7006ca31855eb7a45ac42c642cc5fa595fb6791",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-f680e2f96252007ad619814b",
+    "split": "train",
+    "document": "= Romualdas Marcinkus = Romualdas Marcinkus ( 22 July 1907 \u2013 29 March 1944 ) was a Lithuanian pilot . Marcinkus participated in an early trans @-@ European flight on 25 June 1934 , and was the only Lithuanian pilot to serve in the Royal Air Force ( RAF ) during the Second World War . In his youth Marcinkus was a Lithuanian multifold football champion and a playing coach for the Lithuania national football team . While serving in the Lithuanian Air Force , Marcinkus was a paratrooper instructor , and headed the aviation sport and physical education department , and during his later years coached a junior football team . A few months before the Soviet occupation of Lithuania early in the Second World War , Marcinkus left Lithuania and enlisted in the French Air Force . After the Battle of France and the French capitulation , Marcinkus escaped to Britain , where he flew for the RAF . As a pilot for No. 1 Squadron RAF , he took part in various missions , including escorting bombers and night combat . On 12",
+    "continuation": " February 1942 , during Operation Cerberus , he was shot down , became a prisoner of war , and was sent to Stalag Luft III . At Stalag Luft III Marcinkus became an active member of an underground group of prisoners who organized and executed the Great Escape . Marcinkus was responsible for analyzing the German railway schedules \u2013 a vital part of the plan . On the night of 25 March 1944 , Marcinkus became one of 76 servicemen who escaped the prison camp . After several days he was recaptured by the Gestapo and",
+    "article_sha256": "f680e2f96252007ad619814bc10cc262e7b6a9f526dece928be83dcd23e0488b",
+    "document_sha256": "fe9282ba6f8168c89becbeca2916f601eec9d51a8a1538b2a142790bdc468c14",
+    "continuation_sha256": "aefd383a74cdaca28f2dbce767b7764c74d23e1c7485bb87912db52bbb739a69",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-8c6533aa14f94a69f885dfbd",
+    "split": "train",
+    "document": "= Hours of service = Hours of Service ( HOS ) regulations are issued by the Federal Motor Carrier Safety Administration ( FMCSA ) and govern the working hours of anyone operating a commercial motor vehicle ( CMV ) in the United States . These regulations apply to truck drivers , commercial and city bus drivers , and school bus drivers who operate CMVs . These rules limit the number of daily and weekly hours spent driving and working , and regulate the minimum amount of time drivers must spend resting between driving shifts . For intrastate commerce , the respective state 's regulations apply . The FMCSA is a division of the United States Department of Transportation ( DOT ) , which is generally responsible for enforcement of FMCSA regulations . The driver of a CMV is required to keep a record of working hours using a log book , outlining the total number of hours spent driving and resting , as well as the time at which the change of duty status occurred . In lieu of a log book , a motor carrier may keep track",
+    "continuation": " of a driver 's hours using an electronic on @-@ board recorder ( EOBR ) , which automatically records the amount of time spent driving the vehicle . The HOS 's main purpose is to prevent accidents caused by driver fatigue . This is accomplished by limiting the number of driving hours per day , and the number of driving and working hours per week . Fatigue is also prevented by keeping drivers on a 21- to 24 @-@ hour schedule , maintaining a natural sleep / wake cycle ( or circadian rhythm ) . Drivers are required",
+    "article_sha256": "8c6533aa14f94a69f885dfbd2ac28a42101891ce74e3f289cd68fa006f545f8a",
+    "document_sha256": "52c75500e4dc02c524c0bed1a0b33993b6f18cdf502446794c1f431511177494",
+    "continuation_sha256": "d840a34cf3cb77aef2547d32d05bd1daab5751d21dcc92d7cd622930ab0de454",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-eec1ce8ea40d670b12bfcf2f",
+    "split": "train",
+    "document": "= Lj\u00f3t\u00f3lfr = Lj\u00f3t\u00f3lfr is a minor character in the mediaeval Orkneyinga saga , who is purported to have flourished in the mid @-@ 12th century . The Orkneyinga saga was compiled in about 1200 , and documents the reigns of the earls of Orkney . It depicts Lj\u00f3t\u00f3lfr as a nobleman who lived on the Outer Hebridean island of Lewis . During the 12th century , the Hebrides formed part of the Kingdom of Mann and the Isles . The Orkneyinga saga relates how Lj\u00f3t\u00f3lfr was a friendly acquaintance of the Viking chieftain Sveinn \u00c1sleifarson , who is one of the major characters of the entire saga . The saga states that Lj\u00f3t\u00f3lfr housed Sveinn for some time on Lewis , and took in Sveinn 's brother , who was banished from Orkney . Lj\u00f3t\u00f3lfr 's son , Fugl , appears in the saga , although he is depicted at being at odds with Sveinn , until a relative of Fugl 's negotiates peace between the two . Several historians have considered Lj\u00f3t\u00f3lfr to be an ancestor of Clan MacLeod ; one of these considered Lj\u00f3t\u00f3lfr to be the eponymous",
+    "continuation": " ancestor of the clan \u2014 although the current understanding of the clan 's ancestry regards another man as the eponym . = = Background = = Lj\u00f3t\u00f3lfr is a minor character in the Orkneyinga saga . He is purported to have flourished in the mid @-@ 12th century , and to have lived on the Outer Hebridean island of Lewis . Lj\u00f3t\u00f3lfr has a son , Fugl , another minor character in the saga , who is also described as being from the island . = = = The Hebrides in the 12th century = = = In the 11th century , the earls of Orkney",
+    "article_sha256": "eec1ce8ea40d670b12bfcf2fbcc952a82885b9be2e58a901f02d873ff7e85171",
+    "document_sha256": "d1a4874f97c8e1b6779b0ae4b1ebb944d0bd352abbf2e1341f0e72fb8aa37b76",
+    "continuation_sha256": "b863a6c0b871160eb0b579738501bb87addd10f4de22b06fe3893a01b42b0bbd",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-40f328cc836a4dafd12c044f",
+    "split": "train",
+    "document": "= Falkner Island Light = Falkner Island Light , also known as the Faulkner Island Lighthouse , is a lighthouse in Connecticut , United States , on Falkner Island which is off Guilford Harbor on Long Island Sound . The lighthouse was constructed in 1802 and commissioned by President Thomas Jefferson . The lighthouse has had three keeper 's houses : the original house of 1802 was rebuilt in 1851 and then again in 1871 . The 1871 keeper 's house survived to 1976 , when it was destroyed by fire ; the Coast Guard repaired and automated the lighthouse two years later . A volunteer group , the Faulkner 's Light Brigade , has undertaken the restoration and preservation of the lighthouse since 1991 , completing the last major restoration work in March 2011 . Access to Falkner Island and the light is restricted during the nesting season of the roseate terns from May to August yearly . The Falkner Island Lighthouse , as the second oldest extant lighthouse in Connecticut , is listed on the National Register of Historic",
+    "continuation": " Places . = = Falkner Island = = Falker Island is a crescent @-@ shaped island located three and a half miles offshore of Guilford , Connecticut . The island has had several owners including Andrew Leete in the 1600s . In 1715 , Caleb and Ebenezer Stone purchased the island , which remained in the Stone family until 1801 . In 1800 , Noah Stone sold it to a distant relative , Medad Stone , for $ 158 @.@ 34 . On May 12 , 1801 , Medad Stone sold the island to the government for $ 325 . Joel Henderson , a historian",
+    "article_sha256": "40f328cc836a4dafd12c044fc0d5ddc3b45af0bce9cb213f16be91c22e984926",
+    "document_sha256": "e9f513c68f00765fe8ebaea264b049113c31acec58e3b9c3d6aae11b76bdb797",
+    "continuation_sha256": "bb05e68413d8aaf7f122c9c695e6add3606bf2a530f7fe9afeb24eab9424aead",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-91b4fafe6833f6d632dc1fe2",
+    "split": "train",
+    "document": "= Steve Dodd = Steve Dodd ( 1 June 1928 \u2013 10 November 2014 ) was an Indigenous Australian actor , notable for playing indigenous characters across seven decades of Australian film . After beginning his working life as a stockman and rodeo rider , Dodd was given his first film roles by prominent Australian actor Chips Rafferty . His career was interrupted by six years in the Australian Army during the Korean War , and limited by typecasting . Dodd performed in several major Australian movies , including Gallipoli and The Chant of Jimmie Blacksmith , in which he played Tabidgi , the murdering uncle of the lead character . He also held minor parts in Australia @-@ based international film productions including The Coca @-@ Cola Kid , Quigley Down Under and The Matrix . He likewise appeared in minor roles in early Australian television series , such as Homicide and Rush , as well as later series including The Flying Doctors . In 2013 , Dodd was honoured with the Jimmy Little Lifetime Achievement Award at the 19th",
+    "continuation": " Deadly Awards at the Sydney Opera House . He died in November 2014 . = = Life and career outside acting = = Dodd , also known as Mullawa or Mulla walla ( flying fish ) , was an Arunta or Arrente Indigenous man from central Australia . It is unclear if Dodd was from the Northern Territory or South Australia : one source states he was born in Alice Springs , and another states he was born at the Hermannsburg Mission , to the town 's south @-@ west . However a third source suggests Oodnadatta , across the border",
+    "article_sha256": "91b4fafe6833f6d632dc1fe287d58b84c8ea4667c40281b6cb6cd585e38686b7",
+    "document_sha256": "bc1462245270bccaa95f397a77cd42b1edebcb2eecd1641dfca0916e298f78a4",
+    "continuation_sha256": "2d925db7fda8054c258885438c846e2ffdb6b0fdd7415f4f3d0f35cba52ead96",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-f40808dff6f734aa3099fbea",
+    "split": "train",
+    "document": "= U2 3D = U2 3D is a 2007 American @-@ produced 3D concert film featuring rock band U2 performing during the Vertigo Tour in 2006 . The film contains performances of 14 songs , including tracks from How to Dismantle an Atomic Bomb ( 2004 ) , the album supported by the tour . The concert footage includes political and social statements made during the shows . It is the band 's second feature film , following their 1988 rockumentary Rattle and Hum . Among several cinematic firsts , U2 3D was the first live @-@ action digital 3D film . The project was created to experiment with a new type of 3D film technology pioneered by producer Steve Schklair . After considering shooting American football games in 3D , Schklair 's company 3ality Digital decided to create a concert film with U2 . The band were hesitant to participate , but agreed to the project mainly as a technological experiment rather than a profit @-@ making venture . Although set in Buenos Aires , U2 3D was shot at seven concerts across Latin America ,",
+    "continuation": " and two in Australia . The film 's complex setup involved shooting with up to 18 3D cameras simultaneously and capturing the footage digitally . After a premiering out of competition at the 2007 Cannes Film Festival , U2 3D showed at the 2008 Sundance Film Festival and had its limited theatrical release in late January 2008 , followed by its wide release the following month . The film was distributed by National Geographic Entertainment and was only released in IMAX 3D and digital 3D theaters . It peaked at",
+    "article_sha256": "f40808dff6f734aa3099fbeacfb3106fb9e92c5f96c7046c4a84f151221dd651",
+    "document_sha256": "2ae20b24df598b8afd50134ee90d248ca0454f2ffb19cb1df9de8f4a2f14e4e6",
+    "continuation_sha256": "26d49a32c192214093fe64cb3650769242783e655723fc74c9ec299e6b9a1e5e",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-24d3f64c2c47c9421085e105",
+    "split": "train",
+    "document": "= Ralph Waldo Christie = Ralph Waldo Christie ( 30 August 1893 \u2013 19 December 1987 ) was an admiral in the United States Navy who played a pivotal role in the development of torpedo technologies . During World War II , he commanded submarine operations out of the Australian ports of Brisbane and Fremantle . A 1915 graduate of the United States Naval Academy , Christie served on a variety of warships beginning with the battleship New Jersey in 1915 . He was trained in torpedo design and implementation and became one of the first members of the Submarine School at New London . In 1923 Christie graduated from the Massachusetts Institute of Technology with a Master 's degree in Mechanical Engineering , specializing in torpedoes . During the 1920s , he was involved with project G @-@ 53 , a highly secret program to develop a magnetic influence exploder for torpedoes . The result of this was the development of the Mark 6 exploder and the Mark 14 torpedo . Christie also developed a design for an oxygen torpedo ,",
+    "continuation": " designated project G @-@ 49 or \" Navol \" . After the United States entered World War II , Christie was posted to Brisbane and commanded submarine operations during the Solomon Islands campaign . He then returned to the U.S. as Inspector of Ordnance at the Newport Torpedo Station . In January 1943 , Christie returned to Australia as commander of submarine operations in Fremantle . Despite growing evidence of problems with the Mark 6 exploder and the Mark 14 torpedo , he remained convinced of their effectiveness",
+    "article_sha256": "24d3f64c2c47c9421085e1054276c989b7074bb9dcc5ddd062795078b78e2398",
+    "document_sha256": "93a8be38b172daac4ea6bcdaa4f0e4065eabb7648ab97a8f2d8bc9234653ade2",
+    "continuation_sha256": "9752e7e179e39bc2c8e851d39ff7aa9dbc6edb04295df163519ebd0f4ac9d46a",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-5dac8f388217d5c470bc9da9",
+    "split": "train",
+    "document": "= Hot Tottie = \" Hot Tottie \" is a song by recording artist Usher . It was written by Usher , Ester Dean , Jay @-@ Z and Polow da Don , with the latter producing it . The song features guest vocals from rapper Jay @-@ Z and background vocals by Ester Dean . It is the second single in the United States and Canada from his EP , Versus , which is an extension of his sixth studio album , Raymond v. Raymond . The song was sent to rhythmic and urban airplay on August 9 , 2010 . \" Hot Tottie \" samples Big Tymers 's \" Big Ballin ' \" off their 1998 album How You Luv That Vol . 2 . \" Hot Tottie \" is an R & B song with hip hop tones , accompanied by strobing , electronic beats . It received positive reviews , with many critics noting it as a standout from the EP . It peaked at number twenty @-@ one on the US Billboard Hot 100 , and was a top ten hit on the US Hot R & B / Hip @-@ Hop Songs chart . Usher performed the song on The Early Show and on his OMG Tour . = = Background and composition = = The song was leaked onto",
+    "continuation": " the internet during late July 2010 along with the track \" DJ Got Us Fallin ' in Love \" . It was originally reported to feature R & B singer Ciara . However , when the official mix of the song appeared online , Ester Dean , who sung vocals on the demo of the track , was singing the female vocal interludes . The song was released from Versus as the EP 's urban single , whereas the latter track was released as the mainstream single . \" Hot Tottie \" is an R & B song that includes hip hop , which is over \" strobing",
+    "article_sha256": "5dac8f388217d5c470bc9da9b9a7367ddcce2aade4e64c04bc3552feb0745add",
+    "document_sha256": "b23aafd8209470dcf1b6d594c34b832832af1b9cead37d672d2f99df832dc887",
+    "continuation_sha256": "b265f4682dfc111696b9dd477c8ffadadbbc16f85d80cfaa09aeb67ae7b02b31",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-4c14fa4a12dd5db38b49bd16",
+    "split": "train",
+    "document": "= HMS Neptune ( 1797 ) = HMS Neptune was a 98 @-@ gun second rate ship of the line of the Royal Navy . She served on a number of stations during the French Revolutionary and Napoleonic Wars and was present at the Battle of Trafalgar in 1805 . Neptune was built during the early years of the war with Revolutionary France and was launched in 1797 . She almost immediately became caught up in the events of the mutiny at the Nore , and was one of a few loyal ships tasked with attacking mutinous vessels if they could not be brought to order . The mutiny died out before this became necessary and Neptune joined the Channel Fleet . She moved to the Mediterranean in 1799 , spending the rest of the French Revolutionary Wars in operations with Vice @-@ Admiral Lord Keith 's fleet . After refitting , and spending time on blockades , she formed part of Lord Nelson 's fleet at the Battle of Trafalgar , and was heavily involved in the fighting , sustaining casualties of 10 killed and 34 wounded . She was not fully repaired",
+    "continuation": " and returned to service until 1807 , when she went out to the Caribbean . In 1809 she participated in the successful invasion of Martinique , and the subsequent battle with Troude 's squadron . Returning to Britain towards the end of the wars , she was laid up in ordinary , and in 1813 became a temporary prison ship . She was finally broken up in 1818 . = = Construction and commissioning = = Neptune was ordered from Deptford Dockyard on 15 February 1790 , to a design developed by Surveyor of the Navy Sir John",
+    "article_sha256": "4c14fa4a12dd5db38b49bd1621b72056dbf92d2880cd8ce511916945f9acaec4",
+    "document_sha256": "c3d6ded1e0b8b6cc7f55ba80615c2013bf8b9a511a7bb0eedbdcbb711ba2a9a8",
+    "continuation_sha256": "8a151d648701b450e6c3ef3e46cafd7b564991e7116f6c4ff1dad3ac2e86952f",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-eb19f40d9dd223d21c3daa67",
+    "split": "train",
+    "document": "= Club Life : Volume Two Miami = Club Life : Volume Two Miami is the seventh mix compilation by Dutch disc jockey and music producer Ti\u00ebsto , released on April 21 , 2012 . The second installment of the Club Life series , the album serves as a homage to the nightlife of Miami , Florida , a city renowned for being a focal point for electronic music . As well as collaborating with producers such as Axwell , Wolfgang Gartner , Afrojack , and Hardwell , Ti\u00ebsto developed remixes of \" Paradise \" by Coldplay , Gotye 's \" Somebody That I Used to Know \" and The Naked and Famous ' \" Young Blood \" . Music critics reacted favorably to the album , who cited its bombastic approach and musical composition as highlights . Critics also felt that the album effectively reflected the dance culture in Miami . Club Life : Volume Two Miami performed successfully in several countries including Canada , Russia , Switzerland and the United States , where it peaked at number sixteen on the Billboard 200 . = = Background and development",
+    "continuation": " = = Club Life : Volume Two Miami is the second installment of the Club Life series , succeeding its predecessor Club Life : Volume One Las Vegas ( 2011 ) . The album serves as a tribute to the nightlife in Miami , Florida , a city internationally renowned for being an epicenter for electronic dance music . Upon arriving in the United States in 2002 , Ti\u00ebsto was instantly enamored by the city 's vibrant electronic music scene , as the genre had yet to garner mainstream popularity throughout the rest of the country",
+    "article_sha256": "eb19f40d9dd223d21c3daa67d8bde0a5135901f3ca9ba9df5c0284df310d8497",
+    "document_sha256": "cdbc7aec9b90d65578517ffa829f5b2533f0dff6327fbb6ec15cb221af6b2940",
+    "continuation_sha256": "f00099db746b048c0107f2e9303fc803cea5621d029617739f7fd0ae238a8f6d",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-193b024c66fb2b5e01bdd503",
+    "split": "train",
+    "document": "= Bianca Ryan = Bianca Taylor Ryan ( born September 1 , 1994 ) is an American singer , songwriter , musician and actress from Philadelphia , Pennsylvania . Ryan was the first winner of NBC 's America 's Got Talent at the age of eleven . She auditioned for Talent in 2006 and amazed the judges with her big voice . Singing two Broadway show tunes along the way , Ryan was announced as the winner of season one on August 17 . Her eponymous first album was released later in 2006 , followed by two Christmas albums . Two singles followed in 2007 and 2010 ; also in 2010 , she made an acting appearance in a music video by The Wrecking . The video for her first new release in four years , a cover of the John Legend song \" All of Me \" , was posted to her YouTube channel in March 2014 . Her original song \" Alice \" was self @-@ released in May 2015 . In 2012 , Ryan joined the cast of the independent film We Are Kings , portraying one of two down @-@ on @-@ their @-@ luck teen musicians who are guided by an angel to save an",
+    "continuation": " elder bluesman from freezing to death . The film premiered in September 2014 , and the video for her single \" Broken Down House \" was released in October . = = Early life = = Bianca Ryan is the second of five children of Shawn and Janette Ryan , who moved from New Jersey to Philadelphia when Bianca was three years old . Her father , a fan of The Rolling Stones , named her after Mick Jagger 's ex @-@ wife . She has an older brother , Shawn , and three younger siblings , Isabella , Jagger and Evangelina . Ryan",
+    "article_sha256": "193b024c66fb2b5e01bdd503e6cc55b8f53a19197e090b5ab474b96c3cb748d0",
+    "document_sha256": "76ccbdbfcf45accd580d7005351a07ab2527d2dd658b0b7f5fa06a23836d3ee7",
+    "continuation_sha256": "06f2254219e2f8242c6b8806b801609ca599323282fad912c1b06214fcbd25a6",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-2511b5e017a5468f30288e8e",
+    "split": "train",
+    "document": "= Bay duiker = The bay duiker ( Cephalophus dorsalis ) , also known as the black @-@ striped duiker and the black @-@ backed duiker , is a forest @-@ dwelling duiker native to western and southern Africa . It was first described by British zoologist John Edward Gray in 1846 . Two subspecies are identified . The bay duiker is reddish brown and has a moderate size . Both sexes reach 44 \u2013 49 centimetres ( 17 \u2013 19 in ) at the shoulder . The sexes do not vary considerably in their weights either ; the typical weight range for this duiker is 18 \u2013 23 kilograms ( 40 \u2013 51 lb ) . Both sexes possess a pair of spiky horns , measuring 5 \u2013 8 centimetres ( 2 @.@ 0 \u2013 3 @.@ 1 in ) . A notable feature of this duiker is the well @-@ pronounced solid stripe of black extending from the back of the head to the tail . The bay duiker is a nocturnal animal . It tends to remain solitary , but pairs can also be observed . The leopard is the main predator of this duiker . The bay duiker mainly prefers fruits , but may also feed on",
+    "continuation": " animal matter such as bird eggs . Females may conceive by the age of eighteen months . Breeding occurs throughout the year . Gestation lasts for about 240 days , following which generally a single offspring is born . The lifespan of the bay duiker averages 17 to 18 years . The bay duiker prefers old @-@ growth or primary forests . It has been historically overhunted across its range for bushmeat . The survival of the bay duiker is also threatened by human settlement and agricultural expansion due to this duiker",
+    "article_sha256": "2511b5e017a5468f30288e8ec8071791b24356dc80df84a1ec4aa9f2c2f3ef21",
+    "document_sha256": "84f36c8c6c9efd22a22189aafc8662db9d6ca90fa72b33eb8d972d6b5a0a1099",
+    "continuation_sha256": "9e0924cfe923165933e92b6c54a80eece396c98cd130841adeafae6f027dfb43",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-3d7ff1b373e1adb0af2eb75c",
+    "split": "train",
+    "document": "= Glebe ( rugby league team ) = Glebe were an Australian rugby league foundation club who played in the New South Wales Rugby Football League 's Sydney premiership , the major competition for the sport in Sydney , from 1908 until their exit at the end of 1929 . They were formed on 9 January 1908 , with some sources suggesting that they may have been the first Sydney rugby league club to have been created . They were nicknamed and well known as the \" Dirty Reds \" due to the maroon colour of their playing jerseys . Based in Glebe , New South Wales and playing most of their home matches out of the local Wentworth Oval , Glebe remained a highly competitive team for many years . Though they came close at times , the club was never able to secure a premiership title . After struggling towards the end of the 1920s the club was eventually voted out of the premiership . = = History = = At the turn of the 20th century , Glebe was a working @-@ class suburb of Sydney , situated a few kilometres to the west of the city",
+    "continuation": " centre . A Glebe team had played in the Sydney second grade rugby competition for a number of years and due to its high popularity was promoted to a new first grade competition which started in 1900 . Glebe immediately made a big impact on the district competition , winning all three grades in the inaugural season before taking out another three first grade titles over the next seven years . When the push for the formation of a new professional rugby league competition began , Glebe was one of the areas considered",
+    "article_sha256": "3d7ff1b373e1adb0af2eb75c0121d3f1fc68f060e94a95ad520eda3014c81168",
+    "document_sha256": "94e77d0363865667073344f4a65bbad44d8d01c4b5cc65b1fbb456a542786748",
+    "continuation_sha256": "a1774516d5d76ffd638fac5ca3a9b0a3d4f132721a23a81608221ac6519637bf",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-b8796e2fd7cbed2e16cc7848",
+    "split": "train",
+    "document": "= Race Against Time : Searching for Hope in AIDS @-@ Ravaged Africa = Race Against Time : Searching for Hope in AIDS @-@ Ravaged Africa is a non @-@ fiction book written by Stephen Lewis for the Massey Lectures . Lewis wrote it in early to mid @-@ 2005 and House of Anansi Press released it as the lecture series began in October 2005 . Each of the book 's chapters was delivered as one lecture in a different Canadian city , beginning in Vancouver on October 18 and ending in Toronto on October 28 . The speeches were aired on CBC Radio One between November 7 and 11 . The author and orator , Stephen Lewis , was at that time the United Nations Special Envoy for HIV / AIDS in Africa and former Canadian ambassador to the United Nations . Although he wrote the book and lectures in his role as a concerned Canadian citizen , his criticism of the United Nations ( UN ) , international organizations , and other diplomats , including naming specific people , was called undiplomatic and led several reviewers to speculate",
+    "continuation": " whether he would be removed from his UN position . In the book and the lectures , Lewis argues that significant changes are required to meet the Millennium Development Goals in Africa by their 2015 deadline . Lewis explains the historical context of Africa since the 1980s , citing a succession of disastrous economic policies by international financial institutions that contributed to , rather than reduced , poverty . He connects the structural adjustment loans , with conditions of limited public spending on",
+    "article_sha256": "b8796e2fd7cbed2e16cc78488bd5499e962ccbedd8c323e6a2b1068a9df31412",
+    "document_sha256": "c1b1038832f34c38c086edc4bcae887b954ac282891447cb418bd0b932b4ab2b",
+    "continuation_sha256": "463baa00c12e43fff40d9c734e1131e2b6014b26fd24ec4222721957146fe8b4",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-64b9e92b8a3c677e36d875ed",
+    "split": "train",
+    "document": "= Goal average ; Pts = Points = = FA Cup = = In the FA Cup , a 3 \u2013 1 win at Feethams took the Vale past league rivals Darlington in the First Round . Les Robson had put the \" Quakers \" ahead by half @-@ time after Ray King miss @-@ kicked a clearance , but the Vale controlled the game as soon as Albert Leake scored the equaliser . In the Second Round Vale drew another league rival in Southport , who battled to a 1 \u2013 1 draw at Haig Avenue on 12 December , Harry Whitworth 's header cancelling out Basil Hayward 's opener . The Vale players later admitted they were fortunate to come away with a draw , especially seen as Colin Askey and Albert Leake spent much of the game limping . Two days later Vale recorded a 2 \u2013 0 win in the replay in what was a tough game . In the Third Round , Queens Park Rangers of the Third Division South were beaten 1 \u2013 0 at Loftus Road . The pitch was muddy and the weather was pouring rain in a game that was inevitably poor in quality , settled in the 50th minute by Albert Leake",
+    "continuation": " following a long ball played by John Cunliffe . The Fourth Round held First Division club Cardiff City in snowy conditions at Ninian Park . Vale won 2 \u2013 0 , and their victory was aided by the fact that Cardiff goalkeeper Ron Howells had to leave the pitch after 20 minutes after being knocked out following a collision with defender Derrick Sullivan , leaving his ten @-@ man team to play 70 minutes with defender Alf Sherwood in goal . Vale attacked through the wings to get in numerous crosses to the box , from",
+    "article_sha256": "64b9e92b8a3c677e36d875ede0117247f03df868a2fc1c11976a8fcbd2e08160",
+    "document_sha256": "ffef5b08254983e024bed5d097421ebd1a16581361137d703edd04ac08f51c91",
+    "continuation_sha256": "4a5dc79593191513ca1061e5bc5761cba4cada5f498d5bcc3378bcb7842d85d3",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  }
+]

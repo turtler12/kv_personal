@@ -1,0 +1,51 @@
+{
+  "quality_certified": false,
+  "observed_local_time": "2026-09-27 07:32:34 -0700",
+  "power_source": "Battery Power",
+  "battery_charge_percent": 99,
+  "process_bound_caffeinate_pid": 68551,
+  "caffeinate_process_present": true,
+  "effective_system_wide_PreventSystemSleep": 0,
+  "effective_system_wide_PreventUserIdleSystemSleep": 1,
+  "observed_events": [
+    {
+      "local_time": "2026-09-27 06:53:41 -0700",
+      "event": "Maintenance Sleep",
+      "power": "BATT",
+      "duration_seconds": 1077
+    },
+    {
+      "local_time": "2026-09-27 07:16:05 -0700",
+      "event": "Maintenance Sleep",
+      "power": "BATT",
+      "duration_seconds": 970
+    },
+    {
+      "local_time": "2026-09-27 07:32:15 -0700",
+      "event": "DarkWake",
+      "power": "BATT",
+      "duration_seconds": 6
+    },
+    {
+      "local_time": "2026-09-27 07:32:21 -0700",
+      "event": "Maintenance Sleep",
+      "power": "BATT",
+      "duration_seconds": 3
+    },
+    {
+      "local_time": "2026-09-27 07:32:24 -0700",
+      "event": "DarkWake",
+      "power": "BATT",
+      "duration_seconds": 10
+    },
+    {
+      "local_time": "2026-09-27 07:32:34 -0700",
+      "event": "Maintenance Sleep",
+      "power": "BATT"
+    }
+  ],
+  "interpretation": "System sleep on battery is interrupting local training despite the existing process-bound assertion. The model process survives and advances during awake periods. No crash or quality result observed.",
+  "global_power_preferences_modified": false,
+  "additional_assertion_started": false,
+  "user_action_for_continuous_local_compute": "Connect AC power and keep the laptop awake; private remote-source upload still requires its pending explicit authorization."
+}

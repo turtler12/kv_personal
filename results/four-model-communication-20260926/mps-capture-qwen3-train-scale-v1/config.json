@@ -1,0 +1,352 @@
+{
+  "arguments": {
+    "manifest": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+    "mode": "capture",
+    "output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-capture-qwen3-train-scale-v1",
+    "model": "qwen3",
+    "source": null,
+    "target": null,
+    "cases": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/train.json",
+    "per_category": 24,
+    "seed": 20260926,
+    "records": [
+      8,
+      16,
+      32
+    ],
+    "device": "mps",
+    "dtype": "float16",
+    "attention": "eager",
+    "memory_fraction": 0.3,
+    "max_new_tokens": 32,
+    "controls": false,
+    "source_capture": null,
+    "target_capture": null,
+    "dev_source_capture": null,
+    "dev_target_capture": null,
+    "target_supervision": "capture",
+    "switch_target_supervision": false,
+    "checkpoint": null,
+    "adapter_kind": "linear",
+    "upgrade_v1": false,
+    "upgrade_v2": false,
+    "mixer_only_steps": 0,
+    "mixer_lr": 0.0001,
+    "rank": 256,
+    "residual_rank": 64,
+    "initialize_documents": 64,
+    "initialize_tokens": 8192,
+    "ridge": 0.01,
+    "steps": 2048,
+    "eval_every": 256,
+    "lr": 3e-05,
+    "mse_weight": 0.02,
+    "kl_weight": 1.0
+  },
+  "models": {
+    "granite": {
+      "artifact_manifest": {
+        "files": [
+          {
+            "bytes": 207,
+            "path": "added_tokens.json",
+            "sha256": "bb33d55934aa82d29cc62f3d19cdbc60f315763f6ccee21bdfd8b3bde2f33d3b"
+          },
+          {
+            "bytes": 790,
+            "path": "config.json",
+            "sha256": "1313edf0d39dcf7ed35a072d341ec11b516c12acc4267cfb6d248c6bdcdddcb7"
+          },
+          {
+            "bytes": 132,
+            "path": "generation_config.json",
+            "sha256": "9c95e80167f08fbeb1feba239e0749507c25d18ffab43ffa10887821eed21c38"
+          },
+          {
+            "bytes": 441810,
+            "path": "merges.txt",
+            "sha256": "303127a244b0078878156c17229f36d11b7a3a3f8e47b7cfdbb304ff46be5030"
+          },
+          {
+            "bytes": 4974694288,
+            "path": "model-00001-of-00004.safetensors",
+            "sha256": "b309f7b9e116fafc27c1100629bfcccbcebdab18a4bf7df7accfa728260dc57e"
+          },
+          {
+            "bytes": 4991447808,
+            "path": "model-00002-of-00004.safetensors",
+            "sha256": "f2e40f157f0139e4b67bbaa4b10efa351162c062771cb543b143c6916a687266"
+          },
+          {
+            "bytes": 4970460032,
+            "path": "model-00003-of-00004.safetensors",
+            "sha256": "5cf5203a027b7055c995a9d4bdb3a4c9dd44849ae6c9eefa6a16852a816bea76"
+          },
+          {
+            "bytes": 1405169256,
+            "path": "model-00004-of-00004.safetensors",
+            "sha256": "76ac0c0dbd790a1e003d2fc098a297bfe82a422c129046e9d4e67e6ed3d820f0"
+          },
+          {
+            "bytes": 29836,
+            "path": "model.safetensors.index.json",
+            "sha256": "c3a88218300666c35343b129857d4e8583ee1b15bf68d90ab976f51744560379"
+          },
+          {
+            "bytes": 801,
+            "path": "special_tokens_map.json",
+            "sha256": "21ce694081bb9ae1bd4bc64549e72e0799ebb74705e6b650e3585d85b71ebdc1"
+          },
+          {
+            "bytes": 3476578,
+            "path": "tokenizer.json",
+            "sha256": "91168e938f05796aa6dcca7e485e4b30ab52785320c7a6391ecef86e6c84681e"
+          },
+          {
+            "bytes": 9930,
+            "path": "tokenizer_config.json",
+            "sha256": "f65a6a5a911424c85f157c40cfbdf06e025814c755480ba2e998d7fba1178664"
+          },
+          {
+            "bytes": 776995,
+            "path": "vocab.json",
+            "sha256": "80ab859339a2525fdfbda14bc39df02dffb824aefdaf86426217bbb146d17e01"
+          }
+        ],
+        "identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+        "manifest_sha256": "696ec44a0e05f3f599c9157a9daa70e5d08fa2a5723a5bf69e08020f9b121e0a",
+        "model_type": "granite",
+        "schema_version": "mesh-model-artifacts/v1",
+        "total_bytes": 16346508463
+      },
+      "identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+      "model_type": "granite",
+      "path": "/private/tmp/four-model-communication-models/models--ibm-granite--granite-3.3-8b-instruct/snapshots/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+      "repo": "ibm-granite/granite-3.3-8b-instruct",
+      "revision": "51dd4bc2ade4059a6bd87649d68aa11e4fb2529b"
+    },
+    "olmo2": {
+      "artifact_manifest": {
+        "files": [
+          {
+            "bytes": 679,
+            "path": "config.json",
+            "sha256": "ff8cc8709a229515676797ab6f343a09391041c9a8fbbc78bfec5be4c2e3664e"
+          },
+          {
+            "bytes": 126,
+            "path": "generation_config.json",
+            "sha256": "73e7f06e4ea172c6edeb1a44cab4a603e76962a85ea7ef3245769ba46ca23a30"
+          },
+          {
+            "bytes": 916646,
+            "path": "merges.txt",
+            "sha256": "b6fe424e334903f7fb84d3a106d9730455f4744b9fe3c21ee136d97a00e72502"
+          },
+          {
+            "bytes": 4970591184,
+            "path": "model-00001-of-00003.safetensors",
+            "sha256": "05ae91e1171f1f1753b23df3a5a6740d89da377932b33a1661bb7485d6ec530e"
+          },
+          {
+            "bytes": 4981161496,
+            "path": "model-00002-of-00003.safetensors",
+            "sha256": "0d41b81fe0d7e4c1d673a77beded5ee77080e39d6a6940b523e82f61eaa1dcbd"
+          },
+          {
+            "bytes": 4645523448,
+            "path": "model-00003-of-00003.safetensors",
+            "sha256": "51d701cc400703094ae4b6434b067ee8810056170ce4703e93b2f5b2cb93a51d"
+          },
+          {
+            "bytes": 29594,
+            "path": "model.safetensors.index.json",
+            "sha256": "e3ade1329e38dc608cf6588a7a5d52df2d4d0eb0042d8cdc690a5e349c0963fd"
+          },
+          {
+            "bytes": 581,
+            "path": "special_tokens_map.json",
+            "sha256": "78afb564e81264029b25f9caf24bda2521d5bdaeff5cd3fdbc01d3da2e8ce2f2"
+          },
+          {
+            "bytes": 7137177,
+            "path": "tokenizer.json",
+            "sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca"
+          },
+          {
+            "bytes": 4884,
+            "path": "tokenizer_config.json",
+            "sha256": "50c412c57d832057a3d5db42064c741f751e570f7c8788f037bfb0d2dd6e5f49"
+          },
+          {
+            "bytes": 1611056,
+            "path": "vocab.json",
+            "sha256": "9e14712c91b37c7aab74b1306baa46ac342d620637a4b44523cdc3aec7d24195"
+          }
+        ],
+        "identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+        "manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+        "model_type": "olmo2",
+        "schema_version": "mesh-model-artifacts/v1",
+        "total_bytes": 14606976871
+      },
+      "identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "model_type": "olmo2",
+      "path": "/private/tmp/four-model-communication-models/models--allenai--OLMo-2-1124-7B-Instruct/snapshots/470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "repo": "allenai/OLMo-2-1124-7B-Instruct",
+      "revision": "470b1fba1ae01581f270116362ee4aa1b97f4c84"
+    },
+    "phi3": {
+      "artifact_manifest": {
+        "files": [
+          {
+            "bytes": 306,
+            "path": "added_tokens.json",
+            "sha256": "f8e5a880c6c563a126d9efacb654e105fc4b66f21e5a540f04436e9487a955fb"
+          },
+          {
+            "bytes": 3451,
+            "path": "config.json",
+            "sha256": "224de4f6a15b9d2a89695ec04b7f7ab2dd93a008a506979925e5a88cb5804974"
+          },
+          {
+            "bytes": 195,
+            "path": "generation_config.json",
+            "sha256": "71ff75d883319b53e16cbb8c7b61363a5138e3d342fc79dd96c2b1cb208d8ff8"
+          },
+          {
+            "bytes": 4972489328,
+            "path": "model-00001-of-00002.safetensors",
+            "sha256": "c5214cdb995ed3dd716add8d9efbfe016b76bb2f1c4c1e6c1c6a95497d7a8837"
+          },
+          {
+            "bytes": 2669692552,
+            "path": "model-00002-of-00002.safetensors",
+            "sha256": "41246eed2b75b66526339c5d32d6f7acdefe0bd24180f97c74303f4656877344"
+          },
+          {
+            "bytes": 16331,
+            "path": "model.safetensors.index.json",
+            "sha256": "6eec78ee2a442445d9d342a7cd9a763da40a49bd91d8611b7db5e9a29c90a428"
+          },
+          {
+            "bytes": 665,
+            "path": "special_tokens_map.json",
+            "sha256": "4e87d5e13d218af26da10a072490ebc08ccadddaef10ab0ec52b33204a49e918"
+          },
+          {
+            "bytes": 1844408,
+            "path": "tokenizer.json",
+            "sha256": "9e2ae3d66819f163cdcfedba5078f3a3af8118c2712491ed60912f77886bda6f"
+          },
+          {
+            "bytes": 499723,
+            "path": "tokenizer.model",
+            "sha256": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+          },
+          {
+            "bytes": 3984,
+            "path": "tokenizer_config.json",
+            "sha256": "92a6e3f894075fda19f47d8755c6ce65b2a974716307d13ae5d79196011ebb44"
+          }
+        ],
+        "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "manifest_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+        "model_type": "phi3",
+        "schema_version": "mesh-model-artifacts/v1",
+        "total_bytes": 7644550943
+      },
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "model_type": "phi3",
+      "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "repo": "microsoft/Phi-3.5-mini-instruct",
+      "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77"
+    },
+    "qwen3": {
+      "artifact_manifest": {
+        "files": [
+          {
+            "bytes": 727,
+            "path": "config.json",
+            "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+          },
+          {
+            "bytes": 238,
+            "path": "generation_config.json",
+            "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48"
+          },
+          {
+            "bytes": 1671839,
+            "path": "merges.txt",
+            "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+          },
+          {
+            "bytes": 3957900840,
+            "path": "model-00001-of-00003.safetensors",
+            "sha256": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6"
+          },
+          {
+            "bytes": 3987450520,
+            "path": "model-00002-of-00003.safetensors",
+            "sha256": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1"
+          },
+          {
+            "bytes": 99630640,
+            "path": "model-00003-of-00003.safetensors",
+            "sha256": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d"
+          },
+          {
+            "bytes": 32819,
+            "path": "model.safetensors.index.json",
+            "sha256": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c"
+          },
+          {
+            "bytes": 11422654,
+            "path": "tokenizer.json",
+            "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+          },
+          {
+            "bytes": 9377,
+            "path": "tokenizer_config.json",
+            "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3"
+          },
+          {
+            "bytes": 2776833,
+            "path": "vocab.json",
+            "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        ],
+        "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+        "manifest_sha256": "52d0a66a307d90bb89140cf33f967debafade77164c925e0b3bf69ddc8f9d553",
+        "model_type": "qwen3",
+        "schema_version": "mesh-model-artifacts/v1",
+        "total_bytes": 8060896487
+      },
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "model_type": "qwen3",
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554",
+      "repo": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    }
+  },
+  "manifest_sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+  "execution_sources": {
+    "mesh_acceptance.py": "06b3820bd40f0fed8158ce4d50bc53e1add25c18383e8021217cd5102b18d1ae",
+    "mesh_adapter.py": "8872159b8e93670b469989f232d5a4c6ee586d3991641d506cd46185c1b1364e",
+    "mesh_architectures.py": "71782e6b0d8f5203818760dfe4a3ec438c4ec3f3fe8ee1eeb4ccb7a6d30db209",
+    "mesh_campaign.py": "d033254c1a12280826656a2d1b8528da8c08c2d52e7e94f6c77f7ac5e598f584",
+    "mesh_data.py": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40",
+    "mesh_evaluation.py": "cd8b2e35fe5175d515cca4b2d5b4753a6b87ff69c35c0c93ef7eaf53a7afe7ec",
+    "mesh_freeze.py": "e89b06d7ef6007d502bc7dce52631d561c2778a5abdfea764fdf74f815ebeb0f",
+    "mesh_manifest.py": "850ba9246b8b1f74895d252e5c065caa18ae151e70f136ce9f221f06dc414783",
+    "mesh_mixer.py": "fe2c963aec87445868244306aaf5b923151c1b3503e31037688d8f212e8911c2",
+    "mesh_receiver.py": "5a308b105695a7b72206298405306db3aa125dbbb194e43457910b458ab55f60",
+    "mesh_rendering.py": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded",
+    "mesh_sender.py": "7a1261dae60f7b1b81b19123f9b8d523f4fc7c4082e1d3a9c99a72c7b5cb934a",
+    "mesh_transport.py": "ed15768be2f24d58b00dd162c8187521877b6223e72a5df622eb9b7d097d21e8"
+  },
+  "torch": "2.9.1",
+  "transformers": "4.57.3",
+  "pid": 96773,
+  "quality_certified": false
+}

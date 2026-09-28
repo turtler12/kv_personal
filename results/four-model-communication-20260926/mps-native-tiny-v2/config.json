@@ -1,0 +1,81 @@
+{
+  "arguments": {
+    "manifest": "configs/kv-transfer/four-model-mesh-local.json",
+    "mode": "baseline",
+    "output": "results/four-model-communication-20260926/mps-native-tiny-v2",
+    "model": "tinyllama",
+    "source": null,
+    "target": null,
+    "cases": null,
+    "per_category": 8,
+    "seed": 20260927,
+    "records": [
+      8
+    ],
+    "device": "mps",
+    "dtype": "float16",
+    "attention": "eager",
+    "memory_fraction": 0.3,
+    "max_new_tokens": 32,
+    "controls": true,
+    "source_capture": null,
+    "target_capture": null,
+    "dev_source_capture": null,
+    "dev_target_capture": null,
+    "checkpoint": null,
+    "rank": 256,
+    "residual_rank": 64,
+    "initialize_documents": 64,
+    "initialize_tokens": 8192,
+    "ridge": 0.01,
+    "steps": 2048,
+    "eval_every": 256,
+    "lr": 3e-05,
+    "mse_weight": 0.02,
+    "kl_weight": 1.0
+  },
+  "models": {
+    "tinyllama": {
+      "repo": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+      "revision": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+      "identity": "TinyLlama/TinyLlama-1.1B-Chat-v1.0@fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+      "model_type": "llama",
+      "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6"
+    },
+    "qwen3": {
+      "repo": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "model_type": "qwen3",
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "phi3": {
+      "repo": "microsoft/Phi-3.5-mini-instruct",
+      "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "model_type": "phi3",
+      "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77"
+    },
+    "stablelm": {
+      "repo": "stabilityai/stablelm-2-zephyr-1_6b",
+      "revision": "2f275b1127d59fc31e4f7c7426d528768ada9ea4",
+      "identity": "stabilityai/stablelm-2-zephyr-1_6b@2f275b1127d59fc31e4f7c7426d528768ada9ea4",
+      "model_type": "stablelm",
+      "path": "/private/tmp/four-model-communication-models/models--stabilityai--stablelm-2-zephyr-1_6b/snapshots/2f275b1127d59fc31e4f7c7426d528768ada9ea4"
+    }
+  },
+  "manifest_sha256": "b3c45707a2ac2c2ad13f7ec753496f4c72c50e8bc36e7688cf3c2c4e7ca93df1",
+  "execution_sources": {
+    "mesh_acceptance.py": "235753b3f74967b2e038348460c0bf1082253503c019d29f5c53257aa8d37a07",
+    "mesh_adapter.py": "3996fe71c5406961acad9dbabbca54265e5f994df0ab500df1e02f8c65291f3a",
+    "mesh_architectures.py": "c7ad5a7c0e0e1c5b523a415b07aa54b8151d37960d1a13eeddc59d57bca56a44",
+    "mesh_campaign.py": "3f14f3747145df4809116250a143960a09a869c2e7d8f4a25f8bac11c9fd9a19",
+    "mesh_data.py": "06c41a1ce808dd9a18423b94e0944dd4a7731c5628e3b46d38b932ae1b916af7",
+    "mesh_rendering.py": "4b2580081f75cf64672a8b279b7c631fe788a8f9230cc0e23c5706039e58e93a",
+    "mesh_transport.py": "e17dfe283baa7b46f49dcdc02f51a99b781046bba9f7e8c6a86223918fc30a3f"
+  },
+  "torch": "2.9.1",
+  "transformers": "4.57.3",
+  "pid": 67747,
+  "quality_certified": false
+}

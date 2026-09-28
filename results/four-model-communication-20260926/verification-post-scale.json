@@ -1,0 +1,44 @@
+{
+  "checked_unix": 1790490469.1682408,
+  "scope": "current13meshmodules and alltest_mesh tests after streamedMSE changes; behavioral model qualification excluded",
+  "tests": {
+    "passed": 173,
+    "seconds": 91.97,
+    "command": "PYTHONPATH=research research/kv-transfer/.venv/bin/python -m pytest -q research/tests/real_kv_transfer/test_mesh*.py"
+  },
+  "ruff": "passed",
+  "pyright": {
+    "errors": 0,
+    "warnings": 0,
+    "informations": 0
+  },
+  "source_hashes": {
+    "research/router/research/real_kv_transfer/mesh_acceptance.py": "0f128bff7defc5cd4e0b52db9b2eddbe175387d95d7e697a6606dac16275e6ce",
+    "research/router/research/real_kv_transfer/mesh_adapter.py": "8872159b8e93670b469989f232d5a4c6ee586d3991641d506cd46185c1b1364e",
+    "research/router/research/real_kv_transfer/mesh_architectures.py": "71782e6b0d8f5203818760dfe4a3ec438c4ec3f3fe8ee1eeb4ccb7a6d30db209",
+    "research/router/research/real_kv_transfer/mesh_campaign.py": "7a000b94d22ef506020d7316144171495d747692aafd6b983608c357f7c640a2",
+    "research/router/research/real_kv_transfer/mesh_data.py": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40",
+    "research/router/research/real_kv_transfer/mesh_evaluation.py": "831ce64409a2a47cd1adcacc72025216eb9e675238e7017d165b467d97dc8eb9",
+    "research/router/research/real_kv_transfer/mesh_freeze.py": "4d099215da88d0b1689b32f94296ffa72372c8f36abc17e8c624b6339a6268ca",
+    "research/router/research/real_kv_transfer/mesh_manifest.py": "850ba9246b8b1f74895d252e5c065caa18ae151e70f136ce9f221f06dc414783",
+    "research/router/research/real_kv_transfer/mesh_mixer.py": "fe2c963aec87445868244306aaf5b923151c1b3503e31037688d8f212e8911c2",
+    "research/router/research/real_kv_transfer/mesh_receiver.py": "08da34f85989a87edaa3d47b038750d499c91b1fcb60fe53ebc8cdb82b8d97bc",
+    "research/router/research/real_kv_transfer/mesh_rendering.py": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded",
+    "research/router/research/real_kv_transfer/mesh_sender.py": "ba0cd46752db39e7c5f771003af86042022755f03a00a4833cd5ad0b92c96848",
+    "research/router/research/real_kv_transfer/mesh_transport.py": "ed15768be2f24d58b00dd162c8187521877b6223e72a5df622eb9b7d097d21e8",
+    "research/tests/real_kv_transfer/test_mesh_acceptance.py": "4b580b1e6b77cf46e400e96fe46253747d9f610f74839fb4287fb2c4d72a4b1a",
+    "research/tests/real_kv_transfer/test_mesh_adapter.py": "55951b40eced1c1f60fdf38f78602851a0f81a154ac638af2632be0ed6deac7f",
+    "research/tests/real_kv_transfer/test_mesh_architectures.py": "c372aff7caf15c0a3290b133f1ede79827dcdfcfec532db24612c5d2795c5325",
+    "research/tests/real_kv_transfer/test_mesh_campaign.py": "2768557754626b447efb5fd6b422cfa0a4a13a1c426612c1566e35ae711226dd",
+    "research/tests/real_kv_transfer/test_mesh_data.py": "e65cf45e6ab397d1fa307951c45a8eb3b164bd412d1388f101768169f3ca0081",
+    "research/tests/real_kv_transfer/test_mesh_evaluation.py": "9cf9453dd091102430fe3698409ec303b5847b64da528ab474d53dc440e0f692",
+    "research/tests/real_kv_transfer/test_mesh_freeze.py": "9ef49ff79b74ebbde7897324bdade5653603a46d2b655582bce1f70a45aec55b",
+    "research/tests/real_kv_transfer/test_mesh_manifest.py": "22f216ede9f1b87ff763d72068b0379e998d72fdeb699c6ed1a6c339449cfb16",
+    "research/tests/real_kv_transfer/test_mesh_mixer.py": "d2f82e470defa16e792ee50ab37db7cf1d28d3d59bce15b8e666749880faf891",
+    "research/tests/real_kv_transfer/test_mesh_receiver.py": "309cba86a44d2ed19283eceb0ded228ebe3678d36164aca99c914c67c3690347",
+    "research/tests/real_kv_transfer/test_mesh_rendering.py": "66fb9abdce4478d65d3b7b0e92922dc95bf11ad78796a8c013a731f76a31eae1",
+    "research/tests/real_kv_transfer/test_mesh_sender.py": "1714747da6b0df0b0d8f0b5da40e0557ec906e2f7ade9ec873e4320220aeb5e3",
+    "research/tests/real_kv_transfer/test_mesh_transport.py": "265f7b1d6f0c1305a44a8f53fa1141777ec3ca7732ba5d6b3d2ddc0efbcf5dff"
+  },
+  "quality_certified": false
+}

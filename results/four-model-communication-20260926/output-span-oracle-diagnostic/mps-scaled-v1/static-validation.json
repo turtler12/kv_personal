@@ -1,0 +1,52 @@
+{
+  "schema": "mesh-output-span-oracle-static-validation/v1",
+  "quality_certified": false,
+  "oracle_target_prefill_used": true,
+  "checkpoint_promotion_allowed": false,
+  "interpretation": "Tests only whether the frozen selected V2 decoder affine subspace limits this checkpoint; it cannot establish a globally optimal rank bound.",
+  "cases": 12,
+  "selection_sha256": "66616d29b7cc8720ac762f0bf46bb20d27fcaae291ec0580199bc284c391eb71",
+  "checkpoint_sha256": "787a01042c7127ef6052cc62dc65051eee9827d727c134fb62c47dd74367befe",
+  "checkpoint_step": 4608,
+  "affine_span": {
+    "center": "bias * y_scale + y_mean",
+    "directions": "rows of concat(decoder, residual_up) * y_scale",
+    "maximum_rank_per_layer": 320,
+    "basis_method": "CPU float32 thin SVD with shape-scaled numerical tolerance"
+  },
+  "projection_fixture": {
+    "retained_rank": 3,
+    "idempotence_max_abs": 7.152557373046875e-07,
+    "residual_orthogonality_max_abs": 1.4036229458724847e-06,
+    "span_reconstruction_max_abs": 1.1324882507324219e-06,
+    "basis_orthogonality_max_abs": 2.980232238769531e-07
+  },
+  "memory_estimate": {
+    "assumptions": {
+      "maximum_retained_rank": 320,
+      "basis_dtype": "float32",
+      "source_capture_working_dtype": "float32",
+      "target_content_working_dtype": "float32",
+      "target_cache_dtype": "float16",
+      "content_buffers_at_peak": 2
+    },
+    "maximum_selected_source_tokens": 330,
+    "maximum_selected_target_tokens": 337,
+    "checkpoint_file_bytes": 392223805,
+    "resident_adapter_state_bytes": 391971072,
+    "all_layer_basis_bytes_upper_bound": 251658240,
+    "source_content_bytes_upper_bound": 97320960,
+    "each_target_content_bytes_upper_bound": 265027584,
+    "target_dynamic_cache_bytes_upper_bound": 132513792,
+    "estimated_non_phi_working_set_bytes": 1403519232,
+    "estimated_non_phi_working_set_gib": 1.307129144668579,
+    "excludes": [
+      "Phi3 model weights and framework overhead",
+      "BLAS/SVD workspace",
+      "allocator retention",
+      "generation activations and logits"
+    ]
+  },
+  "language_model_loaded": false,
+  "gpu_used": false
+}

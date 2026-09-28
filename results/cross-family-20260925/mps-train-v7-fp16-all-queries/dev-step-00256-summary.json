@@ -1,0 +1,11 @@
+{
+  "mapped": {
+    "correct": 45,
+    "count": 48,
+    "accuracy": 0.9375,
+    "counterfactual_accuracy": 0.020833333333333332,
+    "termination_rate": 1,
+    "median_ttft_ms": 276.734666491393,
+    "median_total_ms": 346.5510835085297
+  }
+}

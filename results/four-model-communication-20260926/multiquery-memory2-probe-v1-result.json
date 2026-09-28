@@ -1,0 +1,131 @@
+{
+  "execution_passed": true,
+  "quality_certified": false,
+  "checkpoint_promotion_allowed": false,
+  "memory_amendment_sha256": "9378b4a592f6b83fd89025836bbb8987c3a850eb14bc2468ac64a54c676986e0",
+  "adapter_sha256": "35accbea3d1d27eba1dd5c710c60a5de76845d5a06688e2846e4c0ebec674070",
+  "completed_steps": 36,
+  "query_loss_items": 148,
+  "mapped_query_forwards_verified": 148,
+  "native_teacher_work_repeated_for_each_query": true,
+  "median_step_seconds": 3.2430726245220285,
+  "maximum_step_seconds": 46.313588958000764,
+  "maximum_observed_query_driver_bytes": 19461128192,
+  "maximum_driver_bytes_after_cleanup": 14095024128,
+  "observed_live_allocation_query_deltas": [
+    {
+      "step": 1,
+      "case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "last_minus_first_bytes": -534836992,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 3,
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "last_minus_first_bytes": -1654829312,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 5,
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "last_minus_first_bytes": -1644808704,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 8,
+      "case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "last_minus_first_bytes": -947031552,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 10,
+      "case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "last_minus_first_bytes": -560782592,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 13,
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "last_minus_first_bytes": -985444864,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 14,
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "last_minus_first_bytes": -1613761280,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 17,
+      "case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "last_minus_first_bytes": -762977536,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 22,
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "last_minus_first_bytes": -1377477376,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 23,
+      "case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "last_minus_first_bytes": -765361408,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 24,
+      "case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "last_minus_first_bytes": -542293760,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 27,
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "last_minus_first_bytes": -686487552,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 30,
+      "case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "last_minus_first_bytes": -944198400,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 33,
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "last_minus_first_bytes": -1836087808,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 34,
+      "case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "last_minus_first_bytes": -539280128,
+      "max_minus_first_bytes": 0
+    },
+    {
+      "step": 35,
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "last_minus_first_bytes": -979374592,
+      "max_minus_first_bytes": 0
+    }
+  ],
+  "measurements_are_not_peak_memory": true,
+  "file_sha256": {
+    "mps-qwen-phi-multiquery-memory2-probe-v1/config.json": "9a44d081f01b2db2428b2160250c03398b7d166285c2901c4b6e32e085526dc5",
+    "mps-qwen-phi-multiquery-memory2-probe-v1/DONE.json": "8e837e6e0df5eebba7f80f08701ee06e1a25d42b009b033e88e4a45c6a5dcc6d",
+    "mps-qwen-phi-multiquery-memory2-probe-v1/training.jsonl": "ee803e8850cf077bfe22a57a2bf736cd559bf234ecd571eea4565ec7db20c9c3",
+    "mps-qwen-phi-multiquery-memory2-probe-v1/training-coverage.json": "ec3fed99480768be634cb57331be6887536d3b1c054a64e2ed3afad90a824c4a",
+    "mps-qwen-phi-multiquery-memory2-probe-v1/dev-step-00000.jsonl": "1e606e8513cde33d0a505cf509b2767bd06c5eaddd9b48069fdcbbef87fdd4fa",
+    "mps-qwen-phi-multiquery-memory2-probe-v1/dev-step-00036.jsonl": "86ae55dd7d4424c1d77d8781df757f385c32451e8a104a452a6f882cf5970562",
+    "mps-qwen-phi-multiquery-memory2-probe-v1/step-00036.pt": "889724c02ee8d3c71efa85ab1bc8a173d7a3d35fbf9409c8061e46811e7d6056",
+    "multiquery-memory2-probe-v1-launch.json": "8be8878797f076dd83b32a1339bb6dc274283c9b6e6f4eaa7b7811f6aa27d177",
+    "multiquery-memory2-probe-v1-exit.json": "d379ff6f29a9c447514f6bf0891e9d2e4f8ff804e019797531d1489d8120ce62",
+    "multiquery-data-audit.json": "52120b43522cafdf57e895e86007f7e73ed8424ada664e15040d30eced290a70",
+    "iteration-multiquery-v1-hypothesis.json": "5dbb75c950a883a9e2fac635f606597cdfc9447f1f7825ed945a548ee0848b01",
+    "multiquery-memory2-amendment.json": "9378b4a592f6b83fd89025836bbb8987c3a850eb14bc2468ac64a54c676986e0",
+    "multiquery-memory2-probe-selection.json": "08b4e41b9cc4ebc3fad45008f7abcbd30f9c6facc45966123430fcf1eb9f9a43",
+    "verify-multiquery-memory2-probe-v1.py": "3ecb378fa0fbed7d553e005548ae2f99521d6f940e5f60915697e545f4e942c3"
+  },
+  "decision": "Execution validated only. Full experiment must restart from original V2 warmstart; ignore all probe checkpoints."
+}

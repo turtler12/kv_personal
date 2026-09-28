@@ -1,0 +1,24 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 37.83it/s]
+{"done": 1, "event": "source_recapture", "total": 128}
+{"done": 33, "event": "source_recapture", "total": 128}
+{"done": 65, "event": "source_recapture", "total": 128}
+{"done": 97, "event": "source_recapture", "total": 128}
+{"event": "ridge", "layer": 0, "rows": 11768}
+{"event": "ridge", "layer": 8, "rows": 11768}
+{"event": "ridge", "layer": 16, "rows": 11768}
+{"event": "ridge", "layer": 24, "rows": 11768}
+{"event": "ridge", "layer": 32, "rows": 11768}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "green", "wrong_source": "blue"}, "done": 1, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "purple", "native": "black", "no_context": "violet", "wrong_source": "blue"}, "done": 2, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "green", "no_context": "green", "wrong_source": "purple"}, "done": 3, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "white", "native": "white", "no_context": "green", "wrong_source": "purple"}, "done": 4, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "orange", "native": "purple", "no_context": "yellow", "wrong_source": "orange"}, "done": 5, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "green", "native": "purple", "no_context": "red", "wrong_source": "green"}, "done": 6, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "black", "native": "black", "no_context": "green", "wrong_source": "white"}, "done": 7, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "black", "native": "red", "no_context": "white", "wrong_source": "black"}, "done": 8, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "Yellow", "wrong_source": "white"}, "done": 9, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "brown", "wrong_source": "yellow"}, "done": 10, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "brown", "wrong_source": "red"}, "done": 11, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "red", "no_context": "brown", "wrong_source": "blue"}, "done": 12, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"event": "summary", "label": "dev-ridge", "metrics": {"mapped": {"accuracy": 0.5, "correct": 6, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 388.3120625105221, "median_ttft_ms": 338.6755829997128, "termination_rate": 1}, "native": {"accuracy": 1, "correct": 12, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 478.6740830022609, "median_ttft_ms": 409.5055624929955, "termination_rate": 1}, "no_context": {"accuracy": 0.08333333333333333, "correct": 1, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 234.26139599177986, "median_ttft_ms": 190.3992714942433, "termination_rate": 1}, "wrong_source": {"accuracy": 0, "correct": 0, "count": 12, "counterfactual_accuracy": 0.6666666666666666, "median_total_ms": 316.0687079944182, "median_ttft_ms": 270.439208499738, "termination_rate": 1}}}

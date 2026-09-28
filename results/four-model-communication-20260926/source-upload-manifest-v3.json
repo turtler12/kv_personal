@@ -1,0 +1,80 @@
+{
+  "status": "superseded_locally_before_upload",
+  "destination": "ubuntu@192.222.58.253:/home/ubuntu/model-mesh-20260926/",
+  "authorization": "pending_after_automatic_review_rejected_private_source_upload",
+  "archive": "/private/tmp/four-model-mesh-src-v3.tar.gz",
+  "archive_sha256": "a000174dcc49b38e55d6260b9fb36d2a38b1ea12bc582c4a20ab2d4b770c8f79",
+  "files": [
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_acceptance.py",
+      "bytes": 53264,
+      "sha256": "06b3820bd40f0fed8158ce4d50bc53e1add25c18383e8021217cd5102b18d1ae"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_adapter.py",
+      "bytes": 11930,
+      "sha256": "8872159b8e93670b469989f232d5a4c6ee586d3991641d506cd46185c1b1364e"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_architectures.py",
+      "bytes": 9503,
+      "sha256": "71782e6b0d8f5203818760dfe4a3ec438c4ec3f3fe8ee1eeb4ccb7a6d30db209"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_campaign.py",
+      "bytes": 60921,
+      "sha256": "cf5cb06820ab35093cfde2cf2b7fe6a64ab48dd2b164abab65e6aa5dd2871061"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_data.py",
+      "bytes": 18997,
+      "sha256": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_evaluation.py",
+      "bytes": 27071,
+      "sha256": "cd8b2e35fe5175d515cca4b2d5b4753a6b87ff69c35c0c93ef7eaf53a7afe7ec"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_freeze.py",
+      "bytes": 22551,
+      "sha256": "e89b06d7ef6007d502bc7dce52631d561c2778a5abdfea764fdf74f815ebeb0f"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_manifest.py",
+      "bytes": 10020,
+      "sha256": "850ba9246b8b1f74895d252e5c065caa18ae151e70f136ce9f221f06dc414783"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_mixer.py",
+      "bytes": 6154,
+      "sha256": "fe2c963aec87445868244306aaf5b923151c1b3503e31037688d8f212e8911c2"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_receiver.py",
+      "bytes": 11728,
+      "sha256": "5a308b105695a7b72206298405306db3aa125dbbb194e43457910b458ab55f60"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_rendering.py",
+      "bytes": 34984,
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_sender.py",
+      "bytes": 11381,
+      "sha256": "7a1261dae60f7b1b81b19123f9b8d523f4fc7c4082e1d3a9c99a72c7b5cb934a"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_transport.py",
+      "bytes": 25611,
+      "sha256": "ed15768be2f24d58b00dd162c8187521877b6223e72a5df622eb9b7d097d21e8"
+    },
+    {
+      "path": "configs/kv-transfer/four-model-mesh.json",
+      "bytes": 11944,
+      "sha256": "2a605a6e31143c022046943fd3ecd6c091b214f30c9bda9e8a473d9df7a2e930"
+    }
+  ],
+  "reason": "Additive source-cache causal controls and metadata wording updates after archive creation; no upload occurred."
+}

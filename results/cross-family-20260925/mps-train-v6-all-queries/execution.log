@@ -1,0 +1,69 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:03<00:06,  3.01s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:09<00:04,  5.00s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:09<00:00,  2.85s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:09<00:00,  3.23s/it]
+{"event": "checkpoint_loaded", "path": "results/cross-family-20260925/mps-train-v5-query-augmentation/best.pt", "step": 200, "time": 1790382586.3091578}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "yellow", "wrong_source": "red"}, "done": 1, "event": "evaluation", "label": "dev-ridge", "time": 1790382614.705581, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "blue", "wrong_source": "green"}, "done": 2, "event": "evaluation", "label": "dev-ridge", "time": 1790382616.212828, "total": 48}
+{"answers": {"mapped": "red", "native": "red", "no_context": "black", "wrong_source": "purple"}, "done": 3, "event": "evaluation", "label": "dev-ridge", "time": 1790382617.757797, "total": 48}
+{"answers": {"mapped": "green", "native": "orange", "no_context": "red", "wrong_source": "green"}, "done": 4, "event": "evaluation", "label": "dev-ridge", "time": 1790382619.291701, "total": 48}
+{"answers": {"mapped": "white", "native": "white", "no_context": "green", "wrong_source": "purple"}, "done": 5, "event": "evaluation", "label": "dev-ridge", "time": 1790382620.8025548, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "green", "wrong_source": "purple"}, "done": 6, "event": "evaluation", "label": "dev-ridge", "time": 1790382622.659588, "total": 48}
+{"answers": {"mapped": "green", "native": "white", "no_context": "Red", "wrong_source": "green"}, "done": 7, "event": "evaluation", "label": "dev-ridge", "time": 1790382624.3782809, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "Yellow", "wrong_source": "black"}, "done": 8, "event": "evaluation", "label": "dev-ridge", "time": 1790382625.936107, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "red", "wrong_source": "white"}, "done": 9, "event": "evaluation", "label": "dev-ridge", "time": 1790382627.484401, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "violet", "wrong_source": "white"}, "done": 10, "event": "evaluation", "label": "dev-ridge", "time": 1790382629.031231, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "green", "wrong_source": "orange"}, "done": 11, "event": "evaluation", "label": "dev-ridge", "time": 1790382630.565599, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "brown", "wrong_source": "purple"}, "done": 12, "event": "evaluation", "label": "dev-ridge", "time": 1790382632.4658911, "total": 48}
+{"answers": {"mapped": "white", "native": "white", "no_context": "green", "wrong_source": "green"}, "done": 13, "event": "evaluation", "label": "dev-ridge", "time": 1790382634.252657, "total": 48}
+{"answers": {"mapped": "red", "native": "red", "no_context": "red", "wrong_source": "red"}, "done": 14, "event": "evaluation", "label": "dev-ridge", "time": 1790382635.688978, "total": 48}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "Red", "wrong_source": "green"}, "done": 15, "event": "evaluation", "label": "dev-ridge", "time": 1790382637.353836, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "orange"}, "done": 16, "event": "evaluation", "label": "dev-ridge", "time": 1790382638.887917, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "black"}, "done": 17, "event": "evaluation", "label": "dev-ridge", "time": 1790382640.4216251, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "Yellow", "wrong_source": "purple"}, "done": 18, "event": "evaluation", "label": "dev-ridge", "time": 1790382641.939562, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "yellow", "wrong_source": "yellow"}, "done": 19, "event": "evaluation", "label": "dev-ridge", "time": 1790382643.459296, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "Yellow", "wrong_source": "black"}, "done": 20, "event": "evaluation", "label": "dev-ridge", "time": 1790382644.999083, "total": 48}
+{"answers": {"mapped": "purple", "native": "red", "no_context": "Red", "wrong_source": "purple"}, "done": 21, "event": "evaluation", "label": "dev-ridge", "time": 1790382646.556043, "total": 48}
+{"answers": {"mapped": "white", "native": "white", "no_context": "brown", "wrong_source": "purple"}, "done": 22, "event": "evaluation", "label": "dev-ridge", "time": 1790382648.056851, "total": 48}
+{"answers": {"mapped": "blue", "native": "green", "no_context": "Red", "wrong_source": "white"}, "done": 23, "event": "evaluation", "label": "dev-ridge", "time": 1790382649.526675, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "yellow"}, "done": 24, "event": "evaluation", "label": "dev-ridge", "time": 1790382651.069715, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "brown", "wrong_source": "blue"}, "done": 25, "event": "evaluation", "label": "dev-ridge", "time": 1790382652.904931, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "brown", "wrong_source": "orange"}, "done": 26, "event": "evaluation", "label": "dev-ridge", "time": 1790382654.40481, "total": 48}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "blue", "wrong_source": "blue"}, "done": 27, "event": "evaluation", "label": "dev-ridge", "time": 1790382656.0053492, "total": 48}
+{"answers": {"mapped": "white", "native": "white", "no_context": "brown", "wrong_source": "purple"}, "done": 28, "event": "evaluation", "label": "dev-ridge", "time": 1790382657.5353138, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "red"}, "done": 29, "event": "evaluation", "label": "dev-ridge", "time": 1790382659.0276961, "total": 48}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "green", "wrong_source": "purple"}, "done": 30, "event": "evaluation", "label": "dev-ridge", "time": 1790382660.547817, "total": 48}
+{"answers": {"mapped": "purple", "native": "green", "no_context": "green", "wrong_source": "black"}, "done": 31, "event": "evaluation", "label": "dev-ridge", "time": 1790382662.0831082, "total": 48}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "green", "wrong_source": "white"}, "done": 32, "event": "evaluation", "label": "dev-ridge", "time": 1790382663.6306, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "brown", "wrong_source": "red"}, "done": 33, "event": "evaluation", "label": "dev-ridge", "time": 1790382665.112521, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "blue", "wrong_source": "blue"}, "done": 34, "event": "evaluation", "label": "dev-ridge", "time": 1790382666.5888798, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "blue", "wrong_source": "blue"}, "done": 35, "event": "evaluation", "label": "dev-ridge", "time": 1790382668.087306, "total": 48}
+{"answers": {"mapped": "red", "native": "red", "no_context": "white", "wrong_source": "blue"}, "done": 36, "event": "evaluation", "label": "dev-ridge", "time": 1790382669.5572228, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "violet", "wrong_source": "yellow"}, "done": 37, "event": "evaluation", "label": "dev-ridge", "time": 1790382671.19238, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "yellow", "wrong_source": "yellow"}, "done": 38, "event": "evaluation", "label": "dev-ridge", "time": 1790382672.679849, "total": 48}
+{"answers": {"mapped": "green", "native": "green", "no_context": "gray", "wrong_source": "yellow"}, "done": 39, "event": "evaluation", "label": "dev-ridge", "time": 1790382674.171304, "total": 48}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "violet", "wrong_source": "green"}, "done": 40, "event": "evaluation", "label": "dev-ridge", "time": 1790382675.7468748, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "red", "wrong_source": "yellow"}, "done": 41, "event": "evaluation", "label": "dev-ridge", "time": 1790382677.323991, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "blue", "wrong_source": "blue"}, "done": 42, "event": "evaluation", "label": "dev-ridge", "time": 1790382678.833554, "total": 48}
+{"answers": {"mapped": "black", "native": "black", "no_context": "brown", "wrong_source": "yellow"}, "done": 43, "event": "evaluation", "label": "dev-ridge", "time": 1790382680.3593311, "total": 48}
+{"answers": {"mapped": "purple", "native": "purple", "no_context": "Red", "wrong_source": "green"}, "done": 44, "event": "evaluation", "label": "dev-ridge", "time": 1790382681.873854, "total": 48}
+{"answers": {"mapped": "orange", "native": "orange", "no_context": "Yellow", "wrong_source": "yellow"}, "done": 45, "event": "evaluation", "label": "dev-ridge", "time": 1790382683.5084538, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "white", "wrong_source": "orange"}, "done": 46, "event": "evaluation", "label": "dev-ridge", "time": 1790382685.0932531, "total": 48}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "green", "wrong_source": "yellow"}, "done": 47, "event": "evaluation", "label": "dev-ridge", "time": 1790382686.625817, "total": 48}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "red", "wrong_source": "red"}, "done": 48, "event": "evaluation", "label": "dev-ridge", "time": 1790382688.1379032, "total": 48}
+{"event": "summary", "label": "dev-ridge", "metrics": {"mapped": {"accuracy": 0.875, "correct": 42, "count": 48, "counterfactual_accuracy": 0.041666666666666664, "median_total_ms": 429.2354164936114, "median_ttft_ms": 358.90889599977527, "termination_rate": 1}, "native": {"accuracy": 0.9791666666666666, "correct": 47, "count": 48, "counterfactual_accuracy": 0, "median_total_ms": 548.6567085026763, "median_ttft_ms": 430.2838959993096, "termination_rate": 1}, "no_context": {"accuracy": 0.10416666666666667, "correct": 5, "count": 48, "counterfactual_accuracy": 0.16666666666666666, "median_total_ms": 213.97047900245525, "median_ttft_ms": 139.71029201638885, "termination_rate": 1}, "wrong_source": {"accuracy": 0.041666666666666664, "correct": 2, "count": 48, "counterfactual_accuracy": 0.8958333333333334, "median_total_ms": 326.6086875082692, "median_ttft_ms": 261.941458506044, "termination_rate": 1}}, "time": 1790382688.143877}
+{"ce": 0.750191330909729, "document_index": 450, "event": "train", "grad_norm": 11.836651802062988, "loss": 0.7531255483627319, "mse": 0.05868417024612427, "queries": 8, "step": 1, "time": 1790382710.9149609}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 651, in <module>
+    emit("frozen_test", cases_sha256=digest(test), checkpoint_sha256=hashlib.sha256(args.checkpoint.read_bytes()).hexdigest())
+^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 622, in main
+    baseline = exp.evaluate(dev, "dev-ridge", ("native", "mapped", "wrong_source", "no_context"))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_prefill.py", line 461, in train
+    ce = F.cross_entropy(out.logits.float().reshape(-1, out.logits.shape[-1]), batch["labels"].flatten())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/torch/nn/functional.py", line 3458, in cross_entropy
+    return torch._C._nn.cross_entropy_loss(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

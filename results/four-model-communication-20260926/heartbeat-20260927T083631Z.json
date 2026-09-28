@@ -1,0 +1,27 @@
+{
+  "checked_unix": 1790498233.371402,
+  "process_verified_active": true,
+  "pid": 56421,
+  "power_assertion_pid": 56422,
+  "run_complete": false,
+  "quality_certified": false,
+  "training_steps": 343,
+  "query_losses_verified": 1064,
+  "mapped_suffix_only_traces_verified": 1064,
+  "distinct_training_facts_seen": 824,
+  "all_sampled_steps_match_frozen_schedule": true,
+  "finite_metrics": true,
+  "completed_evaluation_steps": [
+    0
+  ],
+  "median_step_seconds": 1.4666955830180086,
+  "recent50_median_step_seconds": 1.4061603125010151,
+  "latest_step_seconds": 1.257613375026267,
+  "maximum_observed_driver_after_cleanup": 14944960512,
+  "latest_driver_after_cleanup": 12870696960,
+  "advanced_steps_since_previous_check": 221,
+  "wall_seconds_since_previous_check": 1261.3873009681702,
+  "source_code_hash_unchanged": true,
+  "new_gpu_job_launched": false,
+  "private_source_upload": "still pending; no upload attempted"
+}

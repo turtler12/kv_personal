@@ -1,0 +1,22 @@
+{
+  "comparison": {
+    "count": 8,
+    "correct": 8,
+    "accuracy": 1.0
+  },
+  "lookup": {
+    "count": 8,
+    "correct": 8,
+    "accuracy": 1.0
+  },
+  "prose": {
+    "count": 8,
+    "correct": 7,
+    "accuracy": 0.875
+  },
+  "relation": {
+    "count": 8,
+    "correct": 8,
+    "accuracy": 1.0
+  }
+}

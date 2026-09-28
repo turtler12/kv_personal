@@ -1,0 +1,20 @@
+{
+  "quality_certified": false,
+  "scope": "system-wide counters during longest-relation probe step after completedstep9; no perprocessattribution",
+  "samples": [
+    {
+      "unix": 1790495468.7894678,
+      "swapin_pages": 37368243,
+      "swapout_pages": 45195480,
+      "page_bytes": 16384
+    },
+    {
+      "unix": 1790495471.799531,
+      "swapin_pages": 37368511,
+      "swapout_pages": 45195480,
+      "page_bytes": 16384
+    }
+  ],
+  "delta_swapin_pages": 268,
+  "delta_swapout_pages": 0
+}

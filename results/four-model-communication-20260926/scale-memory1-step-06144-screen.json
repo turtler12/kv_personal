@@ -1,0 +1,64 @@
+{
+  "step": 6144,
+  "quality_certified": false,
+  "mapped_correct": 9,
+  "native_correct": 122,
+  "native_regressions": 114,
+  "mean_nll_delta": 0.5419300876092166,
+  "natural_documents_improved": 255,
+  "conditions": {
+    "native_regressions": false,
+    "natural_mean_nll": true,
+    "natural_documents_improved": true
+  },
+  "joint_development_screen_passed": false,
+  "exact_mapped_response_histogram": {
+    "ivory": 94,
+    "peach": 34
+  },
+  "mapped_forward_calls": 640,
+  "mapped_prefix_tokens_forwarded": 0,
+  "checkpoint_sha256": "a8bd4bf5ee577bb87974c8ede6d4bb59bae48d40376d8d94c437f051581bf165",
+  "rows_sha256": "f9b6be2c54ee218aeb71d111b8ddb12638d700c5e0c80083552d0d16fb2b52ea",
+  "run_complete": true,
+  "summary": {
+    "qualified": false,
+    "scope": "development screen",
+    "categories": {
+      "comparison": {
+        "count": 32,
+        "native_accuracy": 0.8125,
+        "mapped_accuracy": 0.09375,
+        "native_regressions": 24
+      },
+      "lookup": {
+        "count": 32,
+        "native_accuracy": 1.0,
+        "mapped_accuracy": 0.0625,
+        "native_regressions": 30
+      },
+      "prose": {
+        "count": 32,
+        "native_accuracy": 1.0,
+        "mapped_accuracy": 0.09375,
+        "native_regressions": 29
+      },
+      "relation": {
+        "count": 32,
+        "native_accuracy": 1.0,
+        "mapped_accuracy": 0.03125,
+        "native_regressions": 31
+      }
+    },
+    "mapped_correct": 9,
+    "native_correct": 122,
+    "native_regressions": 114,
+    "natural_documents": 256,
+    "mean_nll_delta": 0.5419300876092166
+  },
+  "thresholds": {
+    "native_regressions_maximum": 55,
+    "mean_nll_delta_maximum": 0.8801303745945915,
+    "natural_documents_improved_minimum": 192
+  }
+}

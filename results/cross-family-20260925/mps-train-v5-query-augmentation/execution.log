@@ -1,0 +1,155 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:02<00:05,  2.67s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:07<00:03,  3.85s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:07<00:00,  2.18s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:07<00:00,  2.51s/it]
+{"event": "checkpoint_loaded", "path": "results/cross-family-20260925/mps-train-v4-fp32/best.pt", "step": 50}
+{"answers": {"mapped": "yellow", "native": "yellow", "no_context": "green", "wrong_source": "blue"}, "done": 1, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "black", "native": "black", "no_context": "violet", "wrong_source": "blue"}, "done": 2, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "green", "native": "green", "no_context": "green", "wrong_source": "purple"}, "done": 3, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "white", "native": "white", "no_context": "green", "wrong_source": "purple"}, "done": 4, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "orange", "native": "purple", "no_context": "Yellow", "wrong_source": "green"}, "done": 5, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "red", "native": "purple", "no_context": "Red", "wrong_source": "white"}, "done": 6, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "black", "native": "black", "no_context": "green", "wrong_source": "white"}, "done": 7, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "red", "native": "red", "no_context": "white", "wrong_source": "black"}, "done": 8, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "Yellow", "wrong_source": "white"}, "done": 9, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "white", "native": "purple", "no_context": "brown", "wrong_source": "white"}, "done": 10, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "blue", "native": "blue", "no_context": "brown", "wrong_source": "red"}, "done": 11, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"answers": {"mapped": "red", "native": "red", "no_context": "brown", "wrong_source": "orange"}, "done": 12, "event": "evaluation", "label": "dev-ridge", "total": 12}
+{"event": "summary", "label": "dev-ridge", "metrics": {"mapped": {"accuracy": 0.75, "correct": 9, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 417.9171665018657, "median_ttft_ms": 349.13297899765894, "termination_rate": 1}, "native": {"accuracy": 1, "correct": 12, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 567.5117704959121, "median_ttft_ms": 461.1476459976984, "termination_rate": 1}, "no_context": {"accuracy": 0.08333333333333333, "correct": 1, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 264.7079790040152, "median_ttft_ms": 157.70581251126714, "termination_rate": 1}, "wrong_source": {"accuracy": 0, "correct": 0, "count": 12, "counterfactual_accuracy": 0.8333333333333334, "median_total_ms": 353.42720901826397, "median_ttft_ms": 279.60025052016135, "termination_rate": 1}}}
+{"ce": 0.0007639081450179219, "event": "train", "grad_norm": 0.09901025146245956, "loss": 0.0031619779765605927, "mse": 0.04796139895915985, "step": 1}
+{"ce": 3.8146827137097716e-06, "event": "train", "grad_norm": 0.012594212777912617, "loss": 0.0023147407919168472, "mse": 0.046218521893024445, "step": 10}
+{"ce": 0.0009822066640481353, "event": "train", "grad_norm": 4381.673828125, "loss": 0.0033992896787822247, "mse": 0.04834165796637535, "step": 20}
+{"ce": 0.027546092867851257, "event": "train", "grad_norm": 20.620811462402344, "loss": 0.02966228686273098, "mse": 0.04232389107346535, "step": 30}
+{"ce": 0.00036679228651337326, "event": "train", "grad_norm": 0.037319354712963104, "loss": 0.0028496787417680025, "mse": 0.049657728523015976, "step": 40}
+{"ce": 0.01186789944767952, "event": "train", "grad_norm": 2715.468994140625, "loss": 0.014201105572283268, "mse": 0.04666411876678467, "step": 50}
+{"ce": 0.00030991045059636235, "event": "train", "grad_norm": 0.0285751074552536, "loss": 0.0029190927743911743, "mse": 0.05218364670872688, "step": 60}
+{"ce": 0.04296084865927696, "event": "train", "grad_norm": 5.984253406524658, "loss": 0.04542884975671768, "mse": 0.04936005920171738, "step": 70}
+{"ce": 1.2993684322282206e-05, "event": "train", "grad_norm": 3740.797607421875, "loss": 0.002373763360083103, "mse": 0.04721539467573166, "step": 80}
+{"ce": 5.936277375440113e-05, "event": "train", "grad_norm": 0.00557346548885107, "loss": 0.002265864284709096, "mse": 0.044130031019449234, "step": 90}
+{"ce": 0.0008180519798770547, "event": "train", "grad_norm": 0.07549729943275452, "loss": 0.0031350241042673588, "mse": 0.04633944109082222, "step": 100}
+{"answers": {"mapped": "yellow"}, "done": 1, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "black"}, "done": 2, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "green"}, "done": 3, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "white"}, "done": 4, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "orange"}, "done": 5, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "white"}, "done": 6, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "black"}, "done": 7, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "red"}, "done": 8, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 9, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "white"}, "done": 10, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 11, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"answers": {"mapped": "red"}, "done": 12, "event": "evaluation", "label": "dev-step-00100", "total": 12}
+{"event": "summary", "label": "dev-step-00100", "metrics": {"mapped": {"accuracy": 0.75, "correct": 9, "count": 12, "counterfactual_accuracy": 0.08333333333333333, "median_total_ms": 305.52150000585243, "median_ttft_ms": 235.88691650365945, "termination_rate": 1}}}
+{"ce": 7.682498107897118e-05, "event": "train", "grad_norm": 2328.105712890625, "loss": 0.002632693387567997, "mse": 0.051117368042469025, "step": 110}
+{"ce": 0.0049249520525336266, "event": "train", "grad_norm": 0.4334072768688202, "loss": 0.007713711820542812, "mse": 0.055775199085474014, "step": 120}
+{"ce": 4.035076926811598e-05, "event": "train", "grad_norm": 0.008182253688573837, "loss": 0.0027057044208049774, "mse": 0.05330707132816315, "step": 130}
+{"ce": 1.6450616385554895e-05, "event": "train", "grad_norm": 0.005359566304832697, "loss": 0.0023983544670045376, "mse": 0.04763807728886604, "step": 140}
+{"ce": 0.003906742669641972, "event": "train", "grad_norm": 5447.22607421875, "loss": 0.006332011893391609, "mse": 0.048505377024412155, "step": 150}
+{"ce": 0.000773961131926626, "event": "train", "grad_norm": 1930.5364990234375, "loss": 0.003301612101495266, "mse": 0.05055301636457443, "step": 160}
+{"ce": 0.08720499277114868, "event": "train", "grad_norm": 6.547664642333984, "loss": 0.08973851054906845, "mse": 0.0506703145802021, "step": 170}
+{"ce": 0.0039426530711352825, "event": "train", "grad_norm": 7036.85009765625, "loss": 0.00655665248632431, "mse": 0.052279993891716, "step": 180}
+{"ce": 3.057300567626953, "event": "train", "grad_norm": 6822.53173828125, "loss": 3.0601096153259277, "mse": 0.05617966502904892, "step": 190}
+{"ce": 1.0931650400161743, "event": "train", "grad_norm": 104.15644073486328, "loss": 1.0957306623458862, "mse": 0.05131355673074722, "step": 200}
+{"answers": {"mapped": "yellow"}, "done": 1, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "black"}, "done": 2, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 3, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "white"}, "done": 4, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 5, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 6, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "black"}, "done": 7, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "red"}, "done": 8, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 9, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 10, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 11, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"answers": {"mapped": "red"}, "done": 12, "event": "evaluation", "label": "dev-step-00200", "total": 12}
+{"event": "summary", "label": "dev-step-00200", "metrics": {"mapped": {"accuracy": 0.9166666666666666, "correct": 11, "count": 12, "counterfactual_accuracy": 0.08333333333333333, "median_total_ms": 394.95891649858095, "median_ttft_ms": 303.75322948384564, "termination_rate": 1}}}
+{"ce": 6.276989459991455, "event": "train", "grad_norm": 89.51042175292969, "loss": 6.279662132263184, "mse": 0.05344943702220917, "step": 210}
+{"ce": 0.02264276146888733, "event": "train", "grad_norm": 4.5456695556640625, "loss": 0.02564447559416294, "mse": 0.06003427132964134, "step": 220}
+{"ce": 0.000514108338393271, "event": "train", "grad_norm": 0.028515763580799103, "loss": 0.0032045734114944935, "mse": 0.05380930379033089, "step": 230}
+{"ce": 0.0019044325454160571, "event": "train", "grad_norm": 4923.50927734375, "loss": 0.004489405546337366, "mse": 0.05169946327805519, "step": 240}
+{"ce": 0.024729391559958458, "event": "train", "grad_norm": 1.5786895751953125, "loss": 0.02768564783036709, "mse": 0.05912511795759201, "step": 250}
+{"ce": 4.387740135192871, "event": "train", "grad_norm": 336.110595703125, "loss": 4.390739440917969, "mse": 0.059987060725688934, "step": 260}
+{"ce": 0.0001818848541006446, "event": "train", "grad_norm": 0.014227259904146194, "loss": 0.0030657676979899406, "mse": 0.057677656412124634, "step": 270}
+{"ce": 0.004006244242191315, "event": "train", "grad_norm": 0.247853085398674, "loss": 0.006676017306745052, "mse": 0.05339546129107475, "step": 280}
+{"ce": 0.0005090580089017749, "event": "train", "grad_norm": 0.046111468225717545, "loss": 0.003654829226434231, "mse": 0.06291542202234268, "step": 290}
+{"ce": 4.35104375355877e-05, "event": "train", "grad_norm": 0.0020467133726924658, "loss": 0.002865626709535718, "mse": 0.056442324072122574, "step": 300}
+{"answers": {"mapped": "yellow"}, "done": 1, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "black"}, "done": 2, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 3, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "white"}, "done": 4, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "orange"}, "done": 5, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 6, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "black"}, "done": 7, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "red"}, "done": 8, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 9, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 10, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 11, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"answers": {"mapped": "red"}, "done": 12, "event": "evaluation", "label": "dev-step-00300", "total": 12}
+{"event": "summary", "label": "dev-step-00300", "metrics": {"mapped": {"accuracy": 0.8333333333333334, "correct": 10, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 452.41862499096896, "median_ttft_ms": 345.4825204971712, "termination_rate": 1}}}
+{"ce": 0.056373678147792816, "event": "train", "grad_norm": 4065.061279296875, "loss": 0.059205397963523865, "mse": 0.056634388864040375, "step": 310}
+{"ce": 0.0007003787322901189, "event": "train", "grad_norm": 0.036994438618421555, "loss": 0.0036557468120008707, "mse": 0.05910735949873924, "step": 320}
+{"ce": 0.0006450436194427311, "event": "train", "grad_norm": 0.051030755043029785, "loss": 0.003684520721435547, "mse": 0.06078954041004181, "step": 330}
+{"ce": 0.010108374059200287, "event": "train", "grad_norm": 3199.234619140625, "loss": 0.01314825564622879, "mse": 0.060797639191150665, "step": 340}
+{"ce": 0.4172655940055847, "event": "train", "grad_norm": 166.07159423828125, "loss": 0.4204733371734619, "mse": 0.06415504217147827, "step": 350}
+{"ce": 0.01090133748948574, "event": "train", "grad_norm": 4.5152506828308105, "loss": 0.013728988356888294, "mse": 0.056553009897470474, "step": 360}
+{"ce": 0.01988346129655838, "event": "train", "grad_norm": 1.1406326293945312, "loss": 0.022827478125691414, "mse": 0.05888034403324127, "step": 370}
+{"ce": 0.006016454193741083, "event": "train", "grad_norm": 0.3363015651702881, "loss": 0.008776664733886719, "mse": 0.05520422011613846, "step": 380}
+{"ce": 0.0025333105586469173, "event": "train", "grad_norm": 0.13566097617149353, "loss": 0.005436426028609276, "mse": 0.05806231498718262, "step": 390}
+{"ce": 0.0016552112065255642, "event": "train", "grad_norm": 0.09190600365400314, "loss": 0.00435180589556694, "mse": 0.05393189564347267, "step": 400}
+{"answers": {"mapped": "yellow"}, "done": 1, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "black"}, "done": 2, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "green"}, "done": 3, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "white"}, "done": 4, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "orange"}, "done": 5, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "red"}, "done": 6, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "black"}, "done": 7, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "black"}, "done": 8, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 9, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 10, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 11, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"answers": {"mapped": "red"}, "done": 12, "event": "evaluation", "label": "dev-step-00400", "total": 12}
+{"event": "summary", "label": "dev-step-00400", "metrics": {"mapped": {"accuracy": 0.75, "correct": 9, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 417.1853120060405, "median_ttft_ms": 308.73445799807087, "termination_rate": 1}}}
+{"ce": 0.017058495432138443, "event": "train", "grad_norm": 0.9408487677574158, "loss": 0.020529497414827347, "mse": 0.06942004710435867, "step": 410}
+{"ce": 0.006728941574692726, "event": "train", "grad_norm": 0.37105023860931396, "loss": 0.009736720472574234, "mse": 0.06015557423233986, "step": 420}
+{"ce": 0.0010530054569244385, "event": "train", "grad_norm": 1522.4527587890625, "loss": 0.004105964209884405, "mse": 0.061059173196554184, "step": 430}
+{"ce": 0.004852245096117258, "event": "train", "grad_norm": 1350.86669921875, "loss": 0.0077806320041418076, "mse": 0.05856773257255554, "step": 440}
+{"ce": 0.00046023892355151474, "event": "train", "grad_norm": 4516.97021484375, "loss": 0.0035094839986413717, "mse": 0.06098490208387375, "step": 450}
+{"ce": 0.011951803229749203, "event": "train", "grad_norm": 4847.80224609375, "loss": 0.015187850221991539, "mse": 0.06472092866897583, "step": 460}
+{"ce": 0.9014222621917725, "event": "train", "grad_norm": 23.421464920043945, "loss": 0.9047341346740723, "mse": 0.0662369504570961, "step": 470}
+{"ce": 0.002006752183660865, "event": "train", "grad_norm": 1579.0860595703125, "loss": 0.00506723765283823, "mse": 0.06120970472693443, "step": 480}
+{"ce": 0.04658500477671623, "event": "train", "grad_norm": 981.0206298828125, "loss": 0.049724288284778595, "mse": 0.06278566271066666, "step": 490}
+{"ce": 0.0005103108705952764, "event": "train", "grad_norm": 0.042860619723796844, "loss": 0.003380799200385809, "mse": 0.05740976706147194, "step": 500}
+{"answers": {"mapped": "yellow"}, "done": 1, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "black"}, "done": 2, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 3, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "white"}, "done": 4, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 5, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 6, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "black"}, "done": 7, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "red"}, "done": 8, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 9, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 10, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 11, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"answers": {"mapped": "red"}, "done": 12, "event": "evaluation", "label": "dev-step-00500", "total": 12}
+{"event": "summary", "label": "dev-step-00500", "metrics": {"mapped": {"accuracy": 0.9166666666666666, "correct": 11, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 442.43375000951346, "median_ttft_ms": 346.93814600177575, "termination_rate": 1}}}
+{"ce": 0.0007138082291930914, "event": "train", "grad_norm": 0.08453744649887085, "loss": 0.003938779234886169, "mse": 0.06449942290782928, "step": 510}
+{"ce": 0.981285572052002, "event": "train", "grad_norm": 23.24538230895996, "loss": 0.9841312766075134, "mse": 0.05691366270184517, "step": 520}
+{"ce": 2.744826316833496, "event": "train", "grad_norm": 27.091978073120117, "loss": 2.7483222484588623, "mse": 0.06991831958293915, "step": 530}
+{"ce": 0.0012378002284094691, "event": "train", "grad_norm": 0.04957245662808418, "loss": 0.004560910630971193, "mse": 0.0664622038602829, "step": 540}
+{"ce": 0.0007019155309535563, "event": "train", "grad_norm": 1472.9703369140625, "loss": 0.0037578276824206114, "mse": 0.061118241399526596, "step": 550}
+{"ce": 0.004924315493553877, "event": "train", "grad_norm": 1054.360595703125, "loss": 0.008093691430985928, "mse": 0.06338752061128616, "step": 560}
+{"ce": 0.14443935453891754, "event": "train", "grad_norm": 1100.137939453125, "loss": 0.14755477011203766, "mse": 0.062308184802532196, "step": 570}
+{"ce": 0.03344929590821266, "event": "train", "grad_norm": 1.600199818611145, "loss": 0.036707133054733276, "mse": 0.06515674293041229, "step": 580}
+{"ce": 0.027395399287343025, "event": "train", "grad_norm": 1.3857463598251343, "loss": 0.030701685696840286, "mse": 0.06612574309110641, "step": 590}
+{"ce": 0.09593240916728973, "event": "train", "grad_norm": 4.535619735717773, "loss": 0.09905993938446045, "mse": 0.06255059689283371, "step": 600}
+{"answers": {"mapped": "yellow"}, "done": 1, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "black"}, "done": 2, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "green"}, "done": 3, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "white"}, "done": 4, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "orange"}, "done": 5, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 6, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "black"}, "done": 7, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "black"}, "done": 8, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 9, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "purple"}, "done": 10, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "blue"}, "done": 11, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"answers": {"mapped": "red"}, "done": 12, "event": "evaluation", "label": "dev-step-00600", "total": 12}
+{"event": "summary", "label": "dev-step-00600", "metrics": {"mapped": {"accuracy": 0.8333333333333334, "correct": 10, "count": 12, "counterfactual_accuracy": 0, "median_total_ms": 480.2747499925317, "median_ttft_ms": 352.44652099208906, "termination_rate": 1}}}

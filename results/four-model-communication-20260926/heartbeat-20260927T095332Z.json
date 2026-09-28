@@ -1,0 +1,129 @@
+{
+  "heartbeat_time": "2026-09-27T09:53:32.426Z",
+  "checked_unix": 1790502867.4550788,
+  "process_verified_active": true,
+  "pid": 68550,
+  "power_assertion_pid": 68551,
+  "run_complete": false,
+  "quality_certified": false,
+  "training_steps": 126,
+  "query_losses_verified": 406,
+  "mapped_suffix_only_traces_verified": 406,
+  "distinct_training_facts_seen": 320,
+  "all_sampled_steps_match_frozen_schedule": true,
+  "finite_metrics": true,
+  "completed_evaluation_steps": [
+    0
+  ],
+  "initial_development": {
+    "step": 0,
+    "quality_certified": false,
+    "mapped_correct": 11,
+    "native_correct": 122,
+    "native_regressions": 111,
+    "mean_nll_delta": 1.2573387736920267,
+    "natural_documents_improved": 0,
+    "conditions": {
+      "native_regressions": false,
+      "natural_mean_nll": false,
+      "natural_documents_improved": false
+    },
+    "joint_development_screen_passed": false,
+    "exact_mapped_response_histogram": {
+      "lilac": 8,
+      "olive": 120
+    },
+    "mapped_forward_calls": 648,
+    "mapped_prefix_tokens_forwarded": 0,
+    "checkpoint_sha256": "e16dc8972b971d1a72b62c1f9c6d6ee6e5c007eb821d2f3c9c4a46cce91cc2c4",
+    "rows_sha256": "14ac33a3fa3b53e2ebfb8216dc5af466536c6d03e2be2a925152935158d21fec"
+  },
+  "promotion_thresholds": {
+    "native_regressions_maximum": 55,
+    "mean_nll_delta_maximum": 0.8801371415844187,
+    "natural_documents_improved_minimum": 192
+  },
+  "comparison_with_failed_attempt_baseline": {
+    "exact_correctness_count_unchanged": true,
+    "mean_nll_delta_difference": 1.5205703675746918e-05,
+    "bit_identical_claim": false
+  },
+  "median_step_seconds": 1.511061041499488,
+  "recent50_median_step_seconds": 1.394977478979854,
+  "latest_step_seconds": 1.3462428749771789,
+  "maximum_observed_driver_after_cleanup": 15046918144,
+  "latest_driver_after_cleanup": 12892733440,
+  "source_code_hash_unchanged": true,
+  "training_log_observed_prefix_bytes": 468274,
+  "training_log_observed_prefix_sha256": "d2b252043832e87ea983bb9185607e4e2ea7ed7d8aa135cca136db5277f135e1",
+  "new_gpu_job_launched": false,
+  "private_source_upload": "still pending; no upload attempted",
+  "system_memory_window": {
+    "samples": [
+      {
+        "unix": 1790502881.946321,
+        "page_bytes": 16384,
+        "counters": {
+          "Pages free": 170924,
+          "Pages active": 278982,
+          "Pages inactive": 273951,
+          "Pages speculative": 3634,
+          "Pages throttled": 0,
+          "Pages wired down": 1022367,
+          "Pages purgeable": 4573,
+          "\"Translation faults\"": 2692097363,
+          "Pages copy-on-write": 168254459,
+          "Pages zero filled": 2431013720,
+          "Pages reactivated": 148327756,
+          "Pages purged": 114494666,
+          "File-backed pages": 139393,
+          "Anonymous pages": 417174,
+          "Pages stored in compressor": 2060173,
+          "Pages occupied by compressor": 291985,
+          "Decompressions": 621960812,
+          "Compressions": 713034806,
+          "Pageins": 150354174,
+          "Pageouts": 430327,
+          "Swapins": 40008014,
+          "Swapouts": 48712940
+        },
+        "swapusage": "vm.swapusage: total = 14336.00M  used = 12972.62M  free = 1363.38M  (encrypted)"
+      },
+      {
+        "unix": 1790502884.961366,
+        "page_bytes": 16384,
+        "counters": {
+          "Pages free": 146005,
+          "Pages active": 292064,
+          "Pages inactive": 281715,
+          "Pages speculative": 8805,
+          "Pages throttled": 0,
+          "Pages wired down": 1025071,
+          "Pages purgeable": 4243,
+          "\"Translation faults\"": 2692176328,
+          "Pages copy-on-write": 168256104,
+          "Pages zero filled": 2431065090,
+          "Pages reactivated": 148327788,
+          "Pages purged": 114494668,
+          "File-backed pages": 147223,
+          "Anonymous pages": 435361,
+          "Pages stored in compressor": 2047333,
+          "Pages occupied by compressor": 288124,
+          "Decompressions": 621972646,
+          "Compressions": 713034806,
+          "Pageins": 150359543,
+          "Pageouts": 430327,
+          "Swapins": 40008624,
+          "Swapouts": 48712940
+        },
+        "swapusage": "vm.swapusage: total = 14336.00M  used = 12964.62M  free = 1371.38M  (encrypted)"
+      }
+    ],
+    "seconds": 3.015044927597046,
+    "delta_bytes": {
+      "Swapins": 9994240,
+      "Swapouts": 0
+    },
+    "scope": "system-wide three-second window; not proof of swap-free execution"
+  }
+}

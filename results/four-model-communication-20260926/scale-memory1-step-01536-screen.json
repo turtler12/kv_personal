@@ -1,0 +1,57 @@
+{
+  "quality_certified": false,
+  "run_complete": false,
+  "scope": "scheduled development checkpoint; not final qualification",
+  "step": 1536,
+  "summary": {
+    "qualified": false,
+    "scope": "development screen",
+    "categories": {
+      "comparison": {
+        "count": 32,
+        "native_accuracy": 0.8125,
+        "mapped_accuracy": 0.09375,
+        "native_regressions": 25
+      },
+      "lookup": {
+        "count": 32,
+        "native_accuracy": 1.0,
+        "mapped_accuracy": 0.1875,
+        "native_regressions": 26
+      },
+      "prose": {
+        "count": 32,
+        "native_accuracy": 1.0,
+        "mapped_accuracy": 0.1875,
+        "native_regressions": 26
+      },
+      "relation": {
+        "count": 32,
+        "native_accuracy": 1.0,
+        "mapped_accuracy": 0.1875,
+        "native_regressions": 26
+      }
+    },
+    "mapped_correct": 21,
+    "native_correct": 122,
+    "native_regressions": 103,
+    "natural_documents": 256,
+    "mean_nll_delta": 0.5794567924458534
+  },
+  "natural_documents_improved": 250,
+  "thresholds": {
+    "native_regressions_maximum": 55,
+    "mean_nll_delta_maximum": 0.8801303745945915,
+    "natural_documents_improved_minimum": 192
+  },
+  "conditions": {
+    "native_regressions": false,
+    "natural_mean_nll": true,
+    "natural_documents_improved": true
+  },
+  "joint_development_screen_passed": false,
+  "mapped_forward_calls": 547,
+  "mapped_prefix_tokens_forwarded": 0,
+  "checkpoint_sha256": "5444012b28353bb4917ae6278d92a7e34e38b934e0deffd3f4c041adb03063e7",
+  "decision": "continue original6144-step schedule; exact-answer retention still fails promotion"
+}

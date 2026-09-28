@@ -1,0 +1,52 @@
+{
+  "schema": "four-model-mesh/v1",
+  "models": {
+    "qwen3": {
+      "repo": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "model_type": "qwen3",
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "phi3": {
+      "repo": "microsoft/Phi-3.5-mini-instruct",
+      "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "model_type": "phi3",
+      "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77"
+    },
+    "stablelm": {
+      "repo": "stabilityai/stablelm-2-zephyr-1_6b",
+      "revision": "2f275b1127d59fc31e4f7c7426d528768ada9ea4",
+      "identity": "stabilityai/stablelm-2-zephyr-1_6b@2f275b1127d59fc31e4f7c7426d528768ada9ea4",
+      "model_type": "stablelm",
+      "path": "/private/tmp/four-model-communication-models/models--stabilityai--stablelm-2-zephyr-1_6b/snapshots/2f275b1127d59fc31e4f7c7426d528768ada9ea4"
+    },
+    "smollm2": {
+      "repo": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "revision": "dca3ad54e78d1962f5c3d90034999e1295c7b3fa",
+      "identity": "HuggingFaceTB/SmolLM2-1.7B-Instruct@dca3ad54e78d1962f5c3d90034999e1295c7b3fa",
+      "model_type": "llama",
+      "path": "/private/tmp/four-model-communication-models/models--HuggingFaceTB--SmolLM2-1.7B-Instruct/snapshots/dca3ad54e78d1962f5c3d90034999e1295c7b3fa"
+    }
+  },
+  "dtype": "float16",
+  "attention": "eager",
+  "device": "mps",
+  "maximum_prefix_tokens": 1536,
+  "maximum_total_tokens": 2048,
+  "maximum_hops": 2,
+  "rank": 256,
+  "residual_rank": 64,
+  "seed": 20260926,
+  "train_per_category": 256,
+  "dev_per_category": 64,
+  "records": [
+    8,
+    16,
+    32
+  ],
+  "native_floor": 0.9,
+  "final_per_category": 2048,
+  "frozen_plan": ".omx/plans/four-model-communication-20260926.md"
+}

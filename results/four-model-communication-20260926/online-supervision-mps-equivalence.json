@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "quality_certified": false,
+  "scope": "two real Phi3 fp16 development fixtures",
+  "rows": [
+    {
+      "case_id": "mesh-relation-8-172de94b91face2b7c7efe3c",
+      "category": "relation",
+      "prefix_tokens": 338,
+      "scored_labels": 3,
+      "teacher_forward_calls": 1,
+      "teacher_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 96326,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 376,
+          "input_ids_sha256": "4da4200d15219d5eafaa0b38b2c15577ff549cfb8fa79cd13ad0ab94039cd096",
+          "cache_present": false,
+          "cache_seq_length": 0,
+          "prefix_tokens_forwarded": 338,
+          "used_native_prefix": true,
+          "generated_native_prefix": true,
+          "purpose": "training_supervision"
+        }
+      ],
+      "content_max_abs_diff": 0.0,
+      "content_relative_rmse": 0.0,
+      "teacher_max_abs_diff": 0.0,
+      "teacher_mean_abs_diff": 0.0
+    },
+    {
+      "case_id": "wikitext-train-82d1709a0b7c1caa1173e366",
+      "category": "natural",
+      "prefix_tokens": 263,
+      "scored_labels": 64,
+      "teacher_forward_calls": 1,
+      "teacher_trace": [
+        {
+          "model_id": "phi3",
+          "process_id": 96326,
+          "model_artifacts_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "input_tokens": 327,
+          "input_ids_sha256": "5d4e881647d43ffe903e7d7e43bd8f3d8eb1d7061c00a96fd6cb997d1b6c2d05",
+          "cache_present": false,
+          "cache_seq_length": 0,
+          "prefix_tokens_forwarded": 263,
+          "used_native_prefix": true,
+          "generated_native_prefix": true,
+          "purpose": "training_supervision"
+        }
+      ],
+      "content_max_abs_diff": 0.0,
+      "content_relative_rmse": 0.0,
+      "teacher_max_abs_diff": 0.0,
+      "teacher_mean_abs_diff": 0.0
+    }
+  ]
+}

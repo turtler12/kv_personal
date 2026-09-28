@@ -1,0 +1,81 @@
+{
+  "schema": "mesh-functional-span-config/v1",
+  "oracle_target_prefill_used": true,
+  "quality_certified": false,
+  "checkpoint_promotion_allowed": false,
+  "execution_probe": true,
+  "steps": 4,
+  "fit_cases": 2,
+  "fit_case_ids": [
+    "mesh-comparison-8-01a973a3da9b28d6f89ee3d7",
+    "mesh-relation-8-3f1ef33db24a63c281803856"
+  ],
+  "total_updates": 16,
+  "optimizer": {
+    "name": "Adam",
+    "lr": 0.01,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "weight_decay": 0.0,
+    "clip_norm": 1.0
+  },
+  "arms": [
+    "mapped",
+    "oracle_functional_span",
+    "oracle_functional_full_cache",
+    "oracle_native_cache"
+  ],
+  "fit_arms": [
+    "oracle_functional_span",
+    "oracle_functional_full_cache"
+  ],
+  "device": "mps",
+  "dtype": "float16",
+  "attention": "eager",
+  "memory_fraction": 0.75,
+  "checkpoint_sha256": "787a01042c7127ef6052cc62dc65051eee9827d727c134fb62c47dd74367befe",
+  "calibration_manifest_sha256": "6438e7ade023443b771f5da44dd381498f4ec8684e789c3933adcde76b349759",
+  "run_script_sha256": "f81eb5b9e55357ec944c88fdbeaff19cdd89b716c09baa1b3ac48eb7794f855d",
+  "parameterization_sha256": "8f1a7b09707f85f53a30212415a8ade50381f15c17badeec1dc0f4690a0d562a",
+  "prepare_script_sha256": "a1c6950ff335df9503388f17ae55dd8351acbfc87b7aa3ff6adf38b1e5194915",
+  "base_script_sha256": "59b6669d6a6d84f2ffc3b3b1079c2af9485b737c60476eb98726108febc9cb6b",
+  "projection_script_sha256": "945f3441ddab684d29eb1e4f60cb41028552f1f54acc77a727a659f779c15fb7",
+  "basis_report_sha256": "f00c490b0e1affc30ed3ab5784d0bbc4393bd84b80c53119b317eca0d6f157e3",
+  "basis_summary_sha256": "f77805dff13197c00a5d7f94c2fa068fd59ae82ee273233cd022cb2afab424c7",
+  "launcher_sha256": "a2329631176329ed2bfaaf4db4c56bc2a867a1e651acc0192fdbe6658932bef6",
+  "capture_bindings": {
+    "source_capture": {
+      "root": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-capture-qwen3-dev-v1",
+      "index_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-capture-qwen3-dev-v1/index.json",
+      "index_sha256": "1c48b8da0069d8d2ac02a71d5dd7c9771aa8b09001042854030633241d74fb81",
+      "config_sha256": "dfc83d893d2939f65a9f05dc265902d4412e96948db6db1b1402ab13849cf7b8",
+      "done_sha256": "baef58742e53f877c3c4be2573d612eedac2fc1142caa17c076b1f436cbcc312"
+    },
+    "target_capture": {
+      "root": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-capture-phi3-dev-v1",
+      "index_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-capture-phi3-dev-v1/index.json",
+      "index_sha256": "25bdbde8a70af876296c63a7c31508c80b4613c9913813e6b151418276a0bf61",
+      "config_sha256": "bed3104c11e3e71c96aa8f11ed05514b6f5fc1c986ac649c527c5b2835a6fa6b",
+      "done_sha256": "85d5ca234cef98468079fa8ea7732a223e5670d155afdac101f44e7e22911189"
+    }
+  },
+  "selection_binding": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/layer-oracle-diagnostic/selection.json",
+    "file_sha256": "ea60e3c69ff5e99b0353c8f4f5e577e07393ed098becbcca0dcffec35f7a5b93",
+    "selection_sha256": "66616d29b7cc8720ac762f0bf46bb20d27fcaae291ec0580199bc284c391eb71"
+  },
+  "source_file_bindings": {
+    "dev_exact": {
+      "path": "results/four-model-communication-20260926/data-v1/dev-exact.json",
+      "sha256": "f9533824cc06baff29143deb71ba13490a3820d5b3161f0f261b4c9e9afbc530"
+    },
+    "dev_natural": {
+      "path": "results/four-model-communication-20260926/data-v1/dev-natural.json",
+      "sha256": "517d1825da4888d556cf5a3ebeda14562718e5029df3c1d03c3dd1b065949562"
+    }
+  },
+  "hypothesis_sha256": "ce4638bf644cbea5682f52de4feb1512b67ea202f812fb7f1ca89c862de16b29",
+  "config_sha256": "ad25f2b6e2519cc9202d311f589d3281e531cf0af3d1ca21faf4abab5ec998ed"
+}

@@ -1,0 +1,109 @@
+{
+  "heartbeat_time": "2026-09-27T10:36:02.501Z",
+  "checked_unix": 1790505403.159499,
+  "process_verified_active": true,
+  "power_assertion_verified_active": true,
+  "pid": 68550,
+  "power_assertion_pid": 68551,
+  "run_complete": false,
+  "quality_certified": false,
+  "training_steps": 576,
+  "query_losses_verified": 1731,
+  "mapped_suffix_only_traces_verified": 1731,
+  "distinct_training_facts_seen": 1320,
+  "all_sampled_steps_match_frozen_schedule": true,
+  "finite_metrics": true,
+  "completed_evaluation_steps": [
+    0
+  ],
+  "median_step_seconds": 1.485915062512504,
+  "recent50_median_step_seconds": 1.5396565624978393,
+  "latest_step_seconds": 1.3423251250060275,
+  "maximum_observed_driver_after_cleanup": 15046918144,
+  "latest_driver_after_cleanup": 11820154880,
+  "advanced_steps_since_previous_check": 237,
+  "wall_seconds_since_previous_check": 1261.610650062561,
+  "source_code_hash_unchanged": true,
+  "training_log_observed_prefix_bytes": 2046806,
+  "training_log_observed_prefix_sha256": "1ad529aa0415d4a8973a5e4689016dde716ca9d201b36733d64d8c3fc934afe9",
+  "previous_failure_point_passed": {
+    "step": 500,
+    "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+    "query_objectives": 8,
+    "step_seconds": 46.94637816702016,
+    "maximum_observed_query_driver_bytes": 19291783168,
+    "driver_bytes_after_cleanup": 12899663872,
+    "quality_certified": false,
+    "interpretation": "Previous failing workload completed within full training, confirming the repair handles this point. This does not prove all future workloads or model quality."
+  },
+  "new_gpu_job_launched": false,
+  "private_source_upload": "still pending; no upload attempted",
+  "system_memory_window": {
+    "samples": [
+      {
+        "unix": 1790505413.532021,
+        "page_bytes": 16384,
+        "counters": {
+          "Pages free": 14091,
+          "Pages active": 890332,
+          "Pages inactive": 291159,
+          "Pages speculative": 1516,
+          "Pages throttled": 0,
+          "Pages wired down": 407148,
+          "Pages purgeable": 5791,
+          "\"Translation faults\"": 2741907776,
+          "Pages copy-on-write": 169495844,
+          "Pages zero filled": 2507686019,
+          "Pages reactivated": 158614854,
+          "Pages purged": 127697389,
+          "File-backed pages": 138986,
+          "Anonymous pages": 1044021,
+          "Pages stored in compressor": 2262479,
+          "Pages occupied by compressor": 437582,
+          "Decompressions": 664640021,
+          "Compressions": 761161350,
+          "Pageins": 152803020,
+          "Pageouts": 452209,
+          "Swapins": 41526229,
+          "Swapouts": 50419350
+        },
+        "swapusage": "vm.swapusage: total = 14336.00M  used = 13494.94M  free = 841.06M  (encrypted)"
+      },
+      {
+        "unix": 1790505416.5460532,
+        "page_bytes": 16384,
+        "counters": {
+          "Pages free": 6850,
+          "Pages active": 279715,
+          "Pages inactive": 266303,
+          "Pages speculative": 12207,
+          "Pages throttled": 0,
+          "Pages wired down": 1072434,
+          "Pages purgeable": 137,
+          "\"Translation faults\"": 2742030103,
+          "Pages copy-on-write": 169504910,
+          "Pages zero filled": 2507734436,
+          "Pages reactivated": 158617691,
+          "Pages purged": 127703877,
+          "File-backed pages": 156391,
+          "Anonymous pages": 401834,
+          "Pages stored in compressor": 2255567,
+          "Pages occupied by compressor": 404356,
+          "Decompressions": 664811359,
+          "Compressions": 761329524,
+          "Pageins": 152812361,
+          "Pageouts": 452229,
+          "Swapins": 41526381,
+          "Swapouts": 50419350
+        },
+        "swapusage": "vm.swapusage: total = 14336.00M  used = 13486.94M  free = 849.06M  (encrypted)"
+      }
+    ],
+    "seconds": 3.0140321254730225,
+    "delta_bytes": {
+      "Swapins": 2490368,
+      "Swapouts": 0
+    },
+    "scope": "system-wide three-second window; not proof of swap-free execution"
+  }
+}

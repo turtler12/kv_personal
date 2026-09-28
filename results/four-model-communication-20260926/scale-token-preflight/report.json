@@ -1,0 +1,1561 @@
+{
+  "global_summary": {
+    "minimum_prefix_headroom": 215,
+    "minimum_total_headroom": 659,
+    "renderings_by_split": {
+      "dev": 2048,
+      "train": 8192
+    },
+    "renderings_checked": 10240
+  },
+  "inputs": {
+    "datasets": {
+      "dev": {
+        "cases": 384,
+        "exact_cases": 128,
+        "natural_cases": 256,
+        "path": "results/four-model-communication-20260926/data-scale-v1/dev.json",
+        "sha256": "785f4b827aa478423b2b61fe4f88edd5b941fe44c73106da6500ec153b5b0f79"
+      },
+      "train": {
+        "cases": 1536,
+        "exact_cases": 512,
+        "natural_cases": 1024,
+        "path": "results/four-model-communication-20260926/data-scale-v1/train.json",
+        "sha256": "7a5cf3ecea1718997f694d43566409d3f76493a171c4a0ff352c7013da67ee96"
+      }
+    },
+    "manifest": {
+      "path": "results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+      "sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f"
+    }
+  },
+  "limits": {
+    "exact_total_definition": "prefix + native question/generation suffix + 32 generated tokens",
+    "maximum_prefix_tokens": 1536,
+    "maximum_total_tokens": 2048,
+    "natural_total_definition": "prefix + one decoder seed + 64 scored continuation tokens"
+  },
+  "models": {
+    "granite": {
+      "artifact_manifest_sha256": "696ec44a0e05f3f599c9157a9daa70e5d08fa2a5723a5bf69e08020f9b121e0a",
+      "identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+      "model_type": "granite",
+      "splits": {
+        "dev": {
+          "any_limit_offenders": 0,
+          "by_category": {
+            "comparison": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 867,
+                "mean": 502.84375,
+                "min": 233,
+                "p50": 443.5,
+                "p90": 863.0,
+                "p95": 863.0,
+                "p99": 867.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 934,
+                "mean": 569.84375,
+                "min": 300,
+                "p50": 510.5,
+                "p90": 930.0,
+                "p95": 930.0,
+                "p99": 934.0
+              }
+            },
+            "lookup": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 511,
+                "mean": 298.90625,
+                "min": 143,
+                "p50": 265.5,
+                "p90": 506.0,
+                "p95": 510.4,
+                "p99": 511.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 579,
+                "mean": 365.84375,
+                "min": 211,
+                "p50": 333.0,
+                "p90": 573.0,
+                "p95": 577.25,
+                "p99": 579.0
+              }
+            },
+            "natural": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 375,
+                "mean": 287.8203125,
+                "min": 230,
+                "p50": 286.5,
+                "p90": 319.0,
+                "p95": 327.0,
+                "p99": 361.84999999999985
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 440,
+                "mean": 352.8203125,
+                "min": 295,
+                "p50": 351.5,
+                "p90": 384.0,
+                "p95": 392.0,
+                "p99": 426.84999999999985
+              }
+            },
+            "prose": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 745,
+                "mean": 434.8125,
+                "min": 203,
+                "p50": 384.0,
+                "p90": 742.0,
+                "p95": 743.85,
+                "p99": 745.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 820,
+                "mean": 508.96875,
+                "min": 276,
+                "p50": 458.0,
+                "p90": 816.0,
+                "p95": 818.8499999999999,
+                "p99": 820.0
+              }
+            },
+            "relation": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 1288,
+                "mean": 734.4375,
+                "min": 322,
+                "p50": 647.5,
+                "p90": 1272.0,
+                "p95": 1279.9499999999998,
+                "p99": 1288.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 1359,
+                "mean": 805.28125,
+                "min": 392,
+                "p50": 718.5,
+                "p90": 1344.0,
+                "p95": 1351.1,
+                "p99": 1359.0
+              }
+            }
+          },
+          "counterfactual_renderings": 128,
+          "following_tokens": {
+            "count": 512,
+            "max": 75,
+            "mean": 67.3671875,
+            "min": 65,
+            "p50": 65.0,
+            "p90": 73.0,
+            "p95": 75.0,
+            "p99": 75.0
+          },
+          "maximum_prefix": {
+            "case_id": "mesh-relation-32-efeff73357a84727aa931a85",
+            "case_index": 116,
+            "category": "relation",
+            "following": 71,
+            "prefix": 1288,
+            "total": 1359,
+            "variant": "original"
+          },
+          "maximum_total": {
+            "case_id": "mesh-relation-32-efeff73357a84727aa931a85",
+            "case_index": 116,
+            "category": "relation",
+            "following": 71,
+            "prefix": 1288,
+            "total": 1359,
+            "variant": "original"
+          },
+          "original_renderings": 384,
+          "prefix_offenders": 0,
+          "prefix_tokens": {
+            "count": 512,
+            "max": 1288,
+            "mean": 390.28515625,
+            "min": 143,
+            "p50": 298.0,
+            "p90": 739.8000000000001,
+            "p95": 863.0,
+            "p99": 1273.78
+          },
+          "renderings": 512,
+          "total_offenders": 0,
+          "total_tokens": {
+            "count": 512,
+            "max": 1359,
+            "mean": 457.65234375,
+            "min": 211,
+            "p50": 363.0,
+            "p90": 813.0,
+            "p95": 930.0,
+            "p99": 1345.78
+          }
+        },
+        "train": {
+          "any_limit_offenders": 0,
+          "by_category": {
+            "comparison": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 871,
+                "mean": 511.0,
+                "min": 231,
+                "p50": 444.0,
+                "p90": 863.0,
+                "p95": 866.0,
+                "p99": 871.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 938,
+                "mean": 578.0,
+                "min": 298,
+                "p50": 511.0,
+                "p90": 930.0,
+                "p95": 933.0,
+                "p99": 938.0
+              }
+            },
+            "lookup": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 514,
+                "mean": 304.8359375,
+                "min": 142,
+                "p50": 267.0,
+                "p90": 509.0,
+                "p95": 510.0,
+                "p99": 514.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 582,
+                "mean": 371.9296875,
+                "min": 208,
+                "p50": 333.0,
+                "p90": 575.5,
+                "p95": 577.0,
+                "p99": 582.0
+              }
+            },
+            "natural": {
+              "prefix_tokens": {
+                "count": 1024,
+                "max": 399,
+                "mean": 288.2685546875,
+                "min": 185,
+                "p50": 286.0,
+                "p90": 322.0,
+                "p95": 332.8499999999999,
+                "p99": 361.0
+              },
+              "renderings": 1024,
+              "total_tokens": {
+                "count": 1024,
+                "max": 464,
+                "mean": 353.2685546875,
+                "min": 250,
+                "p50": 351.0,
+                "p90": 387.0,
+                "p95": 397.8499999999999,
+                "p99": 426.0
+              }
+            },
+            "prose": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 750,
+                "mean": 442.140625,
+                "min": 204,
+                "p50": 386.0,
+                "p90": 742.5,
+                "p95": 744.0,
+                "p99": 749.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 824,
+                "mean": 516.2734375,
+                "min": 277,
+                "p50": 460.0,
+                "p90": 816.5,
+                "p95": 819.0,
+                "p99": 823.0
+              }
+            },
+            "relation": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 1314,
+                "mean": 751.53125,
+                "min": 318,
+                "p50": 650.0,
+                "p90": 1283.0,
+                "p95": 1291.0,
+                "p99": 1307.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 1383,
+                "mean": 822.6640625,
+                "min": 388,
+                "p50": 721.5,
+                "p90": 1354.5,
+                "p95": 1362.0,
+                "p99": 1378.0
+              }
+            }
+          },
+          "counterfactual_renderings": 512,
+          "following_tokens": {
+            "count": 2048,
+            "max": 75,
+            "mean": 67.419921875,
+            "min": 65,
+            "p50": 65.0,
+            "p90": 73.0,
+            "p95": 74.0,
+            "p99": 75.0
+          },
+          "maximum_prefix": {
+            "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+            "case_index": 101,
+            "category": "relation",
+            "following": 69,
+            "prefix": 1314,
+            "total": 1383,
+            "variant": "original"
+          },
+          "maximum_total": {
+            "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+            "case_index": 101,
+            "category": "relation",
+            "following": 69,
+            "prefix": 1314,
+            "total": 1383,
+            "variant": "original"
+          },
+          "original_renderings": 1536,
+          "prefix_offenders": 0,
+          "prefix_tokens": {
+            "count": 2048,
+            "max": 1314,
+            "mean": 395.32275390625,
+            "min": 142,
+            "p50": 297.0,
+            "p90": 740.0,
+            "p95": 865.0,
+            "p99": 1287.0
+          },
+          "renderings": 2048,
+          "total_offenders": 0,
+          "total_tokens": {
+            "count": 2048,
+            "max": 1383,
+            "mean": 462.74267578125,
+            "min": 208,
+            "p50": 362.0,
+            "p90": 814.0,
+            "p95": 932.0,
+            "p99": 1358.0
+          }
+        }
+      },
+      "tokenizer_artifacts": {
+        "bytes": 4706321,
+        "files": 6,
+        "paths": [
+          "added_tokens.json",
+          "merges.txt",
+          "special_tokens_map.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "vocab.json"
+        ],
+        "verified": true
+      }
+    },
+    "olmo2": {
+      "artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "model_type": "olmo2",
+      "splits": {
+        "dev": {
+          "any_limit_offenders": 0,
+          "by_category": {
+            "comparison": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 639,
+                "mean": 370.875,
+                "min": 176,
+                "p50": 330.5,
+                "p90": 626.0,
+                "p95": 630.4,
+                "p99": 639.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 708,
+                "mean": 439.875,
+                "min": 245,
+                "p50": 399.5,
+                "p90": 695.0,
+                "p95": 699.4,
+                "p99": 708.0
+              }
+            },
+            "lookup": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 352,
+                "mean": 206.03125,
+                "min": 103,
+                "p50": 182.5,
+                "p90": 343.0,
+                "p95": 349.25,
+                "p99": 352.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 419,
+                "mean": 272.5625,
+                "min": 170,
+                "p50": 249.0,
+                "p90": 411.0,
+                "p95": 416.1,
+                "p99": 419.0
+              }
+            },
+            "natural": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 309,
+                "mean": 231.1015625,
+                "min": 180,
+                "p50": 227.0,
+                "p90": 259.0,
+                "p95": 269.25,
+                "p99": 286.9499999999999
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 374,
+                "mean": 296.1015625,
+                "min": 245,
+                "p50": 292.0,
+                "p90": 324.0,
+                "p95": 334.25,
+                "p99": 351.9499999999999
+              }
+            },
+            "prose": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 540,
+                "mean": 318.96875,
+                "min": 153,
+                "p50": 282.5,
+                "p90": 536.0,
+                "p95": 537.0,
+                "p99": 540.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 612,
+                "mean": 391.375,
+                "min": 224,
+                "p50": 355.0,
+                "p90": 608.0,
+                "p95": 609.85,
+                "p99": 612.0
+              }
+            },
+            "relation": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 902,
+                "mean": 512.65625,
+                "min": 233,
+                "p50": 448.5,
+                "p90": 890.0,
+                "p95": 890.0,
+                "p99": 902.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 972,
+                "mean": 583.0625,
+                "min": 303,
+                "p50": 518.0,
+                "p90": 959.0,
+                "p95": 961.0,
+                "p99": 972.0
+              }
+            }
+          },
+          "counterfactual_renderings": 128,
+          "following_tokens": {
+            "count": 512,
+            "max": 75,
+            "mean": 67.29296875,
+            "min": 65,
+            "p50": 65.0,
+            "p90": 72.0,
+            "p95": 72.0,
+            "p99": 74.0
+          },
+          "maximum_prefix": {
+            "case_id": "mesh-relation-32-a7ca4738fd3d002aee4dbea8",
+            "case_index": 107,
+            "category": "relation",
+            "following": 70,
+            "prefix": 902,
+            "total": 972,
+            "variant": "original"
+          },
+          "maximum_total": {
+            "case_id": "mesh-relation-32-a7ca4738fd3d002aee4dbea8",
+            "case_index": 107,
+            "category": "relation",
+            "following": 70,
+            "prefix": 902,
+            "total": 972,
+            "variant": "original"
+          },
+          "original_renderings": 384,
+          "prefix_offenders": 0,
+          "prefix_tokens": {
+            "count": 512,
+            "max": 902,
+            "mean": 291.6171875,
+            "min": 103,
+            "p50": 234.5,
+            "p90": 533.7,
+            "p95": 626.45,
+            "p99": 890.0
+          },
+          "renderings": 512,
+          "total_offenders": 0,
+          "total_tokens": {
+            "count": 512,
+            "max": 972,
+            "mean": 358.91015625,
+            "min": 170,
+            "p50": 300.0,
+            "p90": 605.8000000000001,
+            "p95": 695.45,
+            "p99": 960.78
+          }
+        },
+        "train": {
+          "any_limit_offenders": 0,
+          "by_category": {
+            "comparison": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 635,
+                "mean": 377.1796875,
+                "min": 176,
+                "p50": 329.5,
+                "p90": 631.0,
+                "p95": 632.0,
+                "p99": 635.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 704,
+                "mean": 446.1796875,
+                "min": 245,
+                "p50": 398.5,
+                "p90": 700.0,
+                "p95": 701.0,
+                "p99": 704.0
+              }
+            },
+            "lookup": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 350,
+                "mean": 208.1640625,
+                "min": 99,
+                "p50": 184.0,
+                "p90": 340.0,
+                "p95": 343.0,
+                "p99": 349.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 418,
+                "mean": 274.5234375,
+                "min": 163,
+                "p50": 251.0,
+                "p90": 406.5,
+                "p95": 409.0,
+                "p99": 415.0
+              }
+            },
+            "natural": {
+              "prefix_tokens": {
+                "count": 1024,
+                "max": 319,
+                "mean": 231.296875,
+                "min": 171,
+                "p50": 229.0,
+                "p90": 258.70000000000005,
+                "p95": 269.0,
+                "p99": 294.0
+              },
+              "renderings": 1024,
+              "total_tokens": {
+                "count": 1024,
+                "max": 384,
+                "mean": 296.296875,
+                "min": 236,
+                "p50": 294.0,
+                "p90": 323.70000000000005,
+                "p95": 334.0,
+                "p99": 359.0
+              }
+            },
+            "prose": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 545,
+                "mean": 323.5234375,
+                "min": 152,
+                "p50": 283.5,
+                "p90": 537.0,
+                "p95": 539.0,
+                "p99": 544.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 618,
+                "mean": 395.984375,
+                "min": 224,
+                "p50": 355.0,
+                "p90": 609.0,
+                "p95": 613.0,
+                "p99": 617.0
+              }
+            },
+            "relation": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 909,
+                "mean": 522.3671875,
+                "min": 221,
+                "p50": 458.0,
+                "p90": 887.0,
+                "p95": 898.0,
+                "p99": 904.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 980,
+                "mean": 592.765625,
+                "min": 291,
+                "p50": 527.5,
+                "p90": 957.5,
+                "p95": 969.0,
+                "p99": 973.0
+              }
+            }
+          },
+          "counterfactual_renderings": 512,
+          "following_tokens": {
+            "count": 2048,
+            "max": 75,
+            "mean": 67.27734375,
+            "min": 64,
+            "p50": 65.0,
+            "p90": 72.0,
+            "p95": 73.0,
+            "p99": 74.0
+          },
+          "maximum_prefix": {
+            "case_id": "mesh-relation-32-68227801a472301711df71cb",
+            "case_index": 352,
+            "category": "relation",
+            "following": 71,
+            "prefix": 909,
+            "total": 980,
+            "variant": "original"
+          },
+          "maximum_total": {
+            "case_id": "mesh-relation-32-68227801a472301711df71cb",
+            "case_index": 352,
+            "category": "relation",
+            "following": 71,
+            "prefix": 909,
+            "total": 980,
+            "variant": "original"
+          },
+          "original_renderings": 1536,
+          "prefix_offenders": 0,
+          "prefix_tokens": {
+            "count": 2048,
+            "max": 909,
+            "mean": 294.552734375,
+            "min": 99,
+            "p50": 236.0,
+            "p90": 534.0,
+            "p95": 631.0,
+            "p99": 890.0
+          },
+          "renderings": 2048,
+          "total_offenders": 0,
+          "total_tokens": {
+            "count": 2048,
+            "max": 980,
+            "mean": 361.830078125,
+            "min": 163,
+            "p50": 301.0,
+            "p90": 607.0,
+            "p95": 700.0,
+            "p99": 961.0
+          }
+        }
+      },
+      "tokenizer_artifacts": {
+        "bytes": 9670344,
+        "files": 5,
+        "paths": [
+          "merges.txt",
+          "special_tokens_map.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "vocab.json"
+        ],
+        "verified": true
+      }
+    },
+    "phi3": {
+      "artifact_manifest_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "model_type": "phi3",
+      "splits": {
+        "dev": {
+          "any_limit_offenders": 0,
+          "by_category": {
+            "comparison": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 869,
+                "mean": 501.125,
+                "min": 228,
+                "p50": 442.0,
+                "p90": 863.0,
+                "p95": 865.7,
+                "p99": 869.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 932,
+                "mean": 564.125,
+                "min": 291,
+                "p50": 505.0,
+                "p90": 926.0,
+                "p95": 928.7,
+                "p99": 932.0
+              }
+            },
+            "lookup": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 512,
+                "mean": 296.96875,
+                "min": 138,
+                "p50": 264.5,
+                "p90": 507.0,
+                "p95": 507.0,
+                "p99": 512.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 577,
+                "mean": 361.03125,
+                "min": 203,
+                "p50": 328.5,
+                "p90": 571.0,
+                "p95": 571.0,
+                "p99": 577.0
+              }
+            },
+            "natural": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 367,
+                "mean": 264.78125,
+                "min": 208,
+                "p50": 261.0,
+                "p90": 295.0,
+                "p95": 309.0,
+                "p99": 330.74999999999983
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 432,
+                "mean": 329.78125,
+                "min": 273,
+                "p50": 326.0,
+                "p90": 360.0,
+                "p95": 374.0,
+                "p99": 395.74999999999983
+              }
+            },
+            "prose": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 741,
+                "mean": 430.3125,
+                "min": 200,
+                "p50": 380.5,
+                "p90": 738.0,
+                "p95": 739.85,
+                "p99": 741.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 813,
+                "mean": 501.71875,
+                "min": 271,
+                "p50": 451.0,
+                "p90": 810.0,
+                "p95": 811.0,
+                "p99": 813.0
+              }
+            },
+            "relation": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 1297,
+                "mean": 739.1875,
+                "min": 321,
+                "p50": 652.5,
+                "p90": 1285.0,
+                "p95": 1289.0,
+                "p99": 1297.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 1365,
+                "mean": 807.21875,
+                "min": 388,
+                "p50": 720.5,
+                "p90": 1354.0,
+                "p95": 1357.85,
+                "p99": 1365.0
+              }
+            }
+          },
+          "counterfactual_renderings": 128,
+          "following_tokens": {
+            "count": 512,
+            "max": 72,
+            "mean": 65.8125,
+            "min": 62,
+            "p50": 65.0,
+            "p90": 71.0,
+            "p95": 72.0,
+            "p99": 72.0
+          },
+          "maximum_prefix": {
+            "case_id": "mesh-relation-32-efeff73357a84727aa931a85",
+            "case_index": 116,
+            "category": "relation",
+            "following": 68,
+            "prefix": 1297,
+            "total": 1365,
+            "variant": "original"
+          },
+          "maximum_total": {
+            "case_id": "mesh-relation-32-efeff73357a84727aa931a85",
+            "case_index": 116,
+            "category": "relation",
+            "following": 68,
+            "prefix": 1297,
+            "total": 1365,
+            "variant": "original"
+          },
+          "original_renderings": 384,
+          "prefix_offenders": 0,
+          "prefix_tokens": {
+            "count": 512,
+            "max": 1297,
+            "mean": 378.33984375,
+            "min": 138,
+            "p50": 272.0,
+            "p90": 736.0,
+            "p95": 863.45,
+            "p99": 1288.56
+          },
+          "renderings": 512,
+          "total_offenders": 0,
+          "total_tokens": {
+            "count": 512,
+            "max": 1365,
+            "mean": 444.15234375,
+            "min": 203,
+            "p50": 337.0,
+            "p90": 807.9000000000001,
+            "p95": 926.45,
+            "p99": 1356.6699999999998
+          }
+        },
+        "train": {
+          "any_limit_offenders": 0,
+          "by_category": {
+            "comparison": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 870,
+                "mean": 508.921875,
+                "min": 228,
+                "p50": 441.5,
+                "p90": 863.5,
+                "p95": 866.0,
+                "p99": 869.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 933,
+                "mean": 571.921875,
+                "min": 291,
+                "p50": 504.5,
+                "p90": 926.5,
+                "p95": 929.0,
+                "p99": 932.0
+              }
+            },
+            "lookup": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 521,
+                "mean": 303.0078125,
+                "min": 137,
+                "p50": 264.5,
+                "p90": 509.0,
+                "p95": 512.0,
+                "p99": 519.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 586,
+                "mean": 367.2734375,
+                "min": 201,
+                "p50": 328.5,
+                "p90": 574.0,
+                "p95": 576.0,
+                "p99": 584.0
+              }
+            },
+            "natural": {
+              "prefix_tokens": {
+                "count": 1024,
+                "max": 373,
+                "mean": 264.6787109375,
+                "min": 194,
+                "p50": 262.0,
+                "p90": 294.0,
+                "p95": 306.0,
+                "p99": 333.77
+              },
+              "renderings": 1024,
+              "total_tokens": {
+                "count": 1024,
+                "max": 438,
+                "mean": 329.6787109375,
+                "min": 259,
+                "p50": 327.0,
+                "p90": 359.0,
+                "p95": 371.0,
+                "p99": 398.77
+              }
+            },
+            "prose": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 745,
+                "mean": 437.4609375,
+                "min": 199,
+                "p50": 381.0,
+                "p90": 739.0,
+                "p95": 742.0,
+                "p99": 745.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 817,
+                "mean": 508.703125,
+                "min": 268,
+                "p50": 452.0,
+                "p90": 810.5,
+                "p95": 813.0,
+                "p99": 816.0
+              }
+            },
+            "relation": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 1321,
+                "mean": 756.1875,
+                "min": 318,
+                "p50": 655.5,
+                "p90": 1293.5,
+                "p95": 1301.0,
+                "p99": 1309.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 1389,
+                "mean": 824.4921875,
+                "min": 386,
+                "p50": 724.0,
+                "p90": 1362.0,
+                "p95": 1370.0,
+                "p99": 1377.0
+              }
+            }
+          },
+          "counterfactual_renderings": 512,
+          "following_tokens": {
+            "count": 2048,
+            "max": 72,
+            "mean": 65.8515625,
+            "min": 62,
+            "p50": 65.0,
+            "p90": 71.0,
+            "p95": 72.0,
+            "p99": 72.0
+          },
+          "maximum_prefix": {
+            "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+            "case_index": 391,
+            "category": "relation",
+            "following": 68,
+            "prefix": 1321,
+            "total": 1389,
+            "variant": "original"
+          },
+          "maximum_total": {
+            "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+            "case_index": 391,
+            "category": "relation",
+            "following": 68,
+            "prefix": 1321,
+            "total": 1389,
+            "variant": "original"
+          },
+          "original_renderings": 1536,
+          "prefix_offenders": 0,
+          "prefix_tokens": {
+            "count": 2048,
+            "max": 1321,
+            "mean": 383.03662109375,
+            "min": 137,
+            "p50": 272.0,
+            "p90": 738.0,
+            "p95": 865.0,
+            "p99": 1296.0
+          },
+          "renderings": 2048,
+          "total_offenders": 0,
+          "total_tokens": {
+            "count": 2048,
+            "max": 1389,
+            "mean": 448.88818359375,
+            "min": 201,
+            "p50": 337.0,
+            "p90": 809.0,
+            "p95": 928.0,
+            "p99": 1365.0
+          }
+        }
+      },
+      "tokenizer_artifacts": {
+        "bytes": 2349086,
+        "files": 5,
+        "paths": [
+          "added_tokens.json",
+          "special_tokens_map.json",
+          "tokenizer.json",
+          "tokenizer.model",
+          "tokenizer_config.json"
+        ],
+        "verified": true
+      }
+    },
+    "qwen3": {
+      "artifact_manifest_sha256": "52d0a66a307d90bb89140cf33f967debafade77164c925e0b3bf69ddc8f9d553",
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "model_type": "qwen3",
+      "splits": {
+        "dev": {
+          "any_limit_offenders": 0,
+          "by_category": {
+            "comparison": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 810,
+                "mean": 471.8125,
+                "min": 220,
+                "p50": 416.5,
+                "p90": 808.0,
+                "p95": 808.0,
+                "p99": 810.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 876,
+                "mean": 537.8125,
+                "min": 286,
+                "p50": 482.5,
+                "p90": 874.0,
+                "p95": 874.0,
+                "p99": 876.0
+              }
+            },
+            "lookup": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 457,
+                "mean": 267.96875,
+                "min": 130,
+                "p50": 238.5,
+                "p90": 451.0,
+                "p95": 455.4,
+                "p99": 457.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 525,
+                "mean": 334.71875,
+                "min": 197,
+                "p50": 305.5,
+                "p90": 518.0,
+                "p95": 522.25,
+                "p99": 525.0
+              }
+            },
+            "natural": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 332,
+                "mean": 241.0078125,
+                "min": 188,
+                "p50": 237.0,
+                "p90": 274.0,
+                "p95": 282.5,
+                "p99": 307.34999999999997
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 397,
+                "mean": 306.0078125,
+                "min": 253,
+                "p50": 302.0,
+                "p90": 339.0,
+                "p95": 347.5,
+                "p99": 372.34999999999997
+              }
+            },
+            "prose": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 653,
+                "mean": 382.46875,
+                "min": 181,
+                "p50": 338.5,
+                "p90": 650.0,
+                "p95": 651.7,
+                "p99": 653.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 727,
+                "mean": 455.625,
+                "min": 253,
+                "p50": 411.0,
+                "p90": 722.0,
+                "p95": 725.6999999999999,
+                "p99": 727.0
+              }
+            },
+            "relation": {
+              "prefix_tokens": {
+                "count": 64,
+                "max": 1227,
+                "mean": 702.28125,
+                "min": 311,
+                "p50": 619.0,
+                "p90": 1215.0,
+                "p95": 1217.55,
+                "p99": 1227.0
+              },
+              "renderings": 64,
+              "total_tokens": {
+                "count": 64,
+                "max": 1297,
+                "mean": 773.03125,
+                "min": 381,
+                "p50": 690.5,
+                "p90": 1286.0,
+                "p95": 1288.6999999999998,
+                "p99": 1297.0
+              }
+            }
+          },
+          "counterfactual_renderings": 128,
+          "following_tokens": {
+            "count": 512,
+            "max": 74,
+            "mean": 67.08203125,
+            "min": 65,
+            "p50": 65.0,
+            "p90": 72.0,
+            "p95": 74.0,
+            "p99": 74.0
+          },
+          "maximum_prefix": {
+            "case_id": "mesh-relation-32-efeff73357a84727aa931a85",
+            "case_index": 116,
+            "category": "relation",
+            "following": 70,
+            "prefix": 1227,
+            "total": 1297,
+            "variant": "original"
+          },
+          "maximum_total": {
+            "case_id": "mesh-relation-32-efeff73357a84727aa931a85",
+            "case_index": 116,
+            "category": "relation",
+            "following": 70,
+            "prefix": 1227,
+            "total": 1297,
+            "variant": "original"
+          },
+          "original_renderings": 384,
+          "prefix_offenders": 0,
+          "prefix_tokens": {
+            "count": 512,
+            "max": 1227,
+            "mean": 348.5703125,
+            "min": 130,
+            "p50": 247.0,
+            "p90": 647.9000000000001,
+            "p95": 808.0,
+            "p99": 1215.0
+          },
+          "renderings": 512,
+          "total_offenders": 0,
+          "total_tokens": {
+            "count": 512,
+            "max": 1297,
+            "mean": 415.65234375,
+            "min": 197,
+            "p50": 312.0,
+            "p90": 721.0,
+            "p95": 874.0,
+            "p99": 1286.89
+          }
+        },
+        "train": {
+          "any_limit_offenders": 0,
+          "by_category": {
+            "comparison": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 816,
+                "mean": 479.3515625,
+                "min": 218,
+                "p50": 417.0,
+                "p90": 807.0,
+                "p95": 811.0,
+                "p99": 813.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 882,
+                "mean": 545.3515625,
+                "min": 284,
+                "p50": 483.0,
+                "p90": 873.0,
+                "p95": 877.0,
+                "p99": 879.0
+              }
+            },
+            "lookup": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 460,
+                "mean": 273.3046875,
+                "min": 127,
+                "p50": 239.5,
+                "p90": 454.0,
+                "p95": 457.0,
+                "p99": 459.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 528,
+                "mean": 340.265625,
+                "min": 194,
+                "p50": 306.0,
+                "p90": 521.0,
+                "p95": 524.0,
+                "p99": 527.0
+              }
+            },
+            "natural": {
+              "prefix_tokens": {
+                "count": 1024,
+                "max": 357,
+                "mean": 240.958984375,
+                "min": 171,
+                "p50": 237.5,
+                "p90": 271.0,
+                "p95": 284.8499999999999,
+                "p99": 310.77
+              },
+              "renderings": 1024,
+              "total_tokens": {
+                "count": 1024,
+                "max": 422,
+                "mean": 305.958984375,
+                "min": 236,
+                "p50": 302.5,
+                "p90": 336.0,
+                "p95": 349.8499999999999,
+                "p99": 375.77
+              }
+            },
+            "prose": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 659,
+                "mean": 388.7578125,
+                "min": 181,
+                "p50": 340.0,
+                "p90": 650.0,
+                "p95": 654.0,
+                "p99": 657.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 732,
+                "mean": 461.7890625,
+                "min": 254,
+                "p50": 413.5,
+                "p90": 723.0,
+                "p95": 727.0,
+                "p99": 730.0
+              }
+            },
+            "relation": {
+              "prefix_tokens": {
+                "count": 256,
+                "max": 1257,
+                "mean": 718.90625,
+                "min": 306,
+                "p50": 622.0,
+                "p90": 1227.0,
+                "p95": 1234.0,
+                "p99": 1251.0
+              },
+              "renderings": 256,
+              "total_tokens": {
+                "count": 256,
+                "max": 1326,
+                "mean": 789.9296875,
+                "min": 376,
+                "p50": 694.0,
+                "p90": 1297.5,
+                "p95": 1304.0,
+                "p99": 1322.0
+              }
+            }
+          },
+          "counterfactual_renderings": 512,
+          "following_tokens": {
+            "count": 2048,
+            "max": 74,
+            "mean": 67.126953125,
+            "min": 65,
+            "p50": 65.0,
+            "p90": 72.0,
+            "p95": 73.0,
+            "p99": 74.0
+          },
+          "maximum_prefix": {
+            "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+            "case_index": 101,
+            "category": "relation",
+            "following": 69,
+            "prefix": 1257,
+            "total": 1326,
+            "variant": "original"
+          },
+          "maximum_total": {
+            "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+            "case_index": 101,
+            "category": "relation",
+            "following": 69,
+            "prefix": 1257,
+            "total": 1326,
+            "variant": "original"
+          },
+          "original_renderings": 1536,
+          "prefix_offenders": 0,
+          "prefix_tokens": {
+            "count": 2048,
+            "max": 1257,
+            "mean": 353.01953125,
+            "min": 127,
+            "p50": 247.0,
+            "p90": 648.0,
+            "p95": 809.0,
+            "p99": 1230.0
+          },
+          "renderings": 2048,
+          "total_offenders": 0,
+          "total_tokens": {
+            "count": 2048,
+            "max": 1326,
+            "mean": 420.146484375,
+            "min": 194,
+            "p50": 313.0,
+            "p90": 721.0,
+            "p95": 875.0,
+            "p99": 1300.0
+          }
+        }
+      },
+      "tokenizer_artifacts": {
+        "bytes": 15880703,
+        "files": 4,
+        "paths": [
+          "merges.txt",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "vocab.json"
+        ],
+        "verified": true
+      }
+    }
+  },
+  "offender_summary": {
+    "all_renderings_within_limits": true,
+    "by_model": {
+      "granite": 0,
+      "olmo2": 0,
+      "phi3": 0,
+      "qwen3": 0
+    },
+    "count": 0
+  },
+  "offenders": [],
+  "qwen3_source_fp16_capture_prediction": {
+    "dev": {
+      "by_category_bytes": {
+        "comparison": 2226290688,
+        "lookup": 1264435200,
+        "natural": 9097740288,
+        "prose": 1804713984,
+        "relation": 3313778688
+      },
+      "cases": 384,
+      "excludes": "torch serialization/container overhead",
+      "formula": "36 layers * prefix tokens * 2048 K/V-content values * 2 fp16 bytes",
+      "maximum_case": {
+        "case_id": "mesh-relation-32-efeff73357a84727aa931a85",
+        "category": "relation",
+        "predicted_payload_bytes": 180928512,
+        "prefix_tokens": 1227
+      },
+      "predicted_payload_bytes": 17706958848,
+      "predicted_payload_gib": 16.490890502929688
+    },
+    "train": {
+      "by_category_bytes": {
+        "comparison": 9047457792,
+        "lookup": 5158453248,
+        "natural": 36383588352,
+        "prose": 7337558016,
+        "relation": 13568901120
+      },
+      "cases": 1536,
+      "excludes": "torch serialization/container overhead",
+      "formula": "36 layers * prefix tokens * 2048 K/V-content values * 2 fp16 bytes",
+      "maximum_case": {
+        "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+        "category": "relation",
+        "predicted_payload_bytes": 185352192,
+        "prefix_tokens": 1257
+      },
+      "predicted_payload_bytes": 71495958528,
+      "predicted_payload_gib": 66.58580017089844
+    }
+  },
+  "runtime": {
+    "gpu_used": false,
+    "language_models_loaded": false,
+    "seconds": 22.960314989089966
+  },
+  "schema": "mesh-scale-token-preflight/v1",
+  "scope": "tokenizer-only development preflight; no data truncation or mutation"
+}

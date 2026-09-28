@@ -1,0 +1,1847 @@
+{
+  "status": "Memory4 full training active;1016updates/2787queries verified;0/48routes qualified",
+  "updated_unix": 1790573887.639072,
+  "certified_routes": 0,
+  "required_routes": 48,
+  "quality_preservation_established": false,
+  "prior_pair_result_does_not_certify_mesh": true,
+  "candidate_manifest": "candidate-v3-frozen-local.json",
+  "native_preflights": {
+    "mps-native-phi-v1": {
+      "native_exact_correct": 31,
+      "cases": 32,
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "correct": 7,
+          "accuracy": 0.875
+        },
+        "lookup": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        },
+        "prose": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        },
+        "relation": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        }
+      },
+      "qualification": "development-only"
+    },
+    "mps-native-tiny-v2": {
+      "native_exact_correct": 0,
+      "cases": 32,
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "lookup": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "prose": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "relation": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        }
+      },
+      "qualification": "development-only"
+    },
+    "mps-native-qwen-v1": {
+      "native_exact_correct": 31,
+      "cases": 32,
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        },
+        "lookup": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        },
+        "prose": {
+          "count": 8,
+          "correct": 7,
+          "accuracy": 0.875
+        },
+        "relation": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        }
+      },
+      "qualification": "development-only"
+    },
+    "mps-native-olmo-v1": {
+      "native_exact_correct": 28,
+      "cases": 32,
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "correct": 4,
+          "accuracy": 0.5
+        },
+        "lookup": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        },
+        "prose": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        },
+        "relation": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        }
+      },
+      "qualification": "development-only"
+    },
+    "mps-native-stable-v1": {
+      "native_exact_correct": 0,
+      "cases": 32,
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "lookup": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "prose": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "relation": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        }
+      },
+      "qualification": "development-only"
+    },
+    "mps-native-tiny-v1": {
+      "native_exact_correct": 0,
+      "cases": 32,
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "lookup": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "prose": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "relation": {
+          "count": 8,
+          "correct": 0,
+          "accuracy": 0.0
+        }
+      },
+      "qualification": "development-only"
+    },
+    "mps-native-granite-v1": {
+      "native_exact_correct": 25,
+      "cases": 32,
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "correct": 2,
+          "accuracy": 0.25
+        },
+        "lookup": {
+          "count": 8,
+          "correct": 7,
+          "accuracy": 0.875
+        },
+        "prose": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        },
+        "relation": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        }
+      },
+      "qualification": "development-only"
+    },
+    "mps-native-smol-v1": {
+      "native_exact_correct": 9,
+      "cases": 32,
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "correct": 1,
+          "accuracy": 0.125
+        },
+        "lookup": {
+          "count": 8,
+          "correct": 1,
+          "accuracy": 0.125
+        },
+        "prose": {
+          "count": 8,
+          "correct": 3,
+          "accuracy": 0.375
+        },
+        "relation": {
+          "count": 8,
+          "correct": 4,
+          "accuracy": 0.5
+        }
+      },
+      "qualification": "development-only"
+    },
+    "mps-native-granite8b-v1": {
+      "native_exact_correct": 30,
+      "cases": 32,
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "correct": 6,
+          "accuracy": 0.75
+        },
+        "lookup": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        },
+        "prose": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        },
+        "relation": {
+          "count": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        }
+      },
+      "qualification": "development-only"
+    }
+  },
+  "remote_private_source_upload": "awaiting_explicit_payload_and_destination_authorization_after_auto_review_rejection",
+  "remote_host": "ubuntu@192.222.58.253",
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/",
+  "local_gpu": "Apple M2 Max MPS",
+  "training_data": "data-v1",
+  "mixed_training_enabled": true,
+  "tests_passed": 1213,
+  "first_edge": {
+    "path": [
+      "qwen3",
+      "phi3"
+    ],
+    "parameters": 97189888,
+    "train_exact_documents": 32,
+    "train_natural_articles": 16,
+    "dev_exact_documents": 32,
+    "dev_natural_articles": 8,
+    "step64_summary": {
+      "qualified": false,
+      "scope": "development screen",
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "native_accuracy": 0.75,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 5
+        },
+        "lookup": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.0,
+          "native_regressions": 8
+        },
+        "prose": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.25,
+          "native_regressions": 6
+        },
+        "relation": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 7
+        }
+      },
+      "mapped_correct": 4,
+      "native_correct": 30,
+      "native_regressions": 26,
+      "natural_documents": 8,
+      "mean_nll_delta": 1.4479979127645493
+    },
+    "step128_summary": {
+      "qualified": false,
+      "scope": "development screen",
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "native_accuracy": 0.75,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 5
+        },
+        "lookup": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.0,
+          "native_regressions": 8
+        },
+        "prose": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 7
+        },
+        "relation": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 7
+        }
+      },
+      "mapped_correct": 3,
+      "native_correct": 30,
+      "native_regressions": 27,
+      "natural_documents": 8,
+      "mean_nll_delta": 1.386702224612236
+    },
+    "v1_selection": {
+      "step": 64,
+      "score": [
+        -26.0,
+        -1.4479979127645493,
+        4.0
+      ],
+      "rule": "minimize native regressions, then natural NLL delta, then maximize mapped correct; earliest exact tie"
+    }
+  },
+  "stage": "qwen3-to-phi3-multiquery-memory4-full-training",
+  "adapter_v2": {
+    "schema": "mesh-directed-adapter/v2",
+    "hypothesis": "8 geometry features distinguish source-token splits and merges",
+    "comparison": "same data-v1 capture sets and warmstart from selected v1 checkpoint",
+    "quality_certified": false,
+    "added_parameters": 147456,
+    "step64_summary": {
+      "qualified": false,
+      "scope": "development screen",
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "native_accuracy": 0.75,
+          "mapped_accuracy": 0.25,
+          "native_regressions": 4
+        },
+        "lookup": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 7
+        },
+        "prose": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 7
+        },
+        "relation": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 7
+        }
+      },
+      "mapped_correct": 5,
+      "native_correct": 30,
+      "native_regressions": 25,
+      "natural_documents": 8,
+      "mean_nll_delta": 1.5657278448343277
+    },
+    "mps_backward_verified": true,
+    "step128_summary": {
+      "qualified": false,
+      "scope": "development screen",
+      "categories": {
+        "comparison": {
+          "count": 8,
+          "native_accuracy": 0.75,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 5
+        },
+        "lookup": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 7
+        },
+        "prose": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 7
+        },
+        "relation": {
+          "count": 8,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.125,
+          "native_regressions": 7
+        }
+      },
+      "mapped_correct": 4,
+      "native_correct": 30,
+      "native_regressions": 26,
+      "natural_documents": 8,
+      "mean_nll_delta": 1.5602710992097855
+    },
+    "selection": {
+      "step": 64,
+      "score": [
+        -25.0,
+        -1.5657278448343277,
+        5.0
+      ],
+      "rule": "minimize native regressions, then natural NLL delta, then maximize mapped correct; earliest exact tie"
+    },
+    "combined_screen_passed": false
+  },
+  "data_v2": {
+    "train_exact": 96,
+    "train_natural_articles": 48,
+    "dev_exact": 96,
+    "dev_natural_articles": 16,
+    "captured": false
+  },
+  "legacy_regression_tests_passed": 44,
+  "qualified_paths": 0,
+  "v2_transport_control_smoke": {
+    "quality_certified": false,
+    "scope": "eight preselected development cases only",
+    "counts": {
+      "original/native": [
+        8,
+        8
+      ],
+      "original/split_native": [
+        8,
+        8
+      ],
+      "original/mapped": [
+        1,
+        8
+      ],
+      "original/no_context": [
+        0,
+        8
+      ],
+      "original/zero": [
+        0,
+        8
+      ],
+      "counterfactual/native": [
+        8,
+        8
+      ],
+      "counterfactual/split_native": [
+        8,
+        8
+      ],
+      "counterfactual/mapped": [
+        0,
+        8
+      ],
+      "original/wrong_source": [
+        1,
+        8
+      ]
+    },
+    "mapped_receiver_prefix_forwarded": 0,
+    "transport_verified": true,
+    "producer_process_id": 87949,
+    "receiver_process_id": 88267
+  },
+  "adapter_v3": {
+    "schema": "mesh-directed-adapter/v3",
+    "phase": "complete",
+    "mps_backward_verified": true,
+    "mixer_parameters": 3284992,
+    "steps": 512,
+    "mixer_only_steps": 256,
+    "quality_certified": false,
+    "hypothesis": "iteration-v3-hypothesis.json",
+    "evaluations": {
+      "dev-step-00192-summary": {
+        "qualified": false,
+        "scope": "development screen",
+        "categories": {
+          "comparison": {
+            "count": 8,
+            "native_accuracy": 0.75,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 5
+          },
+          "lookup": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.25,
+            "native_regressions": 6
+          },
+          "prose": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          },
+          "relation": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.0,
+            "native_regressions": 8
+          }
+        },
+        "mapped_correct": 4,
+        "native_correct": 30,
+        "native_regressions": 26,
+        "natural_documents": 8,
+        "mean_nll_delta": 1.4913593977689743
+      },
+      "dev-step-00000-summary": {
+        "qualified": false,
+        "scope": "development screen",
+        "categories": {
+          "comparison": {
+            "count": 8,
+            "native_accuracy": 0.75,
+            "mapped_accuracy": 0.25,
+            "native_regressions": 4
+          },
+          "lookup": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          },
+          "prose": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          },
+          "relation": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          }
+        },
+        "mapped_correct": 5,
+        "native_correct": 30,
+        "native_regressions": 25,
+        "natural_documents": 8,
+        "mean_nll_delta": 1.5657278448343277
+      },
+      "dev-step-00064-summary": {
+        "qualified": false,
+        "scope": "development screen",
+        "categories": {
+          "comparison": {
+            "count": 8,
+            "native_accuracy": 0.75,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 5
+          },
+          "lookup": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          },
+          "prose": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          },
+          "relation": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          }
+        },
+        "mapped_correct": 4,
+        "native_correct": 30,
+        "native_regressions": 26,
+        "natural_documents": 8,
+        "mean_nll_delta": 1.5331687778234482
+      },
+      "dev-step-00128-summary": {
+        "qualified": false,
+        "scope": "development screen",
+        "categories": {
+          "comparison": {
+            "count": 8,
+            "native_accuracy": 0.75,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 5
+          },
+          "lookup": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          },
+          "prose": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          },
+          "relation": {
+            "count": 8,
+            "native_accuracy": 1.0,
+            "mapped_accuracy": 0.125,
+            "native_regressions": 7
+          }
+        },
+        "mapped_correct": 4,
+        "native_correct": 30,
+        "native_regressions": 26,
+        "natural_documents": 8,
+        "mean_nll_delta": 1.5023105591535568
+      }
+    },
+    "result": {
+      "quality_certified": false,
+      "combined_screen_passed": false,
+      "evaluations": [
+        {
+          "step": 0,
+          "mapped_correct": 5,
+          "native_correct": 30,
+          "native_regressions": 25,
+          "mean_nll_delta": 1.5657278448343277,
+          "natural_documents_improved": 1,
+          "promotion_passed": false
+        },
+        {
+          "step": 64,
+          "mapped_correct": 4,
+          "native_correct": 30,
+          "native_regressions": 26,
+          "mean_nll_delta": 1.5331687778234482,
+          "natural_documents_improved": 2,
+          "promotion_passed": false
+        },
+        {
+          "step": 128,
+          "mapped_correct": 4,
+          "native_correct": 30,
+          "native_regressions": 26,
+          "mean_nll_delta": 1.5023105591535568,
+          "natural_documents_improved": 2,
+          "promotion_passed": false
+        },
+        {
+          "step": 192,
+          "mapped_correct": 4,
+          "native_correct": 30,
+          "native_regressions": 26,
+          "mean_nll_delta": 1.4913593977689743,
+          "natural_documents_improved": 3,
+          "promotion_passed": false
+        },
+        {
+          "step": 256,
+          "mapped_correct": 4,
+          "native_correct": 30,
+          "native_regressions": 26,
+          "mean_nll_delta": 1.4990659803152084,
+          "natural_documents_improved": 4,
+          "promotion_passed": false
+        },
+        {
+          "step": 320,
+          "mapped_correct": 4,
+          "native_correct": 30,
+          "native_regressions": 27,
+          "mean_nll_delta": 1.4944931715726852,
+          "natural_documents_improved": 3,
+          "promotion_passed": false
+        },
+        {
+          "step": 384,
+          "mapped_correct": 4,
+          "native_correct": 30,
+          "native_regressions": 26,
+          "mean_nll_delta": 1.52690090239048,
+          "natural_documents_improved": 1,
+          "promotion_passed": false
+        },
+        {
+          "step": 448,
+          "mapped_correct": 4,
+          "native_correct": 30,
+          "native_regressions": 26,
+          "mean_nll_delta": 1.678728923201561,
+          "natural_documents_improved": 0,
+          "promotion_passed": false
+        },
+        {
+          "step": 512,
+          "mapped_correct": 3,
+          "native_correct": 30,
+          "native_regressions": 27,
+          "mean_nll_delta": 1.5942815393209457,
+          "natural_documents_improved": 2,
+          "promotion_passed": false
+        }
+      ],
+      "selection": {
+        "step": 0,
+        "score": [
+          -25.0,
+          -1.5657278448343277,
+          5.0
+        ],
+        "rule": "minimize native regressions, then natural NLL delta, then maximize mapped correct; earliest exact tie"
+      },
+      "decision": "No evidence to promote causal mixer; next experiment scales data using selected v2 position-aware checkpoint."
+    }
+  },
+  "static_checks": "ruff and pyright passed",
+  "prior_pilot_comparison": {
+    "final_result": "../cross-family-20260925/mps-heldout-v3/acceptance.json",
+    "mapped_correct": 187,
+    "cases": 192,
+    "scope": "8-record colorrecall only, notnaturalNLL/fourmodelnetwork",
+    "main_projection": "full dense affine",
+    "residual_rank": 64,
+    "train_documents": 1024,
+    "questions_per_document": 8,
+    "total_updates_v7_v8": 2048
+  },
+  "tests_skipped": 1,
+  "data_scale_v1": {
+    "train_exact": 512,
+    "train_natural_articles": 1024,
+    "dev_exact": 128,
+    "dev_natural_articles": 256,
+    "captured": true,
+    "token_preflight": {
+      "renderings": 10240,
+      "offenders": 0,
+      "predicted_source_capture_gib": 83.07669067382812
+    },
+    "captures": "complete",
+    "train_capture": {
+      "complete": true,
+      "cases": 1536,
+      "tensor_bytes": 71499386880
+    },
+    "dev_capture": {
+      "complete": true,
+      "cases": 384,
+      "tensor_bytes": 17707815936
+    }
+  },
+  "online_target_supervision": {
+    "implemented": true,
+    "review": "no blockers",
+    "real_gpu_equivalence": "passed; content and teacher logits bit-exact for one factual and one natural Phi3 fp16 fixture",
+    "report": "online-supervision-mps-equivalence.json"
+  },
+  "transport_matrix": {
+    "paths": 48,
+    "scope": "tiny models of current four architectures; mechanics only",
+    "passed": true
+  },
+  "next_training": "Keep sole PID24431 and monitor24476 running. Score completed baseline and each scheduled development evaluation with score-multiquery-memory4-run.py; no active-run or probe checkpoint promotion.",
+  "private_source_bundle": "source-upload-manifest-v8.json (prepared locally, verified contents, never uploaded; explicit authorization still pending)",
+  "verification_scope": "full real_kv_transfer suite before additive source-cache causal controls",
+  "causal_control_amendment": {
+    "status": "implemented and tested",
+    "reason": "Existing post-map zero and counterfactual mapped arms do not isolate source-cache information from structural alignment metadata.",
+    "exact": "pre-map origin-source zero, unchanged original geometry/suffix",
+    "natural": "paired source-zero NLL contrast",
+    "existing_gates": "retained; multiplicity allocation tightened",
+    "quality_certified": false
+  },
+  "current_mesh_verification": {
+    "tests_passed": 183,
+    "additional_scorer_tests_passed": 15,
+    "scope": "final memory3 split-MSE campaign and 13mesh modules; scorer source binding; not model quality certification",
+    "ruff": "passed",
+    "pyright": "0errors",
+    "evidence": "multiquery-memory3-prelaunch-verification.json",
+    "additional_verifier_tests_passed": 8,
+    "distinct_current_pytest_tests": 206
+  },
+  "layer_oracle_diagnostic": {
+    "report": "layer-oracle-diagnostic/mps-run-v1/summary.json",
+    "quality_certified": false,
+    "oracle_target_prefill_used": true,
+    "exact_native": 8,
+    "exact_total": 8,
+    "mapped_correct": 1,
+    "native_layer0_correct": 1,
+    "native_bottom_half_correct": 1,
+    "native_top_half_correct": 1,
+    "all_native_content_correct": 8,
+    "interpretation": "No behavioral rescue from native layer0 alone; failures are not localized to the first layer. Partial native halves improve NLL but do not rescue this small exact panel."
+  },
+  "scale_training": {
+    "status": "complete; joint development screen failed",
+    "steps": 6144,
+    "target_supervision": "online",
+    "adapter": "position-aware v2",
+    "warmstart": "mps-qwen-phi-train-v2/best.pt",
+    "hypothesis": "iteration-scale-v1-hypothesis.json",
+    "quality_certified": false,
+    "initial_development": {
+      "qualified": false,
+      "scope": "development screen",
+      "categories": {
+        "comparison": {
+          "count": 32,
+          "native_accuracy": 0.8125,
+          "mapped_accuracy": 0.0625,
+          "native_regressions": 24
+        },
+        "lookup": {
+          "count": 32,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.09375,
+          "native_regressions": 29
+        },
+        "prose": {
+          "count": 32,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.09375,
+          "native_regressions": 29
+        },
+        "relation": {
+          "count": 32,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.09375,
+          "native_regressions": 29
+        }
+      },
+      "mapped_correct": 11,
+      "native_correct": 122,
+      "native_regressions": 111,
+      "natural_documents": 256,
+      "mean_nll_delta": 1.2573291065637022
+    },
+    "promotion_thresholds": {
+      "native_regressions_maximum": 55,
+      "mean_nll_delta_maximum": 0.8801303745945915,
+      "natural_documents_improved_minimum": 192,
+      "quality_certified": false
+    },
+    "output": "mps-qwen-phi-train-scale-v1-memory1",
+    "memory_execution_amendment": "memory-execution-amendment-v1.json",
+    "original_attempt_initial_development": {
+      "qualified": false,
+      "scope": "development screen",
+      "categories": {
+        "comparison": {
+          "count": 32,
+          "native_accuracy": 0.8125,
+          "mapped_accuracy": 0.0625,
+          "native_regressions": 24
+        },
+        "lookup": {
+          "count": 32,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.09375,
+          "native_regressions": 29
+        },
+        "prose": {
+          "count": 32,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.09375,
+          "native_regressions": 29
+        },
+        "relation": {
+          "count": 32,
+          "native_accuracy": 1.0,
+          "mapped_accuracy": 0.09375,
+          "native_regressions": 29
+        }
+      },
+      "mapped_correct": 11,
+      "native_correct": 122,
+      "native_regressions": 111,
+      "natural_documents": 256,
+      "mean_nll_delta": 1.2573391480837017
+    },
+    "latest_observation": {
+      "checked_at_unix": 1790482481.647337,
+      "training_step": 6144,
+      "phase": "complete",
+      "process_verified_exited": true,
+      "completed_evaluation_steps": [
+        0,
+        1536,
+        3072,
+        4608,
+        6144
+      ],
+      "quality_certified": false
+    },
+    "power_mitigation": {
+      "checked_at_unix": 1790435473.6642911,
+      "quality_certified": false,
+      "training_pid": 13171,
+      "training_step": 1370,
+      "cause_evidence": "pmset reports repeated Maintenance Sleep while on AC followed by45-second DarkWake windows; existing caffeinate -i prevented only user-idle sleep",
+      "action": "started caffeinate -s -w13171; AC-only system-sleep assertion expires when training PID exits",
+      "assertion_tool_session": 81337,
+      "global_power_preferences_modified": false,
+      "gpu_job_duplicated": false,
+      "throughput_improvement_verified": true,
+      "verification_evidence": "heartbeat-20260926T155402Z.json"
+    },
+    "scheduled_evaluations": {
+      "1536": {
+        "report": "scale-memory1-step-01536-screen.json",
+        "summary": {
+          "qualified": false,
+          "scope": "development screen",
+          "categories": {
+            "comparison": {
+              "count": 32,
+              "native_accuracy": 0.8125,
+              "mapped_accuracy": 0.09375,
+              "native_regressions": 25
+            },
+            "lookup": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.1875,
+              "native_regressions": 26
+            },
+            "prose": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.1875,
+              "native_regressions": 26
+            },
+            "relation": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.1875,
+              "native_regressions": 26
+            }
+          },
+          "mapped_correct": 21,
+          "native_correct": 122,
+          "native_regressions": 103,
+          "natural_documents": 256,
+          "mean_nll_delta": 0.5794567924458534
+        },
+        "natural_documents_improved": 250,
+        "conditions": {
+          "native_regressions": false,
+          "natural_mean_nll": true,
+          "natural_documents_improved": true
+        },
+        "joint_development_screen_passed": false
+      },
+      "3072": {
+        "report": "scale-memory1-step-03072-screen.json",
+        "summary": {
+          "qualified": false,
+          "scope": "development screen",
+          "categories": {
+            "comparison": {
+              "count": 32,
+              "native_accuracy": 0.8125,
+              "mapped_accuracy": 0.09375,
+              "native_regressions": 23
+            },
+            "lookup": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.09375,
+              "native_regressions": 29
+            },
+            "prose": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.09375,
+              "native_regressions": 29
+            },
+            "relation": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.09375,
+              "native_regressions": 29
+            }
+          },
+          "mapped_correct": 12,
+          "native_correct": 122,
+          "native_regressions": 110,
+          "natural_documents": 256,
+          "mean_nll_delta": 0.5268677223939449
+        },
+        "natural_documents_improved": 255,
+        "conditions": {
+          "native_regressions": false,
+          "natural_mean_nll": true,
+          "natural_documents_improved": true
+        },
+        "joint_development_screen_passed": false
+      },
+      "4608": {
+        "report": "scale-memory1-step-04608-screen.json",
+        "summary": {
+          "qualified": false,
+          "scope": "development screen",
+          "categories": {
+            "comparison": {
+              "count": 32,
+              "native_accuracy": 0.8125,
+              "mapped_accuracy": 0.1875,
+              "native_regressions": 21
+            },
+            "lookup": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.1875,
+              "native_regressions": 26
+            },
+            "prose": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.1875,
+              "native_regressions": 26
+            },
+            "relation": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.1875,
+              "native_regressions": 26
+            }
+          },
+          "mapped_correct": 24,
+          "native_correct": 122,
+          "native_regressions": 99,
+          "natural_documents": 256,
+          "mean_nll_delta": 0.6350681765470654
+        },
+        "natural_documents_improved": 237,
+        "conditions": {
+          "native_regressions": false,
+          "natural_mean_nll": true,
+          "natural_documents_improved": true
+        },
+        "joint_development_screen_passed": false
+      },
+      "6144": {
+        "report": "scale-memory1-step-06144-screen.json",
+        "summary": {
+          "qualified": false,
+          "scope": "development screen",
+          "categories": {
+            "comparison": {
+              "count": 32,
+              "native_accuracy": 0.8125,
+              "mapped_accuracy": 0.09375,
+              "native_regressions": 24
+            },
+            "lookup": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.0625,
+              "native_regressions": 30
+            },
+            "prose": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.09375,
+              "native_regressions": 29
+            },
+            "relation": {
+              "count": 32,
+              "native_accuracy": 1.0,
+              "mapped_accuracy": 0.03125,
+              "native_regressions": 31
+            }
+          },
+          "mapped_correct": 9,
+          "native_correct": 122,
+          "native_regressions": 114,
+          "natural_documents": 256,
+          "mean_nll_delta": 0.5419300876092166
+        },
+        "natural_documents_improved": 255,
+        "conditions": {
+          "native_regressions": false,
+          "natural_mean_nll": true,
+          "natural_documents_improved": true
+        },
+        "joint_development_screen_passed": false
+      }
+    },
+    "selected_checkpoint": {
+      "step": 4608,
+      "score": [
+        -99.0,
+        -0.6350681765470654,
+        24.0
+      ],
+      "rule": "minimize native regressions, then natural NLL delta, then maximize mapped correct; earliest exact tie"
+    },
+    "training_label_audit": {
+      "report": "training-label-audit.json",
+      "hypothetical_views_checked": 9504,
+      "actual_rows_checked": 3456,
+      "pairing_mismatches": 0,
+      "gradient_detach_found": false,
+      "planned_retrieval_fact_coverage": 0.21548821548821548,
+      "interpretation": "coverage limitation is a future experimental hypothesis, not a label-correctness bug; current schedule unchanged"
+    },
+    "result": "iteration-scale-v1-result.json"
+  },
+  "memory_probe": {
+    "output": "mps-qwen-phi-memory-probe-v1",
+    "steps": 20,
+    "mps_memory_fraction": 0.75,
+    "mps_empty_cache_every": 1,
+    "selection": "longest source prefixes, outcomes not used",
+    "quality_certified": false,
+    "result": {
+      "quality_certified": false,
+      "execution_passed": false,
+      "completed_steps": 4,
+      "median_step_seconds": 3.11325964552816,
+      "maximum_driver_bytes_after_cleanup": 14117126144,
+      "failure": "step 5 longest relation backward exceeded 0.75 memory fraction (18.61 GiB live, 18.72 GiB limit, 981.75 MiB request)",
+      "decision": "reduce equivalent-loss backward allocations before retesting; no full run launched"
+    },
+    "second_output": "mps-qwen-phi-memory-probe-v2",
+    "status": "second probe passed",
+    "second_result": "memory-probe-v2-result.json"
+  },
+  "standalone_sender_receiver": {
+    "report": "sender-receiver-cli-v1-result.json",
+    "mechanics_passed": true,
+    "quality_certified": false,
+    "processes": 3,
+    "prefix_tokens": 205,
+    "first_receiver_forward_tokens": 40,
+    "cache_bytes_first_logits_tokens_eos_reproducible": true,
+    "observed_response": "olive",
+    "gold": "peach"
+  },
+  "continuation": {
+    "automation_id": "continue-four-model-cache-communication",
+    "kind": "thread heartbeat",
+    "interval_minutes": 20,
+    "status": "ACTIVE",
+    "state_file": "CONTINUATION.md",
+    "notification_intent": "only meaningful result, failure, required action, or completion"
+  },
+  "output_span_oracle": {
+    "status": "complete; nearest-native projection did not rescue behavior",
+    "launch": "output-span-scaled-v1-launch.json",
+    "output": "output-span-oracle-diagnostic/mps-scaled-v1",
+    "pid": 37330,
+    "tool_session": 50884,
+    "selected_checkpoint_step": 4608,
+    "quality_certified": false,
+    "oracle_target_prefill_used": true,
+    "checkpoint_promotion_allowed": false,
+    "summary": "output-span-oracle-diagnostic/mps-scaled-v1/summary.json",
+    "verification": "output-span-scaled-v1-verification.json",
+    "native_correct": 8,
+    "mapped_correct": 2,
+    "projected_correct": 2,
+    "projected_nll_delta": 1.008039802312851,
+    "rank_histogram": {
+      "320": 29,
+      "319": 2,
+      "315": 1
+    },
+    "process_verified_exited": true
+  },
+  "next_diagnostic": "On memory4 probe exit, verify all212steps/1472query objectives, summarize memory and review operational pressure before anyfullrestart; no simultaneousMPSjob",
+  "projection_controls": {
+    "status": "complete; both projected arms failed diagnostic rescue",
+    "pid": 41047,
+    "power_assertion_pid": 41048,
+    "tool_session": 40635,
+    "launch": "projection-controls-v1-launch.json",
+    "output": "output-span-oracle-diagnostic/projection-controls/mps-scaled-v1",
+    "hypothesis": "projection-controls-hypothesis.json",
+    "review": "output-span-interpretation-review.md",
+    "tests_passed": 4,
+    "ruff": "passed",
+    "pyright": "0errors",
+    "quality_certified": false,
+    "oracle_target_prefill_used": true,
+    "checkpoint_promotion_allowed": false,
+    "result": "projection-controls-v1-result.json",
+    "process_verified_exited": true
+  },
+  "functional_span_oracle": {
+    "status": "complete; both fitted arms failed diagnostic rescue",
+    "hypothesis": "functional-span-hypothesis.json",
+    "design_review": "functional-span-design-review.md",
+    "parameterization_tests_passed": 4,
+    "quality_certified": false,
+    "oracle_target_prefill_used": true,
+    "checkpoint_promotion_allowed": false,
+    "pid": 47176,
+    "power_assertion_pid": 47177,
+    "tool_session": 11036,
+    "output": "functional-span-oracle/mps-full-v1",
+    "launch": "functional-span-full-v1-launch.json",
+    "implementation_review": "functional-span-implementation-review.md",
+    "tests_passed": 15,
+    "ruff": "passed",
+    "pyright": "0errors",
+    "execution_probe": "functional-span-execution-probe-result.json",
+    "execution_probe_passed": true,
+    "expected_updates": 1536,
+    "expected_fits": 24,
+    "expected_final_rows": 48,
+    "process_verified_exited": true,
+    "summary": "functional-span-oracle/mps-full-v1/summary.json",
+    "verification_pending": false,
+    "span_exact": 0,
+    "full_exact": 1,
+    "native_exact": 8,
+    "span_nll_delta": 0.568298727273941,
+    "full_nll_delta": 0.5610980689525604,
+    "verification": "functional-span-full-v1-verification.json",
+    "verification_passed": true,
+    "interpretation": "functional-span-full-v1-interpretation.md"
+  },
+  "multiquery_training": {
+    "status": "running; fresh384case baseline verified; no post-training evaluation yet",
+    "hypothesis": "iteration-multiquery-v1-hypothesis.json",
+    "memory_amendment": "multiquery-memory4-amendment.json",
+    "quality_certified": false,
+    "pid": 24431,
+    "power_assertion_pid": 24432,
+    "memory_monitor_pid": 24476,
+    "tool_session": 94854,
+    "memory_monitor_tool_session": 26267,
+    "launch": "multiquery-memory4-train-v1-launch.json",
+    "output": "mps-qwen-phi-train-multiquery-v1-memory4",
+    "log": "mps-qwen-phi-train-multiquery-v1-memory4.log",
+    "memory_samples": "multiquery-memory4-train-v1-memory-samples.jsonl",
+    "scorer": "score-multiquery-memory4-run.py",
+    "prelaunch_verification": "multiquery-memory4-prelaunch-verification.json",
+    "operational_review": "multiquery-memory4-probe-v1-operational-review.json",
+    "operational_review_sha256": "839f7938516da7980c128087bffd6f7bcda599a8466e95c76d90fee72646dc6e",
+    "steps": 6144,
+    "evaluate_every": 1536,
+    "queries_per_prefix": 8,
+    "full_schedule_query_loss_items": 16896,
+    "mps_memory_fraction": 0.75,
+    "mps_empty_cache_every": 1,
+    "source_sha256": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af",
+    "adapter_sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+    "architectures_sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+    "warmstart": "mps-qwen-phi-train-v2/best.pt",
+    "warmstart_sha256": "8ca514752cc9cfda0d8a39f19705c49d6d68e2cc42d7ba41f8bf4a92646e9a6e",
+    "probe_checkpoint_reused": false,
+    "probe_process_verified_exited": true,
+    "probe_execution_passed": true,
+    "probe_result": "multiquery-memory4-probe-v1-result.json",
+    "probe_memory_summary": "multiquery-memory4-probe-v1-memory-summary.json",
+    "latest_observation": {
+      "schema": "mesh-heartbeat-observation/v1",
+      "heartbeat_iso": "2026-09-28T05:12:10.672Z",
+      "observed_unix": 1790572399.5653272,
+      "pid": 24431,
+      "power_assertion_pid": 24432,
+      "monitor_pid": 24476,
+      "processes_verified_active": true,
+      "completed_steps": 1016,
+      "completed_query_objectives": 2787,
+      "planned_steps": 6144,
+      "planned_query_objectives": 16896,
+      "phase_events_verified": 7606,
+      "source_only_traces_verified": 2787,
+      "finite_gradient_loss_and_schedule_checks_passed": true,
+      "execution_copies_verified": 13,
+      "launch_and_config_provenance_verified": true,
+      "training_snapshot_sha256": "a3c5131bd25f37f6b65391e64d7859c7f496b800f0429531274b8aa83361722c",
+      "training_snapshot_bytes": 3408667,
+      "log_snapshot_sha256": "80fe4a66f28d36be7d40d6e045661121f6ff68f4ff2506ffcc31a5899ea9f689",
+      "log_snapshot_bytes": 4810257,
+      "completed_evaluation_steps": [
+        0
+      ],
+      "next_evaluation_step": 1536,
+      "quality_certified": false,
+      "execution_complete": false,
+      "checkpoint_promotion_allowed": false,
+      "new_gpu_job_launched": false,
+      "DONE": false,
+      "FAILED": false,
+      "prior_fullrun_failure_boundaries_completed": [
+        500,
+        974
+      ],
+      "sampled_memory": {
+        "samples": 617,
+        "sample_age_seconds": 4.5511298179626465,
+        "gaps_over30_seconds": 0,
+        "recent_window_seconds": 120.00085926055908,
+        "recent_swapin_MiB": 1942.390625,
+        "recent_swapout_MiB": 517.328125,
+        "latest_system_swap_used_GiB": 15.28759765625,
+        "maximum_driver_bytes_after_cleanup": 13171998720,
+        "maximum_query_driver_bytes_sampled": 19436044288,
+        "recent10_median_step_seconds": 1.6987553334911354,
+        "last100_median_allocated_after_cleanup": 9260674816.0,
+        "samples_are_not_peaks": true,
+        "paging_is_system_wide_not_process_exclusive": true
+      },
+      "decision": "Full run advancing past both prior full-run failure steps. No new completed quality evaluation or actionable failure; retain sole training process, cap and monitor. No promotion or quality inference.",
+      "private_source_upload": "approval still pending; no upload or alternate transport attempted",
+      "heartbeat": "heartbeat-20260928T051210Z.json"
+    },
+    "initial_development": {
+      "step": 0,
+      "quality_certified": false,
+      "mapped_correct": 11,
+      "native_correct": 122,
+      "native_regressions": 111,
+      "mean_nll_delta": 1.2573407574091107,
+      "natural_documents_improved": 0,
+      "conditions": {
+        "native_regressions": false,
+        "natural_mean_nll": false,
+        "natural_documents_improved": false
+      },
+      "joint_development_screen_passed": false,
+      "exact_mapped_response_histogram": {
+        "lilac": 8,
+        "olive": 120
+      },
+      "mapped_forward_calls": 648,
+      "mapped_prefix_tokens_forwarded": 0,
+      "checkpoint_sha256": "287050a1b0c2ea7917fc65769d9ac3f0506318fcb7c4a8d2b2e4560f7bff9370",
+      "rows_sha256": "c4e687b98f152a22a865f245efb5128f74efa8d9b12d2f17d9f4fcf632974c0e"
+    },
+    "promotion_thresholds": {
+      "native_regressions_maximum": 55,
+      "mean_nll_delta_maximum": 0.8801385301863774,
+      "natural_documents_improved_minimum": 192
+    },
+    "baseline_screen_artifact": "multiquery-memory4-screen-progress.json",
+    "latest_operational_check": {
+      "artifact": "memory4-full-operational-check-20260928T042640Z.json",
+      "sha256": "983f5b71c72fb225d15d8a26b90a38fad49d464489f41bcf0a58778fabe74da6",
+      "snapshot_steps": 510,
+      "snapshot_query_objectives": 1532,
+      "recommendation": "continue",
+      "actionable_pressure_or_stall_detected": false,
+      "quality_certified": false,
+      "execution_complete": false,
+      "finding": "Cleanup distributions and workload-adjusted timing stable; sampled query/cleanup driver observations below stress-probe maxima. Elevated system-wide paging persists, so retain telemetry; no future stability or peak-memory claim."
+    }
+  },
+  "memory2_repair": {
+    "status": "reviewed; stronger GPU probe passed and exited; full restart launched",
+    "amendment": "multiquery-memory2-amendment.json",
+    "adapter_sha256": "35accbea3d1d27eba1dd5c710c60a5de76845d5a06688e2846e4c0ebec674070",
+    "quality_certified": false,
+    "probe_cases": 9,
+    "probe_steps": 36,
+    "probe_query_objectives": 148,
+    "mps_memory_fraction": 0.75,
+    "probe_pid": 67533,
+    "probe_power_assertion_pid": 67534,
+    "probe_tool_session": 43575,
+    "probe_output": "mps-qwen-phi-multiquery-memory2-probe-v1",
+    "probe_launch": "multiquery-memory2-probe-v1-launch.json",
+    "prelaunch_verification": "multiquery-memory2-prelaunch-verification.json",
+    "tests_passed_distinct": 193,
+    "frozen_files": 79,
+    "ruff": "passed",
+    "pyright": "0errors",
+    "probe_execution_passed": true,
+    "probe_process_verified_exited": true,
+    "probe_result": "multiquery-memory2-probe-v1-result.json",
+    "memory_summary": "multiquery-memory2-probe-v1-memory-summary.json",
+    "full_run_previous_failure_point_passed": {
+      "step": 500,
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "query_objectives": 8,
+      "step_seconds": 46.94637816702016,
+      "maximum_observed_query_driver_bytes": 19291783168,
+      "driver_bytes_after_cleanup": 12899663872,
+      "quality_certified": false,
+      "interpretation": "Previous failing workload completed within full training, confirming the repair handles this point. This does not prove all future workloads or model quality."
+    }
+  },
+  "multiquery_failed_attempt": {
+    "status": "execution failed at update500; 499completed; no post-training quality evaluation",
+    "hypothesis": "iteration-multiquery-v1-hypothesis.json",
+    "quality_certified": false,
+    "implementation_review": "multiquery-implementation-review.md",
+    "design_review": "multiquery-design-review.md",
+    "data_audit": "multiquery-data-audit.json",
+    "data_audit_passed": true,
+    "unique_facts_covered": 7128,
+    "available_facts": 7128,
+    "full_schedule_query_loss_items": 16896,
+    "probe_expected_query_loss_items": 69,
+    "source_sha256": "603190a237ee9040e7541bbd1222a3b02b55486579083b1743c36f0426d80c47",
+    "probe_pid": 55585,
+    "probe_power_assertion_pid": 55586,
+    "probe_tool_session": 22833,
+    "probe_launch": "multiquery-probe-v1-launch.json",
+    "probe_output": "mps-qwen-phi-multiquery-probe-v1",
+    "prelaunch_verification": "multiquery-prelaunch-verification.json",
+    "tests_passed": 185,
+    "ruff": "passed",
+    "pyright": "0 errors",
+    "pid": 56421,
+    "power_assertion_pid": 56422,
+    "tool_session": 92329,
+    "launch": "multiquery-train-v1-launch.json",
+    "output": "mps-qwen-phi-train-multiquery-v1",
+    "scorer": "score-multiquery-run.py",
+    "probe_result": "multiquery-probe-v1-result.json",
+    "probe_execution_passed": true,
+    "probe_process_verified_exited": true,
+    "probe_completed_steps": 20,
+    "probe_query_loss_items": 69,
+    "probe_memory_summary": "multiquery-probe-memory-summary.json",
+    "steps": 6144,
+    "evaluate_every": 1536,
+    "latest_observation": {
+      "checked_unix": 1790498233.371402,
+      "process_verified_active": true,
+      "pid": 56421,
+      "power_assertion_pid": 56422,
+      "run_complete": false,
+      "quality_certified": false,
+      "training_steps": 343,
+      "query_losses_verified": 1064,
+      "mapped_suffix_only_traces_verified": 1064,
+      "distinct_training_facts_seen": 824,
+      "all_sampled_steps_match_frozen_schedule": true,
+      "finite_metrics": true,
+      "completed_evaluation_steps": [
+        0
+      ],
+      "median_step_seconds": 1.4666955830180086,
+      "recent50_median_step_seconds": 1.4061603125010151,
+      "latest_step_seconds": 1.257613375026267,
+      "maximum_observed_driver_after_cleanup": 14944960512,
+      "latest_driver_after_cleanup": 12870696960,
+      "advanced_steps_since_previous_check": 221,
+      "wall_seconds_since_previous_check": 1261.3873009681702,
+      "source_code_hash_unchanged": true,
+      "new_gpu_job_launched": false,
+      "private_source_upload": "still pending; no upload attempted"
+    },
+    "initial_development": {
+      "step": 0,
+      "quality_certified": false,
+      "mapped_correct": 11,
+      "native_correct": 122,
+      "native_regressions": 111,
+      "mean_nll_delta": 1.257323567988351,
+      "natural_documents_improved": 0,
+      "conditions": {
+        "native_regressions": false,
+        "natural_mean_nll": false,
+        "natural_documents_improved": false
+      },
+      "joint_development_screen_passed": false,
+      "exact_mapped_response_histogram": {
+        "lilac": 8,
+        "olive": 120
+      },
+      "mapped_forward_calls": 648,
+      "mapped_prefix_tokens_forwarded": 0,
+      "checkpoint_sha256": "d7c0045ee2ac77193b46b2eef82b85e28807dca49f2fb3889344a49e532dbd36",
+      "rows_sha256": "32332ff86efcb44ad4d949054ae7520941289d839178dece832972845dd56933"
+    },
+    "promotion_thresholds": {
+      "native_regressions_maximum": 55,
+      "mean_nll_delta_maximum": 0.8801264975918456,
+      "natural_documents_improved_minimum": 192
+    },
+    "process_verified_exited": true,
+    "failure_report": "multiquery-v1-execution-failure.json"
+  },
+  "memory3_repair": {
+    "status": "probe failed; preserve evidence; no full restart authorized by readiness",
+    "amendment": "multiquery-memory3-amendment.json",
+    "campaign_sha256": "c9dfb8e74fd0d99c6e340918e82acf3003cc4e42c9160aeee74a6a7be64a496f",
+    "adapter_sha256": "35accbea3d1d27eba1dd5c710c60a5de76845d5a06688e2846e4c0ebec674070",
+    "quality_certified": false,
+    "data_audit": "multiquery-memory3-data-audit.json",
+    "data_audit_passed": true,
+    "probe_selection": "multiquery-memory3-probe-selection.json",
+    "probe_cases": 53,
+    "probe_updates": 212,
+    "probe_query_loss_items": 1472,
+    "gpu_job_active": false,
+    "prelaunch_verification": "multiquery-memory3-prelaunch-verification.json",
+    "tests_passed": 206,
+    "probe": {
+      "pid": 88158,
+      "power_assertion_pid": 88159,
+      "tool_session": 39007,
+      "memory_monitor_tool_session": 5934,
+      "launch": "multiquery-memory3-probe-v1-launch.json",
+      "output": "mps-qwen-phi-multiquery-memory3-probe-v1",
+      "steps": 212,
+      "query_loss_items": 1472,
+      "case_count": 53,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false
+    },
+    "required_next": "After DONE and exit0, run verify-multiquery-memory3-probe-v1.py and summarize-multiquery-memory3-probe-memory.py. Inspect all evidence and author schema mesh-multiquery-operational-review/v1 with quality_certified false, operational_pressure_acceptable decision+rationale and bound result/log/samples/summary hashes. Only a passed operational review permits run-multiquery-memory3-v1.py full restart. Never duplicate active job.",
+    "latest_probe_observation": {
+      "observed_unix": 1790553954.022301,
+      "completed_steps": 3,
+      "completed_query_objectives": 10,
+      "planned_steps": 212,
+      "schedule_and_finite_gradient_checks_passed": true,
+      "source_only_trace_checks_passed": true,
+      "phase_journal_checks_passed": true,
+      "copied_source_hashes_verified": 13,
+      "quality_certified": false,
+      "DONE": false,
+      "FAILED": false,
+      "latest_phase_event": {
+        "event": "query_start",
+        "step": 4,
+        "case_id": "mesh-relation-32-a63beb495c42e9163d521253",
+        "query_index": 1,
+        "query_count": 8,
+        "time": 1790553942.424213
+      },
+      "maximum_query_driver_bytes_sampled": 14188560384,
+      "maximum_driver_bytes_after_cleanup": 12927729664,
+      "samples_are_not_peaks": true
+    },
+    "failure": {
+      "completed_steps": 10,
+      "completed_query_objectives": 59,
+      "failed_update": 11,
+      "last_phase_event": {
+        "event": "query_start",
+        "step": 11,
+        "case_id": "mesh-relation-32-5a579af09e3b7af15b0cf8ef",
+        "query_index": 6,
+        "query_count": 8,
+        "time": 1790554193.959213
+      },
+      "exit_code": 1,
+      "failure_record": "mps-qwen-phi-multiquery-memory3-probe-v1/FAILED.json",
+      "next_action": "Independent phase/geometry diagnosis; no GPU duplicate, memory-cap change, or full restart.",
+      "failure_report": "memory3-probe-execution-failure.json",
+      "diagnosis": "memory4-oom-diagnosis.json",
+      "failed_query_index": 6,
+      "processes_verified_exited": true
+    }
+  },
+  "memory4_repair": {
+    "status": "Full training restarted after execution and operational stress probe passed",
+    "hypothesis": "Avoid full recipient-cache autograd allocation on CE/KL branch while preserving state/objective/gradient; no quality claim.",
+    "implementation_agent": "/root/mesh_data_quality",
+    "review_agent": "/root/token_alignment",
+    "failure_diagnosis": "memory4-oom-diagnosis.json",
+    "gpu_job_active": true,
+    "quality_certified": false,
+    "required": "Full6144update run and predeclared joint development screen, then fresh protocol-v2 qualification; probe success is execution evidence only.",
+    "private_upload": "still pending, no bypass",
+    "implementation_review": "memory4-implementation-review.md",
+    "design_review": "memory4-design-review.md",
+    "source_hashes": {
+      "mesh_adapter.py": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+      "mesh_architectures.py": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+      "mesh_campaign.py": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af"
+    },
+    "scorer": "score-multiquery-memory4-run.py",
+    "scorer_tests_passed": 19,
+    "launch_scaffold": "run-multiquery-memory4-v1.py",
+    "prelaunch_passed": true,
+    "prelaunch_verification": "multiquery-memory4-prelaunch-verification.json",
+    "tests_passed": 222,
+    "probe": {
+      "pid": 7564,
+      "power_assertion_pid": 7565,
+      "tool_session": 56897,
+      "memory_monitor_tool_session": 2265,
+      "launch": "multiquery-memory4-probe-v1-launch.json",
+      "output": "mps-qwen-phi-multiquery-memory4-probe-v1",
+      "steps": 212,
+      "query_loss_items": 1472,
+      "case_count": 53,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false,
+      "processes_verified_exited": true,
+      "exit_code": 0,
+      "execution_passed": true,
+      "completed_steps": 212,
+      "completed_query_objectives": 1472,
+      "verification_result": "multiquery-memory4-probe-v1-result.json",
+      "verification_result_sha256": "6b037c6a49e5407d25686e1ef5cb189d1ea56c1ae8754644e3c3ea7dffa36608",
+      "memory_summary": "multiquery-memory4-probe-v1-memory-summary.json",
+      "memory_summary_sha256": "ba9468dbff4c72d14ad50e5e082fb193f8a8ad86766945afc8ad3c566020e1f4"
+    },
+    "latest_probe_observation": {
+      "heartbeat": "heartbeat-20260928T032540Z.json",
+      "observed_unix": 1790566302.5825422,
+      "completed_steps": 212,
+      "completed_query_objectives": 1472,
+      "processes_verified_exited": true,
+      "execution_passed": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false
+    },
+    "operational_precheck": {
+      "artifact": "memory4-probe-operational-precheck-20260928T025309Z.json",
+      "sha256": "2f1e715ffc96a09247d2bd4ae8d14c4a7bbf6fdcb85c58f8b7bcb82478f3fcc2",
+      "execution_complete": false,
+      "quality_certified": false,
+      "full_restart_approved": false,
+      "snapshot_steps": 193,
+      "snapshot_query_objectives": 1341,
+      "memory_samples": 573,
+      "finding": "No new actionable source-change blocker; repeated-case memory/timing stable. System-wide paging persists. Final execution and operational review still required."
+    },
+    "operational_review": {
+      "artifact": "multiquery-memory4-probe-v1-operational-review.json",
+      "sha256": "839f7938516da7980c128087bffd6f7bcda599a8466e95c76d90fee72646dc6e",
+      "operational_pressure_acceptable": true,
+      "quality_certified": false,
+      "checkpoint_promotion_allowed": false
+    }
+  },
+  "length_scaling": {
+    "status": "complete; longer prefixes reduced mapped accuracy to11/16 versus16/16 native",
+    "path": "results/cross-family-20260925/length-sweep-v1",
+    "target_lengths": [
+      90,
+      256,
+      512,
+      1024
+    ],
+    "case_count_per_length": 16,
+    "scope": "same8facts withneutralfiller; lengthgeneralization, notmorefacts orqualitycertification",
+    "gpu_job_active": false,
+    "pid": 4041,
+    "power_assertion_pid": 4042,
+    "tool_session": 10523,
+    "launch": "results/cross-family-20260925/length-sweep-v1-launch.json",
+    "output": "results/cross-family-20260925/mps-length-sweep-v1",
+    "quality_certified": false,
+    "tests_passed": 6,
+    "process_verified_exited": true,
+    "verification": "results/cross-family-20260925/length-sweep-v1/verification.json",
+    "verification_passed": true,
+    "interpretation": "results/cross-family-20260925/mps-length-sweep-v1/interpretation.md",
+    "native_correct": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "mapped_correct": [
+      16,
+      11,
+      11,
+      11
+    ],
+    "cases_per_length": 16
+  },
+  "remote_upload_current_payload": {
+    "status": "prepared locally; explicit upload authorization still pending",
+    "manifest": "source-upload-manifest-v9.json",
+    "archive": "/private/tmp/four-model-mesh-src-v9.tar.gz",
+    "archive_sha256": "135e8fe9bd5eb95260fda312d708b0f250b488d71a2a0051c9f24c95af98a6fd",
+    "file_count": 14,
+    "destination": "ubuntu@192.222.58.253:/home/ubuntu/model-mesh-20260926/",
+    "uploaded": false,
+    "previous_bundle_preserved": true,
+    "explicit_approval_question_reissued_for_v9": true
+  },
+  "multiquery_training_history": [
+    {
+      "status": "failed at update974;973updates complete; no post-training quality evaluation",
+      "hypothesis": "iteration-multiquery-v1-hypothesis.json",
+      "memory_amendment": "multiquery-memory2-amendment.json",
+      "quality_certified": false,
+      "pid": 68550,
+      "power_assertion_pid": 68551,
+      "tool_session": 93849,
+      "launch": "multiquery-memory2-train-v1-launch.json",
+      "output": "mps-qwen-phi-train-multiquery-v1-memory2",
+      "scorer": "score-multiquery-memory2-run.py",
+      "prelaunch_verification": "multiquery-memory2-prelaunch-verification.json",
+      "steps": 6144,
+      "evaluate_every": 1536,
+      "queries_per_prefix": 8,
+      "full_schedule_query_loss_items": 16896,
+      "source_sha256": "603190a237ee9040e7541bbd1222a3b02b55486579083b1743c36f0426d80c47",
+      "adapter_sha256": "35accbea3d1d27eba1dd5c710c60a5de76845d5a06688e2846e4c0ebec674070",
+      "warmstart": "mps-qwen-phi-train-v2/best.pt",
+      "probe_process_verified_exited": true,
+      "probe_execution_passed": true,
+      "probe_result": "multiquery-memory2-probe-v1-result.json",
+      "memory_summary": "multiquery-memory2-probe-v1-memory-summary.json",
+      "original_failed_attempt_report": "multiquery-v1-execution-failure.json",
+      "latest_observation": {
+        "checked_unix": 1790542581.066338,
+        "training_steps": 973,
+        "query_loss_items": 2709,
+        "process_verified_exited": true,
+        "completed_evaluation_steps": [
+          0
+        ],
+        "quality_certified": false
+      },
+      "initial_development": {
+        "step": 0,
+        "quality_certified": false,
+        "mapped_correct": 11,
+        "native_correct": 122,
+        "native_regressions": 111,
+        "mean_nll_delta": 1.2573387736920267,
+        "natural_documents_improved": 0,
+        "conditions": {
+          "native_regressions": false,
+          "natural_mean_nll": false,
+          "natural_documents_improved": false
+        },
+        "joint_development_screen_passed": false,
+        "exact_mapped_response_histogram": {
+          "lilac": 8,
+          "olive": 120
+        },
+        "mapped_forward_calls": 648,
+        "mapped_prefix_tokens_forwarded": 0,
+        "checkpoint_sha256": "e16dc8972b971d1a72b62c1f9c6d6ee6e5c007eb821d2f3c9c4a46cce91cc2c4",
+        "rows_sha256": "14ac33a3fa3b53e2ebfb8216dc5af466536c6d03e2be2a925152935158d21fec"
+      },
+      "promotion_thresholds": {
+        "native_regressions_maximum": 55,
+        "mean_nll_delta_maximum": 0.8801371415844187,
+        "natural_documents_improved_minimum": 192
+      },
+      "power_observation": {
+        "quality_certified": false,
+        "observed_local_time": "2026-09-27 07:32:34 -0700",
+        "power_source": "Battery Power",
+        "battery_charge_percent": 99,
+        "process_bound_caffeinate_pid": 68551,
+        "caffeinate_process_present": true,
+        "effective_system_wide_PreventSystemSleep": 0,
+        "effective_system_wide_PreventUserIdleSystemSleep": 1,
+        "observed_events": [
+          {
+            "local_time": "2026-09-27 06:53:41 -0700",
+            "event": "Maintenance Sleep",
+            "power": "BATT",
+            "duration_seconds": 1077
+          },
+          {
+            "local_time": "2026-09-27 07:16:05 -0700",
+            "event": "Maintenance Sleep",
+            "power": "BATT",
+            "duration_seconds": 970
+          },
+          {
+            "local_time": "2026-09-27 07:32:15 -0700",
+            "event": "DarkWake",
+            "power": "BATT",
+            "duration_seconds": 6
+          },
+          {
+            "local_time": "2026-09-27 07:32:21 -0700",
+            "event": "Maintenance Sleep",
+            "power": "BATT",
+            "duration_seconds": 3
+          },
+          {
+            "local_time": "2026-09-27 07:32:24 -0700",
+            "event": "DarkWake",
+            "power": "BATT",
+            "duration_seconds": 10
+          },
+          {
+            "local_time": "2026-09-27 07:32:34 -0700",
+            "event": "Maintenance Sleep",
+            "power": "BATT"
+          }
+        ],
+        "interpretation": "System sleep on battery is interrupting local training despite the existing process-bound assertion. The model process survives and advances during awake periods. No crash or quality result observed.",
+        "global_power_preferences_modified": false,
+        "additional_assertion_started": false,
+        "user_action_for_continuous_local_compute": "Connect AC power and keep the laptop awake; private remote-source upload still requires its pending explicit authorization."
+      },
+      "process_verified_exited": true,
+      "failure_report": "multiquery-memory2-execution-failure.json"
+    }
+  ],
+  "alignment_optimization": {
+    "status": "opt-in implementations and CPU regression tests complete; benchmarks and independent review in progress",
+    "path": "results/cache-alignment-optimization-20260928",
+    "requested_by_user": true,
+    "quality_certified": false,
+    "default_changed": false,
+    "implemented": [
+      "direct sparse cross-tokenizer overlap",
+      "direct sparse semantic mesh alignment",
+      "deterministic chunked sparse pooling",
+      "bounded prefix metadata cache",
+      "CPU target preparation overlapped with caller-thread source prefill"
+    ],
+    "gpu_benchmark_launched": false,
+    "gpu_lane_owner_pid": 24431,
+    "required_next": "Finalize CPU evidence and reviewer fixes, freeze paired 192-short plus64-length benchmark; run only after existing full training exits and scheduled score is recorded. Preserve controls and source-only traces.",
+    "core_sources_frozen_for_training_unchanged": true,
+    "prelaunch_files_verified_unchanged": 148,
+    "long_context_accuracy_qualified": false,
+    "private_source_upload_attempted": false
+  }
+}

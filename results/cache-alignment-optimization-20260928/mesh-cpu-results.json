@@ -1,0 +1,1409 @@
+{
+  "conclusion": {
+    "all_component_parity_checks_passed": true,
+    "completed_route_case_checks": 24,
+    "expected_route_case_checks": 24,
+    "maximum_geometry_abs_error": 0.0,
+    "maximum_weight_abs_error": 5.960464477539063e-08,
+    "minimum_dense_reference_over_direct_sparse_speedup": 2.854216194029838,
+    "route_qualification_inference": false
+  },
+  "configuration": {
+    "atol": 1e-06,
+    "device": "cpu",
+    "excluded_warmup_per_builder": 1,
+    "model_weights_loaded": false,
+    "network_allowed": false,
+    "recorded_repetitions": 5,
+    "rtol": 1e-05,
+    "torch_num_interop_threads": 1,
+    "torch_num_threads": 1
+  },
+  "failures": [],
+  "inputs": {
+    "case_selection": "lexicographically stable shortest lookup and longest document among prose/lookup stored dev cases",
+    "manifest_path": "results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+    "manifest_sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+    "selected_cases": [
+      {
+        "category": "lookup",
+        "document_characters": 167,
+        "id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+        "sha256": "7d9efad84da1bab0416dc29a31e77a29cafb5ecfb58ef84f1496b7d63c8ac917"
+      },
+      {
+        "category": "prose",
+        "document_characters": 479,
+        "id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+        "sha256": "8b1de59469657192c886c7eb3c482f3b653f5edc40dc0ada8ed271b40b0b7cc0"
+      }
+    ],
+    "stored_dev_cases_path": "results/four-model-communication-20260926/data-v1/dev.json",
+    "stored_dev_cases_sha256": "46a8e18db14ad88105a8ec3327b2a977a506638e808cffa1ff150cc7e6e8f9bc"
+  },
+  "new_code_sha256": {
+    "research/router/research/real_kv_transfer/mesh_alignment_fast.py": "af9c4f12790dc8b5c03954e828135cca5d427b3a4854e5e1dc5a8cb073bf5d55",
+    "research/router/research/real_kv_transfer/mesh_rendering.py": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded",
+    "results/cache-alignment-optimization-20260928/benchmark_mesh_cpu.py": "7001f90515510e1f84b6d028995066d6cf22da248f837e22aaabc45a51ec5b3d"
+  },
+  "rendered_geometries": [
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "geometry_sha256": "3c0dc9a6ff493d2ce9b2645683f6c2e1de4b809810d023522f7efb83c135c77b",
+      "model": "granite",
+      "prefix_tokens": 146
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "geometry_sha256": "fe96657d5d177c65e07ae997d0cca49dae769d125b09126e0c43ff8285a5a657",
+      "model": "olmo2",
+      "prefix_tokens": 106
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "geometry_sha256": "b7791bc7b65a323122d6ba33c2e61d082e4726492bcaebf06aff9840a152664b",
+      "model": "phi3",
+      "prefix_tokens": 143
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "geometry_sha256": "3c9b5e012e73f25078376e589834360c8cd98b19d0b3b88278522f25bc7e228d",
+      "model": "qwen3",
+      "prefix_tokens": 133
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "geometry_sha256": "05fd77d1a62a8fb418685589af34c48b81dd334c6a2f45db8a2beb373a69ba5f",
+      "model": "granite",
+      "prefix_tokens": 206
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "geometry_sha256": "6cc2b80a763099b90e904fa39caf71c1a24d90c136895e46c09dcbec4e2cf046",
+      "model": "olmo2",
+      "prefix_tokens": 153
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "geometry_sha256": "00f0c842ab130ee3e2f234a692a03c0b85b9ddf1d496c6e9fe2157df1d645ae4",
+      "model": "phi3",
+      "prefix_tokens": 201
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "geometry_sha256": "8179cc5d68a2fcd3e345587bf113d156a852511f2d1125bb1d1515b0928f03db",
+      "model": "qwen3",
+      "prefix_tokens": 183
+    }
+  ],
+  "routes": [
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 161,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "granite",
+      "source_tokens": 146,
+      "sparse_over_reference_median_ratio": 0.1960866659217355,
+      "target": "olmo2",
+      "target_tokens": 106,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 37569000,
+          "median_ns": 16520542,
+          "min_ns": 15932042,
+          "raw_ns": [
+            16842041,
+            37569000,
+            16510208,
+            15932042,
+            16520542
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 4500917,
+          "median_ns": 3239458,
+          "min_ns": 3196459,
+          "raw_ns": [
+            3202917,
+            4500917,
+            3239458,
+            3196459,
+            4032792
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 2.9802322387695312e-08,
+        "rms": 3.725290298461914e-09
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 155,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "granite",
+      "source_tokens": 146,
+      "sparse_over_reference_median_ratio": 0.15433700466463737,
+      "target": "phi3",
+      "target_tokens": 143,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 27332375,
+          "median_ns": 22489208,
+          "min_ns": 13385041,
+          "raw_ns": [
+            27332375,
+            22807959,
+            22489208,
+            13385041,
+            18310291
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 3698250,
+          "median_ns": 3470917,
+          "min_ns": 2365083,
+          "raw_ns": [
+            3698250,
+            3470917,
+            2510333,
+            2365083,
+            3622334
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 157,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "granite",
+      "source_tokens": 146,
+      "sparse_over_reference_median_ratio": 0.1754582668793195,
+      "target": "qwen3",
+      "target_tokens": 133,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 27218958,
+          "median_ns": 16929000,
+          "min_ns": 14205000,
+          "raw_ns": [
+            27218958,
+            14205000,
+            16621000,
+            16929000,
+            19913250
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 3489833,
+          "median_ns": 2970333,
+          "min_ns": 2895125,
+          "raw_ns": [
+            2970333,
+            2895125,
+            2916000,
+            3032708,
+            3489833
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 161,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "olmo2",
+      "source_tokens": 106,
+      "sparse_over_reference_median_ratio": 0.20965442194329062,
+      "target": "granite",
+      "target_tokens": 146,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 17146583,
+          "median_ns": 15835583,
+          "min_ns": 11820542,
+          "raw_ns": [
+            17146583,
+            15835583,
+            11820542,
+            16814459,
+            13690625
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 3713375,
+          "median_ns": 3320000,
+          "min_ns": 2954667,
+          "raw_ns": [
+            3353167,
+            3320000,
+            2980875,
+            2954667,
+            3713375
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 159,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "olmo2",
+      "source_tokens": 106,
+      "sparse_over_reference_median_ratio": 0.35035888384758634,
+      "target": "phi3",
+      "target_tokens": 143,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 17966291,
+          "median_ns": 16682417,
+          "min_ns": 13654417,
+          "raw_ns": [
+            16682417,
+            17966291,
+            13911791,
+            13654417,
+            16857708
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 9665625,
+          "median_ns": 5844833,
+          "min_ns": 2076458,
+          "raw_ns": [
+            5844833,
+            6996833,
+            2799709,
+            2076458,
+            9665625
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 5.960464477539063e-08,
+        "rms": 7.421236070115356e-09
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 148,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "olmo2",
+      "source_tokens": 106,
+      "sparse_over_reference_median_ratio": 0.2014576601928785,
+      "target": "qwen3",
+      "target_tokens": 133,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 14936834,
+          "median_ns": 12170875,
+          "min_ns": 8125459,
+          "raw_ns": [
+            14936834,
+            14905167,
+            12170875,
+            8125459,
+            9005708
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 3115083,
+          "median_ns": 2451916,
+          "min_ns": 1767708,
+          "raw_ns": [
+            3085583,
+            3115083,
+            2451916,
+            1767708,
+            1898250
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 155,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "phi3",
+      "source_tokens": 143,
+      "sparse_over_reference_median_ratio": 0.14963383044511622,
+      "target": "granite",
+      "target_tokens": 146,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 28142000,
+          "median_ns": 22132916,
+          "min_ns": 13243625,
+          "raw_ns": [
+            13243625,
+            15276209,
+            22132916,
+            28142000,
+            22984833
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 3605500,
+          "median_ns": 3311833,
+          "min_ns": 2342375,
+          "raw_ns": [
+            2342375,
+            2347583,
+            3311833,
+            3605500,
+            3339791
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 159,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "phi3",
+      "source_tokens": 143,
+      "sparse_over_reference_median_ratio": 0.19212712424473188,
+      "target": "olmo2",
+      "target_tokens": 106,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 24417500,
+          "median_ns": 17487333,
+          "min_ns": 15827625,
+          "raw_ns": [
+            17487333,
+            20491750,
+            15827625,
+            16293416,
+            24417500
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 4494125,
+          "median_ns": 3359791,
+          "min_ns": 3261417,
+          "raw_ns": [
+            3275959,
+            4494125,
+            3359791,
+            3261417,
+            4482666
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 155,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "phi3",
+      "source_tokens": 143,
+      "sparse_over_reference_median_ratio": 0.16931556040420315,
+      "target": "qwen3",
+      "target_tokens": 133,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 23571750,
+          "median_ns": 21111958,
+          "min_ns": 18162250,
+          "raw_ns": [
+            21837375,
+            18162250,
+            20667750,
+            21111958,
+            23571750
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 4191875,
+          "median_ns": 3574583,
+          "min_ns": 2687209,
+          "raw_ns": [
+            2687209,
+            2735333,
+            3574583,
+            4191875,
+            4190750
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 157,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "qwen3",
+      "source_tokens": 133,
+      "sparse_over_reference_median_ratio": 0.11622575409936023,
+      "target": "granite",
+      "target_tokens": 146,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 94991666,
+          "median_ns": 36786167,
+          "min_ns": 16706125,
+          "raw_ns": [
+            26540000,
+            94991666,
+            16706125,
+            36786167,
+            71035416
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 8212833,
+          "median_ns": 4275500,
+          "min_ns": 3560709,
+          "raw_ns": [
+            4275500,
+            3712792,
+            3560709,
+            4806167,
+            8212833
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 5.960464477539063e-08,
+        "rms": 5.045527107228054e-09
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 148,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "qwen3",
+      "source_tokens": 133,
+      "sparse_over_reference_median_ratio": 0.16497295720754393,
+      "target": "olmo2",
+      "target_tokens": 106,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 33671166,
+          "median_ns": 26167416,
+          "min_ns": 16435916,
+          "raw_ns": [
+            25868791,
+            26167416,
+            29093000,
+            33671166,
+            16435916
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 16437000,
+          "median_ns": 4316916,
+          "min_ns": 3152000,
+          "raw_ns": [
+            3638750,
+            8543875,
+            4316916,
+            16437000,
+            3152000
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6",
+      "category": "lookup",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 155,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "qwen3",
+      "source_tokens": 133,
+      "sparse_over_reference_median_ratio": 0.18157897148842841,
+      "target": "phi3",
+      "target_tokens": 143,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 47326917,
+          "median_ns": 22911750,
+          "min_ns": 22213833,
+          "raw_ns": [
+            22213833,
+            22911750,
+            47326917,
+            34923416,
+            22691416
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 5363667,
+          "median_ns": 4160292,
+          "min_ns": 3391542,
+          "raw_ns": [
+            4160292,
+            3391542,
+            4097333,
+            4502333,
+            5363667
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 222,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "granite",
+      "source_tokens": 206,
+      "sparse_over_reference_median_ratio": 0.1346131291309924,
+      "target": "olmo2",
+      "target_tokens": 153,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 39124250,
+          "median_ns": 33039125,
+          "min_ns": 26973250,
+          "raw_ns": [
+            39124250,
+            33039125,
+            26973250,
+            32834000,
+            34847542
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 7697875,
+          "median_ns": 4447500,
+          "min_ns": 3692500,
+          "raw_ns": [
+            5143458,
+            4446417,
+            3692500,
+            4447500,
+            7697875
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 2.9802322387695312e-08,
+        "rms": 3.1724629590001996e-09
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 213,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "granite",
+      "source_tokens": 206,
+      "sparse_over_reference_median_ratio": 0.10508234878544846,
+      "target": "phi3",
+      "target_tokens": 201,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 47581333,
+          "median_ns": 45703042,
+          "min_ns": 45442875,
+          "raw_ns": [
+            45703042,
+            45442875,
+            45606500,
+            45844875,
+            47581333
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 5328083,
+          "median_ns": 4802583,
+          "min_ns": 4517000,
+          "raw_ns": [
+            5151250,
+            5328083,
+            4517000,
+            4623042,
+            4802583
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 218,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "granite",
+      "source_tokens": 206,
+      "sparse_over_reference_median_ratio": 0.1425773883877759,
+      "target": "qwen3",
+      "target_tokens": 183,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 89963875,
+          "median_ns": 53215542,
+          "min_ns": 43523709,
+          "raw_ns": [
+            43523709,
+            89963875,
+            53215542,
+            50468958,
+            55724500
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 18013792,
+          "median_ns": 7587333,
+          "min_ns": 6395167,
+          "raw_ns": [
+            6984917,
+            6395167,
+            7680959,
+            7587333,
+            18013792
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 222,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "olmo2",
+      "source_tokens": 153,
+      "sparse_over_reference_median_ratio": 0.13794707959918998,
+      "target": "granite",
+      "target_tokens": 206,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 56652209,
+          "median_ns": 40880416,
+          "min_ns": 19417916,
+          "raw_ns": [
+            46957208,
+            40880416,
+            19417916,
+            56652209,
+            40239708
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 18219709,
+          "median_ns": 5639334,
+          "min_ns": 2397959,
+          "raw_ns": [
+            18219709,
+            4284916,
+            2397959,
+            5942625,
+            5639334
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 217,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "olmo2",
+      "source_tokens": 153,
+      "sparse_over_reference_median_ratio": 0.13170301617010832,
+      "target": "phi3",
+      "target_tokens": 201,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 70442458,
+          "median_ns": 32591000,
+          "min_ns": 16484792,
+          "raw_ns": [
+            36253917,
+            32591000,
+            70442458,
+            20406000,
+            16484792
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 8439959,
+          "median_ns": 4292333,
+          "min_ns": 2253208,
+          "raw_ns": [
+            4292333,
+            3544708,
+            8439959,
+            5029458,
+            2253208
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 5.960464477539063e-08,
+        "rms": 5.2986166565460735e-09
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 198,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "olmo2",
+      "source_tokens": 153,
+      "sparse_over_reference_median_ratio": 0.15403968023160808,
+      "target": "qwen3",
+      "target_tokens": 183,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 32846917,
+          "median_ns": 27690917,
+          "min_ns": 14469959,
+          "raw_ns": [
+            14469959,
+            32846917,
+            32005167,
+            27690917,
+            18106000
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 6028375,
+          "median_ns": 4265500,
+          "min_ns": 2221500,
+          "raw_ns": [
+            3109042,
+            6028375,
+            4866625,
+            4265500,
+            2221500
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 213,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "phi3",
+      "source_tokens": 201,
+      "sparse_over_reference_median_ratio": 0.1091751742280898,
+      "target": "granite",
+      "target_tokens": 206,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 24964208,
+          "median_ns": 23275667,
+          "min_ns": 22668917,
+          "raw_ns": [
+            23366458,
+            23275667,
+            22668917,
+            22822750,
+            24964208
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 3062709,
+          "median_ns": 2541125,
+          "min_ns": 2446500,
+          "raw_ns": [
+            2446500,
+            2540333,
+            2625959,
+            3062709,
+            2541125
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 217,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "phi3",
+      "source_tokens": 201,
+      "sparse_over_reference_median_ratio": 0.1552655701541924,
+      "target": "olmo2",
+      "target_tokens": 153,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 17116458,
+          "median_ns": 16772875,
+          "min_ns": 16364083,
+          "raw_ns": [
+            16972333,
+            16593375,
+            16364083,
+            17116458,
+            16772875
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 2789833,
+          "median_ns": 2604250,
+          "min_ns": 2243625,
+          "raw_ns": [
+            2401625,
+            2734792,
+            2604250,
+            2243625,
+            2789833
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 213,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "phi3",
+      "source_tokens": 201,
+      "sparse_over_reference_median_ratio": 0.1368847222622088,
+      "target": "qwen3",
+      "target_tokens": 183,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 50896916,
+          "median_ns": 35393833,
+          "min_ns": 27570459,
+          "raw_ns": [
+            35393833,
+            44328458,
+            27570459,
+            32406791,
+            50896916
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 6244167,
+          "median_ns": 4844875,
+          "min_ns": 3147292,
+          "raw_ns": [
+            6244167,
+            5605667,
+            3147292,
+            3158958,
+            4844875
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 218,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "qwen3",
+      "source_tokens": 183,
+      "sparse_over_reference_median_ratio": 0.10189031031631245,
+      "target": "granite",
+      "target_tokens": 206,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 53265250,
+          "median_ns": 37941125,
+          "min_ns": 30425083,
+          "raw_ns": [
+            30425083,
+            34685084,
+            40128084,
+            53265250,
+            37941125
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 11521708,
+          "median_ns": 3865833,
+          "min_ns": 2649667,
+          "raw_ns": [
+            3865833,
+            3242166,
+            6454166,
+            11521708,
+            2649667
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 198,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "qwen3",
+      "source_tokens": 183,
+      "sparse_over_reference_median_ratio": 0.16523996018011936,
+      "target": "olmo2",
+      "target_tokens": 153,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 34516708,
+          "median_ns": 20088458,
+          "min_ns": 14456000,
+          "raw_ns": [
+            14456000,
+            17374250,
+            20088458,
+            29372375,
+            34516708
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 5209333,
+          "median_ns": 3319416,
+          "min_ns": 2101750,
+          "raw_ns": [
+            2123375,
+            2101750,
+            3319416,
+            4234542,
+            5209333
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 5.960464477539063e-08,
+        "rms": 4.398271968852896e-09
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-fa9d4cdd65ca2cc402f3c9f9",
+      "category": "prose",
+      "checks": {
+        "atol": 1e-06,
+        "geometry_close": true,
+        "rtol": 1e-05,
+        "source_index_exact": true,
+        "target_index_exact": true,
+        "weights_close": true
+      },
+      "edges": 213,
+      "geometry_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "passed": true,
+      "source": "qwen3",
+      "source_tokens": 183,
+      "sparse_over_reference_median_ratio": 0.13027910368077003,
+      "target": "phi3",
+      "target_tokens": 201,
+      "timings": {
+        "dense_reference": {
+          "max_ns": 42145000,
+          "median_ns": 19933166,
+          "min_ns": 19642666,
+          "raw_ns": [
+            42145000,
+            20421875,
+            19933166,
+            19642666,
+            19784833
+          ]
+        },
+        "direct_sparse": {
+          "max_ns": 3886750,
+          "median_ns": 2596875,
+          "min_ns": 2349750,
+          "raw_ns": [
+            3886750,
+            3304250,
+            2416833,
+            2349750,
+            2596875
+          ]
+        }
+      },
+      "weight_error": {
+        "max_abs": 5.960464477539063e-08,
+        "rms": 4.594548297376377e-09
+      }
+    }
+  ],
+  "schema": "mesh-alignment-cpu-component-parity/v1",
+  "scope": "CPU construction parity for mesh alignment components only; no model weights, answers, receiver behavior, GPU latency, or route qualification.",
+  "tokenizers": {
+    "granite": {
+      "class": "GPT2TokenizerFast",
+      "identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+      "model_weights_loaded": false,
+      "path": "/private/tmp/four-model-communication-models/models--ibm-granite--granite-3.3-8b-instruct/snapshots/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+      "tokenizer_config_sha256": "f65a6a5a911424c85f157c40cfbdf06e025814c755480ba2e998d7fba1178664",
+      "tokenizer_json_sha256": "91168e938f05796aa6dcca7e485e4b30ab52785320c7a6391ecef86e6c84681e"
+    },
+    "olmo2": {
+      "class": "GPT2TokenizerFast",
+      "identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "model_weights_loaded": false,
+      "path": "/private/tmp/four-model-communication-models/models--allenai--OLMo-2-1124-7B-Instruct/snapshots/470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "tokenizer_config_sha256": "50c412c57d832057a3d5db42064c741f751e570f7c8788f037bfb0d2dd6e5f49",
+      "tokenizer_json_sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca"
+    },
+    "phi3": {
+      "class": "LlamaTokenizerFast",
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "model_weights_loaded": false,
+      "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "tokenizer_config_sha256": "92a6e3f894075fda19f47d8755c6ce65b2a974716307d13ae5d79196011ebb44",
+      "tokenizer_json_sha256": "9e2ae3d66819f163cdcfedba5078f3a3af8118c2712491ed60912f77886bda6f"
+    },
+    "qwen3": {
+      "class": "Qwen2TokenizerFast",
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "model_weights_loaded": false,
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554",
+      "tokenizer_config_sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3",
+      "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    }
+  }
+}

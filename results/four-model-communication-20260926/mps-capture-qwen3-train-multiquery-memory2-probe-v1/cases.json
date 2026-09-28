@@ -1,0 +1,891 @@
+[
+  {
+    "id": "mesh-comparison-32-efc7c2e22d91fb684dcfde12",
+    "category": "comparison",
+    "instruction": "Compare only candidate scores. Answer with exactly one lowercase color name.",
+    "document": "K19D9379800 is a candidate record with label amber and score 254.\nKF3761D8701 is a candidate record with label azure and score 282.\nKB69884D502 is a candidate record with label peach and score 296.\nK1512B41303 is a candidate record with label coral and score 191.\nKEC44F57E04 is a candidate record with label olive and score 233.\nK99165A2705 is a candidate record with label lilac and score 205.\nKCA3AED8706 is a candidate record with label umber and score 303.\nK8712552907 is a candidate record with label ivory and score 212.\nK197D6C6608 is a reference record with label lilac and score 247.\nKDE34617309 is a reference record with label ivory and score 142.\nK1F47136010 is a reference record with label coral and score 177.\nKD907C71911 is a reference record with label umber and score 268.\nK9002C0E212 is a reference record with label azure and score 184.\nK714A670D13 is a reference record with label amber and score 121.\nK5639571414 is a reference record with label olive and score 163.\nK2790B7A015 is a reference record with label peach and score 261.\nKB896514716 is a reference record with label azure and score 289.\nK34DA6B3417 is a reference record with label lilac and score 240.\nK5CC3F14B18 is a reference record with label amber and score 156.\nKE5E9636E19 is a reference record with label peach and score 128.\nK56293AA120 is a reference record with label coral and score 219.\nKC156175F21 is a reference record with label ivory and score 100.\nK33916F2222 is a reference record with label umber and score 198.\nKAF38C1FC23 is a reference record with label olive and score 107.\nK380CA28A24 is a reference record with label peach and score 135.\nK814C2CD725 is a reference record with label olive and score 310.\nK2DDACD6026 is a reference record with label ivory and score 226.\nKA0614CE527 is a reference record with label azure and score 170.\nKF3E4C78428 is a reference record with label coral and score 114.\nK7B0337C129 is a reference record with label lilac and score 317.\nK4885021430 is a reference record with label umber and score 149.\nK8373456A31 is a reference record with label amber and score 275.",
+    "question": "Among the eight candidate records, what color label has the highest numerical score? Reply with only the single lowercase value, without explanation.",
+    "answer": "umber",
+    "counterfactual_document": "K19D9379800 is a candidate record with label amber and score 282.\nKF3761D8701 is a candidate record with label azure and score 296.\nKB69884D502 is a candidate record with label peach and score 191.\nK1512B41303 is a candidate record with label coral and score 233.\nKEC44F57E04 is a candidate record with label olive and score 205.\nK99165A2705 is a candidate record with label lilac and score 303.\nKCA3AED8706 is a candidate record with label umber and score 212.\nK8712552907 is a candidate record with label ivory and score 254.\nK197D6C6608 is a reference record with label lilac and score 247.\nKDE34617309 is a reference record with label ivory and score 142.\nK1F47136010 is a reference record with label coral and score 177.\nKD907C71911 is a reference record with label umber and score 268.\nK9002C0E212 is a reference record with label azure and score 184.\nK714A670D13 is a reference record with label amber and score 121.\nK5639571414 is a reference record with label olive and score 163.\nK2790B7A015 is a reference record with label peach and score 261.\nKB896514716 is a reference record with label azure and score 289.\nK34DA6B3417 is a reference record with label lilac and score 240.\nK5CC3F14B18 is a reference record with label amber and score 156.\nKE5E9636E19 is a reference record with label peach and score 128.\nK56293AA120 is a reference record with label coral and score 219.\nKC156175F21 is a reference record with label ivory and score 100.\nK33916F2222 is a reference record with label umber and score 198.\nKAF38C1FC23 is a reference record with label olive and score 107.\nK380CA28A24 is a reference record with label peach and score 135.\nK814C2CD725 is a reference record with label olive and score 310.\nK2DDACD6026 is a reference record with label ivory and score 226.\nKA0614CE527 is a reference record with label azure and score 170.\nKF3E4C78428 is a reference record with label coral and score 114.\nK7B0337C129 is a reference record with label lilac and score 317.\nK4885021430 is a reference record with label umber and score 149.\nK8373456A31 is a reference record with label amber and score 275.",
+    "counterfactual_answer": "lilac",
+    "records": [
+      {
+        "key": "K19D9379800",
+        "value": "amber",
+        "score": 254,
+        "candidate": true
+      },
+      {
+        "key": "KF3761D8701",
+        "value": "azure",
+        "score": 282,
+        "candidate": true
+      },
+      {
+        "key": "KB69884D502",
+        "value": "peach",
+        "score": 296,
+        "candidate": true
+      },
+      {
+        "key": "K1512B41303",
+        "value": "coral",
+        "score": 191,
+        "candidate": true
+      },
+      {
+        "key": "KEC44F57E04",
+        "value": "olive",
+        "score": 233,
+        "candidate": true
+      },
+      {
+        "key": "K99165A2705",
+        "value": "lilac",
+        "score": 205,
+        "candidate": true
+      },
+      {
+        "key": "KCA3AED8706",
+        "value": "umber",
+        "score": 303,
+        "candidate": true
+      },
+      {
+        "key": "K8712552907",
+        "value": "ivory",
+        "score": 212,
+        "candidate": true
+      },
+      {
+        "key": "K197D6C6608",
+        "value": "lilac",
+        "score": 247,
+        "candidate": false
+      },
+      {
+        "key": "KDE34617309",
+        "value": "ivory",
+        "score": 142,
+        "candidate": false
+      },
+      {
+        "key": "K1F47136010",
+        "value": "coral",
+        "score": 177,
+        "candidate": false
+      },
+      {
+        "key": "KD907C71911",
+        "value": "umber",
+        "score": 268,
+        "candidate": false
+      },
+      {
+        "key": "K9002C0E212",
+        "value": "azure",
+        "score": 184,
+        "candidate": false
+      },
+      {
+        "key": "K714A670D13",
+        "value": "amber",
+        "score": 121,
+        "candidate": false
+      },
+      {
+        "key": "K5639571414",
+        "value": "olive",
+        "score": 163,
+        "candidate": false
+      },
+      {
+        "key": "K2790B7A015",
+        "value": "peach",
+        "score": 261,
+        "candidate": false
+      },
+      {
+        "key": "KB896514716",
+        "value": "azure",
+        "score": 289,
+        "candidate": false
+      },
+      {
+        "key": "K34DA6B3417",
+        "value": "lilac",
+        "score": 240,
+        "candidate": false
+      },
+      {
+        "key": "K5CC3F14B18",
+        "value": "amber",
+        "score": 156,
+        "candidate": false
+      },
+      {
+        "key": "KE5E9636E19",
+        "value": "peach",
+        "score": 128,
+        "candidate": false
+      },
+      {
+        "key": "K56293AA120",
+        "value": "coral",
+        "score": 219,
+        "candidate": false
+      },
+      {
+        "key": "KC156175F21",
+        "value": "ivory",
+        "score": 100,
+        "candidate": false
+      },
+      {
+        "key": "K33916F2222",
+        "value": "umber",
+        "score": 198,
+        "candidate": false
+      },
+      {
+        "key": "KAF38C1FC23",
+        "value": "olive",
+        "score": 107,
+        "candidate": false
+      },
+      {
+        "key": "K380CA28A24",
+        "value": "peach",
+        "score": 135,
+        "candidate": false
+      },
+      {
+        "key": "K814C2CD725",
+        "value": "olive",
+        "score": 310,
+        "candidate": false
+      },
+      {
+        "key": "K2DDACD6026",
+        "value": "ivory",
+        "score": 226,
+        "candidate": false
+      },
+      {
+        "key": "KA0614CE527",
+        "value": "azure",
+        "score": 170,
+        "candidate": false
+      },
+      {
+        "key": "KF3E4C78428",
+        "value": "coral",
+        "score": 114,
+        "candidate": false
+      },
+      {
+        "key": "K7B0337C129",
+        "value": "lilac",
+        "score": 317,
+        "candidate": false
+      },
+      {
+        "key": "K4885021430",
+        "value": "umber",
+        "score": 149,
+        "candidate": false
+      },
+      {
+        "key": "K8373456A31",
+        "value": "amber",
+        "score": 275,
+        "candidate": false
+      }
+    ],
+    "record_count": 32
+  },
+  {
+    "id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+    "category": "lookup",
+    "instruction": "Read the assignments. Answer with exactly one lowercase value.",
+    "document": "K6755AA4D00 = peach.\nK03776E9101 = coral.\nK3CB71E9302 = umber.\nK96289A3103 = olive.\nK79D5D05704 = ivory.\nK1193434505 = amber.\nK983D0B0D06 = lilac.\nK9D1224A807 = azure.\nKBA291E0008 = coral.\nK069D76D309 = ivory.\nK4BE4BAC210 = azure.\nK73DCDCAC11 = umber.\nKEB45DDF012 = olive.\nKBB98AF8C13 = lilac.\nKD0146DC814 = amber.\nKD07A72E215 = peach.\nKC355013B16 = lilac.\nK9E23035C17 = umber.\nK90D2B7B118 = olive.\nK3E75B89419 = ivory.\nK935C6FF120 = peach.\nK9639916821 = coral.\nK87E0076922 = amber.\nK1C9823F923 = azure.\nK6140AAE924 = coral.\nK533C200A25 = olive.\nKC44D596426 = amber.\nKB193DFB027 = ivory.\nK4F26B27B28 = azure.\nK6B63E56929 = peach.\nK580294F330 = lilac.\nK9BD3ABB931 = umber.",
+    "question": "What value is assigned to K983D0B0D06? Reply with only the single lowercase value, without explanation.",
+    "answer": "lilac",
+    "counterfactual_document": "K6755AA4D00 = coral.\nK03776E9101 = umber.\nK3CB71E9302 = olive.\nK96289A3103 = ivory.\nK79D5D05704 = amber.\nK1193434505 = lilac.\nK983D0B0D06 = azure.\nK9D1224A807 = coral.\nKBA291E0008 = ivory.\nK069D76D309 = azure.\nK4BE4BAC210 = umber.\nK73DCDCAC11 = olive.\nKEB45DDF012 = lilac.\nKBB98AF8C13 = amber.\nKD0146DC814 = peach.\nKD07A72E215 = lilac.\nKC355013B16 = umber.\nK9E23035C17 = olive.\nK90D2B7B118 = ivory.\nK3E75B89419 = peach.\nK935C6FF120 = coral.\nK9639916821 = amber.\nK87E0076922 = azure.\nK1C9823F923 = coral.\nK6140AAE924 = olive.\nK533C200A25 = amber.\nKC44D596426 = ivory.\nKB193DFB027 = azure.\nK4F26B27B28 = peach.\nK6B63E56929 = lilac.\nK580294F330 = umber.\nK9BD3ABB931 = peach.",
+    "counterfactual_answer": "azure",
+    "records": [
+      {
+        "key": "K6755AA4D00",
+        "value": "peach"
+      },
+      {
+        "key": "K03776E9101",
+        "value": "coral"
+      },
+      {
+        "key": "K3CB71E9302",
+        "value": "umber"
+      },
+      {
+        "key": "K96289A3103",
+        "value": "olive"
+      },
+      {
+        "key": "K79D5D05704",
+        "value": "ivory"
+      },
+      {
+        "key": "K1193434505",
+        "value": "amber"
+      },
+      {
+        "key": "K983D0B0D06",
+        "value": "lilac"
+      },
+      {
+        "key": "K9D1224A807",
+        "value": "azure"
+      },
+      {
+        "key": "KBA291E0008",
+        "value": "coral"
+      },
+      {
+        "key": "K069D76D309",
+        "value": "ivory"
+      },
+      {
+        "key": "K4BE4BAC210",
+        "value": "azure"
+      },
+      {
+        "key": "K73DCDCAC11",
+        "value": "umber"
+      },
+      {
+        "key": "KEB45DDF012",
+        "value": "olive"
+      },
+      {
+        "key": "KBB98AF8C13",
+        "value": "lilac"
+      },
+      {
+        "key": "KD0146DC814",
+        "value": "amber"
+      },
+      {
+        "key": "KD07A72E215",
+        "value": "peach"
+      },
+      {
+        "key": "KC355013B16",
+        "value": "lilac"
+      },
+      {
+        "key": "K9E23035C17",
+        "value": "umber"
+      },
+      {
+        "key": "K90D2B7B118",
+        "value": "olive"
+      },
+      {
+        "key": "K3E75B89419",
+        "value": "ivory"
+      },
+      {
+        "key": "K935C6FF120",
+        "value": "peach"
+      },
+      {
+        "key": "K9639916821",
+        "value": "coral"
+      },
+      {
+        "key": "K87E0076922",
+        "value": "amber"
+      },
+      {
+        "key": "K1C9823F923",
+        "value": "azure"
+      },
+      {
+        "key": "K6140AAE924",
+        "value": "coral"
+      },
+      {
+        "key": "K533C200A25",
+        "value": "olive"
+      },
+      {
+        "key": "KC44D596426",
+        "value": "amber"
+      },
+      {
+        "key": "KB193DFB027",
+        "value": "ivory"
+      },
+      {
+        "key": "K4F26B27B28",
+        "value": "azure"
+      },
+      {
+        "key": "K6B63E56929",
+        "value": "peach"
+      },
+      {
+        "key": "K580294F330",
+        "value": "lilac"
+      },
+      {
+        "key": "K9BD3ABB931",
+        "value": "umber"
+      }
+    ],
+    "record_count": 32
+  },
+  {
+    "id": "wikitext-train-55c05134846d47f5fe012c8d",
+    "split": "train",
+    "document": "= German submarine U @-@ 47 ( 1938 ) = German submarine U @-@ 47 was a Type VIIB U @-@ boat of Nazi Germany 's navy ( Kriegsmarine ) during World War II . She was laid down on 25 February 1937 at Friedrich Krupp Germaniawerft in Kiel as yard number 582 and went into service on 17 December 1938 under the command of G\u00fcnther Prien . During U @-@ 47 's career , she sank a total of 31 enemy vessels and damaged eight more , including the British battleship HMS Royal Oak on 14 October 1939 . U @-@ 47 ranks as one of the most successful German U @-@ boats of World War II . = = Design = = German Type VIIB submarines were preceded by the shorter Type VIIA submarines . U @-@ 47 had a displacement of 753 tonnes ( 741 long tons ) when at the surface and 857 tonnes ( 843 long tons ) while submerged . She had a total length of 66 @.@ 50 m ( 218 ft 2 in ) , a pressure hull length of 48 @.@ 80 m ( 160 ft 1 in ) , a beam of 6 @.@ 20 m ( 20 ft 4 in ) , a height of 9 @.@ 50 m ( 31 ft 2 in ) , and a draught of 4 @.@ 74 m ( 15 ft",
+    "continuation": " 7 in ) . The submarine was powered by two Germaniawerft F46 four @-@ stroke , six @-@ cylinder supercharged diesel engines producing a total of 2 @,@ 800 to 3 @,@ 200 metric horsepower ( 2 @,@ 060 to 2 @,@ 350 kW ; 2 @,@ 760 to 3 @,@ 160 shp ) for use while surfaced , two AEG GU 460 / 8 @-@ 276 double @-@ acting electric motors producing a total of 750 metric horsepower ( 550 kW ; 740 shp ) for use while submerged . She had two shafts and two 1 @.@ 23 m ( 4 ft ) propellers . The boat was capable of operating",
+    "article_sha256": "55c05134846d47f5fe012c8de813217427afdc2b23b5f177f533f228768864c9",
+    "document_sha256": "dd20e84f5c0eeae7955e52865685e7e5f4c8ccd9e31b391a175821016586ad43",
+    "continuation_sha256": "e66cd871576dffb62d9e9e025e7f8f92b8c2a1166f3c4957d9424d37fe961ad8",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-847813aadf49425e79f3a1cc",
+    "split": "train",
+    "document": "= Soviet cruiser Kalinin = Kalinin ( Russian : \u041a\u0430\u043b\u0438\u043d\u0438\u043d ) was a Project 26bis2 Kirov @-@ class cruiser of the Soviet Navy that was built during World War II . She was built in Siberia from components shipped from European Russia . She saw no action during the war and served into the Cold War . Her post @-@ war career was uneventful until she was disarmed and converted into a floating barracks in 1960 . She was sold for scrap in 1963 . = = Description = = Kalinin was 187 m ( 613 ft 6 in ) long at the waterline , and 191 @.@ 2 m ( 627 ft 4 in ) long overall . She had a beam of 17 @.@ 66 m ( 57 ft 11 in ) and had a draft between 5 @.@ 88 to 6 @.@ 3 m ( 19 ft 3 in to 20 ft 8 in ) . Kalinin displaced 8 @,@ 400 tonnes ( 8 @,@ 267 long tons ) at standard load and 10 @,@ 040 tonnes ( 9 @,@ 881 long tons ) at full load . Her geared steam turbines produced a total of 126 @,@ 900 shaft horsepower ( 94 @,@ 629 kW ) on trials , but she fell somewhat short of her designed speed of 37 knots ( 69 km / h ; 43 mph ) , only",
+    "continuation": " reaching 36 knots ( 67 km / h ; 41 mph ) on trials , because she was over 1 @,@ 200 tonnes ( 1 @,@ 181 long tons ) overweight . The ship normally carried 650 tonnes ( 640 long tons ) of fuel oil , 1 @,@ 660 tonnes ( 1 @,@ 634 long tons ) at full load and 1 @,@ 750 tonnes ( 1 @,@ 722 long tons ) at overload . This gave her an endurance of 5 @,@ 590 nautical miles ( 10 @,@ 350 km ; 6 @,@ 430 mi ) at 18 knots ( 33 km / h ; 21 mph ) with overload fuel . Kalinin carried nine 180 mm ( 7 @.@ 1 in ) 57 @-@ caliber",
+    "article_sha256": "847813aadf49425e79f3a1cc4db727802d82707342f75dc008f694adf21b9e72",
+    "document_sha256": "4d4676938f58be927c90d660e79f640ef35d1f87d8a6e38e0acd434f49b368c5",
+    "continuation_sha256": "20c3e03de957f93c343830de3b578218b14ae95c7cff38f72b6b8ca90df516f1",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-a6c56dfc43158b68405fb045",
+    "split": "train",
+    "document": "= Soviet cruiser Chervona Ukraina = Chervona Ukraina ( Ukrainian : \" \u0427\u0435\u0440\u0432\u043e\u043d\u0430 \u0423\u043a\u0440\u0430\u0457\u043d\u0430 \" \u2013 \" Red Ukraine \" ) was an Admiral Nakhimov @-@ class light cruiser of the Soviet Navy assigned to the Black Sea Fleet . During World War II , she supported Soviet forces during the Sieges of Odessa and Sevastopol before being sunk at Sevastopol on 12 November 1941 by German aircraft . She was raised in 1947 and was used as a training hulk before becoming a target ship in 1950 . = = Description = = Chervona Ukraina displaced 8 @,@ 400 long tons ( 8 @,@ 500 t ) at deep load . The ship had an overall length of 163 @.@ 2 metres ( 535 ft 5 in ) , a beam of 15 @.@ 7 metres ( 51 ft 6 in ) and a mean draught of about 5 @.@ 6 metres ( 18 ft 4 in ) . She was powered by four Curtiss @-@ AEG steam turbines , each driving one shaft , which developed a total of 55 @,@ 000 shaft horsepower ( 41 @,@ 000 kW ) and gave a maximum speed of 29 @.@ 5 knots ( 54 @.@ 6 km / h ; 33 @.@ 9 mph ) . The engines were powered by 14 Yarrow water @-@ tube",
+    "continuation": " boilers . Four were coal @-@ fired while the rest were mixed @-@ firing . The ship carried a maximum of 540 long tons ( 550 t ) of coal and an additional 690 long tons ( 700 t ) of fuel oil that was sprayed on the coal to increase its burn rate in the mixed @-@ firing boilers . At full capacity , she could steam for 1 @,@ 200 nautical miles ( 2 @,@ 200 km ; 1 @,@ 400 mi ) at a speed of 14 knots ( 26 km / h ; 16 mph ) . Chervona Ukraina was designed to carry about 630 officers and men . The ship 's main armament",
+    "article_sha256": "a6c56dfc43158b68405fb045c94fd4dab6abc6e8fcea83c5a590876a2514d763",
+    "document_sha256": "058f9b3da75cb83a03879c723b18ce7902c2dbab3cb0088a3ad4ff6029fa2884",
+    "continuation_sha256": "04699bbd605b509751b0ed90e1244dc7a92c544a6872d7445163ed2096573ed4",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "wikitext-train-acc6af1e2d5ce7a78bb85a98",
+    "split": "train",
+    "document": "= d has at most one solution in positive integers ( x , y ) , unless when p4 | 2ordp 2 \u2013 1 if p \u2262 65 ( mod 192 ) or unconditionally when p2 | 2ordp 2 \u2013 1 , where ordp 2 denotes the multiplicative order of 2 modulo p . They also showed that a solution to the equation \u00b1 ax1 \u00b1 2y1 = \u00b1 ax2 \u00b1 2y2 = c must be from a specific set of equations but that this does not hold , if a is a Wieferich prime greater than 1 @.@ 25 x 1015 . = = = Binary periodicity of p \u2212 1 = = = Johnson observed that the two known Wieferich primes are one greater than numbers with periodic binary expansions ( 1092 = 0100010001002 = 44416 ; 3510 = 1101101101102 = 66668 ) . The Wieferich @ Home project searches for Wieferich primes by testing numbers that are one greater than a number with a periodic binary expansion , but up to a \" bit pseudo @-@ length \" of 3500 of the tested binary numbers generated by combination of bit strings with a bit length of up to 24 it has not found a new Wieferich prime . = = = Abundancy of p \u2212 1 = = = It has been",
+    "continuation": " noted ( sequence A239875 in the OEIS ) that the known Wieferich primes are one greater than mutually friendly numbers ( the shared abundancy index being 112 / 39 ) . = = = Connection with pseudoprimes = = = It was observed that the two known Wieferich primes are the square factors of all non @-@ square free base @-@ 2 Fermat pseudoprimes up to 25 \u00d7 109 . Later computations showed that the only repeated factors of the pseudoprimes up to 1012 are 1093 and 3511 . In addition , the following connection exists :",
+    "article_sha256": "acc6af1e2d5ce7a78bb85a98cbce7d7900acfdbdf6bcd06ef73b670ac7e712a9",
+    "document_sha256": "800964f58f815d189049d0003ebb71e5b3a32ec5fc28721f69a3b2206926d84a",
+    "continuation_sha256": "998681739f79a6756721601c2d553c6256111d665a064e35c34c9559b0b91e7a",
+    "corpus_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "source_file_sha256": {
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00000-of-00002.parquet": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+      "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/snapshots/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-103-raw-v1/train-00001-of-00002.parquet": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+    }
+  },
+  {
+    "id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+    "category": "prose",
+    "instruction": "Use only the archive description. Answer with exactly one lowercase color name.",
+    "document": "The archive entry named KC9670C2E00 carries the umber seal. The archive entry named K8B09194401 carries the peach seal. The archive entry named KEB8C71A502 carries the azure seal. The archive entry named KF0AAC56B03 carries the amber seal. The archive entry named K3478FB3104 carries the lilac seal. The archive entry named K7B1628A105 carries the ivory seal. The archive entry named K741E625A06 carries the coral seal. The archive entry named K1431E16907 carries the olive seal. The archive entry named KE2E82D6A08 carries the olive seal. The archive entry named KFAEC9C6609 carries the lilac seal. The archive entry named KE755618810 carries the azure seal. The archive entry named K52091E7011 carries the amber seal. The archive entry named K1637A66312 carries the umber seal. The archive entry named K51653D0213 carries the coral seal. The archive entry named K09D055CF14 carries the ivory seal. The archive entry named K0C8829E715 carries the peach seal. The archive entry named KCAE16D2216 carries the umber seal. The archive entry named K308C596C17 carries the peach seal. The archive entry named K69402AA418 carries the lilac seal. The archive entry named KE4F4CDCF19 carries the olive seal. The archive entry named K73A4871E20 carries the coral seal. The archive entry named K74865BD921 carries the azure seal. The archive entry named K839907E222 carries the ivory seal. The archive entry named K3984018323 carries the amber seal. The archive entry named K15FE368924 carries the olive seal. The archive entry named KBD66B1F925 carries the coral seal. The archive entry named K4673063A26 carries the ivory seal. The archive entry named K8741DF0427 carries the azure seal. The archive entry named K554C897528 carries the lilac seal. The archive entry named K31CD408429 carries the peach seal. The archive entry named K423C120930 carries the amber seal. The archive entry named K678C5D0231 carries the umber seal.",
+    "question": "What is the color of the seal carried by archive entry KEB8C71A502? Reply with only the single lowercase value, without explanation.",
+    "answer": "azure",
+    "counterfactual_document": "The archive entry named KC9670C2E00 carries the peach seal. The archive entry named K8B09194401 carries the azure seal. The archive entry named KEB8C71A502 carries the amber seal. The archive entry named KF0AAC56B03 carries the lilac seal. The archive entry named K3478FB3104 carries the ivory seal. The archive entry named K7B1628A105 carries the coral seal. The archive entry named K741E625A06 carries the olive seal. The archive entry named K1431E16907 carries the olive seal. The archive entry named KE2E82D6A08 carries the lilac seal. The archive entry named KFAEC9C6609 carries the azure seal. The archive entry named KE755618810 carries the amber seal. The archive entry named K52091E7011 carries the umber seal. The archive entry named K1637A66312 carries the coral seal. The archive entry named K51653D0213 carries the ivory seal. The archive entry named K09D055CF14 carries the peach seal. The archive entry named K0C8829E715 carries the umber seal. The archive entry named KCAE16D2216 carries the peach seal. The archive entry named K308C596C17 carries the lilac seal. The archive entry named K69402AA418 carries the olive seal. The archive entry named KE4F4CDCF19 carries the coral seal. The archive entry named K73A4871E20 carries the azure seal. The archive entry named K74865BD921 carries the ivory seal. The archive entry named K839907E222 carries the amber seal. The archive entry named K3984018323 carries the olive seal. The archive entry named K15FE368924 carries the coral seal. The archive entry named KBD66B1F925 carries the ivory seal. The archive entry named K4673063A26 carries the azure seal. The archive entry named K8741DF0427 carries the lilac seal. The archive entry named K554C897528 carries the peach seal. The archive entry named K31CD408429 carries the amber seal. The archive entry named K423C120930 carries the umber seal. The archive entry named K678C5D0231 carries the umber seal.",
+    "counterfactual_answer": "amber",
+    "records": [
+      {
+        "key": "KC9670C2E00",
+        "value": "umber"
+      },
+      {
+        "key": "K8B09194401",
+        "value": "peach"
+      },
+      {
+        "key": "KEB8C71A502",
+        "value": "azure"
+      },
+      {
+        "key": "KF0AAC56B03",
+        "value": "amber"
+      },
+      {
+        "key": "K3478FB3104",
+        "value": "lilac"
+      },
+      {
+        "key": "K7B1628A105",
+        "value": "ivory"
+      },
+      {
+        "key": "K741E625A06",
+        "value": "coral"
+      },
+      {
+        "key": "K1431E16907",
+        "value": "olive"
+      },
+      {
+        "key": "KE2E82D6A08",
+        "value": "olive"
+      },
+      {
+        "key": "KFAEC9C6609",
+        "value": "lilac"
+      },
+      {
+        "key": "KE755618810",
+        "value": "azure"
+      },
+      {
+        "key": "K52091E7011",
+        "value": "amber"
+      },
+      {
+        "key": "K1637A66312",
+        "value": "umber"
+      },
+      {
+        "key": "K51653D0213",
+        "value": "coral"
+      },
+      {
+        "key": "K09D055CF14",
+        "value": "ivory"
+      },
+      {
+        "key": "K0C8829E715",
+        "value": "peach"
+      },
+      {
+        "key": "KCAE16D2216",
+        "value": "umber"
+      },
+      {
+        "key": "K308C596C17",
+        "value": "peach"
+      },
+      {
+        "key": "K69402AA418",
+        "value": "lilac"
+      },
+      {
+        "key": "KE4F4CDCF19",
+        "value": "olive"
+      },
+      {
+        "key": "K73A4871E20",
+        "value": "coral"
+      },
+      {
+        "key": "K74865BD921",
+        "value": "azure"
+      },
+      {
+        "key": "K839907E222",
+        "value": "ivory"
+      },
+      {
+        "key": "K3984018323",
+        "value": "amber"
+      },
+      {
+        "key": "K15FE368924",
+        "value": "olive"
+      },
+      {
+        "key": "KBD66B1F925",
+        "value": "coral"
+      },
+      {
+        "key": "K4673063A26",
+        "value": "ivory"
+      },
+      {
+        "key": "K8741DF0427",
+        "value": "azure"
+      },
+      {
+        "key": "K554C897528",
+        "value": "lilac"
+      },
+      {
+        "key": "K31CD408429",
+        "value": "peach"
+      },
+      {
+        "key": "K423C120930",
+        "value": "amber"
+      },
+      {
+        "key": "K678C5D0231",
+        "value": "umber"
+      }
+    ],
+    "record_count": 32
+  },
+  {
+    "id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+    "category": "relation",
+    "instruction": "Follow the stated links. Answer with exactly one lowercase value.",
+    "document": "K4234E58900 points to L4234E58900. L4234E58900 has value azure.\nK811E6B6201 points to L811E6B6201. L811E6B6201 has value amber.\nK04D5FD1002 points to L04D5FD1002. L04D5FD1002 has value olive.\nKB40DC2CC03 points to LB40DC2CC03. LB40DC2CC03 has value umber.\nK222C4AD304 points to L222C4AD304. L222C4AD304 has value lilac.\nK888F909E05 points to L888F909E05. L888F909E05 has value ivory.\nK75F1542706 points to L75F1542706. L75F1542706 has value peach.\nKEF851C5D07 points to LEF851C5D07. LEF851C5D07 has value coral.\nK5D07C3D208 points to L5D07C3D208. L5D07C3D208 has value coral.\nK0197A50509 points to L0197A50509. L0197A50509 has value umber.\nK855F1A3910 points to L855F1A3910. L855F1A3910 has value ivory.\nK75A5CE3A11 points to L75A5CE3A11. L75A5CE3A11 has value lilac.\nK97D43F2F12 points to L97D43F2F12. L97D43F2F12 has value azure.\nK25F4B32513 points to L25F4B32513. L25F4B32513 has value peach.\nK9DC4C24C14 points to L9DC4C24C14. L9DC4C24C14 has value amber.\nK0FB9BBD915 points to L0FB9BBD915. L0FB9BBD915 has value olive.\nK8EE14E0516 points to L8EE14E0516. L8EE14E0516 has value umber.\nK8B6C6D4717 points to L8B6C6D4717. L8B6C6D4717 has value ivory.\nK38076C8318 points to L38076C8318. L38076C8318 has value amber.\nK50A5B31919 points to L50A5B31919. L50A5B31919 has value peach.\nK27D3B77020 points to L27D3B77020. L27D3B77020 has value lilac.\nK423D0EC721 points to L423D0EC721. L423D0EC721 has value coral.\nKB802445F22 points to LB802445F22. LB802445F22 has value olive.\nKFBBA8A7E23 points to LFBBA8A7E23. LFBBA8A7E23 has value azure.\nK440AB05A24 points to L440AB05A24. L440AB05A24 has value olive.\nKE261902025 points to LE261902025. LE261902025 has value azure.\nK1C47176826 points to L1C47176826. L1C47176826 has value peach.\nK73164D8427 points to L73164D8427. L73164D8427 has value umber.\nK243B760328 points to L243B760328. L243B760328 has value coral.\nK6584671329 points to L6584671329. L6584671329 has value lilac.\nK9A3ED7D330 points to L9A3ED7D330. L9A3ED7D330 has value ivory.\nKBA3AA7E231 points to LBA3AA7E231. LBA3AA7E231 has value amber.",
+    "question": "Following the link from KB40DC2CC03, what value is found? Reply with only the single lowercase value, without explanation.",
+    "answer": "umber",
+    "counterfactual_document": "K4234E58900 points to L4234E58900. L4234E58900 has value amber.\nK811E6B6201 points to L811E6B6201. L811E6B6201 has value olive.\nK04D5FD1002 points to L04D5FD1002. L04D5FD1002 has value umber.\nKB40DC2CC03 points to LB40DC2CC03. LB40DC2CC03 has value lilac.\nK222C4AD304 points to L222C4AD304. L222C4AD304 has value ivory.\nK888F909E05 points to L888F909E05. L888F909E05 has value peach.\nK75F1542706 points to L75F1542706. L75F1542706 has value coral.\nKEF851C5D07 points to LEF851C5D07. LEF851C5D07 has value coral.\nK5D07C3D208 points to L5D07C3D208. L5D07C3D208 has value umber.\nK0197A50509 points to L0197A50509. L0197A50509 has value ivory.\nK855F1A3910 points to L855F1A3910. L855F1A3910 has value lilac.\nK75A5CE3A11 points to L75A5CE3A11. L75A5CE3A11 has value azure.\nK97D43F2F12 points to L97D43F2F12. L97D43F2F12 has value peach.\nK25F4B32513 points to L25F4B32513. L25F4B32513 has value amber.\nK9DC4C24C14 points to L9DC4C24C14. L9DC4C24C14 has value olive.\nK0FB9BBD915 points to L0FB9BBD915. L0FB9BBD915 has value umber.\nK8EE14E0516 points to L8EE14E0516. L8EE14E0516 has value ivory.\nK8B6C6D4717 points to L8B6C6D4717. L8B6C6D4717 has value amber.\nK38076C8318 points to L38076C8318. L38076C8318 has value peach.\nK50A5B31919 points to L50A5B31919. L50A5B31919 has value lilac.\nK27D3B77020 points to L27D3B77020. L27D3B77020 has value coral.\nK423D0EC721 points to L423D0EC721. L423D0EC721 has value olive.\nKB802445F22 points to LB802445F22. LB802445F22 has value azure.\nKFBBA8A7E23 points to LFBBA8A7E23. LFBBA8A7E23 has value olive.\nK440AB05A24 points to L440AB05A24. L440AB05A24 has value azure.\nKE261902025 points to LE261902025. LE261902025 has value peach.\nK1C47176826 points to L1C47176826. L1C47176826 has value umber.\nK73164D8427 points to L73164D8427. L73164D8427 has value coral.\nK243B760328 points to L243B760328. L243B760328 has value lilac.\nK6584671329 points to L6584671329. L6584671329 has value ivory.\nK9A3ED7D330 points to L9A3ED7D330. L9A3ED7D330 has value amber.\nKBA3AA7E231 points to LBA3AA7E231. LBA3AA7E231 has value azure.",
+    "counterfactual_answer": "lilac",
+    "records": [
+      {
+        "key": "K4234E58900",
+        "link": "L4234E58900",
+        "value": "azure"
+      },
+      {
+        "key": "K811E6B6201",
+        "link": "L811E6B6201",
+        "value": "amber"
+      },
+      {
+        "key": "K04D5FD1002",
+        "link": "L04D5FD1002",
+        "value": "olive"
+      },
+      {
+        "key": "KB40DC2CC03",
+        "link": "LB40DC2CC03",
+        "value": "umber"
+      },
+      {
+        "key": "K222C4AD304",
+        "link": "L222C4AD304",
+        "value": "lilac"
+      },
+      {
+        "key": "K888F909E05",
+        "link": "L888F909E05",
+        "value": "ivory"
+      },
+      {
+        "key": "K75F1542706",
+        "link": "L75F1542706",
+        "value": "peach"
+      },
+      {
+        "key": "KEF851C5D07",
+        "link": "LEF851C5D07",
+        "value": "coral"
+      },
+      {
+        "key": "K5D07C3D208",
+        "link": "L5D07C3D208",
+        "value": "coral"
+      },
+      {
+        "key": "K0197A50509",
+        "link": "L0197A50509",
+        "value": "umber"
+      },
+      {
+        "key": "K855F1A3910",
+        "link": "L855F1A3910",
+        "value": "ivory"
+      },
+      {
+        "key": "K75A5CE3A11",
+        "link": "L75A5CE3A11",
+        "value": "lilac"
+      },
+      {
+        "key": "K97D43F2F12",
+        "link": "L97D43F2F12",
+        "value": "azure"
+      },
+      {
+        "key": "K25F4B32513",
+        "link": "L25F4B32513",
+        "value": "peach"
+      },
+      {
+        "key": "K9DC4C24C14",
+        "link": "L9DC4C24C14",
+        "value": "amber"
+      },
+      {
+        "key": "K0FB9BBD915",
+        "link": "L0FB9BBD915",
+        "value": "olive"
+      },
+      {
+        "key": "K8EE14E0516",
+        "link": "L8EE14E0516",
+        "value": "umber"
+      },
+      {
+        "key": "K8B6C6D4717",
+        "link": "L8B6C6D4717",
+        "value": "ivory"
+      },
+      {
+        "key": "K38076C8318",
+        "link": "L38076C8318",
+        "value": "amber"
+      },
+      {
+        "key": "K50A5B31919",
+        "link": "L50A5B31919",
+        "value": "peach"
+      },
+      {
+        "key": "K27D3B77020",
+        "link": "L27D3B77020",
+        "value": "lilac"
+      },
+      {
+        "key": "K423D0EC721",
+        "link": "L423D0EC721",
+        "value": "coral"
+      },
+      {
+        "key": "KB802445F22",
+        "link": "LB802445F22",
+        "value": "olive"
+      },
+      {
+        "key": "KFBBA8A7E23",
+        "link": "LFBBA8A7E23",
+        "value": "azure"
+      },
+      {
+        "key": "K440AB05A24",
+        "link": "L440AB05A24",
+        "value": "olive"
+      },
+      {
+        "key": "KE261902025",
+        "link": "LE261902025",
+        "value": "azure"
+      },
+      {
+        "key": "K1C47176826",
+        "link": "L1C47176826",
+        "value": "peach"
+      },
+      {
+        "key": "K73164D8427",
+        "link": "L73164D8427",
+        "value": "umber"
+      },
+      {
+        "key": "K243B760328",
+        "link": "L243B760328",
+        "value": "coral"
+      },
+      {
+        "key": "K6584671329",
+        "link": "L6584671329",
+        "value": "lilac"
+      },
+      {
+        "key": "K9A3ED7D330",
+        "link": "L9A3ED7D330",
+        "value": "ivory"
+      },
+      {
+        "key": "KBA3AA7E231",
+        "link": "LBA3AA7E231",
+        "value": "amber"
+      }
+    ],
+    "record_count": 32
+  },
+  {
+    "id": "mesh-relation-32-d7f7bca41690130e492545e4",
+    "category": "relation",
+    "instruction": "Follow the stated links. Answer with exactly one lowercase value.",
+    "document": "K06B0F10400 points to L06B0F10400. L06B0F10400 has value olive.\nK4BD4E22501 points to L4BD4E22501. L4BD4E22501 has value peach.\nK74A30BC102 points to L74A30BC102. L74A30BC102 has value umber.\nKF5F6B73103 points to LF5F6B73103. LF5F6B73103 has value lilac.\nK7D144B7804 points to L7D144B7804. L7D144B7804 has value ivory.\nKB5719BF005 points to LB5719BF005. LB5719BF005 has value coral.\nKB510BAC506 points to LB510BAC506. LB510BAC506 has value azure.\nK9CD88A6B07 points to L9CD88A6B07. L9CD88A6B07 has value amber.\nK00E432C708 points to L00E432C708. L00E432C708 has value amber.\nK69B77BAE09 points to L69B77BAE09. L69B77BAE09 has value lilac.\nKD48F2A3B10 points to LD48F2A3B10. LD48F2A3B10 has value umber.\nKC8A1A0B811 points to LC8A1A0B811. LC8A1A0B811 has value ivory.\nK13062C4F12 points to L13062C4F12. L13062C4F12 has value peach.\nK793C6D7413 points to L793C6D7413. L793C6D7413 has value azure.\nKB060F4E814 points to LB060F4E814. LB060F4E814 has value olive.\nK3009584115 points to L3009584115. L3009584115 has value coral.\nKF79E786316 points to LF79E786316. LF79E786316 has value umber.\nK92037C1717 points to L92037C1717. L92037C1717 has value amber.\nK89E242E918 points to L89E242E918. L89E242E918 has value lilac.\nK16B858DD19 points to L16B858DD19. L16B858DD19 has value olive.\nK5695A75120 points to L5695A75120. L5695A75120 has value coral.\nKA1FB6FA421 points to LA1FB6FA421. LA1FB6FA421 has value peach.\nK673C9B9D22 points to L673C9B9D22. L673C9B9D22 has value azure.\nK0965822A23 points to L0965822A23. L0965822A23 has value ivory.\nK9A7F40B124 points to L9A7F40B124. L9A7F40B124 has value umber.\nK31CD47CC25 points to L31CD47CC25. L31CD47CC25 has value amber.\nKC8B6567126 points to LC8B6567126. LC8B6567126 has value ivory.\nK7A737F2027 points to L7A737F2027. L7A737F2027 has value azure.\nK9B0DE56028 points to L9B0DE56028. L9B0DE56028 has value coral.\nK823A2A0A29 points to L823A2A0A29. L823A2A0A29 has value lilac.\nK3734A04730 points to L3734A04730. L3734A04730 has value peach.\nK26BE290631 points to L26BE290631. L26BE290631 has value olive.",
+    "question": "Following the link from K9CD88A6B07, what value is found? Reply with only the single lowercase value, without explanation.",
+    "answer": "amber",
+    "counterfactual_document": "K06B0F10400 points to L06B0F10400. L06B0F10400 has value umber.\nK4BD4E22501 points to L4BD4E22501. L4BD4E22501 has value lilac.\nK74A30BC102 points to L74A30BC102. L74A30BC102 has value ivory.\nKF5F6B73103 points to LF5F6B73103. LF5F6B73103 has value coral.\nK7D144B7804 points to L7D144B7804. L7D144B7804 has value azure.\nKB5719BF005 points to LB5719BF005. LB5719BF005 has value amber.\nKB510BAC506 points to LB510BAC506. LB510BAC506 has value amber.\nK9CD88A6B07 points to L9CD88A6B07. L9CD88A6B07 has value lilac.\nK00E432C708 points to L00E432C708. L00E432C708 has value umber.\nK69B77BAE09 points to L69B77BAE09. L69B77BAE09 has value ivory.\nKD48F2A3B10 points to LD48F2A3B10. LD48F2A3B10 has value peach.\nKC8A1A0B811 points to LC8A1A0B811. LC8A1A0B811 has value azure.\nK13062C4F12 points to L13062C4F12. L13062C4F12 has value olive.\nK793C6D7413 points to L793C6D7413. L793C6D7413 has value coral.\nKB060F4E814 points to LB060F4E814. LB060F4E814 has value umber.\nK3009584115 points to L3009584115. L3009584115 has value amber.\nKF79E786316 points to LF79E786316. LF79E786316 has value lilac.\nK92037C1717 points to L92037C1717. L92037C1717 has value olive.\nK89E242E918 points to L89E242E918. L89E242E918 has value coral.\nK16B858DD19 points to L16B858DD19. L16B858DD19 has value peach.\nK5695A75120 points to L5695A75120. L5695A75120 has value azure.\nKA1FB6FA421 points to LA1FB6FA421. LA1FB6FA421 has value ivory.\nK673C9B9D22 points to L673C9B9D22. L673C9B9D22 has value umber.\nK0965822A23 points to L0965822A23. L0965822A23 has value amber.\nK9A7F40B124 points to L9A7F40B124. L9A7F40B124 has value ivory.\nK31CD47CC25 points to L31CD47CC25. L31CD47CC25 has value azure.\nKC8B6567126 points to LC8B6567126. LC8B6567126 has value coral.\nK7A737F2027 points to L7A737F2027. L7A737F2027 has value lilac.\nK9B0DE56028 points to L9B0DE56028. L9B0DE56028 has value peach.\nK823A2A0A29 points to L823A2A0A29. L823A2A0A29 has value olive.\nK3734A04730 points to L3734A04730. L3734A04730 has value olive.\nK26BE290631 points to L26BE290631. L26BE290631 has value peach.",
+    "counterfactual_answer": "lilac",
+    "records": [
+      {
+        "key": "K06B0F10400",
+        "link": "L06B0F10400",
+        "value": "olive"
+      },
+      {
+        "key": "K4BD4E22501",
+        "link": "L4BD4E22501",
+        "value": "peach"
+      },
+      {
+        "key": "K74A30BC102",
+        "link": "L74A30BC102",
+        "value": "umber"
+      },
+      {
+        "key": "KF5F6B73103",
+        "link": "LF5F6B73103",
+        "value": "lilac"
+      },
+      {
+        "key": "K7D144B7804",
+        "link": "L7D144B7804",
+        "value": "ivory"
+      },
+      {
+        "key": "KB5719BF005",
+        "link": "LB5719BF005",
+        "value": "coral"
+      },
+      {
+        "key": "KB510BAC506",
+        "link": "LB510BAC506",
+        "value": "azure"
+      },
+      {
+        "key": "K9CD88A6B07",
+        "link": "L9CD88A6B07",
+        "value": "amber"
+      },
+      {
+        "key": "K00E432C708",
+        "link": "L00E432C708",
+        "value": "amber"
+      },
+      {
+        "key": "K69B77BAE09",
+        "link": "L69B77BAE09",
+        "value": "lilac"
+      },
+      {
+        "key": "KD48F2A3B10",
+        "link": "LD48F2A3B10",
+        "value": "umber"
+      },
+      {
+        "key": "KC8A1A0B811",
+        "link": "LC8A1A0B811",
+        "value": "ivory"
+      },
+      {
+        "key": "K13062C4F12",
+        "link": "L13062C4F12",
+        "value": "peach"
+      },
+      {
+        "key": "K793C6D7413",
+        "link": "L793C6D7413",
+        "value": "azure"
+      },
+      {
+        "key": "KB060F4E814",
+        "link": "LB060F4E814",
+        "value": "olive"
+      },
+      {
+        "key": "K3009584115",
+        "link": "L3009584115",
+        "value": "coral"
+      },
+      {
+        "key": "KF79E786316",
+        "link": "LF79E786316",
+        "value": "umber"
+      },
+      {
+        "key": "K92037C1717",
+        "link": "L92037C1717",
+        "value": "amber"
+      },
+      {
+        "key": "K89E242E918",
+        "link": "L89E242E918",
+        "value": "lilac"
+      },
+      {
+        "key": "K16B858DD19",
+        "link": "L16B858DD19",
+        "value": "olive"
+      },
+      {
+        "key": "K5695A75120",
+        "link": "L5695A75120",
+        "value": "coral"
+      },
+      {
+        "key": "KA1FB6FA421",
+        "link": "LA1FB6FA421",
+        "value": "peach"
+      },
+      {
+        "key": "K673C9B9D22",
+        "link": "L673C9B9D22",
+        "value": "azure"
+      },
+      {
+        "key": "K0965822A23",
+        "link": "L0965822A23",
+        "value": "ivory"
+      },
+      {
+        "key": "K9A7F40B124",
+        "link": "L9A7F40B124",
+        "value": "umber"
+      },
+      {
+        "key": "K31CD47CC25",
+        "link": "L31CD47CC25",
+        "value": "amber"
+      },
+      {
+        "key": "KC8B6567126",
+        "link": "LC8B6567126",
+        "value": "ivory"
+      },
+      {
+        "key": "K7A737F2027",
+        "link": "L7A737F2027",
+        "value": "azure"
+      },
+      {
+        "key": "K9B0DE56028",
+        "link": "L9B0DE56028",
+        "value": "coral"
+      },
+      {
+        "key": "K823A2A0A29",
+        "link": "L823A2A0A29",
+        "value": "lilac"
+      },
+      {
+        "key": "K3734A04730",
+        "link": "L3734A04730",
+        "value": "peach"
+      },
+      {
+        "key": "K26BE290631",
+        "link": "L26BE290631",
+        "value": "olive"
+      }
+    ],
+    "record_count": 32
+  }
+]

@@ -1,0 +1,1588 @@
+{
+  "application": {
+    "accounted_bytes": {
+      "dense_alignment": 6346860,
+      "feature_input": 69611520,
+      "output_each": 46272512,
+      "sparse_alignment_and_metadata": 59776,
+      "sparse_gather_message_upper_bound": 46137344
+    },
+    "case_id": "warmup-1024-00",
+    "edge_chunk_size": 1024,
+    "feature_shape": [
+      22,
+      1545,
+      512
+    ],
+    "output_shape": [
+      22,
+      1027,
+      512
+    ],
+    "sparse_cpu_regression": true,
+    "sparse_over_dense_median_ratio": 1.1747220807239385,
+    "tensor_error": {
+      "max_abs": 2.384185791015625e-07,
+      "rms": 1.2229180335054934e-08
+    },
+    "timings": {
+      "dense": {
+        "max_ns": 322816167,
+        "median_ns": 37544625,
+        "min_ns": 34211041,
+        "raw_ns": [
+          37396667,
+          34232458,
+          50744083,
+          322816167,
+          39947792,
+          34211041,
+          37544625
+        ]
+      },
+      "sparse": {
+        "max_ns": 46045875,
+        "median_ns": 44104500,
+        "min_ns": 36612083,
+        "raw_ns": [
+          44446875,
+          44104500,
+          39894417,
+          46045875,
+          39367667,
+          36612083,
+          45825250
+        ]
+      }
+    }
+  },
+  "conclusion": {
+    "application_regression_observed_any_recorded_run": true,
+    "application_regression_observed_in_preserved_results": true,
+    "application_sparse_cpu_regression": true,
+    "application_sparse_over_dense_ratio": 1.1747220807239385,
+    "construction_5x_gate_pass": true,
+    "construction_min_speedup": 11.681733202526926,
+    "construction_sparse_faster_all_lengths": true,
+    "preprocessing_sparse_cold_faster_all_lengths": true,
+    "preprocessing_sparse_warm_cases": 4,
+    "preprocessing_sparse_warm_faster_all_lengths": false,
+    "preprocessing_sparse_warm_wins": 2,
+    "preprocessing_warm_sparse_minus_dense_median_ns_by_bucket": {
+      "1024": -1224667,
+      "256": 137125,
+      "512": -135749,
+      "90": 246667
+    },
+    "scope": "CPU metadata/alignment evidence only; no recipient model, GPU/MPS, end-to-end latency, answer quality, or default-promotion inference.",
+    "summary": "Sparse construction was at least 11.68x faster. Sparse application had median ratio 1.175; raw ranges must be consulted because CPU samples overlapped. Sparse cold preprocessing won all lengths; sparse warm copy-out won 2/4 lengths, so warm-cache improvement is not general."
+  },
+  "configuration": {
+    "application_seed": 20260928,
+    "edge_chunk_size": 1024,
+    "excluded_warmup_per_callable": 1,
+    "memory_accounting": "Tensor payloads, explicit sparse grouping metadata, and PrefixPreprocessor payload_bytes; excludes RSS and Python allocator overhead.",
+    "preprocessing_timing_contract": "prepare return-copy and stats read are timed; cold clear and warm population are untimed; one separate path warmup is excluded.",
+    "recorded_repetitions": 7
+  },
+  "construction": [
+    {
+      "accounted_persistent_bytes": {
+        "dense_canonical_fp32": 51324,
+        "sparse_tensors_and_grouping_metadata": 5488
+      },
+      "bucket_target_tokens": 90,
+      "case_id": "warmup-90-00",
+      "case_sha256": "8a71b8c3c11838ad86c3ec42188a7a0560133067e179996aa13e0b17b13ed543",
+      "construction_speedup_dense_over_sparse": 11.681733202526926,
+      "dense_elements": 12831,
+      "edge_fraction": 0.01122281973345803,
+      "full_dense_error_debug_only": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "nonzero_weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "source_tokens": 141,
+      "sparse_edges": 144,
+      "sparse_over_dense_median_ratio": 0.08560373556414434,
+      "target_tokens": 91,
+      "text_characters": 396,
+      "timings": {
+        "dense": {
+          "max_ns": 9789250,
+          "median_ns": 8835292,
+          "min_ns": 7799667,
+          "raw_ns": [
+            7799667,
+            7879500,
+            8084209,
+            9133791,
+            8994417,
+            8835292,
+            9789250
+          ]
+        },
+        "sparse": {
+          "max_ns": 1099959,
+          "median_ns": 756334,
+          "min_ns": 649250,
+          "raw_ns": [
+            757500,
+            710792,
+            810458,
+            649250,
+            756334,
+            737167,
+            1099959
+          ]
+        }
+      }
+    },
+    {
+      "accounted_persistent_bytes": {
+        "dense_canonical_fp32": 407148,
+        "sparse_tensors_and_grouping_metadata": 15232
+      },
+      "bucket_target_tokens": 256,
+      "case_id": "warmup-256-00",
+      "case_sha256": "261edfbf2b6fc38dfb5dc06a8d3197fa25b8e456ce4a115e4884e813f5cf2763",
+      "construction_speedup_dense_over_sparse": 41.76217414955107,
+      "dense_elements": 101787,
+      "edge_fraction": 0.003890477172919921,
+      "full_dense_error_debug_only": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "nonzero_weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "source_tokens": 393,
+      "sparse_edges": 396,
+      "sparse_over_dense_median_ratio": 0.02394511349957458,
+      "target_tokens": 259,
+      "text_characters": 1572,
+      "timings": {
+        "dense": {
+          "max_ns": 96946875,
+          "median_ns": 68942417,
+          "min_ns": 54506750,
+          "raw_ns": [
+            96946875,
+            54506750,
+            58094791,
+            60207250,
+            68942417,
+            78612125,
+            81005542
+          ]
+        },
+        "sparse": {
+          "max_ns": 3352375,
+          "median_ns": 1650834,
+          "min_ns": 1298709,
+          "raw_ns": [
+            2090083,
+            1650834,
+            1319333,
+            1298709,
+            3352375,
+            2750708,
+            1537125
+          ]
+        }
+      }
+    },
+    {
+      "accounted_persistent_bytes": {
+        "dense_canonical_fp32": 1600620,
+        "sparse_tensors_and_grouping_metadata": 30080
+      },
+      "bucket_target_tokens": 512,
+      "case_id": "warmup-512-00",
+      "case_sha256": "d7adca8b18cad2f323fc034ad48c9e49b72725b6ed67adab478719e756c3e9a5",
+      "construction_speedup_dense_over_sparse": 207.91806351416483,
+      "dense_elements": 400155,
+      "edge_fraction": 0.0019492446676912696,
+      "full_dense_error_debug_only": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "nonzero_weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "source_tokens": 777,
+      "sparse_edges": 780,
+      "sparse_over_dense_median_ratio": 0.004809586926206981,
+      "target_tokens": 515,
+      "text_characters": 3364,
+      "timings": {
+        "dense": {
+          "max_ns": 680833000,
+          "median_ns": 485306750,
+          "min_ns": 193821542,
+          "raw_ns": [
+            519094458,
+            485306750,
+            295986209,
+            193821542,
+            680833000,
+            541274458,
+            427411333
+          ]
+        },
+        "sparse": {
+          "max_ns": 35643666,
+          "median_ns": 2334125,
+          "min_ns": 1815292,
+          "raw_ns": [
+            2067167,
+            2334125,
+            1905000,
+            1815292,
+            2658500,
+            3727667,
+            35643666
+          ]
+        }
+      }
+    },
+    {
+      "accounted_persistent_bytes": {
+        "dense_canonical_fp32": 6346860,
+        "sparse_tensors_and_grouping_metadata": 59776
+      },
+      "bucket_target_tokens": 1024,
+      "case_id": "warmup-1024-00",
+      "case_sha256": "435b98b2c4925659b6c5bf4036979b69abe86d52cab566b1431176a15619b43a",
+      "construction_speedup_dense_over_sparse": 210.7347825424034,
+      "dense_elements": 1586715,
+      "edge_fraction": 0.0009756005331770356,
+      "full_dense_error_debug_only": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "nonzero_weight_error": {
+        "max_abs": 0.0,
+        "rms": 0.0
+      },
+      "source_tokens": 1545,
+      "sparse_edges": 1548,
+      "sparse_over_dense_median_ratio": 0.0047453011217964605,
+      "target_tokens": 1027,
+      "text_characters": 6948,
+      "timings": {
+        "dense": {
+          "max_ns": 2386629083,
+          "median_ns": 1437404250,
+          "min_ns": 948845917,
+          "raw_ns": [
+            1226649250,
+            948845917,
+            1663521459,
+            1302745875,
+            1437404250,
+            2386629083,
+            1971274667
+          ]
+        },
+        "sparse": {
+          "max_ns": 7431500,
+          "median_ns": 6820916,
+          "min_ns": 4479125,
+          "raw_ns": [
+            5984083,
+            4479125,
+            6764834,
+            6820916,
+            7431500,
+            7203417,
+            7245875
+          ]
+        }
+      }
+    }
+  ],
+  "environment": {
+    "device": "cpu",
+    "model_weights_loaded": false,
+    "network_allowed": false,
+    "omp_num_threads": "1",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python": "3.11.4",
+    "shared_host_timing_context": {
+      "active_gpu_training_pid_reported": 24431,
+      "active_gpu_training_reported_by_coordinator": true,
+      "isolated_wall_time_environment": false,
+      "note": "Coordination reported unrelated GPU/MPS training PID 24431 on this shared host. The sandbox denied process inspection, so the benchmark records the context without claiming independent PID verification. Raw samples are retained.",
+      "process_observation_available": false
+    },
+    "torch": "2.9.1",
+    "torch_num_interop_threads": 1,
+    "torch_num_threads": 1,
+    "transformers": "4.57.3"
+  },
+  "frozen_input": {
+    "cases_sha256": "81d9cd554092684e85ef0a1adaa83b8a55e6dcf29fe0c8c949e542b607264d03",
+    "protocol_path": "results/cross-family-20260925/length-sweep-v1/protocol.json",
+    "protocol_sha256": "989aa5cc7f45990b31fb851e477b690eab3904d9bfa43560f02901075391cf4f",
+    "selected_case_hashes": {
+      "warmup-1024-00": "435b98b2c4925659b6c5bf4036979b69abe86d52cab566b1431176a15619b43a",
+      "warmup-256-00": "261edfbf2b6fc38dfb5dc06a8d3197fa25b8e456ce4a115e4884e813f5cf2763",
+      "warmup-512-00": "d7adca8b18cad2f323fc034ad48c9e49b72725b6ed67adab478719e756c3e9a5",
+      "warmup-90-00": "8a71b8c3c11838ad86c3ec42188a7a0560133067e179996aa13e0b17b13ed543"
+    },
+    "selection": "the one frozen excluded warmup case for each length bucket",
+    "warmups_sha256": "462bf03b0e6767c53f8925b3570a194ebcc73e175006c54990c73f83926b22a7"
+  },
+  "new_code_sha256": {
+    "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+    "research/router/research/real_kv_transfer/cross_family_fast_pipeline.py": "83a595f509f4ab5bb0932a697b16f692f712ccf51628d76657cb144fbab04179",
+    "research/router/research/real_kv_transfer/cross_family_preprocessing.py": "8d2c3cda88936532a31da7cb2b50f605ba1498fef2339559c477f52cba6a78aa",
+    "research/router/research/real_kv_transfer/mesh_alignment_fast.py": "b127e1fc76371210579f5f64a0e4f282bc7df678c18819c397b8f4c876393a94",
+    "results/cache-alignment-optimization-20260928/benchmark_cpu.py": "43b6370427c1ed269f9a9c31d42fbcc47f9043f262bed54e0a952962f07693b7"
+  },
+  "preprocessing": [
+    {
+      "bucket_target_tokens": 90,
+      "case_id": "warmup-90-00",
+      "dense": {
+        "alignment": "dense",
+        "final_timed_payload_bytes": {
+          "cold": 56956,
+          "warm": 56956
+        },
+        "stats_after_timed_copy": {
+          "cold": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 2,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 3,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 4,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 5,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 6,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 7,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 8,
+              "payload_bytes": 56956
+            }
+          ],
+          "warm": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 2,
+              "misses": 9,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 3,
+              "misses": 9,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 4,
+              "misses": 9,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 5,
+              "misses": 9,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 6,
+              "misses": 9,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 7,
+              "misses": 9,
+              "payload_bytes": 56956
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 8,
+              "misses": 9,
+              "payload_bytes": 56956
+            }
+          ]
+        },
+        "timings": {
+          "cold": {
+            "max_ns": 10286541,
+            "median_ns": 9804209,
+            "min_ns": 8482041,
+            "raw_ns": [
+              9804209,
+              10286541,
+              9986375,
+              9935917,
+              9721459,
+              8518208,
+              8482041
+            ]
+          },
+          "warm": {
+            "max_ns": 383958,
+            "median_ns": 81750,
+            "min_ns": 56208,
+            "raw_ns": [
+              135792,
+              57375,
+              72166,
+              56208,
+              383958,
+              186167,
+              81750
+            ]
+          }
+        }
+      },
+      "median_ratios": {
+        "cold": 0.18763624888045533,
+        "warm": 4.017333333333333
+      },
+      "sparse": {
+        "alignment": "sparse",
+        "final_timed_payload_bytes": {
+          "cold": 11120,
+          "warm": 11120
+        },
+        "stats_after_timed_copy": {
+          "cold": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 2,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 3,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 4,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 5,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 6,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 7,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 8,
+              "payload_bytes": 11120
+            }
+          ],
+          "warm": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 2,
+              "misses": 9,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 3,
+              "misses": 9,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 4,
+              "misses": 9,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 5,
+              "misses": 9,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 6,
+              "misses": 9,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 7,
+              "misses": 9,
+              "payload_bytes": 11120
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 8,
+              "misses": 9,
+              "payload_bytes": 11120
+            }
+          ]
+        },
+        "timings": {
+          "cold": {
+            "max_ns": 5580667,
+            "median_ns": 1839625,
+            "min_ns": 1503166,
+            "raw_ns": [
+              2076708,
+              1596542,
+              1503166,
+              1815583,
+              1839625,
+              2711375,
+              5580667
+            ]
+          },
+          "warm": {
+            "max_ns": 489583,
+            "median_ns": 328417,
+            "min_ns": 293083,
+            "raw_ns": [
+              328417,
+              310417,
+              293083,
+              366250,
+              355791,
+              300750,
+              489583
+            ]
+          }
+        }
+      },
+      "sparse_minus_dense_median_ns": {
+        "cold": -7964584,
+        "warm": 246667
+      }
+    },
+    {
+      "bucket_target_tokens": 256,
+      "case_id": "warmup-256-00",
+      "dense": {
+        "alignment": "dense",
+        "final_timed_payload_bytes": {
+          "cold": 422860,
+          "warm": 422860
+        },
+        "stats_after_timed_copy": {
+          "cold": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 2,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 3,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 4,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 5,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 6,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 7,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 8,
+              "payload_bytes": 422860
+            }
+          ],
+          "warm": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 2,
+              "misses": 9,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 3,
+              "misses": 9,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 4,
+              "misses": 9,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 5,
+              "misses": 9,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 6,
+              "misses": 9,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 7,
+              "misses": 9,
+              "payload_bytes": 422860
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 8,
+              "misses": 9,
+              "payload_bytes": 422860
+            }
+          ]
+        },
+        "timings": {
+          "cold": {
+            "max_ns": 245041125,
+            "median_ns": 66223000,
+            "min_ns": 50848958,
+            "raw_ns": [
+              81414875,
+              65103250,
+              66223000,
+              245041125,
+              225033834,
+              64420083,
+              50848958
+            ]
+          },
+          "warm": {
+            "max_ns": 294208,
+            "median_ns": 173625,
+            "min_ns": 120583,
+            "raw_ns": [
+              173625,
+              145958,
+              204458,
+              120583,
+              218250,
+              294208,
+              170000
+            ]
+          }
+        }
+      },
+      "median_ratios": {
+        "cold": 0.055641544478504446,
+        "warm": 1.7897768178545717
+      },
+      "sparse": {
+        "alignment": "sparse",
+        "final_timed_payload_bytes": {
+          "cold": 30944,
+          "warm": 30944
+        },
+        "stats_after_timed_copy": {
+          "cold": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 2,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 3,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 4,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 5,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 6,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 7,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 8,
+              "payload_bytes": 30944
+            }
+          ],
+          "warm": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 2,
+              "misses": 9,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 3,
+              "misses": 9,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 4,
+              "misses": 9,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 5,
+              "misses": 9,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 6,
+              "misses": 9,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 7,
+              "misses": 9,
+              "payload_bytes": 30944
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 8,
+              "misses": 9,
+              "payload_bytes": 30944
+            }
+          ]
+        },
+        "timings": {
+          "cold": {
+            "max_ns": 4641292,
+            "median_ns": 3684750,
+            "min_ns": 2934542,
+            "raw_ns": [
+              4178459,
+              4641292,
+              4452667,
+              3684750,
+              3211000,
+              2934542,
+              3240708
+            ]
+          },
+          "warm": {
+            "max_ns": 750542,
+            "median_ns": 310750,
+            "min_ns": 229375,
+            "raw_ns": [
+              310750,
+              284334,
+              316542,
+              283250,
+              229375,
+              436542,
+              750542
+            ]
+          }
+        }
+      },
+      "sparse_minus_dense_median_ns": {
+        "cold": -62538250,
+        "warm": 137125
+      }
+    },
+    {
+      "bucket_target_tokens": 512,
+      "case_id": "warmup-512-00",
+      "dense": {
+        "alignment": "dense",
+        "final_timed_payload_bytes": {
+          "cold": 1631692,
+          "warm": 1631692
+        },
+        "stats_after_timed_copy": {
+          "cold": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 2,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 3,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 4,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 5,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 6,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 7,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 8,
+              "payload_bytes": 1631692
+            }
+          ],
+          "warm": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 2,
+              "misses": 9,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 3,
+              "misses": 9,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 4,
+              "misses": 9,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 5,
+              "misses": 9,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 6,
+              "misses": 9,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 7,
+              "misses": 9,
+              "payload_bytes": 1631692
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 8,
+              "misses": 9,
+              "payload_bytes": 1631692
+            }
+          ]
+        },
+        "timings": {
+          "cold": {
+            "max_ns": 619442250,
+            "median_ns": 276292042,
+            "min_ns": 211204500,
+            "raw_ns": [
+              211204500,
+              619442250,
+              276292042,
+              234286167,
+              215771834,
+              573139250,
+              306700125
+            ]
+          },
+          "warm": {
+            "max_ns": 1724792,
+            "median_ns": 572208,
+            "min_ns": 270125,
+            "raw_ns": [
+              410541,
+              572208,
+              270125,
+              1724792,
+              543000,
+              1312542,
+              621791
+            ]
+          }
+        }
+      },
+      "median_ratios": {
+        "cold": 0.03037592012874551,
+        "warm": 0.7627628414842156
+      },
+      "sparse": {
+        "alignment": "sparse",
+        "final_timed_payload_bytes": {
+          "cold": 61152,
+          "warm": 61152
+        },
+        "stats_after_timed_copy": {
+          "cold": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 2,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 3,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 4,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 5,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 6,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 7,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 8,
+              "payload_bytes": 61152
+            }
+          ],
+          "warm": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 2,
+              "misses": 9,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 3,
+              "misses": 9,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 4,
+              "misses": 9,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 5,
+              "misses": 9,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 6,
+              "misses": 9,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 7,
+              "misses": 9,
+              "payload_bytes": 61152
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 8,
+              "misses": 9,
+              "payload_bytes": 61152
+            }
+          ]
+        },
+        "timings": {
+          "cold": {
+            "max_ns": 10834750,
+            "median_ns": 8392625,
+            "min_ns": 7954875,
+            "raw_ns": [
+              8276041,
+              7954875,
+              8119375,
+              8392625,
+              9241750,
+              9262708,
+              10834750
+            ]
+          },
+          "warm": {
+            "max_ns": 722458,
+            "median_ns": 436459,
+            "min_ns": 337916,
+            "raw_ns": [
+              722458,
+              441042,
+              436459,
+              437916,
+              380292,
+              382542,
+              337916
+            ]
+          }
+        }
+      },
+      "sparse_minus_dense_median_ns": {
+        "cold": -267899417,
+        "warm": -135749
+      }
+    },
+    {
+      "bucket_target_tokens": 1024,
+      "case_id": "warmup-1024-00",
+      "dense": {
+        "alignment": "dense",
+        "final_timed_payload_bytes": {
+          "cold": 6408652,
+          "warm": 6408652
+        },
+        "stats_after_timed_copy": {
+          "cold": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 2,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 3,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 4,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 5,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 6,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 7,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 8,
+              "payload_bytes": 6408652
+            }
+          ],
+          "warm": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 2,
+              "misses": 9,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 3,
+              "misses": 9,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 4,
+              "misses": 9,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 5,
+              "misses": 9,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 6,
+              "misses": 9,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 7,
+              "misses": 9,
+              "payload_bytes": 6408652
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 8,
+              "misses": 9,
+              "payload_bytes": 6408652
+            }
+          ]
+        },
+        "timings": {
+          "cold": {
+            "max_ns": 1282514083,
+            "median_ns": 1226088792,
+            "min_ns": 1030185375,
+            "raw_ns": [
+              1116904166,
+              1229165667,
+              1282514083,
+              1146052500,
+              1030185375,
+              1226088792,
+              1252841250
+            ]
+          },
+          "warm": {
+            "max_ns": 1770958,
+            "median_ns": 1548708,
+            "min_ns": 1009625,
+            "raw_ns": [
+              1539917,
+              1009625,
+              1071500,
+              1633750,
+              1770958,
+              1572667,
+              1548708
+            ]
+          }
+        }
+      },
+      "median_ratios": {
+        "cold": 0.01000253821747683,
+        "warm": 0.20923311560345784
+      },
+      "sparse": {
+        "alignment": "sparse",
+        "final_timed_payload_bytes": {
+          "cold": 121568,
+          "warm": 121568
+        },
+        "stats_after_timed_copy": {
+          "cold": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 2,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 3,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 4,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 5,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 6,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 7,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 0,
+              "misses": 8,
+              "payload_bytes": 121568
+            }
+          ],
+          "warm": [
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 2,
+              "misses": 9,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 3,
+              "misses": 9,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 4,
+              "misses": 9,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 5,
+              "misses": 9,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 6,
+              "misses": 9,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 7,
+              "misses": 9,
+              "payload_bytes": 121568
+            },
+            {
+              "entries": 1,
+              "evictions": 0,
+              "hits": 8,
+              "misses": 9,
+              "payload_bytes": 121568
+            }
+          ]
+        },
+        "timings": {
+          "cold": {
+            "max_ns": 25181667,
+            "median_ns": 12264000,
+            "min_ns": 9229875,
+            "raw_ns": [
+              25181667,
+              17272625,
+              14341125,
+              12264000,
+              10169583,
+              9229875,
+              9577583
+            ]
+          },
+          "warm": {
+            "max_ns": 444667,
+            "median_ns": 324041,
+            "min_ns": 295709,
+            "raw_ns": [
+              375417,
+              444667,
+              303125,
+              341042,
+              324041,
+              312292,
+              295709
+            ]
+          }
+        }
+      },
+      "sparse_minus_dense_median_ns": {
+        "cold": -1213824792,
+        "warm": -1224667
+      }
+    }
+  ],
+  "preserved_prior_results": [
+    {
+      "conclusion": {
+        "application_sparse_cpu_regression": true,
+        "application_sparse_over_dense_ratio": 1.1284693841577613,
+        "construction_min_speedup": 10.489931504455253,
+        "construction_sparse_faster_all_lengths": true,
+        "preprocessing_sparse_cold_faster_all_lengths": true,
+        "preprocessing_sparse_warm_cases": 4,
+        "preprocessing_sparse_warm_faster_all_lengths": false,
+        "preprocessing_sparse_warm_wins": 1,
+        "scope": "CPU metadata/alignment evidence only; no recipient model, GPU/MPS, end-to-end latency, answer quality, or default-promotion inference.",
+        "summary": "Sparse construction was at least 10.49x faster. Sparse application had median ratio 1.128; raw ranges must be consulted because CPU samples overlapped. Sparse cold preprocessing won all lengths; sparse warm copy-out won 1/4 lengths, so warm-cache improvement is not general."
+      },
+      "path": "results/cache-alignment-optimization-20260928/cpu-results-v1.json",
+      "sha256": "f6383498c80bb84bcdf24bcfea111dd11f065c98a9c42c77f3a6fabbd864b2bd"
+    },
+    {
+      "conclusion": {
+        "application_sparse_cpu_regression": false,
+        "application_sparse_over_dense_ratio": 0.9814655276556599,
+        "construction_5x_gate_pass": true,
+        "construction_min_speedup": 11.81926472286538,
+        "construction_sparse_faster_all_lengths": true,
+        "preprocessing_sparse_cold_faster_all_lengths": true,
+        "preprocessing_sparse_warm_cases": 4,
+        "preprocessing_sparse_warm_faster_all_lengths": false,
+        "preprocessing_sparse_warm_wins": 2,
+        "preprocessing_warm_sparse_minus_dense_median_ns_by_bucket": {
+          "1024": -929500,
+          "256": 134916,
+          "512": -82500,
+          "90": 226250
+        },
+        "scope": "CPU metadata/alignment evidence only; no recipient model, GPU/MPS, end-to-end latency, answer quality, or default-promotion inference.",
+        "summary": "Sparse construction was at least 11.82x faster. Sparse application had median ratio 0.981; raw ranges must be consulted because CPU samples overlapped. Sparse cold preprocessing won all lengths; sparse warm copy-out won 2/4 lengths, so warm-cache improvement is not general."
+      },
+      "path": "results/cache-alignment-optimization-20260928/cpu-results-v2.json",
+      "sha256": "ca0ffdb021444a50d6dea8a2e352f9c74a9bd05498173cb00344093df51e3770"
+    }
+  ],
+  "schema": "cache-alignment-cpu-benchmark/v1",
+  "scope": "CPU-only tokenizer, alignment, and metadata-cache benchmark",
+  "tokenizer_artifacts": {
+    "source": {
+      "config_sha256": "486bedda3a6988332e60d9638a09ca4b260d34ebcf1b19e22cf3b140b63d8fe9",
+      "identity": "TinyLlama/TinyLlama-1.1B-Chat-v1.0@fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+      "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+      "tokenizer_class": "LlamaTokenizerFast",
+      "tokenizer_config_sha256": "7b41ba7d0eb91e77914ca3dafde559ea3e19878769b7e68409e89bed5222e77a",
+      "tokenizer_json_sha256": "bcd04f0eadf90287bd26e1a183ac487d8a141b09b06aecb7725bbdd343640f2e"
+    },
+    "target": {
+      "config_sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554",
+      "tokenizer_class": "Qwen2TokenizerFast",
+      "tokenizer_config_sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3",
+      "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    }
+  }
+}

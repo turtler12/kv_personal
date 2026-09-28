@@ -1,0 +1,42 @@
+[
+  {
+    "id": "20281021-0",
+    "prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe cedar box is blue.\nThe poppy box is yellow.\nThe hawk box is red.\nThe fern box is orange.\nThe finch box is white.\nThe robin box is orange.\nThe pine box is green.\nThe daisy box is blue.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "suffix": "<|im_start|>user\nWhat color is the cedar box?<|im_end|>\n<|im_start|>assistant\n",
+    "empty": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nWhat color is the cedar box?<|im_end|>\n<|im_start|>assistant\n",
+    "answer": "blue",
+    "records": 8,
+    "wrong_prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe cedar box is yellow.\nThe poppy box is blue.\nThe hawk box is red.\nThe fern box is orange.\nThe finch box is white.\nThe robin box is orange.\nThe pine box is green.\nThe daisy box is blue.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "wrong_answer": "yellow"
+  },
+  {
+    "id": "20281021-1",
+    "prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe cedar box is white.\nThe maple box is purple.\nThe willow box is orange.\nThe raven box is orange.\nThe finch box is white.\nThe fern box is purple.\nThe eagle box is orange.\nThe iris box is yellow.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "suffix": "<|im_start|>user\nWhat color is the cedar box?<|im_end|>\n<|im_start|>assistant\n",
+    "empty": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nWhat color is the cedar box?<|im_end|>\n<|im_start|>assistant\n",
+    "answer": "white",
+    "records": 8,
+    "wrong_prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe cedar box is purple.\nThe maple box is white.\nThe willow box is orange.\nThe raven box is orange.\nThe finch box is white.\nThe fern box is purple.\nThe eagle box is orange.\nThe iris box is yellow.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "wrong_answer": "purple"
+  },
+  {
+    "id": "20281021-2",
+    "prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe ash box is blue.\nThe cedar box is red.\nThe finch box is purple.\nThe iris box is black.\nThe hawk box is orange.\nThe raven box is orange.\nThe eagle box is white.\nThe tulip box is blue.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "suffix": "<|im_start|>user\nWhat color is the raven box?<|im_end|>\n<|im_start|>assistant\n",
+    "empty": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nWhat color is the raven box?<|im_end|>\n<|im_start|>assistant\n",
+    "answer": "orange",
+    "records": 8,
+    "wrong_prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe ash box is orange.\nThe cedar box is red.\nThe finch box is purple.\nThe iris box is black.\nThe hawk box is orange.\nThe raven box is blue.\nThe eagle box is white.\nThe tulip box is blue.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "wrong_answer": "blue"
+  },
+  {
+    "id": "20281021-3",
+    "prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe fern box is yellow.\nThe tulip box is blue.\nThe daisy box is blue.\nThe raven box is white.\nThe owl box is black.\nThe cedar box is orange.\nThe willow box is white.\nThe lily box is orange.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "suffix": "<|im_start|>user\nWhat color is the raven box?<|im_end|>\n<|im_start|>assistant\n",
+    "empty": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nWhat color is the raven box?<|im_end|>\n<|im_start|>assistant\n",
+    "answer": "white",
+    "records": 8,
+    "wrong_prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe fern box is white.\nThe tulip box is blue.\nThe daisy box is blue.\nThe raven box is yellow.\nThe owl box is black.\nThe cedar box is orange.\nThe willow box is white.\nThe lily box is orange.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "wrong_answer": "yellow"
+  }
+]

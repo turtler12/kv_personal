@@ -1,0 +1,72 @@
+{
+  "native": {
+    "correct": 192,
+    "count": 192,
+    "accuracy": 1,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 0.002079661335291879,
+    "median_ttft_ms": 258.33424951997586,
+    "median_total_ms": 332.60891650570557
+  },
+  "split_native": {
+    "correct": 192,
+    "count": 192,
+    "accuracy": 1,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 0.002082267893418551,
+    "median_ttft_ms": 421.80181248113513,
+    "median_total_ms": 492.7551040018443
+  },
+  "mapped": {
+    "correct": 187,
+    "count": 192,
+    "accuracy": 0.9739583333333334,
+    "counterfactual_accuracy": 0.010416666666666666,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 0.15218030959943996,
+    "median_ttft_ms": 278.8073960400652,
+    "median_total_ms": 334.7553955100011
+  },
+  "wrong_source": {
+    "correct": 0,
+    "count": 192,
+    "accuracy": 0,
+    "counterfactual_accuracy": 0.9947916666666666,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 18.268240600824356,
+    "median_ttft_ms": 255.0843124918174,
+    "median_total_ms": 308.42860450502485
+  },
+  "wrong_native": {
+    "correct": 0,
+    "count": 192,
+    "accuracy": 0,
+    "counterfactual_accuracy": 1,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 24.48152060310046,
+    "median_ttft_ms": 250.20139600383118,
+    "median_total_ms": 316.0988540039398
+  },
+  "zero": {
+    "correct": 0,
+    "count": 192,
+    "accuracy": 0,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 0,
+    "mean_gold_first_token_nll": 31.440836757421494,
+    "median_ttft_ms": 285.66070800297894,
+    "median_total_ms": 722.5348539941479
+  },
+  "no_context": {
+    "correct": 18,
+    "count": 192,
+    "accuracy": 0.09375,
+    "counterfactual_accuracy": 0.08854166666666667,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 9.489040300870935,
+    "median_ttft_ms": 129.77937498362735,
+    "median_total_ms": 204.4472495035734
+  }
+}

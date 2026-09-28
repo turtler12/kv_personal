@@ -1,0 +1,18 @@
+{
+  "checked_at_unix": 1790438065.345313,
+  "quality_certified": false,
+  "pid": 13171,
+  "training_step": 2733,
+  "completed_evaluation_steps": [
+    0,
+    1536
+  ],
+  "next_evaluation_step": 3072,
+  "recent100_median_step_seconds": 1.228602041490376,
+  "recent100_max_driver_bytes_after_cleanup": 12618252288,
+  "since_previous_observation": {
+    "wall_seconds": 1253.8940851688385,
+    "steps_advanced": 821
+  },
+  "action": "healthy original run continues; no new completed quality evaluation or duplicate GPU job"
+}

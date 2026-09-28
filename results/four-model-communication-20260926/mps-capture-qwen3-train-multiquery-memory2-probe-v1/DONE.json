@@ -1,0 +1,24 @@
+{
+  "derived": true,
+  "parent": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-capture-qwen3-train-scale-v1",
+  "parent_metadata_sha256": {
+    "config.json": "93b1846049f9f781a31e76d61c4f4b3bc05b90eee9662ea13faf2233cc77b051",
+    "cases.json": "7a5cf3ecea1718997f694d43566409d3f76493a171c4a0ff352c7013da67ee96",
+    "index.json": "c1a69da40f9183cb7ab9d16193cb4251858cb19281d0fc167844c8b8be581e65",
+    "DONE.json": "19167b11b3dde71d2eece7a5aef03e338520572fb3ddbedfb4e1b673cf660823"
+  },
+  "previous_probe_metadata_sha256": {
+    "config.json": "39e420aa5f9927209cb51770d17fe8627c0c6c336c46ae3b01593949b808aabb",
+    "cases.json": "e57f97d253c6e2c64a1412db37a03cff3fc8122b3f3d9880981e1bc75887ed39",
+    "index.json": "7b5b187ee08223fc41f4d0de34eef3a82db7f565b0e1d8626e4e0227f3810b41",
+    "DONE.json": "8e13db86d5b0b391e9aafffa6d28c090ffed8c1b6e7652214e6538c8f55ada6f"
+  },
+  "derived_metadata_sha256": {
+    "config.json": "579924c44703d208462b1ab0a98f67afcf68a78076cee69261e3efc019ec8a2d",
+    "cases.json": "84ae2c604fb47ecbfaa3008b0d2d492e7078ef7639bf18ce3fb720de2fcc3556",
+    "index.json": "eee7928f84ec73c2c7b8af25fc1a9fd1e8aa935f70d590e3dc6b52faa79f927e"
+  },
+  "preparation_script_sha256": "9dd1beef187f419e7afde3d59fe24d0e5c3160375de4e1c682d4431dc7b62d8b",
+  "hardlinked_capture_tensors": 9,
+  "quality_certified": false
+}

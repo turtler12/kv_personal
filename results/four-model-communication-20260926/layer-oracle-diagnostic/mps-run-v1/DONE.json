@@ -1,0 +1,7 @@
+{
+  "schema": "mesh-layer-oracle-done/v1",
+  "quality_certified": false,
+  "oracle_target_prefill_used": true,
+  "rows": 60,
+  "summary_sha256": "68c210b78d1c327e79c1fb351008282589872b475d57e46afbfacfc3331c2189"
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "mesh-multiquery-memory4-oom-diagnosis/v1",
+  "created_unix": 1790554761.195785,
+  "quality_certified": false,
+  "gpu_used_for_diagnosis": false,
+  "model_weights_loaded": false,
+  "scope": "read-only CPU phase-log analysis, tokenizer rendering, geometry reconstruction, artifact hashing, and process-exit verification",
+  "failure_localization": {
+    "completed_updates": 10,
+    "recorded_completed_query_objectives": 59,
+    "successful_receiver_backwards_in_incomplete_update": 6,
+    "failed_update": 11,
+    "case_id": "mesh-relation-32-5a579af09e3b7af15b0cf8ef",
+    "visit": 1,
+    "query_count": 8,
+    "failed_query_index_zero_based": 6,
+    "failed_query_ordinal_one_based": 7,
+    "failed_query_key": "K545FFE0807",
+    "traceback_site": "query_loss.backward()",
+    "phase_evidence": [
+      "query_start for update 11 query 0",
+      "prefix_mse_backward_complete for update 11 query 0",
+      "query_start markers for queries 1 through 6",
+      "no query_start marker for query 7",
+      "traceback immediately after query_start for query 6"
+    ],
+    "inference_boundary": "A following query_start occurs only after the preceding receiver backward and record append, so queries 0 through 5 completed. The traceback proves query 6 failed somewhere in autograd backward, but does not name the exact internal operator."
+  },
+  "failed_case_geometry": {
+    "source_prefix_tokens": 1233,
+    "target_prefix_tokens": 1296,
+    "alignment_edges": 1317,
+    "alignment_edges_per_target_token": 1.0162037037037037,
+    "query_key": "K545FFE0807",
+    "training_suffix_tokens": 38,
+    "target_prefix_plus_suffix_tokens": 1334,
+    "attention_proxy": 50692
+  },
+  "mps_failure": {
+    "allocated_gib_reported": 18.35,
+    "other_allocations_mib_reported": 48.66,
+    "maximum_allowed_gib_reported": 18.72,
+    "requested_mib": 972.0,
+    "approximate_reported_headroom_mib_before_request": 330.2199999999974,
+    "approximate_shortfall_mib_from_rounded_counters": 641.7800000000026
+  },
+  "requested_tensor_shape_match": {
+    "target_layers": 32,
+    "target_tokens": 1296,
+    "target_content_width": 6144,
+    "dtype_bytes": 4,
+    "elements": 254803968,
+    "bytes": 1019215872,
+    "mib": 972.0,
+    "exact_match_to_reported_request": true,
+    "supported_interpretation": "The requested allocation has exactly the shape and fp32 byte size of one full target-content tensor for this prefix during receiver backward.",
+    "limit": "Shape and traceback location do not identify the precise autograd node or MPS C++ operation. It may be a gradient or another target-content-shaped temporary."
+  },
+  "split_mse_result": {
+    "prefix_mse_backward_complete_observed": true,
+    "receiver_remap_and_backward_followed": true,
+    "grounded_conclusion": "Separating and completing prefix-MSE backward before building the receiver graph did not prevent the OOM. The failure occurred later in the independently rebuilt receiver CE/KL branch.",
+    "falsified_as_sufficient_explanation": "A simultaneous live prefix-MSE graph is necessary for this failure.",
+    "remaining_limit": "MSE parameter gradients intentionally remain accumulated, but the MSE target and graph were released. Parameter-gradient accumulation and allocator state can still affect available headroom."
+  },
+  "comparisons": {
+    "immediately_preceding_completed_update": {
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "target_prefix_tokens": 1309,
+      "alignment_edges": 1327,
+      "visit1_max_training_suffix_tokens": 39,
+      "visit1_max_target_plus_suffix_tokens": 1348,
+      "visit1_max_attention_proxy": 52572,
+      "all_eight_receiver_queries_completed": true,
+      "interpretation": "The failed query is smaller in target length, edge count, suffix length, and attention proxy than the immediately preceding completed eight-query update. Static maxima alone are insufficient."
+    },
+    "memory2_full_failure": {
+      "failed_update": 974,
+      "target_prefix_tokens": 1289,
+      "requested_mib": 966.75,
+      "exact_full_fp32_target_content_size_match": true,
+      "failed_query_index_known": false,
+      "difference": "Memory3 phase markers now localize the failure to receiver query 7 after split MSE completed, and reproduce the same target-content-shaped request after only 10 completed updates."
+    },
+    "memory1_failure": {
+      "target_prefix_tokens": 1321,
+      "requested_mib": 990.75,
+      "location": "adapter decode forward residual addition",
+      "difference": "The in-place decoder repair addressed that forward temporary. The present failure is a distinct receiver-backward allocation at the same full-target-content shape family."
+    }
+  },
+  "findings": [
+    {
+      "status": "grounded",
+      "finding": "The bounded 53-case stress probe reproduced an OOM at update 11, so a long 973-update horizon is not necessary."
+    },
+    {
+      "status": "grounded",
+      "finding": "The prefix-MSE backward completed and was materialized before the failing receiver branch."
+    },
+    {
+      "status": "grounded",
+      "finding": "The requested 972 MiB exactly equals one fp32 [32,1296,6144] target-content tensor."
+    },
+    {
+      "status": "grounded",
+      "finding": "A larger immediately preceding prefix completed all eight receiver queries; static geometry maxima do not predict this failure alone."
+    },
+    {
+      "status": "plausible_not_proven",
+      "hypothesis": "The monolithic [layers,tokens,width] decoded-content autograd edge requires a contiguous full-size fp32 receiver-backward gradient or temporary, and the within-step sequence/allocator state leaves insufficient contiguous headroom at query 7."
+    }
+  ],
+  "recommended_minimal_repair": {
+    "change": "For the receiver CE/KL branch, decode and pass cache content as 32 independent per-target-layer tensors instead of indexing a single monolithic [32,P,6144] decoded tensor. Keep the same adapter parameters, layer formulas, RoPE/cache conversion, query weights, and one optimizer step after all query gradients accumulate.",
+    "why_this_is_targeted": "It removes the single monolithic target-content autograd edge whose fp32 byte size exactly matches both receiver-backward requests, while retaining every layer cache and the same scalar objective.",
+    "not_claimed": "This is an evidence-supported repair hypothesis, not proof of the internal failing operator or a guarantee that MPS will release layer gradients soon enough.",
+    "required_tests": [
+      "CPU forward equivalence between monolithic decode/cache and per-layer decode/cache before receiver execution.",
+      "CPU parameter-gradient equivalence for CE/KL surrogate losses across eight sequential query backwards, including accumulation with the separately completed MSE gradient.",
+      "Assert the receiver path never concatenates or stacks decoded layers into a full [32,P,6144] tensor.",
+      "Add receiver_backward_complete phase events with query index and MPS allocated/driver counters around map, receiver forward, and backward.",
+      "Rerun the unchanged 0.75-cap memory3 probe from the original V2 warmstart; require all 212 updates and 1472 query objectives before any full run."
+    ],
+    "fallback_if_layerwise_decode_still_ooms": "Use an explicit two-stage exact VJP: obtain receiver gradients on independent per-layer cache inputs, then recompute adapter layers and apply those gradients layer by layer. Validate the complete accumulated adapter gradient against the original CPU implementation before MPS use."
+  },
+  "process_exit_evidence": {
+    "launch_pid": 88158,
+    "power_assertion_pid": 88159,
+    "monitor_status": {
+      "reason": "pid_gone",
+      "final_process": null,
+      "sample_count": 35,
+      "completed_step": 10
+    },
+    "read_only_ps_check": "no matching memory3 trainer, monitor, or caffeinate process"
+  },
+  "evidence_sha256": {
+    "mps-qwen-phi-multiquery-memory3-probe-v1/FAILED.json": "c7faf7775ef3677087b8a9ddff583f64aa8b493fed52420e7174d34f44e720af",
+    "mps-qwen-phi-multiquery-memory3-probe-v1/config.json": "d937abc26ff2123e33415c3ee387d1c95067bc8b1afb349458c7efecb7fce418",
+    "mps-qwen-phi-multiquery-memory3-probe-v1/training.jsonl": "118245dd93a23ac5044fa367eec67cdcd02fc2c5b9c926038cfa7dae3637ff10",
+    "mps-qwen-phi-multiquery-memory3-probe-v1.log": "098e769d43b9493e8f4f96cc5a2c584d0eb13c7d38d8ddf5e66f7f3b9ef8c2d9",
+    "mps-qwen-phi-multiquery-memory3-probe-v1/execution-mesh_campaign.py": "c9dfb8e74fd0d99c6e340918e82acf3003cc4e42c9160aeee74a6a7be64a496f",
+    "mps-qwen-phi-multiquery-memory3-probe-v1/execution-mesh_adapter.py": "35accbea3d1d27eba1dd5c710c60a5de76845d5a06688e2846e4c0ebec674070",
+    "mps-qwen-phi-multiquery-memory3-probe-v1/execution-mesh_architectures.py": "71782e6b0d8f5203818760dfe4a3ec438c4ec3f3fe8ee1eeb4ccb7a6d30db209",
+    "multiquery-memory3-probe-selection.json": "743e824d54de4dbb0c823ed74557a538f7c1eb307b425c33acd47d70541cf3f6",
+    "multiquery-memory3-probe-v1-launch.json": "54959447eb1fa8ae5c03fc6c5356de7b3ed6a534e86147c561f22a3b2197807f",
+    "multiquery-memory3-probe-v1-exit.json": "cb54699cd2276282431f086ad6bfa14b43a6146b6260bcf17c6eb968263d6758",
+    "multiquery-memory3-probe-v1-memory-samples.jsonl": "09e0f7a3a516e5aff3fa096d4f9e3a3e19549e1cb27624740e889d291c04b981",
+    "multiquery-memory3-amendment.json": "34cf52d68762546859129db264acce24f3ab1c6de6a01c0607b2b677ceb1df72",
+    "iteration-multiquery-v1-hypothesis.json": "5dbb75c950a883a9e2fac635f606597cdfc9447f1f7825ed945a548ee0848b01",
+    "memory3-oom-diagnosis.json": "eb3b85922628e444712acc6eb1012c34b394f87867affe08072b58f1c70d6605"
+  }
+}

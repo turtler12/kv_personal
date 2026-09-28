@@ -1,0 +1,121 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  2.27it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.10it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.94it/s]
+{"event": "functional_fit_start", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_span", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.7335512042045593}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.7067371010780334}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.7989650368690491}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.5145342350006104}
+{"event": "functional_fit_start", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.5896363854408264}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.5764016509056091}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.4507235586643219}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-01a973a3da9b28d6f89ee3d7", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.3736436665058136}
+{"event": "functional_fit_start", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_span", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.5734007358551025}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.70587557554245}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.8621551990509033}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.4992739260196686}
+{"event": "functional_fit_start", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.47232022881507874}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.7119706869125366}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.6711196899414062}
+{"event": "functional_fit_progress", "case_id": "mesh-comparison-8-3fa3de2dec3b15ec5067f081", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.19801996648311615}
+{"event": "functional_fit_start", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_span", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 1.2179416418075562}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.5304770469665527}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.5475035905838013}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.6562110185623169}
+{"event": "functional_fit_start", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.9935744404792786}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.608503520488739}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.5167421698570251}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-22608c56ad8c8b0b4140c7c6", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.4818742573261261}
+{"event": "functional_fit_start", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_span", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.9531956315040588}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.6456297039985657}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.5106440782546997}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.47752198576927185}
+{"event": "functional_fit_start", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.7820127606391907}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.6003147959709167}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.6124703288078308}
+{"event": "functional_fit_progress", "case_id": "mesh-lookup-8-366f65047f8a38c210646ae7", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.5084055066108704}
+{"event": "functional_fit_start", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_span", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 1.0042587518692017}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.6519222855567932}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.9779990315437317}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.8437575697898865}
+{"event": "functional_fit_start", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.8177922368049622}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.6392430663108826}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.6981943249702454}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-1e989e159e40f8d9f0b5afec", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.7067005038261414}
+{"event": "functional_fit_start", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_span", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.5518609881401062}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.9486494660377502}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.9604029059410095}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.7186672687530518}
+{"event": "functional_fit_start", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.4754045009613037}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.7526058554649353}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.6723136901855469}
+{"event": "functional_fit_progress", "case_id": "mesh-prose-8-256e366e6824fd56f5655466", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.5289723873138428}
+{"event": "functional_fit_start", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_span", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.5565940141677856}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.5435994267463684}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.916161298751831}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.5838464498519897}
+{"event": "functional_fit_start", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.4817165732383728}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.6126478314399719}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.7205931544303894}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-1dc9d3a2bcead7b883b7fe55", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.563630998134613}
+{"event": "functional_fit_start", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_span", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.5196133852005005}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 1.0504604578018188}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.9213957786560059}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.7037879824638367}
+{"event": "functional_fit_start", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 7}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.7886865735054016}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.8232021331787109}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.7687739729881287}
+{"event": "functional_fit_progress", "case_id": "mesh-relation-8-3f1ef33db24a63c281803856", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.5138128399848938}
+{"event": "functional_fit_start", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_span", "steps": 64, "probes": 3}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.2432616949081421}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.18259137868881226}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.07264626026153564}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.08579421043395996}
+{"event": "functional_fit_start", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 3}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.08245155215263367}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.030703039839863777}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.013199749402701855}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-01eb519e6c44880308a965da", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.013974709436297417}
+{"event": "functional_fit_start", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_span", "steps": 64, "probes": 3}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.4277932047843933}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.2136538177728653}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.23199132084846497}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.08074305951595306}
+{"event": "functional_fit_start", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 3}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.08009205758571625}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.029982544481754303}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.0190406683832407}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-382bec17c7291fe3c7a0660a", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.010297725908458233}
+{"event": "functional_fit_start", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_span", "steps": 64, "probes": 3}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.16787409782409668}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.3339851498603821}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.13730201125144958}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.052262239158153534}
+{"event": "functional_fit_start", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 3}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.10142586380243301}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.09187669306993484}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.026525262743234634}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-51171293e7db5e4b79177077", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.014962872490286827}
+{"event": "functional_fit_start", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_span", "steps": 64, "probes": 3}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_span", "step": 16, "steps": 64, "loss": 0.7300406694412231}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_span", "step": 32, "steps": 64, "loss": 0.21232356131076813}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_span", "step": 48, "steps": 64, "loss": 0.2110082060098648}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_span", "step": 64, "steps": 64, "loss": 0.10051120072603226}
+{"event": "functional_fit_start", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_full_cache", "steps": 64, "probes": 3}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_full_cache", "step": 16, "steps": 64, "loss": 0.10421167314052582}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_full_cache", "step": 32, "steps": 64, "loss": 0.028502382338047028}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_full_cache", "step": 48, "steps": 64, "loss": 0.023529689759016037}
+{"event": "functional_fit_progress", "case_id": "wikitext-dev-6252ae0949159842bdb360a3", "arm": "oracle_functional_full_cache", "step": 64, "steps": 64, "loss": 0.01318039745092392}

@@ -1,0 +1,38 @@
+{
+  "native": {
+    "correct": 12,
+    "count": 12,
+    "accuracy": 1,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 1,
+    "median_ttft_ms": 443.5692499973811,
+    "median_total_ms": 535.4612084920518
+  },
+  "mapped": {
+    "correct": 6,
+    "count": 12,
+    "accuracy": 0.5,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 1,
+    "median_ttft_ms": 355.50041651003994,
+    "median_total_ms": 434.1222915099934
+  },
+  "wrong_source": {
+    "correct": 0,
+    "count": 12,
+    "accuracy": 0,
+    "counterfactual_accuracy": 0.75,
+    "termination_rate": 1,
+    "median_ttft_ms": 280.3887085028691,
+    "median_total_ms": 349.36789599305484
+  },
+  "no_context": {
+    "correct": 1,
+    "count": 12,
+    "accuracy": 0.08333333333333333,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 1,
+    "median_ttft_ms": 209.55518800474238,
+    "median_total_ms": 310.84891701175366
+  }
+}

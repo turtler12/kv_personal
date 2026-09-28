@@ -1,0 +1,18 @@
+{
+  "training_documents": 1024,
+  "training_questions": 8192,
+  "unique_training_questions": 8192,
+  "development_documents": 48,
+  "prefix_overlap_train_dev": 0,
+  "prefix_overlap_train_prior_failed_test": 0,
+  "question_color_counts": {
+    "red": 1021,
+    "white": 1054,
+    "orange": 1051,
+    "purple": 1028,
+    "blue": 1034,
+    "yellow": 1003,
+    "green": 997,
+    "black": 1004
+  }
+}

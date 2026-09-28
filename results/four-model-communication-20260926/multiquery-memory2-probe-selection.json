@@ -1,0 +1,841 @@
+{
+  "schema": "mesh-multiquery-memory2-probe-selection/v1",
+  "steps": 36,
+  "query_loss_items": 148,
+  "expected_steps": [
+    {
+      "step": 1,
+      "case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "visit": 1,
+      "query_count": 8,
+      "query_keys": [
+        "K983D0B0D06",
+        "K9D1224A807",
+        "KBA291E0008",
+        "K069D76D309",
+        "K4BE4BAC210",
+        "K73DCDCAC11",
+        "KEB45DDF012",
+        "KBB98AF8C13"
+      ]
+    },
+    {
+      "step": 2,
+      "case_id": "mesh-comparison-32-efc7c2e22d91fb684dcfde12",
+      "visit": 1,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 3,
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "visit": 1,
+      "query_count": 8,
+      "query_keys": [
+        "KB40DC2CC03",
+        "K222C4AD304",
+        "K888F909E05",
+        "K75F1542706",
+        "KEF851C5D07",
+        "K5D07C3D208",
+        "K0197A50509",
+        "K855F1A3910"
+      ]
+    },
+    {
+      "step": 4,
+      "case_id": "wikitext-train-a6c56dfc43158b68405fb045",
+      "visit": 1,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 5,
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "visit": 1,
+      "query_count": 8,
+      "query_keys": [
+        "K9CD88A6B07",
+        "K00E432C708",
+        "K69B77BAE09",
+        "KD48F2A3B10",
+        "KC8A1A0B811",
+        "K13062C4F12",
+        "K793C6D7413",
+        "KB060F4E814"
+      ]
+    },
+    {
+      "step": 6,
+      "case_id": "wikitext-train-acc6af1e2d5ce7a78bb85a98",
+      "visit": 1,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 7,
+      "case_id": "wikitext-train-55c05134846d47f5fe012c8d",
+      "visit": 1,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 8,
+      "case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "visit": 1,
+      "query_count": 8,
+      "query_keys": [
+        "KEB8C71A502",
+        "KF0AAC56B03",
+        "K3478FB3104",
+        "K7B1628A105",
+        "K741E625A06",
+        "K1431E16907",
+        "KE2E82D6A08",
+        "KFAEC9C6609"
+      ]
+    },
+    {
+      "step": 9,
+      "case_id": "wikitext-train-847813aadf49425e79f3a1cc",
+      "visit": 1,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 10,
+      "case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "visit": 2,
+      "query_count": 8,
+      "query_keys": [
+        "KD0146DC814",
+        "KD07A72E215",
+        "KC355013B16",
+        "K9E23035C17",
+        "K90D2B7B118",
+        "K3E75B89419",
+        "K935C6FF120",
+        "K9639916821"
+      ]
+    },
+    {
+      "step": 11,
+      "case_id": "wikitext-train-acc6af1e2d5ce7a78bb85a98",
+      "visit": 2,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 12,
+      "case_id": "wikitext-train-847813aadf49425e79f3a1cc",
+      "visit": 2,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 13,
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "visit": 2,
+      "query_count": 8,
+      "query_keys": [
+        "K3009584115",
+        "KF79E786316",
+        "K92037C1717",
+        "K89E242E918",
+        "K16B858DD19",
+        "K5695A75120",
+        "KA1FB6FA421",
+        "K673C9B9D22"
+      ]
+    },
+    {
+      "step": 14,
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "visit": 2,
+      "query_count": 8,
+      "query_keys": [
+        "K75A5CE3A11",
+        "K97D43F2F12",
+        "K25F4B32513",
+        "K9DC4C24C14",
+        "K0FB9BBD915",
+        "K8EE14E0516",
+        "K8B6C6D4717",
+        "K38076C8318"
+      ]
+    },
+    {
+      "step": 15,
+      "case_id": "wikitext-train-a6c56dfc43158b68405fb045",
+      "visit": 2,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 16,
+      "case_id": "wikitext-train-55c05134846d47f5fe012c8d",
+      "visit": 2,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 17,
+      "case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "visit": 2,
+      "query_count": 8,
+      "query_keys": [
+        "KE755618810",
+        "K52091E7011",
+        "K1637A66312",
+        "K51653D0213",
+        "K09D055CF14",
+        "K0C8829E715",
+        "KCAE16D2216",
+        "K308C596C17"
+      ]
+    },
+    {
+      "step": 18,
+      "case_id": "mesh-comparison-32-efc7c2e22d91fb684dcfde12",
+      "visit": 2,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 19,
+      "case_id": "mesh-comparison-32-efc7c2e22d91fb684dcfde12",
+      "visit": 3,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 20,
+      "case_id": "wikitext-train-a6c56dfc43158b68405fb045",
+      "visit": 3,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 21,
+      "case_id": "wikitext-train-acc6af1e2d5ce7a78bb85a98",
+      "visit": 3,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 22,
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "visit": 3,
+      "query_count": 8,
+      "query_keys": [
+        "K50A5B31919",
+        "K27D3B77020",
+        "K423D0EC721",
+        "KB802445F22",
+        "KFBBA8A7E23",
+        "K440AB05A24",
+        "KE261902025",
+        "K1C47176826"
+      ]
+    },
+    {
+      "step": 23,
+      "case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "visit": 3,
+      "query_count": 8,
+      "query_keys": [
+        "K69402AA418",
+        "KE4F4CDCF19",
+        "K73A4871E20",
+        "K74865BD921",
+        "K839907E222",
+        "K3984018323",
+        "K15FE368924",
+        "KBD66B1F925"
+      ]
+    },
+    {
+      "step": 24,
+      "case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "visit": 3,
+      "query_count": 8,
+      "query_keys": [
+        "K87E0076922",
+        "K1C9823F923",
+        "K6140AAE924",
+        "K533C200A25",
+        "KC44D596426",
+        "KB193DFB027",
+        "K4F26B27B28",
+        "K6B63E56929"
+      ]
+    },
+    {
+      "step": 25,
+      "case_id": "wikitext-train-55c05134846d47f5fe012c8d",
+      "visit": 3,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 26,
+      "case_id": "wikitext-train-847813aadf49425e79f3a1cc",
+      "visit": 3,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 27,
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "visit": 3,
+      "query_count": 8,
+      "query_keys": [
+        "K0965822A23",
+        "K9A7F40B124",
+        "K31CD47CC25",
+        "KC8B6567126",
+        "K7A737F2027",
+        "K9B0DE56028",
+        "K823A2A0A29",
+        "K3734A04730"
+      ]
+    },
+    {
+      "step": 28,
+      "case_id": "wikitext-train-55c05134846d47f5fe012c8d",
+      "visit": 4,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 29,
+      "case_id": "wikitext-train-847813aadf49425e79f3a1cc",
+      "visit": 4,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 30,
+      "case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "visit": 4,
+      "query_count": 8,
+      "query_keys": [
+        "K4673063A26",
+        "K8741DF0427",
+        "K554C897528",
+        "K31CD408429",
+        "K423C120930",
+        "K678C5D0231",
+        "KC9670C2E00",
+        "K8B09194401"
+      ]
+    },
+    {
+      "step": 31,
+      "case_id": "mesh-comparison-32-efc7c2e22d91fb684dcfde12",
+      "visit": 4,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 32,
+      "case_id": "wikitext-train-a6c56dfc43158b68405fb045",
+      "visit": 4,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    },
+    {
+      "step": 33,
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "visit": 4,
+      "query_count": 8,
+      "query_keys": [
+        "K26BE290631",
+        "K06B0F10400",
+        "K4BD4E22501",
+        "K74A30BC102",
+        "KF5F6B73103",
+        "K7D144B7804",
+        "KB5719BF005",
+        "KB510BAC506"
+      ]
+    },
+    {
+      "step": 34,
+      "case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "visit": 4,
+      "query_count": 8,
+      "query_keys": [
+        "K580294F330",
+        "K9BD3ABB931",
+        "K6755AA4D00",
+        "K03776E9101",
+        "K3CB71E9302",
+        "K96289A3103",
+        "K79D5D05704",
+        "K1193434505"
+      ]
+    },
+    {
+      "step": 35,
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "visit": 4,
+      "query_count": 8,
+      "query_keys": [
+        "K73164D8427",
+        "K243B760328",
+        "K6584671329",
+        "K9A3ED7D330",
+        "KBA3AA7E231",
+        "K4234E58900",
+        "K811E6B6201",
+        "K04D5FD1002"
+      ]
+    },
+    {
+      "step": 36,
+      "case_id": "wikitext-train-acc6af1e2d5ce7a78bb85a98",
+      "visit": 4,
+      "query_count": 1,
+      "query_keys": [
+        null
+      ]
+    }
+  ],
+  "selected_case_ids": [
+    "mesh-comparison-32-efc7c2e22d91fb684dcfde12",
+    "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+    "wikitext-train-55c05134846d47f5fe012c8d",
+    "wikitext-train-847813aadf49425e79f3a1cc",
+    "wikitext-train-a6c56dfc43158b68405fb045",
+    "wikitext-train-acc6af1e2d5ce7a78bb85a98",
+    "mesh-prose-32-d5d67258b4ec370f726e94ce",
+    "mesh-relation-32-325b9d72d133c921cc7a505f",
+    "mesh-relation-32-d7f7bca41690130e492545e4"
+  ],
+  "selected_case_count": 9,
+  "complete_visits_per_case": 4,
+  "seed": 20260926,
+  "queries_per_prefix": 8,
+  "original_metadata_sha256": {
+    "config.json": "93b1846049f9f781a31e76d61c4f4b3bc05b90eee9662ea13faf2233cc77b051",
+    "cases.json": "7a5cf3ecea1718997f694d43566409d3f76493a171c4a0ff352c7013da67ee96",
+    "index.json": "c1a69da40f9183cb7ab9d16193cb4251858cb19281d0fc167844c8b8be581e65",
+    "DONE.json": "19167b11b3dde71d2eece7a5aef03e338520572fb3ddbedfb4e1b673cf660823"
+  },
+  "previous_probe_metadata_sha256": {
+    "config.json": "39e420aa5f9927209cb51770d17fe8627c0c6c336c46ae3b01593949b808aabb",
+    "cases.json": "e57f97d253c6e2c64a1412db37a03cff3fc8122b3f3d9880981e1bc75887ed39",
+    "index.json": "7b5b187ee08223fc41f4d0de34eef3a82db7f565b0e1d8626e4e0227f3810b41",
+    "DONE.json": "8e13db86d5b0b391e9aafffa6d28c090ffed8c1b6e7652214e6538c8f55ada6f"
+  },
+  "derived_capture_metadata_sha256": {
+    "config.json": "579924c44703d208462b1ab0a98f67afcf68a78076cee69261e3efc019ec8a2d",
+    "cases.json": "84ae2c604fb47ecbfaa3008b0d2d492e7078ef7639bf18ce3fb720de2fcc3556",
+    "index.json": "eee7928f84ec73c2c7b8af25fc1a9fd1e8aa935f70d590e3dc6b52faa79f927e",
+    "DONE.json": "75b9e8f69735ce01fd075726ba949f445b1d9a067d94c7bbe0eab662b53149a7"
+  },
+  "manifest_sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+  "campaign_sha256": "603190a237ee9040e7541bbd1222a3b02b55486579083b1743c36f0426d80c47",
+  "preparation_script_sha256": "9dd1beef187f419e7afde3d59fe24d0e5c3160375de4e1c682d4431dc7b62d8b",
+  "target_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+  "target_artifact_manifest_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+  "target_tokenizer_artifact_sha256": {
+    "added_tokens.json": "f8e5a880c6c563a126d9efacb654e105fc4b66f21e5a540f04436e9487a955fb",
+    "special_tokens_map.json": "4e87d5e13d218af26da10a072490ebc08ccadddaef10ab0ec52b33204a49e918",
+    "tokenizer.json": "9e2ae3d66819f163cdcfedba5078f3a3af8118c2712491ed60912f77886bda6f",
+    "tokenizer.model": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+    "tokenizer_config.json": "92a6e3f894075fda19f47d8755c6ce65b2a974716307d13ae5d79196011ebb44"
+  },
+  "selection": {
+    "prior_stress_case_ids": [
+      "mesh-comparison-32-efc7c2e22d91fb684dcfde12",
+      "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "wikitext-train-55c05134846d47f5fe012c8d",
+      "wikitext-train-847813aadf49425e79f3a1cc",
+      "wikitext-train-a6c56dfc43158b68405fb045",
+      "wikitext-train-acc6af1e2d5ce7a78bb85a98",
+      "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "mesh-relation-32-325b9d72d133c921cc7a505f"
+    ],
+    "added_case_ids": [
+      "mesh-relation-32-d7f7bca41690130e492545e4"
+    ],
+    "failed_case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+    "argmax_target_prefix_plus_maximum_query": {
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "category": "relation",
+      "target_prefix_tokens": 1321,
+      "maximum_training_query_tokens": 40,
+      "target_prefix_plus_maximum_query_tokens": 1361,
+      "attention_proxy": 54440,
+      "stored_query_count": 32,
+      "stored_query_keys": [
+        "K9CD88A6B07",
+        "K00E432C708",
+        "K69B77BAE09",
+        "KD48F2A3B10",
+        "KC8A1A0B811",
+        "K13062C4F12",
+        "K793C6D7413",
+        "KB060F4E814",
+        "K3009584115",
+        "KF79E786316",
+        "K92037C1717",
+        "K89E242E918",
+        "K16B858DD19",
+        "K5695A75120",
+        "KA1FB6FA421",
+        "K673C9B9D22",
+        "K0965822A23",
+        "K9A7F40B124",
+        "K31CD47CC25",
+        "KC8B6567126",
+        "K7A737F2027",
+        "K9B0DE56028",
+        "K823A2A0A29",
+        "K3734A04730",
+        "K26BE290631",
+        "K06B0F10400",
+        "K4BD4E22501",
+        "K74A30BC102",
+        "KF5F6B73103",
+        "K7D144B7804",
+        "KB5719BF005",
+        "KB510BAC506"
+      ]
+    },
+    "argmax_attention_proxy": {
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "category": "relation",
+      "target_prefix_tokens": 1321,
+      "maximum_training_query_tokens": 40,
+      "target_prefix_plus_maximum_query_tokens": 1361,
+      "attention_proxy": 54440,
+      "stored_query_count": 32,
+      "stored_query_keys": [
+        "K9CD88A6B07",
+        "K00E432C708",
+        "K69B77BAE09",
+        "KD48F2A3B10",
+        "KC8A1A0B811",
+        "K13062C4F12",
+        "K793C6D7413",
+        "KB060F4E814",
+        "K3009584115",
+        "KF79E786316",
+        "K92037C1717",
+        "K89E242E918",
+        "K16B858DD19",
+        "K5695A75120",
+        "KA1FB6FA421",
+        "K673C9B9D22",
+        "K0965822A23",
+        "K9A7F40B124",
+        "K31CD47CC25",
+        "KC8B6567126",
+        "K7A737F2027",
+        "K9B0DE56028",
+        "K823A2A0A29",
+        "K3734A04730",
+        "K26BE290631",
+        "K06B0F10400",
+        "K4BD4E22501",
+        "K74A30BC102",
+        "KF5F6B73103",
+        "K7D144B7804",
+        "KB5719BF005",
+        "KB510BAC506"
+      ]
+    },
+    "tie_break": "lexicographically smallest case_id",
+    "natural_maximum_query_tokens": 64,
+    "comparison_queries": "original query only",
+    "factual_query_search": "all stored queries across visits 1 through 4"
+  },
+  "exact_metrics": [
+    {
+      "case_id": "mesh-comparison-32-efc7c2e22d91fb684dcfde12",
+      "category": "comparison",
+      "target_prefix_tokens": 870,
+      "maximum_training_query_tokens": 33,
+      "target_prefix_plus_maximum_query_tokens": 903,
+      "attention_proxy": 29799,
+      "stored_query_count": 1,
+      "stored_query_keys": [
+        null
+      ],
+      "source_prefix_tokens": 816
+    },
+    {
+      "case_id": "mesh-lookup-32-56cd416719b21d9be8b0a3c2",
+      "category": "lookup",
+      "target_prefix_tokens": 515,
+      "maximum_training_query_tokens": 36,
+      "target_prefix_plus_maximum_query_tokens": 551,
+      "attention_proxy": 19836,
+      "stored_query_count": 32,
+      "stored_query_keys": [
+        "K983D0B0D06",
+        "K9D1224A807",
+        "KBA291E0008",
+        "K069D76D309",
+        "K4BE4BAC210",
+        "K73DCDCAC11",
+        "KEB45DDF012",
+        "KBB98AF8C13",
+        "KD0146DC814",
+        "KD07A72E215",
+        "KC355013B16",
+        "K9E23035C17",
+        "K90D2B7B118",
+        "K3E75B89419",
+        "K935C6FF120",
+        "K9639916821",
+        "K87E0076922",
+        "K1C9823F923",
+        "K6140AAE924",
+        "K533C200A25",
+        "KC44D596426",
+        "KB193DFB027",
+        "K4F26B27B28",
+        "K6B63E56929",
+        "K580294F330",
+        "K9BD3ABB931",
+        "K6755AA4D00",
+        "K03776E9101",
+        "K3CB71E9302",
+        "K96289A3103",
+        "K79D5D05704",
+        "K1193434505"
+      ],
+      "source_prefix_tokens": 460
+    },
+    {
+      "case_id": "wikitext-train-55c05134846d47f5fe012c8d",
+      "category": "natural",
+      "target_prefix_tokens": 372,
+      "maximum_training_query_tokens": 64,
+      "target_prefix_plus_maximum_query_tokens": 436,
+      "attention_proxy": 27904,
+      "stored_query_count": 1,
+      "stored_query_keys": [
+        null
+      ],
+      "source_prefix_tokens": 357
+    },
+    {
+      "case_id": "wikitext-train-847813aadf49425e79f3a1cc",
+      "category": "natural",
+      "target_prefix_tokens": 373,
+      "maximum_training_query_tokens": 64,
+      "target_prefix_plus_maximum_query_tokens": 437,
+      "attention_proxy": 27968,
+      "stored_query_count": 1,
+      "stored_query_keys": [
+        null
+      ],
+      "source_prefix_tokens": 344
+    },
+    {
+      "case_id": "wikitext-train-a6c56dfc43158b68405fb045",
+      "category": "natural",
+      "target_prefix_tokens": 358,
+      "maximum_training_query_tokens": 64,
+      "target_prefix_plus_maximum_query_tokens": 422,
+      "attention_proxy": 27008,
+      "stored_query_count": 1,
+      "stored_query_keys": [
+        null
+      ],
+      "source_prefix_tokens": 333
+    },
+    {
+      "case_id": "wikitext-train-acc6af1e2d5ce7a78bb85a98",
+      "category": "natural",
+      "target_prefix_tokens": 344,
+      "maximum_training_query_tokens": 64,
+      "target_prefix_plus_maximum_query_tokens": 408,
+      "attention_proxy": 26112,
+      "stored_query_count": 1,
+      "stored_query_keys": [
+        null
+      ],
+      "source_prefix_tokens": 331
+    },
+    {
+      "case_id": "mesh-prose-32-d5d67258b4ec370f726e94ce",
+      "category": "prose",
+      "target_prefix_tokens": 745,
+      "maximum_training_query_tokens": 43,
+      "target_prefix_plus_maximum_query_tokens": 788,
+      "attention_proxy": 33884,
+      "stored_query_count": 32,
+      "stored_query_keys": [
+        "KEB8C71A502",
+        "KF0AAC56B03",
+        "K3478FB3104",
+        "K7B1628A105",
+        "K741E625A06",
+        "K1431E16907",
+        "KE2E82D6A08",
+        "KFAEC9C6609",
+        "KE755618810",
+        "K52091E7011",
+        "K1637A66312",
+        "K51653D0213",
+        "K09D055CF14",
+        "K0C8829E715",
+        "KCAE16D2216",
+        "K308C596C17",
+        "K69402AA418",
+        "KE4F4CDCF19",
+        "K73A4871E20",
+        "K74865BD921",
+        "K839907E222",
+        "K3984018323",
+        "K15FE368924",
+        "KBD66B1F925",
+        "K4673063A26",
+        "K8741DF0427",
+        "K554C897528",
+        "K31CD408429",
+        "K423C120930",
+        "K678C5D0231",
+        "KC9670C2E00",
+        "K8B09194401"
+      ],
+      "source_prefix_tokens": 659
+    },
+    {
+      "case_id": "mesh-relation-32-325b9d72d133c921cc7a505f",
+      "category": "relation",
+      "target_prefix_tokens": 1309,
+      "maximum_training_query_tokens": 40,
+      "target_prefix_plus_maximum_query_tokens": 1349,
+      "attention_proxy": 53960,
+      "stored_query_count": 32,
+      "stored_query_keys": [
+        "KB40DC2CC03",
+        "K222C4AD304",
+        "K888F909E05",
+        "K75F1542706",
+        "KEF851C5D07",
+        "K5D07C3D208",
+        "K0197A50509",
+        "K855F1A3910",
+        "K75A5CE3A11",
+        "K97D43F2F12",
+        "K25F4B32513",
+        "K9DC4C24C14",
+        "K0FB9BBD915",
+        "K8EE14E0516",
+        "K8B6C6D4717",
+        "K38076C8318",
+        "K50A5B31919",
+        "K27D3B77020",
+        "K423D0EC721",
+        "KB802445F22",
+        "KFBBA8A7E23",
+        "K440AB05A24",
+        "KE261902025",
+        "K1C47176826",
+        "K73164D8427",
+        "K243B760328",
+        "K6584671329",
+        "K9A3ED7D330",
+        "KBA3AA7E231",
+        "K4234E58900",
+        "K811E6B6201",
+        "K04D5FD1002"
+      ],
+      "source_prefix_tokens": 1257
+    },
+    {
+      "case_id": "mesh-relation-32-d7f7bca41690130e492545e4",
+      "category": "relation",
+      "target_prefix_tokens": 1321,
+      "maximum_training_query_tokens": 40,
+      "target_prefix_plus_maximum_query_tokens": 1361,
+      "attention_proxy": 54440,
+      "stored_query_count": 32,
+      "stored_query_keys": [
+        "K9CD88A6B07",
+        "K00E432C708",
+        "K69B77BAE09",
+        "KD48F2A3B10",
+        "KC8A1A0B811",
+        "K13062C4F12",
+        "K793C6D7413",
+        "KB060F4E814",
+        "K3009584115",
+        "KF79E786316",
+        "K92037C1717",
+        "K89E242E918",
+        "K16B858DD19",
+        "K5695A75120",
+        "KA1FB6FA421",
+        "K673C9B9D22",
+        "K0965822A23",
+        "K9A7F40B124",
+        "K31CD47CC25",
+        "KC8B6567126",
+        "K7A737F2027",
+        "K9B0DE56028",
+        "K823A2A0A29",
+        "K3734A04730",
+        "K26BE290631",
+        "K06B0F10400",
+        "K4BD4E22501",
+        "K74A30BC102",
+        "KF5F6B73103",
+        "K7D144B7804",
+        "KB5719BF005",
+        "KB510BAC506"
+      ],
+      "source_prefix_tokens": 1251
+    }
+  ],
+  "hardlinks_verified": true,
+  "gpu_used": false,
+  "model_weights_loaded": false,
+  "quality_certified": false
+}

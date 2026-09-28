@@ -1,0 +1,84 @@
+{
+  "scope": "Eight-record synthetic color recall only",
+  "source": "TinyLlama/TinyLlama-1.1B-Chat-v1.0@fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+  "target": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+  "selection": "Highest accuracy on fixed 128-case development set at steps 0,256,512,768,1024; lower mean gold first-token NLL breaks accuracy ties; earliest exact tie",
+  "test_count": 192,
+  "excluded_warmup_count": 4,
+  "native_min": 0.95,
+  "mapped_min": 0.9,
+  "maximum_native_minus_mapped": 0.05,
+  "split_native_must_match_all": true,
+  "target_context_prefill_allowed_in_mapped": false,
+  "no_context_max": 0.35,
+  "zero_cache_max": 0.35,
+  "wrong_source_original_max": 0.35,
+  "wrong_source_counterfactual_min": 0.8,
+  "wrong_native_counterfactual_min": 0.95,
+  "timing_gate": "Separate descriptive measurement; quality success does not imply acceleration",
+  "training_and_selection_on_test": false,
+  "status": "Frozen before evaluation",
+  "planned_at_utc": "2026-09-26T01:06:08.362875+00:00",
+  "training_run": "mps-train-v8-lower-lr",
+  "argument_seed": 20261021,
+  "test_generator_seed": 20271021,
+  "target_dtype": "float16",
+  "target_attention": "eager",
+  "source_dtype": "bfloat16",
+  "source_attention": "sdpa",
+  "exclusions": [
+    "mps-train-v5-query-augmentation/train-cases.json",
+    "mps-train-v5-query-augmentation/dev-cases.json",
+    "mps-train-v8-lower-lr/train-cases.json",
+    "mps-train-v8-lower-lr/dev-cases.json",
+    "mps-heldout-v1/test-cases.json",
+    "mps-heldout-v2/test-cases.json"
+  ],
+  "verify_transport_after_test": true,
+  "frozen_at_utc": "2026-09-26T01:24:57.769383+00:00",
+  "checkpoint_path": "results/cross-family-20260925/mps-train-v8-lower-lr/best.pt",
+  "checkpoint_step": 512,
+  "checkpoint_sha256": "9abcc5dec735d82cff0f226833657272daddda35acecb28b24d8164b488455ad",
+  "cases_sha256_canonical_json": "f05a25f8502eb72a86725cbd0ec122e75b8ac0cdfc4bd357bbdf62cc583311bd",
+  "cases_sha256_raw": "4f12652cd1ab0c627b9e68bdc6482d3c93cc6b79face0e202fe0847569ffe4b0",
+  "evaluation_source_sha256": "1349c9239181f8c5f4dd40df1370268f6f1a7659094d8e9b893f2b0ab191ae73",
+  "acceptance_source_sha256": "337281c5525b40196deabf433325b030847c8668c2a5fc2e052a3b5a8ae0f1d5",
+  "exclusion_manifest": [
+    {
+      "path": "results/cross-family-20260925/mps-train-v5-query-augmentation/train-cases.json",
+      "sha256": "31982070ce0c528559096bebf02a3fe928563ede0af32b46b3a08a9c2b6ff983",
+      "cases": 128
+    },
+    {
+      "path": "results/cross-family-20260925/mps-train-v5-query-augmentation/dev-cases.json",
+      "sha256": "d092fe49360ae8070d282ce5db99aa8ca86c01598f08c047178664cfb12ff2c7",
+      "cases": 12
+    },
+    {
+      "path": "results/cross-family-20260925/mps-train-v8-lower-lr/train-cases.json",
+      "sha256": "857266db8f3004ce24d472c72988764f5c23bbd54f9f3274b03c4546c26650b5",
+      "cases": 1024
+    },
+    {
+      "path": "results/cross-family-20260925/mps-train-v8-lower-lr/dev-cases.json",
+      "sha256": "28b6d0e42c42e1e6ec3a6402b54e264433066766905e84a9a93f088975315b7f",
+      "cases": 128
+    },
+    {
+      "path": "results/cross-family-20260925/mps-heldout-v1/test-cases.json",
+      "sha256": "60c182e26590ddd416e3d68521e44bae29783c59ac94087926df72225f5189cb",
+      "cases": 48
+    },
+    {
+      "path": "results/cross-family-20260925/mps-heldout-v2/test-cases.json",
+      "sha256": "132df8064699d420dbe4c94871bc6eeaa71e05ecdadd2ecb3bdf4d96b920cfe2",
+      "cases": 96
+    }
+  ],
+  "selection_metrics": {
+    "step": 512,
+    "accuracy": 0.9921875,
+    "mean_gold_first_token_nll": 0.019455217772647138,
+    "rule": "accuracy, then lower first-token NLL; earliest exact tie"
+  }
+}

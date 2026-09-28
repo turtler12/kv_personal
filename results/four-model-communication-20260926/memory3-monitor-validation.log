@@ -1,0 +1,20 @@
+started_utc=2026-09-28T00:02:45.158963+00:00
+$ python results/four-model-communication-20260926/monitor-multiquery-memory3-probe-v1.py --self-test
+{"self_test": "passed", "model_imported": false, "gpu_used": false}
+exit_code=0
+$ python results/four-model-communication-20260926/summarize-multiquery-memory3-probe-memory.py --self-test
+{"self_test": "passed", "synthetic_input": true, "gpu_used": false}
+exit_code=0
+$ research/kv-transfer/.venv/bin/ruff check results/four-model-communication-20260926/monitor-multiquery-memory3-probe-v1.py results/four-model-communication-20260926/summarize-multiquery-memory3-probe-memory.py
+All checks passed!
+exit_code=0
+$ research/kv-transfer/.venv/bin/pyright results/four-model-communication-20260926/monitor-multiquery-memory3-probe-v1.py results/four-model-communication-20260926/summarize-multiquery-memory3-probe-memory.py
+0 errors, 0 warnings, 0 informations
+exit_code=0
+$ python -m py_compile results/four-model-communication-20260926/monitor-multiquery-memory3-probe-v1.py results/four-model-communication-20260926/summarize-multiquery-memory3-probe-memory.py
+exit_code=0
+$ shasum -a 256 results/four-model-communication-20260926/monitor-multiquery-memory3-probe-v1.py results/four-model-communication-20260926/summarize-multiquery-memory3-probe-memory.py
+a197a54ebed0f661005c57a5f74f3d77d748b9aec919113c6785691c2e143c6d  results/four-model-communication-20260926/monitor-multiquery-memory3-probe-v1.py
+96e191d15081c6e0a182a90a52f84d22ee3f81257959ec9d9951c7ca72677321  results/four-model-communication-20260926/summarize-multiquery-memory3-probe-memory.py
+exit_code=0
+finished_utc=2026-09-28T00:02:46.159382+00:00

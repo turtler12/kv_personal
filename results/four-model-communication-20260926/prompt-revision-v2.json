@@ -1,0 +1,5 @@
+{
+  "reason": "Native prose response ivory seal was semantically correct but violated the intended color-only output contract. Clarify color name explicitly without changing strict exact scorer or gold labels. Comparison prompt also specifies color label and numerical score.",
+  "old_data_retained": "data-v1",
+  "final_test_data_frozen": false
+}

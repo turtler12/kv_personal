@@ -1,0 +1,8 @@
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:00,  2.49it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:00<00:00,  2.46it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00,  3.64it/s]
+{"bytes": 48662712, "done": 1, "event": "capture", "model": "qwen3", "time": 1790389775.02117, "total": 48}
+{"bytes": 28018872, "done": 9, "event": "capture", "model": "qwen3", "time": 1790389778.5545468, "total": 48}
+{"bytes": 46450872, "done": 17, "event": "capture", "model": "qwen3", "time": 1790389783.402566, "total": 48}
+{"bytes": 19318968, "done": 25, "event": "capture", "model": "qwen3", "time": 1790389788.0291042, "total": 48}
+{"bytes": 34359480, "done": 33, "event": "capture", "model": "qwen3", "time": 1790389792.669201, "total": 48}
+{"bytes": 35096760, "done": 41, "event": "capture", "model": "qwen3", "time": 1790389797.434865, "total": 48}
+{"bytes": 33474744, "done": 48, "event": "capture", "model": "qwen3", "time": 1790389802.4002402, "total": 48}

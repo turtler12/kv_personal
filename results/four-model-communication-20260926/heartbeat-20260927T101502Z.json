@@ -1,0 +1,99 @@
+{
+  "heartbeat_time": "2026-09-27T10:15:02.458Z",
+  "checked_unix": 1790504141.5488489,
+  "process_verified_active": true,
+  "power_assertion_verified_active": true,
+  "pid": 68550,
+  "power_assertion_pid": 68551,
+  "run_complete": false,
+  "quality_certified": false,
+  "training_steps": 339,
+  "query_losses_verified": 1046,
+  "mapped_suffix_only_traces_verified": 1046,
+  "distinct_training_facts_seen": 808,
+  "all_sampled_steps_match_frozen_schedule": true,
+  "finite_metrics": true,
+  "completed_evaluation_steps": [
+    0
+  ],
+  "median_step_seconds": 1.5043789999908768,
+  "recent50_median_step_seconds": 1.5507817500038072,
+  "latest_step_seconds": 1.2702854999806732,
+  "maximum_observed_driver_after_cleanup": 15046918144,
+  "latest_driver_after_cleanup": 11830640640,
+  "advanced_steps_since_previous_check": 213,
+  "wall_seconds_since_previous_check": 1274.0937700271606,
+  "source_code_hash_unchanged": true,
+  "training_log_observed_prefix_bytes": 1225135,
+  "training_log_observed_prefix_sha256": "9d99cf78c489f5e5a2e47d30b53e66640450299a3d507cf9ed216cf600d1df70",
+  "new_gpu_job_launched": false,
+  "private_source_upload": "still pending; no upload attempted",
+  "system_memory_window": {
+    "samples": [
+      {
+        "unix": 1790504150.955764,
+        "page_bytes": 16384,
+        "counters": {
+          "Pages free": 3694,
+          "Pages active": 278971,
+          "Pages inactive": 275838,
+          "Pages speculative": 1685,
+          "Pages throttled": 0,
+          "Pages wired down": 1156764,
+          "Pages purgeable": 6474,
+          "\"Translation faults\"": 2719514690,
+          "Pages copy-on-write": 168885273,
+          "Pages zero filled": 2472716123,
+          "Pages reactivated": 153909695,
+          "Pages purged": 120857658,
+          "File-backed pages": 175811,
+          "Anonymous pages": 380684,
+          "Pages stored in compressor": 2270113,
+          "Pages occupied by compressor": 324720,
+          "Decompressions": 646609435,
+          "Compressions": 740859964,
+          "Pageins": 151654154,
+          "Pageouts": 444017,
+          "Swapins": 41021438,
+          "Swapouts": 49826940
+        },
+        "swapusage": "vm.swapusage: total = 14336.00M  used = 13501.88M  free = 834.12M  (encrypted)"
+      },
+      {
+        "unix": 1790504153.9683049,
+        "page_bytes": 16384,
+        "counters": {
+          "Pages free": 3550,
+          "Pages active": 285530,
+          "Pages inactive": 282012,
+          "Pages speculative": 2080,
+          "Pages throttled": 0,
+          "Pages wired down": 1131016,
+          "Pages purgeable": 1023,
+          "\"Translation faults\"": 2719626969,
+          "Pages copy-on-write": 168893194,
+          "Pages zero filled": 2472739532,
+          "Pages reactivated": 153940689,
+          "Pages purged": 120863499,
+          "File-backed pages": 182139,
+          "Anonymous pages": 387483,
+          "Pages stored in compressor": 2288115,
+          "Pages occupied by compressor": 337725,
+          "Decompressions": 646629745,
+          "Compressions": 740906283,
+          "Pageins": 151661751,
+          "Pageouts": 444037,
+          "Swapins": 41021522,
+          "Swapouts": 49826940
+        },
+        "swapusage": "vm.swapusage: total = 14336.00M  used = 13501.88M  free = 834.12M  (encrypted)"
+      }
+    ],
+    "seconds": 3.012540817260742,
+    "delta_bytes": {
+      "Swapins": 1376256,
+      "Swapouts": 0
+    },
+    "scope": "system-wide three-second window; not proof of swap-free execution"
+  }
+}
