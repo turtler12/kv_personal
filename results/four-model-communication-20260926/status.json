@@ -1,6 +1,6 @@
 {
   "status": "h100_initializer_diagnostic_running_gh200_gradient_audit_implementation",
-  "updated_unix": 1790829999.781157,
+  "updated_unix": 1790830183.817825,
   "certified_routes": 0,
   "required_routes": 48,
   "quality_preservation_established": false,
@@ -2290,7 +2290,7 @@
     "sha256": "4da37fb7ccef124a12f86f5844102b9e1b37f68aaf9d0a4b74ee4ebb5a372938",
     "scope": "Verified alignment speed improvement and unchanged answer profile; mesh qualification remains0/48"
   },
-  "current_stage": "GH200 native near-tie drift measured; H10016TRAIN memory-lifetime probe under final review; no active research GPU job at last closure",
+  "current_stage": "H100 memory lifetime probe running; GH200 descriptive evaluation of saved ablation endpoints being implemented",
   "next_experiments": {
     "native_parity": {
       "path": "counterfactual-logit-diagnostic/native-parity-probe-v1",
@@ -6872,6 +6872,28 @@
       "failure_closure": {
         "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v2/failure-completion-observations-v1.json",
         "sha256": "0053f063d7ee31f481f5da92a9ccb17af47b759b327cb60de9327a19b76fb6f7"
+      },
+      "memory_lifetime_probe_v1": {
+        "state": "RUNNING",
+        "directory": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v2/memory-lifetime-probe-v1",
+        "pid": 323223,
+        "monitor_pid": 323222,
+        "started_unix": 1790830139.3039644,
+        "protocol_sha256": "0dc6fff4942ac7f6db94a2c860a27b65f06ae83e03264f00712bcf0a7fdeae2d",
+        "bundle_sha256": "4a6807c81ddce8ffb5cb6440e7fe3ca840874a1c176fef0da8491d271423cf9e",
+        "gpu_job_currently_active": true,
+        "local_exec_session": 75454,
+        "local_tests_passed": 9,
+        "upload_files": 3,
+        "no_tensors_uploaded": true,
+        "updates": 16,
+        "replay_updates": 15,
+        "inner_timeout_seconds": 600,
+        "outer_timeout_seconds": 620,
+        "independent_readiness_sha256": "824a7fc3ad2e76c8175c78a1276e6de2161e145377345e11a60d7b7c2acbf7a0",
+        "quality_certified": false,
+        "dev_access_allowed": false,
+        "next_step": "Onexit collect_probe.py, verify all16 observations/replay/lifecycle/control flags and model/input hashes, independent outcome review. No production retry until accepted."
       }
     }
   },
