@@ -15,16 +15,19 @@ from torch import Tensor
 
 try:
     from .mesh_adapter import DirectedAdapter, map_content
+    from .mesh_alignment_fast import sparse_alignment_plan
     from .mesh_architectures import cache_pairs, cache_to_content, content_to_cache, geometry
     from .mesh_rendering import alignment_plan
 except ImportError:  # pragma: no cover - standalone module loading
     from mesh_adapter import DirectedAdapter, map_content
+    from mesh_alignment_fast import sparse_alignment_plan
     from mesh_architectures import cache_pairs, cache_to_content, content_to_cache, geometry
     from mesh_rendering import alignment_plan
 
 
 SCHEMA_VERSION = "four-model-cache-message/v1"
 CHANNEL_KINDS = {"learned_cache", "approved_learned_latent"}
+ALIGNMENT_BACKENDS = ("reference", "sparse")
 _TOP_LEVEL_KEYS = {"schema_version", "prefix_tokens", "tensor_dtype", "layers", "metadata"}
 _METADATA_KEYS = {
     "source_alias",
@@ -433,9 +436,16 @@ def transfer_message(
     manifest: dict[str, Any],
     certification: dict[str, Any] | None = None,
     research: bool = False,
+    alignment_backend: str = "reference",
 ) -> dict[str, Any]:
     """Translate one native cache hop and return a real target-native cache message."""
 
+    if alignment_backend not in ALIGNMENT_BACKENDS:
+        raise ValueError(f"alignment_backend must be one of {ALIGNMENT_BACKENDS}")
+    if alignment_backend == "sparse" and not research:
+        raise PermissionError(
+            "sparse alignment construction is research-only until separately qualified"
+        )
     metadata = _validate_message(message, manifest, source_codec)
     if target not in _manifest_models(manifest) or target == metadata["current_alias"]:
         raise ValueError("target must be a different member of the frozen roster")
@@ -467,7 +477,8 @@ def transfer_message(
         raise ValueError("adapter has no parameters") from exc
     source_cache = cache_from_message(message, source_codec, adapter_device)
     source_content = cache_to_content(source_cache, source_codec)
-    plan = alignment_plan(
+    plan_builder = alignment_plan if alignment_backend == "reference" else sparse_alignment_plan
+    plan = plan_builder(
         metadata["geometries"][metadata["current_alias"]],
         metadata["geometries"][target],
         device=adapter_device,

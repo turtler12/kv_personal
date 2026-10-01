@@ -28,6 +28,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache
 try:
     from .mesh_adapter import (DirectedAdapter, PositionAwareAdapter, map_content,
                                map_content_layers, upgrade_adapter, parameter_count)
+    from .mesh_alignment_fast import sparse_alignment_plan
     from .mesh_architectures import (cache_pairs, cache_to_content, content_layers_to_cache,
                                      content_to_cache, geometry)
     from .mesh_data import make_cases, score_answer
@@ -38,6 +39,7 @@ try:
 except ImportError:
     from mesh_adapter import (DirectedAdapter, PositionAwareAdapter, map_content,
                               map_content_layers, upgrade_adapter, parameter_count)
+    from mesh_alignment_fast import sparse_alignment_plan
     from mesh_architectures import (cache_pairs, cache_to_content, content_layers_to_cache,
                                     content_to_cache, geometry)
     from mesh_data import make_cases, score_answer
@@ -45,6 +47,22 @@ except ImportError:
     from mesh_mixer import CausalMixerAdapter, MIXER_CONFIG, upgrade_mixer
     from mesh_rendering import (AlignmentPlan, POSITION_FEATURE_SCHEMA, POSITION_FEATURE_WIDTH,
                                  alignment_plan, render_case, render_natural)
+
+
+ALIGNMENT_BACKENDS = ("reference", "sparse")
+
+
+def _alignment_plan(
+    source_geometry: dict[str, Any],
+    target_geometry: dict[str, Any],
+    *,
+    device: torch.device | str,
+    backend: str,
+) -> AlignmentPlan:
+    if backend not in ALIGNMENT_BACKENDS:
+        raise ValueError(f"alignment backend must be one of {ALIGNMENT_BACKENDS}")
+    builder = alignment_plan if backend == "reference" else sparse_alignment_plan
+    return builder(source_geometry, target_geometry, device=device)
 
 
 def digest(value: Any) -> str:
@@ -459,8 +477,14 @@ def capture_cases(args: argparse.Namespace, manifest: dict[str, Any], cases: lis
 
 
 class CapturePair:
-    def __init__(self, source: Path, target: Path, device: str) -> None:
+    def __init__(
+        self, source: Path, target: Path, device: str,
+        alignment_backend: str = "reference",
+    ) -> None:
+        if alignment_backend not in ALIGNMENT_BACKENDS:
+            raise ValueError(f"alignment backend must be one of {ALIGNMENT_BACKENDS}")
         self.source_root, self.target_root, self.device = source, target, device
+        self.alignment_backend = alignment_backend
         self.source = {row["case_id"]: row for row in json.loads((source / "index.json").read_text())}
         self.target = {row["case_id"]: row for row in json.loads((target / "index.json").read_text())}
         if set(self.source) != set(self.target):
@@ -496,7 +520,10 @@ class CapturePair:
                 self._verified_files.add(path)
         x = torch.load(self.source_root / source["file"], map_location="cpu", weights_only=True)["content"]
         y = torch.load(self.target_root / target["file"], map_location="cpu", weights_only=True)["content"]
-        plan = alignment_plan(source["geometry"], target["geometry"], device="cpu")
+        plan = _alignment_plan(
+            source["geometry"], target["geometry"], device="cpu",
+            backend=self.alignment_backend,
+        )
         if x.shape[1] != plan.source_tokens or y.shape[1] != plan.target_tokens:
             raise ValueError("capture tensors disagree with token geometry")
         return {
@@ -514,8 +541,13 @@ class SourceCaptureSet:
 
     _FILES = ("config.json", "cases.json", "index.json", "DONE.json")
 
-    def __init__(self, root: Path, device: str) -> None:
+    def __init__(
+        self, root: Path, device: str, alignment_backend: str = "reference"
+    ) -> None:
+        if alignment_backend not in ALIGNMENT_BACKENDS:
+            raise ValueError(f"alignment backend must be one of {ALIGNMENT_BACKENDS}")
         self.root, self.device = root, device
+        self.alignment_backend = alignment_backend
         missing = [name for name in self._FILES if not (root / name).is_file()]
         if missing:
             raise ValueError(f"source capture stage is incomplete: {missing}")
@@ -583,7 +615,10 @@ class SourceCaptureSet:
         if not isinstance(source, torch.Tensor) or source.ndim != 3:
             raise ValueError("source capture tensor has invalid content geometry")
         source_geometry = record.get("geometry")
-        plan = alignment_plan(source_geometry, target_geometry, device="cpu")
+        plan = _alignment_plan(
+            source_geometry, target_geometry, device="cpu",
+            backend=self.alignment_backend,
+        )
         prefix_tokens = record.get("prefix_tokens")
         if (
             isinstance(prefix_tokens, bool)
@@ -615,8 +650,13 @@ def _capture_load(
 def evaluate_adapter(runtime: ModelRuntime, source_runtime: ModelRuntime | None,
                      adapter: DirectedAdapter, cases: list[dict[str, Any]],
                      output: Path, *, captures: CapturePair | SourceCaptureSet | None = None,
-                     max_new_tokens: int = 32) -> dict[str, Any]:
+                     max_new_tokens: int = 32,
+                     alignment_backend: str = "reference") -> dict[str, Any]:
     """Development screen only; never a full mesh acceptance certificate."""
+    if alignment_backend not in ALIGNMENT_BACKENDS:
+        raise ValueError(f"alignment backend must be one of {ALIGNMENT_BACKENDS}")
+    if captures is not None and captures.alignment_backend != alignment_backend:
+        raise ValueError("capture and evaluation alignment backends differ")
     rows = []
     with output.open("w") as stream:
         for index, case in enumerate(cases):
@@ -630,12 +670,16 @@ def evaluate_adapter(runtime: ModelRuntime, source_runtime: ModelRuntime | None,
                     raise ValueError("development requires source runtime or captures")
                 source_rendered = source_runtime.render(case)
                 x = source_runtime.capture(source_rendered).to(runtime.device).float()
-                plan = alignment_plan(source_rendered["geometry"], rendered["geometry"], device=runtime.device)
+                plan = _alignment_plan(
+                    source_rendered["geometry"], rendered["geometry"],
+                    device=runtime.device, backend=alignment_backend,
+                )
             if "continuation" in case:
                 mapped_nll = runtime.continuation_nll(rendered, content_to_cache(map_content(adapter, x, plan), runtime.model))
                 native_nll = runtime.continuation_nll(rendered)
                 row = {"case_id": case["id"], "category": "natural", "mapped": mapped_nll,
-                       "native": native_nll, "nll_delta": mapped_nll["nll"] - native_nll["nll"]}
+                       "native": native_nll, "nll_delta": mapped_nll["nll"] - native_nll["nll"],
+                       "alignment_backend": alignment_backend}
                 if any(call["used_native_prefix"] for call in mapped_nll["forward_trace"]):
                     raise AssertionError("mapped natural receiver prefills context")
                 stream.write(json.dumps(row) + "\n")
@@ -656,7 +700,8 @@ def evaluate_adapter(runtime: ModelRuntime, source_runtime: ModelRuntime | None,
             row = {"case_id": case["id"], "category": case["category"], "gold": case["answer"],
                    "mapped": mapped, "native": native,
                    "mapped_correct": score_answer(mapped["response"], case["answer"], mapped["terminated"]),
-                   "native_correct": score_answer(native["response"], case["answer"], native["terminated"])}
+                   "native_correct": score_answer(native["response"], case["answer"], native["terminated"]),
+                   "alignment_backend": alignment_backend}
             if any(call["used_native_prefix"] for call in mapped["forward_trace"]):
                 raise AssertionError("mapped development receiver prefills context")
             stream.write(json.dumps(row) + "\n")
@@ -678,7 +723,8 @@ def evaluate_adapter(runtime: ModelRuntime, source_runtime: ModelRuntime | None,
                                 "native_accuracy": sum(row["native_correct"] for row in part) / len(part),
                                 "mapped_accuracy": sum(row["mapped_correct"] for row in part) / len(part),
                                 "native_regressions": sum(row["native_correct"] and not row["mapped_correct"] for row in part)}
-    return {"qualified": False, "scope": "development screen", "categories": categories,
+    return {"qualified": False, "scope": "development screen",
+            "alignment_backend": alignment_backend, "categories": categories,
             "mapped_correct": sum(row["mapped_correct"] for row in exact_rows),
             "native_correct": sum(row["native_correct"] for row in exact_rows),
             "native_regressions": sum(row["native_correct"] and not row["mapped_correct"] for row in exact_rows),
@@ -916,6 +962,9 @@ def train_adapter(args: argparse.Namespace, manifest: dict[str, Any], cases: lis
     validate_training_capture_args(args)
     supervision_mode = getattr(args, "target_supervision", "capture")
     queries_per_prefix = getattr(args, "queries_per_prefix", 1)
+    alignment_backend = getattr(args, "alignment_backend", "reference")
+    if alignment_backend not in ALIGNMENT_BACKENDS:
+        raise ValueError(f"alignment backend must be one of {ALIGNMENT_BACKENDS}")
     if queries_per_prefix < 1:
         raise ValueError("queries per prefix must be positive")
     source_spec, target_spec = manifest["models"][args.source], manifest["models"][args.target]
@@ -930,10 +979,11 @@ def train_adapter(args: argparse.Namespace, manifest: dict[str, Any], cases: lis
         raise ValueError("online supervision requires frozen source and target model artifacts")
     if supervision_mode == "capture":
         captures: CapturePair | SourceCaptureSet = CapturePair(
-            args.source_capture, args.target_capture, args.device
+            args.source_capture, args.target_capture, args.device, alignment_backend
         )
         dev_captures: CapturePair | SourceCaptureSet = CapturePair(
-            args.dev_source_capture, args.dev_target_capture, args.device
+            args.dev_source_capture, args.dev_target_capture, args.device,
+            alignment_backend,
         )
         captures.require_identities(
             source_spec["identity"], target_spec["identity"], **fingerprint_args
@@ -945,8 +995,10 @@ def train_adapter(args: argparse.Namespace, manifest: dict[str, Any], cases: lis
         source_lineage = None
         dev_source_lineage = None
     else:
-        captures = SourceCaptureSet(args.source_capture, args.device)
-        dev_captures = SourceCaptureSet(args.dev_source_capture, args.device)
+        captures = SourceCaptureSet(args.source_capture, args.device, alignment_backend)
+        dev_captures = SourceCaptureSet(
+            args.dev_source_capture, args.device, alignment_backend
+        )
         captures.require_identity(
             source_spec["identity"],
             artifacts_sha256=fingerprint_args["source_artifacts_sha256"],
@@ -982,6 +1034,7 @@ def train_adapter(args: argparse.Namespace, manifest: dict[str, Any], cases: lis
                   "seen_documents": sorted({digest(case["document"]) for case in cases + dev_cases}),
                   "seen_articles": sorted(train_articles | dev_articles),
                   "variant": "direct", "native_model_weights_frozen": True,
+                  "alignment_backend": alignment_backend,
                   "target_supervision": {"mode": supervision_mode, "dtype": args.dtype,
                                          "attention": args.attention,
                                          "quantization": "model_dtype_then_float32"},
@@ -1089,7 +1142,8 @@ def train_adapter(args: argparse.Namespace, manifest: dict[str, Any], cases: lis
     emit("adapter", parameters=parameter_count(adapter), dimensions=adapter.dimensions)
     checkpoint(adapter, args.output / "initial.pt", step=0, provenance=provenance)
     initial = evaluate_adapter(runtime, None, adapter, dev_cases, args.output / "dev-step-00000.jsonl",
-                               captures=dev_captures, max_new_tokens=args.max_new_tokens)
+                               captures=dev_captures, max_new_tokens=args.max_new_tokens,
+                               alignment_backend=alignment_backend)
     write_json(args.output / "dev-step-00000-summary.json", initial)
     best = selection_score(initial)
     checkpoint(adapter, args.output / "best.pt", step=0, provenance=provenance)
@@ -1361,7 +1415,8 @@ def train_adapter(args: argparse.Namespace, manifest: dict[str, Any], cases: lis
                 checkpoint(adapter, args.output / f"step-{step:05d}.pt", step=step, provenance=provenance)
                 summary = evaluate_adapter(runtime, None, adapter, dev_cases,
                                            args.output / f"dev-step-{step:05d}.jsonl",
-                                           captures=dev_captures, max_new_tokens=args.max_new_tokens)
+                                           captures=dev_captures, max_new_tokens=args.max_new_tokens,
+                                           alignment_backend=alignment_backend)
                 write_json(args.output / f"dev-step-{step:05d}-summary.json", summary)
                 score = selection_score(summary)
                 if score > best:
@@ -1403,6 +1458,9 @@ def main() -> None:
     parser.add_argument("--switch-target-supervision", action="store_true")
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--adapter-kind", choices=("linear", "position", "causal"), default="linear")
+    parser.add_argument(
+        "--alignment-backend", choices=ALIGNMENT_BACKENDS, default="reference"
+    )
     parser.add_argument("--upgrade-v1", action="store_true")
     parser.add_argument("--upgrade-v2", action="store_true")
     parser.add_argument("--mixer-only-steps", type=int, default=0)
@@ -1469,7 +1527,8 @@ def main() -> None:
             adapter, _ = load_adapter(args.checkpoint, args.device,
                                       source_identity=source.identity, target_identity=target.identity)
             report = evaluate_adapter(target, source, adapter, cases, args.output / "dev-rows.jsonl",
-                                      max_new_tokens=args.max_new_tokens)
+                                      max_new_tokens=args.max_new_tokens,
+                                      alignment_backend=args.alignment_backend)
             write_json(args.output / "summary.json", report)
         write_json(args.output / "DONE.json", {"finished": time.time(), "quality_certified": False})
     except Exception as exc:

@@ -17,13 +17,15 @@ try:
     from .mesh_manifest import verify_model_spec
     from .mesh_receiver import REQUEST_SCHEMA
     from .mesh_rendering import render_case
-    from .mesh_transport import cache_digest, make_codec, make_message, save_message, transfer_message
+    from .mesh_transport import (ALIGNMENT_BACKENDS, cache_digest, make_codec,
+                                 make_message, save_message, transfer_message)
 except ImportError:  # pragma: no cover - standalone module loading
     from mesh_campaign import ModelRuntime, file_digest, initialize_runtime, load_adapter, write_json
     from mesh_manifest import verify_model_spec
     from mesh_receiver import REQUEST_SCHEMA
     from mesh_rendering import render_case
-    from mesh_transport import cache_digest, make_codec, make_message, save_message, transfer_message
+    from mesh_transport import (ALIGNMENT_BACKENDS, cache_digest, make_codec,
+                                make_message, save_message, transfer_message)
 
 
 def _json_digest(value: Any) -> str:
@@ -58,11 +60,14 @@ class MeshSender:
         dtype: str,
         attention: str,
         max_new_tokens: int = 32,
+        alignment_backend: str = "reference",
     ) -> None:
         if len(path) not in {2, 3} or len(checkpoints) != len(path) - 1:
             raise ValueError("sender requires a two/three-alias path and one checkpoint per edge")
         if any(left == right for left, right in zip(path, path[1:])):
             raise ValueError("adjacent sender route aliases must differ")
+        if alignment_backend not in ALIGNMENT_BACKENDS:
+            raise ValueError(f"alignment_backend must be one of {ALIGNMENT_BACKENDS}")
         models = manifest.get("models")
         if not isinstance(models, dict) or len(models) != 4 or any(alias not in models for alias in path):
             raise ValueError("sender route must use a four-model frozen manifest")
@@ -71,6 +76,7 @@ class MeshSender:
         self.device = device
         self.dtype = dtype
         self.max_new_tokens = max_new_tokens
+        self.alignment_backend = alignment_backend
         self.source = ModelRuntime(manifest, self.path[0], device, dtype, attention)
         if self.source.identity != models[self.path[0]]["identity"]:
             raise ValueError("loaded source identity differs from the manifest")
@@ -157,6 +163,9 @@ class MeshSender:
             self.path[1:], self.adapters, self.checkpoint_hashes, strict=True
         ):
             source_alias = message["metadata"]["current_alias"]
+            transfer_options: dict[str, Any] = {"research": True}
+            if self.alignment_backend != "reference":
+                transfer_options["alignment_backend"] = self.alignment_backend
             message = transfer_message(
                 message,
                 target_alias,
@@ -165,7 +174,7 @@ class MeshSender:
                 self.codecs[target_alias],
                 checkpoint_sha,
                 self.manifest,
-                research=True,
+                **transfer_options,
             )
         target_alias = self.path[-1]
         request = {
@@ -189,6 +198,7 @@ def send(
     dtype: str,
     attention: str,
     max_new_tokens: int,
+    alignment_backend: str = "reference",
 ) -> dict[str, Any]:
     """Produce a native cache with text-free structural metadata and suffix IDs."""
 
@@ -200,6 +210,7 @@ def send(
         dtype=dtype,
         attention=attention,
         max_new_tokens=max_new_tokens,
+        alignment_backend=alignment_backend,
     )
     message, request = sender.produce(case)
     message_path = save_message(message, output / "cache-message.pt")
@@ -211,6 +222,7 @@ def send(
         "source_alias": path[0],
         "target_alias": path[-1],
         "path": list(path),
+        "alignment_backend": sender.alignment_backend,
         "producer_process_id": os.getpid(),
         "prefix_tokens": message["prefix_tokens"],
         "suffix_tokens": len(request["suffix_token_ids"]),
@@ -236,6 +248,7 @@ def main() -> None:
     parser.add_argument("--attention", choices=("eager", "sdpa"), default="eager")
     parser.add_argument("--memory-fraction", type=float, default=0.30)
     parser.add_argument("--max-new-tokens", type=int, default=32)
+    parser.add_argument("--alignment-backend", choices=ALIGNMENT_BACKENDS, default="reference")
     parser.add_argument("--research", action="store_true")
     args = parser.parse_args()
     if not args.research:
@@ -268,6 +281,7 @@ def main() -> None:
             dtype=args.dtype,
             attention=args.attention,
             max_new_tokens=args.max_new_tokens,
+            alignment_backend=args.alignment_backend,
         )
         write_json(args.output / "DONE.json", result)
     except Exception as exc:

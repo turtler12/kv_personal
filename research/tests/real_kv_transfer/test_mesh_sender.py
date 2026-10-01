@@ -70,7 +70,7 @@ class FakeRuntime:
 @pytest.fixture
 def fake_stack(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Any]:
     FakeRuntime.created.clear()
-    state: dict[str, Any] = {"codec_aliases": [], "targets": []}
+    state: dict[str, Any] = {"codec_aliases": [], "targets": [], "transfer_options": []}
     monkeypatch.setattr(mesh_sender, "ModelRuntime", FakeRuntime)
     monkeypatch.setattr(
         mesh_sender.AutoTokenizer,
@@ -127,7 +127,7 @@ def fake_stack(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Any
         }
 
     def transfer(message: dict[str, Any], target: str, *args: Any, **kwargs: Any) -> dict[str, Any]:
-        assert kwargs == {"research": True}
+        state["transfer_options"].append(kwargs)
         state["targets"].append(target)
         return {**message, "metadata": {**message["metadata"], "current_alias": target}}
 
@@ -179,9 +179,28 @@ def test_source_only_sender_builds_independent_receiver_artifacts(
     assert "gold" not in serialized and "answer" not in serialized
     assert result["research_only"] is True
     assert result["quality_certified"] is False
+    assert result["alignment_backend"] == "reference"
+    assert fake_stack["transfer_options"] == [{"research": True}, {"research": True}]
     assert result["final_cache_sha256"] == "c" * 64
     assert result["edge_checkpoint_sha256s"] == [
         hashlib.sha256(path.read_bytes()).hexdigest() for path in checkpoints
+    ]
+
+
+def test_sender_records_and_propagates_opt_in_sparse_backend(
+    fake_stack: dict[str, Any], tmp_path: Path
+) -> None:
+    output = tmp_path / "sparse-output"
+    output.mkdir()
+    checkpoint = tmp_path / "source-middle.pt"
+    result = mesh_sender.send(
+        manifest(), ["source", "middle"], [checkpoint], case(), output,
+        device="cpu", dtype="float32", attention="eager", max_new_tokens=4,
+        alignment_backend="sparse",
+    )
+    assert result["alignment_backend"] == "sparse"
+    assert fake_stack["transfer_options"] == [
+        {"research": True, "alignment_backend": "sparse"}
     ]
 
 

@@ -3,6 +3,7 @@ import argparse
 import gc
 import json
 import weakref
+from typing import cast
 
 import pytest
 import torch
@@ -56,6 +57,66 @@ def runtime_fixture():
 
     model.register_forward_pre_hook(record, with_kwargs=True)
     return runtime
+
+
+def test_campaign_alignment_backend_is_explicit_and_defaults_to_reference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+
+    def reference(*_args, **_kwargs):
+        calls.append("reference")
+        return "reference-plan"
+
+    def sparse(*_args, **_kwargs):
+        calls.append("sparse")
+        return "sparse-plan"
+
+    monkeypatch.setattr(mesh_campaign, "alignment_plan", reference)
+    monkeypatch.setattr(mesh_campaign, "sparse_alignment_plan", sparse)
+    assert mesh_campaign._alignment_plan({}, {}, device="cpu", backend="reference") == "reference-plan"
+    assert mesh_campaign._alignment_plan({}, {}, device="cpu", backend="sparse") == "sparse-plan"
+    assert calls == ["reference", "sparse"]
+    with pytest.raises(ValueError, match="alignment backend"):
+        mesh_campaign._alignment_plan({}, {}, device="cpu", backend="unknown")
+
+
+def test_development_rows_and_summary_record_sparse_alignment_backend(
+    monkeypatch: pytest.MonkeyPatch, tmp_path,
+) -> None:
+    class Runtime:
+        device = torch.device("cpu")
+
+        def render(self, _case):
+            return {"geometry": {"model": "target"}}
+
+        def capture(self, _rendered):
+            return torch.ones(1, 1, 1)
+
+        def answer(self, _rendered, **_kwargs):
+            return {
+                "response": "amber",
+                "terminated": True,
+                "first_logits": torch.ones(1),
+                "forward_trace": [{"used_native_prefix": False}],
+            }
+
+    source = Runtime()
+    target = Runtime()
+    monkeypatch.setattr(mesh_campaign, "_alignment_plan", lambda *_args, **_kwargs: object())
+    monkeypatch.setattr(mesh_campaign, "map_content", lambda _adapter, content, _plan: content)
+    output = tmp_path / "rows.jsonl"
+    summary = mesh_campaign.evaluate_adapter(
+        cast(ModelRuntime, target),
+        cast(ModelRuntime, source),
+        cast(DirectedAdapter, object()),
+        [{"id": "case", "category": "lookup", "answer": "amber"}],
+        output,
+        alignment_backend="sparse",
+    )
+    row = json.loads(output.read_text())
+    assert row["alignment_backend"] == "sparse"
+    assert summary["alignment_backend"] == "sparse"
 
 
 def source_capture_fixture(tmp_path):

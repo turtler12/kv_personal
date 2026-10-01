@@ -158,6 +158,7 @@ def fake_stack(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Any
         "loaded": [],
         "transfers": [],
         "map_inputs": [],
+        "transfer_options": [],
     }
     monkeypatch.setattr(mesh_evaluation, "ModelRuntime", FakeRuntime)
     monkeypatch.setattr(
@@ -194,9 +195,10 @@ def fake_stack(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Any
 
     def transfer(message: dict[str, Any], target: str, adapter: Any, source_codec: Any,
                  target_codec: Any, adapter_hash: str, frozen: dict[str, Any],
-                 research: bool) -> dict[str, Any]:
+                 **options: Any) -> dict[str, Any]:
         del adapter, source_codec, target_codec, adapter_hash, frozen
-        assert research is True
+        assert options.get("research") is True
+        state["transfer_options"].append(dict(options))
         state["transfers"].append(target)
         state["map_inputs"].append(
             {
@@ -255,7 +257,9 @@ def fake_stack(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Any
     return state
 
 
-def evaluator(tmp_path: Path) -> mesh_evaluation.RouteEvaluator:
+def evaluator(
+    tmp_path: Path, *, alignment_backend: str = "reference"
+) -> mesh_evaluation.RouteEvaluator:
     return mesh_evaluation.RouteEvaluator(
         manifest(),
         ["source", "middle", "target"],
@@ -265,6 +269,7 @@ def evaluator(tmp_path: Path) -> mesh_evaluation.RouteEvaluator:
         dtype="float32",
         attention="eager",
         max_new_tokens=2,
+        alignment_backend=alignment_backend,
     )
 
 
@@ -305,6 +310,10 @@ def test_two_hop_exact_route_loads_only_endpoint_lms_and_emits_acceptance_rows(
         for edge in mapped["transfer_trace"]
     )
     assert mapped["target_context_prefilled"] is False
+    assert mapped["alignment_backend"] == "reference"
+    assert all(
+        edge["alignment_backend"] == "reference" for edge in mapped["transfer_trace"]
+    )
     assert mapped["quality_certified"] is False
     native = next(row for row in rows if row["variant"] == "original" and row["arm"] == "native")
     assert native["forward_trace"][0]["prefix_tokens_forwarded"] == 3
@@ -333,6 +342,40 @@ def test_two_hop_exact_route_loads_only_endpoint_lms_and_emits_acceptance_rows(
     assert len(fake_stack["saved"]) == len(fake_stack["loaded"])
     assert len(fake_stack["saved"]) == 4
     assert not any(path.exists() for path in fake_stack["saved"])
+    assert fake_stack["transfer_options"]
+    assert all(options == {"research": True} for options in fake_stack["transfer_options"])
+
+
+def test_sparse_backend_propagates_without_changing_zero_source_order(
+    fake_stack: dict[str, Any], tmp_path: Path
+) -> None:
+    route = evaluator(tmp_path, alignment_backend="sparse")
+    rows = route.evaluate_exact([exact_case()])
+
+    assert all(row["alignment_backend"] == "sparse" for row in rows)
+    assert fake_stack["transfer_options"]
+    assert all(
+        options == {"research": True, "alignment_backend": "sparse"}
+        for options in fake_stack["transfer_options"]
+    )
+    zero_source = next(row for row in rows if row["arm"] == "zero_source")
+    assert [edge["alignment_backend"] for edge in zero_source["transfer_trace"]] == [
+        "sparse",
+        "sparse",
+    ]
+    assert [
+        edge["source_cache_intervention"] for edge in zero_source["transfer_trace"]
+    ] == ["zero_content", "none"]
+    assert fake_stack["map_inputs"][2]["key_mean"] == 0.0
+    assert fake_stack["map_inputs"][3]["key_mean"] == 1.0
+
+
+def test_evaluator_rejects_unknown_alignment_backend_before_model_load(
+    fake_stack: dict[str, Any], tmp_path: Path
+) -> None:
+    with pytest.raises(ValueError, match="unknown alignment backend"):
+        evaluator(tmp_path, alignment_backend="dense")
+    assert FakeRuntime.created == []
 
 
 def test_natural_route_scores_native_and_mapped_cache(
@@ -360,6 +403,7 @@ def test_natural_route_scores_native_and_mapped_cache(
     assert fake_stack["map_inputs"][3]["key_mean"] == 1.0
     assert fake_stack["map_inputs"][0]["geometry"] == fake_stack["map_inputs"][2]["geometry"]
     assert row["quality_certified"] is False
+    assert row["alignment_backend"] == "reference"
 
 
 def test_roundtrip_reuses_source_runtime(fake_stack: dict[str, Any], tmp_path: Path) -> None:
@@ -475,6 +519,7 @@ def test_transport_proof_uses_safe_subprocess_argument_list(
     assert proof["in_memory_cache_sha256"] == proof["loaded_cache_sha256"]
     assert proof["edge_checkpoint_sha256s"] == route.adapter_hashes
     assert proof["final_cache_sha256"] == proof["in_memory_cache_sha256"]
+    assert proof["alignment_backend"] == "reference"
 
 
 def test_cli_streams_rows_and_writes_hashed_completion_sentinel(
@@ -525,6 +570,9 @@ def test_cli_streams_rows_and_writes_hashed_completion_sentinel(
     assert config["manifest_sha256"] == mesh_evaluation.file_digest(manifest_path)
     assert config["cases_sha256"] == mesh_evaluation.file_digest(cases_path)
     assert config["checkpoint_sha256"] == [mesh_evaluation.file_digest(checkpoint)]
+    assert config["arguments"]["alignment_backend"] == "reference"
+    assert json.loads((output / "summary.json").read_text())["alignment_backend"] == "reference"
+    assert json.loads((output / "DONE.json").read_text())["alignment_backend"] == "reference"
 
 
 def test_cli_failure_never_writes_done(

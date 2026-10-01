@@ -47,6 +47,7 @@ from router.research.real_kv_transfer.mesh_transport import (
     save_message,
     transfer_message,
 )
+from router.research.real_kv_transfer import mesh_transport
 
 
 def _llama() -> LlamaForCausalLM:
@@ -426,6 +427,94 @@ def test_manifest_defined_replacement_alias_has_no_transport_code_coupling() -> 
         research=True,
     )
     assert transferred["metadata"]["path"] == ["smollm2", "qwen3"]
+
+
+@pytest.mark.parametrize("zero_source", [False, True], ids=["content", "source-zero"])
+def test_opt_in_sparse_construction_preserves_default_transport_output(
+    zero_source: bool,
+) -> None:
+    torch.manual_seed(302)
+    manifest = _manifest()
+    source, target = _llama(), _qwen3()
+    adapter = _adapter(source, target)
+    message = _message("tinyllama", source, manifest)
+    if zero_source:
+        message = {
+            **message,
+            "layers": tuple(
+                (torch.zeros_like(key), torch.zeros_like(value))
+                for key, value in message["layers"]
+            ),
+        }
+    reference = transfer_message(
+        message, "qwen3", adapter, source, target, "d" * 64, manifest,
+        research=True,
+    )
+    sparse = transfer_message(
+        message, "qwen3", adapter, source, target, "d" * 64, manifest,
+        research=True, alignment_backend="sparse",
+    )
+    assert sparse["metadata"] == reference["metadata"]
+    for reference_pair, sparse_pair in zip(
+        reference["layers"], sparse["layers"], strict=True
+    ):
+        torch.testing.assert_close(sparse_pair[0], reference_pair[0], rtol=1e-5, atol=1e-6)
+        torch.testing.assert_close(sparse_pair[1], reference_pair[1], rtol=1e-5, atol=1e-6)
+
+
+def test_default_transport_never_selects_sparse_builder(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def reject(*_args: Any, **_kwargs: Any) -> None:
+        raise AssertionError("default transport selected sparse construction")
+
+    monkeypatch.setattr(mesh_transport, "sparse_alignment_plan", reject)
+    manifest = _manifest()
+    source, target = _llama(), _qwen3()
+    transfer_message(
+        _message("tinyllama", source, manifest),
+        "qwen3", _adapter(source, target), source, target, "e" * 64, manifest,
+        research=True,
+    )
+
+
+def test_transport_rejects_unknown_alignment_backend_before_translation() -> None:
+    manifest = _manifest()
+    source, target = _llama(), _qwen3()
+    with pytest.raises(ValueError, match="alignment_backend"):
+        transfer_message(
+            _message("tinyllama", source, manifest),
+            "qwen3", _adapter(source, target), source, target, "f" * 64, manifest,
+            research=True, alignment_backend="unknown",
+        )
+
+
+def test_reference_route_certificate_cannot_enable_sparse_construction() -> None:
+    manifest = _manifest()
+    source, target = _llama(), _qwen3()
+    certificate = {
+        "qualified": True,
+        "passed": True,
+        "manifest_sha256": _manifest_hash(manifest),
+        "route_id": "direct:tinyllama->qwen3",
+        "path": ["tinyllama", "qwen3"],
+        "adapter_hash_chain": ["f" * 64],
+        "native_fallback": False,
+        "outcome": "pass",
+        "channel_kind": "learned_cache",
+    }
+    with pytest.raises(PermissionError, match="research-only"):
+        transfer_message(
+            _message("tinyllama", source, manifest),
+            "qwen3",
+            _adapter(source, target),
+            source,
+            target,
+            "f" * 64,
+            manifest,
+            certificate,
+            alignment_backend="sparse",
+        )
 
 
 def test_two_hop_and_roundtrip_paths_convert_at_every_hop_and_stop_at_two() -> None:

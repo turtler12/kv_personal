@@ -28,6 +28,7 @@ try:
     from .mesh_receiver import REQUEST_SCHEMA, answer_from_cache
     from .mesh_rendering import render_case, render_natural
     from .mesh_transport import (
+        ALIGNMENT_BACKENDS,
         cache_digest,
         cache_from_message,
         load_message,
@@ -42,6 +43,7 @@ except ImportError:  # pragma: no cover - standalone module loading
     from mesh_receiver import REQUEST_SCHEMA, answer_from_cache
     from mesh_rendering import render_case, render_natural
     from mesh_transport import (
+        ALIGNMENT_BACKENDS,
         cache_digest,
         cache_from_message,
         load_message,
@@ -103,7 +105,10 @@ class RouteEvaluator:
         dtype: str,
         attention: str,
         max_new_tokens: int = 32,
+        alignment_backend: str = "reference",
     ) -> None:
+        if alignment_backend not in ALIGNMENT_BACKENDS:
+            raise ValueError(f"unknown alignment backend: {alignment_backend}")
         self.manifest = manifest
         self.path = list(path)
         self.route_id = route_id(path)
@@ -111,6 +116,7 @@ class RouteEvaluator:
         self.device = device
         self.dtype = dtype
         self.max_new_tokens = max_new_tokens
+        self.alignment_backend = alignment_backend
         models = manifest.get("models")
         if not isinstance(models, dict) or any(alias not in models for alias in self.path):
             raise ValueError("route aliases must belong to the frozen manifest")
@@ -230,6 +236,9 @@ class RouteEvaluator:
         ):
             source_alias = self.path[edge_index]
             source_hash = cache_digest(message)
+            transfer_options: dict[str, Any] = {"research": True}
+            if self.alignment_backend != "reference":
+                transfer_options["alignment_backend"] = self.alignment_backend
             message = transfer_message(
                 message,
                 target_alias,
@@ -238,7 +247,7 @@ class RouteEvaluator:
                 self.codecs[target_alias],
                 adapter_hash,
                 self.manifest,
-                research=True,
+                **transfer_options,
             )
             target_hash = cache_digest(message)
             trace.append(
@@ -253,6 +262,7 @@ class RouteEvaluator:
                     "semantic_alignment_applied": True,
                     "target_rope_applied": True,
                     "intermediate_lm_forwarded": False,
+                    "alignment_backend": self.alignment_backend,
                     "source_cache_intervention": (
                         "zero_content"
                         if edge_index == 0 and source_cache_intervention == "zero_content"
@@ -306,6 +316,7 @@ class RouteEvaluator:
         final_alias = self.path[-1]
         return {
             "route_id": self.route_id,
+            "alignment_backend": self.alignment_backend,
             "case_id": case["id"],
             "category": case["category"],
             "record_count": case["record_count"],
@@ -467,6 +478,7 @@ class RouteEvaluator:
                 raise RuntimeError("zero-source NLL trace forwarded a native target prefix")
             row = {
                     "route_id": self.route_id,
+                    "alignment_backend": self.alignment_backend,
                     "document_id": case["id"],
                     "article_sha256": case["article_sha256"],
                     "document_sha256": case["document_sha256"],
@@ -584,6 +596,7 @@ def transport_proof(
         raise AssertionError("fresh receiver output differs from in-memory transport output")
     return {
         "route_id": evaluator.route_id,
+        "alignment_backend": evaluator.alignment_backend,
         "producer_process_id": producer_pid,
         "receiver_process_id": fresh["process_id"],
         "transport_verified": True,
@@ -614,6 +627,9 @@ def main() -> None:
     parser.add_argument("--attention", choices=("eager", "sdpa"), default="eager")
     parser.add_argument("--memory-fraction", type=float, default=0.30)
     parser.add_argument("--max-new-tokens", type=int, default=32)
+    parser.add_argument(
+        "--alignment-backend", choices=ALIGNMENT_BACKENDS, default="reference"
+    )
     args = parser.parse_args()
     if len(args.path) not in {2, 3} or args.max_new_tokens <= 0:
         parser.error("--path needs two or three aliases and max-new-tokens must be positive")
@@ -644,6 +660,7 @@ def main() -> None:
             dtype=args.dtype,
             attention=args.attention,
             max_new_tokens=args.max_new_tokens,
+            alignment_backend=args.alignment_backend,
         )
         row_count = 0
         completed_cases = 0
@@ -681,6 +698,7 @@ def main() -> None:
                 "kind": args.kind,
                 "cases": completed_cases,
                 "rows": row_count,
+                "alignment_backend": args.alignment_backend,
                 "quality_certified": False,
             },
         )
@@ -703,7 +721,12 @@ def main() -> None:
             write_json(args.output / "transport-evidence.json", evidence)
         write_json(
             args.output / "DONE.json",
-            {"route_id": evaluator.route_id, "rows": row_count, "quality_certified": False},
+            {
+                "route_id": evaluator.route_id,
+                "rows": row_count,
+                "alignment_backend": args.alignment_backend,
+                "quality_certified": False,
+            },
         )
     except Exception as exc:
         write_json(args.output / "FAILED.json", {"error": repr(exc), "quality_certified": False})
