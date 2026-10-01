@@ -1,0 +1,93 @@
+{
+  "schema": "mesh-sparse-construction-integration-review/v1",
+  "recorded_unix": 1790641600.7142348,
+  "independent_review": true,
+  "reviewer": "/root/sparse_overlap",
+  "recorded_by": "/root from independent reviewer verdict",
+  "decision": "accepted opt-in research integration with CPU regressions",
+  "files": [
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_transport.py",
+      "bytes": 26229,
+      "sha256": "152ebd2a2eaa3b8847d7ab8941fd3acd6104064767989862febe7feb363168db"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_sender.py",
+      "bytes": 12236,
+      "sha256": "12489974c9196f83dd5afb8b3125168c43617c20887e83514e24d9da42aa7f7c"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_campaign.py",
+      "bytes": 79091,
+      "sha256": "d4c0c8c3a07823bdd810abfa9ec27b47085f47af291ff77de43abfab0acd4429"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_evaluation.py",
+      "bytes": 30780,
+      "sha256": "57431aadc78a8bc28e68d73d1a3d88542390b4809b2ea0f3827abbe81003780c"
+    },
+    {
+      "path": "research/router/research/real_kv_transfer/mesh_alignment_fast.py",
+      "bytes": 14825,
+      "sha256": "af9c4f12790dc8b5c03954e828135cca5d427b3a4854e5e1dc5a8cb073bf5d55"
+    },
+    {
+      "path": "research/tests/real_kv_transfer/test_mesh_transport.py",
+      "bytes": 24267,
+      "sha256": "6ed00d90982251d2255bfb50a3893c56b0c6cc6da19bc21f956559658142a322"
+    },
+    {
+      "path": "research/tests/real_kv_transfer/test_mesh_sender.py",
+      "bytes": 8687,
+      "sha256": "c4fcf4b5c7a895f764250488455e49f7592df526b86272ffa042add356a4e4a0"
+    },
+    {
+      "path": "research/tests/real_kv_transfer/test_mesh_campaign.py",
+      "bytes": 35307,
+      "sha256": "79a6ffd0b4d8f9b93abaf6f477b4d733dd7c286057242bb83b44a18b2b4d31ea"
+    },
+    {
+      "path": "research/tests/real_kv_transfer/test_mesh_evaluation.py",
+      "bytes": 23389,
+      "sha256": "f889cbbc0b656a00bd0240d5fb7110e6023320aeec6ac7b208bcf2338b92944e"
+    },
+    {
+      "path": "research/tests/real_kv_transfer/test_mesh_alignment_fast.py",
+      "bytes": 11970,
+      "sha256": "700ef113072833ee77423e6cd9e6d2ad970874fa00b1f877a05e08d38f351538"
+    }
+  ],
+  "reviewed_files_archive": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mesh-integration-v1/reviewed-files.tar.gz",
+  "reviewed_files_archive_sha256": "4d545222d5367415fd247b0fc739fe7f12cd35ae49e6aacbdd10cd422bdfe9e6",
+  "archive_is_complete_runtime_bundle": false,
+  "default_backend": "reference",
+  "opt_in_backend": "sparse",
+  "constructor": "mesh_alignment_fast.sparse_alignment_plan",
+  "reducer": "existing mesh_adapter.map_content unchanged",
+  "preparation_overlap_added": false,
+  "sparse_requires_research": true,
+  "reference_certificate_cannot_authorize_sparse": true,
+  "source_only_preserved": true,
+  "source_zero_before_first_transfer_preserved": true,
+  "metadata": [
+    "sender sidecar and configuration",
+    "campaign train/dev config, rows and summary",
+    "checkpoint training provenance",
+    "evaluation rows, traces, proof, config, summary and DONE"
+  ],
+  "tests_passed": 83,
+  "ruff": "passed",
+  "pyright_errors": 0,
+  "diff_check": "passed",
+  "cross_family_fast_pipeline_unchanged": true,
+  "frozen_results_and_active_cuda_inputs_modified": false,
+  "gpu_tested": false,
+  "quality_certified": false,
+  "latency_certified": false,
+  "limits": [
+    "CPU construction/output/control parity only; no new mesh GPU speed or model-quality claim.",
+    "Standalone fixed-schema cache-message metadata remains backend-neutral; retain sender/evaluation sidecar.",
+    "Future frozen sender/evaluation bundles must bind/include transitive mesh_alignment_fast.py. Campaign snapshots already include mesh_*.py.",
+    "The separate accepted TinyLlama-to-Qwen latency result used the benchmark compatibility reducer and CPU preparation overlap; its measured percentages cannot be assigned to this mesh integration."
+  ]
+}

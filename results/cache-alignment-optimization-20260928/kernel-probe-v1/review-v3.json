@@ -1,0 +1,29 @@
+{
+  "schema": "cache-alignment-kernel-probe-review/v1",
+  "decision": "approved",
+  "independent_review": true,
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root from independent read-only approval",
+  "observed_unix": 1790623654.3975081,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "speed_gate_applied": false,
+  "latency_certified": false,
+  "protocol_file_sha256": "830e8a22fc320c3cd7d7bbf2d6b3d855aec31edfb0d720061ae367601d251a4a",
+  "protocol_sha256": "707f85437dba6b61486b5ec5ca288b6b9387a8dd4adf009c784731afaa7159ba",
+  "reviewed_runner_sha256": "7e81fecfb2a3ef0796a2aa94eb329966049d46842892faadcb3ebaffc6aebd28",
+  "reviewed_tests_sha256": "7a1b28437efc4a88c5a79af370c3324247dcc83bcd1e9196c05ef63892383061",
+  "cpu_tests": {
+    "passed": 17,
+    "independent_seconds": 0.87,
+    "root_seconds": 0.89,
+    "author_ruff": "passed",
+    "author_pyright_errors": 0
+  },
+  "bindings_validated": 30,
+  "science_unchanged_from_protocol_v2": true,
+  "diagnostic_release_sha256": "8b93aefc7835380593184da13b542b449c14c654b775e8c26d23365ac8d808d1",
+  "launch_authorized": true,
+  "findings": "Fresh output parent and first-logits created before tensor/model setup; removed duplicate mkdir. Real _execute_gpu CPU regression covers fresh output path. No further startup blocker found. Prior30binding scientific contract, controls, inventory, thresholds and dependency unchanged; existing truthful diagnostic release validated and bound processes absent.",
+  "failed_preflight_preserved": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/kernel-probe-v1/preflight-failure-v2.json"
+}

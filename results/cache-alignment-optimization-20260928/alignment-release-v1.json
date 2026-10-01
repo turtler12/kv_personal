@@ -1,0 +1,17 @@
+{
+  "benchmark_passed": false,
+  "benchmark_process_exited": true,
+  "completion_marker": "FAILED.json",
+  "completion_marker_sha256": "954773fb7a6d6c70e60a2826da95d5de635ae1f128f67a514aff813869fd57dd",
+  "evaluated": true,
+  "experiment_output": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1",
+  "independent_review": true,
+  "long_qualified": false,
+  "quality_certified": false,
+  "review": {
+    "bytes": 20936,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/benchmark-independent-review-v1.json",
+    "sha256": "05bcbe4d7a96a6909a222f76000ecb80158cd4325455d0f89913541c6c0ce44e"
+  },
+  "schema": "cache-alignment-experiment-release/v1"
+}

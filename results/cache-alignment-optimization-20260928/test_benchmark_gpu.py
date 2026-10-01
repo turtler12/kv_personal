@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -13,6 +14,22 @@ SPEC = importlib.util.spec_from_file_location("cache_alignment_benchmark_gpu", M
 assert SPEC is not None and SPEC.loader is not None
 gpu = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gpu)
+
+
+def test_execution_args_enforce_source_dtype_and_all_runtime_settings():
+    contract = dict(source_dtype="bfloat16", target_dtype="float16", max_new_tokens=8,
+                    source_attention="sdpa", target_attention="eager")
+    length = {"models": {"source": {"path": "/source"}, "target": {"path": "/target"}}, "seed": 42}
+    args = SimpleNamespace(device="mps", source="/source", target="/target", seed=42,
+                           alignment="overlap", normalize_keys=False, rank=64,
+                           target_dtype="float16", max_new_tokens=8, attention="eager", source_attention="sdpa")
+    gpu.validate_execution_args(args, {"execution_contract": contract}, length)
+    with pytest.raises(ValueError, match="bfloat16"):
+        gpu.validate_execution_args(args, {"execution_contract": {**contract, "source_dtype": "float16"}}, length)
+    for name in vars(args):
+        changed = SimpleNamespace(**{**vars(args), name: "changed"})
+        with pytest.raises(ValueError, match="runtime arguments"):
+            gpu.validate_execution_args(changed, {"execution_contract": contract}, length)
 
 
 def test_prepare_binds_all_inputs_and_is_immutable(tmp_path: Path) -> None:
@@ -115,6 +132,8 @@ def test_exclusive_job_guard_fails_for_training_pid_and_model_marker() -> None:
         gpu.assert_exclusive_gpu_job("99 python mesh_campaign.py\n")
     with pytest.raises(RuntimeError, match="benchmark_gpu.py --run"):
         gpu.assert_exclusive_gpu_job("98 1 python benchmark_gpu.py --run\n")
+    with pytest.raises(RuntimeError, match="benchmark_gpu.py"):
+        gpu.assert_exclusive_gpu_job("98 1 python benchmark_gpu.py --protocol x --run\n")
 
 
 def test_kl_and_vector_errors_are_fail_closed() -> None:
@@ -127,11 +146,12 @@ def test_kl_and_vector_errors_are_fail_closed() -> None:
         gpu._kl([0.0, float("nan")], [0.0, 1.0])
 
 
-def test_exclusive_file_lock_is_non_reentrant_and_released(tmp_path: Path) -> None:
+def test_exclusive_file_lock_is_non_reentrant_and_released(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(gpu, "HERE", tmp_path)
     output = tmp_path / "run"
     with gpu.exclusive_run_lock(output):
-        with pytest.raises(FileExistsError):
-            with gpu.exclusive_run_lock(output):
+        with pytest.raises(BlockingIOError):
+            with gpu.exclusive_run_lock(tmp_path / "different-output"):
                 pass
     with gpu.exclusive_run_lock(output):
         pass

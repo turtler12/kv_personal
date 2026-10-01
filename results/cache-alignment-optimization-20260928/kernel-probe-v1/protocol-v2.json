@@ -1,0 +1,536 @@
+{
+  "schema": "cache-alignment-kernel-probe/v1",
+  "quality_certified": false,
+  "latency_certified": false,
+  "promotion_allowed": false,
+  "speed_gate_applied": false,
+  "training_allowed": false,
+  "network_allowed": false,
+  "arms": [
+    "dense",
+    "current-sparse",
+    "bmm",
+    "direct-sparse-dense-gemm"
+  ],
+  "thresholds": {
+    "first_logit_max_abs": 0.05,
+    "kl_dense_to_optimized": 1e-05
+  },
+  "inventory": {
+    "warmups": 4,
+    "measured_rows": 16,
+    "cases": 4
+  },
+  "warmup_case": {
+    "id": "warmup-90-00",
+    "pair_id": "warmup-00",
+    "bucket_target_tokens": 90,
+    "prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe iris box is red.\nThe finch box is white.\nThe pine box is orange.\nThe tulip box is purple.\nThe rose box is red.\nThe elm box is white.\nThe hawk box is orange.\nThe oak box is red.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "suffix": "<|im_start|>user\nWhat color is the iris box?<|im_end|>\n<|im_start|>assistant\n",
+    "empty": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nWhat color is the iris box?<|im_end|>\n<|im_start|>assistant\n",
+    "answer": "red",
+    "wrong_prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe iris box is white.\nThe finch box is red.\nThe pine box is orange.\nThe tulip box is purple.\nThe rose box is red.\nThe elm box is white.\nThe hawk box is orange.\nThe oak box is red.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+    "wrong_answer": "white",
+    "query_record_index": 0,
+    "filler_placement": "before",
+    "filler_count": 0,
+    "facts": [
+      {
+        "name": "iris",
+        "color": "red"
+      },
+      {
+        "name": "finch",
+        "color": "white"
+      },
+      {
+        "name": "pine",
+        "color": "orange"
+      },
+      {
+        "name": "tulip",
+        "color": "purple"
+      },
+      {
+        "name": "rose",
+        "color": "red"
+      },
+      {
+        "name": "elm",
+        "color": "white"
+      },
+      {
+        "name": "hawk",
+        "color": "orange"
+      },
+      {
+        "name": "oak",
+        "color": "red"
+      }
+    ],
+    "arm_order": [
+      "native",
+      "targetzero",
+      "wrongsource",
+      "sourcezero",
+      "mapped",
+      "no_context"
+    ],
+    "token_audit": {
+      "source_prefix_tokens": 141,
+      "source_suffix_tokens": 35,
+      "source_total_tokens": 176,
+      "target_prefix_tokens": 91,
+      "target_suffix_tokens": 15,
+      "target_total_tokens": 106,
+      "target_answer_tokens": 1
+    }
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "test-256-02",
+        "pair_id": "test-02",
+        "bucket_target_tokens": 256,
+        "prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nThe iris box is green.\nThe rose box is orange.\nThe tulip box is green.\nThe robin box is orange.\nThe dove box is blue.\nThe swan box is orange.\nThe eagle box is purple.\nThe pine box is purple.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+        "suffix": "<|im_start|>user\nWhat color is the tulip box?<|im_end|>\n<|im_start|>assistant\n",
+        "empty": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nWhat color is the tulip box?<|im_end|>\n<|im_start|>assistant\n",
+        "answer": "green",
+        "wrong_prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nThe iris box is green.\nThe rose box is green.\nThe tulip box is orange.\nThe robin box is orange.\nThe dove box is blue.\nThe swan box is orange.\nThe eagle box is purple.\nThe pine box is purple.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+        "wrong_answer": "orange",
+        "query_record_index": 2,
+        "filler_placement": "before",
+        "filler_count": 21,
+        "facts": [
+          {
+            "name": "iris",
+            "color": "green"
+          },
+          {
+            "name": "rose",
+            "color": "orange"
+          },
+          {
+            "name": "tulip",
+            "color": "green"
+          },
+          {
+            "name": "robin",
+            "color": "orange"
+          },
+          {
+            "name": "dove",
+            "color": "blue"
+          },
+          {
+            "name": "swan",
+            "color": "orange"
+          },
+          {
+            "name": "eagle",
+            "color": "purple"
+          },
+          {
+            "name": "pine",
+            "color": "purple"
+          }
+        ],
+        "arm_order": [
+          "targetzero",
+          "wrongsource",
+          "sourcezero",
+          "mapped",
+          "no_context",
+          "native"
+        ],
+        "token_audit": {
+          "source_prefix_tokens": 392,
+          "source_suffix_tokens": 36,
+          "source_total_tokens": 428,
+          "target_prefix_tokens": 259,
+          "target_suffix_tokens": 16,
+          "target_total_tokens": 275,
+          "target_answer_tokens": 1
+        }
+      },
+      "control": "mapped",
+      "selection_metric": {
+        "first_logit_max_abs": 0.140625,
+        "kl_dense_to_optimized": 2.0818713153403223e-07
+      },
+      "historical_dense": {
+        "generated_ids": [
+          34164
+        ],
+        "eos": true,
+        "answer": "orange"
+      },
+      "historical_dense_logits_binding": "historical_logit:test-256-02:mapped",
+      "order": [
+        "dense",
+        "current-sparse",
+        "bmm",
+        "direct-sparse-dense-gemm"
+      ]
+    },
+    {
+      "case": {
+        "id": "test-512-14",
+        "pair_id": "test-14",
+        "bucket_target_tokens": 512,
+        "prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe raven box is orange.\nThe rose box is white.\nThe swan box is yellow.\nThe maple box is yellow.\nThe violet box is white.\nThe ash box is white.\nThe finch box is purple.\nThe willow box is yellow.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+        "suffix": "<|im_start|>user\nWhat color is the finch box?<|im_end|>\n<|im_start|>assistant\n",
+        "empty": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nWhat color is the finch box?<|im_end|>\n<|im_start|>assistant\n",
+        "answer": "purple",
+        "wrong_prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe raven box is purple.\nThe rose box is white.\nThe swan box is yellow.\nThe maple box is yellow.\nThe violet box is white.\nThe ash box is white.\nThe finch box is orange.\nThe willow box is yellow.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+        "wrong_answer": "orange",
+        "query_record_index": 6,
+        "filler_placement": "after",
+        "filler_count": 52,
+        "facts": [
+          {
+            "name": "raven",
+            "color": "orange"
+          },
+          {
+            "name": "rose",
+            "color": "white"
+          },
+          {
+            "name": "swan",
+            "color": "yellow"
+          },
+          {
+            "name": "maple",
+            "color": "yellow"
+          },
+          {
+            "name": "violet",
+            "color": "white"
+          },
+          {
+            "name": "ash",
+            "color": "white"
+          },
+          {
+            "name": "finch",
+            "color": "purple"
+          },
+          {
+            "name": "willow",
+            "color": "yellow"
+          }
+        ],
+        "arm_order": [
+          "wrongsource",
+          "mapped",
+          "no_context",
+          "native",
+          "sourcezero",
+          "targetzero"
+        ],
+        "token_audit": {
+          "source_prefix_tokens": 762,
+          "source_suffix_tokens": 35,
+          "source_total_tokens": 797,
+          "target_prefix_tokens": 509,
+          "target_suffix_tokens": 16,
+          "target_total_tokens": 525,
+          "target_answer_tokens": 1
+        }
+      },
+      "control": "mapped",
+      "selection_metric": {
+        "first_logit_max_abs": 0.109375,
+        "kl_dense_to_optimized": 0.0005970829515717924
+      },
+      "historical_dense": {
+        "generated_ids": [
+          56507
+        ],
+        "eos": true,
+        "answer": "purple"
+      },
+      "historical_dense_logits_binding": "historical_logit:test-512-14:mapped",
+      "order": [
+        "current-sparse",
+        "bmm",
+        "direct-sparse-dense-gemm",
+        "dense"
+      ]
+    },
+    {
+      "case": {
+        "id": "test-1024-13",
+        "pair_id": "test-13",
+        "bucket_target_tokens": 1024,
+        "prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe tulip box is red.\nThe cedar box is yellow.\nThe birch box is purple.\nThe elm box is red.\nThe oak box is white.\nThe fern box is black.\nThe violet box is orange.\nThe eagle box is purple.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+        "suffix": "<|im_start|>user\nWhat color is the fern box?<|im_end|>\n<|im_start|>assistant\n",
+        "empty": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nWhat color is the fern box?<|im_end|>\n<|im_start|>assistant\n",
+        "answer": "black",
+        "wrong_prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe tulip box is black.\nThe cedar box is yellow.\nThe birch box is purple.\nThe elm box is red.\nThe oak box is white.\nThe fern box is red.\nThe violet box is orange.\nThe eagle box is purple.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.\nNeutral archive filler sentence without relevant facts.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+        "wrong_answer": "red",
+        "query_record_index": 5,
+        "filler_placement": "after",
+        "filler_count": 117,
+        "facts": [
+          {
+            "name": "tulip",
+            "color": "red"
+          },
+          {
+            "name": "cedar",
+            "color": "yellow"
+          },
+          {
+            "name": "birch",
+            "color": "purple"
+          },
+          {
+            "name": "elm",
+            "color": "red"
+          },
+          {
+            "name": "oak",
+            "color": "white"
+          },
+          {
+            "name": "fern",
+            "color": "black"
+          },
+          {
+            "name": "violet",
+            "color": "orange"
+          },
+          {
+            "name": "eagle",
+            "color": "purple"
+          }
+        ],
+        "arm_order": [
+          "native",
+          "targetzero",
+          "mapped",
+          "no_context",
+          "wrongsource",
+          "sourcezero"
+        ],
+        "token_audit": {
+          "source_prefix_tokens": 1546,
+          "source_suffix_tokens": 35,
+          "source_total_tokens": 1581,
+          "target_prefix_tokens": 1027,
+          "target_suffix_tokens": 15,
+          "target_total_tokens": 1042,
+          "target_answer_tokens": 1
+        }
+      },
+      "control": "wrongsource",
+      "selection_metric": {
+        "first_logit_max_abs": 0.25,
+        "kl_dense_to_optimized": 0.00011376367910997942
+      },
+      "historical_dense": {
+        "generated_ids": [
+          1151
+        ],
+        "eos": true,
+        "answer": "red"
+      },
+      "historical_dense_logits_binding": "historical_logit:test-1024-13:wrongsource",
+      "order": [
+        "bmm",
+        "direct-sparse-dense-gemm",
+        "dense",
+        "current-sparse"
+      ]
+    },
+    {
+      "case": {
+        "id": "20271021-115",
+        "prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe robin box is blue.\nThe violet box is red.\nThe rose box is black.\nThe maple box is orange.\nThe ash box is purple.\nThe iris box is white.\nThe tulip box is yellow.\nThe fern box is green.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+        "suffix": "<|im_start|>user\nWhat color is the rose box?<|im_end|>\n<|im_start|>assistant\n",
+        "empty": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nWhat color is the rose box?<|im_end|>\n<|im_start|>assistant\n",
+        "answer": "black",
+        "records": 8,
+        "wrong_prefix": "<|im_start|>system\nUse the supplied box records. Answer each question with only the color, no explanation.<|im_end|>\n<|im_start|>user\nBox records:\nThe robin box is black.\nThe violet box is red.\nThe rose box is blue.\nThe maple box is orange.\nThe ash box is purple.\nThe iris box is white.\nThe tulip box is yellow.\nThe fern box is green.<|im_end|>\n<|im_start|>assistant\nI will use these records.<|im_end|>\n",
+        "wrong_answer": "blue"
+      },
+      "control": "wrongsource",
+      "selection_metric": {
+        "first_logit_max_abs": 0.15625,
+        "kl_dense_to_optimized": 0.005667325109243393
+      },
+      "historical_dense": {
+        "generated_ids": [
+          12203
+        ],
+        "eos": true,
+        "answer": "blue"
+      },
+      "historical_dense_logits_binding": "historical_logit:20271021-115:wrongsource",
+      "order": [
+        "direct-sparse-dense-gemm",
+        "dense",
+        "current-sparse",
+        "bmm"
+      ]
+    }
+  ],
+  "historical_logits_root": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/first-logits",
+  "execution_contract": {
+    "max_new_tokens": 8,
+    "source_dtype": "bfloat16",
+    "target_dtype": "float16",
+    "source_attention": "sdpa",
+    "target_attention": "eager"
+  },
+  "bindings": {
+    "base:archived_alignment": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/execution-alignment.py",
+      "sha256": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e"
+    },
+    "base:archived_source": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/execution-source.py",
+      "sha256": "1349c9239181f8c5f4dd40df1370268f6f1a7659094d8e9b893f2b0ab191ae73"
+    },
+    "base:archived_training": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/execution-training.py",
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    "base:archived_transport": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/execution-transport.py",
+      "sha256": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20"
+    },
+    "base:benchmark_gpu": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/benchmark_gpu.py",
+      "sha256": "350be81ab00ec7fc712b9b310f7432d083bfd6fb23364fdb440b7963d06fb491"
+    },
+    "base:benchmark_gpu_tests": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/test_benchmark_gpu.py",
+      "sha256": "480df83f3eebcdf0c141c824dcaea951a2ddfb27d3f74ef18cf24d97b602a0b8"
+    },
+    "base:checkpoint": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt",
+      "sha256": "9abcc5dec735d82cff0f226833657272daddda35acecb28b24d8164b488455ad"
+    },
+    "base:dense_alignment": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_alignment.py",
+      "sha256": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e"
+    },
+    "base:fast_pipeline": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_fast_pipeline.py",
+      "sha256": "83a595f509f4ab5bb0932a697b16f692f712ccf51628d76657cb144fbab04179"
+    },
+    "base:heldout_cases": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/test-cases.json",
+      "sha256": "4f12652cd1ab0c627b9e68bdc6482d3c93cc6b79face0e202fe0847569ffe4b0"
+    },
+    "base:heldout_protocol": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/frozen-protocol.json",
+      "sha256": "67b3a195dc423c339500a88f8829d1b094470f12e39a1ddb91c4ad364dbf1537"
+    },
+    "base:heldout_rows": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/heldout-rows.jsonl",
+      "sha256": "aa58a70cf753bc3167ea3dee1021dcf35d0ee7c93d02b83ed3ad663e1d7422ff"
+    },
+    "base:length_cases": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-length-sweep-v1/frozen-protocol.json",
+      "sha256": "989aa5cc7f45990b31fb851e477b690eab3904d9bfa43560f02901075391cf4f"
+    },
+    "base:length_protocol": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/length-sweep-v1/protocol.json",
+      "sha256": "989aa5cc7f45990b31fb851e477b690eab3904d9bfa43560f02901075391cf4f"
+    },
+    "base:length_rows": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-length-sweep-v1/length-sweep-rows.jsonl",
+      "sha256": "a99f8ad4a95b96a9e2716c5b3a673b2920bfe4ccb7656a737faa6e5ab48cb56a"
+    },
+    "base:length_runner": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/length-sweep-v1/run.py",
+      "sha256": "21bc76dd7299fb21d759c3f902c0adeb9459ff192bc971adf5b1b261d7c5a89b"
+    },
+    "base:preprocessing": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_preprocessing.py",
+      "sha256": "8d2c3cda88936532a31da7cb2b50f605ba1498fef2339559c477f52cba6a78aa"
+    },
+    "base:sparse_alignment": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+      "sha256": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2"
+    },
+    "candidate": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/bmm-candidate-v1/candidate.py",
+      "sha256": "9fc19be11a23a454dc7711c108a6105d5ef37655fe7e1a235a30a89d15702a10",
+      "bytes": 4488
+    },
+    "runner": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/kernel-probe-v1/runner.py",
+      "sha256": "4ced46c5f477d8243586404cd389f58eb3c98ea867c5d1d86acc90480f934b73",
+      "bytes": 37947
+    },
+    "tests": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/kernel-probe-v1/test_runner.py",
+      "sha256": "9065922a31ac57c7607fd65708ba97cd8c43c2f58f8b8337d5400585d91d8024",
+      "bytes": 17073
+    },
+    "plan": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/kernel-probe-v1/PLAN.md",
+      "sha256": "44912eb518042083cad5a90a1e1406823a38de7b4a48821776e59b305d700c7b",
+      "bytes": 4870
+    },
+    "selection_reference": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/diagnosis-v1.md",
+      "sha256": "1698b96b3e8318fe373859dc2f7715b54064bacaa856dd95bf013bcb1c8d7ad4",
+      "bytes": 6272
+    },
+    "completed_raw_rows": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/raw-rows.jsonl",
+      "sha256": "21db9626b13a34cfc3e3cd99c8e6ae9eafbafcf13512801b53591f3e9b866918",
+      "bytes": 8417591
+    },
+    "completed_score": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/score.json",
+      "sha256": "3dec2ca19d5f47f6d30718b918f8ee4d2769515cefa644bba5ddb206e62144ff",
+      "bytes": 3693660
+    },
+    "parent_protocol": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/gpu-protocol-v1.json",
+      "sha256": "a65a0874864013ebc5c6a3ae4611976e12b825a4b407769ecb5ee65a86a45741",
+      "bytes": 1163859
+    },
+    "historical_logit:test-256-02:mapped": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/first-logits/0018-mapped-dense-sequential-cold.pt",
+      "sha256": "32f9b54f1ad6f6cbc683ee11b21b5c92765a813647b7fb37a9dd7630da682bf8",
+      "bytes": 609631
+    },
+    "historical_logit:test-512-14:mapped": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/first-logits/0046-mapped-dense-sequential-cold.pt",
+      "sha256": "4e967ec750764bf7d51c1b5eaa79f5f88bc04c6af6f6b11277cb411b5391ec59",
+      "bytes": 609631
+    },
+    "historical_logit:test-1024-13:wrongsource": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/first-logits/0061-wrongsource-dense-sequential-cold.pt",
+      "sha256": "e04d963b2397700e9848c5d3fea29e7faee6f246c10213edfb095a06f7bc12da",
+      "bytes": 609666
+    },
+    "historical_logit:20271021-115:wrongsource": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/first-logits/0179-wrongsource-dense-sequential-cold.pt",
+      "sha256": "b020863a08199a96f6ae3e9c12c517f93be035991442a0d1c1b2fc2b1d098b52",
+      "bytes": 609666
+    }
+  },
+  "dependency": {
+    "output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2",
+    "required_recipient_pid": 68213,
+    "terminal_markers": [
+      "DONE.json",
+      "FAILED.json"
+    ]
+  },
+  "interpretation_limits": [
+    "This is a four-case kernel diagnostic, not all-route quality certification.",
+    "Its timings are descriptive and do not satisfy or change latency gates.",
+    "All numerical thresholds and exact generated-output requirements remain unchanged."
+  ],
+  "protocol_sha256": "5f02d474da45cf5b77089d62c9452925d813321fbdb4988ab5c1f0962d822fef"
+}

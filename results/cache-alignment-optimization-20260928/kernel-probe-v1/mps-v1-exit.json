@@ -1,0 +1,9 @@
+{
+  "schema": "cache-alignment-kernel-probe-exit/v1",
+  "finished_unix": 1790623730.8005178,
+  "pid": 89303,
+  "exit_code": 1,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "latency_certified": false
+}

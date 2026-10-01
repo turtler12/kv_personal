@@ -28,3 +28,13 @@ historical baseline labels, unstable KL, weak row cardinality/trace checks,
 retained GPU evidence across arms, missing peer exclusion, and missing historical
 per-case parity. Its repair/review is separate from this core approval. GPU
 execution, end-to-end speed and real-model answer preservation remain pending.
+
+Final benchmark review: APPROVED after repairs at benchmark SHA
+350be81ab00ec7fc712b9b310f7432d083bfd6fb23364fdb440b7963d06fb491 and test SHA
+480df83f3eebcdf0c141c824dcaea951a2ddfb27d3f74ef18cf24d97b602a0b8.
+Eight benchmark tests passed. Reviewer executed120fake CPU rows and a forced
+second-preprocessor-construction failure, verifying cleanup and success/failure
+markers. Separate cross-process verification blocked a second output while the
+first held the shared lock, then allowed acquisition after release. Live dense
+alignment is bound/snapshotted; source BF16 and all runtime arguments are checked.
+This approves benchmark readiness, not any unexecuted GPU or quality result.

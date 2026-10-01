@@ -60,6 +60,7 @@ DEFAULT_BINDINGS = {
     "fast_pipeline": ROOT / "research/router/research/real_kv_transfer/cross_family_fast_pipeline.py",
     "preprocessing": ROOT / "research/router/research/real_kv_transfer/cross_family_preprocessing.py",
     "sparse_alignment": ROOT / "research/router/research/real_kv_transfer/cross_family_alignment_fast.py",
+    "dense_alignment": ROOT / "research/router/research/real_kv_transfer/cross_family_alignment.py",
 }
 FROZEN_SHA256 = {
     "length_protocol": "989aa5cc7f45990b31fb851e477b690eab3904d9bfa43560f02901075391cf4f",
@@ -72,6 +73,7 @@ FROZEN_SHA256 = {
     "checkpoint": "9abcc5dec735d82cff0f226833657272daddda35acecb28b24d8164b488455ad",
     "archived_source": "1349c9239181f8c5f4dd40df1370268f6f1a7659094d8e9b893f2b0ab191ae73",
     "archived_alignment": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e",
+    "dense_alignment": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e",
     "archived_training": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
     "archived_transport": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20",
 }
@@ -240,7 +242,8 @@ def assert_exclusive_gpu_job(processes: str | None = None) -> None:
     for pid, _, command in parsed:
         if pid in excluded:
             continue
-        if pid == 24431 or any(marker in command for marker in markers):
+        if (pid == 24431 or any(marker in command for marker in markers)
+                or ("benchmark_gpu.py" in command and "--run" in command)):
             conflicts.append(f"{pid} {command}")
     if conflicts:
         raise RuntimeError("exclusive MPS lane is occupied: " + " | ".join(conflicts))
@@ -257,12 +260,16 @@ def _errors(reference: list[float], actual: list[float]) -> tuple[float, float]:
 
 @contextlib.contextmanager
 def exclusive_run_lock(output: Path) -> Any:
-    lock_path = output.with_suffix(output.suffix + ".lock")
+    # One lane for every output. Keep the inode so waiting and new callers
+    # cannot acquire locks on different files after an unlink.
+    lock_path = HERE / ".mps-benchmark.lock"
     lock_path.parent.mkdir(parents=True, exist_ok=True)
-    stream = lock_path.open("x")
+    stream = lock_path.open("a+")
     try:
         fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        stream.write(f"{os.getpid()}\n")
+        stream.seek(0)
+        stream.truncate()
+        stream.write(f"{os.getpid()} {output}\n")
         stream.flush()
         yield
     finally:
@@ -270,7 +277,6 @@ def exclusive_run_lock(output: Path) -> Any:
             fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
         finally:
             stream.close()
-            lock_path.unlink(missing_ok=True)
 
 
 def _kl(reference: list[float], actual: list[float]) -> float:
@@ -339,8 +345,8 @@ def score_rows(rows: list[dict[str, Any]], protocol: dict[str, Any]) -> dict[str
     if len(set(observed_keys)) != len(observed_keys):
         errors.append("duplicate benchmark rows")
     observed_set = set(observed_keys)
-    missing = expected_keys - observed_set
-    extra = observed_set - expected_keys
+    missing = expected_keys.difference(observed_set)
+    extra = observed_set.difference(expected_keys)
     if missing:
         errors.append(f"missing {len(missing)} expected benchmark rows")
     if extra:
@@ -486,6 +492,24 @@ def _finalize_evidence(
     return row
 
 
+def validate_execution_args(args: Any, protocol: dict[str, Any], length: dict[str, Any]) -> None:
+    contract = protocol["execution_contract"]
+    # The archived source-model loader hardcodes BF16, independently of args.
+    if contract["source_dtype"] != "bfloat16":
+        raise ValueError("archived source model requires bfloat16")
+    expected = {
+        "device": "mps", "source": length["models"]["source"]["path"],
+        "target": length["models"]["target"]["path"], "seed": length["seed"],
+        "alignment": "overlap", "normalize_keys": False, "rank": 64,
+        "max_new_tokens": contract["max_new_tokens"],
+        "target_dtype": contract["target_dtype"], "attention": contract["target_attention"],
+        "source_attention": contract["source_attention"],
+    }
+    mismatched = [name for name, value in expected.items() if getattr(args, name, None) != value]
+    if mismatched:
+        raise ValueError(f"runtime arguments differ from frozen protocol: {mismatched}")
+
+
 def _execute_gpu(protocol: dict[str, Any], prepared_path: Path, output: Path) -> None:
     """Execute the reviewed resident-model benchmark; caller owns launch policy."""
 
@@ -514,147 +538,137 @@ def _execute_gpu(protocol: dict[str, Any], prepared_path: Path, output: Path) ->
     shutil.copy2(prepared_path, snapshots / "prepared-protocol.json")
     shutil.copy2(prepared_path.with_suffix(prepared_path.suffix + ".sha256"),
                  snapshots / "prepared-protocol.json.sha256")
-    for name in ("benchmark_gpu", "fast_pipeline", "preprocessing", "sparse_alignment"):
+    for name in ("benchmark_gpu", "fast_pipeline", "preprocessing", "sparse_alignment", "dense_alignment"):
         source = Path(protocol["bindings"][name]["path"])
         shutil.copy2(source, snapshots / f"{name}{source.suffix}")
     implementation = runner.load_archived_implementation(length_protocol)
     experiment_args = runner.experiment_args(length_protocol, output, "mps")
-    contract = protocol["execution_contract"]
-    if (experiment_args.max_new_tokens != contract["max_new_tokens"]
-            or experiment_args.target_dtype != contract["target_dtype"]
-            or experiment_args.attention != contract["target_attention"]
-            or experiment_args.source_attention != contract["source_attention"]):
-        raise ValueError("runtime model/dtype/attention arguments differ from frozen protocol")
+    validate_execution_args(experiment_args, protocol, length_protocol)
     exp = implementation.Experiment(experiment_args)
     exp.load(Path(protocol["bindings"]["checkpoint"]["path"]))
     runner.freeze_experiment(exp)
     source_fingerprint = canonical_sha(length_protocol["models"]["source"])
     target_fingerprint = canonical_sha(length_protocol["models"]["target"])
-    preprocessors = {
-        "dense": PrefixPreprocessor(
-            exp.source_tokenizer, exp.target_tokenizer,
-            source_fingerprint=source_fingerprint, target_fingerprint=target_fingerprint,
-            renderer_version="frozen-native-prefix/v1", alignment="dense",
-        ),
-        "sparse": PrefixPreprocessor(
-            exp.source_tokenizer, exp.target_tokenizer,
-            source_fingerprint=source_fingerprint, target_fingerprint=target_fingerprint,
-            renderer_version="frozen-native-prefix/v1", alignment="sparse",
-        ),
-    }
-    evidence_directory = output / "first-logits"
-    evidence_directory.mkdir()
-    rows_path = output / "raw-rows.jsonl"
-
-    def run_arm(case: dict[str, Any], control: str, arm: str) -> tuple[dict[str, Any], Any]:
-        alignment = "dense" if arm.startswith("dense-") else "sparse"
-        preprocessor = preprocessors[alignment]
-        prefix = case["wrong_prefix"] if control == "wrongsource" else case["prefix"]
-        mapped_control = control in {"mapped", "sourcezero", "targetzero", "wrongsource"}
-        result = None
-        if mapped_control:
-            preprocessor.clear()
-            if not arm.endswith("-cold"):
-                preprocessor.prepare(prefix)
-        exp.target_forward_lengths.clear()
-        exp.sync()
-        started = time.perf_counter()
-        if mapped_control:
-            pipeline_control = "mapped" if control == "wrongsource" else control
-            result = mapped_prefill(
-                exp, implementation, preprocessor, prefix, case["suffix"],
-                overlap=arm == "sparse-overlap-cold", control=pipeline_control,
-            )
-            first_output = result.output
-            tensors = (result.raw_content, result.aligned_content, result.mapped_content)
-            suffix_tokens = result.suffix_tokens
-        else:
-            cache = None
-            native = None
-            if control == "native":
-                text = case["prefix"] + case["suffix"]
-            elif control == "wrong_native":
-                text = case["wrong_prefix"] + case["suffix"]
-            elif control == "no_context":
-                text = case["empty"]
-            elif control == "split_native":
-                native = exp.target(
-                    input_ids=exp.ids(exp.target_tokenizer, case["prefix"]),
-                    use_cache=True, logits_to_keep=1,
-                )
-                cache = native.past_key_values
-                text = case["suffix"]
-            else:
-                raise ValueError(f"unknown reference control: {control}")
-            ids = exp.ids(exp.target_tokenizer, text)
-            suffix_tokens = int(ids.shape[-1])
-            first_output = exp.target(input_ids=ids, past_key_values=cache,
-                                      use_cache=True, logits_to_keep=1)
-            del ids, cache, native
-            empty = torch.empty(0, dtype=torch.float32)
-            tensors = (empty, empty, empty)
-        exp.sync()
-        pipeline_ms = (time.perf_counter() - started) * 1000.0
-        first_logits = first_output.logits[:, -1].detach().float().cpu()
-        generated: list[int] = []
-        eos = False
-        termination_ids = runner.eos_ids(exp.target)
-        current = first_output
-        token = None
-        for index in range(exp.args.max_new_tokens):
-            token = current.logits[:, -1].argmax(-1)
-            if int(token) in termination_ids:
-                eos = True
-                break
-            generated.append(int(token))
-            if index + 1 < exp.args.max_new_tokens:
-                current = exp.target(input_ids=token[:, None],
-                                     past_key_values=current.past_key_values,
-                                     use_cache=True, logits_to_keep=1)
-        answer = exp.target_tokenizer.decode(generated, skip_special_tokens=True).strip()
-        normalized = answer.lower().strip(". !\n")
-        target_forward_lengths = exp.target_forward_lengths.copy()
-        gold = case["wrong_answer"] if control in {"wrongsource", "wrong_native"} \
-            else case["answer"]
-        cpu_tensors = tuple(tensor.detach().float().cpu().clone() for tensor in tensors)
-        row = {"case_id": case["id"], "bucket": case.get("bucket_target_tokens", 0),
-               "control": control, "arm": arm, "generated_ids": generated,
-               "eos": eos, "answer": answer, "normalized": normalized, "gold": gold,
-               "correct_original": eos and normalized == case["answer"],
-               "correct_counterfactual": eos and normalized == case["wrong_answer"],
-               "control_classification": (
-                   "counterfactual" if control in {"wrongsource", "wrong_native"}
-                   else "original"
-               ),
-               "pipeline_ms": pipeline_ms, "suffix_tokens": suffix_tokens,
-               "target_forward_lengths": target_forward_lengths,
-               "target_prefix_forwarded": control in {
-                   "native", "split_native", "wrong_native"
-               }}
-        del current, first_output, tensors
-        if token is not None:
-            del token
-        if result is not None:
-            del result
-        torch.mps.empty_cache()
-        return row, (first_logits, *cpu_tensors)
-
-    heldout_protocol = json.loads(
-        Path(protocol["bindings"]["heldout_protocol"]["path"]).read_text()
-    )
-    heldout_cases = protocol["heldout_cases"]
-    if any(not {"empty", "wrong_prefix", "wrong_answer"} <= set(case)
-           for case in heldout_cases):
-        regenerated = implementation.make_cases(
-            exp.target_tokenizer, heldout_protocol["test_generator_seed"],
-            heldout_protocol["test_count"], 8,
-        )
-        by_id = {case["id"]: case for case in regenerated}
-        heldout_cases = [{**case, **{key: by_id[case["id"]][key]
-                                    for key in ("empty", "wrong_prefix", "wrong_answer")}}
-                         for case in heldout_cases]
-    cases = protocol["length_cases"] + heldout_cases
+    preprocessors: dict[str, Any] = {}
     try:
+        for alignment in ("dense", "sparse"):
+            preprocessors[alignment] = PrefixPreprocessor(
+                exp.source_tokenizer, exp.target_tokenizer,
+                source_fingerprint=source_fingerprint, target_fingerprint=target_fingerprint,
+                renderer_version="frozen-native-prefix/v1", alignment=alignment,
+            )
+        evidence_directory = output / "first-logits"
+        evidence_directory.mkdir()
+        rows_path = output / "raw-rows.jsonl"
+
+        def run_arm(case: dict[str, Any], control: str, arm: str) -> tuple[dict[str, Any], Any]:
+            alignment = "dense" if arm.startswith("dense-") else "sparse"
+            preprocessor = preprocessors[alignment]
+            prefix = case["wrong_prefix"] if control == "wrongsource" else case["prefix"]
+            mapped_control = control in {"mapped", "sourcezero", "targetzero", "wrongsource"}
+            result = None
+            if mapped_control:
+                preprocessor.clear()
+                if not arm.endswith("-cold"):
+                    preprocessor.prepare(prefix)
+            exp.target_forward_lengths.clear()
+            exp.sync()
+            started = time.perf_counter()
+            if mapped_control:
+                pipeline_control = "mapped" if control == "wrongsource" else control
+                result = mapped_prefill(
+                    exp, implementation, preprocessor, prefix, case["suffix"],
+                    overlap=arm == "sparse-overlap-cold", control=pipeline_control,
+                )
+                first_output = result.output
+                tensors = (result.raw_content, result.aligned_content, result.mapped_content)
+                suffix_tokens = result.suffix_tokens
+            else:
+                cache = None
+                native = None
+                if control == "native":
+                    text = case["prefix"] + case["suffix"]
+                elif control == "wrong_native":
+                    text = case["wrong_prefix"] + case["suffix"]
+                elif control == "no_context":
+                    text = case["empty"]
+                elif control == "split_native":
+                    native = exp.target(
+                        input_ids=exp.ids(exp.target_tokenizer, case["prefix"]),
+                        use_cache=True, logits_to_keep=1,
+                    )
+                    cache = native.past_key_values
+                    text = case["suffix"]
+                else:
+                    raise ValueError(f"unknown reference control: {control}")
+                ids = exp.ids(exp.target_tokenizer, text)
+                suffix_tokens = int(ids.shape[-1])
+                first_output = exp.target(input_ids=ids, past_key_values=cache,
+                                          use_cache=True, logits_to_keep=1)
+                del ids, cache, native
+                empty = torch.empty(0, dtype=torch.float32)
+                tensors = (empty, empty, empty)
+            exp.sync()
+            pipeline_ms = (time.perf_counter() - started) * 1000.0
+            first_logits = first_output.logits[:, -1].detach().float().cpu()
+            generated: list[int] = []
+            eos = False
+            termination_ids = runner.eos_ids(exp.target)
+            current = first_output
+            token = None
+            for index in range(exp.args.max_new_tokens):
+                token = current.logits[:, -1].argmax(-1)
+                if int(token) in termination_ids:
+                    eos = True
+                    break
+                generated.append(int(token))
+                if index + 1 < exp.args.max_new_tokens:
+                    current = exp.target(input_ids=token[:, None],
+                                         past_key_values=current.past_key_values,
+                                         use_cache=True, logits_to_keep=1)
+            answer = exp.target_tokenizer.decode(generated, skip_special_tokens=True).strip()
+            normalized = answer.lower().strip(". !\n")
+            target_forward_lengths = exp.target_forward_lengths.copy()
+            gold = case["wrong_answer"] if control in {"wrongsource", "wrong_native"} \
+                else case["answer"]
+            cpu_tensors = tuple(tensor.detach().float().cpu().clone() for tensor in tensors)
+            row = {"case_id": case["id"], "bucket": case.get("bucket_target_tokens", 0),
+                   "control": control, "arm": arm, "generated_ids": generated,
+                   "eos": eos, "answer": answer, "normalized": normalized, "gold": gold,
+                   "correct_original": eos and normalized == case["answer"],
+                   "correct_counterfactual": eos and normalized == case["wrong_answer"],
+                   "control_classification": (
+                       "counterfactual" if control in {"wrongsource", "wrong_native"}
+                       else "original"
+                   ),
+                   "pipeline_ms": pipeline_ms, "suffix_tokens": suffix_tokens,
+                   "target_forward_lengths": target_forward_lengths,
+                   "target_prefix_forwarded": control in {
+                       "native", "split_native", "wrong_native"
+                   }}
+            del current, first_output, tensors
+            if token is not None:
+                del token
+            if result is not None:
+                del result
+            torch.mps.empty_cache()
+            return row, (first_logits, *cpu_tensors)
+
+        heldout_protocol = json.loads(
+            Path(protocol["bindings"]["heldout_protocol"]["path"]).read_text()
+        )
+        heldout_cases = protocol["heldout_cases"]
+        if any(not {"empty", "wrong_prefix", "wrong_answer"} <= set(case)
+               for case in heldout_cases):
+            regenerated = implementation.make_cases(
+                exp.target_tokenizer, heldout_protocol["test_generator_seed"],
+                heldout_protocol["test_count"], 8,
+            )
+            by_id = {case["id"]: case for case in regenerated}
+            heldout_cases = [{**case, **{key: by_id[case["id"]][key]
+                                        for key in ("empty", "wrong_prefix", "wrong_answer")}}
+                             for case in heldout_cases]
+        cases = protocol["length_cases"] + heldout_cases
         with torch.inference_mode():
             for warmup in protocol["excluded_warmups"]:
                 for arm in ARMS:
