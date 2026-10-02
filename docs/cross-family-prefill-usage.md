@@ -189,6 +189,57 @@ from transfer quality. The recorded v3 result passed these gates; its report and
 machine-readable output are linked above. The 0.923 paired TTFT ratio is reported
 as a measurement, not an acceleration claim.
 
+## Reuse a resident source prefix
+
+The original mapped path repeats TinyLlama prefill for every question. When the
+same document prefix serves several suffixes, prepare its source content once and
+reuse it:
+
+```python
+from router.research.real_kv_transfer.cross_family_fast_pipeline import (
+    mapped_prefill_from_state,
+    prepare_source_prefix,
+)
+
+state = prepare_source_prefix(experiment, implementation, preprocessor, prefix,
+                              overlap=True)
+result = mapped_prefill_from_state(experiment, implementation, state, suffix)
+```
+
+`SourcePrefixState` contains the prepared tokenizer alignment and source content
+features, not source logits or a model-specific cache wrapper. The caller owns
+its lifetime. Do not mutate the content tensor while it is shared by requests.
+
+On October 1, 2026, a balanced M2 Max MPS check used the pinned TinyLlama and
+Qwen3-4B snapshots, the accepted step-512 adapter, four previously sealed v3
+held-out cases, six repetitions per arm and three rotated arm orders. Aggregate
+median first-forward latency was 244.42 ms for native Qwen, 256.99 ms for cold
+mapped inference with warm metadata, and 94.50 ms with a resident source prefix.
+The resident path was 2.59x faster than native and 2.72x faster than cold mapped
+in this bounded check. All four first tokens matched gold, and resident and cold
+mapped logits were bit-identical in every case.
+
+Reproduce that comparison with:
+
+```bash
+PYTHONPATH=research "$PYTHON" research/kv-transfer/benchmark_cross_family_resident_prefix.py \
+  --source "$SOURCE" \
+  --target "$TARGET" \
+  --checkpoint results/cross-family-20260925/mps-train-v8-lower-lr/best.pt \
+  --cases results/cross-family-20260925/mps-heldout-v3/test-cases.json \
+  --case-count 4 \
+  --repetitions 6 \
+  --output /tmp/cross-family-resident-prefix.json
+```
+
+This result demonstrates an amortized repeated-query operating point. It is not
+a cold-request speedup, broad quality certification, production concurrency
+result, or long-context recovery. The separate long-context evaluation still
+failed its quality gates at 256, 512 and 1,024 tokens. Sparse alignment also
+remains opt-in because its full MPS compatibility benchmark failed combined
+numerical and latency gates. Those two negative results rule out presenting
+either change as a production default.
+
 ## Fresh target-only receiver
 
 The independent receiver verification also passed. A new Qwen-only process

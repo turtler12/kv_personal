@@ -6,7 +6,11 @@ import torch
 from transformers import LlamaConfig, LlamaForCausalLM, Qwen3Config, Qwen3ForCausalLM
 
 from router.research.real_kv_transfer import cross_family_prefill as frozen
-from router.research.real_kv_transfer.cross_family_fast_pipeline import mapped_prefill
+from router.research.real_kv_transfer.cross_family_fast_pipeline import (
+    mapped_prefill,
+    mapped_prefill_from_state,
+    prepare_source_prefix,
+)
 from router.research.real_kv_transfer.cross_family_preprocessing import PrefixPreprocessor
 
 
@@ -63,5 +67,49 @@ def test_real_receiver_cache_logits_and_greedy_tokens_preserved(control):
             for actual, expected in zip(item[:4], outcomes[0][:4], strict=True):
                 torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
             assert item[4] == outcomes[0][4]
+    finally:
+        hook.remove()
+
+
+def test_resident_source_prefix_reuses_source_and_preserves_receiver_output():
+    torch.set_num_threads(1)
+    torch.manual_seed(211)
+    common = dict(vocab_size=41, hidden_size=32, intermediate_size=64,
+                  num_attention_heads=4, head_dim=8, max_position_embeddings=64,
+                  bos_token_id=1, eos_token_id=2, pad_token_id=0)
+    source = LlamaForCausalLM(
+        LlamaConfig(**common, num_hidden_layers=2, num_key_value_heads=1)
+    ).eval()
+    target = Qwen3ForCausalLM(
+        Qwen3Config(**common, num_hidden_layers=3, num_key_value_heads=2)
+    ).eval()
+    mapper = frozen.CacheTranslator(2, 16, 3, 32, 4).eval()
+    exp = SimpleNamespace(source=source, target=target, mapper=mapper,
+                          device=torch.device("cpu"),
+                          args=SimpleNamespace(alignment="overlap", normalize_keys=False),
+                          source_tokenizer=Tokenizer(2), target_tokenizer=Tokenizer(3))
+    exp.ids = lambda tokenizer, text: torch.tensor([tokenizer.encode(text)])
+    source_forwards = 0
+
+    def count_source(module, args, kwargs):
+        nonlocal source_forwards
+        source_forwards += 1
+
+    hook = source.register_forward_pre_hook(count_source, with_kwargs=True)
+    try:
+        with PrefixPreprocessor(exp.source_tokenizer, exp.target_tokenizer,
+                                source_fingerprint="test-source", target_fingerprint="test-target",
+                                renderer_version="test", alignment="sparse") as pre:
+            state = prepare_source_prefix(exp, frozen, pre, "abcdefghijkl", overlap=True)
+            first = mapped_prefill_from_state(exp, frozen, state, "xyz")
+            second = mapped_prefill_from_state(exp, frozen, state, "uvw")
+            cold = mapped_prefill(exp, frozen, pre, "abcdefghijkl", "xyz", overlap=True)
+
+        assert source_forwards == 2
+        torch.testing.assert_close(first.output.logits, cold.output.logits)
+        torch.testing.assert_close(first.raw_content, cold.raw_content)
+        torch.testing.assert_close(first.aligned_content, cold.aligned_content)
+        torch.testing.assert_close(first.mapped_content, cold.mapped_content)
+        assert second.output.logits.shape == first.output.logits.shape
     finally:
         hook.remove()
