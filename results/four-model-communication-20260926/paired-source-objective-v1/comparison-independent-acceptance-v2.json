@@ -1,0 +1,59 @@
+{
+  "schema": "paired-source-independent-comparison-acceptance/v1",
+  "reviewer": "/root/local_probe_review",
+  "verdict": "ACCEPT_EXACT_FROZEN_REPLAY",
+  "artifact": {
+    "path": "development-comparison-v2.json",
+    "sha256": "17563974e8e93ca86539d0fcba127687d04c051febc71e07d36dfc35bdce7bed",
+    "bytes": 18894
+  },
+  "exact_replay_equal": true,
+  "all_input_bindings_hash_and_size_verified": true,
+  "compatibility": {
+    "approved_comparator_sha256": "b3b5f4233192944b8868e5b0c4c46d26fe347b06d08ff7b80206df47ebc7e1c3",
+    "adapter_sha256": "b54e71745dbb1bd3ef6d740491a54871102e68e8e163681438843560aaade65c",
+    "publisher_sha256": "e16dc617808328f83ecc4594dcff0e7be750b275af58b4f0eb42de71ee53db87",
+    "scientific_gates_changed": false
+  },
+  "advance_larger_development": false,
+  "failed_criteria": [
+    "sensitivity_both_variants_exact_eos_pairs",
+    "pair_gain_over_control",
+    "exact_eos_gain_over_control",
+    "sensitivity_positive_R_count",
+    "median_sensitivity_R",
+    "positive_delta_R_count",
+    "median_delta_R"
+  ],
+  "metrics": {
+    "pair_exact_eos": {
+      "control": 0,
+      "sensitivity": 0,
+      "gain": 0
+    },
+    "answer_exact_eos": {
+      "control": 12,
+      "sensitivity": 10,
+      "gain": -2
+    },
+    "original_correct_to_wrong": 0,
+    "source_zero": {
+      "original": 0,
+      "counterfactual": 0
+    },
+    "sensitivity_R": {
+      "positive_count": 14,
+      "median": -0.000024319617836516437
+    },
+    "delta_R": {
+      "positive_count": 17,
+      "median": 0.00006260856958710991
+    },
+    "train_positive_margins": {
+      "control": 32,
+      "sensitivity": 32
+    }
+  },
+  "quality_certified": false,
+  "promotion_allowed": false
+}

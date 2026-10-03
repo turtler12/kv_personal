@@ -1,0 +1,11 @@
+{
+  "schema": "layer-correspondence-audit-gh200-cache-helper-rejection/v1",
+  "cache_reclaim_sha256": "acc7249ba7936063742f459985cc40c1548e5ef7c68cb6c1590cc52dae70b5ab",
+  "test_sha256": "84f72e64458c46350da1817c85f63dfa67c1091a0700c2e66275a5a7d770b79f",
+  "uploaded": false,
+  "executed": false,
+  "reasons": [
+    "GPU ownership was not rechecked under the held lock before the first advisory call.",
+    "Post-batch observation failures discarded already-completed advisory records in CLI output."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "objective": {
+    "ce_coefficient": 0.0,
+    "kl_native_to_mapped_coefficient": 1.0,
+    "label": "pure_kl",
+    "normalized_prefix_cache_mse_coefficient": 0.0,
+    "weight_sweep": false
+  },
+  "optimizer_fresh": true,
+  "optimizer_state_resumed": false,
+  "rng_initial_seed": 2026100108,
+  "schedule_sha256": "918a8d42182466da221dea205ac60cdb1df1ece9406d65ad344cf8214b104cda",
+  "seed": 2026100108,
+  "starting_checkpoint": {
+    "bytes": 616454201,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/pure_kl/step-00512.pt",
+    "sha256": "d3a9de9ea448a0fea4e43c36c589ddce1d5a07ef0bb5a92a8fef684376a6b17d"
+  },
+  "starting_manifest_sha256": "a76813d705799f2dfc4aa84e3260733d5337b725e0211a4012f1c8f75a5fc53a"
+}

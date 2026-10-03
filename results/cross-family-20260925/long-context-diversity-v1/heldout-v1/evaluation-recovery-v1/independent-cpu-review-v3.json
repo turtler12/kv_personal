@@ -1,0 +1,78 @@
+{
+  "bindings": {
+    "builder": {
+      "bytes": 2368,
+      "sha256": "132316468e3a31d31d39e0f87cb439102b058bc81513d22256141eefbc52de05"
+    },
+    "preserved_failed_process_release": {
+      "sha256": "20361dabc16b4bbf9177d442029740b0810f30be95f7f0cf08c4928edf8f5d24"
+    },
+    "preserved_startup_failure_review": {
+      "sha256": "e426e4df9b127f291a3429fb6e0b9abbd16bf8f716ad0e80906db256687cfcb9"
+    },
+    "protocol": {
+      "bytes": 35497,
+      "sha256": "4875f9b88e1283ad5a8740d62fc09422e8a208a35adeb161a307d109e306d420"
+    },
+    "rejected_protocol_v2": {
+      "bytes": 31942,
+      "sha256": "0999b739b1da6bf7ce6280f73d7cfc71fb8e5fe437ef83dea763693f2c71f0d3"
+    },
+    "runner": {
+      "bytes": 37387,
+      "sha256": "dfe370ad1c221d3cbecbafbd430f743a1628badbaa4a26c9bc184699528f5e7a"
+    },
+    "supervisor": {
+      "bytes": 9836,
+      "sha256": "3b4a210c3b343d5ca7fde0286487ee5a7b70f6c71a599b8e41b17b2f4f961b22"
+    },
+    "tests": {
+      "bytes": 19585,
+      "sha256": "0d52be88b46eba29ef45b30e6f34f614a3cd36818ca619e049698745334c0094"
+    }
+  },
+  "checks": {
+    "canonical_lock_fd_validation_passed_at_both_mocked_stage_boundaries": true,
+    "cases_validated": 768,
+    "child_output_exact_mps_v2_evaluation": true,
+    "gpu_used": false,
+    "main_child_routed_to_execute_stage_with_child_mode": true,
+    "main_run_routed_to_orchestrate_with_parent_mode": true,
+    "models_instantiated": false,
+    "output_created_by_review": false,
+    "parent_output_exact_mps_v2": true,
+    "protocol_diff_from_v2_exactly_runner_output_conflicts_and_preparation": true,
+    "pyright": "0 errors",
+    "real_child_validate_protocol_passed": true,
+    "real_parent_validate_protocol_passed": true,
+    "ruff": "passed",
+    "scientific_contract_and_inputs_unchanged": true,
+    "startup_parity_cases_validated": 8,
+    "targeted_tests": "19 passed",
+    "v3_run_and_child_conflict_patterns_present": true
+  },
+  "findings": [],
+  "non_blocking_observation": {
+    "detail": "The runner validator explicitly requires the v3 child conflict pattern but not the v3 parent --run pattern. The exact frozen protocol contains both patterns, so this does not affect this launch.",
+    "future_fix": "Require both v3 --run and --child patterns if this validator is reused to build another protocol.",
+    "location": "run-v3.py:290-294",
+    "severity": "LOW"
+  },
+  "protocol_sha256": "4875f9b88e1283ad5a8740d62fc09422e8a208a35adeb161a307d109e306d420",
+  "reviewed_at_utc": "2026-09-29T19:32:44.409647Z",
+  "schema": "cross-family-diversity-heldout-recovery-cpu-review/v3",
+  "scope": {
+    "approved": "CPU startup, exact protocol closure, parent/child routing, lifecycle and preserved-failure provenance",
+    "capacity_approval": false,
+    "excluded": [
+      "GPU execution",
+      "capacity admission",
+      "scientific quality",
+      "route qualification",
+      "latency or speed claims"
+    ],
+    "quality_certified": false,
+    "route_qualification": false
+  },
+  "verdict": "APPROVE_CPU_READINESS"
+}

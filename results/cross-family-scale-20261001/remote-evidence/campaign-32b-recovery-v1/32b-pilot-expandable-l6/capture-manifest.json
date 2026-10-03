@@ -1,0 +1,42 @@
+[
+  {
+    "file": "0000.pt",
+    "sha256": "ce1c7842717fed0d4cda75c08c9a1af18909e843f94ffe5fc4959d42768cf82e",
+    "bytes": 50726669
+  },
+  {
+    "file": "0001.pt",
+    "sha256": "44e97eaefcfa30b0f3d31609fa71684cc513235ac924dc22f8f7d48656520412",
+    "bytes": 403048205
+  },
+  {
+    "file": "0002.pt",
+    "sha256": "ff624d6be34fac888555ab77572c7478514dfd8ba1b0f5e5e96ea56e5a5382a4",
+    "bytes": 50333453
+  },
+  {
+    "file": "0003.pt",
+    "sha256": "d036862d7898307a3a7ced0fd7e8bc3911060a22438874c9b5d5fb4d7203dced",
+    "bytes": 402654989
+  },
+  {
+    "file": "0004.pt",
+    "sha256": "dfa5f2e050c7fa94fff9f7c280cbd3ae218ffe74e5c99d0d91131b75f5829639",
+    "bytes": 53085965
+  },
+  {
+    "file": "0005.pt",
+    "sha256": "5e826d4a48dc4c4a20d0234f5900da7ca5a0fe119772d7cdcbedba42e5cc65a9",
+    "bytes": 405407501
+  },
+  {
+    "file": "0006.pt",
+    "sha256": "95e2d9e656b087dc75cbd52a30878b1f5747bedff226c31be23c677e2e6c4483",
+    "bytes": 52692749
+  },
+  {
+    "file": "0007.pt",
+    "sha256": "a969d73e4b52d213177ef8227baf2ea5cc5a593f80abfa3e096d83ff33334f5b",
+    "bytes": 405014285
+  }
+]

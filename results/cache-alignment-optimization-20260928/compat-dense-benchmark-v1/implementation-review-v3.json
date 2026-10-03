@@ -1,0 +1,95 @@
+{
+  "schema": "compat-dense-benchmark-implementation-review/v1",
+  "recorded_unix": 1790630054.0739598,
+  "decision": "approved",
+  "independent_review": true,
+  "reviewers": [
+    "/root/alignment_opt_review",
+    "/root/sparse_mesh",
+    "/root"
+  ],
+  "phase": "CPU implementation review; not launch authorization",
+  "launch_authorized": false,
+  "quality_certified": false,
+  "latency_certified": false,
+  "promotion_allowed": false,
+  "training_allowed": false,
+  "network_allowed": false,
+  "bindings": {
+    "PLAN.md": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/PLAN.md",
+      "sha256": "d5079f304f16d93c3bc8bbb7a72cb7ef43c37340745a2d348361bb782753b48b"
+    },
+    "candidate.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/candidate.py",
+      "sha256": "c234772e98f3c1945be97782ca1955f2de66180b0b0693c0af377447da46daf3"
+    },
+    "runner.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/runner.py",
+      "sha256": "8ea3257501edce4521dbf453a1707c0a3c67849e46d67074fbdc3cbcd6e3a456"
+    },
+    "test_candidate.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/test_candidate.py",
+      "sha256": "f3e535f53283806889007332e59ccbcfbe99ecbd6d7ce5f138437fc02afb351e"
+    },
+    "test_runner.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/test_runner.py",
+      "sha256": "2f7346be6de1d819f8eaddf6bee6f5bb4f9536ea7f0ef963f5247f49bf698696"
+    },
+    "protocol-v3.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/protocol-v3.json",
+      "sha256": "9469e7f8dfba8b3777693239886391a3d0ce9a92842acb44c3133bbdf423848f"
+    },
+    "protocol-v3.json.sha256": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/protocol-v3.json.sha256",
+      "sha256": "2858bb65351b6309f0d26c322405b864a15a0ff7948a1add519a3161fcf2bb92"
+    }
+  },
+  "verification": {
+    "pytest_passed": 25,
+    "pytest_seconds": 3.31,
+    "protocol_validated": true,
+    "binding_count": 87,
+    "preflight_variants": 512,
+    "maximum_matrix_bytes": 6350968,
+    "matrix_byte_limit": 8388608
+  },
+  "review_history": [
+    {
+      "reviewer": "/root/alignment_opt_review",
+      "version": "v1",
+      "blockers": [
+        "Historical full-logit comparisons missing",
+        "Unbound native release schema/path",
+        "Absolute zero-control evidence missing"
+      ]
+    },
+    {
+      "reviewer": "/root/sparse_mesh",
+      "version": "v2",
+      "blockers": [
+        "Native-release raw-row and score hashes not validated"
+      ]
+    },
+    {
+      "reviewer": "/root",
+      "version": "v3",
+      "result": "Bounded release-artifact repair verified with fresh25 tests and real protocol validation. Prior substantive fixes retain independent v2 approval."
+    }
+  ],
+  "verified": [
+    "Sparse dense-GEMM math and scoped restoration",
+    "Original full benchmark inventory, controls, gates, paired timing",
+    "Storage evidence finalized after synchronized timing",
+    "Four bound historical canonical-dense logit comparisons",
+    "Absolute aligned source-zero and mapped target-zero evidence",
+    "Fixed native-release schema and review-bound resolved path/hash",
+    "All five release result artifacts checked before model loader; missing/drifted raw/score negative tests pass"
+  ],
+  "required_before_launch": [
+    "Completed native-parity experiment independently evaluated and all processes exited",
+    "Actual native release with raw_rows,score,exit_marker,exit_record,review bindings and all permanent false flags",
+    "Separate exact protocol and native-release-bound launch review",
+    "Fresh process and persistent shared-lock check"
+  ]
+}

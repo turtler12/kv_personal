@@ -1,0 +1,287 @@
+{
+  "assertions": {
+    "all_four_arm_case_orders_match_frozen_expanded_development": true,
+    "combined_summary_reproduced_from_rows": true,
+    "development_only_true": true,
+    "each_bucket_has_64_rows_per_arm": true,
+    "quality_certified_false": true,
+    "stored_correct_equals_recomputed_original_exact_answer_eos": true,
+    "stored_counterfactual_correct_equals_recomputed_swapped_exact_answer_eos": true
+  },
+  "baseline_control_files": {
+    "combined_rows": {
+      "bytes": 664162,
+      "sha256": "cb4287dc08a337c11716226b9956eab292c49f6c41bd74969013c3939bae210e"
+    },
+    "combined_summary": {
+      "bytes": 1197,
+      "sha256": "a84b186004da278eb5f771ac9767759fff4ee62d112d358ec5a3330c40cdce70"
+    },
+    "mapped_rows": {
+      "bytes": 142888,
+      "sha256": "5a76e1bfeb331ccbad26fe0967693b74d5986cae91449fb1421580b10103d0ac"
+    },
+    "mapped_summary": {
+      "bytes": 302,
+      "sha256": "8f01a7f3c48b249bcd0a245840a59545b58b27b82a4666f30c3ead0ecc4a684b"
+    },
+    "native_rows": {
+      "bytes": 147322,
+      "sha256": "00816619e9244d36d07e901d6fa42c328b3e51a2a503cc46a257da01cf0ba2b8"
+    },
+    "native_summary": {
+      "bytes": 279,
+      "sha256": "9cb93cfdfab1c9f697354b1f2eab92d7b34e93c5a042cedda67d048275801254"
+    },
+    "sourcezero_rows": {
+      "bytes": 161269,
+      "sha256": "ee7a8b2d7c97fafa0ed24310eb2dfc634c496b8fc74c2094dcb4b0c7d602995d"
+    },
+    "sourcezero_summary": {
+      "bytes": 274,
+      "sha256": "1e37b7845f07b21ece64044741daf55f37b7073513f0d75de2a176847884bee5"
+    },
+    "wrong_source_rows": {
+      "bytes": 143563,
+      "sha256": "6c444d2fad625a37a7f97e1c9a8a405757d025411f4487f8b9e7f797888bfec1"
+    },
+    "wrong_source_summary": {
+      "bytes": 289,
+      "sha256": "e1117471081cef22351d8f8e55784164a4c290c3cdad3f471d614ac60390653a"
+    }
+  },
+  "combined_relabeling": {
+    "arm_raw_arm_counts": {
+      "mapped/mapped": 256,
+      "native/native": 256,
+      "sourcezero/mapped": 256,
+      "wrong_source/wrong_source": 256
+    },
+    "checkpoint_label": "controls-baseline-v8",
+    "exact_concatenation_order": [
+      "native",
+      "mapped",
+      "wrong_source",
+      "sourcezero"
+    ],
+    "raw_rows_preserved_except_added_raw_arm_external_arm_and_checkpoint_label": true
+  },
+  "findings": [],
+  "forward_hook_evidence": {
+    "all_target_forwards_batch_size_one": true,
+    "append_only_log_prefixes": {
+      "source_forward_events": {
+        "bytes": 179712,
+        "sha256": "26eae96470f45415a923f910557496bfd6b7ec1225c8aa81d52d7f20f9956ea8"
+      },
+      "sourcezero_events": {
+        "bytes": 16384,
+        "sha256": "b30c612e1d65d502bb430a188a4e2e6a60c4582cc0694fcc54bd7d209c1bf536"
+      },
+      "target_forward_events": {
+        "bytes": 1389981,
+        "sha256": "dd12ed1a148a42e84a16dccad19149d39515ce2c2b9099ba301251d906c19ddd"
+      }
+    },
+    "native_initial_forwards_have_no_prefilled_cache": true,
+    "native_source_forwards": 0,
+    "source_counts": {
+      "mapped": 256,
+      "sourcezero": 256,
+      "wrong_source": 256
+    },
+    "source_filtered_canonical_sha256": "7113e33f278eca82eb9c3f41114f0039d3499f69cdf389f1908541157d8c50b3",
+    "source_forward_lengths_match_row_source_tokens": true,
+    "source_only_arms_all_use_prefilled_target_cache": true,
+    "source_only_initial_cache_lengths_match_target_prefix_tokens": true,
+    "target_counts": {
+      "mapped": 539,
+      "native": 512,
+      "sourcezero": 2048,
+      "wrong_source": 542
+    },
+    "target_filtered_canonical_sha256": "4fd36529ef6511b57d55b581f38744bd976c77263aa8ddf515f959e4d7a1fc73",
+    "target_forward_lengths_match_row_declared_sequences": true
+  },
+  "immutable_bindings": {
+    "independent_training_selection_review": {
+      "sha256": "8d6d8a7e36f3c8c6eab6da934f95c4147e32a0bdfbaf9ff645bed6b702a8adc9"
+    },
+    "protocol_v4": {
+      "sha256": "8c734e2a88b96a4b90d37882586c9d7bf79b969999a96a743c3b53baa3bf25d1"
+    },
+    "selection_baseline_mapped_rows": {
+      "sha256": "7af02ee80470464c071fc9640e9601b1189147c1241a89e152252abc35453023"
+    },
+    "selection_candidates": {
+      "sha256": "2214ddbbdf263fd58ecaa0562c6c3d256a4cc85bf45dc144f0702a22356fc13d"
+    },
+    "selection_frozen": {
+      "selected_checkpoint_sha256": "0d5282333850621e12a6d628925738feb6e28dab4d4fb890e7c5b308092b0bf6",
+      "selected_step": 256,
+      "sha256": "0871a24504241b30445a5e3ca833680d42fca5d0988944382942f5a93c2d6f7c"
+    }
+  },
+  "mapped_replay": {
+    "all_other_fields_equal_to_selection_baseline_mapped": true,
+    "canonical_timing_free_rows_sha256": "fca10288326b5f99b3628e81e6b837a5ce1bb978dff72cd27616760810fa66e8",
+    "excluded_fields": [
+      "prepare_ms",
+      "total_ms",
+      "ttft_ms"
+    ],
+    "instrumented_times_compared": false
+  },
+  "not_certified": [
+    "selected controls or their comparison with baseline",
+    "development advancement gates",
+    "final process completion",
+    "0/48 route qualification",
+    "quality or training benefit",
+    "statistical independence or significance",
+    "instrumented latency or speed",
+    "memory causality or peak memory"
+  ],
+  "observed_at_utc": "2026-09-29T06:43:36.647189+00:00",
+  "observed_unix": 1790664216.647267,
+  "recomputed_exact_answer_eos": {
+    "mapped": {
+      "by_bucket": {
+        "1024": {
+          "count": 64,
+          "original": 47,
+          "swapped": 3
+        },
+        "256": {
+          "count": 64,
+          "original": 53,
+          "swapped": 0
+        },
+        "512": {
+          "count": 64,
+          "original": 42,
+          "swapped": 6
+        },
+        "90": {
+          "count": 64,
+          "original": 63,
+          "swapped": 0
+        }
+      },
+      "count": 256,
+      "mean_gold_first_token_nll": 0.9077478682204723,
+      "original": 205,
+      "swapped": 9
+    },
+    "native": {
+      "by_bucket": {
+        "1024": {
+          "count": 64,
+          "original": 64,
+          "swapped": 0
+        },
+        "256": {
+          "count": 64,
+          "original": 64,
+          "swapped": 0
+        },
+        "512": {
+          "count": 64,
+          "original": 64,
+          "swapped": 0
+        },
+        "90": {
+          "count": 64,
+          "original": 64,
+          "swapped": 0
+        }
+      },
+      "count": 256,
+      "mean_gold_first_token_nll": 0.0009451427715418959,
+      "original": 256,
+      "swapped": 0
+    },
+    "sourcezero": {
+      "by_bucket": {
+        "1024": {
+          "count": 64,
+          "original": 0,
+          "swapped": 0
+        },
+        "256": {
+          "count": 64,
+          "original": 0,
+          "swapped": 0
+        },
+        "512": {
+          "count": 64,
+          "original": 0,
+          "swapped": 0
+        },
+        "90": {
+          "count": 64,
+          "original": 0,
+          "swapped": 0
+        }
+      },
+      "count": 256,
+      "mean_gold_first_token_nll": 13.403762992471457,
+      "original": 0,
+      "swapped": 0
+    },
+    "wrong_source": {
+      "by_bucket": {
+        "1024": {
+          "count": 64,
+          "original": 3,
+          "swapped": 45
+        },
+        "256": {
+          "count": 64,
+          "original": 3,
+          "swapped": 49
+        },
+        "512": {
+          "count": 64,
+          "original": 6,
+          "swapped": 35
+        },
+        "90": {
+          "count": 64,
+          "original": 0,
+          "swapped": 63
+        }
+      },
+      "count": 256,
+      "mean_gold_first_token_nll": 12.29156406853594,
+      "original": 12,
+      "swapped": 192
+    }
+  },
+  "reviewer": "independent read-only CPU audit",
+  "schema": "long-context-independent-baseline-controls-review/v1",
+  "scope": {
+    "arms": [
+      "native",
+      "mapped",
+      "wrong_source",
+      "sourcezero"
+    ],
+    "baseline_controls_complete": true,
+    "combined_rows": 1024,
+    "final_advancement_scored": false,
+    "gpu_used_by_review": false,
+    "network_used_by_review": false,
+    "quality_certified": false,
+    "rows_per_arm": 256,
+    "running_or_frozen_inputs_modified": false,
+    "selected_controls_active_at_observation": true,
+    "selected_controls_scored": false
+  },
+  "sourcezero_physical_before_adapter": {
+    "all_adapter_input_abs_max_zero": true,
+    "events": 256,
+    "filtered_canonical_sha256": "ef5db8449dc907930ff20e353b3937747cc4be4974f4cba18e53843d6885f8fc"
+  },
+  "verdict": "PASS_COMPLETE_BASELINE_CONTROLS_ONLY"
+}

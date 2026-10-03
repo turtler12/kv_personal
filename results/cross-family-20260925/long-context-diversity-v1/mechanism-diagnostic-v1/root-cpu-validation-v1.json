@@ -1,0 +1,50 @@
+{
+  "bindings": {
+    "PLAN.md": {
+      "bytes": 6651,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/PLAN.md",
+      "sha256": "33085983d5adfc9b560daf3562fd6e93053f5b5b4ed165ddcbbfeecf80cb0d2b"
+    },
+    "README.md": {
+      "bytes": 1624,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/README.md",
+      "sha256": "41d4a0ccf832c727c994c26da9ea54a94d383a5a827ba51cecf131187bba8c3d"
+    },
+    "build_metadata.py": {
+      "bytes": 4710,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/build_metadata.py",
+      "sha256": "c802c6d5958eaecbbbc1a3f24366fc079ef79e90fede4f34edb5c0fc975b800e"
+    },
+    "prepare.py": {
+      "bytes": 16528,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/prepare.py",
+      "sha256": "6677d005c1b92f1d5934ed0d459bfe91433e370be1d453d172f91fef9e72625b"
+    },
+    "prepared-metadata-v1.json": {
+      "bytes": 43266,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/prepared-metadata-v1.json",
+      "sha256": "72d9f5d4314b7a07561910736db3b8af56310ef840f7915b84e055a13e2e7df9"
+    },
+    "test_prepare.py": {
+      "bytes": 13403,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/test_prepare.py",
+      "sha256": "ce1baad3a558006b651064e207b7d842527cf5c10026abe7d01bea04b010a02c"
+    }
+  },
+  "gpu_execution_performed": false,
+  "gpu_protocol_approved": false,
+  "quality_certified": false,
+  "route_qualification": false,
+  "schema": "cross-family-mechanism-root-preparation-validation/v1",
+  "unix": 1790712897.21929,
+  "validation": {
+    "deterministic_case_ids_sha256": "b319475aba0c9d6bf2423c6c73d41fda0b244f724f1b5f03867cccb4025ead6f",
+    "distinct_training_bases": 24,
+    "metadata_bytes_and_sha_match_independent_in_memory_builder": true,
+    "metadata_input_bindings_reverified": true,
+    "pyright": "0 errors, 0 warnings, 0 informations",
+    "pytest": "31 passed in 2.15s",
+    "ruff": "All checks passed"
+  },
+  "verdict": "PASS_CPU_PREPARATION"
+}

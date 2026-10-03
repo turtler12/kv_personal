@@ -1,0 +1,371 @@
+{
+  "audit_sha256": "e6b6fc80a6ea3f9488229284bced9044009d679128e8f32a0758e36928c81c5f",
+  "corpus": {
+    "case_ids_sha256": "6bdd52b6d61cabb4f044c39a4169b444e05f76908fc1a0b791fed8f412e6ecf7",
+    "sha256": "d7b8a1a6407364054904a65a54895ebed8d84d2419f2cf3539d4d955a306a3c5"
+  },
+  "data_exposure": {
+    "current_29_pair_train_is_novel": false,
+    "files": [
+      {
+        "bytes": 106829,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v1/train.json",
+        "semantic_case_occurrences": 48,
+        "sha256": "9f5f923b52eb7f977b315267325bcea2e975253592f5f60819e1c1ebc6fdc8d1"
+      },
+      {
+        "bytes": 86357,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v1/dev.json",
+        "semantic_case_occurrences": 40,
+        "sha256": "46a8e18db14ad88105a8ec3327b2a977a506638e808cffa1ff150cc7e6e8f9bc"
+      },
+      {
+        "bytes": 66163,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v1/dev-exact.json",
+        "semantic_case_occurrences": 32,
+        "sha256": "f9533824cc06baff29143deb71ba13490a3820d5b3161f0f261b4c9e9afbc530"
+      },
+      {
+        "bytes": 20197,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v1/dev-natural.json",
+        "semantic_case_occurrences": 8,
+        "sha256": "517d1825da4888d556cf5a3ebeda14562718e5029df3c1d03c3dd1b065949562"
+      },
+      {
+        "bytes": 525397,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v2/train.json",
+        "semantic_case_occurrences": 144,
+        "sha256": "10d27cc340f0770b7713be119cf94b3faa779f9db067b48cefecae7468ea75d8"
+      },
+      {
+        "bytes": 403747,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v2/train-exact.json",
+        "semantic_case_occurrences": 96,
+        "sha256": "5640b5d6b47e77248decdce54fa11d1466c2aa1c4850c495a80eba386cf469c7"
+      },
+      {
+        "bytes": 121653,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v2/train-natural.json",
+        "semantic_case_occurrences": 48,
+        "sha256": "8812d3941b45a5158d0e28b24536036d2ea1c5bbbeec744604997062fd101fc8"
+      },
+      {
+        "bytes": 444229,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v2/dev.json",
+        "semantic_case_occurrences": 112,
+        "sha256": "e51f0c7b6d7b5928fa191b73cec5a05bbda873d2961f0b8595ed40bf5c3ce255"
+      },
+      {
+        "bytes": 403747,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v2/dev-exact.json",
+        "semantic_case_occurrences": 96,
+        "sha256": "54f013a8dab80c55277ee7389555e4f991f9494c8e55ecfe05f33a54f0893808"
+      },
+      {
+        "bytes": 40485,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-v2/dev-natural.json",
+        "semantic_case_occurrences": 16,
+        "sha256": "1c8976a268630e77f528da676fbb92a493e2d3dae1519aaaf3839be495a5d569"
+      },
+      {
+        "bytes": 4735469,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/train.json",
+        "semantic_case_occurrences": 1536,
+        "sha256": "7a5cf3ecea1718997f694d43566409d3f76493a171c4a0ff352c7013da67ee96"
+      },
+      {
+        "bytes": 2142675,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/train-exact.json",
+        "semantic_case_occurrences": 512,
+        "sha256": "9b720c66c2d0562a12d33401b3b2321c748c8400f5ed5ab18cb8bdf9d58d46d3"
+      },
+      {
+        "bytes": 2592797,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/train-natural.json",
+        "semantic_case_occurrences": 1024,
+        "sha256": "1d202045b15e72da875cdd9a0d9d61501215cd0a5cbab1c71e7f9b1c2c4dc0e1"
+      },
+      {
+        "bytes": 1174896,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/dev.json",
+        "semantic_case_occurrences": 384,
+        "sha256": "785f4b827aa478423b2b61fe4f88edd5b941fe44c73106da6500ec153b5b0f79"
+      },
+      {
+        "bytes": 527699,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/dev-exact.json",
+        "semantic_case_occurrences": 128,
+        "sha256": "e973dbe1783b53783c852efefacd54a0b67cf599d32471538088d7831d351c2d"
+      },
+      {
+        "bytes": 647200,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/dev-natural.json",
+        "semantic_case_occurrences": 256,
+        "sha256": "6069a04f76b932cb33b28981b80c59386e8573ae53623ce975cf1e7365e90129"
+      },
+      {
+        "bytes": 4735469,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/cases.json",
+        "semantic_case_occurrences": 1536,
+        "sha256": "7a5cf3ecea1718997f694d43566409d3f76493a171c4a0ff352c7013da67ee96"
+      },
+      {
+        "bytes": 181426,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/prepared-pairs-v1.json",
+        "semantic_case_occurrences": 16,
+        "sha256": "a6fbf265a23086fb2068db3e3fa1a850a6279d25d4380c3a7b679c8c7afcc5df"
+      },
+      {
+        "bytes": 181426,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/prepared-pairs-v2.json",
+        "semantic_case_occurrences": 16,
+        "sha256": "582cd12bc656cbb1df9d62edda7d7f35c1b28c5f7f9ff6aed0dc46e0acda456d"
+      },
+      {
+        "bytes": 188530,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/prepared-pairs-v3.json",
+        "semantic_case_occurrences": 16,
+        "sha256": "227203a8ade2e533e0ae2a1c2043cf94d77b94265824c6ce442966079f3e50eb"
+      },
+      {
+        "bytes": 342366,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/prepared-pairs-v1.json",
+        "semantic_case_occurrences": 29,
+        "sha256": "8c42f5f0d63a2138519d19f3c7ff6150dddb26b7594a41e844f8cc296e863239"
+      },
+      {
+        "bytes": 342366,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/prepared-pairs-v2.json",
+        "semantic_case_occurrences": 29,
+        "sha256": "4be0537896076e7093b30f1646f1b7baffeeb972897ab70bbc1d5e706042c214"
+      },
+      {
+        "bytes": 95113,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection.json",
+        "semantic_case_occurrences": 32,
+        "sha256": "9f82a12859cd38583b84f3c96d91680908d16cffd1b62569e1d75377b07e52b9"
+      },
+      {
+        "bytes": 95343,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v2.json",
+        "semantic_case_occurrences": 32,
+        "sha256": "9fea2e613762a69e8d893014fb383b019745cc48367f1f13fd8662a0e9a3b976"
+      },
+      {
+        "bytes": 95343,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v3.json",
+        "semantic_case_occurrences": 32,
+        "sha256": "9428ac565b25106f5c2de7c4ea9c853f682da9d1e517a802ea54ee739cdce90d"
+      },
+      {
+        "bytes": 95343,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json",
+        "semantic_case_occurrences": 32,
+        "sha256": "bce5942249b645df2be16672cba1a23b1374996bc315b6263e083f8123043443"
+      }
+    ],
+    "inventory_counts": {
+      "documents": 2260,
+      "ids": 2260,
+      "keys": 19920,
+      "questions": 674,
+      "templates": 235
+    },
+    "new_id_overlap_with_parent": 0,
+    "old_pair_count": 29,
+    "old_pair_ids_seen_by_parent_count": 29,
+    "old_pair_ids_seen_by_parent_sha256": "2b2915e16945631aa8ff84e7cf4d544c4c8e6ed1a0eb98d4ffbf3c855508ecdf",
+    "parent_case_count": 1536,
+    "unique_exposed_cases": 2260
+  },
+  "eligibility": {
+    "all_reasons_outcome_blind": true,
+    "attempt_count": 65,
+    "eligible_count": 64,
+    "rejected_count": 1,
+    "rejection_reason_counts": {
+      "counterfactual-gold-unchanged": 1
+    }
+  },
+  "execution_authorized": false,
+  "limitations": [
+    "Tokenizer and renderer geometry eligibility is not model quality evidence.",
+    "The one-use internal validation split must be retired after its first endpoint inspection.",
+    "This artifact does not define training, acceptance, promotion, DEV, or heldout protocols.",
+    "Template-family disjointness is structural; shared answer-format wording is intentionally retained."
+  ],
+  "quality_certified": false,
+  "rejection": {
+    "gpu_capture_started": false,
+    "model_outcomes_observed": false,
+    "reason": "prepared source-capture contract named invented top-level artifact fields instead of the established artifact metadata and source-forward proof structure",
+    "status": "rejected_draft_before_execution",
+    "superseded_by_version": 3
+  },
+  "schema": "learned-source-layer-routing-corpus-audit/v2",
+  "scope": "independent semantic, exposure, balance, and saved-geometry audit",
+  "validation": {
+    "case_count": 64,
+    "category_counts_by_split": {
+      "one_use_internal_validation": {
+        "comparison": 8,
+        "lookup": 8,
+        "prose": 8,
+        "relation": 8
+      },
+      "optimization": {
+        "comparison": 8,
+        "lookup": 8,
+        "prose": 8,
+        "relation": 8
+      }
+    },
+    "counterfactual_gold_changed_count": 64,
+    "geometry_replay": {
+      "pinned_tokenizers": [
+        "qwen3",
+        "phi3"
+      ],
+      "renderer_replayed": true,
+      "replayed_cases": 64,
+      "replayed_directions": 128
+    },
+    "gold_recomputed_from_records": true,
+    "model_outcomes_observed": false,
+    "novelty_overlap_counts": {
+      "documents": 0,
+      "ids": 0,
+      "questions": 0,
+      "template_structures": 0
+    },
+    "original_answer_counts_by_split_category": {
+      "one_use_internal_validation:comparison": {
+        "amber": 1,
+        "azure": 1,
+        "coral": 1,
+        "ivory": 1,
+        "lilac": 1,
+        "olive": 1,
+        "peach": 1,
+        "umber": 1
+      },
+      "one_use_internal_validation:lookup": {
+        "amber": 1,
+        "azure": 1,
+        "coral": 1,
+        "ivory": 1,
+        "lilac": 1,
+        "olive": 1,
+        "peach": 1,
+        "umber": 1
+      },
+      "one_use_internal_validation:prose": {
+        "amber": 1,
+        "azure": 1,
+        "coral": 1,
+        "ivory": 1,
+        "lilac": 1,
+        "olive": 1,
+        "peach": 1,
+        "umber": 1
+      },
+      "one_use_internal_validation:relation": {
+        "amber": 1,
+        "azure": 1,
+        "coral": 1,
+        "ivory": 1,
+        "lilac": 1,
+        "olive": 1,
+        "peach": 1,
+        "umber": 1
+      },
+      "optimization:comparison": {
+        "amber": 1,
+        "azure": 1,
+        "coral": 1,
+        "ivory": 1,
+        "lilac": 1,
+        "olive": 1,
+        "peach": 1,
+        "umber": 1
+      },
+      "optimization:lookup": {
+        "amber": 1,
+        "azure": 1,
+        "coral": 1,
+        "ivory": 1,
+        "lilac": 1,
+        "olive": 1,
+        "peach": 1,
+        "umber": 1
+      },
+      "optimization:prose": {
+        "amber": 1,
+        "azure": 1,
+        "coral": 1,
+        "ivory": 1,
+        "lilac": 1,
+        "olive": 1,
+        "peach": 1,
+        "umber": 1
+      },
+      "optimization:relation": {
+        "amber": 1,
+        "azure": 1,
+        "coral": 1,
+        "ivory": 1,
+        "lilac": 1,
+        "olive": 1,
+        "peach": 1,
+        "umber": 1
+      }
+    },
+    "record_counts_by_split_category": {
+      "one_use_internal_validation:comparison": {
+        "16": 3,
+        "32": 2,
+        "8": 3
+      },
+      "one_use_internal_validation:lookup": {
+        "16": 3,
+        "32": 2,
+        "8": 3
+      },
+      "one_use_internal_validation:prose": {
+        "16": 3,
+        "32": 2,
+        "8": 3
+      },
+      "one_use_internal_validation:relation": {
+        "16": 3,
+        "32": 2,
+        "8": 3
+      },
+      "optimization:comparison": {
+        "16": 3,
+        "32": 2,
+        "8": 3
+      },
+      "optimization:lookup": {
+        "16": 3,
+        "32": 2,
+        "8": 3
+      },
+      "optimization:prose": {
+        "16": 3,
+        "32": 2,
+        "8": 3
+      },
+      "optimization:relation": {
+        "16": 3,
+        "32": 2,
+        "8": 3
+      }
+    },
+    "split_counts": {
+      "one_use_internal_validation": 32,
+      "optimization": 32
+    },
+    "valid": true
+  }
+}

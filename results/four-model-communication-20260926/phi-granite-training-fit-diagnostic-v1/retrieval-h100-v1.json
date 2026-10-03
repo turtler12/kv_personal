@@ -1,0 +1,90 @@
+{
+  "worker": "h100",
+  "host": "192.222.52.111",
+  "retrieved": true,
+  "unix": 1790838230.483298,
+  "archive_sha256": "2fc00b4c29418676c269b6fcef1b3b0818197ca6bdaff614a06b9b6fdf82661d",
+  "files": [
+    {
+      "path": "run-v1/FAILED.json",
+      "bytes": 1833,
+      "sha256": "71c647bc14f62ac3faf89dbb3a0bc49b50c0b36e49868a37af0b29d4791bf381"
+    },
+    {
+      "path": "run-v1/RUN.json",
+      "bytes": 595,
+      "sha256": "9cf6b9725a9574fa5dae95dc43686b370ac5da795011bd4013376306c1e0c8ed"
+    },
+    {
+      "path": "run-v1/failure-final-cleanup.json",
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "path": "run-v1/recipient/cleanup.json",
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "path": "run-v1/recipient/stage-error.json",
+      "bytes": 1529,
+      "sha256": "53f058825f2f2abf96672297cbdfe2dabcbcdf2124ba08fa044be60c59434c9a"
+    },
+    {
+      "path": "run-v1/recipient/training/ce_kl_cache/cleanup.json",
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "path": "run-v1/resource-observations.jsonl",
+      "bytes": 8043,
+      "sha256": "151d7378291ecde11ec622bea9c94ddbe50718099ab9dcd2ca2d7a7f932a1528"
+    },
+    {
+      "path": "run-v1/runtime-controls.json",
+      "bytes": 252,
+      "sha256": "1d340f7254c38b2ad2efbea636e0d8e0fdc0193bb25a0e69a764a6a5ebe930ec"
+    },
+    {
+      "path": "run-v1/source/captures.json",
+      "bytes": 120921,
+      "sha256": "24b2e92e891cbdacac8234ef4a59b1f15252c76267ba4508a9152d7ce9030733"
+    },
+    {
+      "path": "run-v1/source/cleanup.json",
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "path": "run-v1/source/disk-budget.json",
+      "bytes": 107,
+      "sha256": "574b651bd68036e4999bb81093e6ce5df76d5f4aebd76abe8dd6af0bb04b3a67"
+    },
+    {
+      "path": "run-v1/source/parameter-after.json",
+      "bytes": 60675,
+      "sha256": "53d3e2bc0645ef2e54a8b32a29ed575e9ed7b6d12f75cde0892114a247816fec"
+    },
+    {
+      "path": "run-v1/source/parameter-before.json",
+      "bytes": 60675,
+      "sha256": "53d3e2bc0645ef2e54a8b32a29ed575e9ed7b6d12f75cde0892114a247816fec"
+    },
+    {
+      "path": "run-v1.exit.json",
+      "bytes": 739,
+      "sha256": "49a43505047b9b5ea7816b8759db996231b125cc4b205221016dc9b4206740bb"
+    },
+    {
+      "path": "run-v1.launch.json",
+      "bytes": 585,
+      "sha256": "fe97687efd2d16dba458f04cdb156028ad76f5ae63540cec03003cd184b95a76"
+    },
+    {
+      "path": "run-v1.log",
+      "bytes": 2525,
+      "sha256": "93d43448a6b11cec23b2d7b553799c465f6d62317932ea8b7c422635cf31305a"
+    }
+  ],
+  "tensor_files_included": false
+}

@@ -1,0 +1,42 @@
+{
+  "driver": {
+    "cuda_initialized": false,
+    "dev_cases": 64,
+    "gpu_started": false,
+    "initialization_cases": 16,
+    "input_protocol_sha256": "0d17f0764b91008a7de37f747dfda7354ec7a82589827f47137fdf9101f453fa",
+    "local_path_relocation_only": false,
+    "modules": {
+      "base_driver": "42ff599c79c7681f2809564a922362c32f9e5e96600aa7f7bff42dd0fe641140",
+      "controls": "b7f2c03b2e81a8120f2b0f1173a34e0c7e579fae7e9b85c6e83732dcc2b421f8",
+      "driver": "597b7d5b97c7c592758c918073afa1aad5b92fe39c20cbbd0b171f752d2b344e",
+      "fresh_initializer": "82525d1c51630f5b6ff95e676285fa918991559ed4532abc2c870aaff0a27534",
+      "measurement_validator": "bb550fab1897a202dea593e8a6179830c37aa1d01b4a872761626fb38c0c2a88",
+      "mesh_adapter": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+      "mesh_architectures": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+      "mesh_rendering": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded",
+      "multisource_adapter": "87c4b9305170bc10bea79992e263aed040401c33632fe959f5f11529b80e8d57",
+      "multisource_initializer": "0e01dd9d74ff6bcf8a84907ab5d200ba7020dd85126e9c2605c62c948d8b8857",
+      "objective_switch": "49f536697651785bd1eb0d2576c483acd7f3350ac0f240b344161e13ee2fb58c",
+      "prepare": "4a91e38061e8e9b6a9d927c9afff87784853e84d6096a4a8014c56c02dd60690",
+      "reference_driver": "507c98e71f29ee4bbd46432a96dc2cfd52140f9e51bb1d97b08c4c8c11dc04d6",
+      "resource_guard": "bfc170c98ccaec99f4d82ea94c9a3a351e116af5eb7145ee4a68431665683337",
+      "roster_runtime": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b",
+      "runtime": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e",
+      "scoring": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb",
+      "selected_layer_training": "2360c035906459a8a4b136d449192314666d5a8f1e6f61261a9402ea67f641e8",
+      "supervised_control": "fdb06a7a95eb24f028b0dfc0d2273be04d79406d69a7b20dc5af83a30e0178cf",
+      "supervised_initializer": "5596ccad9e717917fd309e73fed78f3795c452adb0b3e3a99b4118a289cb52e6",
+      "training": "5ada9e9ed4572b8655744e6e355ad74b2806ebc7129631ea638e4a9c6a264e3a"
+    },
+    "schema": "multisource-receiver-cpu-preflight/v1",
+    "train_cases": 2048
+  },
+  "installed": {
+    "files": 48,
+    "manifest_sha256": "aec10ac38fef477ae7868631b054c7b28224b0505ce5c75b737dfce3964fff6a",
+    "verified": true
+  },
+  "worker": "gh200",
+  "unix": 1790926497.047704
+}

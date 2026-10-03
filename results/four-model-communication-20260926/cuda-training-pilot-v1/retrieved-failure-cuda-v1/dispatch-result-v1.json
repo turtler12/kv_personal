@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/launch_remote_v2.py",
+    "--review-sha256",
+    "ac5160a0868fafa0c449a0e2c4427c3ca3744b09349fca6c52892a3e7512f2bc",
+    "--protocol-sha256",
+    "6c2d877579b23b0128115b3330fe30b2b06cace555f64892bee36dd84887d32a"
+  ],
+  "exit_code": 0,
+  "finished_unix": 1790725083.5596416,
+  "protocol_sha256": "6c2d877579b23b0128115b3330fe30b2b06cace555f64892bee36dd84887d32a",
+  "quality_certified": false,
+  "review_sha256": "ac5160a0868fafa0c449a0e2c4427c3ca3744b09349fca6c52892a3e7512f2bc",
+  "started_unix": 1790725083.5326145,
+  "stderr": "",
+  "stdout": "{\"monitor_pid\": 251431, \"output\": \"/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/cuda-v1\"}\n"
+}

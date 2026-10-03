@@ -1,0 +1,14 @@
+{
+  "verdict": "REJECT_LAUNCHER_LIFECYCLE",
+  "reviewer": "local_probe_review",
+  "recorded_utc": "2026-10-02T20:28:57.778742+00:00",
+  "launcher": {
+    "path": "results/four-model-communication-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/launch_parity.py",
+    "bytes": 3123,
+    "sha256": "8d2ba68694d4580356fc524930d764a3f4ab1229184dc71fea874474608a1e6d"
+  },
+  "reason": "Launcher cleanup handled timeout only; signal or receipt I/O errors could leave the child alive. Preserve v1 unlaunched. Add a separately named v2 with interruption-safe child cleanup and focused actual-process tests.",
+  "gpu_started": false,
+  "diagnostic_science_approved": true,
+  "quality_certified": false
+}

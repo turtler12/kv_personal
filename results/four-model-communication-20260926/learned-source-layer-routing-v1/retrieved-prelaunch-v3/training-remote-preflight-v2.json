@@ -1,0 +1,7 @@
+{
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v2/routing_driver.py\", line 498, in <module>\n    main()\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v2/routing_driver.py\", line 411, in main\n    protocol = validate(args.protocol, args.review)\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v2/routing_driver.py\", line 288, in validate\n    raise ValueError(\"training review differs from protocol\")\nValueError: training review differs from protocol\n",
+  "protocol_sha256": "e03da982d97f4c39b9dd92814971fe68474b8bfe1729c1304f790d022c6d50f3",
+  "gpu_started": false
+}

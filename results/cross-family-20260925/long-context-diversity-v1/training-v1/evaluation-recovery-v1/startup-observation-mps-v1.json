@@ -1,0 +1,95 @@
+{
+  "active_pids": [
+    4826,
+    4829,
+    4867
+  ],
+  "all_recorded_resource_admissions_pass": true,
+  "driver_process_group": 4829,
+  "exec_session_id": 71679,
+  "files": {
+    "memory-events.jsonl": {
+      "complete_rows": 2,
+      "prefix_bytes": 603,
+      "prefix_sha256": "1b16233c731a4f411273382768666cd34059299b753505ebe399ea2f9485cf42",
+      "trailing_partial_bytes": 0
+    },
+    "reference-no_context-rows.jsonl": {
+      "complete_rows": 430,
+      "prefix_bytes": 239927,
+      "prefix_sha256": "8a3eebe88edfb58b9d78137af74f42e8f8f0ec3fd8b2eac2955fd73a1a11cc79",
+      "trailing_partial_bytes": 0
+    },
+    "resource-admissions.jsonl": {
+      "complete_rows": 3,
+      "prefix_bytes": 410,
+      "prefix_sha256": "47b69a287d8b36a861273115daf55015e369a78ca560852b2925f3a8ade37f45",
+      "trailing_partial_bytes": 0
+    },
+    "runtime-parity-native-rows.jsonl": {
+      "complete_rows": 8,
+      "prefix_bytes": 4596,
+      "prefix_sha256": "302c7e01f9044f6b777fb7e73c0b84c35dcf67c2ce22bc0c9fa5400d53a3b615",
+      "trailing_partial_bytes": 0
+    },
+    "target-forwards.jsonl": {
+      "complete_rows": 898,
+      "prefix_bytes": 238800,
+      "prefix_sha256": "5e63bfd692670359d55061f03b058904d3a6c3d3ad16e9c472ac926dc5ef84d6",
+      "trailing_partial_bytes": 0
+    }
+  },
+  "final_done": false,
+  "heartbeat": "2026-09-29T14:57:31.282Z",
+  "independent_cpu_review": {
+    "bytes": 1929,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/independent-cpu-review-v2.json",
+    "sha256": "9c79e9ce9a97913d0263973d6a88d2119e23e0f7378addd68340489f5bdabe2e"
+  },
+  "latest_admission": {
+    "committed_journal_bytes": 24943,
+    "free_bytes": 36914966528,
+    "measurement": "reference-no_context",
+    "required_phase_peak_bytes": 33554432000
+  },
+  "launch": {
+    "bytes": 1156,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1-launch.json",
+    "sha256": "cb8ee373a73b22364e6bfe3fdac97fda75e3058a1ef27a49b2dc28e1980c0412"
+  },
+  "no_failed": true,
+  "observed_unix": 1790694610.427252,
+  "old_failed_artifacts_preserved": true,
+  "parity_diagnostic_rows": 8,
+  "parity_review": {
+    "bytes": 1875,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/independent-startup-parity-review-v1.json",
+    "sha256": "1d5191d4b9b4c96afd974c791503eb8a16a8877b7ea0bdb83fda5e159d30210a"
+  },
+  "partial_accuracy_scored": false,
+  "partial_no_context_rows": 430,
+  "phase": "reference-no_context",
+  "planned_unique_scored_rows": 14336,
+  "protocol": {
+    "bytes": 47159,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/protocol-v2.json",
+    "sha256": "e469384d8d8298f125955dcb3cf4e1dd8e8311194e8ff05ff02a27557a6c1949"
+  },
+  "quality_certified": false,
+  "reselection_performed": false,
+  "root_cpu_validation": {
+    "bytes": 1934,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/root-cpu-validation-v2.json",
+    "sha256": "d4d58d8cb54e022aafe775656ce08d972191b560f6fdce654e6fb62e71d9f876"
+  },
+  "route_qualification": false,
+  "runtime": {
+    "bytes": 3454,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/runtime.json",
+    "sha256": "654d1bfe923184287f282462a002addeb58c924c51211f5a8eb075031c40dafa"
+  },
+  "training_performed": false,
+  "unique_scored_rows_remaining": 5120,
+  "unique_scored_rows_reused": 9216,
+  "uploads_attempted": false
+}

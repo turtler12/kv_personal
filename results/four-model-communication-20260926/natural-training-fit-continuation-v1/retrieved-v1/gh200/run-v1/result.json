@@ -1,0 +1,16 @@
+{
+  "evaluation_candidates": 2,
+  "fit_diagnostic_only": true,
+  "promotion_allowed": false,
+  "protocol_sha256": "cbc1c9b063785fc2d4ffe105ed71f8716731026ba945513fdaf7e8d81b148f1f",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "natural-training-fit-continuation-result/v1",
+  "source_captures_reused": 16,
+  "train_cases_per_candidate": 16,
+  "training_arms": 1,
+  "training_only": true,
+  "updates_per_arm": 1536,
+  "winner_selected": false
+}

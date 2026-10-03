@@ -1,0 +1,128 @@
+{
+  "adapter_update": {
+    "changed_elements": 82643920,
+    "compared_on": "cpu_fp32_state_dict",
+    "max_absolute_update": 1.0013580322265625e-05,
+    "nonzero_update": true,
+    "parent_manifest": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory-mps-v1/parent-adapter-manifest.json"
+  },
+  "byproducts": {
+    "paths": [
+      "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory-mps-v1/bucket-0090/best.pt",
+      "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory-mps-v1/bucket-0090/selection.json",
+      "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory-mps-v1/bucket-0090/step-00001.pt"
+    ],
+    "selection_allowed": false,
+    "usable": false,
+    "warning": "Execution-probe artifacts only; do not use for quality, benefit, or checkpoint selection."
+  },
+  "capture": {
+    "source_tokens": 139,
+    "target_tokens": 94
+  },
+  "memory_samples": [
+    {
+      "current_allocated_memory": 10576588288,
+      "driver_allocated_memory": 12212109312,
+      "label": "model-loaded",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 10620284928,
+      "driver_allocated_memory": 12256493568,
+      "label": "capture:forward-post",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 10576588288,
+      "driver_allocated_memory": 12281659392,
+      "label": "capture-complete",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 10576588288,
+      "driver_allocated_memory": 12281659392,
+      "label": "pretrain",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 12318521600,
+      "driver_allocated_memory": 12412829696,
+      "label": "train:forward-post",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 11167897088,
+      "driver_allocated_memory": 13482393600,
+      "label": "train:backward",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 11901730048,
+      "driver_allocated_memory": 14545747968,
+      "label": "train:forward-post",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 11902961408,
+      "driver_allocated_memory": 14543667200,
+      "label": "train:forward-post",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 10920455680,
+      "driver_allocated_memory": 14543667200,
+      "label": "aftertrain",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    }
+  ],
+  "target_forwards": [
+    {
+      "batch_size": 1,
+      "cache_length": null,
+      "has_past_key_values": false,
+      "input_tokens": 94,
+      "stage": "capture"
+    },
+    {
+      "batch_size": 8,
+      "cache_length": 94,
+      "has_past_key_values": true,
+      "input_tokens": 17,
+      "stage": "train"
+    },
+    {
+      "batch_size": 1,
+      "cache_length": 94,
+      "has_past_key_values": true,
+      "input_tokens": 15,
+      "stage": "train"
+    },
+    {
+      "batch_size": 1,
+      "cache_length": 109,
+      "has_past_key_values": true,
+      "input_tokens": 1,
+      "stage": "train"
+    }
+  ],
+  "train_event": {
+    "ce": 0.0013897024327889085,
+    "document_index": 0,
+    "event": "train",
+    "grad_norm": 1.1859102249145508,
+    "loss": 0.0044371080584824085,
+    "mse": 0.06094811111688614,
+    "queries": 8,
+    "step": 1
+  }
+}

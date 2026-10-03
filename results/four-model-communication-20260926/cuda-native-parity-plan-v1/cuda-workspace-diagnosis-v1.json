@@ -1,0 +1,17 @@
+{
+  "schema": "cuda-workspace-cleanup-diagnosis/v1",
+  "observed_unix": 1790636430.020332,
+  "evidence": "cuda-workspace-probe-v1-result.json",
+  "evidence_sha256": "73b2d96e3867bddec43080d79521077a55bb664e0cc7c8146cc50fb9f019cca8",
+  "observation": "A tiny FP16 CUDA matmul retained 33554432 allocator bytes after all user tensors were deleted and gc/synchronize/empty_cache ran; process-local cuBLAS workspace clearing reduced allocated and reserved bytes to zero.",
+  "scope": "Confirmed only for tiny allocator probe. Original Phi failure omitted remaining-byte telemetry, so its mechanism was not directly measured. Next full retry must report before/after cleanup and retain zero-live-allocation gate.",
+  "primary_sources": [
+    "https://docs.pytorch.org/docs/2.7/notes/cuda.html#cublas-workspaces",
+    "https://github.com/pytorch/pytorch/blob/v2.7.0/aten/src/ATen/cuda/CublasHandlePool.cpp#L100-L199",
+    "https://github.com/pytorch/pytorch/blob/v2.7.0/torch/cuda/memory.py#L194-L205",
+    "https://github.com/pytorch/pytorch/blob/v2.7.0/torch/cuda/memory.py#L476-L489"
+  ],
+  "reviewer": "/root/alignment_opt_review",
+  "strict_zero_gate_retained": true,
+  "quality_certified": false
+}

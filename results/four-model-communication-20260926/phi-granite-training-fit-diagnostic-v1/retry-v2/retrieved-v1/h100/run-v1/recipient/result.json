@@ -1,0 +1,114 @@
+{
+  "fit_diagnostic_only": true,
+  "fresh_optimizer_restart_per_arm": true,
+  "models_frozen": true,
+  "optimizer_state_inherited": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "results": {
+    "ce_kl_cache": {
+      "candidate_manifest_sha256": "c5ad7253008ada835b590843c616dc95bbd7a5557301bf8e76d6399a98252b8f",
+      "checkpoint": {
+        "bytes": 616454201,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/ce_kl_cache/step-00512.pt",
+        "sha256": "5002da904e0046bc83e3eb032a45660402a43dceb273b237ea3117f42dd4cd72"
+      },
+      "measurements": {
+        "bytes": 269709,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/ce_kl_cache/measurements.jsonl",
+        "sha256": "55681d1712a59ccabee564f80f91c007038f461b957472a97ca0b88fbdd53bae"
+      },
+      "memory_observations": {
+        "bytes": 6487,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/ce_kl_cache/memory-observations.jsonl",
+        "sha256": "ce6052c920a86d1c18a0baa7332f82b54e0266108a34c54d6ac341149e102ea4"
+      },
+      "rows": 16
+    },
+    "kl_cache": {
+      "candidate_manifest_sha256": "c74a600e3bad99c74887d046cff4b6d0e1e062df0f40e383f5b5898e3d37bc64",
+      "checkpoint": {
+        "bytes": 616454201,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/kl_cache/step-00512.pt",
+        "sha256": "b1de49d200650a19337b1be9bfa18e5fd66723079c6b677f934c572b43ec190e"
+      },
+      "measurements": {
+        "bytes": 269659,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/kl_cache/measurements.jsonl",
+        "sha256": "d48e4580e0cdd348e4266adc68b1eb953b3634d11851c48cf54e3d5bd1a97110"
+      },
+      "memory_observations": {
+        "bytes": 6439,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/kl_cache/memory-observations.jsonl",
+        "sha256": "087ec65ffa5226f8d82988f12ea5d697481b2f942c8df3bb394877d6658d9745"
+      },
+      "rows": 16
+    },
+    "pure_kl": {
+      "candidate_manifest_sha256": "a76813d705799f2dfc4aa84e3260733d5337b725e0211a4012f1c8f75a5fc53a",
+      "checkpoint": {
+        "bytes": 616454201,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/pure_kl/step-00512.pt",
+        "sha256": "d3a9de9ea448a0fea4e43c36c589ddce1d5a07ef0bb5a92a8fef684376a6b17d"
+      },
+      "measurements": {
+        "bytes": 269650,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/pure_kl/measurements.jsonl",
+        "sha256": "a063e8bfc8c57f380c105bc7845ad3186c302d37a6fd7ff08fc2c238b34025f3"
+      },
+      "memory_observations": {
+        "bytes": 6423,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/pure_kl/memory-observations.jsonl",
+        "sha256": "73ea368bf53087e5e983ac9c0b636b820ba3bea716755c6bb11b69dc820b4c04"
+      },
+      "rows": 16
+    },
+    "starting_checkpoint": {
+      "candidate_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+      "checkpoint": {
+        "bytes": 616454265,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/recipient/training/step-00128.pt",
+        "sha256": "ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff"
+      },
+      "measurements": {
+        "bytes": 269781,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "3c853f8990a3434365020810cff67104f985c453aa6ad658588ff0b813bae4cc"
+      },
+      "memory_observations": {
+        "bytes": 6615,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/starting_checkpoint/memory-observations.jsonl",
+        "sha256": "e0168956e340de787e4369a39e37b25e96809e6e740a1940d805b10842c2b1ce"
+      },
+      "rows": 16
+    }
+  },
+  "route_qualified": false,
+  "source_files_after": {
+    "bytes": 5482,
+    "rows": 16,
+    "sha256": "1b91fbcf0973b1b3679475211e41f71e1c16e6d12c6356c3f2cb3aabfc7375bb"
+  },
+  "source_files_unchanged": true,
+  "training_endpoints": {
+    "ce_kl_cache": {
+      "bytes": 616454201,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/ce_kl_cache/step-00512.pt",
+      "sha256": "5002da904e0046bc83e3eb032a45660402a43dceb273b237ea3117f42dd4cd72"
+    },
+    "kl_cache": {
+      "bytes": 616454201,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/kl_cache/step-00512.pt",
+      "sha256": "b1de49d200650a19337b1be9bfa18e5fd66723079c6b677f934c572b43ec190e"
+    },
+    "pure_kl": {
+      "bytes": 616454201,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/pure_kl/step-00512.pt",
+      "sha256": "d3a9de9ea448a0fea4e43c36c589ddce1d5a07ef0bb5a92a8fef684376a6b17d"
+    }
+  },
+  "training_only": true,
+  "updates_per_arm": 512,
+  "winner_selected": false
+}

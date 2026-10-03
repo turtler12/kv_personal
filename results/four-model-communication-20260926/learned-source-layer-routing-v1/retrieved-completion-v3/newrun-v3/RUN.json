@@ -1,0 +1,34 @@
+{
+  "admission": {
+    "gpu": {
+      "driver_version": "580.105.08",
+      "free_bytes": 74967941120,
+      "index": 0,
+      "name": "NVIDIA GH200 480GB",
+      "total_bytes": 102625181696,
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+    },
+    "processes": [
+      {
+        "name": "/home/ubuntu/inference/venv-lingbot/bin/python",
+        "pid": 25085,
+        "used_bytes": 26487029760
+      }
+    ]
+  },
+  "disk_admission": {
+    "free_bytes": 4002588315648,
+    "required_bytes": 34250686464,
+    "storage": {
+      "atomic_checkpoint_allowance_bytes": 411041792,
+      "captures_already_on_disk": true,
+      "endpoint_allowance_bytes_each": 411041792,
+      "endpoint_count": 2,
+      "metadata_and_journal_allowance_bytes": 536870912,
+      "teacher_reference_allowance_bytes": 268435456
+    }
+  },
+  "pid": 263711,
+  "protocol_sha256": "1ea4ff95bece1988befe00b76fd4b83d80a3aba88432a96806f4fc8025819939",
+  "unix": 1790753901.4284775
+}

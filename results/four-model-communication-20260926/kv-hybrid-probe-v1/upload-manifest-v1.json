@@ -1,0 +1,67 @@
+{
+  "schema": "approved-task-upload-manifest/v1",
+  "destination": "ubuntu@192.222.58.253:/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/",
+  "files": [
+    {
+      "path": "code-v1/PLAN.md",
+      "sha256": "29b3e810011271dade075496072ce263a7a1302cf9522aeb294216bd897bc845",
+      "bytes": 6990
+    },
+    {
+      "path": "code-v1/hybrid_science.py",
+      "sha256": "5a0d5f823d2e0d6b812e29f803f3231c47f9d683d4e2a34c9099fa690a7e82ee",
+      "bytes": 35695
+    },
+    {
+      "path": "code-v1/hybrid_score.py",
+      "sha256": "f2247d99da84db37e342b4a78555f0699c780e7197f423e205d64732388dc585",
+      "bytes": 47798
+    },
+    {
+      "path": "launch_remote_v1.py",
+      "sha256": "0d144defe4f746c8e18c8b19e0c04113ca77dabe3f7b6f538d35219ecd75d5ec",
+      "bytes": 3998
+    },
+    {
+      "path": "code-v1/probe_driver.py",
+      "sha256": "fd0b14b04c35ec576670f96097239d6cddf7b29bd088bb0027cb0b9e2b2daf81",
+      "bytes": 13790
+    },
+    {
+      "path": "code-v1/test_hybrid_science.py",
+      "sha256": "a9299a16038213ab9793a86d9b34307a497768b278258773f4bec621994b6b9d",
+      "bytes": 11825
+    },
+    {
+      "path": "code-v1/test_hybrid_score.py",
+      "sha256": "68b5e5cecdbc51d050ca2f1d99947c8a1591239ec89f98c41bc66c13644fc8b1",
+      "bytes": 20150
+    },
+    {
+      "path": "code-v1/test_probe_driver.py",
+      "sha256": "31c754df1dbef764ac7ca376ba955304fc8a3477eb7a2466d816d7b1e018fa56",
+      "bytes": 9184
+    },
+    {
+      "path": "plan-v1/protocol.json",
+      "sha256": "e8e722ed6aa89c480ce3558d7757e003b87ff5803cc632621cf8c33bd37c3ecf",
+      "bytes": 5879
+    },
+    {
+      "path": "plan-v1/implementation-review.json",
+      "sha256": "90cf2e6e4d09d51e80c9b5931bbd1a52677e0a322b1a0b2cc71a21264d44cc4b",
+      "bytes": 5492
+    },
+    {
+      "path": "input-evidence/independent-review-cuda-v4.json",
+      "sha256": "8aeeb8f2f26c8521df21be60ece3d06fa2cad7a14593a55888c0f27ac259330d",
+      "bytes": 3581
+    },
+    {
+      "path": "input-evidence/experiment-release-cuda-v4.json",
+      "sha256": "b9ad53ab5901e4cd835322375cae18e89b18aae59d26393bc141bb02d1ea3d71",
+      "bytes": 594
+    }
+  ],
+  "quality_certified": false
+}

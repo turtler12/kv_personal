@@ -1,0 +1,12 @@
+{
+  "wrong_native": {
+    "correct": 0,
+    "count": 768,
+    "accuracy": 0,
+    "counterfactual_accuracy": 0.9986979166666666,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 24.108796273668606,
+    "median_ttft_ms": 872.8384164569434,
+    "median_total_ms": 950.6369165028445
+  }
+}

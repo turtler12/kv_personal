@@ -1,0 +1,10 @@
+{
+  "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+  "test_sha256": "79bd2f91facd9e8fa366c7ffb5b320ff4a45298662eb45a0eca6ff72b0a3ad62",
+  "selection": {
+    "step": 256,
+    "accuracy": 0.9765625,
+    "mean_gold_first_token_nll": 0.22726574768907382,
+    "rule": "development exact+EOS, lower first-token NLL, earliest tie"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "unix": 1790817104.273705,
+  "pytest_tests": 88,
+  "pytest_passed": true,
+  "ruff_source_and_tests": "passed; immutable generated entrypoint transcripts and upload snapshots excluded",
+  "pyright": "0 errors,0 warnings",
+  "gpu_started": false,
+  "all_18_root_staged_uploaded_files_match": true,
+  "quality_certified": false,
+  "comparator": {
+    "sha256": "be2eedfb643c89dd51d9d41f54d4eaeacff660d0a1077260e84b2bed141ef97b",
+    "bytes": 36658
+  },
+  "protocol_sha256": "bf9fe275783574f349df6609efcb79e1298ea9981d6780b736ba4919c8d8e428"
+}

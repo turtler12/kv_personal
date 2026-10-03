@@ -1,0 +1,66 @@
+{
+  "classifications": [
+    "invalid",
+    "insufficient-native-reference",
+    "routing-not-exercised",
+    "margin-failure",
+    "harmful-tradeoff",
+    "mechanism-supported"
+  ],
+  "defined_before_outcome_inspection": true,
+  "diagnostic_roles": [
+    "parent",
+    "fixed",
+    "routed"
+  ],
+  "gates": {
+    "internal_category_and_variant_median_delta_strictly_positive": true,
+    "internal_endpoint_exact_eos_not_below_parent": true,
+    "internal_margin_at_least_one_gain_min": 12,
+    "internal_median_margin_delta_min": 0.1,
+    "internal_positive_direction_count_min": 48,
+    "internal_positive_direction_each_category_min": 12,
+    "internal_positive_direction_each_variant_min": 24,
+    "internal_positive_pair_count_min": 24,
+    "internal_positive_pair_each_category_min": 6,
+    "internal_routed_margin_at_least_one_count_min": 16,
+    "internal_routed_margin_at_least_one_each_category_min": 1,
+    "internal_routed_margin_at_least_one_each_variant_min": 4,
+    "internal_routed_median_margin_min": 0.25,
+    "native_exact_eos_count_min": 60,
+    "native_exact_eos_each_category_min": 14,
+    "native_exact_eos_each_variant_min": 28,
+    "optimization_median_margin_delta_strictly_positive": true,
+    "preservation_category_and_variant_median_degradation_max": 0.1,
+    "preservation_degradation_above_0_25_count_max": 6,
+    "preservation_overall_median_degradation_max": 0.05,
+    "routed_training_gradient_and_route_movement_required": true
+  },
+  "lifecycle": {
+    "dev_evaluation_allowed": false,
+    "execution_verification_required": true,
+    "heldout_evaluation_allowed": false,
+    "promotion_allowed": false,
+    "quality_certified": false
+  },
+  "prepared_binding": {
+    "case_ids_sha256": "6bdd52b6d61cabb4f044c39a4169b444e05f76908fc1a0b791fed8f412e6ecf7",
+    "prepared_sha256": "c91e70ee123c45261399769d6a3d0459f919b2e109c20db66ae082c946b5c6a6",
+    "schema": "learned-source-layer-routing-prepared/v1"
+  },
+  "primary_split": "one_use_internal_validation",
+  "schema": "learned-source-layer-routing-decision-contract/v1",
+  "status": "FROZEN",
+  "training": {
+    "arms": [
+      "fixed",
+      "routed"
+    ],
+    "clip_norm": 1.0,
+    "epochs": 4,
+    "fixed_router_trainable": false,
+    "ranking_coefficient": 1.0,
+    "routed_router_trainable": true,
+    "updates_per_arm": 128
+  }
+}

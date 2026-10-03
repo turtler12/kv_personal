@@ -1,0 +1,19 @@
+{
+  "install": {
+    "archive_sha256": "2986b5de24e64e0e6dfefaa44bf7614c82fb41b3ab17d6fd72128d4ce7fbf34f",
+    "files": 48,
+    "installed": true,
+    "manifest_sha256": "b714807afa2c85262f2cc1b591bb8cae30f1357dc9321b77feaa03706dd2af55"
+  },
+  "manifest_files": 48,
+  "protocol_sha256": "3ae49d1f126479d000b3195d3f0930e4c5a77a52e42f0f91788503628b402832",
+  "verification": {
+    "files": 48,
+    "manifest_sha256": "b714807afa2c85262f2cc1b591bb8cae30f1357dc9321b77feaa03706dd2af55",
+    "verified": true
+  },
+  "worker": "gh200",
+  "unix": 1790926232.0176551,
+  "authorized_task_code_config_evaluation_only": true,
+  "contains_tensors": false
+}

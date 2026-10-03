@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1-output-retry-v1/code-v1/multi_source_probe.py", line 616, in <module>
+    raise SystemExit(main())
+  File "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1-output-retry-v1/code-v1/multi_source_probe.py", line 599, in main
+    result = execute(protocol, manifest, output)
+  File "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1-output-retry-v1/code-v1/multi_source_probe.py", line 569, in execute
+    raise cleanup_error
+RuntimeError: probe CUDA cleanup was not strict-zero

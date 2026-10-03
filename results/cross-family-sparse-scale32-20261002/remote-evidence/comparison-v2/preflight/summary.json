@@ -1,0 +1,138 @@
+{
+  "behavior": {
+    "dense_generated_tokens": [
+      1151
+    ],
+    "dense_terminated": true,
+    "exact": true,
+    "sparse_generated_tokens": [
+      1151
+    ],
+    "sparse_terminated": true
+  },
+  "bucket": 8192,
+  "case": "dev-202610020-0000-t128-extrapolation-t8192-q0",
+  "diagnostic_stage_ms": {
+    "dense": {
+      "inverse_rope_pool": 185.499323066324,
+      "metadata_and_source_prefill": 296.6353069059551,
+      "source_to_mapper": 0.7389923557639122
+    },
+    "sparse": {
+      "inverse_rope_pool": 30.135011300444603,
+      "metadata_and_source_prefill": 295.5908067524433,
+      "source_to_mapper": 0.7399627938866615
+    }
+  },
+  "gates": {
+    "all_finite": true,
+    "dense_sparse_generated_token_eos_exact": true
+  },
+  "memory": {
+    "dense": {
+      "peak_memory": {
+        "cuda:0": {
+          "allocated_after_bytes": 28001591808,
+          "max_allocated_bytes": 35524207104,
+          "max_reserved_bytes": 36920360960,
+          "reserved_after_bytes": 36920360960
+        },
+        "cuda:1": {
+          "allocated_after_bytes": 58150825984,
+          "max_allocated_bytes": 62222777344,
+          "max_reserved_bytes": 62249762816,
+          "reserved_after_bytes": 62249762816
+        }
+      },
+      "quality": {
+        "correct": true,
+        "finite_logits": true,
+        "generated_tokens": [
+          1151
+        ],
+        "terminated": true,
+        "total_first_logit_ms_descriptive": 789.0280019491911
+      }
+    },
+    "native": {
+      "peak_memory": {
+        "cuda:0": {
+          "allocated_after_bytes": 28001591808,
+          "max_allocated_bytes": 29806791168,
+          "max_reserved_bytes": 30249320448,
+          "reserved_after_bytes": 30249320448
+        },
+        "cuda:1": {
+          "allocated_after_bytes": 58150825984,
+          "max_allocated_bytes": 61622241280,
+          "max_reserved_bytes": 61828235264,
+          "reserved_after_bytes": 61828235264
+        }
+      },
+      "quality": {
+        "correct": true,
+        "finite_logits": true,
+        "generated_tokens": [
+          1151
+        ],
+        "terminated": true,
+        "total_first_logit_ms_descriptive": 1466.7111146263778
+      }
+    },
+    "sparse": {
+      "peak_memory": {
+        "cuda:0": {
+          "allocated_after_bytes": 28001591808,
+          "max_allocated_bytes": 35524207104,
+          "max_reserved_bytes": 36354129920,
+          "reserved_after_bytes": 36354129920
+        },
+        "cuda:1": {
+          "allocated_after_bytes": 58150825984,
+          "max_allocated_bytes": 62222777344,
+          "max_reserved_bytes": 62249762816,
+          "reserved_after_bytes": 62249762816
+        }
+      },
+      "quality": {
+        "correct": true,
+        "finite_logits": true,
+        "generated_tokens": [
+          1151
+        ],
+        "terminated": true,
+        "total_first_logit_ms_descriptive": 484.3101007863879
+      }
+    }
+  },
+  "numerical": {
+    "aligned_features": {
+      "all_finite": true,
+      "element_count": 537329664,
+      "max_abs_diff": 1.9073486328125e-06,
+      "mean_abs_diff": 1.7455962763804505e-11,
+      "tensor_count": 32
+    },
+    "cache": {
+      "all_finite": true,
+      "element_count": 1074659328,
+      "max_abs_diff": 0.25,
+      "mean_abs_diff": 1.1230055437417362e-07,
+      "tensor_count": 128
+    },
+    "first_logits": {
+      "all_finite": true,
+      "element_count": 151936,
+      "max_abs_diff": 0.25,
+      "mean_abs_diff": 0.03279289881923968,
+      "tensor_count": 1
+    },
+    "prediction": {
+      "all_finite": true,
+      "element_count": 1074659328,
+      "max_abs_diff": 0.25,
+      "mean_abs_diff": 1.0601041954575543e-07,
+      "tensor_count": 64
+    }
+  }
+}

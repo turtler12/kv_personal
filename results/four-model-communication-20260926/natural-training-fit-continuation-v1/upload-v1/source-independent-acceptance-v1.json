@@ -1,0 +1,206 @@
+{
+  "bindings": {
+    "ce_kl_cache_measurements": {
+      "bytes": 270433,
+      "path": "retrieved-v1/gh200/run-v1/recipient/evaluation/ce_kl_cache/measurements.jsonl",
+      "sha256": "4e3145eea687fb96b74bd34cfa4606906ed1f3773406537281173b8dedcd3a29"
+    },
+    "ce_kl_cache_updates": {
+      "bytes": 3561369,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/ce_kl_cache/updates.jsonl",
+      "sha256": "b0c15a5ee39ebf7c7fa0201136a26596811a8251ff74f33a23c597fc42982a3b"
+    },
+    "comparison": {
+      "bytes": 20149,
+      "path": "comparison-v1.json",
+      "sha256": "51566c0885f950d22ff0a86150abbc8422d37e4af2bb9803e463e055d37c70bf"
+    },
+    "completion_observations": {
+      "bytes": 8637,
+      "path": "completion-observations-v1.json",
+      "sha256": "d653e8d30f52ede5cef93bcd5667a046d04b16f92cee656c440c7cb2936bfa00"
+    },
+    "endpoints_frozen": {
+      "bytes": 1344,
+      "path": "retrieved-v1/gh200/run-v1/recipient/ENDPOINTS-FROZEN.json",
+      "sha256": "9836d19cd72c3b1cfefb4065998bd3a7bd22b67481e9065c8278c10beea40920"
+    },
+    "exit": {
+      "bytes": 732,
+      "path": "retrieved-v1/gh200/run-v1.exit.json",
+      "sha256": "72fd9ab503b303fff39f67504f9aa57b1f3e937b1ea261369b20cdd0e9c9526a"
+    },
+    "kl_cache_measurements": {
+      "bytes": 270411,
+      "path": "retrieved-v1/gh200/run-v1/recipient/evaluation/kl_cache/measurements.jsonl",
+      "sha256": "8131609a3a8d19dc0081db54cbdf29c3ec0dbc4abbae0589e2520a01071b31cd"
+    },
+    "kl_cache_updates": {
+      "bytes": 3554841,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/kl_cache/updates.jsonl",
+      "sha256": "20c0607de120df7f179235a1c25cbcb430131e855fd4027a5b3fb503fce65f54"
+    },
+    "launch": {
+      "bytes": 578,
+      "path": "retrieved-v1/gh200/run-v1.launch.json",
+      "sha256": "e53294183c03e767bb203641a464524f6239ab1cb58a83a522e54d552f9f296f"
+    },
+    "metadata_archive": {
+      "bytes": 13957120,
+      "path": "retrieved-v1/gh200/metadata.tar",
+      "sha256": "a191539fea0b792eedd171bc180e2abd6479097ee05f6dd920982cc4b54201db"
+    },
+    "protocol": {
+      "bytes": 8949,
+      "path": "protocol-gh200-v1.json",
+      "sha256": "72ef237f74d8bcb7a41f4f24c9e8ba387d1a53e75e14641e08ce6397e5371fce"
+    },
+    "protocol_bound_comparator": {
+      "bytes": 32896,
+      "path": "upload-v1/compare_fit.py",
+      "sha256": "b0bec80813a4a447e772557131fc157c72402062e6d58a9a165cc2e1ed28216d"
+    },
+    "pure_kl_measurements": {
+      "bytes": 270389,
+      "path": "retrieved-v1/gh200/run-v1/recipient/evaluation/pure_kl/measurements.jsonl",
+      "sha256": "b696d2e77d0325bb91a583dc9dc1db907a0849d86d3e6e00b86a464a51470d10"
+    },
+    "pure_kl_updates": {
+      "bytes": 3552823,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/pure_kl/updates.jsonl",
+      "sha256": "5a33d5f420f55ea0d328c03f0a18d59630317f5444645bfbb676fd7559498f4a"
+    },
+    "resource_journal": {
+      "bytes": 1086212,
+      "path": "retrieved-v1/gh200/run-v1/resource-observations.jsonl",
+      "sha256": "10f16b70983f7b1d0c6d48e28d9e1af32c2bad64ef35c8374ca8f0104a949f38"
+    },
+    "result": {
+      "bytes": 493,
+      "path": "retrieved-v1/gh200/run-v1/result.json",
+      "sha256": "5b432a011e25376035e8aac84da1f59bcf50a2864cb88c21875443b6438a74bc"
+    },
+    "retrieval_receipt": {
+      "bytes": 13186,
+      "path": "retrieval-gh200-v1.json",
+      "sha256": "f7861651f9b7372df8311ba79f605ac9331f5e0d8f026a2e0f1ec0461be5155b"
+    },
+    "run": {
+      "bytes": 596,
+      "path": "retrieved-v1/gh200/run-v1/RUN.json",
+      "sha256": "142a704add2a2e5988dca27307d8274e838b0f97e23a79502e132adbb639903c"
+    },
+    "schema_repair_comparator": {
+      "bytes": 33121,
+      "path": "compare_fit.py",
+      "sha256": "15d76e9d8a3b2d114d8c3332d4b1b99d50e8b856592ffd86cb45124476bbf663"
+    },
+    "starting_measurements": {
+      "bytes": 270542,
+      "path": "retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+      "sha256": "eb1a116bdafbe035b5df19c03d442d4692be1cc5880ba84f20fa3b995a50a09e"
+    },
+    "transport_observation": {
+      "bytes": 714,
+      "path": "local-dispatch-transport-observation-v1.json",
+      "sha256": "48359989dfb66a625fb3aa930c39ebf3c31b5a4850ffb2caf046a1d8b6464b24"
+    },
+    "work_complete": {
+      "bytes": 432,
+      "path": "retrieved-v1/gh200/run-v1/WORK-COMPLETE.json",
+      "sha256": "040205363825e732f7ffdd3c40d7390d31255212c68232fd98112993fd5ce2fa"
+    }
+  },
+  "checks": {
+    "arithmetic_replay": "PASS: independent raw-row recomputation exactly matches every per-bucket mapped KL/NLL mean, parity-failure count, fit boolean and three control advantages.",
+    "checkpoint_closure": "PASS: step128/step512 records for all arms match the physical remote byte/SHA-256 observations and the step512 endpoint-freeze inventory. Tensor bytes were not downloaded; closure is remote physical attestation plus metadata crosslinks.",
+    "comparator_failure_preserved": "PASS: the exact protocol-bound comparator b0bec808... remains in upload-v1 and independently reproduces ComparisonError before output because its objective schema omitted weight_sweep.",
+    "execution_inventory": "PASS: 16 source captures, 512 ordered updates for each of three arms, an endpoint-freeze barrier before evaluation, and 16 ordered rows for each of four candidates; remote exit0 without timeout.",
+    "lifecycle": "PASS: PIDs307443/307444 are absent, persistent lock device64769/inode19190451 is free and unlinked=false, protected PID25085 remains, and all five cleanup boundaries are strict-zero.",
+    "measurement_proofs": "PASS: frozen comparator replay validates all 64 rows, native parity, target identities, suffix-only mapped paths, physical pre-adapter source zero, shuffled source, frozen untrained mapper and common native reference.",
+    "model_and_adapter_freeze": "PASS: source and recipient parameter manifests are identical before/after; all evaluation adapter manifests are unchanged; source files are bound after training; source/three arms/recipient cleanup are strict-zero.",
+    "objective_contract": "PASS: every update uses its exact protocol objective with weight_sweep=false, finite CE/KL/MSE/loss/gradient evidence, one optimizer update, frozen source and frozen recipient model.",
+    "schema_repair_scope": "PASS: diff adds only weight_sweep=false to the three expected objective dictionaries, validates the protocol-bound original comparator rather than claiming it is the repair, and records both comparator bindings. Threshold 0.02, aggregation, labels and gates are unchanged.",
+    "tests": "PASS: repaired comparator replay is byte-identical to comparison-v1.json; 6 focused pytest tests pass, Ruff clean and Python compilation clean.",
+    "transport_and_archive": "PASS: retrieval lists exactly 71 safe regular metadata files; every local file matches declared bytes/SHA-256 and the 71-member archive byte-for-byte. The local SSH wrapper failure occurred after remote exit0 and did not rerun or alter the GPU job."
+  },
+  "decision": {
+    "all_candidates_failed_both_buckets": true,
+    "controls_descriptive_only": true,
+    "fit_threshold": 0.02,
+    "metrics": {
+      "approximately-256": {
+        "ce_kl_cache": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.279673358425498,
+          "mean_mapped_nll_delta": -1.3630837947130203,
+          "original_strict_parity_failure_count": 0
+        },
+        "kl_cache": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.033273423789069057,
+          "mean_mapped_nll_delta": -0.10481644421815872,
+          "original_strict_parity_failure_count": 0
+        },
+        "pure_kl": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.030341656878590584,
+          "mean_mapped_nll_delta": -0.08704440295696259,
+          "original_strict_parity_failure_count": 0
+        },
+        "starting_checkpoint": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.6437412295490503,
+          "mean_mapped_nll_delta": 0.17822054028511047,
+          "original_strict_parity_failure_count": 0
+        }
+      },
+      "approximately-512": {
+        "ce_kl_cache": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.2873048894107342,
+          "mean_mapped_nll_delta": -1.3375732526183128,
+          "original_strict_parity_failure_count": 0
+        },
+        "kl_cache": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.03763591079041362,
+          "mean_mapped_nll_delta": 0.028499558568000793,
+          "original_strict_parity_failure_count": 0
+        },
+        "pure_kl": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.035286033526062965,
+          "mean_mapped_nll_delta": 0.0383976511657238,
+          "original_strict_parity_failure_count": 0
+        },
+        "starting_checkpoint": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.7698828727006912,
+          "mean_mapped_nll_delta": 0.5832809880375862,
+          "original_strict_parity_failure_count": 0
+        }
+      }
+    },
+    "overall_interpretation": "FIT_NOT_DEMONSTRATED",
+    "winner_selected": false
+  },
+  "evaluation_complete": true,
+  "execution_validated": true,
+  "limitations": [
+    "This is a 16-case exposed TRAIN fitting diagnostic, not DEV or held-out quality evidence.",
+    "Checkpoint tensor bytes were verified remotely and not downloaded or independently deserialized locally.",
+    "Failure to reach mean native KL <=0.02 does not prove structural impossibility or identify a unique optimization/architecture cause."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "72ef237f74d8bcb7a41f4f24c9e8ba387d1a53e75e14641e08ce6397e5371fce",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "runtime_success": true,
+  "schema": "natural-training-fit-diagnostic-independent-acceptance/v1",
+  "scientific_quality_result": false,
+  "training_complete": true,
+  "verdict": "PASS_EXECUTION_FIT_NOT_DEMONSTRATED"
+}

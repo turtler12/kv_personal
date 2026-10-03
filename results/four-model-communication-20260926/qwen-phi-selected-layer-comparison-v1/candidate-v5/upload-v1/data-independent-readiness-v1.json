@@ -1,0 +1,105 @@
+{
+  "bindings": {
+    "cases": {
+      "bytes": 19387162,
+      "payload_sha256": "88421030c3daee82174efa5c01c6f71ec21e8b897c5c0efe51dec33c8fb4ce45",
+      "sha256": "539b24791ec9ebe407a688b18f7726cc543375cdd4ee8ffd60355585f0f8e00b"
+    },
+    "data_readiness": {
+      "bytes": 3162,
+      "sha256": "c29a92818cb97dcbc91ec22b7860f1642d9b690a514b36b83dbfe1d65c5299f7"
+    },
+    "exclusions": {
+      "bytes": 1129610,
+      "sha256": "a579ab2434394472b719b7ec4a4e36d81caf2a2e0984430749645a1104504219"
+    },
+    "initializer_cohort_description": {
+      "bytes": 1942,
+      "sha256": "f96dd7ef2d8168cec6ccdf23bd922735c4aa2ebd9f00665aee935a2a63587869"
+    },
+    "layer_audit_acceptance": {
+      "bytes": 4676,
+      "sha256": "73de6da638c1712d379b66441353dc440c512991ebb15a9affdbfb4894ebd15c"
+    },
+    "native_domain_reference": {
+      "bytes": 66485,
+      "sha256": "c4b6cdbf3f8d6c17ff5ec182afbdf3b67baf6d52d2478127977560befacc7971"
+    },
+    "plan": {
+      "bytes": 5292,
+      "sha256": "075f4fb878ffa819541b160358a537dc4e3a6ac00e19257d75d5b4215d017887"
+    },
+    "prepare_data": {
+      "bytes": 13219,
+      "sha256": "f7c4f1834c48661b738a1dcbba265baf0f3ee2eebbe81cdaac301a53ba338dbb"
+    },
+    "training_captures": {
+      "bytes": 14040636,
+      "sha256": "69f511e12c7bb3f50fa3f867516bc07eba701873f9df0e598aa19bbcc73604ff"
+    }
+  },
+  "checks": {
+    "all_article_identities_unique": true,
+    "all_flags_false": true,
+    "data_selection_outcome_blind": true,
+    "dev_article_history_disjoint": true,
+    "dev_bucket_counts": {
+      "approximately-256": 32,
+      "approximately-512": 32
+    },
+    "dev_cases": 64,
+    "dev_quartile_counts_per_bucket": {
+      "q1": 8,
+      "q2": 8,
+      "q3": 8,
+      "q4": 8
+    },
+    "exclusion_articles": 12884,
+    "exclusion_inventory_reconstructed_exactly": true,
+    "exposure_files": 600,
+    "historical_initializer_replay": false,
+    "initializer_case_ids_match_first_16_frozen_train_steps": true,
+    "initializer_cases": 16,
+    "initializer_ids_sha256": "71567b0680ab46ade2e2f4df11415d8bbe4ecc69a8b57eda01ac6a7b57657c08",
+    "initializer_prefix_bucket_counts": {
+      "approximately-256": 10,
+      "approximately-512": 6
+    },
+    "initializer_seed": 2026100112,
+    "native_domain": "fp16_load_fp32_execution",
+    "native_domain_manifest_finite": true,
+    "native_domain_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+    "native_domain_manifest_tensor_count": 195,
+    "native_domain_reference_matches_audit_model_before": true,
+    "normalized_depth_map_matches_audit_baseline": true,
+    "primary_monotone_map_matches_accepted_audit": true,
+    "source_capture_prefill_proofs_exact": true,
+    "source_capture_shapes_exact": true,
+    "source_capture_tensors_transferred": false,
+    "source_only_capture_traces_exact": true,
+    "training_capture_bindings": 2048,
+    "training_cases": 2048,
+    "training_order_matches_original": true,
+    "training_performed": false,
+    "wrong_source_derangement_exact": true
+  },
+  "interpretation": {
+    "initializer": "new_study_fit_on_first_16_frozen_train_steps",
+    "layer_audit_role": "prospective_treatment_definition_only",
+    "native_domain_role": "exact_recipient_manifest_reference",
+    "scope": "prospective_data_and_native_domain_readiness",
+    "validation": "fresh_history_disjoint_dev"
+  },
+  "launch_approved": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-phi-selected-layer-comparison-data-independent-readiness/v1",
+  "selection_outcome_blind": true,
+  "selection_seed": 2026100202,
+  "training_performed": false,
+  "training_runtime_seed": 2026100111,
+  "verdict": "APPROVE_PROSPECTIVE_DATA_AND_NATIVE_DOMAIN",
+  "winner_selected": false
+}

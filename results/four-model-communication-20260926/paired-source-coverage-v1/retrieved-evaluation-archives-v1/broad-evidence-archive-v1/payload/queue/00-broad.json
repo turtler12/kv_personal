@@ -1,0 +1,20 @@
+{
+  "arm": "broad",
+  "checkpoint_sha256": "cf1cd7b4a3ebfb0ef3f2399da613c5def0272d68d6ae47e7e9ad73b6d330063b",
+  "completed_unix": 1790745684.553045,
+  "index": 0,
+  "launched_unix": 1790742873.5755894,
+  "physical_rows": 384,
+  "pid": 260068,
+  "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52",
+  "raw_rows_sha256": "ab766e95330ae12f20d9a4d486adf224484ad317ea86f3c0b19656db0e155361",
+  "release": {
+    "bytes": 694,
+    "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluate-broad-v1-release.json",
+    "sha256": "f651041ff78adc5426620a6bdf19bf327d9047343dca34c88908267400c266c6"
+  },
+  "result_sha256": "04c20c34e5fde2c3317b2965155dc20dfad422f75d267a464a0906cdf27b983b",
+  "runtime_validations": 384,
+  "score_sha256": "3930739a6522988101d4b837ae65702374a600482cb34fe1e6a7e3d128cd8164",
+  "strict_zero_cleanup": true
+}

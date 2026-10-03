@@ -1,0 +1,18 @@
+{
+  "dev_evaluation_observed": false,
+  "endpoints": {
+    "pure_kl": {
+      "bytes": 392225081,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-generalization-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/endpoint-02048.pt",
+      "sha256": "9a8dc4a79d72de9455c1d8a5e59d64c1e7a29d47674a05bbc860a0388a796612"
+    }
+  },
+  "quality_certified": false,
+  "starting_checkpoint": {
+    "bytes": 392225017,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+    "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+  },
+  "starting_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+  "unix": 1790856736.4035826
+}

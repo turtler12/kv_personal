@@ -1,0 +1,41 @@
+{
+  "schema": "independent-lossless-codec-review/v1",
+  "verdict": "REQUEST_CHANGES",
+  "reviewer": "/root/local_probe_review",
+  "recorded_by": "/root from independent reviewer messages",
+  "reviewed_source_sha256": "e59ceed2a0305de2027405507f1758e793171d71079f097b0ac5253f9e1668f9",
+  "reviewed_test_sha256": "6d431521f46afbbcfa62fa77a55c08f520912c0d00c547cda627546812b1ce43",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "location": "capture_codec.py:155-160",
+      "issue": "Decompress.flush(length) does not cap returned output; violates bounded output contract.",
+      "reported_reproduction": "zlib level1 b'x'*2,000,000 truncated by10 bytes; chunk1 returned258 flush bytes; chunk2=>258,chunk31=>255,chunk127=>221.",
+      "repair": "Drain exclusively through max_length-bounded decompress calls and require EOF; regression observes every returned/write piece."
+    },
+    {
+      "severity": "HIGH",
+      "location": "capture_codec.py:90-98",
+      "issue": "Post-link temporary.unlink failure raises while destination and partial remain.",
+      "reported_reproduction": "Injected post-link unlink error left destination_exists=True and operation partial present.",
+      "repair": "Explicit safe commit/rollback semantics, protect unrelated inode replacements, test post-link cleanup failure."
+    },
+    {
+      "severity": "MEDIUM",
+      "location": "capture_codec.py:71-75",
+      "issue": "mkstemp descriptor leaks on compressobj/fdopen failure before ownership transfer.",
+      "reported_reproduction": "Injected compressobj exception; os.fstat(fd) still succeeded.",
+      "repair": "Track descriptor ownership and close in finally; test both failures."
+    }
+  ],
+  "baseline_validation": {
+    "tests_passed": 18,
+    "ruff": "passed",
+    "pyright_errors": 0,
+    "misses_reported_failure_paths": true
+  },
+  "scope": "CPU helper readiness only; no integration/model/GPU/corpus capacity/quality certification",
+  "approval": false,
+  "quality_certified": false,
+  "contract_sha256": "cc7ebe4f522ea87cf38a6c169ddcae107095895e496979a2f87101ef8b40ace0"
+}

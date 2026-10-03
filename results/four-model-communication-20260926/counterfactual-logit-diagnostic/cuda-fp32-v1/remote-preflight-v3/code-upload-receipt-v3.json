@@ -1,0 +1,51 @@
+{
+  "archive_sha256": "d395f7ebb24b17ed2b6ce5531118331e9912527db3354bd76227dabb95f2fd0b",
+  "files": [
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v3/cuda_device.py",
+      "bytes": 33945,
+      "sha256": "b339f85ce0caaeb152a91433077b87f6df4da0af98e2dc9b9af64184c0751c48"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v3/cuda_driver.py",
+      "bytes": 19183,
+      "sha256": "5f5ce8e3dcf3a86b4d8e2918a4ef64014866fb10248b95b73589c0a15f13c8e7"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v3/cuda_plan.py",
+      "bytes": 19626,
+      "sha256": "3e3bd2a59789b6517981a90fa15fbbafc7a0c90bad1e4af8641319aa78859d37"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v3/cuda_stages.py",
+      "bytes": 6638,
+      "sha256": "59063d07120748e106d05b2fd7d7331c4867ceabdfda240703539333fd32ab48"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v3/test_cuda_device.py",
+      "bytes": 15897,
+      "sha256": "6866dcca15cdd393251b3f49c3b9d0311d1dabb89a1f321f69772194e2d383d2"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v3/test_cuda_driver.py",
+      "bytes": 14813,
+      "sha256": "d097f4e09a9363b270e07ebf7022c4ad5b454047bad66168cc1675a30eaf57f7"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v3/test_cuda_plan.py",
+      "bytes": 9534,
+      "sha256": "11814a8e39eaaf67b25a166f2819a47114f75baa92880ad091a225760510d60d"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v3/test_cuda_stages.py",
+      "bytes": 5783,
+      "sha256": "34f3636e5e63603941b40df72b975233abf70bde96faf924a9320be7f66f8d90"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v3/test_cuda_transformer.py",
+      "bytes": 11774,
+      "sha256": "495f43347f928908111e71ffb8f1c44200dd765c802c7d524fb19b373e65b6e5"
+    }
+  ],
+  "gpu_launched": false
+}

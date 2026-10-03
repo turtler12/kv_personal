@@ -1,0 +1,97 @@
+{
+  "files": [
+    {
+      "bytes": 7920,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/capture_driver.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/capture_driver.py",
+      "sha256": "92b2fbfdaa1b500a77f8c0d903c1306ed676c62d474b6e25815a4cb2878ae696"
+    },
+    {
+      "bytes": 18414,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/pair_prepare.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/pair_prepare.py",
+      "sha256": "837c9a655dfd9e65b21550c365861953400c67f86748e8431f07433f2d3026df"
+    },
+    {
+      "bytes": 13488,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/pair_capture.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/pair_capture.py",
+      "sha256": "8b0c7c36a7cb22176955c875794ce90cd952fa403fa4441669a339f24de0cc3d"
+    },
+    {
+      "bytes": 3971,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/launch.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/launch.py",
+      "sha256": "8ec130d4ddbb6910afe058f68705bbd04f6b542f975da33ccec3802e1d69ebff"
+    },
+    {
+      "bytes": 33945,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/cuda_device.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/cuda_device/cuda_device.py",
+      "sha256": "b339f85ce0caaeb152a91433077b87f6df4da0af98e2dc9b9af64184c0751c48"
+    },
+    {
+      "bytes": 29779,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_cache.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/frozen_artifact_store/runtime_cache.py",
+      "sha256": "f5f4c37ce08ee5cd5e022e8dbc4493052a440b61335978f0e13a78fff96cbe93"
+    },
+    {
+      "bytes": 27776,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_stages.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/frozen_source_stage/runtime_stages.py",
+      "sha256": "c41e8c77697f8d3ce11832097bcd7a58d5fd257e1f84cd09bba5f623359d62fe"
+    },
+    {
+      "bytes": 153953,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/cuda-training-pilot-v1/training-pair-geometry-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/geometry_audit/training-pair-geometry-v1.json",
+      "sha256": "bac7e09f28982c7462e92111143031fe2e7dc72e9be7ecbb3fa7a07c5c557350"
+    },
+    {
+      "bytes": 6136,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/cuda-training-pilot-v1/next-scientific-experiment-proposal-v3.md",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/proposal/next-scientific-experiment-proposal-v3.md",
+      "sha256": "06617cf6722994afca6706abdf78be6b606dbd49833114509f7b18325e85c811"
+    },
+    {
+      "bytes": 34984,
+      "local": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/mesh_rendering.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/renderer/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    {
+      "bytes": 76514,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_campaign.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/source_campaign/execution-mesh_campaign.py",
+      "sha256": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af"
+    },
+    {
+      "bytes": 17688,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenizer_prepare.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/tokenizer_prepare/tokenizer_prepare.py",
+      "sha256": "4d77093a389d3a66cbc103d74d8f6f8dfde082baf25501915ce9ad5bd462b10b"
+    },
+    {
+      "bytes": 188530,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/prepared-pairs-v3.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/prepared-pairs-v3.json",
+      "sha256": "227203a8ade2e533e0ae2a1c2043cf94d77b94265824c6ce442966079f3e50eb"
+    },
+    {
+      "bytes": 4403,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/PLAN.md",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/inputs-v1/PLAN.md",
+      "sha256": "70fe579028bfe925fc0ecbf4a2ed627319fd8aac983420e339dea91d743ca396"
+    },
+    {
+      "bytes": 5318,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/capture-protocol-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/plan-v1/protocol.json",
+      "sha256": "101039a777ca5a89fdac8fd950d180a8a240e90d9bbcc5cb51f315adb52c11b6"
+    }
+  ],
+  "host": "ubuntu@192.222.58.253",
+  "private_derived_tensors": false,
+  "schema": "paired-capture-code-upload/v1"
+}

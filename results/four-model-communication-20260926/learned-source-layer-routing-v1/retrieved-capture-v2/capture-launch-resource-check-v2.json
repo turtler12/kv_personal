@@ -1,0 +1,36 @@
+{
+  "unix": 1790752103.502389,
+  "gpu": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 71495",
+  "compute_apps": "25085, 25260",
+  "task_processes": [],
+  "disk_free_bytes": 4020189544448,
+  "lock_device": 64769,
+  "lock_inode": 19190451,
+  "lock_free": true,
+  "prior_source_and_monitor_absent": true,
+  "prior_memory": [
+    {
+      "allocated_after_cublas_clear": 0,
+      "allocated_before_cublas_clear": 0,
+      "event": "final_cleanup",
+      "reserved_after_cleanup": 0,
+      "stage": "source",
+      "strict_zero_required": true,
+      "time": 1790751766.337028
+    },
+    {
+      "allocated": 0,
+      "allocated_after_cublas_clear": 0,
+      "device": "cuda:0",
+      "event": "final_cleanup_observed",
+      "free_bytes": 74388078592,
+      "own_process_bytes": 574619648,
+      "peak_allocated": 0,
+      "peak_reserved": 0,
+      "reserved": 0,
+      "reserved_after_cleanup": 0,
+      "stage": "source",
+      "time": 1790751766.360403
+    }
+  ]
+}

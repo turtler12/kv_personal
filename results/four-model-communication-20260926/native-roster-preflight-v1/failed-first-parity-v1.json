@@ -1,0 +1,19 @@
+{
+  "schema": "native-roster-failure/v1",
+  "reason": "Strict snapshot path check rejects normal Hugging Face repository blob symlinks",
+  "model_loaded": false,
+  "directions_measured": 0,
+  "cohort_exposed_to_outcomes": false,
+  "quality_certified": false,
+  "returncodes": {
+    "gh200": 1,
+    "h100": 1
+  },
+  "preserved_outputs": [
+    "failed-parity-gh200-v1",
+    "failed-parity-h100-v1"
+  ],
+  "repair": "Allow only snapshot-contained paths or same pinned HF repository blobs, retaining inventory and full file SHA/size checks",
+  "new_output_parent": "attempt-v2",
+  "models_data_gates_unchanged": true
+}

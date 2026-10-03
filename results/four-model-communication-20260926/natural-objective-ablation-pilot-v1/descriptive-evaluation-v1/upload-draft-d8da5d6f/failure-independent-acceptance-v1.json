@@ -1,0 +1,145 @@
+{
+  "bindings": {
+    "endpoints_frozen": {
+      "bytes": 1093,
+      "path": "retrieved-v1/gh200/run-v1/recipient/ENDPOINTS-FROZEN.json",
+      "sha256": "903cf5a638e18c0e13d5f4eb6faf49247ac88cded2d399c950a073aa1a13b198"
+    },
+    "exit": {
+      "bytes": 761,
+      "path": "retrieved-v1/gh200/run-v1.exit.json",
+      "sha256": "b47b3789f55ef935f22096ef9eb6f00343bd4eb2cf7aea9c46436261862a6466"
+    },
+    "failed": {
+      "bytes": 1528,
+      "path": "retrieved-v1/gh200/run-v1/FAILED.json",
+      "sha256": "603690cc733b30c85e98aa90bb33936d0fba5a563ad4b32566d00e9c99b8c277"
+    },
+    "failure_completion_observations": {
+      "bytes": 3648,
+      "path": "failure-completion-observations-v1.json",
+      "sha256": "4c11ef4fd093c0639cd4c0f5c78580a6de6ce4b518033f944610691eb76177dc"
+    },
+    "kl_cache_summary": {
+      "bytes": 1229,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/kl_cache_ablation/training-summary.json",
+      "sha256": "00e5b0bc3c77135f135a7e7b4fb53503ace2ab458c57e5d16134282bcbbdefba"
+    },
+    "kl_cache_updates": {
+      "bytes": 3569318,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/kl_cache_ablation/updates.jsonl",
+      "sha256": "c4ad94045e82c76ecaa2fa598f838a4c75e478b50130a082d5416ae5848f8926"
+    },
+    "launch": {
+      "bytes": 573,
+      "path": "retrieved-v1/gh200/run-v1.launch.json",
+      "sha256": "b6903883a521d02fa6ef801d553953b25a88ab84192008f27860367703b2888c"
+    },
+    "metadata_archive": {
+      "bytes": 13066240,
+      "path": "retrieved-v1/gh200/metadata.tar",
+      "sha256": "41f14f733d895439d6d734fe7f7d1eb3463a0a1b3939d9e3085b7ca0779ba780"
+    },
+    "protocol": {
+      "bytes": 8585,
+      "path": "protocol-gh200-v1.json",
+      "sha256": "42825802ad9bf54b7319ec4c20f4f7f478a624997f15ecabbf2201e669760a48"
+    },
+    "recipient_stage_error": {
+      "bytes": 1253,
+      "path": "retrieved-v1/gh200/run-v1/recipient/stage-error.json",
+      "sha256": "cc3c174aa5346bac8bc47b2b9a2cd8798b914d2a43b59bcfec8184e386b3dfe7"
+    },
+    "retrieval_receipt": {
+      "bytes": 7677,
+      "path": "retrieval-gh200-v1.json",
+      "sha256": "8abb943371f11e1ec41aeedb98a4cba8f37cf9bce7c028756829ecee3c8162dd"
+    },
+    "starting_checkpoint_partial_measurements": {
+      "bytes": 408487,
+      "path": "retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+      "sha256": "a4cc1add6b3dba608b97b60b936df0d4ee19d90df1689346fffcbc12b87f0b4c"
+    },
+    "unchanged_summary": {
+      "bytes": 1231,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/unchanged_objective/training-summary.json",
+      "sha256": "ddd2cd698179271b897369cbfa2a9450ee527e77794ef66b07a8ca0386323e50"
+    },
+    "unchanged_updates": {
+      "bytes": 3572223,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/unchanged_objective/updates.jsonl",
+      "sha256": "c04744da22a06e40907eff44189169821cbacb4bc695a991246a3846538141b2"
+    }
+  },
+  "checks": {
+    "all_retrieved_bytes_and_sha256_match_receipt": true,
+    "evaluation": {
+      "complete": false,
+      "kl_cache_ablation_rows": 0,
+      "scientific_comparison_performed": false,
+      "starting_checkpoint_partial_rows": 24,
+      "trained_endpoint_evaluation_started": false,
+      "unchanged_objective_rows": 0
+    },
+    "failed_case_id": "wikitext-train-ca15696364a5ca41a975a63b",
+    "failed_parity": {
+      "exact_argmax": false,
+      "kl": 1.0416599138807214e-08,
+      "maximum_abs_logit_delta": 0.000141143798828125,
+      "maximum_abs_nll_delta": 4.76837158203125e-07,
+      "passed": false
+    },
+    "failure_authoritative": true,
+    "failure_type": "native cached parity failed",
+    "lifecycle": {
+      "done_absent": true,
+      "driver_running_after_exit": false,
+      "owned_driver_and_monitor_absent": true,
+      "persistent_lock_device": 64769,
+      "persistent_lock_free_same_inode": true,
+      "persistent_lock_inode": 19190451,
+      "protected_service_pid": 25085,
+      "result_absent": true,
+      "returncode": 1,
+      "strict_zero_cleanup_source_recipient_and_both_training_arms": true,
+      "work_complete_absent": true
+    },
+    "metadata_archive_exactly_matches_receipt_inventory": true,
+    "retrieved_metadata_files": 41,
+    "training": {
+      "base_model_manifests_unchanged_both_arms": true,
+      "endpoint_barrier_dev_outcomes_observed_at_freeze": false,
+      "endpoint_checkpoints_frozen_before_evaluation": true,
+      "exact_shared_schedule": true,
+      "finite_loss_and_gradient_rows": 1024,
+      "kl_cache_ablation": {
+        "checkpoint_sha256": "db9b3839ea1d494dee23c7ca31bd08041f86cb058fdb275141543d579b55c524",
+        "endpoint_manifest_sha256": "dae0e1461910918626e0895051d8db06de75b6e73aef6480b361836d49f7e79d",
+        "unique_cases": 512,
+        "updates": 512
+      },
+      "optimizer_deallocated_both_arms": true,
+      "source_only_and_recipient_frozen_rows": 1024,
+      "unchanged_objective": {
+        "checkpoint_sha256": "5843ccaf3dc9dec77960d483b014619070c8e37524a59e961e18a195862b7f84",
+        "endpoint_manifest_sha256": "064d507f6d78490a86762cb93aa8410f5532476735839f07eaa8fd8a878438d3",
+        "unique_cases": 512,
+        "updates": 512
+      }
+    }
+  },
+  "execution_validated_scope": "Both 512-update TRAIN arms and frozen endpoint metadata only; evaluation failed during partial starting-checkpoint control.",
+  "limitations": [
+    "The run is a preserved runtime failure and cannot support the planned three-candidate scientific comparison.",
+    "Twenty-four starting-checkpoint DEV measurement rows exist and are now exposed; no trained-endpoint DEV rows exist.",
+    "The two trained endpoint checkpoint hashes are remotely attested in metadata but checkpoint tensors were not included in this metadata-only audit.",
+    "Any retry must be justified solely by the predeclared native parity mechanism repair and must not tune against the partial DEV outcomes."
+  ],
+  "observed_at_utc": "2026-10-01T04:03:38.367930+00:00",
+  "promotion_allowed": false,
+  "protocol_sha256": "42825802ad9bf54b7319ec4c20f4f7f478a624997f15ecabbf2201e669760a48",
+  "quality_certified": false,
+  "runtime_success": false,
+  "schema": "natural-objective-ablation-failure-independent-acceptance/v1",
+  "verdict": "PASS_TRAINING_ARTIFACTS_WITH_EVALUATION_RUNTIME_FAILURE"
+}

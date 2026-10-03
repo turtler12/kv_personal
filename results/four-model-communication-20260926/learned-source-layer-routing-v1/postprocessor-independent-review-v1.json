@@ -1,0 +1,69 @@
+{
+  "bindings": {
+    "comparator": {
+      "bytes": 31065,
+      "path": "compare_routing.py",
+      "sha256": "e3ab0f5d23dc86a67323e8d25d5d6f86f96e87bd29b5613b2492129641398e23"
+    },
+    "decision_contract": {
+      "bytes": 2327,
+      "path": "decision-contract-v1.json",
+      "sha256": "9e6b288b864c46c8e5a78636d1c292ef03bbe1921decbdb87d20ade1cd009a11"
+    },
+    "prepared": {
+      "bytes": 969727,
+      "path": "prepared-v4.json",
+      "sha256": "2e10d346de1c2278625548dc0b03b18853ed94b07643bb06abc0568ef3c098b6"
+    },
+    "protocol": {
+      "bytes": 8011,
+      "path": "training-protocol-v2.json",
+      "sha256": "e03da982d97f4c39b9dd92814971fe68474b8bfe1729c1304f790d022c6d50f3"
+    },
+    "publisher": {
+      "bytes": 31033,
+      "path": "run_comparison.py",
+      "sha256": "f71b14c3adbf877bdb9f9078a532efb21ced4f14df14986d69f8a5c1974d571a"
+    },
+    "tests": {
+      "bytes": 15223,
+      "path": "test_run_comparison.py",
+      "sha256": "57d064e0ee83213b1ae5b107fb2e309a9a4088028e8a8c4cd43f23e72d37ce5b"
+    }
+  },
+  "checks": {
+    "capture_verification_crosslinked": true,
+    "endpoint_source_target_parent_and_state_bindings_crosslinked": true,
+    "exact_frozen_comparator_sha_and_bytes_required": true,
+    "exact_protocol_sha_and_bytes_required": true,
+    "exclusive_output_publication": true,
+    "failed_marker_coexistence_rejected": true,
+    "frozen_comparator_owns_scientific_classification": true,
+    "initial_cuda_cache_and_nll_replay_crosslinked": true,
+    "mapped_forward_journal_exact_order_and_count": 2192,
+    "mapped_input_and_cache_geometry_crosslinked_to_prepared": true,
+    "mapped_input_digest_matches_runtime_batched_encoding": true,
+    "physical_sourcezero_rows": 384,
+    "pyright_errors": 0,
+    "ruff_clean": true,
+    "runtime_plan_protocol_checkpoint_contract_and_canonical_hash_crosslinked": true,
+    "strict_cleanup_and_host_release_crosslinked": true,
+    "targeted_tests_passed": 12
+  },
+  "limitations": [
+    "The publisher is approved against the frozen v2 protocol schema before a v2 GPU result exists; final publication still requires complete real lifecycle and evidence artifacts.",
+    "Remote process absence and cleanup are consumed from exact bound host-scoped release evidence rather than reprobed by the local publisher.",
+    "This review does not independently accept a future execution or its scientific classification."
+  ],
+  "schema": "learned-source-layer-routing-postprocessor-independent-review/v1",
+  "scope": {
+    "cpu_postprocessing_readiness": true,
+    "dev_evaluation_allowed": false,
+    "execution_acceptance_pending": true,
+    "gpu_execution_authorized": false,
+    "heldout_evaluation_allowed": false,
+    "promotion_allowed": false,
+    "quality_certified": false
+  },
+  "verdict": "APPROVE_CPU_POSTPROCESSOR_READINESS"
+}

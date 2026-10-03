@@ -1,0 +1,14 @@
+{
+  "action": "launch",
+  "entrypoint_sha256": "5182ee7e97739ea7b2a6420713879fe932d2d52c08a991b30cb0633444c5140b",
+  "full_payload_preimport_verified": true,
+  "host": "ubuntu@192.222.58.253",
+  "installation": null,
+  "no_tensors_uploaded": true,
+  "protocol_sha256": "60a39c887ac70c86ad6b7bd15333ee9dedb8ad301b9a7f7e868b7f0d0adbfc7c",
+  "response": {
+    "monitor_pid": 297129,
+    "output": "/home/ubuntu/model-mesh-20260926/natural-objective-gradient-audit-v1/attempt-v1/gh200/run-v1"
+  },
+  "unix": 1790820365.5918982
+}

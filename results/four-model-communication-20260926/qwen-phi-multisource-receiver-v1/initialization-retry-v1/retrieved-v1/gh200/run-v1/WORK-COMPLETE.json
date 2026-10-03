@@ -1,0 +1,11 @@
+{
+  "pid": 454141,
+  "promotion_allowed": false,
+  "protocol_sha256": "98df90e88c43feb41322560bba31739d753fbf202ea21e28da9fbb1eace83d98",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result_sha256": "077a1baa8fdf71797a39ce6fe326f18162270a9162c92988153d94807316907e",
+  "route_qualified": false,
+  "unix": 1790922853.748025,
+  "winner_selected": false
+}

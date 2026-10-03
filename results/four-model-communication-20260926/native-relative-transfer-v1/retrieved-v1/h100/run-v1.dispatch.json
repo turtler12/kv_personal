@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/transfer_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/protocol-h100-v1.json",
+    "--protocol-sha256",
+    "d6a571aa41eaf8763d167431e11cfc38dcb06e0c97e22714cb16034be99cf87a"
+  ],
+  "protocol_sha256": "d6a571aa41eaf8763d167431e11cfc38dcb06e0c97e22714cb16034be99cf87a",
+  "quality_certified": false,
+  "unix": 1790811232.6896088
+}

@@ -1,0 +1,21 @@
+{
+  "all_queue_processes_absent": true,
+  "arm": "control",
+  "checkpoint_sha256": "c55fa3a11fda5e71943f5a1f1958bf192ea98d460ae76ff11b955cd5f3a38ddf",
+  "gpu_lane_released": true,
+  "monitor_pid": 256705,
+  "observed_unix": 1790740516.9121354,
+  "owned_processes_absent": true,
+  "persistent_lock": {
+    "available": true,
+    "device": 64769,
+    "inode": 19190451
+  },
+  "pid": 256706,
+  "protected_service_preserved": true,
+  "protocol_sha256": "194738c30465b6531d072d4d310aaae10195b29cea9976629263e8ef702d54ff",
+  "quality_certified": false,
+  "result_sha256": "527ec525929c8d07ba0a5c0046f00851c5b9cfc31bf2b1cae96a210b86af157a",
+  "schema": "paired-source-evaluation-arm-release/v1",
+  "strict_zero_cleanup": true
+}

@@ -1,0 +1,18 @@
+{
+  "adapter_parameter_gradient_two_moment_gpu_bytes": 3118530560,
+  "checkpoint_state_bytes": 785531200,
+  "conservative_includes_optional_optimizer_checkpoint_bytes": 1559269376,
+  "estimate_not_measured_memory_admission": true,
+  "gpu_active": false,
+  "logit_vocab_bound": 65536,
+  "native_fit_logit_upper_bound_bytes": 134217728,
+  "native_initializer_target_capture_bytes": 2528051200,
+  "new_tensor_budget_bytes": 32212254720,
+  "quality_certified": false,
+  "schema": "olmo-granite-adapter-fit-storage-admission-plan/v1",
+  "selection_sha256": "b1f0ad5f4fa7c76da26bf05522f7173dfb07b1a126dab1028fc761445780337d",
+  "separate_disk_reserve_bytes": 32212254720,
+  "serialized_tensor_bytes_upper_estimate": 16270790484,
+  "source_capture_bytes": 8213495808,
+  "three_checkpoint_bytes": 2356593600
+}

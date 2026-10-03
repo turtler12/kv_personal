@@ -1,0 +1,175 @@
+{
+  "base": {
+    "driver": {
+      "bytes": 19183,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v4/cuda_driver.py",
+      "sha256": "5f5ce8e3dcf3a86b4d8e2918a4ef64014866fb10248b95b73589c0a15f13c8e7"
+    },
+    "plan": {
+      "bytes": 47562,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/plan.json",
+      "sha256": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda"
+    },
+    "review": {
+      "bytes": 4907,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/launch-review.json",
+      "sha256": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d"
+    }
+  },
+  "code": {
+    "base_capture_driver": {
+      "bytes": 11393,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/capture_driver.py",
+      "sha256": "ae7aab5a6a193a14417634159189cf7fa05181f6bf155431cc849b760b32e024"
+    },
+    "coverage_stage": {
+      "bytes": 34671,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/pair_training_stage.py",
+      "sha256": "49bd71b877161c0851f85b10c9c3923d5711671b3766abcba43f64f15b5f6eef"
+    },
+    "launch": {
+      "bytes": 3970,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/launch_study.py",
+      "sha256": "a6e4bfcde2fda8684c4177ad794ee1f9eebc536a9c7e0dc66469f3512177f5b8"
+    },
+    "pair_capture": {
+      "bytes": 14490,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/pair_capture.py",
+      "sha256": "45ee1e24d56f7b91250d33f5bb4382dcbfcb939fabe2041918d6f1b7723d3238"
+    },
+    "pair_train": {
+      "bytes": 13350,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/pair_train.py",
+      "sha256": "8c18db45bed0494e2212b3cf29a91a170a2988efd9c779f0ff6170a537797287"
+    },
+    "pilot_runtime": {
+      "bytes": 39978,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/pilot_runtime_v2.py",
+      "sha256": "e50481ddd0702995a0bf83d17c7152ba2c8d89ddd443e1f097a2112c7ac3761d"
+    },
+    "routing": {
+      "bytes": 6762,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing.py",
+      "sha256": "43947305020c61e65d50a2d1d435d37732c88a93283f12c21c458df5f235f909"
+    },
+    "routing_adapter": {
+      "bytes": 4973,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing_adapter.py",
+      "sha256": "21224a284732addddf74f3a6b7b56b312fed411270608416c4a851f82681b356"
+    },
+    "routing_capture": {
+      "bytes": 11120,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v1/routing_capture.py",
+      "sha256": "785979c00e301ec8cfc56fe9754a40843b1823aaad69c4631b3ffaaca9d8292a"
+    },
+    "routing_diagnostic": {
+      "bytes": 10588,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing_diagnostic.py",
+      "sha256": "3055420518957a4359fd3c64e6fec1160cba3e95c769b9e003cb41fe037419d7"
+    },
+    "routing_execution": {
+      "bytes": 29108,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing_execution.py",
+      "sha256": "613d23f32368252cee84ac9ade1a5fd77d45bcc6265d6981167d61e126fc8e81"
+    },
+    "routing_recipient": {
+      "bytes": 14169,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing_recipient.py",
+      "sha256": "0f08e873d05b448a53fcf2a369f3804d31b65c7f39cc637026c34f34f123a863"
+    },
+    "routing_stage": {
+      "bytes": 24082,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing_stage.py",
+      "sha256": "22c2c94fd130b26bb02bef21453862f5846ca6b76149b0a2e4503d8d0ba43b05"
+    },
+    "routing_train": {
+      "bytes": 11307,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing_train.py",
+      "sha256": "0ee5ece609a35a7a129f3a702746ca84e5a82bc3c3a1a9d30844b456123fafd7"
+    },
+    "runtime_stages": {
+      "bytes": 27776,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/inputs/counterfactual-logit-diagnostic/runtime_stages.py",
+      "sha256": "c41e8c77697f8d3ce11832097bcd7a58d5fd257e1f84cd09bba5f623359d62fe"
+    },
+    "study_driver": {
+      "bytes": 21213,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing_driver.py",
+      "sha256": "2c44a93a9e57d120b3b0303179af8ac9333005d603ef6e40172874c5a751e5af"
+    }
+  },
+  "expected_recipient_forwards": 2832,
+  "inputs": {
+    "capture_done": {
+      "bytes": 256,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-v2/DONE.json",
+      "sha256": "3a47872a37bf343211d1c603754200d66a2de0e360c18fb38663ea34992a2cc3"
+    },
+    "capture_exit": {
+      "bytes": 304,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-v2.exit.json",
+      "sha256": "8b170b2ed2903550c451567038eed21fbde9cb91bc78136b6862579cf1436726"
+    },
+    "capture_manifest": {
+      "bytes": 20645454,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-v2/source/capture-manifest.json",
+      "sha256": "b57b8015a8959cec37dd7cea3368a7959879172d7974673440c863ca2909ce98"
+    },
+    "capture_protocol": {
+      "bytes": 4200,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-plan-v2/protocol.json",
+      "sha256": "bface144e8f5c94aeef5e9fae61685fb0a04d3f30f9c2fd909a6a8dd2d36a855"
+    },
+    "capture_release": {
+      "bytes": 604,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-release-v2.json",
+      "sha256": "93127b2a8ff71c02b137e1dffb8b1f8f75b7ea9f96b7617be21ff5f9081973fa"
+    },
+    "capture_result": {
+      "bytes": 1587,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-v2/result.json",
+      "sha256": "673f94bfa9e885c29c99c32d939dc5c2c248d73a3904e8f19d484ba04e05d7b9"
+    },
+    "decision_contract": {
+      "bytes": 2327,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-inputs-v3/decision-contract-v1.json",
+      "sha256": "9e6b288b864c46c8e5a78636d1c292ef03bbe1921decbdb87d20ade1cd009a11"
+    },
+    "parent_checkpoint": {
+      "bytes": 392226317,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/train-broad-v1/endpoint.pt",
+      "sha256": "cf1cd7b4a3ebfb0ef3f2399da613c5def0272d68d6ae47e7e9ad73b6d330063b"
+    },
+    "prepared": {
+      "bytes": 969727,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-inputs-v1/prepared-v4.json",
+      "sha256": "2e10d346de1c2278625548dc0b03b18853ed94b07643bb06abc0568ef3c098b6"
+    },
+    "study_plan": {
+      "bytes": 11800,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-inputs-v3/PLAN.md",
+      "sha256": "8983b993f0693c8f301c87653f0b28bbda229b7b5e8811dac21ab2d1a260f9e7"
+    }
+  },
+  "output": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "resource_limits": {
+    "allocator_limit_bytes": 55834574848,
+    "disk_free_reserve_bytes": 32212254720,
+    "minimum_free_bytes": 68719476736,
+    "observed_process_ceiling_bytes": 64424509440
+  },
+  "schema": "learned-source-layer-routing-training-protocol/v1",
+  "seed": 2026093001,
+  "storage": {
+    "atomic_checkpoint_allowance_bytes": 411041792,
+    "captures_already_on_disk": true,
+    "endpoint_allowance_bytes_each": 411041792,
+    "endpoint_count": 2,
+    "metadata_and_journal_allowance_bytes": 536870912,
+    "teacher_reference_allowance_bytes": 268435456
+  },
+  "timeout_seconds": 3600,
+  "training_allowed": true
+}

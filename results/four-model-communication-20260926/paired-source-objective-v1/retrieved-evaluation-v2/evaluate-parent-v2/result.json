@@ -1,0 +1,444 @@
+{
+  "adapter_frozen": {
+    "after_state_manifest": {
+      "manifest_sha256": "f43fda6cced4fa622d306e46cee306f90ac2bd9750a9b20d158c6a5a77ae394b",
+      "tensor_count": 13,
+      "tensors": [
+        {
+          "canonical_fp32_sha256": "4623f727b2bf2241e02e9e6e96c32660d8f0c3c83c60fe04cf800bffa39a2bb0",
+          "count": 196608,
+          "name": "bias",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "43890fdf0ad23fea241dc923ed556da38b1f04fca8ae78c1dd34b866b2ae5daa",
+          "count": 50331648,
+          "name": "decoder",
+          "shape": [
+            32,
+            256,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "bf9c5ee022685349bf6850fff59b06fbfaa7c98270e2eb39a9152c7e63a43ce8",
+          "count": 33554432,
+          "name": "encoder",
+          "shape": [
+            32,
+            4096,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "e70b2a0b87feb41450e71acd650e8fb58209c2ff77696b6edd231f2b1386dbba",
+          "count": 8192,
+          "name": "film_scale_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "6260bb228490f194169d3f076aa88ead51863c439796eac3078531f5eebf0e0d",
+          "count": 65536,
+          "name": "film_scale_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "c0e6d6bf028ed78d723fa22044bbe52a36c6679a6dadcea15a3d4a015c431b61",
+          "count": 8192,
+          "name": "film_shift_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "a229ef367b091a71d6e79851ddefff29e75d6d863a36100e5450701f2b2a9cb6",
+          "count": 65536,
+          "name": "film_shift_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "97eb6dcecedb08931a5f0d23ac0947a4d0a5bedb3ba941378423288d6fb1df9d",
+          "count": 524288,
+          "name": "residual_down",
+          "shape": [
+            32,
+            256,
+            64
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "0cd9a762bd1ec3fb4f018ce1e4219b220e3579d99234434be026345e6ec592e4",
+          "count": 12582912,
+          "name": "residual_up",
+          "shape": [
+            32,
+            64,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "5b545fb408b7f0f426f2bfcac644fcbce8d8105bbddb9079602ff5862665f795",
+          "count": 131072,
+          "name": "x_mean",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "80a060c92b8d3a70267b83a0dbfeaf3a814c92ec2984d790dfb9f1278d2edae0",
+          "count": 131072,
+          "name": "x_scale",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "c448b8df1424f474bc7c00577ba16cc9fe7bd7f693bcbe30421584cc60f744fc",
+          "count": 196608,
+          "name": "y_mean",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "d4f37a7e8211486e24f51528512c121bb626e0066ace27ed04bd52f0c0e09d49",
+          "count": 196608,
+          "name": "y_scale",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        }
+      ]
+    },
+    "before_state_manifest": {
+      "manifest_sha256": "f43fda6cced4fa622d306e46cee306f90ac2bd9750a9b20d158c6a5a77ae394b",
+      "tensor_count": 13,
+      "tensors": [
+        {
+          "canonical_fp32_sha256": "4623f727b2bf2241e02e9e6e96c32660d8f0c3c83c60fe04cf800bffa39a2bb0",
+          "count": 196608,
+          "name": "bias",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "43890fdf0ad23fea241dc923ed556da38b1f04fca8ae78c1dd34b866b2ae5daa",
+          "count": 50331648,
+          "name": "decoder",
+          "shape": [
+            32,
+            256,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "bf9c5ee022685349bf6850fff59b06fbfaa7c98270e2eb39a9152c7e63a43ce8",
+          "count": 33554432,
+          "name": "encoder",
+          "shape": [
+            32,
+            4096,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "e70b2a0b87feb41450e71acd650e8fb58209c2ff77696b6edd231f2b1386dbba",
+          "count": 8192,
+          "name": "film_scale_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "6260bb228490f194169d3f076aa88ead51863c439796eac3078531f5eebf0e0d",
+          "count": 65536,
+          "name": "film_scale_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "c0e6d6bf028ed78d723fa22044bbe52a36c6679a6dadcea15a3d4a015c431b61",
+          "count": 8192,
+          "name": "film_shift_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "a229ef367b091a71d6e79851ddefff29e75d6d863a36100e5450701f2b2a9cb6",
+          "count": 65536,
+          "name": "film_shift_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "97eb6dcecedb08931a5f0d23ac0947a4d0a5bedb3ba941378423288d6fb1df9d",
+          "count": 524288,
+          "name": "residual_down",
+          "shape": [
+            32,
+            256,
+            64
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "0cd9a762bd1ec3fb4f018ce1e4219b220e3579d99234434be026345e6ec592e4",
+          "count": 12582912,
+          "name": "residual_up",
+          "shape": [
+            32,
+            64,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "5b545fb408b7f0f426f2bfcac644fcbce8d8105bbddb9079602ff5862665f795",
+          "count": 131072,
+          "name": "x_mean",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "80a060c92b8d3a70267b83a0dbfeaf3a814c92ec2984d790dfb9f1278d2edae0",
+          "count": 131072,
+          "name": "x_scale",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "c448b8df1424f474bc7c00577ba16cc9fe7bd7f693bcbe30421584cc60f744fc",
+          "count": 196608,
+          "name": "y_mean",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "d4f37a7e8211486e24f51528512c121bb626e0066ace27ed04bd52f0c0e09d49",
+          "count": 196608,
+          "name": "y_scale",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        }
+      ]
+    },
+    "identical": true
+  },
+  "checkpoint_arm": "parent",
+  "checkpoint_evidence": {
+    "arm": "parent",
+    "bytes": 392225205,
+    "endpoint_stage_result_sha256": null,
+    "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+    "state_manifest": {
+      "manifest_sha256": "f43fda6cced4fa622d306e46cee306f90ac2bd9750a9b20d158c6a5a77ae394b",
+      "tensor_count": 13,
+      "tensors": [
+        {
+          "canonical_fp32_sha256": "4623f727b2bf2241e02e9e6e96c32660d8f0c3c83c60fe04cf800bffa39a2bb0",
+          "count": 196608,
+          "name": "bias",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "43890fdf0ad23fea241dc923ed556da38b1f04fca8ae78c1dd34b866b2ae5daa",
+          "count": 50331648,
+          "name": "decoder",
+          "shape": [
+            32,
+            256,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "bf9c5ee022685349bf6850fff59b06fbfaa7c98270e2eb39a9152c7e63a43ce8",
+          "count": 33554432,
+          "name": "encoder",
+          "shape": [
+            32,
+            4096,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "e70b2a0b87feb41450e71acd650e8fb58209c2ff77696b6edd231f2b1386dbba",
+          "count": 8192,
+          "name": "film_scale_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "6260bb228490f194169d3f076aa88ead51863c439796eac3078531f5eebf0e0d",
+          "count": 65536,
+          "name": "film_scale_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "c0e6d6bf028ed78d723fa22044bbe52a36c6679a6dadcea15a3d4a015c431b61",
+          "count": 8192,
+          "name": "film_shift_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "a229ef367b091a71d6e79851ddefff29e75d6d863a36100e5450701f2b2a9cb6",
+          "count": 65536,
+          "name": "film_shift_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "97eb6dcecedb08931a5f0d23ac0947a4d0a5bedb3ba941378423288d6fb1df9d",
+          "count": 524288,
+          "name": "residual_down",
+          "shape": [
+            32,
+            256,
+            64
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "0cd9a762bd1ec3fb4f018ce1e4219b220e3579d99234434be026345e6ec592e4",
+          "count": 12582912,
+          "name": "residual_up",
+          "shape": [
+            32,
+            64,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "5b545fb408b7f0f426f2bfcac644fcbce8d8105bbddb9079602ff5862665f795",
+          "count": 131072,
+          "name": "x_mean",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "80a060c92b8d3a70267b83a0dbfeaf3a814c92ec2984d790dfb9f1278d2edae0",
+          "count": 131072,
+          "name": "x_scale",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "c448b8df1424f474bc7c00577ba16cc9fe7bd7f693bcbe30421584cc60f744fc",
+          "count": 196608,
+          "name": "y_mean",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "d4f37a7e8211486e24f51528512c121bb626e0066ace27ed04bd52f0c0e09d49",
+          "count": 196608,
+          "name": "y_scale",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        }
+      ]
+    },
+    "step": 4608
+  },
+  "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+  "checkpoint_step": 4608,
+  "evaluated_checkpoint": {
+    "arm": "parent",
+    "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+    "step": 4608
+  },
+  "final_cleanup": {
+    "allocated_after_cublas_clear": 0,
+    "allocated_before_cublas_clear": 0,
+    "event": "final_cleanup",
+    "reserved_after_cleanup": 0,
+    "stage": "recipient",
+    "strict_zero_required": true,
+    "time": 1790733945.7889516
+  },
+  "physical_rows": 384,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "raw_rows_sha256": "cc38d99bd994dd16fa0b8fd1d1812f2fc3288cb6dbc3d221538f692152916f64",
+  "runtime_validations": 384,
+  "schema": "paired-source-endpoint-evaluation-result/v1",
+  "score_sha256": "930af7d8566cd2ef1864f177dfdec3df1614f1d78bab200d6ced12b02eecd8f0"
+}

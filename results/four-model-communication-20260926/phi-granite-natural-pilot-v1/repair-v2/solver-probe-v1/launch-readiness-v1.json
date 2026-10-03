@@ -1,0 +1,23 @@
+{
+  "verdict": "APPROVE_BOUNDED_TRAIN_ONLY_SOLVER_PROBE",
+  "reviewer": "root independent of solver author rank4_comparator",
+  "unix": 1790820218.0438159,
+  "code_sha256": "2f74c65429be424089c030da76f3ec4629f5c6c909ed39d0abeb32faeec58d23",
+  "protocol_sha256": "95312e1ca626d8f92c47852f64b3cf1f53058d3a1afec0bac6db6cd9d3c0196a",
+  "tests_passed": 6,
+  "ruff": "passed",
+  "pyright_errors": 0,
+  "scope": "Same16TRAIN sourcecaptures and native targetrecapture; firstlayer exactFP32Gram/RHS plusCPU/GPUFP64 reference comparisons; nooptimizer/DEV/alternativeweights copied.",
+  "checks": [
+    "externaldiagnosticboundbeforeimport",
+    "originalcapturebeforeandaftersolve",
+    "numericalinputs persist before alternative solvers",
+    "strictzeroGPUcleanup",
+    "620souter600sinner",
+    "persistentlock original inode",
+    "GPUcapacity guard and protectedservice permitted only",
+    "metadata collector excludes tensor download"
+  ],
+  "quality_certified": false,
+  "promotion_allowed": false
+}

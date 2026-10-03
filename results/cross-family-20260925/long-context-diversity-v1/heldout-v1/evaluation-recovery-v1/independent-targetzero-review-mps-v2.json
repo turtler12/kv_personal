@@ -1,0 +1,98 @@
+{
+  "all_absence_gates_pass": true,
+  "arm": "targetzero",
+  "artifacts": [
+    {
+      "bytes": 491920,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/raw-targetzero-rows.jsonl",
+      "sha256": "1f6136dce91e2d06d9a1470324566a5553d301cfdadc3a0dbbdafb5fd683eeff"
+    },
+    {
+      "bytes": 271,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/raw-targetzero-summary.json",
+      "sha256": "13b4b671d49d2dfe318b4ab5f02eadfeb86563bab86667c7a4743b8b73ce3364"
+    },
+    {
+      "bytes": 61,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/targetzero-DONE.json",
+      "sha256": "d915709a6501aaf1ffbdcd53b70f7b53763618ea14bc7ae6edf49f2a2cd08d75"
+    },
+    {
+      "bytes": 72192,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/targetzero-pre-cache.jsonl",
+      "sha256": "bb6dd9b1dd022f5e6d0a41f21522b436a4d0d33bafcf476dc1e20ea6b727f315"
+    }
+  ],
+  "full_score_pending": true,
+  "independent_checks": [
+    "frozen original runner._validate_arm passed exact768caseorder and actual forward/cache/decode hooks",
+    "strict raw-to-semantic conversion exact"
+  ],
+  "journal_segments": [
+    {
+      "canonical_bytes": 1316928,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/target-forwards.jsonl",
+      "rows": 6144,
+      "selected_arm": "targetzero",
+      "serialization": "compact sorted-key JSON line plus newline",
+      "sha256": "fabec79bbb78efe7f9766e86fd860f131616cd9a0caf6e8d3d1ca203cb19e611"
+    },
+    {
+      "canonical_bytes": 167616,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/source-forwards.jsonl",
+      "rows": 768,
+      "selected_arm": "targetzero",
+      "serialization": "compact sorted-key JSON line plus newline",
+      "sha256": "064788a2fecd123c63769248930cdafff86b751d370d4f6cf2fd6624c41dd938"
+    },
+    {
+      "canonical_bytes": 441936,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/new-combined-rows.jsonl",
+      "rows": 768,
+      "selected_arm": "targetzero",
+      "serialization": "compact sorted-key JSON line plus newline",
+      "sha256": "3a21de1851c7d5266d0d2c06708796472012c623022461678ceea4822da8c734"
+    }
+  ],
+  "partial_arms_excluded": [
+    "sourcezero"
+  ],
+  "per_bucket": {
+    "1024": {
+      "cases": 192,
+      "gate_passed": true,
+      "max_allowed_original_exact_eos": 67,
+      "original_exact_eos": 0,
+      "terminated": 0
+    },
+    "256": {
+      "cases": 192,
+      "gate_passed": true,
+      "max_allowed_original_exact_eos": 67,
+      "original_exact_eos": 0,
+      "terminated": 0
+    },
+    "512": {
+      "cases": 192,
+      "gate_passed": true,
+      "max_allowed_original_exact_eos": 67,
+      "original_exact_eos": 0,
+      "terminated": 0
+    },
+    "90": {
+      "cases": 192,
+      "gate_passed": true,
+      "max_allowed_original_exact_eos": 67,
+      "original_exact_eos": 0,
+      "terminated": 0
+    }
+  },
+  "physical_targetzero_verified": true,
+  "protocol_sha256": "4875f9b88e1283ad5a8740d62fc09422e8a208a35adeb161a307d109e306d420",
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "root_binding_recheck": true,
+  "route_qualification": false,
+  "unix": 1790714368.920256,
+  "verdict": "PASS_COMPLETED_ARM_EXECUTION_AND_ABSENCE_GATES"
+}

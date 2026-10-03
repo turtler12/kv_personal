@@ -1,0 +1,21 @@
+{
+  "schema": "compat-dense-operational-observation/v3",
+  "observed_unix": 1790636946.777833,
+  "processes_verified_active": [
+    4878,
+    4879,
+    4880
+  ],
+  "complete_rows": 7105,
+  "expected_rows": 10240,
+  "raw_prefix_bytes": 14869201,
+  "raw_prefix_sha256": "cb325c4e458569a421b91961d2a69bab9c4344ee5746c8647bde203e9759769e",
+  "prior_4270_row_prefix_unchanged": true,
+  "DONE": false,
+  "FAILED": false,
+  "exit": false,
+  "bindings_rehashed": false,
+  "partial_quality_scoring": false,
+  "partial_latency_scoring": false,
+  "quality_certified": false
+}

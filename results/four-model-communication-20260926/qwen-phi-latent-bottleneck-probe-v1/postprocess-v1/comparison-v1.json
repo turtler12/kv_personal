@@ -1,0 +1,96 @@
+{
+  "cases": 128,
+  "controls": [
+    "anchor",
+    "fit_mean_control",
+    "geometry_moment_uncompressed",
+    "latent",
+    "projected",
+    "uncompressed",
+    "within_document_rotation"
+  ],
+  "execution_valid": true,
+  "independent_replay": {
+    "classification": "LATENT_BOTTLENECK_LINEAR_SIGNAL",
+    "outer": {
+      "criteria": {
+        "bootstrap_lower_strictly_positive": true,
+        "joint_layers_at_least_16_of_25": true,
+        "mean_k_at_least_0_02": true,
+        "mean_v_at_least_0_02": true
+      },
+      "documents": 64,
+      "joint_strictly_improved_layers": 25,
+      "mean_k_gain": 0.5070593761109532,
+      "mean_v_gain": 0.6171676645220927,
+      "paired_document_bootstrap": {
+        "confidence": 0.95,
+        "lower": 0.5450659557520631,
+        "mean": 0.562113520316523,
+        "samples": 10000,
+        "seed": 2026100209,
+        "upper": 0.5792332525826925
+      },
+      "passed": true,
+      "treated_layers": 25
+    },
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "selection": {
+      "criteria": {
+        "bootstrap_lower_strictly_positive": true,
+        "joint_layers_at_least_16_of_25": true,
+        "mean_k_at_least_0_02": true,
+        "mean_v_at_least_0_02": true
+      },
+      "documents": 32,
+      "joint_strictly_improved_layers": 25,
+      "mean_k_gain": 1.6382729882167286,
+      "mean_v_gain": 2.1220604636273914,
+      "paired_document_bootstrap": {
+        "confidence": 0.95,
+        "lower": 1.8094206968773632,
+        "mean": 1.88016672592206,
+        "samples": 10000,
+        "seed": 2026100209,
+        "upper": 1.9548016979310925
+      },
+      "passed": true,
+      "treated_layers": 25
+    },
+    "winner_selected": false
+  },
+  "layers": 32,
+  "maximum_resources": {
+    "allocated_bytes": 478365184,
+    "host_rss_bytes": 10262544384,
+    "peak_reserved_bytes": 2113929216,
+    "process_bytes": 1247805440,
+    "reserved_bytes": 538968064
+  },
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 4965,
+    "path": "results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/protocol-gh200-v1.json",
+    "sha256": "cd168980f3c80f7acc93cd48d8aa808807fc4a2e615a779c3f34cf6edbefde5d"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 8124694,
+    "path": "results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/retrieved-v1/gh200/run-v1/result.json",
+    "sha256": "b6f99d2633b5d71101d500cc6ed5e3be8acd08f8920dbd6ab7e8ec994d3a7567"
+  },
+  "route_qualified": false,
+  "run": "results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/retrieved-v1/gh200/run-v1",
+  "schema": "qwen-phi-latent-bottleneck-probe-comparison/v1",
+  "split_counts": {
+    "fit": 32,
+    "selection": 32,
+    "validation": 64
+  },
+  "strict_zero": true,
+  "winner_selected": false
+}

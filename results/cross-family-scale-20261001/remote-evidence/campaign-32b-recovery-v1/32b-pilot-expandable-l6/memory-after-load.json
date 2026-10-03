@@ -1,0 +1,18 @@
+[
+  {
+    "device": 0,
+    "allocated_bytes": 25719348736,
+    "reserved_bytes": 25738346496,
+    "peak_allocated_bytes": 25719348736,
+    "peak_reserved_bytes": 25738346496,
+    "free_bytes": 16111108096
+  },
+  {
+    "device": 1,
+    "allocated_bytes": 58117271552,
+    "reserved_bytes": 58135150592,
+    "peak_allocated_bytes": 58117271552,
+    "peak_reserved_bytes": 58135150592,
+    "free_bytes": 6954942464
+  }
+]

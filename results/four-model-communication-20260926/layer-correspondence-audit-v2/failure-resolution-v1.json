@@ -1,0 +1,52 @@
+{
+  "affected_zero_based_granite_layers": [
+    20,
+    23,
+    24,
+    26,
+    27,
+    29
+  ],
+  "cause": "Tiny nonzero BF16 checkpoint Q/K projection coefficients become signed zero during historical FP16 loading, before FP32 execution. Native K is zero at six target layers; CKA is mathematically undefined.",
+  "created_unix": 1790902127.064142,
+  "evidence": {
+    "checkpoint-zero-key-weights.json": {
+      "bytes": 7199,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v2/checkpoint-zero-key-weights.json",
+      "sha256": "aa3bef7dd07bda4abc509c43247e11ee54139cf53c8cde8c806e90ce9da07b30"
+    },
+    "source-first-diagnostic.json": {
+      "bytes": 22103,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v2/source-first-diagnostic.json",
+      "sha256": "740fe0821562888cb7a9ddc25c10cdf6b0fe8a3d488275a5bbf8cbd2e7980f16"
+    },
+    "target-first-cka-attempt.json": {
+      "bytes": 369,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v2/target-first-cka-attempt.json",
+      "sha256": "d0b1c3face50ac0abd89139afab2c2111b82496c6fe15a6924bfa2425e609171"
+    },
+    "target-first-model-after.json": {
+      "bytes": 447,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v2/target-first-model-after.json",
+      "sha256": "fcd41c2f99062af2caf1b3dc442efdc3b13bcd9a1a6ad547656d2048a240c538"
+    },
+    "target-first-target-stats.json": {
+      "bytes": 42599,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v2/target-first-target-stats.json",
+      "sha256": "38cf73f6422e5afe24da8157e55849045f328ec03c2dffd7ed1eca56ce65a9ef"
+    }
+  },
+  "failed_run_protocol_sha256": "fb1941d7cf0a568088e87e87f3a5281bdf2e79dfee831080dc308fec46cbd402",
+  "original_bf16_keys_proven_zero": false,
+  "original_error": "CKA is undefined for zero-variance or nonfinite layers",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_original_bf16_quality_comparison": "Separate follow-up required; not answered by this audit.",
+  "retry": "Isolated v2, same accepted precision domain, FIT-only constant-channel masks, undefined CKA/R2 null, raw errors retained, rejection of heldout constancy changes, no epsilon.",
+  "route_qualified": false,
+  "same_execution_parameter_hashes_as_failed_run": true,
+  "schema": "layer-audit-failure-resolution/v1",
+  "source_alignment_verified_finite_nonconstant": true,
+  "winner_selected": false
+}

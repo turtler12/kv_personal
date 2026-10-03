@@ -1,0 +1,18 @@
+{
+  "all_receiver_variants_logits_close": false,
+  "all_receiver_variants_token_exact": true,
+  "case_count": 4,
+  "failures": {},
+  "median_ms": {
+    "dynamic:end_to_end": 79.10621981136501,
+    "dynamic:suffix_only": 41.036732494831085,
+    "full_native:end_to_end": 39.07231311313808,
+    "static:end_to_end": 81.37731486931443,
+    "static:suffix_only": 41.13758262246847
+  },
+  "mode": "compile",
+  "repeats": 5,
+  "rows_path": "/home/ubuntu/cross-family-speed-20261002/receiver-compile-v2/rows.jsonl",
+  "timing_contract": "suffix_only excludes cache prefill/copy; end_to_end includes it. Warmups and profiler runs are excluded from benchmark rows.",
+  "warmups_excluded": 2
+}

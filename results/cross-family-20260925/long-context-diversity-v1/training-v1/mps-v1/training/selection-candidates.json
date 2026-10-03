@@ -1,0 +1,36 @@
+[
+  {
+    "accuracy": 0.783203125,
+    "mean_gold_first_token_nll": 1.161992546863408,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt",
+    "step": 0
+  },
+  {
+    "accuracy": 0.921875,
+    "mean_gold_first_token_nll": 0.23572804316464824,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00128.pt",
+    "sha256": "dc5f43816ad167e3ebe6d01a0afcc1aa50b0190b27a3a99a53d5e5cfb44b7051",
+    "step": 128
+  },
+  {
+    "accuracy": 0.951171875,
+    "mean_gold_first_token_nll": 0.13390490410748457,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00256.pt",
+    "sha256": "fe6b451e518895ca1470c9011b9b14dce70e95c26f78f00ddec089471f1bbaae",
+    "step": 256
+  },
+  {
+    "accuracy": 0.9453125,
+    "mean_gold_first_token_nll": 0.2112007872770756,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00384.pt",
+    "sha256": "69bf07ece32adffcb24792aee00d1764913065f74791ed369623dadeca7e6be3",
+    "step": 384
+  },
+  {
+    "accuracy": 0.9404296875,
+    "mean_gold_first_token_nll": 0.27869474162862157,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00512.pt",
+    "sha256": "80d970f6490e3eb128d0da6677be88faef506f48f20fb657d6274a7495c00087",
+    "step": 512
+  }
+]

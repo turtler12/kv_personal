@@ -1,0 +1,13 @@
+{
+  "capture_seconds": 390.2944924784824,
+  "model_load_seconds": 26.684999236371368,
+  "parameter_manifest_after_seconds": 28.232375548686832,
+  "parameter_manifest_before_seconds": 28.212086414918303,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-source-capture-timings/v1",
+  "total_seconds": 2617.695551102981,
+  "winner_selected": false
+}

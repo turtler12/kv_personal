@@ -1,0 +1,33 @@
+{
+  "finished_unix": 1790726348.8306637,
+  "memory_evidence_sha256": "bb4406bd0b861394e0c22eb8db52f1f0b5d536e83079dc45001d5936215cd865",
+  "pid": 252133,
+  "precision_controls": {
+    "allocator_limit_bytes": 55834574848,
+    "cudnn_tf32": false,
+    "deterministic": true,
+    "device": "cuda:0",
+    "flash_sdp": false,
+    "float32_matmul_precision": "highest",
+    "fp16_accumulation": false,
+    "fp16_reduced_precision_reduction": false,
+    "gpu_total_bytes": 101468602368,
+    "implementation_sha256": {
+      "cache_utils": "f4e11caf14c75bdefa5e3003b93ef0e8b97fb6103375705ad944b0b344d7da8a",
+      "modeling_phi3": "2b242b7d45a968747f0edbc73a55a2824673d0dc0e073981b11a32cd73f35c0f",
+      "modeling_qwen3": "d96eeea4c000abaa70a7c0277437d0843b5b2d005ab233e0ffcaf860a357f1aa"
+    },
+    "math_sdp": true,
+    "matmul_tf32": false,
+    "memory_efficient_sdp": false,
+    "torch": "2.7.0",
+    "torch_cuda_runtime": "12.8",
+    "transformers": "4.57.3"
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "c113f64831323290d7ea2994130461adbe3d06d0bd7a3315f3c40527b9fa3da0",
+  "quality_certified": false,
+  "result_sha256": "01e3d134609425d239c340ce76616b885427b0592c343f2a88b6246b42e7e4c6",
+  "schema": "cuda-training-pilot/v1/complete",
+  "scientific_ablation": false
+}

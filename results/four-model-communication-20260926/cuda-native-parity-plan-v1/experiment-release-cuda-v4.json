@@ -1,0 +1,40 @@
+{
+  "schema": "cuda-native-parity-experiment-release/v1",
+  "observed_unix": 1790637081.2822568,
+  "run": "cuda-v4",
+  "execution_complete": true,
+  "evaluation_valid": true,
+  "exit_code": 0,
+  "processes_verified_exited": [
+    241923,
+    241924
+  ],
+  "protected_service_preserved": 25085,
+  "result_bindings": {
+    "raw_result": {
+      "path": "cuda-v4/raw-result.json",
+      "sha256": "1563459ad9e25738a0922d89cb17fdd5c91c5926def6e41aca6696b5de77cb88"
+    },
+    "DONE": {
+      "path": "cuda-v4/DONE.json",
+      "sha256": "b2eece8c5ecd100d4842023144b393122ec12f9322675cb3e5638293ac2d0094"
+    },
+    "exit": {
+      "path": "cuda-v4-exit.json",
+      "sha256": "3ec798aab84e605f48840975f2fea2111f8655fc776ff480966c5c483630ee28"
+    },
+    "independent_review": {
+      "path": "independent-review-cuda-v4.json",
+      "sha256": "b07a646b84991747ca243ef39a4d2e9d4adb5016e1489956c0d956325b25f013"
+    },
+    "summary": {
+      "path": "reviewed-completion-summary-cuda-v4.json",
+      "sha256": "f13af2344f4767c087780afa3b0db7f6696de71d19435e9234cd313fbbb96b65"
+    }
+  },
+  "science_scope": "One post-selected native Phi full/live-cache precision diagnostic; not translation or speed quality",
+  "next_step": "Plan and test an additive CUDA32case diagnostic with FP32recipient over same FP16-valued coefficients, unchanged cases/gates/source-only and source-zero controls, with its own review before GPU execution.",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "four_model_routes_qualified": 0
+}

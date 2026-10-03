@@ -1,0 +1,775 @@
+{
+  "case_ids": [
+    "wikitext-train-168ffb96ff7e4afce7178612",
+    "wikitext-train-fd84f8856870ad0cd21e9f55",
+    "wikitext-train-dc09dc991b082dd7b8b0552a",
+    "wikitext-train-be97543ca16b601ea6946f7f",
+    "wikitext-train-891e05d2ad554b6a52bd270d",
+    "wikitext-train-904ede3bc55fea564f521232",
+    "wikitext-train-55435d78b34e5662a6541a92",
+    "wikitext-train-1903479c27442da2e6655328",
+    "wikitext-train-9235cced4b03040982fdca4c",
+    "wikitext-train-268b1a57527f81e766a10f4a",
+    "wikitext-train-1b74fae20037487fe67be832",
+    "wikitext-train-d429103952498292dd722943",
+    "wikitext-train-10aac64386cff73e1e89b58c",
+    "wikitext-train-fc2106d5c423799cc0b03238",
+    "wikitext-train-46e5e0f85687cdf4c069bc49",
+    "wikitext-train-7e054017684bbdd73a26fa87",
+    "wikitext-train-606a77d538643e9990e4ece7",
+    "wikitext-train-bf189363537c0f0a853e4458",
+    "wikitext-train-4210a73e821591bd76d7c11e",
+    "wikitext-train-a5f9684ff432e38380d9aaec",
+    "wikitext-train-9f03478053ba7624eb11053c",
+    "wikitext-train-81781553241d8b14713d2b7d",
+    "wikitext-train-ba7945d13cd5699625628477",
+    "wikitext-train-1ebe93fcbf94ee1f499fc212",
+    "wikitext-train-2e50cf0ed4d1da8e4dd63a3a",
+    "wikitext-train-7a0b0439f89adaf906bc90db",
+    "wikitext-train-2a32d18e9ded9bfa65b356f5",
+    "wikitext-train-081d1cd163295f817e177f5c",
+    "wikitext-train-f17769b6561edd6205a8e87b",
+    "wikitext-train-be47c2500839145617cb912b",
+    "wikitext-train-9acc567af64f6a0bf553edd7",
+    "wikitext-train-280a5e8b9b38758f033983fc",
+    "wikitext-train-74d8e503edf032023bbb3260",
+    "wikitext-train-2873381208227f198f7b3ff8",
+    "wikitext-train-d04c89bc7c7d7e80f693c415",
+    "wikitext-train-6a974838ba5959b4ad444c69",
+    "wikitext-train-45a762006584631a456a5c08",
+    "wikitext-train-97b751b7f76f179b1618436f",
+    "wikitext-train-253f7c173ce3208a959f22fc",
+    "wikitext-train-9651026ce29ff86c43605b02",
+    "wikitext-train-b2c5f9261a0c3fa937900cb2",
+    "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+    "wikitext-train-e06e3c86da4580727ecc7821",
+    "wikitext-train-b0c9921bb6671f394b5c1346",
+    "wikitext-train-594f7db5406ff6516d240808",
+    "wikitext-train-9aedaa32f1a3fb25c97f461c",
+    "wikitext-train-916635b7d8edba69545d8978",
+    "wikitext-train-3db740c7cd2b7b3aa63c2992",
+    "wikitext-train-4dacfc5ab5cd8beff4c3c120",
+    "wikitext-train-8c97ca8d0f6acef7e837a7df",
+    "wikitext-train-da75617d11e435902bed265f",
+    "wikitext-train-24c7d5624b0308410d8ce5d1",
+    "wikitext-train-ef3c114c26193570ecf6b6ad",
+    "wikitext-train-489aa6dd9152f4f1bcf38237",
+    "wikitext-train-85ee7d27010158d7c9a1b113",
+    "wikitext-train-bc4143e3f1d84746f34d53e4",
+    "wikitext-train-5502d14081b1454f67157e53",
+    "wikitext-train-7d7ba084f872ed8d01b3b13b",
+    "wikitext-train-6fe1430eaa2282ad11219148",
+    "wikitext-train-3d83badd05ae3bb5a3b2ea30",
+    "wikitext-train-ef0ff7d15636711f023539b2",
+    "wikitext-train-16451d8d281100414fe73ce2",
+    "wikitext-train-9f3b5013c0302f4665ebbab7",
+    "wikitext-train-21205296123793479023a773",
+    "wikitext-train-a17dd562ad38141f3e705f95",
+    "wikitext-train-89c353d1d74700e60128c69e",
+    "wikitext-train-f6747666183a9abd0c2ba4a3",
+    "wikitext-train-0afef1218facabbd636ba1ed",
+    "wikitext-train-cdb24ad113181d5168ef0c72",
+    "wikitext-train-92b146b24260900e225153ce",
+    "wikitext-train-ce253601f8979a96acd25d43",
+    "wikitext-train-44b6ecc6187b845d1b4d05f0",
+    "wikitext-train-c187d0e82dd41a1335ab3a1b",
+    "wikitext-train-f13a12b3e9cb50864a3b1d0d",
+    "wikitext-train-267d4461b21a1311cc2bb9ce",
+    "wikitext-train-dd635a7fdfb74b1d24d12648",
+    "wikitext-train-887120bb825ed5e5e77995e0",
+    "wikitext-train-c55b973559235729f753c043",
+    "wikitext-train-df8e08e6f90e57afa88c1c56",
+    "wikitext-train-2d2f7aa0df6063cfc188239e",
+    "wikitext-train-a9c40963ea1c25d762d27f44",
+    "wikitext-train-2d08fc0303e9a8d17fb7e27c",
+    "wikitext-train-4a640d77091b49b9184d97f7",
+    "wikitext-train-829eedc755a750b33ca8713e",
+    "wikitext-train-efdaa331bf1786df95af4f52",
+    "wikitext-train-59d1e14653d02f3ca2f30bd6",
+    "wikitext-train-f7a02f57ba1720fc7c824e42",
+    "wikitext-train-7f322913dc4a4faf86c2c19e",
+    "wikitext-train-fe75cf86ee38aec22627d0b6",
+    "wikitext-train-78d0f7e4f9d694972eacc31f",
+    "wikitext-train-6e165d50556c38d4766985e6",
+    "wikitext-train-bd12b2c0f8b23d2eef92e248",
+    "wikitext-train-b4b77cfe14b9361875eaeba1",
+    "wikitext-train-fede7c2a56a0131ae485f765",
+    "wikitext-train-5abe4e5c4876f94bd6b0d59a",
+    "wikitext-train-3d732dc4d3b7116893c5b410",
+    "wikitext-train-dc0acf2a74fa9e8b133a1c1b",
+    "wikitext-train-3ed85bba72303e3c8c6206f2",
+    "wikitext-train-599db0c799083dea6c8ab255",
+    "wikitext-train-7625159258ea9148e9f3a6b2",
+    "wikitext-train-b7b2ef8e84563ce6d3052d88",
+    "wikitext-train-68932ce514b4c6e022afd5a8",
+    "wikitext-train-12ff58dc0fc321ec19a432d6",
+    "wikitext-train-d089926a136d0fa2612d373f",
+    "wikitext-train-d282d3cfb1146bba191af78a",
+    "wikitext-train-7340c6e3f68fb4a273a57fcf",
+    "wikitext-train-fb964a35db151a2d10e0db73",
+    "wikitext-train-3284abcdcefd7a85c33e520c",
+    "wikitext-train-faf151bce533f4bc5630088d",
+    "wikitext-train-a1f258db83e631bb6f73325c",
+    "wikitext-train-b3095decba124f812bd228b7",
+    "wikitext-train-d8c45342876ae18c0f5d535f",
+    "wikitext-train-dd1ce02456c5445bf77422cf",
+    "wikitext-train-3a23da8cd2547c2c14d3322f",
+    "wikitext-train-1038defd00c110824982a2a3",
+    "wikitext-train-8f1465ba13b1b607e87c0f74",
+    "wikitext-train-3f965dcb9f2605ac5abd1e97",
+    "wikitext-train-b2d8bf71dc257f996e77aa06",
+    "wikitext-train-e551ef4aed207f4f69387cca",
+    "wikitext-train-9fbe8f32c5ee036f35bd8756",
+    "wikitext-train-6161f74baeb433645d2cd057",
+    "wikitext-train-47620758e7ee82ebd3d5b378",
+    "wikitext-train-89a9bdbb455bf1e210d867a5",
+    "wikitext-train-1bd861a05099778d5fbfaf2b",
+    "wikitext-train-b915d1bedddadc36f45a4d32",
+    "wikitext-train-84d9b02073eb9548b3547f09",
+    "wikitext-train-a7adb4fd4554dcae54d34e68",
+    "wikitext-train-b55f55aebd4571bd14ef458d"
+  ],
+  "files": {
+    "wikitext-train-081d1cd163295f817e177f5c": {
+      "bytes": 208412585,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/027.pt",
+      "sha256": "7dedc2f0bbce65c5978da97e86fb869b36f0e557e997807bb4219e7a94c2d6e4"
+    },
+    "wikitext-train-0afef1218facabbd636ba1ed": {
+      "bytes": 488391529,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/067.pt",
+      "sha256": "85e6e6c28589df68389d32d98cad5b5035a50c266725b622c6be8b04f7ca64a2"
+    },
+    "wikitext-train-1038defd00c110824982a2a3": {
+      "bytes": 493110313,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/114.pt",
+      "sha256": "1d906bf6d0321a12788575355addf7adb0d6c1d7120e8fae5bf2a878729dadc6"
+    },
+    "wikitext-train-10aac64386cff73e1e89b58c": {
+      "bytes": 239870889,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/012.pt",
+      "sha256": "093d564baf8474dfc48615849d3d8509d59a4cda545a95cc2af82857a1a41e0a"
+    },
+    "wikitext-train-12ff58dc0fc321ec19a432d6": {
+      "bytes": 421542697,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/102.pt",
+      "sha256": "ad1074b1d65d440716856340d621d62ee45dede77dbaae9d9a3a142c68ccf0b2"
+    },
+    "wikitext-train-16451d8d281100414fe73ce2": {
+      "bytes": 232006313,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/061.pt",
+      "sha256": "c093961f0324f5c269711d77c9cd14e457b836f2c57a309faf3400ada2c7cdb0"
+    },
+    "wikitext-train-168ffb96ff7e4afce7178612": {
+      "bytes": 241443753,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/000.pt",
+      "sha256": "ec6e084fa4ddb4d68527a332b7e0bbc5f5f1b6cfd0eed6e06d22c77c2dfcbd43"
+    },
+    "wikitext-train-1903479c27442da2e6655328": {
+      "bytes": 235938601,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/007.pt",
+      "sha256": "6adf62e073d4ac8a899e79bd0ef156feaebe86f48e4a730ebcf52340f26c006c"
+    },
+    "wikitext-train-1b74fae20037487fe67be832": {
+      "bytes": 235938601,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/010.pt",
+      "sha256": "92fbbbaf7de5025e7d682bc70568c2c4203fb84e02a4d4d706dd9b3ff764475c"
+    },
+    "wikitext-train-1bd861a05099778d5fbfaf2b": {
+      "bytes": 456933289,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/123.pt",
+      "sha256": "315626f5eee434fad0e39ad666ed56a5d9a1fa6d70a4ac5041cbaa2b0f0a8f83"
+    },
+    "wikitext-train-1ebe93fcbf94ee1f499fc212": {
+      "bytes": 247735465,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/023.pt",
+      "sha256": "9e07c35488d311189430944cf84a456916dd69bd35f53cad6016828d1848c33b"
+    },
+    "wikitext-train-21205296123793479023a773": {
+      "bytes": 249308329,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/063.pt",
+      "sha256": "94462e536e646ca17fae6f5534843721194e8a285155ca2374b61d7f1fd84a1f"
+    },
+    "wikitext-train-24c7d5624b0308410d8ce5d1": {
+      "bytes": 235152105,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/051.pt",
+      "sha256": "8a84c2bd1d017ab30db4495a9ed4ffd9c6f7a46be3dfa7df6868582b23104edf"
+    },
+    "wikitext-train-253f7c173ce3208a959f22fc": {
+      "bytes": 215490665,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/038.pt",
+      "sha256": "08dc43052894d236c74f577616d5b1376e72dd8a4b0cbd9e3146b4eb45529b51"
+    },
+    "wikitext-train-267d4461b21a1311cc2bb9ce": {
+      "bytes": 491537449,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/074.pt",
+      "sha256": "429395900b30111d03e423f135e53bcb7a19baf9633997a42d6d94855b06497c"
+    },
+    "wikitext-train-268b1a57527f81e766a10f4a": {
+      "bytes": 243803177,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/009.pt",
+      "sha256": "cdc0268362ae67e32c3d79fc0ea1a8229faa855f7b4d321a9394d05475e8add7"
+    },
+    "wikitext-train-280a5e8b9b38758f033983fc": {
+      "bytes": 242230249,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/031.pt",
+      "sha256": "5dde995797237d4128264cf203a75e7f0d2455a4a8ece8588df4f2fc54db3f52"
+    },
+    "wikitext-train-2873381208227f198f7b3ff8": {
+      "bytes": 246948969,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/033.pt",
+      "sha256": "c7380a3f90f98bdb9c538e04cc8e68589ae540aa86bab604b961f67c9e554c56"
+    },
+    "wikitext-train-2a32d18e9ded9bfa65b356f5": {
+      "bytes": 236725033,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/026.pt",
+      "sha256": "48ef0a33c3fc66a7cb4f1deae4fb4423e7f24e9a7ac1b799a883bba0adb97e77"
+    },
+    "wikitext-train-2d08fc0303e9a8d17fb7e27c": {
+      "bytes": 440417641,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/081.pt",
+      "sha256": "09e3b349a46e69c0f5985cb98250016beed897ada8911e0b0deab0e8aa047c66"
+    },
+    "wikitext-train-2d2f7aa0df6063cfc188239e": {
+      "bytes": 476594665,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/079.pt",
+      "sha256": "99423a76637a64ec4dc595c685f2fdaeb208834e3af6ee9b89e8f4f8317ff89f"
+    },
+    "wikitext-train-2e50cf0ed4d1da8e4dd63a3a": {
+      "bytes": 224141737,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/024.pt",
+      "sha256": "53aae0dfe61fb4e2c301aa6cf6634a846baef672993c4345d5bce0fc5203ba6d"
+    },
+    "wikitext-train-3284abcdcefd7a85c33e520c": {
+      "bytes": 420756201,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/107.pt",
+      "sha256": "bd2c7d6ae0032f3080fb8b33b207ae740f3b0e1563c37c35aa69589890a22993"
+    },
+    "wikitext-train-3a23da8cd2547c2c14d3322f": {
+      "bytes": 450641641,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/113.pt",
+      "sha256": "2ea7495bd7f261912b014c7732a06f14e4c19ed02e20846b25547d6f9a93a1fd"
+    },
+    "wikitext-train-3d732dc4d3b7116893c5b410": {
+      "bytes": 469516585,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/095.pt",
+      "sha256": "9ba12a829ea146dab0fae892a7278717ade1ac5dde89b4525a7a01aff00bab4a"
+    },
+    "wikitext-train-3d83badd05ae3bb5a3b2ea30": {
+      "bytes": 225714601,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/059.pt",
+      "sha256": "4ad7eea121be4c2bc439a01006c42cb92994ae55c09d614495cc7f1e4896e04c"
+    },
+    "wikitext-train-3db740c7cd2b7b3aa63c2992": {
+      "bytes": 240657321,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/047.pt",
+      "sha256": "a5dce47f107704fb52959850cf8132afca382e9e586e1d1de0ae39fa4603f6c3"
+    },
+    "wikitext-train-3ed85bba72303e3c8c6206f2": {
+      "bytes": 416823913,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/097.pt",
+      "sha256": "9b7a97431aacfd2eaa75837db383538e1810651887d85fc46d466d3ed5bcfdae"
+    },
+    "wikitext-train-3f965dcb9f2605ac5abd1e97": {
+      "bytes": 474235369,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/116.pt",
+      "sha256": "87249160905cd5c180e8b150bccbc53885c8e1ed1e0f244865ecac22b04c8357"
+    },
+    "wikitext-train-4210a73e821591bd76d7c11e": {
+      "bytes": 265823977,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/018.pt",
+      "sha256": "9b9c5fa2d53e26fc4e190ebd227b3cb51843868fef1c4e71467172eb0ed9f2a6"
+    },
+    "wikitext-train-44b6ecc6187b845d1b4d05f0": {
+      "bytes": 400308329,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/071.pt",
+      "sha256": "85f59e57c01518e6258a00cbead5b783b1aec29f3edc97b0fee75ebf2ae2a5e0"
+    },
+    "wikitext-train-45a762006584631a456a5c08": {
+      "bytes": 239084393,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/036.pt",
+      "sha256": "f34d26095a78694dbde9d01b7678d05bd9bc5c4b437403f4a982da2d56e97e83"
+    },
+    "wikitext-train-46e5e0f85687cdf4c069bc49": {
+      "bytes": 217850025,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/014.pt",
+      "sha256": "63798f1884ff67890adedd3c3651dc4d6961f32e16fc94c14aca426630711159"
+    },
+    "wikitext-train-47620758e7ee82ebd3d5b378": {
+      "bytes": 487605161,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/121.pt",
+      "sha256": "b574f7c74f86c5e56b59770914af983c255de000e2426936b7aaf108f5f45e76"
+    },
+    "wikitext-train-489aa6dd9152f4f1bcf38237": {
+      "bytes": 213917801,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/053.pt",
+      "sha256": "312309cce6eee1d0b01b1b1f118f4f9fe2a3f80b4e63d62f3c88e5c457d3d12e"
+    },
+    "wikitext-train-4a640d77091b49b9184d97f7": {
+      "bytes": 423902057,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/082.pt",
+      "sha256": "9925fda3f461e18c278b86e9ccc8be6c07623f75e389c064f1fd4a179b2f5feb"
+    },
+    "wikitext-train-4dacfc5ab5cd8beff4c3c120": {
+      "bytes": 254813545,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/048.pt",
+      "sha256": "4b66ebeed9b3c6797a28fc5b83e276666e4da6756f1f11156423cd45367d7379"
+    },
+    "wikitext-train-5502d14081b1454f67157e53": {
+      "bytes": 229646889,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/056.pt",
+      "sha256": "2c78682c1615ec0d4de92a729c88ae2500fde5dbbd799d8cef03b5afc97fa986"
+    },
+    "wikitext-train-55435d78b34e5662a6541a92": {
+      "bytes": 254027113,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/006.pt",
+      "sha256": "81ef80f1877a1eace00ec43733500ff079da7b91badd9b15afacc895f0237775"
+    },
+    "wikitext-train-594f7db5406ff6516d240808": {
+      "bytes": 225714665,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/044.pt",
+      "sha256": "310b22f5885051c3e68b57b82fd36161a3c00a202d968f60900713b304c57107"
+    },
+    "wikitext-train-599db0c799083dea6c8ab255": {
+      "bytes": 454573929,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/098.pt",
+      "sha256": "9dbe9b9f3379f21e98448186eefc5341d240dd8483d9666df9e3e1db689f1532"
+    },
+    "wikitext-train-59d1e14653d02f3ca2f30bd6": {
+      "bytes": 436485353,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/085.pt",
+      "sha256": "81acd8651843476ba57b8abf560dead02e40c4142356f42497097872dc2535ad"
+    },
+    "wikitext-train-5abe4e5c4876f94bd6b0d59a": {
+      "bytes": 483672873,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/094.pt",
+      "sha256": "054145c70106caf4d22a43d4e8ed4da9e108652a6d4768c86daae6b8ffc5b534"
+    },
+    "wikitext-train-606a77d538643e9990e4ece7": {
+      "bytes": 235938601,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/016.pt",
+      "sha256": "013b9946ade0f21762400595f020b461a60e6c1927ff377f59216ab9babea9d5"
+    },
+    "wikitext-train-6161f74baeb433645d2cd057": {
+      "bytes": 394016681,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/120.pt",
+      "sha256": "ccc4ea73b6e774461b6f85523ae5c2c80ea03e0e258d323da45bf172b3541df8"
+    },
+    "wikitext-train-68932ce514b4c6e022afd5a8": {
+      "bytes": 438058281,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/101.pt",
+      "sha256": "b7f3ff105603953acd1bac02c6caef9a18f3682eccbd29fef34b9cff398afab5"
+    },
+    "wikitext-train-6a974838ba5959b4ad444c69": {
+      "bytes": 256386473,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/035.pt",
+      "sha256": "a39aadadecc5a92d47aff4f17b577561e1f70ea9abae997bfa87d6f780200b23"
+    },
+    "wikitext-train-6e165d50556c38d4766985e6": {
+      "bytes": 445136425,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/090.pt",
+      "sha256": "e03875069b1a5a83afccb532c9447300c02cc962f96e489721bc4268f35a9c88"
+    },
+    "wikitext-train-6fe1430eaa2282ad11219148": {
+      "bytes": 220995881,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/058.pt",
+      "sha256": "60d6525114a9b4fb2e6711663b21bf8823a159bbe7753f7453fe5602cf494681"
+    },
+    "wikitext-train-7340c6e3f68fb4a273a57fcf": {
+      "bytes": 522995689,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/105.pt",
+      "sha256": "7db2cf48421a07170b597a841ab5cad49b0c49d74b3b31dbd52e1472583552eb"
+    },
+    "wikitext-train-74d8e503edf032023bbb3260": {
+      "bytes": 246162537,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/032.pt",
+      "sha256": "a74702595a1dcec1efa356dcc9eff3186abc5a920ddcbb2ed13029d1cdb32ae6"
+    },
+    "wikitext-train-7625159258ea9148e9f3a6b2": {
+      "bytes": 504120745,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/099.pt",
+      "sha256": "7b59023efe6174954c24bedbe6012f4c42f780d6a43ea682a7c289a1e03049b4"
+    },
+    "wikitext-train-78d0f7e4f9d694972eacc31f": {
+      "bytes": 468730153,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/089.pt",
+      "sha256": "34481cd1cbb0c21beb9b9b2fec6ed7dbfda4512bd6fcd0fcba5ed03546bd36a1"
+    },
+    "wikitext-train-7a0b0439f89adaf906bc90db": {
+      "bytes": 234365673,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/025.pt",
+      "sha256": "5bddce3ad4c4e94b8474760bb537570cae08217049f9d054b91d4b9fa881e278"
+    },
+    "wikitext-train-7d7ba084f872ed8d01b3b13b": {
+      "bytes": 211558377,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/057.pt",
+      "sha256": "21235d46cd44beee623e9d7777c2d75fa75fb638d905b3b1b9b922ddd74a65b8"
+    },
+    "wikitext-train-7e054017684bbdd73a26fa87": {
+      "bytes": 229646889,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/015.pt",
+      "sha256": "2d012019ad5f5e1b3ee37567ca18b32944bb5028e33f412d97f52c3248e53d75"
+    },
+    "wikitext-train-7f322913dc4a4faf86c2c19e": {
+      "bytes": 466370729,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/087.pt",
+      "sha256": "02f97cd7b2831b7eb77bedbabcedb5a5e878b5ee86abacd15a09d005fe753b92"
+    },
+    "wikitext-train-81781553241d8b14713d2b7d": {
+      "bytes": 212344873,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/021.pt",
+      "sha256": "2ee4b5a00ac5ec82ccdc95e415864de69d83d35b088acf7c9c6d459620f0e8ba"
+    },
+    "wikitext-train-829eedc755a750b33ca8713e": {
+      "bytes": 470303081,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/083.pt",
+      "sha256": "9ef1909ede216dd75a9feb2acfbf36ccfd73c83d41da4cacf3c298ecdf2902c4"
+    },
+    "wikitext-train-84d9b02073eb9548b3547f09": {
+      "bytes": 500974953,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/125.pt",
+      "sha256": "a60b18e01f42c7f0b331ac9aa752722bfe473c4f49deea9c813ec462593b0258"
+    },
+    "wikitext-train-85ee7d27010158d7c9a1b113": {
+      "bytes": 202120937,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/054.pt",
+      "sha256": "0287ce4401126dc5e9a250ac58ebc2e5744bf8d5236836345390928193ad9f15"
+    },
+    "wikitext-train-887120bb825ed5e5e77995e0": {
+      "bytes": 406599977,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/076.pt",
+      "sha256": "72df78d7109c359f9dcdacf4fb7006790445e6e36bf7c09ca951d7098f579f3e"
+    },
+    "wikitext-train-891e05d2ad554b6a52bd270d": {
+      "bytes": 224141737,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/004.pt",
+      "sha256": "c2c8ab25b9a2a5fa782228cdedd2b547699c2d05e7cdb20511aec2a9660b9b35"
+    },
+    "wikitext-train-8975b9f03c3d5c3fd2cfc1c1": {
+      "bytes": 214704233,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/041.pt",
+      "sha256": "0729561d31763837010c299ee5e2bad06d32bd14915773b22602658ba64a6d47"
+    },
+    "wikitext-train-89a9bdbb455bf1e210d867a5": {
+      "bytes": 488391593,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/122.pt",
+      "sha256": "c50f6f524bbc3e7b2592da6f67a51337d896ba097e8ba9aceb140b1a2a82189e"
+    },
+    "wikitext-train-89c353d1d74700e60128c69e": {
+      "bytes": 493110313,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/065.pt",
+      "sha256": "5fca583c1ad3fa5d285f912dbb53a14b48e715296e0056bfe7ed57b19013a9eb"
+    },
+    "wikitext-train-8c97ca8d0f6acef7e837a7df": {
+      "bytes": 237511465,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/049.pt",
+      "sha256": "b6d6b7206b565ff02d4a8abe4d1ae96c43d005a96beaf5b6f6e3508600fb7806"
+    },
+    "wikitext-train-8f1465ba13b1b607e87c0f74": {
+      "bytes": 471089513,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/115.pt",
+      "sha256": "2aea3d07e9cc51607310189670544f1d0955d2a83a6dc6c4a97e11d50536abe7"
+    },
+    "wikitext-train-904ede3bc55fea564f521232": {
+      "bytes": 243803177,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/005.pt",
+      "sha256": "35cd776c3c56f62c4f5c37bb2ac4070e2ea4e04f6bb877f143e7037f235d8473"
+    },
+    "wikitext-train-916635b7d8edba69545d8978": {
+      "bytes": 213917737,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/046.pt",
+      "sha256": "e82cb418ce0a57adab60cf97a36533555027e7c15067f862a52b0c8977a50110"
+    },
+    "wikitext-train-9235cced4b03040982fdca4c": {
+      "bytes": 224928169,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/008.pt",
+      "sha256": "2e2f2ba0a8f5441e29db94aeafc439bcae72ecd9219836eee3448df4758d2113"
+    },
+    "wikitext-train-92b146b24260900e225153ce": {
+      "bytes": 408172905,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/069.pt",
+      "sha256": "2536fcb0687fdc9c93385fe540acfb6fc8eb061f2ca1f4a2576c6af705e2a483"
+    },
+    "wikitext-train-9651026ce29ff86c43605b02": {
+      "bytes": 208412585,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/039.pt",
+      "sha256": "f4afbc97c661ae6e5b5ffb4beb23b1dda93dc70c16347acb4bed83e9810038fd"
+    },
+    "wikitext-train-97b751b7f76f179b1618436f": {
+      "bytes": 220209449,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/037.pt",
+      "sha256": "eaf954917919d994e911c4135e30e079a0f9083926e952ee3e9d4c9cdfb40ec2"
+    },
+    "wikitext-train-9acc567af64f6a0bf553edd7": {
+      "bytes": 227287529,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/030.pt",
+      "sha256": "d4cd2042d24904c3dc8affb18c064d10c5529294fb51203f7e465102d2870fdb"
+    },
+    "wikitext-train-9aedaa32f1a3fb25c97f461c": {
+      "bytes": 250881257,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/045.pt",
+      "sha256": "52fd27e36e8e982a4b15d388ca25bed85e814cbbb798c43318efb448d897debe"
+    },
+    "wikitext-train-9f03478053ba7624eb11053c": {
+      "bytes": 222568809,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/020.pt",
+      "sha256": "c80ed5b388c54fb7752f5422672675cde1f9590dd72fdef8b43f24b7cc942d66"
+    },
+    "wikitext-train-9f3b5013c0302f4665ebbab7": {
+      "bytes": 232006313,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/062.pt",
+      "sha256": "b858027a1309226ea1e713efffb06ae0cddb6cff40c1b81305e3b8064c5c88dd"
+    },
+    "wikitext-train-9fbe8f32c5ee036f35bd8756": {
+      "bytes": 431766633,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/119.pt",
+      "sha256": "404188bd3a976171837cf240222a3518c95d774f693c9c2445d7e32aa0b877b2"
+    },
+    "wikitext-train-a17dd562ad38141f3e705f95": {
+      "bytes": 479740585,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/064.pt",
+      "sha256": "84f28ea5884f4b0a482ce373b3e16addf80156b4a0d17bb69b98ce6ada9d2bff"
+    },
+    "wikitext-train-a1f258db83e631bb6f73325c": {
+      "bytes": 499402025,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/109.pt",
+      "sha256": "dc102830a4766ab83e18bd2092adbdad4dbff2c944f91c9dd3a6225996b1b8e3"
+    },
+    "wikitext-train-a5f9684ff432e38380d9aaec": {
+      "bytes": 254027049,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/019.pt",
+      "sha256": "682360927da6949cb13403091789f8ec50bce6c444128b2e4673157d25ae24f0"
+    },
+    "wikitext-train-a7adb4fd4554dcae54d34e68": {
+      "bytes": 490750953,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/126.pt",
+      "sha256": "7aa19d5dd673e41a981da622e219aa5cb135b9054dcda8ac28a17cc5e01342df"
+    },
+    "wikitext-train-a9c40963ea1c25d762d27f44": {
+      "bytes": 486032233,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/080.pt",
+      "sha256": "c851db61e9381bf5d09ae72d6090eddfad864d91932ae0b65a68657f647f5b27"
+    },
+    "wikitext-train-b0c9921bb6671f394b5c1346": {
+      "bytes": 200548009,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/043.pt",
+      "sha256": "4799f62a5616b9583a9524e83d20d6e87a04a21b45b72992bc6d5a45b4507020"
+    },
+    "wikitext-train-b2c5f9261a0c3fa937900cb2": {
+      "bytes": 257172905,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/040.pt",
+      "sha256": "6fb217fd0939d551fe063faaadad8c5267efaaed3ee746d283e562a98577e3c3"
+    },
+    "wikitext-train-b2d8bf71dc257f996e77aa06": {
+      "bytes": 493110313,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/117.pt",
+      "sha256": "68d1024d93793a1661a56b2c9fd50b110c0cfdfa2eee3e26b58a97f34ed68c86"
+    },
+    "wikitext-train-b3095decba124f812bd228b7": {
+      "bytes": 515917545,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/110.pt",
+      "sha256": "f14b20b93164e2b452a0de00af9aaeb7f5d0a355a19abbcd67e51e14d4fd67c8"
+    },
+    "wikitext-train-b4b77cfe14b9361875eaeba1": {
+      "bytes": 472662441,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/092.pt",
+      "sha256": "3132c4d071c8720954f2c5e614e96f50f8edffd0dd059797a4affd066b042fd8"
+    },
+    "wikitext-train-b55f55aebd4571bd14ef458d": {
+      "bytes": 500974889,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/127.pt",
+      "sha256": "32b5da0fdfc9981572614d731822593e73828454333020776aa2ca3230b69cc9"
+    },
+    "wikitext-train-b7b2ef8e84563ce6d3052d88": {
+      "bytes": 522209257,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/100.pt",
+      "sha256": "22c4c99dd95c7c6e756010a2d19cb1588f4eb2171cfbddc4fffca43763395fca"
+    },
+    "wikitext-train-b915d1bedddadc36f45a4d32": {
+      "bytes": 460865577,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/124.pt",
+      "sha256": "ad66670e786a2a377eb101faa7fd4309915473bc615e9605da65de7b7c53af8d"
+    },
+    "wikitext-train-ba7945d13cd5699625628477": {
+      "bytes": 230433385,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/022.pt",
+      "sha256": "255fdf4ccad06bef96b293d2906fde4ddd7b38f16ec4ff63450671fb532aeef7"
+    },
+    "wikitext-train-bc4143e3f1d84746f34d53e4": {
+      "bytes": 242230249,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/055.pt",
+      "sha256": "a4c4f10f91630add21ea7e57f1c865d8a00b1afcf9d0d4f19e155a6e2b07ee7a"
+    },
+    "wikitext-train-bd12b2c0f8b23d2eef92e248": {
+      "bytes": 528500969,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/091.pt",
+      "sha256": "a07a64f567760f3d69b6eda0b8754f24a8005f09940ea7927bd0126a8c9ad1ae"
+    },
+    "wikitext-train-be47c2500839145617cb912b": {
+      "bytes": 246948969,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/029.pt",
+      "sha256": "c79d00c6a2ba000cb4c803f517816fc41777c9d7ce89885e914f785104cce578"
+    },
+    "wikitext-train-be97543ca16b601ea6946f7f": {
+      "bytes": 244589609,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/003.pt",
+      "sha256": "ceae886a21b2ce359b44202d1863011b5710527633204e4e4af1ce085301676c"
+    },
+    "wikitext-train-bf189363537c0f0a853e4458": {
+      "bytes": 235938601,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/017.pt",
+      "sha256": "43ad67b7a0364b32c15f22d7782a803eb47abf28b99270fc3db46bd196a7751f"
+    },
+    "wikitext-train-c187d0e82dd41a1335ab3a1b": {
+      "bytes": 471089513,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/072.pt",
+      "sha256": "632bc1e0daf4bfbd5cc58d21a6d1f6ddf6b7a4494639baf17ed0782fc093943f"
+    },
+    "wikitext-train-c55b973559235729f753c043": {
+      "bytes": 457719721,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/077.pt",
+      "sha256": "4b25af600402d3e8b68a43bb04ce077008e49f497b1d34fd9dc553599fa12b57"
+    },
+    "wikitext-train-cdb24ad113181d5168ef0c72": {
+      "bytes": 425474985,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/068.pt",
+      "sha256": "f9e9c7ba6117f230f27c9e8881e705146c0402e0d94d93dbf445c5205a6b06cc"
+    },
+    "wikitext-train-ce253601f8979a96acd25d43": {
+      "bytes": 475808297,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/070.pt",
+      "sha256": "e94d866b1f5214788873d1fe479cd01ef0e380784a702b2206bff4474a8c642e"
+    },
+    "wikitext-train-d04c89bc7c7d7e80f693c415": {
+      "bytes": 235938601,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/034.pt",
+      "sha256": "3c2b9e8e3788d02cb15051ee3136ef5ae78cf70b5b839496cb149f65c37a6976"
+    },
+    "wikitext-train-d089926a136d0fa2612d373f": {
+      "bytes": 494683241,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/103.pt",
+      "sha256": "f5c967d450e20ee5849273da13d172e921230a3ad04cd6974b70182a676185e7"
+    },
+    "wikitext-train-d282d3cfb1146bba191af78a": {
+      "bytes": 477381161,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/104.pt",
+      "sha256": "27ff5ccb0c10d6f984b52039564c6b22c23247c48f21cb008f9b1999704cc1e3"
+    },
+    "wikitext-train-d429103952498292dd722943": {
+      "bytes": 257959401,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/011.pt",
+      "sha256": "8c7badc90a34b862ae68e7c575b4c8347e23e242b9fc9c0735898377c589b4f9"
+    },
+    "wikitext-train-d8c45342876ae18c0f5d535f": {
+      "bytes": 490750953,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/111.pt",
+      "sha256": "028348058292b87f466d29d2dc57c0cdc07d06dc2d184f37e1a23bd4d56efcb6"
+    },
+    "wikitext-train-da75617d11e435902bed265f": {
+      "bytes": 238297961,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/050.pt",
+      "sha256": "184e30ce4c6b8ae49710b60a312f67000ba77c41f1c7e95c29ba4860b2e22bcb"
+    },
+    "wikitext-train-dc09dc991b082dd7b8b0552a": {
+      "bytes": 222568809,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/002.pt",
+      "sha256": "1b53d31c9bcb173a6e72ff8a4e0acc5cf7e2305a15e5f56bc0f52ba700115587"
+    },
+    "wikitext-train-dc0acf2a74fa9e8b133a1c1b": {
+      "bytes": 449855145,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/096.pt",
+      "sha256": "fe8ece2f1eaae9a38983fec47ed9370f1513fe79f372e02f592b11183a093564"
+    },
+    "wikitext-train-dd1ce02456c5445bf77422cf": {
+      "bytes": 519849897,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/112.pt",
+      "sha256": "e4b30e11efed3ed7ffd0fc29682338354c138285eb4e899f34e1c9ea2d40127c"
+    },
+    "wikitext-train-dd635a7fdfb74b1d24d12648": {
+      "bytes": 493896809,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/075.pt",
+      "sha256": "81690636b7389d5484e9c680746d48e051fb2ff44ad014e9fb5c7d1855cf192e"
+    },
+    "wikitext-train-df8e08e6f90e57afa88c1c56": {
+      "bytes": 474235369,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/078.pt",
+      "sha256": "16534d0ef3db20d4142fda50dbe57849fc69346f912b375c4aba1bc45dad0103"
+    },
+    "wikitext-train-e06e3c86da4580727ecc7821": {
+      "bytes": 245376041,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/042.pt",
+      "sha256": "c1b9b5f8631602487484f0a4f0d24e79ee46555f62ad28f26a3829679bbaf1c6"
+    },
+    "wikitext-train-e551ef4aed207f4f69387cca": {
+      "bytes": 412105129,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/118.pt",
+      "sha256": "ca33ad00947e7dc22e7f00c26541586faaea70f54e187eb62ea8f70ed3781f70"
+    },
+    "wikitext-train-ef0ff7d15636711f023539b2": {
+      "bytes": 232006313,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/060.pt",
+      "sha256": "37e17f296a9b645d32e6d22149bdfd5f8a9f30ad4d96fbbc80ef53b227c73948"
+    },
+    "wikitext-train-ef3c114c26193570ecf6b6ad": {
+      "bytes": 218636521,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/052.pt",
+      "sha256": "1605069c53054d1fe0b8816428c3d7f028c738ecab4c84346845cafcbae6bfdd"
+    },
+    "wikitext-train-efdaa331bf1786df95af4f52": {
+      "bytes": 451428073,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/084.pt",
+      "sha256": "9d03908b564e24bf10beca868a13874227c3b765479faa44d4550a37fe1b71a8"
+    },
+    "wikitext-train-f13a12b3e9cb50864a3b1d0d": {
+      "bytes": 472662441,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/073.pt",
+      "sha256": "0c7d5db9070cfa2b5730161c6540682768eca1e5739980505df5bb285fcc7738"
+    },
+    "wikitext-train-f17769b6561edd6205a8e87b": {
+      "bytes": 241443753,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/028.pt",
+      "sha256": "94c1df0b7aa073e04d70f51d3c425d59c3f056b6af620c352c0f2508c13c075c"
+    },
+    "wikitext-train-f6747666183a9abd0c2ba4a3": {
+      "bytes": 538724905,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/066.pt",
+      "sha256": "04032e36595a1310a337eb59f4a6065c99c66e84bc570bc7370ecd81a3138e2d"
+    },
+    "wikitext-train-f7a02f57ba1720fc7c824e42": {
+      "bytes": 489178025,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/086.pt",
+      "sha256": "a74e5ea3e68b70e296a65fbea895875e833398ba24ee9db8d1f67e506b422cf9"
+    },
+    "wikitext-train-faf151bce533f4bc5630088d": {
+      "bytes": 486818665,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/108.pt",
+      "sha256": "a9d78f044f119723eec957175ec311aaab786b37aa06d41c17abef8430e084a0"
+    },
+    "wikitext-train-fb964a35db151a2d10e0db73": {
+      "bytes": 489178025,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/106.pt",
+      "sha256": "295ef8e44901e7453ac0aa59f0ac281a54b9d30b00800127b362b891ff444611"
+    },
+    "wikitext-train-fc2106d5c423799cc0b03238": {
+      "bytes": 223355241,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/013.pt",
+      "sha256": "812ec12c025d09152aa4768f0e8fb20f3e4a3a42281676aa2c2cd80d927e1cb0"
+    },
+    "wikitext-train-fd84f8856870ad0cd21e9f55": {
+      "bytes": 226501097,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/001.pt",
+      "sha256": "434aec7a4a1f0a418ba540f30389379042fe45011bb15de04b17f47ee8df0c1d"
+    },
+    "wikitext-train-fe75cf86ee38aec22627d0b6": {
+      "bytes": 438844777,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/088.pt",
+      "sha256": "84d3f06e810b0e24c40380bbdc83c02bfabc6972b846b2a336b6eddb3810f655"
+    },
+    "wikitext-train-fede7c2a56a0131ae485f765": {
+      "bytes": 454573929,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/source/093.pt",
+      "sha256": "368f6fe1d5f19dfd6f334de02f7bba88728e48c3b74b5208c3334176cacd0643"
+    }
+  },
+  "source_files_unchanged": true
+}

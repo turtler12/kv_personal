@@ -1,0 +1,5 @@
+{
+  "reason": "RootreviewfoundfrozenlauncherrequiresAPPROVE_TRAINING_EXECUTIONbutdriverrequiredAPPROVE_MECHANISM_EXECUTION; repairedbeforeuploadorexecution.",
+  "preserved_protocol": "rejected-protocol-launcher-mismatch-v1.json",
+  "gpu_started": false
+}

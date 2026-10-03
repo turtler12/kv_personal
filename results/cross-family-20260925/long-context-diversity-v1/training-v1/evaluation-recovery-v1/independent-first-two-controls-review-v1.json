@@ -1,0 +1,213 @@
+{
+  "artifacts": {
+    "baseline-wrong_source": {
+      "measurement": {
+        "bytes": 1828099,
+        "sha256": "b7f7a9b4e4dba57315140eb4580db37f888fb851265202b3344519722e9fc2d4"
+      },
+      "raw_rows": {
+        "bytes": 574510,
+        "sha256": "8af8d4defb6ad033157a8e1c4059806af6ef56e2c8071e82fda18f0d167d2d93"
+      },
+      "raw_summary": {
+        "bytes": 310,
+        "sha256": "0d18c0e5d6780240d0b4f16d047174eb612bc6c0163f728b07782427025808d2"
+      }
+    },
+    "reference-no_context": {
+      "measurement": {
+        "bytes": 1458556,
+        "sha256": "9dbaf15c6f4cfa6ee6e798bfc2c55208c886b427bf9cf80b40637e25b9675494"
+      },
+      "raw_rows": {
+        "bytes": 571432,
+        "sha256": "5b08798b43f659fc8b2d3cfa582a400b108d830425629fb07091b78049725d8b"
+      },
+      "raw_summary": {
+        "bytes": 289,
+        "sha256": "30db0e17eb4de22087746299f37b4ff30d15e65eaa8a763de1ce199a0a888baf"
+      }
+    }
+  },
+  "bindings": {
+    "protocol_sha256": "e469384d8d8298f125955dcb3cf4e1dd8e8311194e8ff05ff02a27557a6c1949",
+    "runner_sha256": "309cef1a8f4fb88e95f28dbbaf335e0f8ef5312b7176ac02da3d3a410e8d17e9",
+    "runtime": {
+      "bytes": 3454,
+      "protocol_file_sha256": "e469384d8d8298f125955dcb3cf4e1dd8e8311194e8ff05ff02a27557a6c1949",
+      "sha256": "654d1bfe923184287f282462a002addeb58c924c51211f5a8eb075031c40dafa"
+    },
+    "scorer_sha256": "340a4cdd7835e017f36c825f221e2ada7ec3e78eb1a574741c5c5355acd121d1",
+    "selected_checkpoint_sha256": "fe6b451e518895ca1470c9011b9b14dce70e95c26f78f00ddec089471f1bbaae",
+    "selection_frozen_sha256": "550ce3135e8ba7802c32f1de5a75ba3684d89af81e4144f865bb0e6fcb200158",
+    "v8_checkpoint_sha256": "9abcc5dec735d82cff0f226833657272daddda35acecb28b24d8164b488455ad"
+  },
+  "checks": {
+    "baseline_wrong_source_metrics_descriptive_only": true,
+    "checkpoint_routing_selected_then_v8": true,
+    "exact_1024_case_order_each_group": true,
+    "failure_absent_at_observation": true,
+    "final_done_absent_at_observation": true,
+    "frozen_case_and_evidence_validators": true,
+    "global_journal_segments_exact": true,
+    "no_context_empty_target_ids_and_decode_cache_growth": true,
+    "no_context_has_no_source_forwards": true,
+    "no_context_original_at_most_88_each_bucket": true,
+    "raw_to_strict_semantic_exact": true,
+    "runtime_protocol_v2_exact": true,
+    "selection_frozen_step_256_unchanged": true,
+    "wrong_source_actual_swapped_source_ids": true,
+    "wrong_source_suffix_only_target_cache_and_decode_growth": true
+  },
+  "counts": {
+    "baseline-wrong_source": {
+      "rows": 1024,
+      "source_hooks": 1024,
+      "target_hooks": 2151
+    },
+    "reference-no_context": {
+      "rows": 1024,
+      "source_hooks": 0,
+      "target_hooks": 2100
+    }
+  },
+  "findings": [],
+  "journals": {
+    "baseline-wrong_source_source_segment": {
+      "bytes": 278784,
+      "entries": 1024,
+      "offset_bytes": 0,
+      "sha256": "1e98c55970b09fce960b7affdc75e51437ddba9270616820713ff10879dc86d0"
+    },
+    "baseline-wrong_source_target_segment": {
+      "bytes": 577793,
+      "entries": 2151,
+      "offset_bytes": 562724,
+      "sha256": "85a82f5918e892b809729ee7881d55cb4a26f7792398eba6d4dca7f276860563"
+    },
+    "reference-no_context_target_segment": {
+      "bytes": 558496,
+      "entries": 2100,
+      "offset_bytes": 4228,
+      "sha256": "471f32f7b695be88299a4475538fbe35d19e2f33febf5abe0b7c09741102b730"
+    },
+    "source_prefix_through_baseline_wrong_source": {
+      "bytes": 278784,
+      "sha256": "1e98c55970b09fce960b7affdc75e51437ddba9270616820713ff10879dc86d0"
+    },
+    "target_prefix_through_baseline_wrong_source": {
+      "bytes": 1140517,
+      "sha256": "2a10a2f10a60793513b4a487f199eeb3d6955166d9f308eb488edc84c2aca7f0"
+    },
+    "v8_checkpoint_load_log_prefix": {
+      "bytes": 153661,
+      "event_step": 512,
+      "event_time": 1790694739.79149,
+      "sha256": "63427a637328259d6c2192fc4cb3201179f1e1462dd8b587ac663993bb9742a2"
+    }
+  },
+  "limitations": [
+    "The recovery process was active; baseline-sourcezero was partial and no full recovery, combined-score or lifecycle claim is made.",
+    "Baseline wrong-source values are descriptive and were not evaluated against selected-mapper thresholds.",
+    "This is execution evidence only, not transfer-quality, advancement or route certification.",
+    "No model, capture, GPU or network operation was used."
+  ],
+  "observed_utc": "2026-09-29T15:31:42Z",
+  "partial_groups_excluded": [
+    "baseline-sourcezero"
+  ],
+  "quality_certified": false,
+  "results": {
+    "baseline-wrong_source": {
+      "buckets": {
+        "1024": {
+          "count": 256,
+          "mean_gold_first_token_nll": 8.885221217720279,
+          "original_exact_eos": 20,
+          "swapped_exact_eos": 156,
+          "terminated": 256
+        },
+        "256": {
+          "count": 256,
+          "mean_gold_first_token_nll": 12.041182674808777,
+          "original_exact_eos": 18,
+          "swapped_exact_eos": 199,
+          "terminated": 256
+        },
+        "512": {
+          "count": 256,
+          "mean_gold_first_token_nll": 10.398708897879025,
+          "original_exact_eos": 20,
+          "swapped_exact_eos": 175,
+          "terminated": 254
+        },
+        "90": {
+          "count": 256,
+          "mean_gold_first_token_nll": 17.7882626876235,
+          "original_exact_eos": 0,
+          "swapped_exact_eos": 250,
+          "terminated": 256
+        }
+      },
+      "gate_applied": false,
+      "interpretation": "mandatory descriptive baseline control only",
+      "overall": {
+        "count": 1024,
+        "mean_gold_first_token_nll": 12.278343869507896,
+        "original_exact_eos": 58,
+        "swapped_exact_eos": 780,
+        "terminated": 1022
+      }
+    },
+    "reference-no_context": {
+      "buckets": {
+        "1024": {
+          "count": 256,
+          "mean_gold_first_token_nll": 9.500866657268489,
+          "original_exact_eos": 13,
+          "swapped_exact_eos": 23,
+          "terminated": 256
+        },
+        "256": {
+          "count": 256,
+          "mean_gold_first_token_nll": 9.500866657268489,
+          "original_exact_eos": 13,
+          "swapped_exact_eos": 23,
+          "terminated": 256
+        },
+        "512": {
+          "count": 256,
+          "mean_gold_first_token_nll": 9.500866657268489,
+          "original_exact_eos": 13,
+          "swapped_exact_eos": 23,
+          "terminated": 256
+        },
+        "90": {
+          "count": 256,
+          "mean_gold_first_token_nll": 9.500866657268489,
+          "original_exact_eos": 13,
+          "swapped_exact_eos": 23,
+          "terminated": 256
+        }
+      },
+      "gate": {
+        "name": "shared_no_context_original_at_most_88_each_bucket",
+        "passed": true,
+        "threshold": 88
+      },
+      "overall": {
+        "count": 1024,
+        "mean_gold_first_token_nll": 9.500866657268489,
+        "original_exact_eos": 52,
+        "swapped_exact_eos": 92,
+        "terminated": 1024
+      }
+    }
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualification": false,
+  "run_complete": false,
+  "schema": "cross-family-diversity-evaluation-recovery-first-two-controls-review/v1",
+  "scope": "Completed reference-no_context and baseline-wrong_source recovery measurements only; partial baseline-sourcezero and all later recovery work excluded.",
+  "verdict": "PASS_FIRST_TWO_RECOVERY_CONTROLS_EXECUTION"
+}

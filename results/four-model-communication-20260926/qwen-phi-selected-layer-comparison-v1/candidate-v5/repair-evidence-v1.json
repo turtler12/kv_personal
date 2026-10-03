@@ -1,0 +1,23 @@
+{
+  "cause": "typing.Never unavailable in remote Python3.10",
+  "changed_archive_members": [
+    "protocol-gh200-v1.json",
+    "pilot_driver.py"
+  ],
+  "code_change": "typing.Never to typing.NoReturn; annotation-only",
+  "failed_before_gpu": true,
+  "failed_candidate": "candidate-v3",
+  "intermediate_failure": "CPU preflight rejected old driver OUTPUT_ROOT against new protocol output root; repaired in candidate-v5",
+  "intermediate_unuploaded_candidate": "candidate-v4",
+  "local_preflight_sha256": "aac097e778a3283a4203a1f9b7c591aabb14f1ba41126bc4c54ca15204f6e25a",
+  "path_change": "Fresh remote preflight-retry-v1 root preserves failed installed bundle",
+  "pyright_errors": 0,
+  "quality_certified": false,
+  "regression_test_updated_to_exact_retry_output_root": true,
+  "ruff_passed": true,
+  "schema": "selected-layer-python310-compatibility-repair/v1",
+  "scientific_contract_unchanged": true,
+  "tests_passed": 20,
+  "tests_seconds": 1.57,
+  "unix": 1790910523.774859
+}

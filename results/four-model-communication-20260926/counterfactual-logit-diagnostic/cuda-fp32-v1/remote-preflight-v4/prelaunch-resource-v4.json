@@ -1,0 +1,39 @@
+{
+  "schema": "counterfactual-cuda-prelaunch-resources/v1",
+  "observed_unix": 1790640663.0592995,
+  "plan_file_sha256": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda",
+  "admission": {
+    "gpu": {
+      "index": 0,
+      "name": "NVIDIA GH200 480GB",
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+      "driver_version": "580.105.08",
+      "total_bytes": 102625181696,
+      "free_bytes": 74966892544
+    },
+    "processes": [
+      {
+        "pid": 25085,
+        "name": "/home/ubuntu/inference/venv-lingbot/bin/python",
+        "used_bytes": 26487029760
+      }
+    ]
+  },
+  "prior_processes_absent": {
+    "243021": true,
+    "243022": true,
+    "243027": true
+  },
+  "environment": {
+    "python": "3.10.12",
+    "implementation": "CPython",
+    "packages": {
+      "torch": "2.7.0",
+      "transformers": "4.57.3",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.22.2",
+      "Pillow": "12.3.0",
+      "Jinja2": "3.1.6"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "counterfactual-cuda-code-payload/v1",
+  "time": 1790639591.940394,
+  "archive": "/private/tmp/counterfactual-cuda-code-v2-20260928.tar.gz",
+  "archive_bytes": 31370,
+  "archive_sha256": "0990743cb792fb079cfcf3e4ad40212a5c36ae8f5152b89fb3536d537cb4276b",
+  "files": [
+    {
+      "archive_path": "counterfactual-cuda-fp32-v1/code-v2/cuda_device.py",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/cuda_device.py",
+      "bytes": 32777,
+      "sha256": "da83ec2c2d996a6069ba48cdedd10403889beb2cc774dce195b53b1713ea8b7f"
+    },
+    {
+      "archive_path": "counterfactual-cuda-fp32-v1/code-v2/cuda_driver.py",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/cuda_driver.py",
+      "bytes": 18713,
+      "sha256": "d20bdc9f21a9069feabb0383df28e835f2e3266041563ac88bd959d1d38365ca"
+    },
+    {
+      "archive_path": "counterfactual-cuda-fp32-v1/code-v2/cuda_plan.py",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/cuda_plan.py",
+      "bytes": 19626,
+      "sha256": "3e3bd2a59789b6517981a90fa15fbbafc7a0c90bad1e4af8641319aa78859d37"
+    },
+    {
+      "archive_path": "counterfactual-cuda-fp32-v1/code-v2/cuda_stages.py",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/cuda_stages.py",
+      "bytes": 6638,
+      "sha256": "59063d07120748e106d05b2fd7d7331c4867ceabdfda240703539333fd32ab48"
+    },
+    {
+      "archive_path": "counterfactual-cuda-fp32-v1/code-v2/test_cuda_device.py",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/test_cuda_device.py",
+      "bytes": 12827,
+      "sha256": "2a999f7e78bbb83025cf578d897bda2e443be6a816a2d4535658705ee0053326"
+    },
+    {
+      "archive_path": "counterfactual-cuda-fp32-v1/code-v2/test_cuda_driver.py",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/test_cuda_driver.py",
+      "bytes": 13101,
+      "sha256": "f92fca951b698342bcae7f1432e6b4b97f3571d2dd00f57521320dfdd0a8b5aa"
+    },
+    {
+      "archive_path": "counterfactual-cuda-fp32-v1/code-v2/test_cuda_plan.py",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/test_cuda_plan.py",
+      "bytes": 9534,
+      "sha256": "11814a8e39eaaf67b25a166f2819a47114f75baa92880ad091a225760510d60d"
+    },
+    {
+      "archive_path": "counterfactual-cuda-fp32-v1/code-v2/test_cuda_stages.py",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/test_cuda_stages.py",
+      "bytes": 5783,
+      "sha256": "34f3636e5e63603941b40df72b975233abf70bde96faf924a9320be7f66f8d90"
+    },
+    {
+      "archive_path": "counterfactual-cuda-fp32-v1/code-v2/test_cuda_transformer.py",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/test_cuda_transformer.py",
+      "bytes": 11774,
+      "sha256": "495f43347f928908111e71ffb8f1c44200dd765c802c7d524fb19b373e65b6e5"
+    }
+  ],
+  "changes_from_v1": "Accurate declared BF16 checkpoint -> FP16 conversion provenance for source and recipient; numerical algorithms unchanged. v1 staging preserved and never GPU-launched.",
+  "quality_certified": false
+}

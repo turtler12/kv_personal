@@ -1,0 +1,111 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 6931725,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-config-data-v1.tar.gz",
+      "sha256": "c3e67af73726db38152301cdc923b049b5ce609be5473048b9f0fe0cceaf9649"
+    },
+    "builder": {
+      "bytes": 4530,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/build_protocol.py",
+      "sha256": "328479c5b55aa9264ce0f1eef7e380f888e831701630bba3b4f7f170bc2a2069"
+    },
+    "plan": {
+      "bytes": 2359,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/PLAN.md",
+      "sha256": "5239d02263631f81d975a57987527d54a9041390ec398e54e79ac3cdf43dbd9f"
+    },
+    "probe": {
+      "bytes": 23851,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/parity_probe.py",
+      "sha256": "e91ab7358a1a1f2dcdcab93fe8d44d6aa624c1f3dab7b95e86d2827c065b6560"
+    },
+    "protocol": {
+      "bytes": 5045,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/protocol-gh200-v1.json",
+      "sha256": "b28d9104f4b73e7f025c36b89ec1909503b96e3dc68cbde9e36b8a09129d3ed3"
+    },
+    "tests": {
+      "bytes": 8644,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/test_parity_probe.py",
+      "sha256": "69227973504ecb86a5eb55c75816089917d4d1b4a65f770622747b8ac21b868b"
+    },
+    "upload_manifest": {
+      "bytes": 3075,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/upload-manifest-v1.json",
+      "sha256": "9a90f2544f1cf1ec8989c293fb9c592cb8fcbe875b4110cc4c00a7d522187723"
+    }
+  },
+  "checks": {
+    "adapter_checkpoint_training_absent": true,
+    "admission_failure_preserves_primary": true,
+    "exact_11_member_regular_file_archive_closure": true,
+    "exact_failed_case_and_original_failure_bound": true,
+    "exclusive_output_creation": true,
+    "frozen_model_manifest_before_after_enforced": true,
+    "full_prefix_and_cached_suffix_trace_proofs_enforced": true,
+    "inner_frame_failure_refs_released_before_cleanup": true,
+    "no_hardcoded_credentials_or_network_fetch_path": true,
+    "original_exact_argmax_gate_unchanged": true,
+    "original_runtime_environment_and_controls_enforced": true,
+    "preexisting_output_untouched": true,
+    "primary_failure_preserved_across_cleanup": true,
+    "protocol_matches_staged_protocol_bytes": true,
+    "raw_cpu_fp32_logits_exclusively_persisted": true,
+    "spec_compliance": true,
+    "strict_zero_cleanup_enforced_on_success_and_recorded_on_failure": true,
+    "three_identical_native_full_cached_repeats": true
+  },
+  "launch_conditions": [
+    "Use this exact protocol and archive bytes only.",
+    "Run exact remote CPU validate-only and pre-import staged-file hash verification before any CUDA import.",
+    "Require fresh GH200 UUID, protected-service, persistent-lock identity, free-memory, host-RAM, and disk admission evidence.",
+    "Use an owned process-group monitor that enforces the declared outer timeout and preserves exit/failure evidence.",
+    "Treat every diagnostic classification as descriptive only; do not weaken the original parity gate or certify quality/promotion."
+  ],
+  "limitations": [
+    "One previously exposed validation case only; this is a failure-localization diagnostic, not a distributional estimate.",
+    "No precision or kernel-shape contrast is authorized, so the result can distinguish stable versus nondeterministic path behavior but cannot identify a kernel root cause.",
+    "Outer dispatch, remote staging, capacity admission, and completion collection are outside this code-review artifact and remain launch-time conditions."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "b28d9104f4b73e7f025c36b89ec1909503b96e3dc68cbde9e36b8a09129d3ed3",
+  "quality_certified": false,
+  "review_scope": {
+    "adapter_access_allowed": false,
+    "attention": "eager",
+    "case_count": 1,
+    "case_id": "wikitext-train-ca15696364a5ca41a975a63b",
+    "checkpoint_access_allowed": false,
+    "execution_dtype": "float32",
+    "model_alias": "phi3",
+    "outer_dispatch_and_completion_collection_reviewed": false,
+    "precision_or_kernel_variation_authorized": false,
+    "repeat_count": 3
+  },
+  "reviewed_at_unix": 1790828396.1065722,
+  "schema": "natural-objective-ablation-native-parity-diagnostic-launch-readiness/v1",
+  "training_authorized": false,
+  "validation": {
+    "archive_replay": {
+      "all_bytes_and_sha256_match": true,
+      "manifest_records": 11,
+      "members": 11,
+      "no_symlinks_or_hardlinks": true
+    },
+    "pyright": {
+      "errors": 0,
+      "informations": 0,
+      "warnings": 0
+    },
+    "pytest": {
+      "command": "python3 -m pytest -q native-parity-diagnostic-v1/test_parity_probe.py",
+      "failed": 0,
+      "passed": 14
+    },
+    "ruff": {
+      "status": "passed"
+    }
+  },
+  "verdict": "APPROVE_NATIVE_PARITY_DIAGNOSTIC_EXECUTION"
+}

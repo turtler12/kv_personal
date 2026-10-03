@@ -1,0 +1,48 @@
+{
+  "bindings": {
+    "code-config-data-v1.tar.gz": {
+      "bytes": 43981,
+      "sha256": "4b4f2314b004caf3ca9383337da174b6121b119a46a30d367c5c10c08c8b240e"
+    },
+    "compare_probe.py": {
+      "bytes": 21776,
+      "sha256": "ce66b39991fb30adfb86ffc2337165c7bbcb5dfd1b919a2e995d8f45a61bdbcc"
+    },
+    "multi_source_probe.py": {
+      "bytes": 30115,
+      "sha256": "ed056ebbdf1f773d2f87718d3f3baecbae00afa5779a3881259b1fca0219f4da"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 5519,
+      "sha256": "5a9d6a8ce4bd9496a3469364dc833729405fbcbd55e84a49a5cd2eb5d3c09655"
+    },
+    "upload-manifest-v1.json": {
+      "bytes": 2489,
+      "sha256": "9ad18d018b9fe202d6aaa41c6cc7207a08081bc480f056a0c8f0f23bcb0bcbca"
+    }
+  },
+  "checks": {
+    "actual_comparator_protocol_consumption": true,
+    "actual_workspace_cause_diagnostic_bound": true,
+    "contains_tensors": false,
+    "core_numerics_unchanged": true,
+    "exact_archive_members": 8,
+    "output_parent_and_single_run_child_correct": true,
+    "publication_flags_false": true,
+    "pyright_errors": 0,
+    "ruff_clean": true,
+    "science_data_gates_and_resource_limits_unchanged": true,
+    "tests_passed": 15
+  },
+  "findings": [],
+  "launch_conditions": [
+    "Verify installed hashes and CPU-only preflight.",
+    "Check original GPU, protected service, free memory, persistent lock and absence of a duplicate job."
+  ],
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "multisource-cleanup-retry-independent-readiness/v1",
+  "verdict": "APPROVE_CLEANUP_ONLY_RETRY"
+}

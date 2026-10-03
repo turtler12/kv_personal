@@ -1,0 +1,9 @@
+{
+  "unix": 1790861799.694429,
+  "exception": "CalledProcessError",
+  "returncode": 255,
+  "stdout": "",
+  "stderr": "Read from remote host 192.222.52.111: Connection reset by peer\nclient_loop: send disconnect: Broken pipe\n",
+  "entrypoint_sha256": "51361c9c017415597cab2dbeb8c37d50b933fd2abdcfd22fd2e0b912956c54b1",
+  "remote_completion_not_inferred_from_transport": true
+}

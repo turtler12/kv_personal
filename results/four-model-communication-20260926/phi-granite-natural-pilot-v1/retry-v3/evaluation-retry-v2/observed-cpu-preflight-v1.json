@@ -1,0 +1,6 @@
+{
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 13, in <module>\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/resource_guard.py\", line 187, in resources\n    free_disk = shutil.disk_usage(ROOT).free\n  File \"/usr/lib/python3.10/shutil.py\", line 1331, in disk_usage\n    st = os.statvfs(path)\nFileNotFoundError: [Errno 2] No such file or directory: '/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/attempt-v1/h100'\n",
+  "entrypoint_sha256": "689667ec2c71caa2f4f039e32c0d340151cf3b0ff780417451997f53100f960b"
+}

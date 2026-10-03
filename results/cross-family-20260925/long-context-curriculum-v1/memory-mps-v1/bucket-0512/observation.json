@@ -1,0 +1,128 @@
+{
+  "adapter_update": {
+    "changed_elements": 82646303,
+    "compared_on": "cpu_fp32_state_dict",
+    "max_absolute_update": 9.999610483646393e-06,
+    "nonzero_update": true,
+    "parent_manifest": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory-mps-v1/parent-adapter-manifest.json"
+  },
+  "byproducts": {
+    "paths": [
+      "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory-mps-v1/bucket-0512/best.pt",
+      "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory-mps-v1/bucket-0512/selection.json",
+      "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory-mps-v1/bucket-0512/step-00001.pt"
+    ],
+    "selection_allowed": false,
+    "usable": false,
+    "warning": "Execution-probe artifacts only; do not use for quality, benefit, or checkpoint selection."
+  },
+  "capture": {
+    "source_tokens": 776,
+    "target_tokens": 515
+  },
+  "memory_samples": [
+    {
+      "current_allocated_memory": 10576588288,
+      "driver_allocated_memory": 12212109312,
+      "label": "model-loaded",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 11433560320,
+      "driver_allocated_memory": 12393414656,
+      "label": "capture:forward-post",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 10576588288,
+      "driver_allocated_memory": 13467156480,
+      "label": "capture-complete",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 10576588288,
+      "driver_allocated_memory": 13467156480,
+      "label": "pretrain",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 16812919552,
+      "driver_allocated_memory": 17897488384,
+      "label": "train:forward-post",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 12273281792,
+      "driver_allocated_memory": 18967052288,
+      "label": "train:backward",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 13248223488,
+      "driver_allocated_memory": 19728416768,
+      "label": "train:forward-post",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 13249309184,
+      "driver_allocated_memory": 19728416768,
+      "label": "train:forward-post",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    },
+    {
+      "current_allocated_memory": 10922259200,
+      "driver_allocated_memory": 19728416768,
+      "label": "aftertrain",
+      "observed_sample_not_hardware_peak": true,
+      "recommended_max_memory": 26800603136
+    }
+  ],
+  "target_forwards": [
+    {
+      "batch_size": 1,
+      "cache_length": null,
+      "has_past_key_values": false,
+      "input_tokens": 515,
+      "stage": "capture"
+    },
+    {
+      "batch_size": 8,
+      "cache_length": 515,
+      "has_past_key_values": true,
+      "input_tokens": 17,
+      "stage": "train"
+    },
+    {
+      "batch_size": 1,
+      "cache_length": 515,
+      "has_past_key_values": true,
+      "input_tokens": 16,
+      "stage": "train"
+    },
+    {
+      "batch_size": 1,
+      "cache_length": 531,
+      "has_past_key_values": true,
+      "input_tokens": 1,
+      "stage": "train"
+    }
+  ],
+  "train_event": {
+    "ce": 1.1123971939086914,
+    "document_index": 0,
+    "event": "train",
+    "grad_norm": 65.85140228271484,
+    "loss": 1.193480134010315,
+    "mse": 1.6216588020324707,
+    "queries": 8,
+    "step": 1
+  }
+}

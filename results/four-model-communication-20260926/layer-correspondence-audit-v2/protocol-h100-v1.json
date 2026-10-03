@@ -1,0 +1,76 @@
+{
+  "allocator_limit_bytes": 47244640256,
+  "code": {
+    "PLAN.md": {
+      "bytes": 10728,
+      "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/PLAN.md",
+      "sha256": "e03c3b5a94f1b491bc754fc017f485ba7cb87b7d20e4ceab6135939810296e91"
+    },
+    "audit_driver.py": {
+      "bytes": 28310,
+      "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/audit_driver.py",
+      "sha256": "10bd8cb16865eef8cb39fb2b822872ba213be9c0a86ebab7c1a9979e077c536f"
+    },
+    "continuation_scoring.py": {
+      "bytes": 10666,
+      "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    "layer_metrics.py": {
+      "bytes": 48566,
+      "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/layer_metrics.py",
+      "sha256": "d7523c1aaa72b676fc5881a3ee486c81cd7555484064c3d5e0b495233e99b972"
+    },
+    "mesh_architectures.py": {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_rendering.py": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "queue_job.py": {
+      "bytes": 3156,
+      "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/queue_job.py",
+      "sha256": "2c83308a8256b3257fba7a3700c00fe1006b0b8ed8ddf6fbcffc07b4445bfacc"
+    },
+    "roster_runtime.py": {
+      "bytes": 30766,
+      "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "transfer_runtime.py": {
+      "bytes": 10847,
+      "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    }
+  },
+  "data": {
+    "bytes": 45630684,
+    "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1/cases-v1.json",
+    "sha256": "25418e12fe9db85542dee547f19d6cdc8f5b75ce8e1797821db2af8d3c68fa6d"
+  },
+  "edge": "phi3_to_granite",
+  "gpu_uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+  "host": "192.222.52.111",
+  "lock": {
+    "device": 64769,
+    "inode": 30718008,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "minimum_free_bytes": 53687091200,
+  "output": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/attempt-v1/h100/run-v1",
+  "process_ceiling_bytes": 51539607552,
+  "promotion_allowed": false,
+  "protected_pid": 68068,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "queue_timeout_seconds": 14400,
+  "route_qualified": false,
+  "runtime_timeout_seconds": 7200,
+  "schema": "layer-correspondence-audit-protocol/v1",
+  "winner_selected": false,
+  "worker": "h100"
+}

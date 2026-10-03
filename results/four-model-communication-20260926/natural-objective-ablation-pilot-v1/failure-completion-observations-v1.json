@@ -1,0 +1,61 @@
+{
+  "checkpoints": {
+    "kl_cache_ablation": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/kl_cache_ablation/step-00512.pt",
+      "sha256": "db9b3839ea1d494dee23c7ca31bd08041f86cb058fdb275141543d579b55c524"
+    },
+    "unchanged_objective": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/unchanged_objective/step-00512.pt",
+      "sha256": "5843ccaf3dc9dec77960d483b014619070c8e37524a59e961e18a195862b7f84"
+    }
+  },
+  "evaluation_complete": false,
+  "exit": {
+    "driver_running": false,
+    "error": {
+      "message": "Command '['/home/ubuntu/model-mesh-20260926/runtime/bin/python', '-u', '/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py', '--protocol', '/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/protocol-gh200-v1.json', '--protocol-sha256', '42825802ad9bf54b7319ec4c20f4f7f478a624997f15ecabbf2201e669760a48']' returned non-zero exit status 1.",
+      "type": "CalledProcessError"
+    },
+    "finished_unix": 1790826741.529764,
+    "monitor_pid": 298311,
+    "pid": 298312,
+    "protocol_sha256": "42825802ad9bf54b7319ec4c20f4f7f478a624997f15ecabbf2201e669760a48",
+    "quality_certified": false,
+    "returncode": 1,
+    "started_unix": 1790825912.614634
+  },
+  "failure": {
+    "error": "native cached parity failed: wikitext-train-ca15696364a5ca41a975a63b: {'maximum_abs_logit_delta': 0.000141143798828125, 'exact_argmax': False, 'maximum_abs_nll_delta': 4.76837158203125e-07, 'kl': 1.0416599138807214e-08, 'passed': False}",
+    "quality_certified": false,
+    "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py\", line 577, in main\n    recipient(protocol, payload, manifest, captures, output, torch, transformers, monitor)\n  File \"/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py\", line 490, in recipient\n    results = {label: evaluate(\n  File \"/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py\", line 490, in <dictcomp>\n    results = {label: evaluate(\n  File \"/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py\", line 423, in evaluate\n    row = base.measure_case(\n  File \"/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/base_driver.py\", line 228, in measure_case\n    raise ValueError(f'native cached parity failed: {case[\"id\"]}: {parity}')\nValueError: native cached parity failed: wikitext-train-ca15696364a5ca41a975a63b: {'maximum_abs_logit_delta': 0.000141143798828125, 'exact_argmax': False, 'maximum_abs_nll_delta': 4.76837158203125e-07, 'kl': 1.0416599138807214e-08, 'passed': False}\n",
+    "unix": 1790826740.995464
+  },
+  "gpu_processes": "25085, 25260 MiB\n",
+  "owned_processes": {
+    "monitor_pid": {
+      "absent": true,
+      "pid": 298311
+    },
+    "pid": {
+      "absent": true,
+      "pid": 298312
+    }
+  },
+  "persistent_lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 19190451,
+    "unlinked": false
+  },
+  "protected_service_present_on_gpu": true,
+  "quality_certified": false,
+  "strict_zero_cleanup_verified": [
+    "source/cleanup.json",
+    "recipient/cleanup.json",
+    "recipient/training/unchanged_objective/cleanup.json",
+    "recipient/training/kl_cache_ablation/cleanup.json"
+  ],
+  "unix": 1790827121.479109
+}

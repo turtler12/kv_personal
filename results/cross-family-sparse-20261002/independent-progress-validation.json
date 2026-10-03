@@ -1,0 +1,10 @@
+{
+  "development_validation_passed": true,
+  "development_cases": 64,
+  "development_rows": 576,
+  "development_dense_sparse_exact": true,
+  "partial_final_cases_validated": 21,
+  "partial_final_rows": 315,
+  "final_certified": false,
+  "validator_sha256": "5ba76973e758e53ff1a59dcde668cc7ae34033a25cfe242dc205e3ffd4e62470"
+}

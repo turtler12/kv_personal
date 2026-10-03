@@ -1,0 +1,176 @@
+{
+  "finite": true,
+  "manifest_sha256": "f18819566414a7435620d6b81b14130160e4506430eb9839610c5267b59ecdf8",
+  "tensor_count": 13,
+  "tensors": [
+    {
+      "count": 196608,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "bias",
+      "native_sha256": "b673ea41ef74d91f4d8828724e67d96269dd5b7b09fb4c86f72e449df5f68909",
+      "shape": [
+        32,
+        1,
+        6144
+      ]
+    },
+    {
+      "count": 50331648,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "decoder",
+      "native_sha256": "8aaa05dd8a2cf127347218044427d886b8c7136eadfe0f54c678f24a223a9e10",
+      "shape": [
+        32,
+        256,
+        6144
+      ]
+    },
+    {
+      "count": 33554432,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "encoder",
+      "native_sha256": "1539ca3cad1cc86cb5c787556169ce6063143de08ca32d757acab8b9ef9691ac",
+      "shape": [
+        32,
+        4096,
+        256
+      ]
+    },
+    {
+      "count": 8192,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_bias",
+      "native_sha256": "95947745faf08a1d7e7d7614f5b5704c147003a1dd985c435240e451b8feef76",
+      "shape": [
+        32,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 65536,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_weight",
+      "native_sha256": "9d7e3e899479d3646a0f9f58e3c5cc99a66203856b39e78e6f79750cac3084fe",
+      "shape": [
+        32,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 8192,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_bias",
+      "native_sha256": "dd5ec8f555f69837f2ac5fe7a66448f9852a2b189d1f29cbe7ec574bbad7f215",
+      "shape": [
+        32,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 65536,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_weight",
+      "native_sha256": "fd639e1d645bd7a49c2ede522d246fe23a0925dfb81c9cfee05c937c45e4af14",
+      "shape": [
+        32,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 524288,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_down",
+      "native_sha256": "c4fc1255b08df82c02376ae45d7e06b5795525634190f396b81006df9a5f01ed",
+      "shape": [
+        32,
+        256,
+        64
+      ]
+    },
+    {
+      "count": 12582912,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_up",
+      "native_sha256": "dfeed6bb25ebd418777b585fcc772aa55ded1656c00a31a728ab1f001df26629",
+      "shape": [
+        32,
+        64,
+        6144
+      ]
+    },
+    {
+      "count": 131072,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_mean",
+      "native_sha256": "e8258fb96e9993d9d80cfdfc7fba39d458c51a837fffffeae4b8c7ac22921148",
+      "shape": [
+        32,
+        1,
+        4096
+      ]
+    },
+    {
+      "count": 131072,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_scale",
+      "native_sha256": "84003e9892da15a61c9caa24040758ffdc3d6205c9470a7a98387ca46966246d",
+      "shape": [
+        32,
+        1,
+        4096
+      ]
+    },
+    {
+      "count": 196608,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_mean",
+      "native_sha256": "e5192af0012ba36cb3594a2639cc8736bebee046134eb913ba1db8bf89ff1802",
+      "shape": [
+        32,
+        1,
+        6144
+      ]
+    },
+    {
+      "count": 196608,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_scale",
+      "native_sha256": "e4af9e76bc4649c10a46504f9836350a87813ebe7a4f7b2877b4338c0ec6a402",
+      "shape": [
+        32,
+        1,
+        6144
+      ]
+    }
+  ]
+}

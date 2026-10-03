@@ -1,0 +1,86 @@
+{
+  "alignment": "overlap",
+  "bindings": {
+    "capture_manifest": {
+      "bytes": 252715,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/capture-mps-v1/capture/capture-manifest.json",
+      "sha256": "057480920e2a0c5d83172c5974b9920be5165167e569c15366c7aa50acf9689c"
+    },
+    "capture_storage": {
+      "bytes": 11550,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/capture_storage.py",
+      "sha256": "d9ca2035df50da6305583965ca735faff02f7617922fcae1603a65c6d42f902f"
+    },
+    "codec": {
+      "bytes": 9259,
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/lossless-captures-v1/capture_codec.py",
+      "sha256": "c911eccad4030874a3ad449ad24bf3d63aba5bdd0fcd7603d70fa42716d7b0e1"
+    },
+    "frozen_helper": {
+      "bytes": 31338,
+      "path": "results/cross-family-20260925/length-sweep-v1/run.py",
+      "sha256": "21bc76dd7299fb21d759c3f902c0adeb9459ff192bc971adf5b1b261d7c5a89b"
+    },
+    "microbatch_training": {
+      "bytes": 9255,
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/microbatch_training_v2.py",
+      "sha256": "bef84b9b7b50bf229f5f90f758af1a1734685dcd16b623b3a19c73749ef2c0d8"
+    },
+    "protocol_canonical_sha256": "e05ee76b4ec4d58e281eb9c6eeab60ca723964ec5261f7535a32e3cdae8f284f",
+    "protocol_schema": "cross-family-long-context-diversity-training/v1",
+    "runner": {
+      "bytes": 55480,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/run.py",
+      "sha256": "fdbe3b66a2625f2dccd744463f1bbe031a9cff0ce039c3b4cf3a2850e8f294ed"
+    },
+    "scorer": {
+      "bytes": 27009,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/score_development.py",
+      "sha256": "340a4cdd7835e017f36c825f221e2ada7ec3e78eb1a574741c5c5355acd121d1"
+    },
+    "source_model_inventory_sha256": "2e87cf1a816edf8d31e2607c77fb0e16374198da91be7d206e57612392a35765",
+    "supervisor": {
+      "bytes": 9087,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/launch.py",
+      "sha256": "efe2df026e6c335891c93cea7065cd09e031496427f7b52527fea9487abbbbf5"
+    },
+    "target_model_inventory_sha256": "57d8e4e8d6caee51f9ab87625e024bb73201efe0238c770ce7991cb22cacc9ef",
+    "v8_checkpoint": {
+      "bytes": 331665436,
+      "path": "results/cross-family-20260925/mps-train-v8-lower-lr/best.pt",
+      "sha256": "9abcc5dec735d82cff0f226833657272daddda35acecb28b24d8164b488455ad",
+      "step": 512
+    }
+  },
+  "mapper": {
+    "dtype": "torch.float32",
+    "normalization": false,
+    "rank": 64
+  },
+  "recovery_protocol_canonical_object_sha256": "33e9ed4cab72ad7df41545dfad97b746b335e8d74d445f7e877cab3d3f375caa",
+  "recovery_protocol_file_sha256": "e469384d8d8298f125955dcb3cf4e1dd8e8311194e8ff05ff02a27557a6c1949",
+  "reselection_performed": false,
+  "runtime": {
+    "python": "3.11.4 (v3.11.4:d2340ef257, Jun  6 2023, 19:15:51) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "torch": "2.9.1",
+    "transformers": "4.57.3"
+  },
+  "selected_step": 256,
+  "source": {
+    "attention": "sdpa",
+    "device": "mps:0",
+    "dtype": "torch.bfloat16",
+    "model_type": "llama",
+    "requires_grad": false,
+    "training": false
+  },
+  "target": {
+    "attention": "eager",
+    "device": "mps:0",
+    "dtype": "torch.float16",
+    "model_type": "qwen3",
+    "requires_grad": false,
+    "training": false
+  },
+  "training_performed": false
+}

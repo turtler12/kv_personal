@@ -1,0 +1,68 @@
+{
+  "archive_bytes": 78819,
+  "archive_sha256": "a67a3401d146722f7cbc3c678a057c95dfd508ca44b17f89fabc21305f2845a7",
+  "contains_tensors": false,
+  "expanded_bytes": 326308,
+  "files": {
+    "dispatch.json": {
+      "bytes": 311,
+      "sha256": "0337aea3bae22ac5873bb6bb977de4e5d82c82d536a968583dc1ff150d603b52"
+    },
+    "exit.json": {
+      "bytes": 323,
+      "sha256": "68e4deaa4ebc3b78ba88598d842fa885ae41f57c9f589423b4f27b093f11ed54"
+    },
+    "launch.json": {
+      "bytes": 272,
+      "sha256": "6021a2d2990d88b78536cc3e285a2e3447f76c846c203cca13904a45c19dea29"
+    },
+    "monitor-launch.json": {
+      "bytes": 349,
+      "sha256": "f456dee5dadeb9ea9b9baeec660faca80da23b73348d6e98e719a865dba22604"
+    },
+    "monitor.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "run-v1/FAILED.json": {
+      "bytes": 1463,
+      "sha256": "10afb13d50cfa4f5820ae5a9f3abf19e55a866733aa5db32be5a5d474d46aa26"
+    },
+    "run-v1/RUN.json": {
+      "bytes": 311,
+      "sha256": "fae3b4ef50978665f1a4640bd576369f1d20ff037c16997b1a8d89c17caa5952"
+    },
+    "run-v1/admission.json": {
+      "bytes": 410,
+      "sha256": "4c18db5ef7f359872898261f98432b1d2d6a0658242c057c408b3f82b04aeb0c"
+    },
+    "run-v1/cleanup.json": {
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/feature-manifest.jsonl": {
+      "bytes": 196639,
+      "sha256": "946a20d72a19d71477a9d81c03954e8270d9bd4744525f038b279a0ff234fc35"
+    },
+    "run-v1/model-before.json": {
+      "bytes": 123101,
+      "sha256": "b66e591cbb4ab80b462d01118b6a0cfb019c9f06a79576ab6f025c40260e9479"
+    },
+    "run-v1/progress.jsonl": {
+      "bytes": 100,
+      "sha256": "4a8e2b3904bb2df4fd595b26361de076c8b142f9a47ef19f192331eff37d4bee"
+    },
+    "run-v1/source-cleanup.json": {
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run.log": {
+      "bytes": 2883,
+      "sha256": "91f00c40280175c17ce5d4030d66fee2b4626a674bcc3b4d8b6d91d000434c1d"
+    }
+  },
+  "manifest_sha256": "b92ffe68e9f176b715e1b15473d0d90744e959c9619db78e10c49accf4b117b0",
+  "protocol_sha256": "e096e08535e4cad6cc2dd567a079aef29881587399785280fee015e43bd8397d",
+  "schema": "selected-layer-metadata-retrieval/v1",
+  "worker": "gh200"
+}

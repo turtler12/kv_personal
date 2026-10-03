@@ -1,0 +1,19 @@
+{
+  "actual_device_api_accepted": true,
+  "actual_step116_parent_cpu_loaded": true,
+  "exception_frames_released": true,
+  "fabricated_manifest_rejected": true,
+  "gpu_initialized": false,
+  "parameter_manifest_keys": [
+    "manifest_sha256",
+    "tensor_count",
+    "tensors"
+  ],
+  "parent_state_manifest_sha256": "aac3f5e340360b5b49ec9d710e783d8d582dca254ccbe45482b8a7ebc092faca",
+  "primary_trace_preserved": true,
+  "protocol_sha256": "1ea4ff95bece1988befe00b76fd4b83d80a3aba88432a96806f4fc8025819939",
+  "python": "3.10.12 (main, Jan 26 2026, 14:55:28) [GCC 11.4.0]",
+  "quality_certified": false,
+  "schema": "routing-target-runtime-contract-probe/v2",
+  "torch": "2.7.0"
+}

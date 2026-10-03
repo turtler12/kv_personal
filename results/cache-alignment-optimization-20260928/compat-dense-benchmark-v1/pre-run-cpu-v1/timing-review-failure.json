@@ -1,0 +1,7 @@
+{
+  "schema": "compat-dense-candidate-review-failure/v1",
+  "status": "failed-review",
+  "blocking_finding": "Sparse AlignmentRecorder.record recursively enumerated plan storage inside the measured reducer, while dense recording was O(1); storage inspection/data_ptr may synchronize MPS.",
+  "required_repair": "Timed record must capture only scalar matrix metadata and a plan reference. Storage accounting and plan digest must run after pipeline post-sync and timer completion.",
+  "reviewed_candidate_sha256": "3ef1792b44d2efee0a1e89ba51a08c180e98f266824daf0f95e9d3f40c57a1fc"
+}

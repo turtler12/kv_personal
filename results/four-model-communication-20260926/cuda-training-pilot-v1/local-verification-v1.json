@@ -1,0 +1,23 @@
+{
+  "schema": "cuda-training-pilot-local-verification/v1",
+  "recorded_unix": 1790650555.716057,
+  "protocol_file_sha256": "59244f7ee4f7c553ed70dee62fdbb47686c6096e6e437c3388e6fa52ff0e6cfb",
+  "unit_tests": {
+    "passed": 30,
+    "seconds": 1.38
+  },
+  "ruff": "passed",
+  "pyright": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "actual_partial_inventory_validated_with_local_path_relocation": true,
+  "source_files": 85,
+  "train_tensors": 65,
+  "dev_tensors": 8,
+  "code_bindings_verified": 8,
+  "remote_preflight_complete": false,
+  "cache_tensor_upload_approved": false,
+  "gpu_started": false,
+  "quality_certified": false
+}

@@ -1,0 +1,99 @@
+{
+  "collection_only": true,
+  "execution_successful": false,
+  "exit": {
+    "command": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/parity_probe.py",
+      "--protocol",
+      "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/protocol-gh200-v1.json",
+      "--protocol-sha256",
+      "b28d9104f4b73e7f025c36b89ec1909503b96e3dc68cbde9e36b8a09129d3ed3"
+    ],
+    "driver_running": false,
+    "error": null,
+    "finished_unix": 1790829254.885441,
+    "monitor_pid": 305234,
+    "pid": 305235,
+    "protocol_sha256": "b28d9104f4b73e7f025c36b89ec1909503b96e3dc68cbde9e36b8a09129d3ed3",
+    "quality_certified": false,
+    "returncode": 1,
+    "started_unix": 1790829237.048243,
+    "timed_out": false
+  },
+  "files": [
+    {
+      "bytes": 636,
+      "path": "run-v1.launch.json",
+      "sha256": "2336632bb71dfb8396d929e784c610a1fc1ca59c16c1bc0a70d705595c975768"
+    },
+    {
+      "bytes": 789,
+      "path": "run-v1.exit.json",
+      "sha256": "a7c998b4ea675d0c70785e258941ed6e37a99a1084688d8f3a55f2a9f78b8d93"
+    },
+    {
+      "bytes": 1459,
+      "path": "run-v1.log",
+      "sha256": "e4339af30bad678dbc7fb85c8fe2a7efa9404ff5fc252f291c1b16174df5984f"
+    },
+    {
+      "bytes": 1081,
+      "path": "run-v1/FAILED.json",
+      "sha256": "6e2476acd977e7a476bbe0a13535fe2eb5a123b34c24f37e72bb7968fb6f51cb"
+    },
+    {
+      "bytes": 566,
+      "path": "run-v1/RUN.json",
+      "sha256": "883371d64bfefa66eb6ec879b0df2fbe32a6d3cf269af1257237f427598993e7"
+    },
+    {
+      "bytes": 73,
+      "path": "run-v1/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "bytes": 60675,
+      "path": "run-v1/parameter-before.json",
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    {
+      "bytes": 674,
+      "path": "run-v1/runtime-controls.json",
+      "sha256": "e10ea6db6f6b653419bd69a1e0ff1c749329eb641775c7510b9d0950f2923e68"
+    },
+    {
+      "bytes": 869,
+      "path": "run-v1/stage-error.json",
+      "sha256": "4d117084be4ba4b45d2e40b83bd86be93ec97ee2c6e9fc6d49cc0701920b8976"
+    },
+    {
+      "bytes": 133,
+      "path": "run-v1/timeout-contract.json",
+      "sha256": "4ed1ca2a8a4714957898934f5b410bba29e371cd134b231ac9c5d756eb5f3bfa"
+    }
+  ],
+  "gpu_processes": "25085, 25260 MiB\n",
+  "owned_processes": {
+    "monitor_pid": {
+      "absent": true,
+      "pid": 305234
+    },
+    "pid": {
+      "absent": true,
+      "pid": 305235
+    }
+  },
+  "persistent_lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 19190451,
+    "unlinked": false
+  },
+  "protected_service_present": true,
+  "protocol_sha256": "b28d9104f4b73e7f025c36b89ec1909503b96e3dc68cbde9e36b8a09129d3ed3",
+  "raw_tensor_inventory_complete": false,
+  "scientific_acceptance_pending": true,
+  "unix": 1790829273.9282482
+}

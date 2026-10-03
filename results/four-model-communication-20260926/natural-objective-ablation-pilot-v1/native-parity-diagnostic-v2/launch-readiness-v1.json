@@ -1,0 +1,93 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 6935477,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v2/code-config-data-v1.tar.gz",
+      "sha256": "a25fb6e9039ac4e8d6826b50e159967ea751b0c77484376cbd770dd8eb912dd8"
+    },
+    "builder": {
+      "bytes": 5104,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v2/build_protocol.py",
+      "sha256": "5a8e96c3a957112b57f0165984b6712fc70dbef0ff10b986bafd215a251411c5"
+    },
+    "plan": {
+      "bytes": 2760,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v2/PLAN.md",
+      "sha256": "69b8090e94c95137e91ebedaa56ba3d0b408fec58ea88f80a34b6fe316a1a7bc"
+    },
+    "probe": {
+      "bytes": 25281,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v2/parity_probe.py",
+      "sha256": "2cf1227e9df369d328e9c8961815be6cbd12d21e72cc8ed18810f14e6a031491"
+    },
+    "protocol": {
+      "bytes": 5868,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v2/protocol-gh200-v1.json",
+      "sha256": "0e00eeeeb91697c72df69286609096a4724a9c797f4a8ba0e2445744a570a4ae"
+    },
+    "tests": {
+      "bytes": 11152,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v2/test_parity_probe_v2.py",
+      "sha256": "4cd6eccc6fe005062311d70a2b7dc4c57d0b512e4d6ddc9540de7943b9d17ca4"
+    },
+    "upload_manifest": {
+      "bytes": 3337,
+      "path": "results/four-model-communication-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v2/upload-manifest-v1.json",
+      "sha256": "d646b3f9df0ae890c75eb8abfb6fa81f1054ae75d31de3accea2c71efd249cee"
+    }
+  },
+  "checks": {
+    "adapter_checkpoint_training_absent": true,
+    "additive_packaging_repair_only": true,
+    "all_bound_code_modules_imported_from_staged_paths": true,
+    "exact_12_member_regular_file_archive_closure": true,
+    "missing_mesh_architectures_now_exactly_bound": true,
+    "protocol_matches_staged_protocol": true,
+    "quality_or_promotion_claim_absent": true,
+    "scientific_case_runtime_paths_and_gates_unchanged": true,
+    "v1_failure_preserved": true
+  },
+  "limitations": [
+    "This review approves the exact packaging repair and diagnostic code, conditional on the separate observed CUDA-uninitialized import probe.",
+    "One previously exposed validation case cannot support distributional or quality claims."
+  ],
+  "mandatory_launch_conditions": [
+    "Before launch, run the separate hash-bound staged-import CPU probe over this exact 12-file archive and require observed torch.cuda.is_initialized() is False; the built-in validate-only gpu_started field is declarative and is not accepted as that observation.",
+    "Require exact remote protocol/archive/staged-file hashes, fresh GH200 protected-service/process/lock/capacity evidence, and an owned outer process-group monitor.",
+    "Treat every classification as descriptive failure-localization evidence only; do not weaken the original parity gate or certify quality/promotion."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "0e00eeeeb91697c72df69286609096a4724a9c797f4a8ba0e2445744a570a4ae",
+  "quality_certified": false,
+  "reviewed_at_unix": 1790829596.059735,
+  "schema": "natural-objective-ablation-native-parity-diagnostic-launch-readiness/v2",
+  "scope": {
+    "adapter_access_allowed": false,
+    "case_count": 1,
+    "checkpoint_access_allowed": false,
+    "external_cuda_initialization_preprobe_required": true,
+    "precision_or_kernel_variation_authorized": false,
+    "repeat_count": 3
+  },
+  "training_authorized": false,
+  "validation": {
+    "archive_replay": {
+      "all_bytes_and_sha256_match": true,
+      "members": 12,
+      "no_links": true
+    },
+    "pyright": {
+      "errors": 0,
+      "informations": 0,
+      "warnings": 0
+    },
+    "pytest": {
+      "failed": 0,
+      "passed": 15
+    },
+    "ruff": {
+      "status": "passed"
+    }
+  },
+  "verdict": "APPROVE_NATIVE_PARITY_DIAGNOSTIC_EXECUTION"
+}

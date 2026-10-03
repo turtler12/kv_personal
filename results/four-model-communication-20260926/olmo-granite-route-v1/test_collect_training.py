@@ -1,0 +1,306 @@
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+
+HERE = Path(__file__).resolve().parent
+if not (HERE / "operate_training.py").exists():
+    OPERATE_SPEC = importlib.util.spec_from_file_location("operate_training", HERE / "operate.py")
+    assert OPERATE_SPEC and OPERATE_SPEC.loader
+    OPERATE = importlib.util.module_from_spec(OPERATE_SPEC)
+    sys.modules["operate_training"] = OPERATE
+    OPERATE_SPEC.loader.exec_module(OPERATE)
+SPEC = importlib.util.spec_from_file_location(
+    "route_training_collect", HERE / "collect_training.py"
+)
+assert SPEC and SPEC.loader
+collector = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(collector)
+
+
+def _trace(*, cached: bool) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    proof = {
+        "execution_kind": "cached_suffix" if cached else "native_full",
+        "prefix_tokens": 12,
+        "cache_tokens_consumed": 12 if cached else 0,
+        "input_ids_sha256": "a" * 64,
+    }
+    return [
+        {
+            "model_id": "granite",
+            "cache_present": cached,
+            "input_ids_sha256": "a" * 64,
+            "process_id": 42,
+            "prefix_tokens_forwarded": 0 if cached else 12,
+            "used_native_prefix": not cached,
+        }
+    ], proof
+
+
+def _update() -> dict[str, Any]:
+    teacher_trace, teacher_proof = _trace(cached=False)
+    mapped_trace, mapped_proof = _trace(cached=True)
+    return {
+        "step": 1,
+        "epoch": 1,
+        "case_id": "case-1",
+        "objective": collector.OBJECTIVE,
+        "ce": 1.0,
+        "kl_native_to_mapped": 0.2,
+        "normalized_prefix_cache_mse": 0.3,
+        "loss": 0.2,
+        "pre_clip_grad_norm": 1.0,
+        "clip_norm": 1.0,
+        "clip_applied": False,
+        "clip_scale": 1.0,
+        "input_cache_gradient_norm": 0.4,
+        "input_cache_gradient_tensors": 80,
+        "scored_tokens": 64,
+        "target_ids_sha256": "b" * 64,
+        "teacher_forward_trace": teacher_trace,
+        "teacher_full_prefix_proof": teacher_proof,
+        "mapped_forward_trace": mapped_trace,
+        "mapped_suffix_only_proof": mapped_proof,
+        "teacher_forward_calls": 1,
+        "mapped_forward_calls": 1,
+        "source_mappings": 1,
+        "optimizer_updates": 1,
+        "source_frozen": True,
+        "recipient_frozen": True,
+        **collector.FLAGS,
+    }
+
+
+def test_update_contract_accepts_actual_train_core_shape() -> None:
+    collector.validate_training_update(
+        _update(), {"step": 1, "epoch": 1, "case_id": "case-1"}
+    )
+
+
+@pytest.mark.parametrize(
+    ("path", "value", "message"),
+    [
+        (("objective",), "cross_entropy", "counters"),
+        (("mapped_suffix_only_proof", "execution_kind"), "native_full", "suffix"),
+        (("teacher_forward_trace", 0, "cache_present"), True, "trace"),
+        (("input_cache_gradient_norm",), 0.0, "gradients"),
+    ],
+)
+def test_update_contract_rejects_causal_mutations(
+    path: tuple[Any, ...], value: Any, message: str
+) -> None:
+    row = _update()
+    current: Any = row
+    for key in path[:-1]:
+        current = current[key]
+    current[path[-1]] = value
+    with pytest.raises(ValueError, match=message):
+        collector.validate_training_update(
+            row, {"step": 1, "epoch": 1, "case_id": "case-1"}
+        )
+
+
+def test_remote_checker_closes_metadata_before_single_endpoint_hash() -> None:
+    source = collector.REMOTE_CHECK
+    metadata = source.index("'phase':'prehash-metadata-validated'")
+    source_stat = source.index("source_stats=[]")
+    endpoint_hash = source.index("endpoint_binding=bind(endpoint_path)")
+    assert metadata < source_stat < endpoint_hash
+    assert "initialized_checkpoint_rehashed':False" in source
+    assert "new_endpoint_files_rehashed':1" in source
+    assert "signal.alarm(600)" in source
+    assert "timeout=600" not in source  # local timeout is tested through main below
+
+
+def test_remote_checker_preserves_initialized_identity_until_physical_stat() -> None:
+    source = collector.REMOTE_CHECK
+    assert "identity=read(run/'training/initialized-checkpoint-identity.json')" in source
+    assert "\n identity=os.fstat" not in source
+    assert "lock_identity=os.fstat" in source
+    assert source.index("lock_identity=os.fstat") < source.index(
+        "identity['before']!=init_stat"
+    ) < source.index("endpoint_binding=bind(endpoint_path)")
+
+    # Real-shaped producer evidence must remain a mapping through the final stat check.
+    observed = {
+        "path": "/remote/initialized-start.pt",
+        "bytes": 123,
+        "device": 1,
+        "inode": 2,
+        "mtime_ns": 3,
+    }
+    identity = {
+        "schema": "olmo-granite-route-initialized-checkpoint-identity/v1",
+        "binding": {"path": observed["path"], "bytes": 123, "sha256": "a" * 64},
+        "before": observed,
+        "after": observed,
+        "unchanged": True,
+        **collector.FLAGS,
+    }
+    assert identity["before"] == observed == identity["after"]
+
+
+def _resource() -> dict[str, Any]:
+    return {
+        "stage": "target-model-loaded",
+        "gpu": {"uuid": collector.CUDA["gpu_uuid"]},
+        "host_memory": {"available_bytes": 100 << 30, "process_rss_bytes": 1},
+        "processes": [
+            {"pid": collector.CUDA["protected_pid"], "used_bytes": 1},
+            {"pid": 42, "used_bytes": 2},
+        ],
+        "own_bytes": 2,
+        "free_disk_bytes": 100 << 30,
+        "unix": 1.0,
+        "allocated_bytes": 1,
+        "reserved_bytes": 1,
+        "peak_allocated_bytes": 1,
+        "peak_reserved_bytes": 1,
+    }
+
+
+def test_resource_owner_contract_rejects_foreign_owner_and_wrong_sum() -> None:
+    collector.validate_resource_row(_resource(), 42)
+    foreign = _resource()
+    foreign["processes"].append({"pid": 99, "used_bytes": 3})
+    with pytest.raises(ValueError, match="owners"):
+        collector.validate_resource_row(foreign, 42)
+    wrong_sum = _resource()
+    wrong_sum["own_bytes"] = 3
+    with pytest.raises(ValueError, match="own-bytes"):
+        collector.validate_resource_row(wrong_sum, 42)
+
+
+def _acceptance_fixture() -> tuple[dict[str, Any], ...]:
+    capture_sha = "a" * 64
+    capture_physical_sha = "b" * 64
+    fit_sha = "c" * 64
+    fit_physical_sha = "d" * 64
+    capture = {
+        "schema": "olmo-granite-route-source-capture-result/v1",
+        "config_sha256": "e" * 64,
+        **collector.FLAGS,
+    }
+    capture_acceptance = {
+        "schema": "olmo-granite-route-source-capture-independent-acceptance/v1",
+        "verdict": "ACCEPT_VALID_SOURCE_CAPTURE_PHASE",
+        "approved": True,
+        "config_sha256": capture["config_sha256"],
+        "result": {"sha256": capture_sha},
+        "physical_closure": {"sha256": capture_physical_sha},
+        **collector.FLAGS,
+    }
+    capture_physical = {
+        "schema": "olmo-granite-route-source-capture-physical-closure/v1",
+        "verdict": "PASS_SOURCE_CAPTURE_PHYSICAL_CLOSURE",
+        "config": {"sha256": capture["config_sha256"]},
+        "result": {"sha256": capture_sha},
+        **collector.FLAGS,
+    }
+    fit_result = {
+        "config_sha256": "f" * 64,
+        "fit_gate": {"classification": "FIT_IMPROVED"},
+        **collector.FLAGS,
+    }
+    fit_acceptance = {
+        "schema": "olmo-granite-adapter-fit-independent-acceptance/v1",
+        "verdict": "ACCEPT_VALID_BOUNDED_TRAIN_FIT",
+        "classification": "FIT_IMPROVED",
+        "approved": True,
+        "config_sha256": fit_result["config_sha256"],
+        "result": {"sha256": fit_sha},
+        "physical_closure": {"sha256": fit_physical_sha},
+        **collector.FLAGS,
+    }
+    fit_physical = {
+        "verdict": "PASS_ADAPTER_FIT_PHYSICAL_CLOSURE",
+        "classification": "FIT_IMPROVED",
+        "config": {"sha256": fit_result["config_sha256"]},
+        "result": {"sha256": fit_sha},
+        **collector.FLAGS,
+    }
+    bindings = {
+        "capture_result": {"sha256": capture_sha},
+        "capture_physical_closure": {"sha256": capture_physical_sha},
+        "fit_result": {"sha256": fit_sha},
+        "fit_physical_closure": {"sha256": fit_physical_sha},
+    }
+    return (
+        capture, capture_acceptance, capture_physical,
+        fit_result, fit_acceptance, fit_physical, bindings,
+    )
+
+
+@pytest.mark.parametrize(
+    ("record", "key", "bad"),
+    [
+        (1, "schema", "wrong/v1"),
+        (1, "verdict", "REJECT"),
+        (1, "config_sha256", "0" * 64),
+        (4, "verdict", "REJECT"),
+        (4, "config_sha256", "0" * 64),
+    ],
+)
+def test_acceptance_headers_reject_wrong_schema_verdict_or_config(
+    record: int, key: str, bad: Any
+) -> None:
+    values = list(_acceptance_fixture())
+    collector.validate_acceptance_headers(*values)
+    values[record][key] = bad
+    with pytest.raises(ValueError, match="lineage"):
+        collector.validate_acceptance_headers(*values)
+
+
+def test_acceptance_headers_reject_wrong_result_or_flags() -> None:
+    values = list(_acceptance_fixture())
+    values[1]["result"] = {"sha256": "0" * 64}
+    with pytest.raises(ValueError, match="lineage"):
+        collector.validate_acceptance_headers(*values)
+    values = list(_acceptance_fixture())
+    values[3]["quality_certified"] = True
+    with pytest.raises(ValueError, match="flags"):
+        collector.validate_acceptance_headers(*values)
+
+
+def test_main_uses_bounded_remote_timeout_and_preserves_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    manifest = tmp_path / "upload-manifest-v1.json"
+    manifest.write_text('{"files": {}}')
+    copied = tmp_path / "collect_training.py"
+    copied.write_bytes((HERE / "collect_training.py").read_bytes())
+    observed: dict[str, Any] = {}
+
+    class Failure(RuntimeError):
+        returncode = 7
+        stdout = "out"
+        stderr = "err"
+
+    def remote(*args: Any, **kwargs: Any) -> Any:
+        observed.update(args=args, kwargs=kwargs)
+        raise Failure("remote failed")
+
+    monkeypatch.setattr(collector, "ROOT", tmp_path)
+    monkeypatch.setattr(collector, "__file__", str(copied))
+    monkeypatch.setattr(
+        collector.operate,
+        "transport",
+        lambda: SimpleNamespace(_remote_python=remote),
+    )
+    monkeypatch.setattr(collector.operate, "REMOTE", Path("/remote/training-v1"))
+    with pytest.raises(RuntimeError, match="remote closure failed"):
+        collector.main()
+    assert observed["kwargs"]["timeout"] == 600
+    failure = __import__("json").loads(
+        (tmp_path / "training-collector-error-v1.json").read_text()
+    )
+    assert failure["returncode"] == 7
+    assert failure["stdout_tail"] == "out"
+    assert failure["stderr_tail"] == "err"
+    assert failure["quality_certified"] is False

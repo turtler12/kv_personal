@@ -1,0 +1,19 @@
+{
+  "models": {
+    "phi3": {
+      "frozen": true,
+      "measurements": {
+        "bytes": 540237,
+        "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/attempt-v1/gh200/run-v1/phi3/measurements.jsonl",
+        "sha256": "a5061562595e51317204711e6eb4ad639954ae236d9ca5ae1501c04bb9b5ff31"
+      },
+      "quality_certified": false,
+      "rows": 32
+    }
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "437a028d6df133cfe20908fa44c44402963e9b74b6e0e02844cbca96defda505",
+  "quality_certified": false,
+  "training_performed": false,
+  "worker_id": "gh200"
+}

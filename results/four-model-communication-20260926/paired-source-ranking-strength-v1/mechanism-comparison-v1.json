@@ -1,0 +1,404 @@
+{
+  "comparison": {
+    "baseline_clipping_context": {
+      "clip_norm": 1.0,
+      "derived_from_actual_rows": true,
+      "pre_clip_norm_above_clip_count": 116,
+      "pre_clip_norm_observation_count": 116,
+      "recomputed_by_this_function": false,
+      "source": "prospective contract bound to historical actual rows"
+    },
+    "baseline_replay": {
+      "directions": 58,
+      "max_abs_margin_delta": 0.0,
+      "max_abs_own_nll_delta": 0.0,
+      "passed": true,
+      "tolerance": 1e-05
+    },
+    "classification": "margin-failure",
+    "criteria": {
+      "all_conjunctive_criteria": false,
+      "all_margin_criteria": false,
+      "all_preservation_criteria": false,
+      "margin": {
+        "category_median_margin_delta": false,
+        "margin_at_least_one_gain": false,
+        "median_margin_delta": false,
+        "positive_margin_delta_by_category": false,
+        "positive_margin_delta_count": false,
+        "rank4_margin_at_least_one_count": false,
+        "rank4_margin_at_least_one_each_category": false,
+        "rank4_median_margin": false
+      },
+      "preservation": {
+        "own_nll_category_median_degradation": false,
+        "own_nll_large_degradation_count": true,
+        "own_nll_median_degradation": false,
+        "teacher_kl_category_median_degradation": false,
+        "teacher_kl_large_degradation_count": true,
+        "teacher_kl_median_degradation": false
+      }
+    },
+    "execution_verification_required": true,
+    "lifecycle": {
+      "dev_evaluation_allowed": false,
+      "fresh_generalization_study_planning_supported": false,
+      "heldout_evaluation_allowed": false,
+      "promotion_allowed": false,
+      "quality_certified": false,
+      "route_qualification_allowed": false,
+      "train_only": true
+    },
+    "rank4_training": {
+      "clip_applied_count": 116,
+      "clip_norm": 1.0,
+      "clip_scale_max": 0.4402595552919539,
+      "clip_scale_median": 0.12211320273846593,
+      "clip_scale_min": 0.00035194845042651573,
+      "component_loss_medians": {
+        "counterfactual_ce": 0.6794829964637756,
+        "counterfactual_crossed_nll": 0.690595954656601,
+        "counterfactual_kl": 0.6771467328071594,
+        "counterfactual_loss": 2.671043038368225,
+        "counterfactual_margin": 0.012327581644058228,
+        "counterfactual_mse": 0.8250050246715546,
+        "counterfactual_own_nll": 0.6794829964637756,
+        "counterfactual_ranking": 0.9876724183559418,
+        "original_ce": 0.6684325933456421,
+        "original_crossed_nll": 0.6807713806629181,
+        "original_kl": 0.6893778741359711,
+        "original_loss": 2.6364468336105347,
+        "original_margin": 0.012623459100723267,
+        "original_mse": 0.8259041607379913,
+        "original_own_nll": 0.6684325933456421,
+        "original_ranking": 0.9873765408992767
+      },
+      "pre_clip_norm_above_clip_count": 116,
+      "pre_clip_norm_below_clip_count": 0,
+      "pre_clip_norm_equal_clip_count": 0,
+      "pre_clip_norm_finite_count": 116,
+      "pre_clip_norm_max": 2841.3251953125,
+      "pre_clip_norm_median": 8.189183712005615,
+      "pre_clip_norm_min": 2.2713863849639893,
+      "ranking_coefficient": 4.0,
+      "updates": 116
+    },
+    "schema": "paired-source-ranking-strength-mechanism-comparison/v1",
+    "statistics": {
+      "by_category": {
+        "comparison": {
+          "baseline_margin": {
+            "at_least_one_count": 0,
+            "count": 14,
+            "max": 0.07630729675292969,
+            "median": 0.009955763816833496,
+            "min": 0.0020855367183685303
+          },
+          "directions": 14,
+          "margin_delta": {
+            "count": 14,
+            "max": 0.03494608402252197,
+            "median": 0.008458539843559265,
+            "min": -0.017946839332580566,
+            "positive_count": 10
+          },
+          "own_nll_degradation": {
+            "above_0_25_count": 1,
+            "count": 14,
+            "max": 0.3987731337547302,
+            "median": 0.05259673297405243,
+            "min": -0.20983272790908813
+          },
+          "rank4_margin": {
+            "at_least_one_count": 0,
+            "count": 14,
+            "max": 0.05836045742034912,
+            "median": 0.015382647514343262,
+            "min": 0.0022788047790527344
+          },
+          "teacher_kl_degradation": {
+            "above_0_25_count": 1,
+            "count": 14,
+            "max": 0.3984706401824951,
+            "median": 0.04398046433925629,
+            "min": -0.21028673648834229
+          }
+        },
+        "lookup": {
+          "baseline_margin": {
+            "at_least_one_count": 0,
+            "count": 8,
+            "max": 0.26594334840774536,
+            "median": 0.11333143711090088,
+            "min": 0.04701012372970581
+          },
+          "directions": 8,
+          "margin_delta": {
+            "count": 8,
+            "max": 0.07993102073669434,
+            "median": -0.00900164246559143,
+            "min": -0.09057977795600891,
+            "positive_count": 3
+          },
+          "own_nll_degradation": {
+            "above_0_25_count": 1,
+            "count": 8,
+            "max": 0.30757248401641846,
+            "median": 0.03465525805950165,
+            "min": -0.05388101935386658
+          },
+          "rank4_margin": {
+            "at_least_one_count": 0,
+            "count": 8,
+            "max": 0.25213944911956787,
+            "median": 0.08350366353988647,
+            "min": 0.03477683663368225
+          },
+          "teacher_kl_degradation": {
+            "above_0_25_count": 1,
+            "count": 8,
+            "max": 0.30756598711013794,
+            "median": 0.03511907160282135,
+            "min": -0.05449044704437256
+          }
+        },
+        "prose": {
+          "baseline_margin": {
+            "at_least_one_count": 0,
+            "count": 14,
+            "max": 0.2417566180229187,
+            "median": 0.15021860599517822,
+            "min": 0.03242775797843933
+          },
+          "directions": 14,
+          "margin_delta": {
+            "count": 14,
+            "max": 0.04333388805389404,
+            "median": -0.006880179047584534,
+            "min": -0.15764984488487244,
+            "positive_count": 5
+          },
+          "own_nll_degradation": {
+            "above_0_25_count": 1,
+            "count": 14,
+            "max": 0.40990322828292847,
+            "median": 0.014582827687263489,
+            "min": -0.37663179636001587
+          },
+          "rank4_margin": {
+            "at_least_one_count": 0,
+            "count": 14,
+            "max": 0.2413122057914734,
+            "median": 0.08947768807411194,
+            "min": -0.006232857704162598
+          },
+          "teacher_kl_degradation": {
+            "above_0_25_count": 1,
+            "count": 14,
+            "max": 0.40988534688949585,
+            "median": 0.01442272961139679,
+            "min": -0.3766319155693054
+          }
+        },
+        "relation": {
+          "baseline_margin": {
+            "at_least_one_count": 0,
+            "count": 22,
+            "max": 0.44572171568870544,
+            "median": 0.1147659420967102,
+            "min": 0.03942227363586426
+          },
+          "directions": 22,
+          "margin_delta": {
+            "count": 22,
+            "max": 0.17011675238609314,
+            "median": -0.030639559030532837,
+            "min": -0.209135502576828,
+            "positive_count": 6
+          },
+          "own_nll_degradation": {
+            "above_0_25_count": 0,
+            "count": 22,
+            "max": 0.23220080137252808,
+            "median": 0.11410407721996307,
+            "min": -0.23504769802093506
+          },
+          "rank4_margin": {
+            "at_least_one_count": 0,
+            "count": 22,
+            "max": 0.23658621311187744,
+            "median": 0.11461049318313599,
+            "min": 0.02311950922012329
+          },
+          "teacher_kl_degradation": {
+            "above_0_25_count": 0,
+            "count": 22,
+            "max": 0.23220065236091614,
+            "median": 0.11410382390022278,
+            "min": -0.23504775762557983
+          }
+        }
+      },
+      "by_variant": {
+        "counterfactual": {
+          "baseline_margin": {
+            "at_least_one_count": 0,
+            "count": 29,
+            "max": 0.3599708378314972,
+            "median": 0.07335463166236877,
+            "min": 0.002369403839111328
+          },
+          "directions": 29,
+          "margin_delta": {
+            "count": 29,
+            "max": 0.17011675238609314,
+            "median": -0.0033111572265625,
+            "min": -0.2079572081565857,
+            "positive_count": 12
+          },
+          "own_nll_degradation": {
+            "above_0_25_count": 1,
+            "count": 29,
+            "max": 0.40990322828292847,
+            "median": 0.0597953200340271,
+            "min": -0.37663179636001587
+          },
+          "rank4_margin": {
+            "at_least_one_count": 0,
+            "count": 29,
+            "max": 0.2413122057914734,
+            "median": 0.07607650756835938,
+            "min": 0.0022788047790527344
+          },
+          "teacher_kl_degradation": {
+            "above_0_25_count": 1,
+            "count": 29,
+            "max": 0.40988534688949585,
+            "median": 0.058390527963638306,
+            "min": -0.3766319155693054
+          }
+        },
+        "original": {
+          "baseline_margin": {
+            "at_least_one_count": 0,
+            "count": 29,
+            "max": 0.44572171568870544,
+            "median": 0.10057595372200012,
+            "min": 0.0020855367183685303
+          },
+          "directions": 29,
+          "margin_delta": {
+            "count": 29,
+            "max": 0.04333388805389404,
+            "median": -0.006986558437347412,
+            "min": -0.209135502576828,
+            "positive_count": 12
+          },
+          "own_nll_degradation": {
+            "above_0_25_count": 2,
+            "count": 29,
+            "max": 0.3987731337547302,
+            "median": 0.06253868341445923,
+            "min": -0.23504769802093506
+          },
+          "rank4_margin": {
+            "at_least_one_count": 0,
+            "count": 29,
+            "max": 0.25213944911956787,
+            "median": 0.06754392385482788,
+            "min": -0.006232857704162598
+          },
+          "teacher_kl_degradation": {
+            "above_0_25_count": 2,
+            "count": 29,
+            "max": 0.3984706401824951,
+            "median": 0.06228196620941162,
+            "min": -0.23504775762557983
+          }
+        }
+      },
+      "margin_at_least_one_gain": 0,
+      "overall": {
+        "baseline_margin": {
+          "at_least_one_count": 0,
+          "count": 58,
+          "max": 0.44572171568870544,
+          "median": 0.09617052972316742,
+          "min": 0.0020855367183685303
+        },
+        "directions": 58,
+        "margin_delta": {
+          "count": 58,
+          "max": 0.17011675238609314,
+          "median": -0.005730152130126953,
+          "min": -0.209135502576828,
+          "positive_count": 24
+        },
+        "own_nll_degradation": {
+          "above_0_25_count": 3,
+          "count": 58,
+          "max": 0.40990322828292847,
+          "median": 0.06022515892982483,
+          "min": -0.37663179636001587
+        },
+        "rank4_margin": {
+          "at_least_one_count": 0,
+          "count": 58,
+          "max": 0.25213944911956787,
+          "median": 0.07271772623062134,
+          "min": -0.006232857704162598
+        },
+        "teacher_kl_degradation": {
+          "above_0_25_count": 3,
+          "count": 58,
+          "max": 0.40988534688949585,
+          "median": 0.059091538190841675,
+          "min": -0.3766319155693054
+        }
+      }
+    },
+    "valid": true
+  },
+  "execution_acceptance_pending": true,
+  "inputs": {
+    "baseline_margins": {
+      "bytes": 19163,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/train-broad-v1/train-margins.jsonl",
+      "sha256": "b62a8959739a3eab421e6868ecb4bfce7134fe0d1e96eb831dcfa856145c94ce"
+    },
+    "comparator": {
+      "bytes": 27517,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/compare_mechanism.py",
+      "sha256": "e51f2fee7bb8be4a6dc883b3daeccb7895a65b43a3db2362e338ceb0f815f21f"
+    },
+    "contract": {
+      "bytes": 3097,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/mechanism-decision-contract-v1.json",
+      "sha256": "ac72639266f39f8846135507d98354c612e51df8747aeafd5f8faeb445d959a3"
+    },
+    "diagnostics": {
+      "bytes": 34688,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/retrieved-completion-v1/run-v1/diagnostic/endpoint-diagnostic.jsonl",
+      "sha256": "71488bfd38d9ead9232d634b0c02d366d2100a6492a31266354a3ec6b12e8eb8"
+    },
+    "execution_result": {
+      "bytes": 181836,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/retrieved-completion-v1/run-v1/result.json",
+      "sha256": "ada7d96e1675c53ebd26293f9823f180a63083dab4fe7c97f1715914134d7e43"
+    },
+    "prepared_inventory": {
+      "bytes": 342366,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/prepared-pairs-v1.json",
+      "sha256": "8c42f5f0d63a2138519d19f3c7ff6150dddb26b7594a41e844f8cc296e863239"
+    },
+    "rank4_training": {
+      "bytes": 104543,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/retrieved-completion-v1/run-v1/training/training.jsonl",
+      "sha256": "50bcea4a6731223563799fdeec198131245501b124a611f3c5201c6ba14fda65"
+    }
+  },
+  "promotion_allowed": false,
+  "published_at": "2026-09-30T06:34:09.997868+00:00",
+  "quality_certified": false,
+  "schema": "rank4-frozen-mechanism-publication/v1"
+}

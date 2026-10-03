@@ -1,0 +1,95 @@
+{
+  "capture_keys_present": {
+    "captured_matrix_after": true,
+    "captured_matrix_before": true,
+    "captured_rhs_after": true,
+    "captured_rhs_before": true,
+    "captured_solution": true
+  },
+  "captured_tensor_files": {
+    "captured-matrix-after": {
+      "bytes": 525865,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/run-v2/layer0-captured-matrix-after.pt",
+      "sha256": "5f7435a307fe2f41153e170db3bb0604dcef72b0faaa75e37c1238812ff97b52"
+    },
+    "captured-matrix-before": {
+      "bytes": 525865,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/run-v2/layer0-captured-matrix-before.pt",
+      "sha256": "5f7435a307fe2f41153e170db3bb0604dcef72b0faaa75e37c1238812ff97b52"
+    },
+    "captured-rhs-after": {
+      "bytes": 4195881,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/run-v2/layer0-captured-rhs-after.pt",
+      "sha256": "a1b9f5989478b66ec28122312473c431efce7f18e58c36a0ba388ab42f4fff5e"
+    },
+    "captured-rhs-before": {
+      "bytes": 4195881,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/run-v2/layer0-captured-rhs-before.pt",
+      "sha256": "a1b9f5989478b66ec28122312473c431efce7f18e58c36a0ba388ab42f4fff5e"
+    },
+    "original-solution": {
+      "bytes": 4195881,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/run-v2/layer0-original-solution.pt",
+      "sha256": "b9ee13734587c9271c3c4592f7b77fc4857622e9774ed5f7e0023ec0be4993dc"
+    }
+  },
+  "declaration_case_ids": [
+    "wikitext-train-2a32d18e9ded9bfa65b356f5",
+    "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+    "wikitext-train-16451d8d281100414fe73ce2",
+    "wikitext-train-9f3b5013c0302f4665ebbab7",
+    "wikitext-train-2873381208227f198f7b3ff8",
+    "wikitext-train-21205296123793479023a773",
+    "wikitext-train-be97543ca16b601ea6946f7f",
+    "wikitext-train-268b1a57527f81e766a10f4a",
+    "wikitext-train-3a23da8cd2547c2c14d3322f",
+    "wikitext-train-e551ef4aed207f4f69387cca",
+    "wikitext-train-8f1465ba13b1b607e87c0f74",
+    "wikitext-train-b4b77cfe14b9361875eaeba1",
+    "wikitext-train-efdaa331bf1786df95af4f52",
+    "wikitext-train-df8e08e6f90e57afa88c1c56",
+    "wikitext-train-2d2f7aa0df6063cfc188239e",
+    "wikitext-train-b3095decba124f812bd228b7"
+  ],
+  "expected_case_ids": [
+    "wikitext-train-2a32d18e9ded9bfa65b356f5",
+    "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+    "wikitext-train-16451d8d281100414fe73ce2",
+    "wikitext-train-9f3b5013c0302f4665ebbab7",
+    "wikitext-train-2873381208227f198f7b3ff8",
+    "wikitext-train-21205296123793479023a773",
+    "wikitext-train-be97543ca16b601ea6946f7f",
+    "wikitext-train-268b1a57527f81e766a10f4a",
+    "wikitext-train-3a23da8cd2547c2c14d3322f",
+    "wikitext-train-e551ef4aed207f4f69387cca",
+    "wikitext-train-8f1465ba13b1b607e87c0f74",
+    "wikitext-train-b4b77cfe14b9361875eaeba1",
+    "wikitext-train-efdaa331bf1786df95af4f52",
+    "wikitext-train-df8e08e6f90e57afa88c1c56",
+    "wikitext-train-2d2f7aa0df6063cfc188239e",
+    "wikitext-train-b3095decba124f812bd228b7"
+  ],
+  "helper_error": {
+    "message": "ridge initialization report changed",
+    "type": "FreshAdapterInitError"
+  },
+  "paired_case_ids": [
+    "wikitext-train-2a32d18e9ded9bfa65b356f5",
+    "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+    "wikitext-train-16451d8d281100414fe73ce2",
+    "wikitext-train-9f3b5013c0302f4665ebbab7",
+    "wikitext-train-2873381208227f198f7b3ff8",
+    "wikitext-train-21205296123793479023a773",
+    "wikitext-train-be97543ca16b601ea6946f7f",
+    "wikitext-train-268b1a57527f81e766a10f4a",
+    "wikitext-train-3a23da8cd2547c2c14d3322f",
+    "wikitext-train-e551ef4aed207f4f69387cca",
+    "wikitext-train-8f1465ba13b1b607e87c0f74",
+    "wikitext-train-b4b77cfe14b9361875eaeba1",
+    "wikitext-train-efdaa331bf1786df95af4f52",
+    "wikitext-train-df8e08e6f90e57afa88c1c56",
+    "wikitext-train-2d2f7aa0df6063cfc188239e",
+    "wikitext-train-b3095decba124f812bd228b7"
+  ],
+  "solve_calls": 40
+}

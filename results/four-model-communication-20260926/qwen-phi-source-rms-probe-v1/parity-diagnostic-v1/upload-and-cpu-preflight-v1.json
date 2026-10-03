@@ -1,0 +1,26 @@
+{
+  "cuda_initialized": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 1532,
+      "sha256": "8e2c1074a7e229b592f363db471608800b65abbce399d41f58824eb733442771"
+    },
+    "launch_parity.py": {
+      "bytes": 3123,
+      "sha256": "8d2ba68694d4580356fc524930d764a3f4ab1229184dc71fea874474608a1e6d"
+    },
+    "parity_diagnostic.py": {
+      "bytes": 14418,
+      "sha256": "cadb2ab24fb12b22fd59b719bbb795e9b5980df8dfdb0b726be8869791a849c6"
+    }
+  },
+  "gpu_owners": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260\n",
+  "installed": true,
+  "output_absent": true,
+  "parent_installed": {
+    "files": 22,
+    "manifest_sha256": "ad41df0897f7252399efa50d3421fc092db0328763a9513b12fa4096cc9e903f",
+    "verified": true
+  },
+  "unix": 1790972843.1653476
+}

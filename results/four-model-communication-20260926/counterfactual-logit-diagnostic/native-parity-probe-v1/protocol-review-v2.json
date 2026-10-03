@@ -1,0 +1,48 @@
+{
+  "schema": "counterfactual-native-parity-protocol-review/v1",
+  "recorded_unix": 1790630133.392446,
+  "decision": "approved",
+  "independent_review": true,
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root",
+  "protocol_sha256": "169f136aec87046c42b39e4917dcdfe0d2c84e209a2d7f65ae1d88ca9e1d8c18",
+  "reviewed_bindings": {
+    "runner.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/runner.py",
+      "sha256": "7e0703234f73a181e43269506398d91e79bf187239e36970f74a16fe2b903bfd"
+    },
+    "test_runner.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/test_runner.py",
+      "sha256": "be8f8c1854e082f1e45f7632d6c1ae90f7d2b49b65e699c22e46b3b6ffae4bb1"
+    },
+    "PLAN.md": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/PLAN.md",
+      "sha256": "d944885720eba8dbfb199f9bf10bce28a1554f92a93bda7fef5554bbfb820484"
+    },
+    "protocol-proposal-v2.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/protocol-proposal-v2.json",
+      "sha256": "169f136aec87046c42b39e4917dcdfe0d2c84e209a2d7f65ae1d88ca9e1d8c18"
+    }
+  },
+  "cpu_verification": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/cpu-verification-v1.json",
+    "sha256": "b1b399fbe8bfb6e1df8927e3eebe6f003091ee03d2c452ce7d3c547e36529c04"
+  },
+  "independent_tests_passed": 12,
+  "independent_test_seconds": 3.17,
+  "scope": "Approve immutable plan preparation; GPU execution still requires bound plan and launch review.",
+  "verified": [
+    "Exact25forward schedule and deterministic postselection",
+    "Frozen labels/positions/causal masks",
+    "C exact frozen CacheArtifact path; D config-only difference; E exact A-parent prefix",
+    "Per-call input/output cache identity and prefix immutability",
+    "FP32 full-vocabulary logits, CPU-first aggregation and saved-logit rescore",
+    "Actual prefix byte count and conservative constructor/update transient accounting",
+    "Final cache ledger drains to zero",
+    "Prior reviewed release and persistent lock before model loading"
+  ],
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "network_allowed": false,
+  "gpu_launch_authorized": false
+}

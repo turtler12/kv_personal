@@ -1,0 +1,6 @@
+{
+  "unix": 1790855180.469406,
+  "returncode": 0,
+  "stdout": "{\"process\": \"    PID ELAPSED %CPU STAT COMMAND\\n 321638     225 83.9 Rsl  /home/ubuntu/model-mesh-20260926/runtime/bin/python -u /home/ubuntu/model-mesh-20260926/natural-pure-kl-generalization-v1/code-v1/pilot_driver.py --protocol /home/ubuntu/model-mesh-20260926/natural-pure-kl-generalization-v1/code-v1/protocol-gh200-v1.json --protocol-sha256 729ed6757ebba800e5c857896d81751f8191e0f3d05da64fad4e06eb3291e11b\\n\", \"log_tail\": \"\", \"run_files\": [\"run-v1/RUN.json\", \"run-v1/resource-observations.jsonl\", \"run-v1/runtime-controls.json\"]}\n",
+  "stderr": ""
+}

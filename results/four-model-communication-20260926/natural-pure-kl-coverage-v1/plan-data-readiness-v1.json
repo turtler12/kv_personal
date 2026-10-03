@@ -1,0 +1,136 @@
+{
+  "bindings": {
+    "cases": {
+      "bytes": 75255924,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/cases-v1.json",
+      "sha256": "164b48098a2328c7501e7bb36d81e417f9a54e5cea64bd06e797a24398669b0a"
+    },
+    "data_construction_readiness": {
+      "bytes": 3130,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/data-construction-readiness-v1.json",
+      "sha256": "52163afb2194d61196d1352f43e8d8b6cfbf56328700705a681f7240118620a4"
+    },
+    "duration_checkpoint": {
+      "bytes": 392225209,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-duration-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/endpoint-08192.pt",
+      "sha256": "59f56641b851e654d4cbf627401fab6848f244fc8cc9eaa7fe176138c280ac3b"
+    },
+    "duration_prefix_reference": {
+      "bytes": 581144,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/duration-prefix-reference-v1.json",
+      "sha256": "6105339c7433269857165331424cbfa3c438d3a8ae0cba2245c09d8dba05657e"
+    },
+    "plan": {
+      "bytes": 5680,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/PLAN.md",
+      "sha256": "b7716525ee95d918d297a9887e65211b5e9bb2e4971876518f9efc4a40ebd611"
+    },
+    "prepare": {
+      "bytes": 18975,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/prepare_data.py",
+      "sha256": "85f6b8542893afbb7c4235b535752da470efd973c2b601e050a3c6524cba11c4"
+    },
+    "prior_duration_acceptance": {
+      "bytes": 9523,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-duration-v1/completion-independent-acceptance-v1.json",
+      "sha256": "309585f5a3d1de4c2d768d81bd09a1438363198bbd3c6ddda674cda81d45238c"
+    },
+    "prior_generalization_acceptance": {
+      "bytes": 7146,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-generalization-v1/completion-independent-acceptance-v1.json",
+      "sha256": "e1352cf2c337aa6c3ba6124043df7c5abfeeeec06498f39a600ad3118a39c6eb"
+    },
+    "reuse_inventory": {
+      "bytes": 392043,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/reuse-inventory-v1.json",
+      "sha256": "04bddcedeba3dd14e19ff2961e144758e3b556fa8023e26c61d343b30e4dd956"
+    },
+    "starting_checkpoint": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+      "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+    },
+    "supporting_scale_independent_acceptance": {
+      "bytes": 12443,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/completion-independent-acceptance-v1.json",
+      "sha256": "cb0381acedde36886199e8dd7278449cd1d0ae819330fa1efafe1e2e6febd9dc"
+    },
+    "tests": {
+      "bytes": 3562,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/test_prepare_data.py",
+      "sha256": "4be9e9d9ba8d01f44af3ef8b284850ab75e35ba3b560fbbe02d3b27cca97dccb"
+    }
+  },
+  "launch_approved": false,
+  "limitations": [
+    "This receipt approves only the prospective plan and frozen data construction; it does not authorize source capture, training, evaluation, or GPU launch.",
+    "Checkpoint tensor bytes were not downloaded or inspected in this review; checkpoint identities are inherited from the bound independent completion evidence.",
+    "The coverage-versus-duration contrast jointly changes schedule diversity and repetition, so a negative or positive result does not isolate a single causal mechanism.",
+    "All later execution and publication must preserve quality_certified, route_qualified, qualification_allowed, promotion_allowed, and winner_selected as false."
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "natural-pure-kl-coverage-plan-data-readiness/v1",
+  "scope": {
+    "gpu_launch_reviewed": false,
+    "model_outcomes_used_for_selection": false,
+    "plan_and_data_only": true,
+    "source_capture_execution_reviewed": false,
+    "training_execution_reviewed": false
+  },
+  "validation": {
+    "independent_json_replay": "passed",
+    "py_compile": "passed",
+    "pyright": {
+      "errors": 0,
+      "pythonpath": "research/kv-transfer/.venv/lib/python3.11/site-packages",
+      "warnings": 0
+    },
+    "pytest": {
+      "failed": 0,
+      "passed": 5
+    },
+    "ruff": "clean"
+  },
+  "verdict": "APPROVE_PROSPECTIVE_PLAN_AND_DATA",
+  "verified": {
+    "all_case_ids_and_article_hashes_unique": true,
+    "all_publication_and_qualification_flags_false": true,
+    "capture_required_ids_ordered_exactly": true,
+    "capture_required_ids_sha256": "1fa516ba03b0e32b505a6a136bcaeb6e6b59321b3fa5a4c93af644d3ce4844e6",
+    "capture_required_total": 6208,
+    "capture_reuse_ids_ordered_exactly": true,
+    "capture_reuse_ids_sha256": "51e0f1a85a267663e229253694eb6b769f8edd1679fb657cd49120209d56aed6",
+    "capture_reuse_required_disjoint": true,
+    "cases_payload_sha256": "4d601b0696aa61d1eb6db77fe6fd5336e6e15bd828582b3be550a140955f357c",
+    "duration_epoch1_replay_rows": 2048,
+    "duration_epoch1_schedule_sha256": "c605516f784dfba1007a3f21a68e77c941aefb714744697f80b48d38e82c57f8",
+    "duration_prefix_cumulative_steps_exact_1_through_2048": true,
+    "duration_prefix_rows_exact_projection": 2048,
+    "duration_prefix_source_sha256": "17c71ac504b05e3f251dea4f597519b13d7b52848543e93623eca08128731561",
+    "feasibility_arithmetic_consistent": true,
+    "first_2048_records_byte_equal_original_scale_train": true,
+    "fresh_dev_cases": 64,
+    "historical_bindings_rehashed": true,
+    "history_article_count": 6612,
+    "new_train_and_dev_history_disjoint": true,
+    "new_training_cases": 6144,
+    "post_capture_inventory": 8256,
+    "quartile_counts_each_bucket": {
+      "fresh_dev": 8,
+      "new_train": 768,
+      "reused_train": 256
+    },
+    "reuse_inventory_bindings_rehashed": true,
+    "reused_training_cases": 2048,
+    "selection_outcome_blind": true,
+    "training_cases": 8192,
+    "training_schedule_case_ids_unique": true,
+    "training_schedule_sha256": "b68ba8d7b0a0d08ba19c891b771dcbc22e69de459073888241d5f0a4e743e8",
+    "training_schedule_steps_exact_1_through_8192": true,
+    "wrong_source_map_within_bucket_derangement": true
+  },
+  "winner_selected": false
+}

@@ -1,0 +1,10 @@
+{
+  "monitor_pid": 466256,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/attempt-v1/gh200/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "unix": 1790927226.9650137,
+  "winner_selected": false
+}

@@ -1,0 +1,27 @@
+{
+  "launcher_sha256": "408cbdecbdc543fc098f29ecd1f1a3fc4a44cd93df06609e3ec60a0bc7756f3f",
+  "cpu_only": true,
+  "results": [
+    {
+      "scenario": "success",
+      "passed": true,
+      "returncode": 0,
+      "error": null
+    },
+    {
+      "scenario": "nonzero",
+      "passed": true,
+      "returncode": 7,
+      "error": null
+    },
+    {
+      "scenario": "spawn-error",
+      "passed": true,
+      "returncode": null,
+      "error": {
+        "type": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: '/missing/test-only-python'"
+      }
+    }
+  ]
+}

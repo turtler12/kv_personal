@@ -1,0 +1,9 @@
+{
+  "accuracy": 0.9609375,
+  "frozen_before_controls": true,
+  "mean_gold_first_token_nll": 0.20331667142095408,
+  "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v2/training/step-00256.pt",
+  "rule": "accuracy, then NLL; baseline wins exact tie; earliest exact tie",
+  "sha256": "0d5282333850621e12a6d628925738feb6e28dab4d4fb890e7c5b308092b0bf6",
+  "step": 256
+}

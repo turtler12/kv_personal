@@ -1,0 +1,11 @@
+{
+  "lock": {
+    "device": 16777232,
+    "fd": 3,
+    "inode": 175999365
+  },
+  "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+  "schema": "counterfactual-logit-run/v1",
+  "started_unix": 1790614388.062859,
+  "supervisor_pid": 67495
+}

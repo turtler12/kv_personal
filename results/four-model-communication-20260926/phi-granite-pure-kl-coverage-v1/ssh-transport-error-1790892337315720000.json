@@ -1,0 +1,9 @@
+{
+  "unix": 1790892337.31569,
+  "exception": "CalledProcessError",
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1/code-v1/pilot_driver.py\", line 1550, in <module>\n    raise SystemExit(main())\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1/code-v1/pilot_driver.py\", line 1298, in main\n    protocol, payload = validate(args.protocol, args.protocol_sha256)\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1/code-v1/pilot_driver.py\", line 455, in validate\n    prepare_data.validate_payload(payload)\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1/code-v1/prepare_data.py\", line 362, in validate_payload\n    raise DataError(\"training order changed\")\nprepare_data.DataError: training order changed\n",
+  "entrypoint_sha256": "8cd6f31f637abd5820b272ec7cc8135bb000884b2ca83e030f70c28cd8df0510",
+  "remote_completion_not_inferred_from_transport": true
+}

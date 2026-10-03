@@ -1,0 +1,25 @@
+{
+  "schema": "long-context-training-process-release/v2",
+  "observed_unix": 1790665854.906205,
+  "processes_verified_exited": [
+    18792,
+    18795,
+    18804,
+    18827
+  ],
+  "supervisor_exit_code": 0,
+  "lock_inode": 175999365,
+  "lock_device": 16777232,
+  "lock_acquired_nonblocking_then_closed": true,
+  "lock_unlinked": false,
+  "all_development_gates_passed": true,
+  "independent_review": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/independent-completion-review-v2.json",
+  "independent_review_sha256": "d6dbea4862827c0f8ff13fa0512bf273d2a520aefc61bd31248bc1f6c1b1eef4",
+  "development_score_sha256": "784f68684b8003059534b9083bdfc5138ad437d909bbad1833af03f12c711768",
+  "exit_binding_sha256": "fd0e6d66013b3d4ddcbc5b6590b5fa45e5a0d9494efa96ee22ccd5aba0192a88",
+  "process_exit_releases_owned_gpu_allocations": true,
+  "strict_final_allocator_zero_sample_available": false,
+  "quality_certified": false,
+  "route_qualification": false,
+  "next_scope": "separately frozen held-out length evaluation"
+}

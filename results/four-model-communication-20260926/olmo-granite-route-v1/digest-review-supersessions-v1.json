@@ -1,0 +1,43 @@
+{
+  "capture_collector_v2": {
+    "bytes": 41152,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/collect_capture_v2.py",
+    "sha256": "e37b0fcf2fac7b50fa2b213f124879f83064a9f7498997409af75f4449502877"
+  },
+  "domain_diagnosis": {
+    "bytes": 18632,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/capture-digest-domain-diagnosis-v1.json",
+    "sha256": "6f1852595f2ab75055be4cab4a04a120a417c7927ea76e91ecaa96b82eb9eac4"
+  },
+  "evaluation_review_replacement": "evaluation-v1/evaluation-code-review-v2.json",
+  "new_tensor_hashing_started_before_correction": false,
+  "preserved_capture_error": {
+    "bytes": 531,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/capture-collector-error-v1.json",
+    "sha256": "2d8d538b43da041e9030a6a7173560575f3d0be3d5b5a54f33716df9dafe4130"
+  },
+  "quality_certified": false,
+  "quality_gates_changed": false,
+  "reason": "The data uses flat token-ID hashes, while runtime execution proofs use a batch-of-one hash. The first capture collector compared these distinct formats. All 2112 exact token lists match the frozen data and both declared digest formats. Existing training/evaluation producers remain unchanged; local collectors receive additive proof-domain replay corrections.",
+  "route_qualified": false,
+  "schema": "olmo-granite-route-digest-review-supersessions/v1",
+  "scientific_plan_changed": false,
+  "superseded_reviews": [
+    {
+      "bytes": 1283,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/training-v1/training-code-review-v1.json",
+      "sha256": "d0e07fb75e5cf0bbf6e47e8fae358952b49b4f18e6608f9cc0a6cc895ca5b4a6"
+    },
+    {
+      "bytes": 1293,
+      "path": "results/four-model-communication-20260926/olmo-granite-route-v1/evaluation-v1/evaluation-code-review-v1.json",
+      "sha256": "f9ea088d4f46ea893fca4f79cfd14863bfca56c4ce552c2e10220bd7f7822f8a"
+    }
+  ],
+  "trace_diagnosis": {
+    "bytes": 5272,
+    "path": "results/four-model-communication-20260926/olmo-granite-route-v1/capture-trace-diagnosis-v1.json",
+    "sha256": "03fb630e90fe150eff04f64f1e1747cef3ffe92296f9c540f40b51dcebbb1364"
+  },
+  "training_review_replacement": "training-v1/training-code-review-v2.json"
+}

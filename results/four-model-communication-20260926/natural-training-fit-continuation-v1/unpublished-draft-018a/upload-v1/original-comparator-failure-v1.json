@@ -1,0 +1,31 @@
+{
+  "cause": "the frozen comparator expected objective dictionaries without the frozen weight_sweep:false field",
+  "error": "prospective TRAIN fitting contract changed",
+  "failure_stage": "postprocessing_before_outcomes_read",
+  "frozen_original_comparator": {
+    "bytes": 32896,
+    "path": "natural-training-fit-diagnostic-v1/upload-v1/compare_fit.py",
+    "sha256": "b0bec80813a4a447e772557131fc157c72402062e6d58a9a165cc2e1ed28216d"
+  },
+  "gpu_rerun": false,
+  "independent_acceptance": {
+    "bytes": 10187,
+    "path": "natural-training-fit-diagnostic-v1/completion-independent-acceptance-v1.json",
+    "sha256": "6b5d01bfb77b32402de6e9c6a1aa7eb35f319739409087489cc7b3dcd1e9093d"
+  },
+  "model_outcomes_changed": false,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "repaired_comparison": {
+    "bytes": 20149,
+    "path": "natural-training-fit-diagnostic-v1/comparison-v1.json",
+    "sha256": "51566c0885f950d22ff0a86150abbc8422d37e4af2bb9803e463e055d37c70bf"
+  },
+  "schema": "natural-training-fit-original-comparator-failure/v1",
+  "schema_repair_postprocessor": {
+    "bytes": 33121,
+    "path": "natural-training-fit-diagnostic-v1/compare_fit.py",
+    "sha256": "15d76e9d8a3b2d114d8c3332d4b1b99d50e8b856592ffd86cb45124476bbf663"
+  },
+  "thresholds_changed": false
+}

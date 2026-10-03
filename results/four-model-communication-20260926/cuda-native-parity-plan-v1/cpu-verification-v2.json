@@ -1,0 +1,33 @@
+{
+  "schema": "cuda-native-parity-cpu-verification/v2",
+  "observed_unix": 1790633528.295203,
+  "recorded_by": "/root",
+  "bindings": {
+    "PLAN.md": "234c9304ef144bdf52a35e31aea72e1f693bfe79dfe50389c93560e9d0dfff86",
+    "runner.py": "309bc839e2f70e7fb7d35914d8681303b642943d5a944570016fa2c8e49a8748",
+    "test_runner.py": "92aea23f9e054c0807820ef33f6be202c477110cfbb59997fbc1cdd5b569574b",
+    "protocol.json": "9aa02dc84f3972f855ed8ed947208c15e0bf52eb9f4969cb27096b5cc7a1366a"
+  },
+  "pytest": {
+    "passed": 19,
+    "seconds": 4.31,
+    "command": "PYTHONPATH=research research/kv-transfer/.venv/bin/python -m pytest -q results/four-model-communication-20260926/cuda-native-parity-plan-v1/test_runner.py"
+  },
+  "ruff": "passed",
+  "pyright": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "real_protocol_cli_validation": "passed",
+  "real_phi_config_only_checked": {
+    "head_dim_attribute_exists": false,
+    "hidden_size": 3072,
+    "attention_heads": 32,
+    "derived_head_dim": 96
+  },
+  "model_checkpoint_loaded": false,
+  "GPU_used": false,
+  "remote_contact": false,
+  "quality_certified": false,
+  "promotion_allowed": false
+}

@@ -1,0 +1,13 @@
+{
+  "descriptive_only": true,
+  "promotion_allowed": false,
+  "protocol_sha256": "94da619279e390183c88c1d2a8a52d65409f292f8be6ba3929b6758b0450c44a",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 3784,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/attempt-v1/gh200/run-v1/result.json",
+    "sha256": "5ab9ba4a77868a68ff58f8a549b036dd6cbc6fa7325c46f409dc41e0593b5108"
+  },
+  "strict_zero_cleanup": true
+}

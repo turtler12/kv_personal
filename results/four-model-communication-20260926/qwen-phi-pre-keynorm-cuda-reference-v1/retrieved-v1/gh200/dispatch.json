@@ -1,0 +1,10 @@
+{
+  "cublas_workspace_config": ":4096:8",
+  "promotion_allowed": false,
+  "protocol_sha256": "444da19d024ca3e44302f8977d70baadbbc9e1d0307d3edeabf55e6b00476dec",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "unix": 1790976992.1421793,
+  "winner_selected": false
+}

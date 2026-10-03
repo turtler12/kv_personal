@@ -1,0 +1,194 @@
+{
+  "optimized_bf16": {
+    "acceptance": {
+      "applicable": false,
+      "gates": [],
+      "reason": "acceptance requires the complete frozen arm set"
+    },
+    "arms": {
+      "mapped": {
+        "accuracy": 1,
+        "correct": 6,
+        "count": 6,
+        "counterfactual_accuracy": 0,
+        "mean_gold_first_token_nll": 2.151691107125468e-05,
+        "median_total_first_logit_ms": 258.0055433791131,
+        "termination_rate": 1
+      }
+    },
+    "by_arm": {
+      "mapped": {
+        "accuracy": 1,
+        "correct": 6,
+        "count": 6,
+        "counterfactual_accuracy": 0,
+        "mean_gold_first_token_nll": 2.151691107125468e-05,
+        "median_total_first_logit_ms": 258.0055433791131,
+        "termination_rate": 1
+      }
+    },
+    "by_bucket": {
+      "2048": {
+        "arms": {
+          "mapped": {
+            "accuracy": 1,
+            "count": 2,
+            "counterfactual_accuracy": 0
+          }
+        },
+        "gates": [],
+        "passed": null,
+        "primary_gate": null
+      },
+      "4096": {
+        "arms": {
+          "mapped": {
+            "accuracy": 1,
+            "count": 2,
+            "counterfactual_accuracy": 0
+          }
+        },
+        "gates": [],
+        "passed": null,
+        "primary_gate": null
+      },
+      "8192": {
+        "arms": {
+          "mapped": {
+            "accuracy": 1,
+            "count": 2,
+            "counterfactual_accuracy": 0
+          }
+        },
+        "gates": [],
+        "passed": null,
+        "primary_gate": null
+      }
+    },
+    "case_count": 6,
+    "instrumented": false,
+    "interpretation": "development-identity extrapolation diagnostic",
+    "outcome": "summary_only",
+    "passed": null,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/lengths/optimized_bf16.jsonl",
+    "runtime": {
+      "gpu_other_job_utilization": null,
+      "mapper": "CacheTranslator",
+      "mapper_device": "cuda:0",
+      "normalize_target_keys": false,
+      "source": "/home/ubuntu/.cache/huggingface/hub/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "target": "/home/ubuntu/cross-family-scale-20261001/models/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "target_input_device": "cuda:1",
+      "timing_limitation": "Concurrent GPU jobs can perturb latency. Treat timings as controlled only when gpu_other_job_utilization documents an idle or isolated host."
+    },
+    "schema_version": "cross-family-scale-eval/v1",
+    "timing": {
+      "case_count": 6,
+      "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+      "median_mapped_ms": 256.2521060463041,
+      "median_native_ms": 243.17685095593333,
+      "median_percent_saved": -10.574958124711575,
+      "repeats": 3,
+      "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/lengths/timing/optimized_bf16.jsonl",
+      "variant": "optimized_bf16",
+      "warmup_pairs_excluded": 1
+    },
+    "validation_errors": []
+  },
+  "original": {
+    "acceptance": {
+      "applicable": false,
+      "gates": [],
+      "reason": "acceptance requires the complete frozen arm set"
+    },
+    "arms": {
+      "mapped": {
+        "accuracy": 1,
+        "correct": 6,
+        "count": 6,
+        "counterfactual_accuracy": 0,
+        "mean_gold_first_token_nll": 2.195400763109016e-05,
+        "median_total_first_logit_ms": 336.990537121892,
+        "termination_rate": 1
+      }
+    },
+    "by_arm": {
+      "mapped": {
+        "accuracy": 1,
+        "correct": 6,
+        "count": 6,
+        "counterfactual_accuracy": 0,
+        "mean_gold_first_token_nll": 2.195400763109016e-05,
+        "median_total_first_logit_ms": 336.990537121892,
+        "termination_rate": 1
+      }
+    },
+    "by_bucket": {
+      "2048": {
+        "arms": {
+          "mapped": {
+            "accuracy": 1,
+            "count": 2,
+            "counterfactual_accuracy": 0
+          }
+        },
+        "gates": [],
+        "passed": null,
+        "primary_gate": null
+      },
+      "4096": {
+        "arms": {
+          "mapped": {
+            "accuracy": 1,
+            "count": 2,
+            "counterfactual_accuracy": 0
+          }
+        },
+        "gates": [],
+        "passed": null,
+        "primary_gate": null
+      },
+      "8192": {
+        "arms": {
+          "mapped": {
+            "accuracy": 1,
+            "count": 2,
+            "counterfactual_accuracy": 0
+          }
+        },
+        "gates": [],
+        "passed": null,
+        "primary_gate": null
+      }
+    },
+    "case_count": 6,
+    "instrumented": false,
+    "interpretation": "development-identity extrapolation diagnostic",
+    "outcome": "summary_only",
+    "passed": null,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/lengths/original.jsonl",
+    "runtime": {
+      "gpu_other_job_utilization": null,
+      "mapper": "CacheTranslator",
+      "mapper_device": "cuda:0",
+      "normalize_target_keys": false,
+      "source": "/home/ubuntu/.cache/huggingface/hub/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+      "target": "/home/ubuntu/cross-family-scale-20261001/models/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "target_input_device": "cuda:1",
+      "timing_limitation": "Concurrent GPU jobs can perturb latency. Treat timings as controlled only when gpu_other_job_utilization documents an idle or isolated host."
+    },
+    "schema_version": "cross-family-scale-eval/v1",
+    "timing": {
+      "case_count": 6,
+      "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+      "median_mapped_ms": 334.50396661646664,
+      "median_native_ms": 243.31676866859198,
+      "median_percent_saved": -40.33102050136522,
+      "repeats": 3,
+      "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/lengths/timing/original.jsonl",
+      "variant": "original",
+      "warmup_pairs_excluded": 1
+    },
+    "validation_errors": []
+  }
+}

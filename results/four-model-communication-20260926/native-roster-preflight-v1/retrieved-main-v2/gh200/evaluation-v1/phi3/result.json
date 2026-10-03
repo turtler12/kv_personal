@@ -1,0 +1,44 @@
+{
+  "adapter_loaded": false,
+  "alias": "phi3",
+  "attention": "eager",
+  "cases": 64,
+  "checkpoint_load_dtype": "float16",
+  "directions": 128,
+  "execution_dtype": "float32",
+  "final_cleanup": {
+    "allocated_bytes": 0,
+    "reserved_bytes": 0,
+    "strict_zero": true
+  },
+  "forward_count": 552,
+  "measurements": {
+    "bytes": 572775,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/gh200/evaluation-v1/phi3/measurements.jsonl",
+    "sha256": "3ea087af7a2f0c3d5cedf10d9e2e7ef7926b806d8c14250da08e7ff53b79b26c"
+  },
+  "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+  "parameter_after": {
+    "bytes": 60675,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/gh200/evaluation-v1/phi3/parameter-after.json",
+    "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+  },
+  "parameter_before": {
+    "bytes": 60675,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/gh200/evaluation-v1/phi3/parameter-before.json",
+    "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+  },
+  "parameter_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+  "phase": "evaluation",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "recipient_unchanged": true,
+  "render_preflight": {
+    "bytes": 81959,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/gh200/evaluation-v1/phi3/render-preflight.json",
+    "sha256": "edb85c04a9f87164f2f6760b6f60d41ba93cf1a1acaa2b450ade26874838f6b6"
+  },
+  "schema": "four-model-native-roster-model-result/v1",
+  "source_model_loaded": false,
+  "training_performed": false
+}

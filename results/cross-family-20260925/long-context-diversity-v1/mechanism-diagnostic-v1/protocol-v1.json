@@ -1,0 +1,340 @@
+{
+  "arms": [
+    "native",
+    "mapped",
+    "fact_hybrid",
+    "nonfact_hybrid",
+    "native_clone"
+  ],
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261008,
+  "capture_manifest": {
+    "bytes": 252715,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/capture-mps-v1/capture/capture-manifest.json",
+    "sha256": "057480920e2a0c5d83172c5974b9920be5165167e569c15366c7aa50acf9689c"
+  },
+  "capture_storage": {
+    "bytes": 11550,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/capture_storage.py",
+    "sha256": "d9ca2035df50da6305583965ca735faff02f7617922fcae1603a65c6d42f902f"
+  },
+  "cases": 24,
+  "child_timeout_seconds": 3600,
+  "codec": {
+    "bytes": 9259,
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/lossless-captures-v1/capture_codec.py",
+    "sha256": "c911eccad4030874a3ad449ad24bf3d63aba5bdd0fcd7603d70fa42716d7b0e1"
+  },
+  "conflict_process_patterns": [
+    "mesh_campaign.py train",
+    "cross_family_prefill.py",
+    "benchmark_gpu.py --run",
+    "compat-dense-benchmark-v1/run.py",
+    "length-sweep-v1/run.py",
+    "long-context-curriculum-v1/memory_probe.py --run",
+    "microbatch-probe-v1/run.py --run",
+    "training-v1/train_runner.py --run",
+    "training-v1/train_runner.py --child",
+    "training-v1/train_runner_v2.py --run",
+    "training-v1/train_runner_v2.py --child",
+    "heldout-v1/run.py --run",
+    "heldout-v1/run.py --child",
+    "long-context-diversity-v1/training-v1/run.py --run",
+    "long-context-diversity-v1/training-v1/run.py --child",
+    "evaluation-recovery-v1/run.py --run",
+    "evaluation-recovery-v1/run.py --child",
+    "long-context-diversity-v1/heldout-v1/run.py --run",
+    "long-context-diversity-v1/heldout-v1/run.py --child",
+    "heldout-v1/evaluation-recovery-v1/run.py --run",
+    "heldout-v1/evaluation-recovery-v1/run.py --child",
+    "heldout-v1/evaluation-recovery-v1/run-v3.py --run",
+    "heldout-v1/evaluation-recovery-v1/run-v3.py --child",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py --run",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py --child"
+  ],
+  "curriculum_data": {
+    "bytes": 18821,
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/curriculum_data.py",
+    "sha256": "21744aa62f1151d09769387cbcd60911cf7e31fa01f05ae804b2d438a40d41f4"
+  },
+  "data_manifest": {
+    "bytes": 172586,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/data-v1/manifest.json",
+    "sha256": "6d7613c896e72b45fdf982dadcdece9839b67953969baf8281fb9be7c44c624e"
+  },
+  "expected_rows": 240,
+  "experiment": {
+    "bytes": 6133,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/EXPERIMENT.md",
+    "sha256": "db84682deb4719e8631cf40a636240250a2342a98bcd405783e3517b38a87d46"
+  },
+  "frozen_helper": {
+    "bytes": 31338,
+    "path": "results/cross-family-20260925/length-sweep-v1/run.py",
+    "sha256": "21bc76dd7299fb21d759c3f902c0adeb9459ff192bc971adf5b1b261d7c5a89b"
+  },
+  "implementation_files": [
+    {
+      "bytes": 42194,
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-source.py",
+      "sha256": "1349c9239181f8c5f4dd40df1370268f6f1a7659094d8e9b893f2b0ab191ae73"
+    },
+    {
+      "bytes": 9372,
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-alignment.py",
+      "sha256": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e"
+    },
+    {
+      "bytes": 5047,
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-training.py",
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    {
+      "bytes": 9264,
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-transport.py",
+      "sha256": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20"
+    }
+  ],
+  "launch_min_free_bytes": 39617495045,
+  "lock_device": 16777232,
+  "lock_inode": 175999365,
+  "lock_path": "results/cache-alignment-optimization-20260928/.mps-benchmark.lock",
+  "max_new_tokens": 16,
+  "memory_fraction": 0.6,
+  "min_disk_free_bytes": 33674481669,
+  "min_memory_free_percent": 70,
+  "numerical_runner": {
+    "bytes": 30566,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/runner.py",
+    "sha256": "e8f0a32f6059844f3422470633c9f51ef462b66cda716f3b6aab815c6d4a8b35"
+  },
+  "old_driver": {
+    "bytes": 28982,
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/memory_probe.py",
+    "sha256": "93ee29255108d652d8a5f9f6d8703c83c14efa1446940cb43130d4c1a3f8b6cd"
+  },
+  "output_root": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/mps-v1",
+  "parity_tolerance": 1e-05,
+  "plan": {
+    "bytes": 6651,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/PLAN.md",
+    "sha256": "33085983d5adfc9b560daf3562fd6e93053f5b5b4ed165ddcbbfeecf80cb0d2b"
+  },
+  "preparation_files": [
+    {
+      "bytes": 4710,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/build_metadata.py",
+      "sha256": "c802c6d5958eaecbbbc1a3f24366fc079ef79e90fede4f34edb5c0fc975b800e"
+    },
+    {
+      "bytes": 4804,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/build_protocol.py",
+      "sha256": "3e54dcee28d2d4358d47c5d557ddbbbe5568ffec083467f2012bdc42001cc911"
+    },
+    {
+      "bytes": 13403,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/test_prepare.py",
+      "sha256": "ce1baad3a558006b651064e207b7d842527cf5c10026abe7d01bea04b010a02c"
+    },
+    {
+      "bytes": 14630,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/test_runner.py",
+      "sha256": "43feaada840b46e40bfd09581b0fe7c4eaeb1dc6abf039ff9af9593373493fe7"
+    },
+    {
+      "bytes": 4443,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/test_score.py",
+      "sha256": "41e9125d481c65aff301c5178b4f807ece98cd3a38a5b98809a2c234a4234c90"
+    },
+    {
+      "bytes": 9320,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/test_run.py",
+      "sha256": "c0c7c55d7849f0a30e0a4e5a736afd29a91ed7052400efae021ca680115cf37e"
+    },
+    {
+      "bytes": 1624,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/README.md",
+      "sha256": "41d4a0ccf832c727c994c26da9ea54a94d383a5a827ba51cecf131187bba8c3d"
+    },
+    {
+      "bytes": 2168,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/independent-numerical-core-review-v1.json",
+      "sha256": "90ce5439aaf63997d2350b27efc90cae94d834e41d6c3a18b86ce750dab944da"
+    }
+  ],
+  "preparation_review": {
+    "bytes": 4048,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/independent-cpu-review-v1.json",
+    "sha256": "c15a72335a587e18807da6bec0f366501adbb1655985d229e57f32cd483bd34e"
+  },
+  "prepared_case_ids_sha256": "b319475aba0c9d6bf2423c6c73d41fda0b244f724f1b5f03867cccb4025ead6f",
+  "prepared_metadata": {
+    "bytes": 43266,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/prepared-metadata-v1.json",
+    "sha256": "72d9f5d4314b7a07561910736db3b8af56310ef840f7915b84e055a13e2e7df9"
+  },
+  "preparer": {
+    "bytes": 16528,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/prepare.py",
+    "sha256": "6677d005c1b92f1d5934ed0d459bfe91433e370be1d453d172f91fef9e72625b"
+  },
+  "prior_completion_review": {
+    "bytes": 29611,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/independent-completed-measurements-review-mps-v2.json",
+    "sha256": "6595f105f9cf2b30c0ef352550b7f71429cb2498de2a9272c890fcd04f7fa185"
+  },
+  "prior_failure": {
+    "bytes": 1708,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/FAILED.json",
+    "sha256": "a839aa245fd0687579943a636d0558286076e8b64f8a5184918c4fd7d3360913"
+  },
+  "prior_release": {
+    "bytes": 2749,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/failed-process-release-mps-v2.json",
+    "sha256": "032102739ddcc6c1774e5be3167623771f455c7cb737b9d78e6b465c23d46a2a"
+  },
+  "prior_score": {
+    "bytes": 143719,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/heldout-score.json",
+    "sha256": "5c9a1bb4d4ca9248af48c6db39b4ac3c9cda8c22acf6dd0fc25f0e22288b3ba1"
+  },
+  "prior_supervisor_exit": {
+    "bytes": 1408,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2-supervisor-exit.json",
+    "sha256": "e02caa5cfc4cf1ec8154f9724d298b813d3b16a1af30100b68f308f7ea15b20d"
+  },
+  "quality_certified": false,
+  "repeats": 2,
+  "route_qualification": false,
+  "runner": {
+    "bytes": 20968,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py",
+    "sha256": "7a6a5d529dec0d0ac694a5542dd0dee6d1a84677a0d158f837c8f4eb9fe2ed8d"
+  },
+  "schema": "cross-family-mechanism-protocol/v1",
+  "scorer": {
+    "bytes": 7371,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/score.py",
+    "sha256": "076d00ce97a8c070c7666920b8d6feff69c667fa36143b4fb3ef183e715273d5"
+  },
+  "selected_checkpoint": {
+    "bytes": 331969187,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00256.pt",
+    "sha256": "fe6b451e518895ca1470c9011b9b14dce70e95c26f78f00ddec089471f1bbaae"
+  },
+  "selection": {
+    "bytes": 432,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/selection-frozen.json",
+    "sha256": "550ce3135e8ba7802c32f1de5a75ba3684d89af81e4144f865bb0e6fcb200158"
+  },
+  "storage_budget": {
+    "decoded_spool_max_bytes": 174575621,
+    "empirical_launch_margin_bytes": 5943013376,
+    "free_reserve_bytes": 32212254720,
+    "headroom_bytes": 1073741824,
+    "other_output_max_bytes": 67108864,
+    "serialized_logits_max_bytes": 146800640
+  },
+  "supervisor": {
+    "bytes": 9815,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/launch.py",
+    "sha256": "0f643896c0a9c563b48d984d710fda00338ea6c05a64730416d357af4fbde007"
+  },
+  "supervisor_timeout_seconds": 3900,
+  "target_model": {
+    "config": {
+      "bytes": 727,
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json",
+      "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+    },
+    "files": [
+      {
+        "bytes": 727,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json",
+        "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+      },
+      {
+        "bytes": 238,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/generation_config.json",
+        "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48"
+      },
+      {
+        "bytes": 1671839,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/merges.txt",
+        "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+      },
+      {
+        "bytes": 3957900840,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model-00001-of-00003.safetensors",
+        "sha256": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6"
+      },
+      {
+        "bytes": 3987450520,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model-00002-of-00003.safetensors",
+        "sha256": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1"
+      },
+      {
+        "bytes": 99630640,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model-00003-of-00003.safetensors",
+        "sha256": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d"
+      },
+      {
+        "bytes": 32819,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model.safetensors.index.json",
+        "sha256": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c"
+      },
+      {
+        "bytes": 11422654,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer.json",
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      {
+        "bytes": 9377,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer_config.json",
+        "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3"
+      },
+      {
+        "bytes": 2776833,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/vocab.json",
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    ],
+    "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+    "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "tokenizer_files": [
+      {
+        "bytes": 1671839,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/merges.txt",
+        "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+      },
+      {
+        "bytes": 11422654,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer.json",
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      {
+        "bytes": 9377,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer_config.json",
+        "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3"
+      },
+      {
+        "bytes": 2776833,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/vocab.json",
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    ]
+  },
+  "train_cases": {
+    "bytes": 2367425,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/data-v1/train-cases.json",
+    "sha256": "cd6149c1ae5e7a49d255a60edb81f431de88b1523686ccf3ab6f819304c9fe7c"
+  },
+  "training_performed": false,
+  "versions": {
+    "numpy": "2.3.5",
+    "safetensors": "0.7.0",
+    "tokenizers": "0.22.2",
+    "torch": "2.9.1",
+    "transformers": "4.57.3"
+  }
+}

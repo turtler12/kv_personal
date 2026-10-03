@@ -1,0 +1,19 @@
+{
+  "schema": "task-upload-rejection/v1",
+  "time": 1790726518.134586,
+  "observed_at": "2026-09-30T00:01:58.134587+00:00",
+  "action": "upload-inputs-v1.py --execute",
+  "host": "ubuntu@192.222.52.111",
+  "destination": "/home/ubuntu/model-mesh-20260926/long-context-mechanism-cuda-v1/",
+  "files": 35,
+  "bytes": 9968490500,
+  "private_derived_bytes": 1907594013,
+  "public_model_bytes": 8060896487,
+  "decision": "rejected_before_process_creation",
+  "automatic_review_reason": "This uploads 9.97 GB including private-derived cached training shards and a mapper checkpoint to the H100 host; the user approved code/config/evaluation uploads there, but did not clearly authorize this sensitive tensor payload to that destination. Do not bypass this rejection through a workaround or indirect execution.",
+  "upload_started": false,
+  "gpu_started": false,
+  "exact_payload_destination_approval_requested": true,
+  "alternate_transport_prohibited": true,
+  "original_source_files_retained": true
+}

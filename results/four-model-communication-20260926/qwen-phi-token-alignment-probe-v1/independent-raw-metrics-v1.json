@@ -1,0 +1,93 @@
+{
+  "alignment": {
+    "changed_rows": 110,
+    "duplicates": 0,
+    "fallbacks": 0,
+    "total_positions": 1024
+  },
+  "classification": "TOKEN_ENDPOINT_ALIGNMENT_LINEAR_SIGNAL_NOT_SUPPORTED",
+  "quality_certified": false,
+  "result": {
+    "bytes": 7050120,
+    "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/retrieved-v1/gh200/run-v1/result.json",
+    "sha256": "ca9408b72bbb2d0b00c10ec3a5401ef0032b0c5df4b5e2614d07a09a60567487"
+  },
+  "route_qualified": false,
+  "schema": "token-alignment-independent-raw-replay/v1",
+  "splits": {
+    "outer": {
+      "absolute_article_macro_r2": {
+        "anchor": {
+          "k": 0.08423442346062722,
+          "v": -0.05567246581898385
+        },
+        "baseline": {
+          "k": 0.3578200410239883,
+          "v": 0.0900316071061865
+        },
+        "treatment": {
+          "k": 0.2591491958513679,
+          "v": 0.011149992642173256
+        },
+        "within_document_rotation": {
+          "k": -0.7672771565098764,
+          "v": -0.7489811492725468
+        }
+      },
+      "criteria": {
+        "bootstrap_lower_strictly_positive": false,
+        "joint_layers_at_least_20_of_32": false,
+        "mean_k_at_least_0_02": false,
+        "mean_v_at_least_0_02": false
+      },
+      "documents": 64,
+      "joint_improved_layers": 0,
+      "mean_gain": {
+        "k": -0.09867084517262037,
+        "v": -0.07888161446401326
+      },
+      "paired_article_bootstrap_95": [
+        -0.1004501232313776,
+        -0.07761623744200842
+      ],
+      "passed": false
+    },
+    "selection": {
+      "absolute_article_macro_r2": {
+        "anchor": {
+          "k": 0.10143236611429286,
+          "v": -0.023249209192500918
+        },
+        "baseline": {
+          "k": 0.36317961506191737,
+          "v": 0.11768987741455653
+        },
+        "treatment": {
+          "k": 0.31871920966066664,
+          "v": 0.07510211776352674
+        },
+        "within_document_rotation": {
+          "k": -0.5653163960932491,
+          "v": -0.5203253926295482
+        }
+      },
+      "criteria": {
+        "bootstrap_lower_strictly_positive": false,
+        "joint_layers_at_least_20_of_32": false,
+        "mean_k_at_least_0_02": false,
+        "mean_v_at_least_0_02": false
+      },
+      "documents": 32,
+      "joint_improved_layers": 0,
+      "mean_gain": {
+        "k": -0.0444604054012507,
+        "v": -0.04258775965102979
+      },
+      "paired_article_bootstrap_95": [
+        -0.05343184943214088,
+        -0.03564835160741227
+      ],
+      "passed": false
+    }
+  }
+}

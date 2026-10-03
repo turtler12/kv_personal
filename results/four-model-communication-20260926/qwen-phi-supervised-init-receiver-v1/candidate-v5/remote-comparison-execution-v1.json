@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/code-v1/compare_receiver.py",
+    "--run",
+    "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/attempt-v1/gh200/run-v1",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/code-v1/protocol-gh200-v1.json",
+    "--protocol-sha256",
+    "adf0484f353ac58df81514fdb5795be4687ec49765ae906397f1a61ce42b554b",
+    "--output",
+    "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/attempt-v1/gh200/comparison-v1.json"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/code-v1/compare_receiver.py\", line 1576, in <module>\n    raise SystemExit(main())\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/code-v1/compare_receiver.py\", line 1567, in main\n    result = compare(args.run, args.protocol, args.protocol_sha256)\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/code-v1/compare_receiver.py\", line 1502, in compare\n    treatment_endpoint, treatment_evidence = _training(\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/code-v1/compare_receiver.py\", line 957, in _training\n    raise ReceiverComparisonError(\"treatment TRAIN arithmetic changed\")\n__main__.ReceiverComparisonError: treatment TRAIN arithmetic changed\n"
+}

@@ -1,0 +1,10 @@
+{
+  "capture_seconds": 4.0579068418592215,
+  "model_load_seconds": 26.657148921862245,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-adapter-fit-source-timings/v1",
+  "winner_selected": false
+}

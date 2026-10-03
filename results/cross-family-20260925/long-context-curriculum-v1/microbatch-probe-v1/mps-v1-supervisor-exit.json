@@ -1,0 +1,22 @@
+{
+  "schema": "long-context-microbatch-memory-launch/v1",
+  "supervisor_pid": 3893,
+  "driver_pid": 3895,
+  "started_unix": 1790653612.9981701,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/run.py",
+    "--run",
+    "--protocol",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/protocol-v2.json",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/mps-v1"
+  ],
+  "protocol_sha256": "2e170d91fa0646879e2d2584589aad85a813705ca161da52c2502645406f524a",
+  "review_sha256": "ce935ca32082b4a18af880e25b9fea44c606a5e06eca562bccc2c149121aa9f9",
+  "conflicting_research_processes": [],
+  "quality_certified": false,
+  "finished_unix": 1790653652.864919,
+  "exit_code": 0
+}

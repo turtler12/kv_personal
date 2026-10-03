@@ -1,0 +1,39 @@
+{
+  "schema": "counterfactual-native-parity-experiment-release/v1",
+  "created_unix": 1790630642.93013,
+  "independent_review": true,
+  "evaluation_valid": true,
+  "processes_verified_exited": true,
+  "evaluated": true,
+  "quality_certified": false,
+  "latency_certified": false,
+  "promotion_allowed": false,
+  "training_allowed": false,
+  "network_allowed": false,
+  "processes": {
+    "launcher": 3154,
+    "experiment": 3155,
+    "power_assertion": 3156
+  },
+  "raw_rows": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1/raw-forward-records.jsonl",
+    "sha256": "b5e5ba4315afb7bc1e983d117d723284725e37b7fb760eb5bdd5bf395224db0b"
+  },
+  "score": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1/score.json",
+    "sha256": "eea6180a3aacecd8450d03d75f31c4dbc7fe468076bf11e3f8cd1e3f98843479"
+  },
+  "exit_marker": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1/DONE.json",
+    "sha256": "6d74e82ee9bb78b38ae88cde0cb0f3a750ad029b7cf420ddfcaf59aab91b1308"
+  },
+  "exit_record": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1-exit.json",
+    "sha256": "2387d00bf04c01afda677d4533442ab645ba7d3df9068d57f561a687cb61f1c3"
+  },
+  "review": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/independent-review-mps-v1.json",
+    "sha256": "4be4cca4f14a0ee2f38fd02695ee009d30e38d8740573c0fbcedd8f4c4c65714"
+  },
+  "interpretation": "Release of the completed local GPU experiment lane only; no route qualification or threshold change."
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "compat-dense-benchmark-review/v1",
+  "recorded_unix": 1790630642.934874,
+  "decision": "approved",
+  "independent_review": true,
+  "reviewers": [
+    "/root/alignment_opt_review",
+    "/root/sparse_mesh",
+    "/root"
+  ],
+  "recorded_by": "/root",
+  "protocol_file_sha256": "9469e7f8dfba8b3777693239886391a3d0ce9a92842acb44c3133bbdf423848f",
+  "protocol_sha256": "c7fc915a15078ddeb51a62011c80146e317038b78e3b55c134f67bffc705d6d7",
+  "implementation_review": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/implementation-review-v3.json",
+    "sha256": "9931d826a4d8519c56646a57f56791d781500b77d52861b494e9863be102b335"
+  },
+  "native_parity_release": {
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/experiment-release-mps-v1.json",
+    "sha256": "8605abd8ca5229bd2b83753d460434f685bfb96e0b523f4aa1b17907d32be929",
+    "schema": "counterfactual-native-parity-experiment-release/v1"
+  },
+  "quality_certified": false,
+  "latency_certified": false,
+  "promotion_allowed": false,
+  "training_allowed": false,
+  "network_allowed": false,
+  "cpu_tests_passed": 25,
+  "scope": "Exact original256cases x8controls x5arms; 20 excludedwarmups; source-only and absolutezero controls, original numerical/historical/output/speed gates, local MPS only. Native release independently evaluated and processes absent."
+}

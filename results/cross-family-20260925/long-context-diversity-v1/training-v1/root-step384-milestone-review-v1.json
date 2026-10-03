@@ -1,0 +1,105 @@
+{
+  "by_bucket": {
+    "1024": {
+      "count": 256,
+      "exact_eos": 234,
+      "mean_gold_first_token_nll": 0.2602490507538444,
+      "swapped_exact_eos": 3,
+      "terminated": 256
+    },
+    "256": {
+      "count": 256,
+      "exact_eos": 243,
+      "mean_gold_first_token_nll": 0.26582938996577565,
+      "swapped_exact_eos": 3,
+      "terminated": 256
+    },
+    "512": {
+      "count": 256,
+      "exact_eos": 236,
+      "mean_gold_first_token_nll": 0.3115069944750217,
+      "swapped_exact_eos": 1,
+      "terminated": 256
+    },
+    "90": {
+      "count": 256,
+      "exact_eos": 255,
+      "mean_gold_first_token_nll": 0.007217713913659968,
+      "swapped_exact_eos": 0,
+      "terminated": 256
+    }
+  },
+  "candidate": {
+    "accuracy": 0.9453125,
+    "mean_gold_first_token_nll": 0.2112007872770756,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00384.pt",
+    "sha256": "69bf07ece32adffcb24792aee00d1764913065f74791ed369623dadeca7e6be3",
+    "step": 384
+  },
+  "checkpoint_execution_review": {
+    "bytes": 5495,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/independent-first384-training-review-v1.json",
+    "sha256": "9061eddef8969084d2d79e219f96ab991948d6b637f6b9cb32c82f7b68f2e55b"
+  },
+  "checks": {
+    "candidate_metrics_exact": true,
+    "checkpoint_hash_consistent_with_independent_training_audit": true,
+    "frozen_case_order_and_full_scorer_evidence": true,
+    "raw_to_strict_semantic_exact": true,
+    "source_and_target_hooks_exact_global_journal_segments": true
+  },
+  "dev_cases": {
+    "bytes": 9564663,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/data-v1/dev-cases.json",
+    "sha256": "e1bdc3350fc0ca57b3befc2abb90b713525fb7189d295b80f42c0828587e25e8"
+  },
+  "limitations": [
+    "Root audit only; no separate independent review of this milestone measurement yet.",
+    "Frozen scorer checks actual ID/cache/decode evidence against the previously independently tokenized and bound dataset.",
+    "Final training, selection, all controls and fresh heldout remain pending; no speed claim."
+  ],
+  "measurement": {
+    "bytes": 1789528,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-selection-step-00384-mapped.json",
+    "sha256": "616b4715c225817087c30d8f01ea62c9c9b506c4029c10c0f98466337cf2f828"
+  },
+  "observed_unix": 1790685970.2227032,
+  "overall": {
+    "accuracy": 0.9453125,
+    "count": 1024,
+    "exact_eos": 968,
+    "mean_gold_first_token_nll": 0.2112007872770756
+  },
+  "protocol": {
+    "bytes": 40409,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/protocol-v1.json",
+    "sha256": "7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba"
+  },
+  "quality_certified": false,
+  "raw_rows": {
+    "bytes": 571256,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/selection-step-00384-mapped-rows.jsonl",
+    "sha256": "17cba7df61e0967e822ea1b1072ff2d57bbe0f0259002544d1ad5731a7fa8c14"
+  },
+  "raw_summary": {
+    "bytes": 296,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/selection-step-00384-mapped-summary.json",
+    "sha256": "2885bba41e107bd80fa6387a9689c6f3dae859080002cac1ea060ba13b5e4977"
+  },
+  "reviewer": "/root",
+  "route_qualification": false,
+  "runner": {
+    "bytes": 55480,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/run.py",
+    "sha256": "fdbe3b66a2625f2dccd744463f1bbe031a9cff0ce039c3b4cf3a2850e8f294ed"
+  },
+  "scorer": {
+    "bytes": 27009,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/score_development.py",
+    "sha256": "340a4cdd7835e017f36c825f221e2ada7ec3e78eb1a574741c5c5355acd121d1"
+  },
+  "source_hook_count": 1024,
+  "target_hook_count": 2048,
+  "training_complete": false,
+  "verdict": "PASS_STEP384_MILESTONE_EXECUTION"
+}

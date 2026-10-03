@@ -1,0 +1,39 @@
+{
+  "schema": "research-capacity-observation/v1",
+  "heartbeat": "2026-09-29T09:51:30.059Z",
+  "observed_at": "2026-09-29T09:55:26.544Z",
+  "checks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "459f57",
+        "wall_time_seconds": 0.000011458,
+        "exit_code": 0,
+        "original_token_count": 173,
+        "output": " 6177 50224       00:00   0.0   3920 ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=yes ubuntu@192.222.58.253 nvidia-smi --query-gpu=index,name,memory.free,utilization.gpu --format=csv,noheader; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader; ps -p 25085,24954 -o pid=,ppid=,etime=,args=; pgrep -af \"model-mesh-20260926|counterfactual|training_pilot\"\n 6178 50224       00:00   0.0   2464 /bin/zsh -c ps -axo pid,ppid,etime,%cpu,rss,command | rg '59037|59040|59052|heldout-v1/run.py|train_runner|model.mesh|mps-benchmark'\n 6180  6178       00:00   0.0    160 rg 59037|59040|59052|heldout-v1/run.py|train_runner|model.mesh|mps-benchmark\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "abe785",
+        "wall_time_seconds": 0.968154417,
+        "exit_code": 1,
+        "original_token_count": 135,
+        "output": "0, NVIDIA GH200 480GB, 71494 MiB, 0 %\n25085, /home/ubuntu/inference/venv-lingbot/bin/python, 25260 MiB\n  24954       1 32-03:23:21 /home/ubuntu/inference/venv-lingbot/bin/python -m torch.distributed.run --nproc_per_node 1 --master_port 29061 wan_va/wan_va_server.py --config-name libero --port 29056 --save_root /home/ubuntu/inference/outputs/lingbot\n  25085   24954 32-03:23:20 /home/ubuntu/inference/venv-lingbot/bin/python -u wan_va/wan_va_server.py --config-name libero --port 29056 --save_root /home/ubuntu/inference/outputs/lingbot\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "d67836",
+        "wall_time_seconds": 0.713892833,
+        "exit_code": 1,
+        "original_token_count": 91,
+        "output": "0, NVIDIA H100 80GB HBM3, 40435 MiB, 0 %\n1, NVIDIA H100 80GB HBM3, 62599 MiB, 0 %\n68068, /home/ubuntu/ultravox-live-venv/bin/python, 40636 MiB\n68068, /home/ubuntu/ultravox-live-venv/bin/python, 18472 MiB\n  68068       1 20-15:27:38 /home/ubuntu/ultravox-live-venv/bin/python /home/ubuntu/ultravox_campaign/serve_live_comparison.py --port 8000 --local-files-only\n"
+      }
+    }
+  ],
+  "remote_exit_1_means_no_matching_task_process": true,
+  "no_jobs_launched": true
+}

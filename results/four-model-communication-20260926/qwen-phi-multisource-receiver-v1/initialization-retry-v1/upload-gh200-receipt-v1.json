@@ -1,0 +1,16 @@
+{
+  "install": {
+    "archive_sha256": "15b6e8c85f210795522a46658ac8021cbfef9edd829d20069ac4cd55843eaea2",
+    "files": 46,
+    "installed": true,
+    "manifest_sha256": "2c64f4829558bdebdc618e202b8c772b147e651b3d8dd8c545049f5fc8a22892"
+  },
+  "manifest_files": 46,
+  "protocol_sha256": "98df90e88c43feb41322560bba31739d753fbf202ea21e28da9fbb1eace83d98",
+  "verification": {
+    "files": 46,
+    "manifest_sha256": "2c64f4829558bdebdc618e202b8c772b147e651b3d8dd8c545049f5fc8a22892",
+    "verified": true
+  },
+  "worker": "gh200"
+}

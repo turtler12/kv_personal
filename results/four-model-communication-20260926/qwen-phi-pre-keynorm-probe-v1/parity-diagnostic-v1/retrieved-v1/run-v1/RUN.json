@@ -1,0 +1,10 @@
+{
+  "pid": 480988,
+  "promotion_allowed": false,
+  "protocol_sha256": "e096e08535e4cad6cc2dd567a079aef29881587399785280fee015e43bd8397d",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-pre-keynorm-parity-diagnostic/v1",
+  "winner_selected": false
+}

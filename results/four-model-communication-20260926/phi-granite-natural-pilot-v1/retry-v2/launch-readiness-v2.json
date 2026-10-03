@@ -1,0 +1,80 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 538374,
+      "path": "code-config-data-v2.tar.gz",
+      "sha256": "c570e47283b68d0b6a6054e5c74b04b3e565f39d4cc9a9f8bd8d95ea49fdaf24"
+    },
+    "builder": {
+      "bytes": 8862,
+      "path": "build_bundle.py",
+      "sha256": "48ed2a457fbbf45a9efcf9e221887433b3210fd3278836084bfe6eb19e2ba27a"
+    },
+    "comparator": {
+      "bytes": 65297,
+      "path": "compare_pilot.py",
+      "sha256": "8376f6913cff31927cb1898a7f5bc7dd09a348cbe3357252acda036660c3c029"
+    },
+    "comparator_tests": {
+      "bytes": 6335,
+      "path": "test_compare_pilot.py",
+      "sha256": "3e7a2a6fce80d0fbf9a9d501c907b8f4cfef33c5b20936ce650dcd1b3cecec2b"
+    },
+    "driver": {
+      "bytes": 49666,
+      "path": "pilot_driver.py",
+      "sha256": "43cfff66311df70a70caf96a7dd52e5d361cc77ee8477a02030fff1cb22a37eb"
+    },
+    "driver_tests": {
+      "bytes": 13658,
+      "path": "test_pilot_driver.py",
+      "sha256": "b029d5608039234b7a59989bb812004deab5f6173d0f80f44ebaf404f07def72"
+    },
+    "protocol": {
+      "bytes": 8815,
+      "path": "protocol-h100-v2.json",
+      "sha256": "840359f813e8f111d8c2bd90ace0ff95020a281ff26cd26dbbff16babda27f72"
+    },
+    "repair_acceptance": {
+      "bytes": 6726,
+      "path": "../repair-v3/repair-independent-acceptance-v1.json",
+      "sha256": "df5a87de156a86c1e0b194de6a7ecbf983d61aa9510962ebf99f99622a18428f"
+    },
+    "upload_manifest": {
+      "bytes": 5990,
+      "path": "upload-manifest-v2.json",
+      "sha256": "f9cf089e3c4eb8a732d0a63620d85d5504cec79957e4b78a7b25d6669fd2e1f7"
+    }
+  },
+  "checks": {
+    "accepted_all_40_layer_repair_required": true,
+    "all_120_solver_events_replayed_against_40_layer_validation_before_scratch_and_training": true,
+    "bundle_bytes_and_sha256_exact": true,
+    "bundle_regular_nonsymlink_files": 25,
+    "completion_comparator_replays_same_numerical_contract": true,
+    "partial_solver_journal_fsyncs_before_failure": true,
+    "physical_checkpoint_inventory_exact_step_0_and_128": true,
+    "pyright_errors": 0,
+    "ruff_clean": true,
+    "spec_compliance": true,
+    "stage_error_binds_partial_solver_journal": true,
+    "tests_passed": 16,
+    "v1_science_schedule_objective_and_gates_unchanged": true
+  },
+  "conditions": [
+    "Exact frozen protocol, manifest, archive, and code hashes must be staged unchanged.",
+    "Fresh remote validate-only, resource, process, persistent-lock, and protected-service admission must pass before GPU launch.",
+    "Any failure must remain terminal and preserve its durable evidence."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "840359f813e8f111d8c2bd90ace0ff95020a281ff26cd26dbbff16babda27f72",
+  "quality_certified": false,
+  "schema": "phi-granite-natural-pilot-retry-launch-readiness/v2",
+  "scope": {
+    "cpu_code_and_bundle_readiness": true,
+    "gpu_execution_performed": false,
+    "promotion_allowed": false,
+    "quality_certified": false
+  },
+  "verdict": "APPROVE_TRAINING_EXECUTION"
+}

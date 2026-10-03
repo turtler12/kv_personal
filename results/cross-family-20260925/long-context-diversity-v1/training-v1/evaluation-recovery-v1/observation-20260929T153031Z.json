@@ -1,0 +1,116 @@
+{
+  "active_pids": [
+    4826,
+    4829,
+    4867
+  ],
+  "all_recorded_resource_admissions_pass": true,
+  "baseline_wrong_source_gate_applied": false,
+  "complete_recovery_scored_measurements": [
+    "measurement-baseline-wrong_source.json",
+    "measurement-reference-no_context.json"
+  ],
+  "complete_recovery_scored_rows": 2048,
+  "complete_unique_scored_rows": 11264,
+  "driver_process_group": 4829,
+  "evidence": {
+    "capacity": {
+      "bytes": 3474,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/capacity-20260929T153031Z.json",
+      "sha256": "73aaae3c01044fe217e880bafd17b6852e48e02407d082953608a1c43e575215"
+    },
+    "first_two_controls_review": {
+      "bytes": 7420,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/independent-first-two-controls-review-v1.json",
+      "sha256": "feeb4b76c3edeb37fe676c2672ba22dcb76673c7e844abfc71c0154fcf9335ca"
+    },
+    "frozen_bindings": {
+      "bytes": 753,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/frozen-bindings-20260929T153031Z.json",
+      "sha256": "07a59fe358d753d27fdff9766b522151d4718e8f71f5c09e25c54aed41c43443"
+    }
+  },
+  "files": {
+    "baseline-sourcezero-rows.jsonl": {
+      "complete_rows": 123,
+      "prefix_bytes": 77467,
+      "prefix_sha256": "cea878e486099e69d0f22a090793dfb9848e79538862236a2261a4db37b2a456",
+      "trailing_partial_bytes": 0
+    },
+    "baseline-wrong_source-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 574510,
+      "prefix_sha256": "8af8d4defb6ad033157a8e1c4059806af6ef56e2c8071e82fda18f0d167d2d93",
+      "trailing_partial_bytes": 0
+    },
+    "memory-events.jsonl": {
+      "complete_rows": 6,
+      "prefix_bytes": 1806,
+      "prefix_sha256": "d956037acc4fb925567884d62ee2cd4e604beed64b6a19a092456d6b21fe1827",
+      "trailing_partial_bytes": 0
+    },
+    "reference-no_context-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 571432,
+      "prefix_sha256": "5b08798b43f659fc8b2d3cfa582a400b108d830425629fb07091b78049725d8b",
+      "trailing_partial_bytes": 0
+    },
+    "resource-admissions.jsonl": {
+      "complete_rows": 5,
+      "prefix_bytes": 700,
+      "prefix_sha256": "8145c165b5ee94ae9fa1dcd5135a49d04365da48ed2239d7060a646fbf778921",
+      "trailing_partial_bytes": 0
+    },
+    "runtime-parity-native-rows.jsonl": {
+      "complete_rows": 8,
+      "prefix_bytes": 4596,
+      "prefix_sha256": "302c7e01f9044f6b777fb7e73c0b84c35dcf67c2ce22bc0c9fa5400d53a3b615",
+      "trailing_partial_bytes": 0
+    },
+    "source-forwards.jsonl": {
+      "complete_rows": 1148,
+      "prefix_bytes": 312044,
+      "prefix_sha256": "e0feab570a44d575a1ee2305762a253713fe5217e240aef4a825cdbec6c9ef77",
+      "trailing_partial_bytes": 0
+    },
+    "sourcezero-pre-mapper.jsonl": {
+      "complete_rows": 124,
+      "prefix_bytes": 16120,
+      "prefix_sha256": "542d88b555fab1158342dcc2c9462f1cac4a52c7b1da58c4612d3eb9c31ef264",
+      "trailing_partial_bytes": 0
+    },
+    "target-forwards.jsonl": {
+      "complete_rows": 5254,
+      "prefix_bytes": 1401396,
+      "prefix_sha256": "e2b3ba27408f259ab98a7f0cbb556b7c40b513aa0992befa1edbd863fee1bd85",
+      "trailing_partial_bytes": 0
+    }
+  },
+  "final_done": false,
+  "free_disk_bytes_at_observation": 35937214464,
+  "heartbeat": "2026-09-29T15:30:31.423Z",
+  "latest_admission": {
+    "committed_journal_bytes": 5874704,
+    "free_bytes": 36915154944,
+    "measurement": "baseline-sourcezero",
+    "required_phase_peak_bytes": 33554432000
+  },
+  "new_gpu_job_launched": false,
+  "no_context_gate_pass": true,
+  "no_context_original_exact_eos_per_bucket": 13,
+  "no_failed": true,
+  "observed_unix": 1790696034.979957,
+  "old_failed_artifacts_preserved": true,
+  "parity_diagnostic_rows_excluded_from_scored_total": 8,
+  "partial_accuracy_scored": false,
+  "partial_baseline_sourcezero_rows": 123,
+  "partial_physical_sourcezero_all_zero_and_in_case_order": true,
+  "partial_physical_sourcezero_entries_checked": 124,
+  "phase": "baseline-sourcezero",
+  "planned_unique_scored_rows": 14336,
+  "quality_certified": false,
+  "reused_original_scored_rows": 9216,
+  "route_qualification": false,
+  "runtime_and_selection_unchanged": true,
+  "uploads_attempted": false
+}

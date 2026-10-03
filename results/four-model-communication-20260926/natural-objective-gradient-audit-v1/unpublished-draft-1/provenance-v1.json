@@ -1,0 +1,87 @@
+{
+  "cases": {
+    "bytes": 4253625,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-objective-gradient-audit-v1/cases-v1.json",
+    "sha256": "b1203f5a05f4c05e18be21d2e5cfd7afbaf0fa97516c4d8c0fe764c8f4d75b0b"
+  },
+  "checkpoint_inspection_performed": false,
+  "code": {
+    "bytes": 18881,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-objective-gradient-audit-v1/prepare_data.py",
+    "sha256": "b8f72d272d280b749299834654419a575ec7ca8d0056b19aff9fd04f0e533347"
+  },
+  "dev_read_for_selection": false,
+  "excluded_exposed_article_count": 3732,
+  "excluded_exposed_article_hashes_sha256": "c0bb775c05a1e927ae8f24dbd13fa098c33aed85e4fcb585835e5b20c2ae9899",
+  "gpu_used": false,
+  "inputs": {
+    "corpus_pin": {
+      "bytes": 1033,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/corpus-pin.json",
+      "sha256": "08dadaa3bd40a62da2b2a559fda0de089f2b29a3d3bee536d2306417b93080b4"
+    },
+    "explicit_historical_cohorts": [
+      {
+        "bytes": 20019182,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/cases-v1.json",
+        "sha256": "7ebc77796ef7769d5d9703480155c30ca313b244ad8899cd3f31eb2c3aa438bd"
+      },
+      {
+        "bytes": 1486247,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/cases-v1.json",
+        "sha256": "cbc28bfdf20d7b6b39c4de42dec348c81ed1cb11a2d60d65b66a327eb81c8a3f"
+      }
+    ],
+    "mesh_data": {
+      "bytes": 18997,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-scale-v1/execution-mesh_data.py",
+      "sha256": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40"
+    },
+    "parquet_files": [
+      {
+        "bytes": 156987808,
+        "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/blobs/74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212",
+        "sha256": "74da360f23826045b3e6ac6375411fdb15f003030aa74f2596ed08b857cb9212"
+      },
+      {
+        "bytes": 157088770,
+        "path": "/private/tmp/four-model-corpus/datasets--Salesforce--wikitext/blobs/ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720",
+        "sha256": "ba090ac30dbf5461e8dcbdd1a1b8e6f3cf9c2c756d64f0c1220450acd514f720"
+      }
+    ],
+    "rendering": {
+      "bytes": 34984,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    }
+  },
+  "job_launched": false,
+  "model_inference_performed": false,
+  "outcome_blind": true,
+  "payload_sha256": "056545d496f7d31c06438ce2f750167d2794baa234f68916e59bd69e247f78b5",
+  "proposal": {
+    "bytes": 9933,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/OBJECTIVE-DIAGNOSTIC-PROPOSAL.md",
+    "sha256": "df57d94da3fd6e98b9d6de24f5710500b815635f2dc0bd85f4df2d04c1895243"
+  },
+  "provenance_sha256": "a2e2ac0c353ef592bd9e00de9d1ca2c45651aa4855088960909c52b228f3e55e",
+  "quality_certified": false,
+  "scale_result_read_for_selection": false,
+  "schema": "natural-objective-gradient-audit-provenance/v1",
+  "selection": {
+    "cases": 32,
+    "partition": "train",
+    "per_bucket": 16,
+    "per_bucket_phi_prefix_half": 8,
+    "scored_phi_targets": 64,
+    "source_alias": "qwen3",
+    "target_alias": "phi3"
+  },
+  "selection_seed": 2026100104,
+  "tests": {
+    "bytes": 4447,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-objective-gradient-audit-v1/test_prepare_data.py",
+    "sha256": "f9447d5f8bdc15abc479b88905a714058ec2eb83e3d4831bedb01b8e7ad2a171"
+  },
+  "upload_performed": false
+}

@@ -1,0 +1,14 @@
+{
+  "observed_unix": 1790685752.9459682,
+  "protocol_sha256": "7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba",
+  "small_bound_files_verified": 134,
+  "small_bound_inventory_sha256": "4013eb3f5994ec34298932ac0dffb072666310a58b802eca6c6b5f394ec19eef",
+  "completed_step128_step256_measurement_raw_runtime_unchanged": true,
+  "progress_step": 384,
+  "supervised_questions": 3072,
+  "partial_step384_raw_rows": 868,
+  "step384_measurement_published": false,
+  "selection_frozen": false,
+  "no_failed": true,
+  "final_done": false
+}

@@ -1,0 +1,194 @@
+{
+  "allocator_limit_bytes": 47244640256,
+  "audit_acceptance": {
+    "bytes": 4676,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/code-v1/audit-acceptance-v1.json",
+    "sha256": "73de6da638c1712d379b66441353dc440c512991ebb15a9affdbfb4894ebd15c"
+  },
+  "audit_result": {
+    "bytes": 5379435,
+    "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/attempt-v2/gh200/run-v1/result.json",
+    "sha256": "cde5542838d1c0b7a0482fe459d2519f8830dfabfcc6f1fc4bb4f78ac945e82f"
+  },
+  "bootstrap_samples": 10000,
+  "bootstrap_seed": 2026100203,
+  "code": {
+    "PLAN.md": {
+      "bytes": 3843,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/code-v1/PLAN.md",
+      "sha256": "414a36b171cd876b311a67b9a01ddb383c4d7fb79a0b0f64b1808c79f1bb5796"
+    },
+    "audit-acceptance-v1.json": {
+      "bytes": 4676,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/code-v1/audit-acceptance-v1.json",
+      "sha256": "73de6da638c1712d379b66441353dc440c512991ebb15a9affdbfb4894ebd15c"
+    },
+    "compare_probe.py": {
+      "bytes": 21695,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/code-v1/compare_probe.py",
+      "sha256": "ed3c15154e512b864de8d8120c793347891d801906fae439b3f1982b2cb7e00f"
+    },
+    "multi_source_probe.py": {
+      "bytes": 28798,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/code-v1/multi_source_probe.py",
+      "sha256": "cc00f3687fd629d821cde1f615a3990e8170542a5cfa867f683e3720fe704eb2"
+    },
+    "queue_job.py": {
+      "bytes": 6761,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/code-v1/queue_job.py",
+      "sha256": "a07b3c4d5f2b908cf4833a2bf3ae2c76112812ce944a0a170cf7a227fef4ee22"
+    },
+    "sample-manifest-v1.json": {
+      "bytes": 280607,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/code-v1/sample-manifest-v1.json",
+      "sha256": "5f1cc87c8c2f3e2916c1152424185cf8ae9a27cfb39f1b8d8b1553853aa13602"
+    }
+  },
+  "depth_map": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    32,
+    33,
+    34,
+    35
+  ],
+  "frozen_mappings": {
+    "bytes": 2540936,
+    "path": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/attempt-v2/gh200/run-v1/FROZEN-MAPPINGS.json",
+    "sha256": "fec2e19722e6b55f08ea1bb46075793204747311d05596df8abe0014cd5a6877"
+  },
+  "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+  "lock": {
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "minimum_free_bytes": 53687091200,
+  "output_root": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/attempt-v1/gh200/run-v1",
+  "postprocessor": {
+    "bytes": 21695,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/code-v1/compare_probe.py",
+    "sha256": "ed3c15154e512b864de8d8120c793347891d801906fae439b3f1982b2cb7e00f"
+  },
+  "primary_map": [
+    1,
+    1,
+    2,
+    2,
+    7,
+    7,
+    8,
+    8,
+    9,
+    9,
+    9,
+    22,
+    22,
+    22,
+    22,
+    23,
+    23,
+    23,
+    23,
+    26,
+    26,
+    27,
+    27,
+    27,
+    30,
+    30,
+    30,
+    30,
+    30,
+    35,
+    35,
+    35
+  ],
+  "process_ceiling_bytes": 51539607552,
+  "promotion_allowed": false,
+  "protected_pid": 25085,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "ridge_fraction": 0.01,
+  "route_qualified": false,
+  "samples": {
+    "bytes": 280607,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1/code-v1/sample-manifest-v1.json",
+    "sha256": "5f1cc87c8c2f3e2916c1152424185cf8ae9a27cfb39f1b8d8b1553853aa13602"
+  },
+  "schema": "qwen-phi-multisource-probe-protocol/v1",
+  "support_gates": {
+    "bootstrap_lower_strictly_positive": true,
+    "joint_layers": 16,
+    "mean_k_delta": 0.02,
+    "mean_v_delta": 0.02,
+    "null_k_delta": 0.02,
+    "null_v_delta": 0.02,
+    "untreated_tolerance": 1e-10
+  },
+  "timeout_seconds": 1800,
+  "treated_targets": [
+    3,
+    4,
+    5,
+    6,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30
+  ],
+  "untreated_targets": [
+    0,
+    1,
+    2,
+    7,
+    8,
+    27,
+    31
+  ],
+  "winner_selected": false,
+  "worker_id": "gh200"
+}

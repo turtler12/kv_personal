@@ -1,0 +1,14 @@
+{
+  "unix": 1790729173.0298636,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/capture_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/plan-v1/protocol.json",
+    "--review",
+    "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/plan-v1/review.json"
+  ],
+  "protocol_sha256": "101039a777ca5a89fdac8fd950d180a8a240e90d9bbcc5cb51f315adb52c11b6",
+  "review_sha256": "4b73f5733bd531429b3d98f11bb08059a0d267ccf58399a2ec09d3871ba2bbfc"
+}

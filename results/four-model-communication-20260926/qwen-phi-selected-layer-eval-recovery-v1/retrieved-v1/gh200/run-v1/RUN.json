@@ -1,0 +1,30 @@
+{
+  "admission": {
+    "free_disk_bytes": 2734661853184,
+    "gpu": {
+      "free_bytes": 55576625152,
+      "total_bytes": 102625181696,
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+    },
+    "host_memory": {
+      "available_bytes": 483107667968,
+      "process_rss_bytes": 523304960
+    },
+    "own_bytes": 0,
+    "processes": [
+      {
+        "pid": 25085,
+        "used_bytes": 26487029760
+      }
+    ],
+    "unix": 1790914804.7445989
+  },
+  "pid": 450201,
+  "promotion_allowed": false,
+  "protocol_sha256": "b93657b990e48ef5998c03c6caf7ad6dfb6455afa0d6574dfbfde057ba723820",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "unix": 1790914804.7446134,
+  "winner_selected": false
+}

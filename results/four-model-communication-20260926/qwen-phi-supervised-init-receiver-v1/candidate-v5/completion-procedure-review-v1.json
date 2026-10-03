@@ -1,0 +1,26 @@
+{
+  "unix": 1790927360.2391229,
+  "reviewer": "local_probe_review",
+  "verdict": "APPROVE_REMOTE_ORIGINAL_PATH_COMPARISON_BEFORE_SINGLE_COLLECTION",
+  "reason": "Frozen comparison equality uses absolute remote measurement bindings; original paths preserve exact evidence and avoid local relocation mismatch. Output parent JSON is included in metadata collector and compatible with physical verifier.",
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/code-v1/compare_receiver.py",
+    "--run",
+    "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/attempt-v1/gh200/run-v1",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/code-v1/protocol-gh200-v1.json",
+    "--protocol-sha256",
+    "adf0484f353ac58df81514fdb5795be4687ec49765ae906397f1a61ce42b554b",
+    "--output",
+    "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v5/attempt-v1/gh200/comparison-v1.json"
+  ],
+  "preconditions": [
+    "exit0 and WORK-COMPLETE present",
+    "comparison output absent",
+    "no contradictory failure markers"
+  ],
+  "comparison_executed": false,
+  "quality_certified": false,
+  "route_qualified": false
+}

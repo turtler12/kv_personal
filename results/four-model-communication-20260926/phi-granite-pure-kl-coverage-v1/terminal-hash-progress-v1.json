@@ -1,0 +1,36 @@
+{
+  "schema": "phi-granite-pure-kl-coverage-terminal-hash-progress/v1",
+  "observed_unix": 1790899204.9731026,
+  "protocol_sha256": "8ca4715897d4c876ff36a9c5b58e9b9746324f1d2bfa843b6b80da2cbd42ef2c",
+  "driver_pid": 364245,
+  "monitor_pid": 364244,
+  "training_updates": 2048,
+  "evaluation_rows": {
+    "starting_checkpoint": 64,
+    "narrow_endpoint": 64,
+    "coverage_endpoint": 64
+  },
+  "source_capture_receipt_scope": {
+    "reused_captures": 128,
+    "new_captures": 1984,
+    "total_captures": 2112,
+    "reused_bytes": 46192374066,
+    "new_bytes": 700306220032,
+    "total_bytes": 746498594098
+  },
+  "process_observation": {
+    "state": "D",
+    "wait_channel": "folio_wait_bit_common",
+    "active_terminal_physical_hashing": true,
+    "sample_rchar": 3078274122924,
+    "sample_read_bytes": 778780872704
+  },
+  "failure_record_present": false,
+  "terminal_exit_present": false,
+  "physical_verification_complete": false,
+  "physical_verification_deferred_until_queued_audit_releases_lock": true,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false
+}

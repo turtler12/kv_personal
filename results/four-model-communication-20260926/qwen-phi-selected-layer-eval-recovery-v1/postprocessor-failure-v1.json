@@ -1,0 +1,98 @@
+{
+  "binding_evidence": [
+    {
+      "bytes_and_sha256_match": true,
+      "candidate": "normalized_depth",
+      "field": "measurements",
+      "path_domains_differ": true,
+      "producer_binding": {
+        "bytes": 1090651,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-eval-recovery-v1/attempt-v1/gh200/run-v1/recipient/evaluation/normalized_depth/measurements.jsonl",
+        "sha256": "3b3fdc9d9d242584b9b46ca632c33fdefde124229848bf5c74198cd78d9682b9"
+      },
+      "retrieved_binding": {
+        "bytes": 1090651,
+        "path": "results/four-model-communication-20260926/qwen-phi-selected-layer-eval-recovery-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/normalized_depth/measurements.jsonl",
+        "sha256": "3b3fdc9d9d242584b9b46ca632c33fdefde124229848bf5c74198cd78d9682b9"
+      }
+    },
+    {
+      "bytes_and_sha256_match": true,
+      "candidate": "normalized_depth",
+      "field": "memory_observations",
+      "path_domains_differ": true,
+      "producer_binding": {
+        "bytes": 63018,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-eval-recovery-v1/attempt-v1/gh200/run-v1/recipient/evaluation/normalized_depth/memory-observations.jsonl",
+        "sha256": "77e2b99901dd40d4af83dd71581d4f471601c3c6dad6172acf274a5ca28e804b"
+      },
+      "retrieved_binding": {
+        "bytes": 63018,
+        "path": "results/four-model-communication-20260926/qwen-phi-selected-layer-eval-recovery-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/normalized_depth/memory-observations.jsonl",
+        "sha256": "77e2b99901dd40d4af83dd71581d4f471601c3c6dad6172acf274a5ca28e804b"
+      }
+    },
+    {
+      "bytes_and_sha256_match": true,
+      "candidate": "primary_monotone",
+      "field": "measurements",
+      "path_domains_differ": true,
+      "producer_binding": {
+        "bytes": 1090683,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-eval-recovery-v1/attempt-v1/gh200/run-v1/recipient/evaluation/primary_monotone/measurements.jsonl",
+        "sha256": "fd4abdc751c24ebd08e307f3e4494404631e91ab825c283d40d0a0f9f82536f5"
+      },
+      "retrieved_binding": {
+        "bytes": 1090683,
+        "path": "results/four-model-communication-20260926/qwen-phi-selected-layer-eval-recovery-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/primary_monotone/measurements.jsonl",
+        "sha256": "fd4abdc751c24ebd08e307f3e4494404631e91ab825c283d40d0a0f9f82536f5"
+      }
+    },
+    {
+      "bytes_and_sha256_match": true,
+      "candidate": "primary_monotone",
+      "field": "memory_observations",
+      "path_domains_differ": true,
+      "producer_binding": {
+        "bytes": 63011,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-eval-recovery-v1/attempt-v1/gh200/run-v1/recipient/evaluation/primary_monotone/memory-observations.jsonl",
+        "sha256": "df3a95a5d1ea29d103831aa5bd692a4ea07bc32f958adfc2d9d0f018decc4acf"
+      },
+      "retrieved_binding": {
+        "bytes": 63011,
+        "path": "results/four-model-communication-20260926/qwen-phi-selected-layer-eval-recovery-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/primary_monotone/memory-observations.jsonl",
+        "sha256": "df3a95a5d1ea29d103831aa5bd692a4ea07bc32f958adfc2d9d0f018decc4acf"
+      }
+    }
+  ],
+  "diagnosis": "protocol-bound postprocessor compared remote producer bindings with retrieved local bindings by full dictionary equality",
+  "failure": {
+    "comparison_output_created": false,
+    "error": "recovery terminal evaluation changed",
+    "error_type": "RecoveryComparisonError",
+    "stage": "producer terminal binding transport comparison"
+  },
+  "promotion_allowed": false,
+  "protocol_postprocessor": {
+    "bytes": 32978,
+    "path": "results/four-model-communication-20260926/qwen-phi-selected-layer-eval-recovery-v1/upload-v1/compare_recovery.py",
+    "sha256": "b1b3bc2ddf26def37e0a4478ac8a4420646b43bc867be7c615f96e2ae9ea03fc"
+  },
+  "protocol_sha256": "b93657b990e48ef5998c03c6caf7ad6dfb6455afa0d6574dfbfde057ba723820",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repair": {
+    "bytes": 33482,
+    "path": "results/four-model-communication-20260926/qwen-phi-selected-layer-eval-recovery-v1/compare_recovery_v2.py",
+    "sha256": "7d2a94ad5423bf1a78a0f4cdc7f57d5b9fd0e23c63d80ec253225672693a51a5"
+  },
+  "repaired_comparison": {
+    "bytes": 4601176,
+    "path": "results/four-model-communication-20260926/qwen-phi-selected-layer-eval-recovery-v1/comparison-v1.json",
+    "sha256": "39ec05a91c3cd411225c35485cc5c297a647f4205d6cbfc94f2785e70aff0d95"
+  },
+  "route_qualified": false,
+  "schema": "qwen-phi-selected-layer-eval-recovery-postprocessor-failure/v1",
+  "scientific_gates_changed": false,
+  "winner_selected": false
+}

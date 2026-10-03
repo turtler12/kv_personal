@@ -1,0 +1,15 @@
+{
+  "schema": "four-model-explicit-user-upload-authorization/v1",
+  "observed_unix": 1790635092.892951,
+  "user_statement": "I approve uploading this task\u2019s experiment code, configuration, and evaluation files to `ubuntu@192.222.58.253` and `ubuntu@192.222.52.111`, under `/home/ubuntu/model-mesh-20260926/`, and running the experiments there.",
+  "approved_hosts": [
+    "ubuntu@192.222.58.253",
+    "ubuntu@192.222.52.111"
+  ],
+  "approved_remote_root": "/home/ubuntu/model-mesh-20260926/",
+  "scope": "This task experiment code, configuration, evaluation files and experiment execution",
+  "supersedes_prior_pending_upload_restriction": true,
+  "private_source_upload_authorized": true,
+  "preserve_existing_services": true,
+  "quality_certified": false
+}

@@ -1,0 +1,11 @@
+{
+  "deterministic_index_add_forward_backward": true,
+  "model_loaded": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "quality_evidence": false,
+  "route_qualified": false,
+  "strict_zero": true,
+  "winner_selected": false
+}

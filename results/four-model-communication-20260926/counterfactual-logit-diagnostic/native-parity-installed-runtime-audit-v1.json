@@ -1,0 +1,51 @@
+{
+  "schema": "native-parity-installed-runtime-audit/v1",
+  "created_unix": 1790629176.228266,
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root",
+  "read_only_review": true,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "gpu_used": false,
+  "pretrained_weights_loaded": false,
+  "bindings": {
+    "cache_helper": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_cache.py",
+      "sha256": "f5f4c37ce08ee5cd5e022e8dbc4493052a440b61335978f0e13a78fff96cbe93",
+      "bytes": 29779
+    },
+    "transformers_cache": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/cache_utils.py",
+      "sha256": "f4e11caf14c75bdefa5e3003b93ef0e8b97fb6103375705ad944b0b344d7da8a",
+      "bytes": 67772
+    },
+    "phi_model": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/lib/python3.11/site-packages/transformers/models/phi3/modeling_phi3.py",
+      "sha256": "2b242b7d45a968747f0edbc73a55a2824673d0dc0e073981b11a32cd73f35c0f",
+      "bytes": 23280
+    },
+    "phi_config": {
+      "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/62d1ca8d4b3c8ab21ac9a30775e1a224be66ef58",
+      "sha256": "224de4f6a15b9d2a89695ec04b7f7ab2dd93a008a506979925e5a88cb5804974"
+    }
+  },
+  "findings": [
+    "Current CacheArtifact.new_cache clones CPU FP16 pairs and calls DynamicCache(ddp_cache_data=copied); each layer is DynamicLayer.",
+    "Phi native config sets sliding_window=262144; config-aware DynamicCache builds DynamicSlidingWindowLayer. Both outer classes are DynamicCache. Below window, expected kv_length and kv_offset agree.",
+    "D and E must pass both ddp_cache_data and model.config. Manually assigning keys/values to an empty config cache leaves cumulative_length at zero.",
+    "A creates a config-aware cache automatically. Its cached keys are already RoPE-applied. E clones contiguous first442positions and reconstructs a new config-aware cache without re-RoPE or reindexing.",
+    "Phi auto-generates cache_position from past_seen and position_ids from cache_position. Observe default behavior without adding explicit caller kwargs.",
+    "Non-mutating decoder-layer pre-hooks with kwargs observe actual derived masks, positions, cache positions, and cache types. Top-level hooks record caller values separately.",
+    "Full and split derived mask shapes differ legitimately; validate causal contents rather than crosspath mask equality.",
+    "Cache suffix growth is legal. Check only original prefix invariance; use explicit UUIDs and actual object identity for dependency proofs, accounting for Python id reuse."
+  ],
+  "reviewer_cpu_observation": {
+    "model": "tiny random CPU Phi",
+    "pretrained": false,
+    "full_vs_prefix_only_kv_bitwise_equal": false,
+    "approx_max_abs": 3e-08,
+    "raw_tensor_evidence_persisted": false,
+    "interpretation": "Illustrative reviewer observation only; executable probe tests must provide retained evidence."
+  },
+  "status": "Input to forthcoming probe implementation review; not GPU launch authorization."
+}

@@ -1,0 +1,20 @@
+{
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "exit_status": 0,
+  "original_protocol_sha256": "8730882f5a7de096f7652603c12d51c3557c88b4e48fd53485725fe6665285ea",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "report": {
+    "bytes": 414543,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/run-v1/diagnostic-report.json",
+    "sha256": "e7d82b5f3bbf93d041b03e509fba5a1418551d614284ef1bd40c9d6ffadb943c"
+  },
+  "route_qualified": false,
+  "schema": "qwen-source-rms-parity-diagnostic/v1",
+  "winner_selected": false
+}

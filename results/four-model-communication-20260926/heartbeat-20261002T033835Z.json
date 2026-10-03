@@ -1,0 +1,45 @@
+{
+  "action": "Existing GPU jobs remain active; preserved processes and frozen protocols; no duplicate launch.",
+  "completed_experiments_pending_evaluation": false,
+  "heartbeat": "2026-10-02T03:38:35.883Z",
+  "jobs": {
+    "phi_granite_selected_layer_comparison": {
+      "arm": "normalized_depth",
+      "completed": 10,
+      "gpu_owners": [
+        "68068, /home/ubuntu/ultravox-live-venv/bin/python, 40636",
+        "68068, /home/ubuntu/ultravox-live-venv/bin/python, 18472",
+        "396789, /home/ubuntu/model-mesh-20260926/runtime/bin/python, 35202"
+      ],
+      "pid": 396789,
+      "status_binding": {
+        "bytes": 2591,
+        "path": "results/four-model-communication-20260926/phi-granite-selected-layer-comparison-v1/admission-retry-v1/status-h100-20261002T0338.json",
+        "sha256": "c5e6e725d84d63d6b02896b7d16a0175b0ae40884322fe801da09ad55dc34ab3"
+      },
+      "total": 2048
+    },
+    "qwen_phi_selected_layer_comparison": {
+      "arm": "primary_monotone",
+      "completed": 4,
+      "gpu_owners": [
+        "25085, /home/ubuntu/inference/venv-lingbot/bin/python, 25260",
+        "432563, /home/ubuntu/model-mesh-20260926/runtime/bin/python, 19204"
+      ],
+      "pid": 432563,
+      "status_binding": {
+        "bytes": 2534,
+        "path": "results/four-model-communication-20260926/qwen-phi-selected-layer-comparison-v1/candidate-v5/status-gh200-20261002T0338.json",
+        "sha256": "594eaddc26d7b451969fc6d2bc7909be03dc458853dab1731a5a26b0ba32c093"
+      },
+      "total": 2048
+    }
+  },
+  "local_gpu_jobs_observed": 0,
+  "new_jobs_launched": 0,
+  "observed_unix": 1790912380.4542809,
+  "qualified_paths": 0,
+  "quality_certified": false,
+  "required_paths": 48,
+  "schema": "four-model-heartbeat-observation/v1"
+}

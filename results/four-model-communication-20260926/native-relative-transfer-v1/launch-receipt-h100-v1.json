@@ -1,0 +1,12 @@
+{
+  "worker": "h100",
+  "host": "192.222.52.111",
+  "unix": 1790811232.71763,
+  "protocol_sha256": "d6a571aa41eaf8763d167431e11cfc38dcb06e0c97e22714cb16034be99cf87a",
+  "full_payload_preimport_verified": true,
+  "entrypoint_sha256": "0443a39990350874112669ff939ad2970b6de3e4b08852b95a6bc75b021e3b8f",
+  "launch": {
+    "monitor_pid": 306480,
+    "output": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/attempt-v1/h100/run-v1"
+  }
+}

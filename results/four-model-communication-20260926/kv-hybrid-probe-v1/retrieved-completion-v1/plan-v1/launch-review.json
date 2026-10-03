@@ -1,0 +1,81 @@
+{
+  "schema": "kv-hybrid-probe-launch-review/v1",
+  "verdict": "OKAY",
+  "reviewer": "/root",
+  "review_basis": "Independent implementation and protocol review by /root/alignment_opt_review; remote CPU preflight and exact upload hash validation by /root.",
+  "recorded_unix": 1790647122.665534,
+  "protocol_file_sha256": "e8e722ed6aa89c480ce3558d7757e003b87ff5803cc632621cf8c33bd37c3ecf",
+  "launcher_sha256": "0d144defe4f746c8e18c8b19e0c04113ca77dabe3f7b6f538d35219ecd75d5ec",
+  "code_files": {
+    "PLAN.md": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/PLAN.md",
+      "sha256": "29b3e810011271dade075496072ce263a7a1302cf9522aeb294216bd897bc845",
+      "bytes": 6990
+    },
+    "hybrid_science.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/hybrid_science.py",
+      "sha256": "5a0d5f823d2e0d6b812e29f803f3231c47f9d683d4e2a34c9099fa690a7e82ee",
+      "bytes": 35695
+    },
+    "hybrid_score.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/hybrid_score.py",
+      "sha256": "f2247d99da84db37e342b4a78555f0699c780e7197f423e205d64732388dc585",
+      "bytes": 47798
+    },
+    "launch_remote_v1.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/launch_remote_v1.py",
+      "sha256": "0d144defe4f746c8e18c8b19e0c04113ca77dabe3f7b6f538d35219ecd75d5ec",
+      "bytes": 3998
+    },
+    "probe_driver.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py",
+      "sha256": "fd0b14b04c35ec576670f96097239d6cddf7b29bd088bb0027cb0b9e2b2daf81",
+      "bytes": 13790
+    },
+    "test_hybrid_science.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/test_hybrid_science.py",
+      "sha256": "a9299a16038213ab9793a86d9b34307a497768b278258773f4bec621994b6b9d",
+      "bytes": 11825
+    },
+    "test_hybrid_score.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/test_hybrid_score.py",
+      "sha256": "68b5e5cecdbc51d050ca2f1d99947c8a1591239ec89f98c41bc66c13644fc8b1",
+      "bytes": 20150
+    },
+    "test_probe_driver.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/test_probe_driver.py",
+      "sha256": "31c754df1dbef764ac7ca376ba955304fc8a3477eb7a2466d816d7b1e018fa56",
+      "bytes": 9184
+    }
+  },
+  "implementation_review": {
+    "sha256": "90cf2e6e4d09d51e80c9b5931bbd1a52677e0a322b1a0b2cc71a21264d44cc4b",
+    "bytes": 5492
+  },
+  "remote_cpu_preflight": {
+    "sha256": "7ace2e43248c513edbdeb8a54041fe6a36842603bd5607c8b067b96bd2675e9e",
+    "bytes": 865
+  },
+  "resource_preflight": {
+    "sha256": "87f2aefb168097127b5de370664f577e83e868a18b77d7ca968d2a08f9859f8b",
+    "bytes": 379
+  },
+  "upload_archive": {
+    "sha256": "01e3debc65cde5bc27aa21df6349506aa772369128e4133215c93c9fda44879f",
+    "bytes": 38834
+  },
+  "authorization": "User approval for code, configuration and evaluation uploads and execution on ubuntu@192.222.58.253 under /home/ubuntu/model-mesh-20260926/",
+  "cpu_validation": {
+    "tests_passed": 30,
+    "ruff": "passed",
+    "pyright_errors": 0,
+    "remote_real_baselines_validated": 48,
+    "remote_full_prerequisite_model_environment_hashes_validated": true,
+    "remote_cuda_initialized": false
+  },
+  "protected_service_pid": 25085,
+  "fresh_admission_required_at_launch": true,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "training_allowed": false
+}

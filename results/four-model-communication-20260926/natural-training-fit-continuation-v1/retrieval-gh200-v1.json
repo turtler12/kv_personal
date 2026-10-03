@@ -1,0 +1,180 @@
+{
+  "worker": "gh200",
+  "host": "192.222.58.253",
+  "retrieved": true,
+  "unix": 1790849495.8948622,
+  "archive_sha256": "0ded947fcaca6ecc2a24f8db103b63969973b89e5aa260f3d3cf10e898b00168",
+  "files": [
+    {
+      "path": "run-v1/RUN.json",
+      "bytes": 596,
+      "sha256": "d91dedc9787fda88881974470527b0a11c40ebdb8bfce9ad530cc815d3eb4678"
+    },
+    {
+      "path": "run-v1/WORK-COMPLETE.json",
+      "bytes": 432,
+      "sha256": "62f25d08e0cb09752b655791f3d95073e764fee21053da364ec737e506c2d9ec"
+    },
+    {
+      "path": "run-v1/recipient/ENDPOINTS-FROZEN.json",
+      "bytes": 790,
+      "sha256": "3ff751adfecd3e357c133bd03cd486a9863dc4d922382803fa2f734afb6aeb14"
+    },
+    {
+      "path": "run-v1/recipient/cleanup.json",
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "path": "run-v1/recipient/evaluation/continued_pure_kl/adapter-after.json",
+      "bytes": 8661,
+      "sha256": "d4489914687e53e7802c4341caf383876cebc62e642641ebba5cce8cbcf79d88"
+    },
+    {
+      "path": "run-v1/recipient/evaluation/continued_pure_kl/adapter-before.json",
+      "bytes": 8661,
+      "sha256": "d4489914687e53e7802c4341caf383876cebc62e642641ebba5cce8cbcf79d88"
+    },
+    {
+      "path": "run-v1/recipient/evaluation/continued_pure_kl/default-weight-control.json",
+      "bytes": 1143,
+      "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+    },
+    {
+      "path": "run-v1/recipient/evaluation/continued_pure_kl/measurements.jsonl",
+      "bytes": 270564,
+      "sha256": "42ff0816119d8046bdec3fc6931cbc992afa1460fc952d74293db9b23284a0ef"
+    },
+    {
+      "path": "run-v1/recipient/evaluation/starting_checkpoint/adapter-after.json",
+      "bytes": 8661,
+      "sha256": "ea56e02523350a6b01ddd9dfaa0bb93ddb43e8b61bb3eb91728c2fb7ebc46b72"
+    },
+    {
+      "path": "run-v1/recipient/evaluation/starting_checkpoint/adapter-before.json",
+      "bytes": 8661,
+      "sha256": "ea56e02523350a6b01ddd9dfaa0bb93ddb43e8b61bb3eb91728c2fb7ebc46b72"
+    },
+    {
+      "path": "run-v1/recipient/evaluation/starting_checkpoint/default-weight-control.json",
+      "bytes": 1143,
+      "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+    },
+    {
+      "path": "run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+      "bytes": 270584,
+      "sha256": "c3a2feefeda08023bd1b802594c959fcfed731a872d3f6908f206c90782e1e04"
+    },
+    {
+      "path": "run-v1/recipient/parameter-after.json",
+      "bytes": 60675,
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    {
+      "path": "run-v1/recipient/parameter-before.json",
+      "bytes": 60675,
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    {
+      "path": "run-v1/recipient/result.json",
+      "bytes": 2310,
+      "sha256": "edb6ed565d68bd93aa5f331599f67c004aef8262c4fb040e5b8ada5062b5902d"
+    },
+    {
+      "path": "run-v1/recipient/source-files-after.json",
+      "bytes": 5410,
+      "sha256": "1dacdf561b6891b54efd91f29378184b724cb2edbf4b2dcbb592c17d6a0b17b7"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/ARM-COMPLETE.json",
+      "bytes": 413,
+      "sha256": "bf295f3779cb67307059a4c1187ecef3525d9e37f8a9b7061a90ad22aaf1a987"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/adapter-after.json",
+      "bytes": 3976,
+      "sha256": "323e3726c146af038bf5573239bc4adfdf387079ccb7775e359e5bb25436fb47"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/adapter-before.json",
+      "bytes": 3976,
+      "sha256": "60a47e6954d6fc7132442f884c99aa76e0d8f3b4042958ce7a836119c0dc3948"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/arm-reset.json",
+      "bytes": 789,
+      "sha256": "b68853e9e1b624f3b7405cad8823f817c7ae45e16293958c918ec59406604c21"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/cleanup.json",
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/model-after.json",
+      "bytes": 60675,
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/model-before.json",
+      "bytes": 60675,
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/step-00512.json",
+      "bytes": 251,
+      "sha256": "1e5b52b026a55828a7a051751f994f5e870c00aab3f1a7cd6d75c860329bb759"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/step-02048.json",
+      "bytes": 253,
+      "sha256": "e9c032ddc70f5e5e3d27905236bdfff41d4a617084d397ce44951d9e506df937"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/training-summary.json",
+      "bytes": 1339,
+      "sha256": "5ef61d2e91e46a5a83ae268f2af1fd95ceae9024e5d7508c4725eddad1c87efa"
+    },
+    {
+      "path": "run-v1/recipient/training/pure_kl/updates.jsonl",
+      "bytes": 10708862,
+      "sha256": "e73652d2e6f3490e253e798d8327d9a46c87416c63f52b0dd4cf28af9d7dbdff"
+    },
+    {
+      "path": "run-v1/resource-observations.jsonl",
+      "bytes": 1061242,
+      "sha256": "3a0e8e541f5f516620f054dba0461c2398d08710d5fbdf0e0fc662b380b168a6"
+    },
+    {
+      "path": "run-v1/result.json",
+      "bytes": 503,
+      "sha256": "6e61285e76a212268fe449d812041a5b9fb9feea81e140f927574fd6919e29d9"
+    },
+    {
+      "path": "run-v1/runtime-controls.json",
+      "bytes": 252,
+      "sha256": "3b3a77a7d70fba3cebbc088c57343dd0b2b77bfe913b6f65f3dffefecea95324"
+    },
+    {
+      "path": "run-v1/source-files-before.json",
+      "bytes": 5410,
+      "sha256": "1dacdf561b6891b54efd91f29378184b724cb2edbf4b2dcbb592c17d6a0b17b7"
+    },
+    {
+      "path": "run-v1.exit.json",
+      "bytes": 736,
+      "sha256": "93fac2bf768ed6b25871d27e2b81ff70ab37c50c7228c2ab5f93e589555e2b24"
+    },
+    {
+      "path": "run-v1.launch.json",
+      "bytes": 582,
+      "sha256": "fc49a3521ef29ed0ac8c7abbae2981216583867138057c6a275870506b32e1bc"
+    },
+    {
+      "path": "run-v1.log",
+      "bytes": 23244,
+      "sha256": "2692a49f02d9fd73e74da2683108dd83f3a9fb27456b1250d1c2ce057c23b7f2"
+    }
+  ],
+  "tensor_files_included": false
+}

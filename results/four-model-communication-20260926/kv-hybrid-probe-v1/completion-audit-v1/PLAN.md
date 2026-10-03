@@ -1,0 +1,11 @@
+# Additive audit of the K/V probe evidence
+
+This audit addresses the confirmed producer/consumer record-shape mismatch documented in `../postmeasurement-integration-erratum-v1.json`. It is specified while the unchanged GPU run is still measuring cases. It does not change its code, cases, measurements, replay tolerances, score, eligibility, or scientific interpretation rules.
+
+The launched run must remain recorded as FAILED if it reaches the expected `binding must have exactly path, sha256, and bytes` error. Never fabricate its missing DONE record or claim that its final explicit GPU cleanup check ran. Preserve all original artifacts. A separate operational observation must establish that its process has exited and the protected service remains intact before another GPU job uses the lane.
+
+The additive auditor runs on CPU only, after the producer exits. It may interpret the diagnostic measurements only if all 80 rows, the 8 committed case records, the 16 native captures and all frozen scorer checks pass. It requires the exact expected post-measurement exception, the complete durable science result, unchanged protocol and scorer, complete file hashes and byte counts, and the exact four-key case-evidence schema (`case_id`, `path`, `sha256`, `bytes`). Each case ID must agree with the filename and the predeclared inventory. The raw-row prefix hash at each committed case must agree with the corresponding ten-row boundary. Runtime and memory evidence are preserved and bound; their presence cannot substitute for the absent final cleanup record.
+
+Only the known metadata validation incompatibility is handled. Any replay, cache provenance, control, structural, numerical, resource or inventory failure remains a failure. Partial rows cannot be scored, exclusions cannot be expanded, and the frozen classification thresholds cannot change. Outputs go into an additive sibling audit directory, never into the original run directory. Successful scoring means the complete diagnostic measurements passed the unchanged scorer; it does not convert the original process to a successful run.
+
+Quality certification, promotion and training authorization remain false. The oracle arms use target-native cache components, and the post-hoc eight-case subset is not a transfer-quality certificate or sufficient evidence to select a training objective on its own.

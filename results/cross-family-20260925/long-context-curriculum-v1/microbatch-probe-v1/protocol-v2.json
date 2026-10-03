@@ -1,0 +1,80 @@
+{
+  "schema": "cross-family-long-context-microbatch-probe/v1",
+  "execution_only": true,
+  "training_enabled": true,
+  "quality_certified": false,
+  "conclusions": {
+    "quality": false,
+    "speed": false,
+    "training_benefit": false,
+    "checkpoint_selection": false
+  },
+  "base_protocol": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/protocol-v2.json",
+    "sha256": "ad06d63aa1c0bc987662fda8e42836578fd56a6f3faf10e9c0c462befc355b63",
+    "bytes": 13812
+  },
+  "old_driver": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/memory_probe.py",
+    "sha256": "93ee29255108d652d8a5f9f6d8703c83c14efa1446940cb43130d4c1a3f8b6cd",
+    "bytes": 28982
+  },
+  "launcher": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/run.py",
+    "sha256": "6646145ca56ab20602710c04f1fd274a0923fa2b011eadb9279e626bce548d07",
+    "bytes": 23745
+  },
+  "microbatch_training": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/microbatch_training.py",
+    "sha256": "b64accab227a1b8792b21dcb88735f6d0d5466986a04bd73e87f3263292d9462",
+    "bytes": 6877
+  },
+  "microbatch_tests": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/test_microbatch_training.py",
+    "sha256": "de79e2d5fd08b567fac862cbf8834a76bd1526ed19c0d11304f9ba7371bdc097",
+    "bytes": 7915
+  },
+  "output_root": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/mps-v1",
+  "selected_case": {
+    "bucket": 1024,
+    "id": "train-20261001-003-t1024",
+    "target_prefix_tokens": 1027
+  },
+  "microbatch_change": {
+    "callable": "microbatch_training_step",
+    "questions": 8,
+    "microbatch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "optimizer_steps": 1,
+    "evaluation": false,
+    "generation": false,
+    "unchanged_experiment_train": false
+  },
+  "preparation_files": [
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/PLAN.md",
+      "sha256": "98bd52a6838654ddec0cb50547a2667f0610bc0475d12eb8a8bdfb9ac6da6915",
+      "bytes": 3269
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/memory-mps-v1/bucket-1024/FAILED.json",
+      "sha256": "48c8e80a13ee811e95ecfe93e7b7d3c82af610eb11478bc66e279b0539f9c00b",
+      "bytes": 6153
+    }
+  ],
+  "lock_path": "results/cache-alignment-optimization-20260928/.mps-benchmark.lock",
+  "lock_device": 16777232,
+  "lock_inode": 175999365,
+  "min_disk_free_bytes": 32212254720,
+  "min_memory_free_percent": 70,
+  "child_timeout_seconds": 600,
+  "conflict_process_patterns": [
+    "mesh_campaign.py train",
+    "cross_family_prefill.py",
+    "benchmark_gpu.py --run",
+    "compat-dense-benchmark-v1/run.py",
+    "length-sweep-v1/run.py",
+    "long-context-curriculum-v1/memory_probe.py --run",
+    "microbatch-probe-v1/run.py --run"
+  ]
+}

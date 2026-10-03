@@ -1,0 +1,34 @@
+{
+  "archive_sha256": "af48b3960decd09a469feb5d272826e073163387f088d68977a757cea03c12e5",
+  "checks": {
+    "archive_member_count": 26,
+    "archive_replay_exact": true,
+    "author_reported_pyright_errors": 0,
+    "local_py_compile_passed": true,
+    "local_pytest_passed": 46,
+    "local_ruff_passed": true,
+    "protocol_and_bundle_hashes_verified": true,
+    "spec_compliance_passed": false
+  },
+  "findings": [
+    {
+      "fix": "Use the descriptive measurement producer contract that records original_strict_gate_passed and continues after a native parity failure. Add a production measure_case regression proving a failed strict parity case is serialized and accepted by compare_fit, then rebuild every protocol, manifest, and archive binding.",
+      "issue": "The bundled producer omits original_strict_gate_passed and aborts when native cached parity fails, while the prospective PLAN requires parity failures to be recorded without suppressing the TRAIN diagnostic and compare_fit requires the missing field. Consequently, compare_fit rejects every produced row even when parity passes, and any parity failure aborts collection.",
+      "locations": [
+        "upload-v1/base_driver.py:241",
+        "upload-v1/base_driver.py:250",
+        "compare_fit.py:287",
+        "PLAN.md:33"
+      ],
+      "severity": "HIGH"
+    }
+  ],
+  "manifest_sha256": "a522c16d40f18649c3507cc9be72ce738c75b5134b11232cd2e3e17230153934",
+  "promotion_allowed": false,
+  "protocol_sha256": "a05a6a6a08814470cc646c5db8552564ebb1dac2d7aa5ed89bbc9106bd81e425",
+  "quality_certified": false,
+  "review_scope": "Independent prelaunch code, specification, lifecycle, lineage, resource, comparator, and exact-bundle review. No GPU execution was authorized by this receipt.",
+  "schema": "phi-granite-training-fit-launch-rejection/v1",
+  "status": "UNLAUNCHED_REQUEST_CHANGES",
+  "verdict": "REQUEST_CHANGES"
+}

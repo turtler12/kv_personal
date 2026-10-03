@@ -1,0 +1,21 @@
+{
+  "pid": 337253,
+  "monitor_pid": 337252,
+  "started_unix": 1790844914.5921714,
+  "protocol_sha256": "1668e46d06ba36c2222eace73719704526675ed5f149423d2e13b48bfd64e217",
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/code-v1/pilot_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/code-v1/protocol-h100-v1.json",
+    "--protocol-sha256",
+    "1668e46d06ba36c2222eace73719704526675ed5f149423d2e13b48bfd64e217"
+  ],
+  "finished_unix": 1790847594.600124,
+  "returncode": 0,
+  "timed_out": false,
+  "error": null,
+  "driver_running": false,
+  "quality_certified": false
+}

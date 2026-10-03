@@ -1,0 +1,12 @@
+{
+  "gpu_lane_released": true,
+  "source_pid": 253269,
+  "monitor_pid": 253268,
+  "protocol_sha256": "101039a777ca5a89fdac8fd950d180a8a240e90d9bbcc5cb51f315adb52c11b6",
+  "preserved_service_pid": 25085,
+  "lock_device": 64769,
+  "lock_inode": 19190451,
+  "all32hashes_verified": true,
+  "unix": 1790729329.9786618,
+  "quality_certified": false
+}

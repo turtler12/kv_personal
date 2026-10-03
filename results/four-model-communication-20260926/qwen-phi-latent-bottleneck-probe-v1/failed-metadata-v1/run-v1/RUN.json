@@ -1,0 +1,10 @@
+{
+  "pid": 464078,
+  "promotion_allowed": false,
+  "protocol_sha256": "700f7280b75d6de59bc02b26a6abcd821074b8d6ce5b75bad5b5176e643f4548",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-phi-latent-bottleneck-probe-result/v1",
+  "winner_selected": false
+}

@@ -1,0 +1,36 @@
+{
+  "h100": {
+    "lock": {
+      "held": false,
+      "dev": 64769,
+      "ino": 30718008
+    },
+    "owners": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB\n",
+    "gpu": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %\n",
+    "disk_free": 3538771668992,
+    "host_available": [
+      "MemAvailable:   453707016 kB"
+    ],
+    "route_processes": [
+      " 441223       1 /home/ubuntu/model-mesh-20260926/runtime/bin/python -c import fcntl,json,os,pathlib,shutil,subprocess p=pathlib.Path('/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock') f=p.open('r');st=os.fstat(f.fileno());held=False try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);fcntl.flock(f,fcntl.LOCK_UN) except BlockingIOError:held=True out={'lock':{'held':held,'dev':st.st_dev,'ino':st.st_ino},'owners':subprocess.check_output(['nvidia-smi','--query-compute-apps=gpu_uuid,pid,used_memory','--format=csv,noheader'],text=True),'gpu':subprocess.check_output(['nvidia-smi','--query-gpu=uuid,memory.free,utilization.gpu','--format=csv,noheader'],text=True),'disk_free':shutil.disk_usage('/home/ubuntu/model-mesh-20260926').free,'host_available':[x for x in pathlib.Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:')]} ps=subprocess.check_output(['ps','-eo','pid,etimes,args'],text=True) out['route_processes']=[line for line in ps.splitlines() if 'olmo-granite-route-v1/' in line and 'python' in line] print(json.dumps(out))"
+    ]
+  },
+  "gh200": {
+    "lock": {
+      "held": false,
+      "dev": 64769,
+      "ino": 19190451
+    },
+    "owners": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260 MiB\n",
+    "gpu": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 52707 MiB, 0 %\n",
+    "disk_free": 2707532197888,
+    "host_available": [
+      "MemAvailable:   473821696 kB"
+    ],
+    "route_processes": [
+      " 483941       0 /home/ubuntu/model-mesh-20260926/runtime/bin/python -c import fcntl,json,os,pathlib,shutil,subprocess p=pathlib.Path('/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock') f=p.open('r');st=os.fstat(f.fileno());held=False try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);fcntl.flock(f,fcntl.LOCK_UN) except BlockingIOError:held=True out={'lock':{'held':held,'dev':st.st_dev,'ino':st.st_ino},'owners':subprocess.check_output(['nvidia-smi','--query-compute-apps=gpu_uuid,pid,used_memory','--format=csv,noheader'],text=True),'gpu':subprocess.check_output(['nvidia-smi','--query-gpu=uuid,memory.free,utilization.gpu','--format=csv,noheader'],text=True),'disk_free':shutil.disk_usage('/home/ubuntu/model-mesh-20260926').free,'host_available':[x for x in pathlib.Path('/proc/meminfo').read_text().splitlines() if x.startswith('MemAvailable:')]} ps=subprocess.check_output(['ps','-eo','pid,etimes,args'],text=True) out['route_processes']=[line for line in ps.splitlines() if 'olmo-granite-route-v1/' in line and 'python' in line] print(json.dumps(out))"
+    ]
+  },
+  "local_research_processes": [],
+  "utc": "2026-10-03T01:29:45.964962+00:00"
+}

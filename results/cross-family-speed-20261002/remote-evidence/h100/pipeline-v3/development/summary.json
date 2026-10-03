@@ -1,0 +1,144 @@
+{
+  "methods": {
+    "group2_fp32": {
+      "accuracy": 1.0,
+      "all_finite_logits": true,
+      "max_abs_logit_diff": 0.3125,
+      "median_completion_ms": 125.07994123734534,
+      "median_first_forward_ms": 95.12420883402228,
+      "row_count": 192,
+      "serial_behavior_exact": true
+    },
+    "group2_tf32": {
+      "accuracy": 1.0,
+      "all_finite_logits": true,
+      "max_abs_logit_diff": 0.4375,
+      "median_completion_ms": 126.42653984948993,
+      "median_first_forward_ms": 96.44512087106705,
+      "row_count": 192,
+      "serial_behavior_exact": true
+    },
+    "group8_fp32": {
+      "accuracy": 1.0,
+      "all_finite_logits": true,
+      "max_abs_logit_diff": 0.3125,
+      "median_completion_ms": 112.61659092269838,
+      "median_first_forward_ms": 82.62339257635176,
+      "row_count": 192,
+      "serial_behavior_exact": true
+    },
+    "group8_tf32": {
+      "accuracy": 1.0,
+      "all_finite_logits": true,
+      "max_abs_logit_diff": 0.4375,
+      "median_completion_ms": 112.17829748056829,
+      "median_first_forward_ms": 82.12401648052037,
+      "row_count": 192,
+      "serial_behavior_exact": true
+    },
+    "manual_sync": {
+      "accuracy": 1.0,
+      "all_finite_logits": true,
+      "max_abs_logit_diff": 0.3125,
+      "median_completion_ms": 116.69640056788921,
+      "median_first_forward_ms": 87.22121990285814,
+      "row_count": 192,
+      "serial_behavior_exact": true
+    },
+    "native": {
+      "accuracy": 1.0,
+      "all_finite_logits": true,
+      "max_abs_logit_diff": 28.875,
+      "median_completion_ms": 68.41213116422296,
+      "median_first_forward_ms": 39.247842505574226,
+      "row_count": 192,
+      "serial_behavior_exact": true
+    },
+    "original_serial": {
+      "accuracy": 1.0,
+      "all_finite_logits": true,
+      "max_abs_logit_diff": 0.0,
+      "median_completion_ms": 102.85570193082094,
+      "median_first_forward_ms": 73.51888506673276,
+      "row_count": 192,
+      "serial_behavior_exact": true
+    }
+  },
+  "paired_whole_request": {
+    "group2_fp32_vs_native": {
+      "median_completion_delta_ms": 58.54768422432244,
+      "median_first_forward_delta_ms": 58.28079325146973,
+      "median_first_forward_percent_saved": -154.42601776039592,
+      "p95_first_forward_delta_ms": 65.19622728228569,
+      "pair_count": 192
+    },
+    "group2_fp32_vs_original_serial": {
+      "median_completion_delta_ms": 22.570333210751414,
+      "median_first_forward_delta_ms": 22.00918854214251,
+      "median_first_forward_percent_saved": -30.68920309477383,
+      "p95_first_forward_delta_ms": 30.384181067347527,
+      "pair_count": 192
+    },
+    "group2_tf32_vs_native": {
+      "median_completion_delta_ms": 59.29533904418349,
+      "median_first_forward_delta_ms": 58.8459512218833,
+      "median_first_forward_percent_saved": -161.74090299777382,
+      "p95_first_forward_delta_ms": 67.04638199880719,
+      "pair_count": 192
+    },
+    "group2_tf32_vs_original_serial": {
+      "median_completion_delta_ms": 23.610744858160615,
+      "median_first_forward_delta_ms": 23.148043546825647,
+      "median_first_forward_percent_saved": -32.08478121838859,
+      "p95_first_forward_delta_ms": 31.282411888241768,
+      "pair_count": 192
+    },
+    "group8_fp32_vs_native": {
+      "median_completion_delta_ms": 45.26900337077677,
+      "median_first_forward_delta_ms": 44.45286653935909,
+      "median_first_forward_percent_saved": -125.70681144273954,
+      "p95_first_forward_delta_ms": 82.9569329507649,
+      "pair_count": 192
+    },
+    "group8_fp32_vs_original_serial": {
+      "median_completion_delta_ms": 9.045228594914079,
+      "median_first_forward_delta_ms": 8.32436978816986,
+      "median_first_forward_percent_saved": -11.72534128984899,
+      "p95_first_forward_delta_ms": 45.58485886082053,
+      "pair_count": 192
+    },
+    "group8_tf32_vs_native": {
+      "median_completion_delta_ms": 44.491693610325456,
+      "median_first_forward_delta_ms": 43.98038680665195,
+      "median_first_forward_percent_saved": -118.27221442744269,
+      "p95_first_forward_delta_ms": 52.7895400300622,
+      "pair_count": 192
+    },
+    "group8_tf32_vs_original_serial": {
+      "median_completion_delta_ms": 8.290882455185056,
+      "median_first_forward_delta_ms": 7.758886786177754,
+      "median_first_forward_percent_saved": -11.017808520914429,
+      "p95_first_forward_delta_ms": 17.447548918426037,
+      "pair_count": 192
+    },
+    "manual_sync_vs_native": {
+      "median_completion_delta_ms": 49.87461701966822,
+      "median_first_forward_delta_ms": 49.69211318530142,
+      "median_first_forward_percent_saved": -127.72919326733128,
+      "p95_first_forward_delta_ms": 54.8869869671762,
+      "pair_count": 192
+    },
+    "manual_sync_vs_original_serial": {
+      "median_completion_delta_ms": 14.67786030843854,
+      "median_first_forward_delta_ms": 14.258743962273002,
+      "median_first_forward_percent_saved": -19.517512581233866,
+      "p95_first_forward_delta_ms": 18.788873683661222,
+      "pair_count": 192
+    }
+  },
+  "rows_path": "/home/ubuntu/cross-family-speed-20261002/pipeline-v3/development/rows.jsonl",
+  "selection": {
+    "rule": "lowest median whole-boundary first-forward time among predeclared group2/group8 x FP32/TF32 candidates with exact generated-token and EOS parity to original_serial",
+    "selected": "group8_tf32"
+  }
+}

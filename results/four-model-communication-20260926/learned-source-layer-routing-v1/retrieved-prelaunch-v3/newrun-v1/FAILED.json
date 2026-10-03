@@ -1,0 +1,9 @@
+{
+  "error": "'RoutingRecipientError' object has no attribute 'add_note'",
+  "pid": 263061,
+  "promotion_allowed": false,
+  "protocol_sha256": "46459eaedd607dd90fbb32ca79f1a358d6498d22b89fcbbda5fd06f40c0a94a9",
+  "quality_certified": false,
+  "type": "AttributeError",
+  "unix": 1790752652.272558
+}

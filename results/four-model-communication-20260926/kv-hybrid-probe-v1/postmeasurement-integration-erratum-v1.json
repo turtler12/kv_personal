@@ -1,0 +1,16 @@
+{
+  "schema": "kv-hybrid-postmeasurement-integration-erratum/v1",
+  "reported_unix": 1790647187.9965017,
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root",
+  "observed_error": "Scientific producer emits case_evidence_files records with case_id,path,sha256,bytes; final driver validator passes these to exact-three-key check_binding().",
+  "expected_failure_stage": "After all 80 physical rows and durable science-result.json, before score or final cleanup.",
+  "original_files_unchanged": true,
+  "original_failure_must_be_preserved": true,
+  "scientific_gates_unchanged": true,
+  "remedy": "Allow the unchanged run to finish. After exit, an additive CPU-only audit requires exact four-key case inventory and matching IDs/hashes, validates all measurements with the frozen scorer, binds runtime records, and preserves FAILED/no DONE. Do not claim explicit final GPU cleanup; verify process exit separately.",
+  "missed_test": "Driver fake scientific producer omitted the actual case_id field; no producer-to-consumer contract test covered it.",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "training_allowed": false
+}

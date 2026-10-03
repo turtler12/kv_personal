@@ -1,0 +1,14 @@
+{
+  "research/router/research/real_kv_transfer/cross_family_prefill.py": "1349c9239181f8c5f4dd40df1370268f6f1a7659094d8e9b893f2b0ab191ae73",
+  "research/router/research/real_kv_transfer/cross_family_alignment.py": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e",
+  "research/router/research/real_kv_transfer/cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+  "research/router/research/real_kv_transfer/cross_family_training.py": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+  "research/router/research/real_kv_transfer/cross_family_transport.py": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20",
+  "research/router/research/real_kv_transfer/cross_family_multigpu.py": "e70da9617aac38245255f0b1b626398d60b89983e180da6f8a40a671e5df7c05",
+  "research/router/research/real_kv_transfer/cross_family_scale_data.py": "9ba946ac3ea92f7ec28d172f4e0352cf77d6b4abf11ebc79d5129ebff1a7707d",
+  "research/router/research/real_kv_transfer/cross_family_scale_eval.py": "6eb93df333386a96cf3b7185d613f12b97b8e2094c9360ef9b7c798fa62efb95",
+  "research/router/research/real_kv_transfer/cross_family_scale.py": "0ae0e36c98ac001c0b01eb950fcbdcd35137ca76c4c6ea1e3177ac9b0af98572",
+  "research/tests/real_kv_transfer/test_cross_family_multigpu.py": "aeffff39d29fc2e808b3afc344c453bb6dc3d23404435553ba409ba75511c640",
+  "research/tests/real_kv_transfer/test_cross_family_scale.py": "c9b9b495a88593775232b8756e617338d67967c0e26d58a7aa8ef525dc34281b",
+  "research/tests/real_kv_transfer/test_cross_family_scale_eval.py": "351d604cf80ed08aa2b1e3f8bc7ece443655a65b4d5e677d661025da8f3658d7"
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "completed-broad-minimal-metadata-retrieval/v1",
+  "host": "ubuntu@192.222.58.253",
+  "remote_root": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/",
+  "files": [
+    {
+      "path": "evaluate-broad-v1/evaluation-plan.json",
+      "bytes": 48835,
+      "sha256": "cefd42bd371991ad97a8bc952b48ba13812a175feaa538dd93dd5b7e0383dc29"
+    },
+    {
+      "path": "evaluate-broad-v1/result.json",
+      "bytes": 12080,
+      "sha256": "04c20c34e5fde2c3317b2965155dc20dfad422f75d267a464a0906cdf27b983b"
+    },
+    {
+      "path": "evaluate-broad-v1/DONE.json",
+      "bytes": 304,
+      "sha256": "4052ffaa0b963d5baa25f75786e65801451b8b3101b806da2782b45794a5e510"
+    },
+    {
+      "path": "evaluate-broad-v1/raw-rows.jsonl",
+      "bytes": 12975521,
+      "sha256": "ab766e95330ae12f20d9a4d486adf224484ad317ea86f3c0b19656db0e155361"
+    },
+    {
+      "path": "evaluate-broad-v1/score.json",
+      "bytes": 37967,
+      "sha256": "3930739a6522988101d4b837ae65702374a600482cb34fe1e6a7e3d128cd8164"
+    },
+    {
+      "path": "evaluate-broad-v1.exit.json",
+      "bytes": 303,
+      "sha256": "bf74dbabd0ab34ac7861920550b6ab2d6dd2e30d9887e7021b67f14469eb91d4"
+    },
+    {
+      "path": "evaluate-broad-v1-release.json",
+      "bytes": 694,
+      "sha256": "f651041ff78adc5426620a6bdf19bf327d9047343dca34c88908267400c266c6"
+    }
+  ],
+  "all_files_verified": true,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "purpose": "Local frozen scorer replay while the independent repetition evaluation continues; complete journals collected separately."
+}

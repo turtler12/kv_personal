@@ -1,0 +1,252 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "FROZEN-MAPPINGS.json": {
+      "bytes": 2540936,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/FROZEN-MAPPINGS.json",
+      "sha256": "fec2e19722e6b55f08ea1bb46075793204747311d05596df8abe0014cd5a6877"
+    },
+    "PLAN.md": {
+      "bytes": 7545,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/PLAN.md",
+      "sha256": "219b67257c6eda0086f13ac59655cfc8e580838af5ca0c476ad1f1adab598440"
+    },
+    "base_driver.py": {
+      "bytes": 23407,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/base_driver.py",
+      "sha256": "42ff599c79c7681f2809564a922362c32f9e5e96600aa7f7bff42dd0fe641140"
+    },
+    "baseline-adapter_after.json": {
+      "bytes": 4876,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-adapter_after.json",
+      "sha256": "57ac35806793dafe85075c48e9ae301cbeb1058c990b95c9041bd707c2a55328"
+    },
+    "baseline-endpoint.json": {
+      "bytes": 3019,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-endpoint.json",
+      "sha256": "bb632c20226578310ce8e536bdb1a8a0de55cf8ab0a1e9a60e63debd4f32f58d"
+    },
+    "baseline-endpoints_frozen.json": {
+      "bytes": 72153,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-endpoints_frozen.json",
+      "sha256": "02dd21c87b263f130ba6efff4b3f51160ac99d2127d7d18214183e4d5da0b7fb"
+    },
+    "baseline-independent_acceptance.json": {
+      "bytes": 3165,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-independent_acceptance.json",
+      "sha256": "25093a47b4b43c8118fc6715d024b4e64d6a06e9fe47f61a054ad02c0fef9bab"
+    },
+    "baseline-initialization_inputs.json": {
+      "bytes": 1803656,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-initialization_inputs.json",
+      "sha256": "33970c3fdea4f58addfe832b38aa60e4ed16274c930fb2b525972731c1010aa5"
+    },
+    "baseline-initialization_layers.jsonl": {
+      "bytes": 128066,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-initialization_layers.jsonl",
+      "sha256": "e3d5d9937375efa3096121aaabd4242cd863fadb624119bec9509a472d576209"
+    },
+    "baseline-initialization_report.json": {
+      "bytes": 27367,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-initialization_report.json",
+      "sha256": "f6717f317b7ba8205ff50a1018ecd16baf29f62547c4596a5f06fa3fd31f4710"
+    },
+    "baseline-physical_closure.json": {
+      "bytes": 30171,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-physical_closure.json",
+      "sha256": "f959ec4d928e1b889ae82f48b9db64a2ef98d8c20f77cd1fd1a8b53d807f645e"
+    },
+    "baseline-protocol.json": {
+      "bytes": 16426,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-protocol.json",
+      "sha256": "98df90e88c43feb41322560bba31739d753fbf202ea21e28da9fbb1eace83d98"
+    },
+    "baseline-training_summary.json": {
+      "bytes": 849,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-training_summary.json",
+      "sha256": "92b69b20991aee472596fc66a53075bad17ebaeb8c6cdcf840a8d401577afe61"
+    },
+    "baseline-updates.jsonl": {
+      "bytes": 14454198,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/baseline-updates.jsonl",
+      "sha256": "b94ac732765e6cdc938f7b8f70a283c061500beb1e163a4a4ae316622e1ca983"
+    },
+    "cases-v1.json": {
+      "bytes": 19387428,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/cases-v1.json",
+      "sha256": "4a8e2b2756f05e553f11576e0ed5025386d0a250bb115bdb27053dd34c395543"
+    },
+    "compare_receiver.py": {
+      "bytes": 71759,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/compare_receiver.py",
+      "sha256": "e412fe8b181077b0e593d43ea7fcb9843f4b0149005a8f768ef2d8df00619fa8"
+    },
+    "continuation_scoring.py": {
+      "bytes": 10666,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    "cpu_preflight.py": {
+      "bytes": 3804,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/cpu_preflight.py",
+      "sha256": "51ecf6013e8cad1adca5e7fccb7b76a3c88659976b67e281c4360acdbf20dbd1"
+    },
+    "data-independent-readiness-v1.json": {
+      "bytes": 2398,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/data-independent-readiness-v1.json",
+      "sha256": "bf171202823f77f6e25b6b7c9b733c997347b6bcab4f35d30fb8077ad7944c78"
+    },
+    "data-readiness-v1.json": {
+      "bytes": 3176,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/data-readiness-v1.json",
+      "sha256": "7e4f0613517edb95dd507f59abf4004c06630f8155e1fbb974f8875913c251ed"
+    },
+    "exclusions-v1.json": {
+      "bytes": 1163910,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/exclusions-v1.json",
+      "sha256": "236b6924cdcdd1736f5d9654e64b16f5de4f46727dbd690bf6dc6050e2c8810f"
+    },
+    "fresh_adapter_init.py": {
+      "bytes": 10570,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/fresh_adapter_init.py",
+      "sha256": "82525d1c51630f5b6ff95e676285fa918991559ed4532abc2c870aaff0a27534"
+    },
+    "frozen_measurement_validator.py": {
+      "bytes": 31935,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/frozen_measurement_validator.py",
+      "sha256": "bb550fab1897a202dea593e8a6179830c37aa1d01b4a872761626fb38c0c2a88"
+    },
+    "layer-audit-acceptance.json": {
+      "bytes": 4676,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/layer-audit-acceptance.json",
+      "sha256": "73de6da638c1712d379b66441353dc440c512991ebb15a9affdbfb4894ebd15c"
+    },
+    "layer-audit-result.json": {
+      "bytes": 5379435,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/layer-audit-result.json",
+      "sha256": "cde5542838d1c0b7a0482fe459d2519f8830dfabfcc6f1fc4bb4f78ac945e82f"
+    },
+    "mesh_adapter.py": {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "mesh_architectures.py": {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_rendering.py": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "multisource_adapter.py": {
+      "bytes": 16083,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/multisource_adapter.py",
+      "sha256": "87c4b9305170bc10bea79992e263aed040401c33632fe959f5f11529b80e8d57"
+    },
+    "multisource_init.py": {
+      "bytes": 10575,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/multisource_init.py",
+      "sha256": "0e01dd9d74ff6bcf8a84907ab5d200ba7020dd85126e9c2605c62c948d8b8857"
+    },
+    "native-domain-reference-v1.json": {
+      "bytes": 66485,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/native-domain-reference-v1.json",
+      "sha256": "c4b6cdbf3f8d6c17ff5ec182afbdf3b67baf6d52d2478127977560befacc7971"
+    },
+    "objective_switch.py": {
+      "bytes": 674,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/objective_switch.py",
+      "sha256": "49f536697651785bd1eb0d2576c483acd7f3350ac0f240b344161e13ee2fb58c"
+    },
+    "pilot_driver.py": {
+      "bytes": 64885,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/pilot_driver.py",
+      "sha256": "f409d1ecd43a105af9dfda37265eeaed533f3be44c8680b9dd8da5acf5dd71b7"
+    },
+    "prepare_data.py": {
+      "bytes": 13109,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/prepare_data.py",
+      "sha256": "4a91e38061e8e9b6a9d927c9afff87784853e84d6096a4a8014c56c02dd60690"
+    },
+    "probe-acceptance.json": {
+      "bytes": 1364,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/probe-acceptance.json",
+      "sha256": "b675c1eb23bab38f272e80fdae41a7992b3187d80742d1066715fb647e616a67"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 16827,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/protocol-gh200-v1.json",
+      "sha256": "d0afbeb4cd8b5d815afe33f6f2f4d01d80eb7bb496498cf023c44af24b58dc5a"
+    },
+    "queue_job.py": {
+      "bytes": 6759,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/queue_job.py",
+      "sha256": "4fa0abd39b172c476da10014e84b462b35192d8c381a355e06ea3fb5baa7bda2"
+    },
+    "reference_pilot.py": {
+      "bytes": 50432,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/reference_pilot.py",
+      "sha256": "507c98e71f29ee4bbd46432a96dc2cfd52140f9e51bb1d97b08c4c8c11dc04d6"
+    },
+    "resource_guard.py": {
+      "bytes": 17088,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/resource_guard.py",
+      "sha256": "bfc170c98ccaec99f4d82ea94c9a3a351e116af5eb7145ee4a68431665683337"
+    },
+    "roster-manifest-v1.json": {
+      "bytes": 11981,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/roster-manifest-v1.json",
+      "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+    },
+    "roster_runtime.py": {
+      "bytes": 30766,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "selected_layer_training.py": {
+      "bytes": 13261,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/selected_layer_training.py",
+      "sha256": "2360c035906459a8a4b136d449192314666d5a8f1e6f61261a9402ea67f641e8"
+    },
+    "supervised_control.py": {
+      "bytes": 1647,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/supervised_control.py",
+      "sha256": "fdb06a7a95eb24f028b0dfc0d2273be04d79406d69a7b20dc5af83a30e0178cf"
+    },
+    "supervised_initializer.py": {
+      "bytes": 9647,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/supervised_initializer.py",
+      "sha256": "5596ccad9e717917fd309e73fed78f3795c452adb0b3e3a99b4118a289cb52e6"
+    },
+    "train_core.py": {
+      "bytes": 19042,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/train_core.py",
+      "sha256": "5ada9e9ed4572b8655744e6e355ad74b2806ebc7129631ea638e4a9c6a264e3a"
+    },
+    "training-captures-v1.json": {
+      "bytes": 14040636,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/training-captures-v1.json",
+      "sha256": "69f511e12c7bb3f50fa3f867516bc07eba701873f9df0e598aa19bbcc73604ff"
+    },
+    "transfer_controls.py": {
+      "bytes": 10385,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/transfer_controls.py",
+      "sha256": "b7f2c03b2e81a8120f2b0f1173a34e0c7e579fae7e9b85c6e83732dcc2b421f8"
+    },
+    "transfer_runtime.py": {
+      "bytes": 10847,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1/transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1-candidate-v4/code-v1",
+  "route_qualified": false,
+  "schema": "supervised-init-receiver-upload/v1",
+  "winner_selected": false
+}

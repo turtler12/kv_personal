@@ -1,0 +1,17 @@
+{
+  "schema": "coverage-comparator-review/v1",
+  "verdict": "CHANGES_REQUIRED",
+  "reviewer": "/root/length_curriculum_data",
+  "recorded_by": "/root",
+  "bindings": {
+    "compare_arms.py": "f74be47eb3e069c3dde06f7564761561390270c0ae0a17218542aae95cd08640",
+    "run_comparison.py": "e6ac65fca9ad0aae9c55dfde64bde8b09864b19667a1e6a9a309916dde8a19e0"
+  },
+  "material_findings": [
+    "Comparison does not revalidate protocol inputs endpoint_done, endpoint_exit, endpoint_release, or training_protocol. Fixture omits them. Require and replay exact lineage and missing/drift tests before publication."
+  ],
+  "tests_passed": 13,
+  "ruff_clean": true,
+  "pyright_errors": 0,
+  "quality_certified": false
+}

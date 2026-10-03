@@ -1,0 +1,11 @@
+{
+  "driver_running": false,
+  "error": null,
+  "finished_unix": 1790820773.767147,
+  "monitor_pid": 297129,
+  "pid": 297130,
+  "protocol_sha256": "60a39c887ac70c86ad6b7bd15333ee9dedb8ad301b9a7f7e868b7f0d0adbfc7c",
+  "quality_certified": false,
+  "returncode": 0,
+  "started_unix": 1790820365.5896401
+}

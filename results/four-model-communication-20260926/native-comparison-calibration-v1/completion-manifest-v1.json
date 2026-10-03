@@ -1,0 +1,85 @@
+{
+  "schema": "native-calibration-completion-files/v1",
+  "root": "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1",
+  "files": [
+    {
+      "relative_path": "run-v1/DONE.json",
+      "bytes": 286,
+      "sha256": "ce2c90816043f7a11ab80547d87ba0a397f38b3b48f6768257586b54f8f8e99b"
+    },
+    {
+      "relative_path": "run-v1/RUN.json",
+      "bytes": 559,
+      "sha256": "08ecab9cb8a19499ede806b4e04139af28238fe9ac0b5670cc0b25ee01180736"
+    },
+    {
+      "relative_path": "run-v1/cuda-memory.jsonl",
+      "bytes": 79319,
+      "sha256": "a320b8881460f85492e58e99c1928335f2b2640607a6c909192373d0d9b96879"
+    },
+    {
+      "relative_path": "run-v1/cuda-runtime-evidence.jsonl",
+      "bytes": 151689,
+      "sha256": "dcc73482a345665974758399ee45bea7513a84848acaf0b9998b14fe615560e3"
+    },
+    {
+      "relative_path": "run-v1/measurements.jsonl",
+      "bytes": 586486,
+      "sha256": "3806df54af86c3ee10bec2ac62e6bdad18b48816c6bf853224ac0a7b975375cf"
+    },
+    {
+      "relative_path": "run-v1/render-preflight.json",
+      "bytes": 35611,
+      "sha256": "278ed4c4fb11fe6231a02ea6820783a8f89c6dec95e6a25363679c40c8cfb588"
+    },
+    {
+      "relative_path": "run-v1/result.json",
+      "bytes": 52336,
+      "sha256": "a416af8941fd5832a8a3a940c60025e16975462b1f6e06eedc79585fed632f52"
+    },
+    {
+      "relative_path": "run-v1/runtime-plan.json",
+      "bytes": 47850,
+      "sha256": "e47b86cd661e106061b8dc5120030d8b52956ffab970070593ffac258632c934"
+    },
+    {
+      "relative_path": "run-v1.dispatch.json",
+      "bytes": 624,
+      "sha256": "6e055d896d9eac86e676ad873faa319dc1de83304e7c9ec622d4c8487f1f94a1"
+    },
+    {
+      "relative_path": "run-v1.exit.json",
+      "bytes": 304,
+      "sha256": "bf6a5205dd56700c60eb41c41cc49fd1da72ef316458077b15d6b6c1993bd082"
+    },
+    {
+      "relative_path": "run-v1.launch.json",
+      "bytes": 579,
+      "sha256": "5275d5ac454c1f10d7b6ca414beab05ee2f13326c952277fa9e9d585d25d6e8a"
+    },
+    {
+      "relative_path": "run-v1.log",
+      "bytes": 335,
+      "sha256": "6693c891a49181ef2dacce541c200e23a29c859ce89472d31690c0b9c079b6c5"
+    },
+    {
+      "relative_path": "run-v1.monitor.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "release-v1.json",
+      "bytes": 434,
+      "sha256": "63c1a65e6d17ad087a515f2c92bf43b2c54f890458c3f5224c8121ebfa46ecfb"
+    },
+    {
+      "relative_path": "code-upload-receipt-v1.json",
+      "bytes": 278,
+      "sha256": "3dbb3d3f4a10388b970410f0631322f922ef75cea616fd999e0f9fe9336fde1d"
+    }
+  ],
+  "archive": {
+    "bytes": 113326,
+    "sha256": "b5435458606e3b83cec90012f25144adb820e59d779f1e5204bf7f747bf83194"
+  }
+}

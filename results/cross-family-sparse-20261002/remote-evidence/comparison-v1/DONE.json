@@ -1,0 +1,19 @@
+{
+  "artifact_sha256": {
+    "config": "46d02ad79dccf7441191387416671df887f33b9ef74e0172cbd61700f3c9deea",
+    "development_summary": "e5392c7175834cdf9e25b8f4b692b59cc0229d3f4841afd570fae9175098c599",
+    "final_rows": "2efe1262da7f83d0cf80c85c55495edd05c8d7bf83910d9876e8fd35828d3ad8",
+    "final_summary": "f7976a85343e3398893474dd348ab7d58fca6176d9aa1627df9604798a738179"
+  },
+  "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+  "development_gates": {
+    "all_timing_logits_finite": true,
+    "dense_sparse_generated_token_eos_exact": true
+  },
+  "final_gates": {
+    "all_timing_logits_finite": true,
+    "dense_sparse_generated_token_eos_exact": true
+  },
+  "selection": null,
+  "time": 1790974295.077919
+}

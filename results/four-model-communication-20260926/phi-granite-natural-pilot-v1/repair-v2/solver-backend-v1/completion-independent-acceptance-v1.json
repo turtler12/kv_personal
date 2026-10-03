@@ -1,0 +1,102 @@
+{
+  "bindings": {
+    "completion_retrieval": {
+      "bytes": 1190,
+      "sha256": "831e7661bc4a6baa0c8ec8aa457b026eb4e4759deb46359bb5626f696812cec1"
+    },
+    "input_evidence": {
+      "bytes": 2293,
+      "sha256": "e52579944412ecd856b9f31c26859ce5cd1670e21ca6a330137ed0c3dab9cf6c"
+    },
+    "plan": {
+      "bytes": 3339,
+      "sha256": "d362499eba06a45429b98fa9cc7570ef7531e64e31c0e1dabfb02126ac140914"
+    },
+    "protocol": {
+      "bytes": 2849,
+      "sha256": "80ae4372c4ad5c3f63b41b74eb21ee1516f9bcf145ac1a9e5b4b4213b3989efc"
+    },
+    "report": {
+      "bytes": 6330,
+      "sha256": "c0f5f5a3940f26a3ea908f76ca9a31accfa3d9baabf9d5d73147adea7a30dbc1"
+    },
+    "run_receipt": {
+      "bytes": 1569,
+      "sha256": "eb3caf87b7c12f27b772bd2e494fb851d6346e5218fc4f14a02232772c8c0ab4"
+    },
+    "solver": {
+      "bytes": 24455,
+      "sha256": "731dc006ed50fa0de925dcbc2d5b1c7996c83b2c3d4653abcbb8c95a9627a0a1"
+    },
+    "test": {
+      "bytes": 5702,
+      "sha256": "facdc2d93f1d420500421d536d64410336caac83aa394d0fd8d6417b4d672770"
+    }
+  },
+  "checks": {
+    "classification_replayed_from_frozen_thresholds": true,
+    "classification_replayed_value": "BACKEND_DIAGNOSIS_INCONCLUSIVE",
+    "dev_accessed": false,
+    "failed_checks_replayed_exactly": [
+      "numpy_c_valid",
+      "numpy_f_valid",
+      "torch_1_valid",
+      "numpy_gpu_agree"
+    ],
+    "five_file_retrieval_inventory_hashes_and_sizes_verified": true,
+    "input_geometry_dtype_finiteness_symmetry_and_positive_definiteness_recorded": true,
+    "numpy_and_cuda_residual_scorers_agree_per_trial": true,
+    "owned_processes_absent": true,
+    "persistent_lock_identity_preserved_and_free": true,
+    "probe_complete": true,
+    "protected_service_present": true,
+    "source_files_unchanged": true,
+    "strict_zero_cleanup": true,
+    "training_performed": false
+  },
+  "evidence": {
+    "cuda_fp64": {
+      "maximum_absolute_coefficient": 0.3289389505990512,
+      "numpy_backward_error": 2.97989268841809e-17,
+      "torch_cuda_backward_error": 2.97989268841809e-17
+    },
+    "numpy_c_and_f": {
+      "maximum_absolute_coefficient": 7.330600347863827e+17,
+      "relative_difference": 0.0,
+      "residual": 0.020489333760969935
+    },
+    "original_and_torch_cpu_1_and_8": {
+      "bit_identical_tensor_sha256": "38a0759b1b15d4102e47b97b12664fefb2d4241f59d549ea3d3d01df052f82be",
+      "maximum_absolute_coefficient": 7.20147197995879e+22,
+      "residual": 0.03745982484633644
+    },
+    "system": {
+      "matrix_shape": [
+        256,
+        256
+      ],
+      "maximum_eigenvalue": 378623.0375395642,
+      "minimum_eigenvalue": 333.1115009156346,
+      "positive_definite": true,
+      "rhs_shape": [
+        256,
+        2048
+      ]
+    }
+  },
+  "limitations": [
+    "The downloaded completion archive contains metadata only; solution tensor bytes remain remotely attested by exact bindings and were not independently downloaded.",
+    "NumPy C/F also fail the prospective residual threshold and disagree with CUDA, so this evidence does not isolate a CPU torch library root cause.",
+    "The probe lacks the exact aligned L and Y tensors and therefore cannot establish initializer fit MSE, ridge-objective correctness, downstream transfer quality, or route qualification."
+  ],
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "phi-granite-solver-backend-independent-acceptance/v1",
+  "scope": "Exact-system TRAIN-only solver-backend execution and evidence replay; no training, DEV access, quality certification, promotion, or library root-cause claim.",
+  "validation": {
+    "pytest": "8 passed",
+    "pyright": "0 errors, 0 warnings, 0 informations",
+    "ruff": "All checks passed"
+  },
+  "verdict": "PASS_BACKEND_PROBE_EXECUTION_AND_EVIDENCE"
+}

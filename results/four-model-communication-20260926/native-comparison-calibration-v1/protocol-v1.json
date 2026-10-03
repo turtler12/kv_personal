@@ -1,0 +1,84 @@
+{
+  "base": {
+    "driver": {
+      "bytes": 19183,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v4/cuda_driver.py",
+      "sha256": "5f5ce8e3dcf3a86b4d8e2918a4ef64014866fb10248b95b73589c0a15f13c8e7"
+    },
+    "plan": {
+      "bytes": 47562,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/plan.json",
+      "sha256": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda"
+    },
+    "review": {
+      "bytes": 4907,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/launch-review.json",
+      "sha256": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d"
+    }
+  },
+  "case_count": 72,
+  "code": {
+    "base_capture_driver": {
+      "bytes": 11393,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/capture_driver.py",
+      "sha256": "ae7aab5a6a193a14417634159189cf7fa05181f6bf155431cc849b760b32e024"
+    },
+    "launch": {
+      "bytes": 3980,
+      "path": "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/code-v1/launch_native.py",
+      "sha256": "9d51fbb4d54ebb4e45f66b739c187ce7b1ebd00cc440c4efe6c8132356643a0f"
+    },
+    "native_eval": {
+      "bytes": 12661,
+      "path": "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/code-v1/native_eval.py",
+      "sha256": "331ba95c83824d34dbfdc6186e8e604c040b582d54dbb287676cd70b9f72abef"
+    },
+    "prepare": {
+      "bytes": 23488,
+      "path": "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/code-v1/prepare_calibration.py",
+      "sha256": "b66696d6c623a35d3da2f853760d327f4dd37e06f4ef005f1dadf47e3a493374"
+    },
+    "routing_driver": {
+      "bytes": 21213,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing_driver.py",
+      "sha256": "2c44a93a9e57d120b3b0303179af8ac9333005d603ef6e40172874c5a751e5af"
+    },
+    "runtime_stages": {
+      "bytes": 27776,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/inputs/counterfactual-logit-diagnostic/runtime_stages.py",
+      "sha256": "c41e8c77697f8d3ce11832097bcd7a58d5fd257e1f84cd09bba5f623359d62fe"
+    },
+    "study_driver": {
+      "bytes": 12332,
+      "path": "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/code-v1/native_driver.py",
+      "sha256": "f8e3fa20e7cfb6a83869c82771ab934f0b046bd612ea5f44df1049c700688889"
+    }
+  },
+  "direction_count": 144,
+  "inputs": {
+    "calibration": {
+      "bytes": 652295,
+      "path": "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/plan-v1/calibration.json",
+      "sha256": "4898de5fc8f8025c20ed9e83c843cdc4bbcb435e96051f4797a5e59224063351"
+    },
+    "plan": {
+      "bytes": 4806,
+      "path": "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/plan-v1/PLAN.md",
+      "sha256": "1ebf0bc660c7ee705c33b66144e343de9f6365b90ba4c5e2c2abbd336dda7d12"
+    }
+  },
+  "maximum_forwards": 1296,
+  "output": "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/run-v1",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "resource_limits": {
+    "allocator_limit_bytes": 55834574848,
+    "disk_free_reserve_bytes": 32212254720,
+    "minimum_free_bytes": 68719476736,
+    "observed_process_ceiling_bytes": 64424509440
+  },
+  "schema": "native-comparison-calibration-protocol/v1",
+  "seed": 2026093002,
+  "timeout_seconds": 1800,
+  "training_allowed": false
+}

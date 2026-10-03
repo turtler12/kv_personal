@@ -1,0 +1,19 @@
+{
+  "checker_sha256": "5bf58d94672e4bc856b5e82409b3630fbccd7fb9b80d4a2b668f80b06d4279c6",
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/remote_preflight_v1.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/plan-v2/protocol.json",
+    "--output",
+    "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/remote-preflight-v1.json"
+  ],
+  "exit_code": 0,
+  "finished_unix": 1790724839.4986665,
+  "gpu_experiment_started": false,
+  "quality_certified": false,
+  "schema": "cuda-training-pilot-preflight-execution/v1",
+  "started_unix": 1790724826.10639,
+  "stderr": "",
+  "stdout": "{\"cuda_initialized\": false, \"future_paths_absent\": true, \"lock_released\": true, \"protocol_sha256\": \"6c2d877579b23b0128115b3330fe30b2b06cace555f64892bee36dd84887d32a\", \"runtime_plan_sha256\": \"add9b70045389611f30241d35818ce8ef09aedad06e6380a6bcd6c0e67f69512\", \"schema\": \"cuda-training-pilot-remote-preflight/v1\"}\n"
+}

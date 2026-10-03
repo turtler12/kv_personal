@@ -1,0 +1,18 @@
+{
+  "pid": 260066,
+  "unix": 1790742873.5487537,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-code-v1/queue_evaluations.py",
+    "--config",
+    "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/queue-config.json",
+    "--run"
+  ],
+  "config_sha256": "aafc40b2af96559c1d702ce701654732b512b92854b7e8a6715247dd825c7a27",
+  "code_sha256": "9882e1238eeb9759e302af56d45a2826d825976d372c2aa7fa3dd09e66948f05",
+  "gpu_free_bytes_before_dispatch": 74966892544,
+  "gpu_processes_before_dispatch": "25085, 25260 MiB\n",
+  "protected_service_preserved": 25085,
+  "quality_certified": false
+}

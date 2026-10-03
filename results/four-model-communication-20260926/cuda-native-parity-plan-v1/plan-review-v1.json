@@ -1,0 +1,33 @@
+{
+  "schema": "cuda-native-parity-plan-review/v1",
+  "reviewer": "/root/alignment_opt_review",
+  "reviewed_plan_sha256": "ddd08d3cfb70170d8bf24a3c8a9fa257481b9810b2c67965b59cc38410fae8e2",
+  "verdict": "revision_required",
+  "expected_forwards_verified": 24,
+  "expected_saved_vocabulary_vectors_verified": 56,
+  "findings": [
+    {
+      "id": "coefficient-isolation",
+      "required_repair": "Both arms use CPU FP16-converted checkpoint coefficients. FP32 arm upcasts those values and proves equal canonical FP32 parameter manifests; disclose BF16 source checkpoint and intentional internal FP32 operations."
+    },
+    {
+      "id": "bounded-interpretation",
+      "required_repair": "Conclusions remain dtype-stack-dependent or tested-runtime-stack-dependent, without precision-only or MPS-only attribution."
+    },
+    {
+      "id": "explicit-controls-formulas",
+      "required_repair": "Freeze and verify TF32 override and FP16 reduction controls before import/load. Specify CPU FP32 differences with FP64 RMS reduction and FP32 log-softmax/gather."
+    },
+    {
+      "id": "executable-provenance-resources",
+      "required_repair": "Bind exact MPS release/review/tokenization/model artifacts; define allocator drain, process-level observational ceiling, persistent lock and preserved-service conflict rule."
+    }
+  ],
+  "root_accepted_repair_design": true,
+  "local_cpu_implementation_authorized_after_repairs": true,
+  "gpu_launch_authorized": false,
+  "private_upload_authorized": false,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "observed_unix": 1790632488.8275661
+}

@@ -1,0 +1,9 @@
+{
+  "arm": "broad",
+  "pid": 260068,
+  "promotion_allowed": false,
+  "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52",
+  "quality_certified": false,
+  "result_sha256": "04c20c34e5fde2c3317b2965155dc20dfad422f75d267a464a0906cdf27b983b",
+  "unix": 1790745684.0526433
+}

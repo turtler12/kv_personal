@@ -1,0 +1,55 @@
+{
+  "completed": [
+    {
+      "arm": "parent",
+      "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+      "completed_unix": 1790733946.2976756,
+      "index": 0,
+      "launched_unix": 1790731165.86744,
+      "physical_rows": 384,
+      "pid": 255782,
+      "protocol_sha256": "3bafb12efecd3c0e05e35a3e8c312b2a3c5f53488ed0accbbb9aab120ece7565",
+      "raw_rows_sha256": "cc38d99bd994dd16fa0b8fd1d1812f2fc3288cb6dbc3d221538f692152916f64",
+      "result_sha256": "44226a9bcd62d446cc79a549fe3614d7e3cb7178eb9acdd2e917c9252b63ad8f",
+      "runtime_validations": 384,
+      "score_sha256": "930af7d8566cd2ef1864f177dfdec3df1614f1d78bab200d6ced12b02eecd8f0",
+      "strict_zero_cleanup": true
+    },
+    {
+      "arm": "control",
+      "checkpoint_sha256": "c55fa3a11fda5e71943f5a1f1958bf192ea98d460ae76ff11b955cd5f3a38ddf",
+      "completed_unix": 1790736746.1690025,
+      "index": 1,
+      "launched_unix": 1790733946.2991965,
+      "physical_rows": 384,
+      "pid": 256706,
+      "protocol_sha256": "194738c30465b6531d072d4d310aaae10195b29cea9976629263e8ef702d54ff",
+      "raw_rows_sha256": "4fff827b584b1fee3c60b3a2ff2046d7016d0e21db2780b43fd25d659f90f072",
+      "result_sha256": "527ec525929c8d07ba0a5c0046f00851c5b9cfc31bf2b1cae96a210b86af157a",
+      "runtime_validations": 384,
+      "score_sha256": "1979adb5c9d916c10fe5083b89d0d0b54bfffa8811d2a0cd324cdab94914df43",
+      "strict_zero_cleanup": true
+    },
+    {
+      "arm": "sensitivity",
+      "checkpoint_sha256": "80bf44fec3cfea86e3c597e116dfd2c0d94570f3e5aaf81eec5de8effd1e1f1d",
+      "completed_unix": 1790739539.4314718,
+      "index": 2,
+      "launched_unix": 1790736746.1701705,
+      "physical_rows": 384,
+      "pid": 257075,
+      "protocol_sha256": "9b6b479887176f6755067df1e3f22a519eb25523b2b4ff633fc11368135ffc39",
+      "raw_rows_sha256": "0d7cce5e539c35e0f493622da2f9aee3870d11c4c508b5dc957543781a71af4b",
+      "result_sha256": "5c20e8926e4fdae4ed6557a70ef45ab2bbb93edca801e3e292a104eecb8814ea",
+      "runtime_validations": 384,
+      "score_sha256": "9d1e1659bfaddd3ad3903d69b79f42d7c7543411353bf0f3a579269691f11f73",
+      "strict_zero_cleanup": true
+    }
+  ],
+  "config_sha256": "1013f12f1e462679327a626df084def13a265af418c26640f8c559179494d78e",
+  "finished_unix": 1790739539.4327652,
+  "pid": 255780,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "paired-source-evaluation-queue-done/v1"
+}

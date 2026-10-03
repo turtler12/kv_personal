@@ -1,0 +1,9 @@
+{
+  "schema": "native-calibration-upload-receipt/v1",
+  "unix": 1790803105.641249,
+  "manifest_sha256": "576c9dc00c363adb7ba4771532fa4bdce14ce397f6727dd8d41c5987bdc863e9",
+  "files_verified": 7,
+  "all_hashes_match": true,
+  "gpu_started": false,
+  "quality_certified": false
+}

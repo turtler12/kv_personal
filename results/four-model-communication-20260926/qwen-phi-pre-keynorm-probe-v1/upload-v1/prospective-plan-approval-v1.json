@@ -1,0 +1,14 @@
+{
+  "schema": "prospective-plan-review/v1",
+  "verdict": "APPROVE_FROZEN_PROSPECTIVE_PLAN",
+  "reviewer": "local_probe_review",
+  "plan": {
+    "path": "results/four-model-communication-20260926/qwen-phi-pre-keynorm-probe-v1/PLAN.md",
+    "bytes": 7168,
+    "sha256": "b2c4e16f7b1a89539c713561920d5f84a9a4136a847095be7089612e14334f69"
+  },
+  "evidence": "Source representation and inference limits reviewed; remote-only128featurefiles (~2GiB) plus RMS metadata enable exact scoring replay. Preserve failed parent guard and never transport tensors.",
+  "gpu_started": false,
+  "quality_certified": false,
+  "route_qualified": false
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "long-context-microbatch-probe-independent-review/v1",
+  "scope": "one_update_cpu_readiness_only",
+  "reviewer": "/root/local_probe_review",
+  "serialized_by": "root from read-only reviewer report",
+  "verdict": "APPROVE",
+  "protocol": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/protocol-v2.json",
+    "sha256": "2e170d91fa0646879e2d2584589aad85a813705ca161da52c2502645406f524a",
+    "bytes": 2915
+  },
+  "files": [
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/run.py",
+      "sha256": "6646145ca56ab20602710c04f1fd274a0923fa2b011eadb9279e626bce548d07",
+      "bytes": 23745
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/test_run.py",
+      "sha256": "9b3c691b22095c8df3a5fe0089ec043ab54007dd010cc462a1d926583f2c4734",
+      "bytes": 9516
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/PLAN.md",
+      "sha256": "98bd52a6838654ddec0cb50547a2667f0610bc0475d12eb8a8bdfb9ac6da6915",
+      "bytes": 3269
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/microbatch_training.py",
+      "sha256": "b64accab227a1b8792b21dcb88735f6d0d5466986a04bd73e87f3263292d9462",
+      "bytes": 6877
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/test_microbatch_training.py",
+      "sha256": "de79e2d5fd08b567fac862cbf8834a76bd1526ed19c0d11304f9ba7371bdc097",
+      "bytes": 7915
+    }
+  ],
+  "evidence": {
+    "reviewer_combined_tests_passed": 22,
+    "root_relevant_tests_passed": 15,
+    "ruff": "passed",
+    "pyright_errors": 0,
+    "validate_only": "passed, gpu_used false",
+    "direct_outer_bindings_rehashed": 7,
+    "selected_case": "train-20261001-003-t1024",
+    "target_prefix_tokens": 1027,
+    "canonical_lock_close_preserves_child_exclusion": true
+  },
+  "issues": [],
+  "quality_certified": false,
+  "training_benefit_certified": false,
+  "gpu_executed": false
+}

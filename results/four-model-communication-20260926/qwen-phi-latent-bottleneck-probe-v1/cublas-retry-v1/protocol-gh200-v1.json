@@ -1,0 +1,114 @@
+{
+  "code": {
+    "PLAN.md": {
+      "bytes": 9887,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/PLAN.md",
+      "sha256": "280b6a7fa486f70e4bafc1a0e492d3aa3857cd4d2d35428d359f91f8fed503c1"
+    },
+    "feature_extraction.py": {
+      "bytes": 6137,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/feature_extraction.py",
+      "sha256": "819ace9de3d4dfa1ca0e6f08abfdae728cf23e43765f762fa6d7328335a26bee"
+    },
+    "mesh_adapter.py": {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "mesh_rendering.py": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "multi_source_probe.py": {
+      "bytes": 21544,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/multi_source_probe.py",
+      "sha256": "5e65817fbf830f3505c2e61a1ed2cee6cc8398758a887d873b7fc712c77fc30f"
+    },
+    "multisource_adapter.py": {
+      "bytes": 16083,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/multisource_adapter.py",
+      "sha256": "87c4b9305170bc10bea79992e263aed040401c33632fe959f5f11529b80e8d57"
+    },
+    "probe_math.py": {
+      "bytes": 16579,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/probe_math.py",
+      "sha256": "37ecc50a2e1aa02dfaa5371c026fb1b2a88c2572cde63a96b1b365306a628d8d"
+    },
+    "queue_job.py": {
+      "bytes": 6366,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/queue_job.py",
+      "sha256": "997a261f8f15fb257a754bfcbb35b2c49a7a9cfb4722437b7f5979b7215d3e3a"
+    }
+  },
+  "cuda": {
+    "allocator_limit_bytes": 8589934592,
+    "device": "cuda:0",
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "host_rss_ceiling_bytes": 34359738368,
+    "minimum_free_bytes": 12884901888,
+    "process_ceiling_bytes": 10737418240,
+    "protected_pid": 25085
+  },
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "inputs": {
+    "cases": {
+      "bytes": 45630684,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/cases-v1.json",
+      "sha256": "25418e12fe9db85542dee547f19d6cdc8f5b75ce8e1797821db2af8d3c68fa6d"
+    },
+    "endpoint_record": {
+      "bytes": 3019,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/endpoint-02048.json",
+      "sha256": "bb632c20226578310ce8e536bdb1a8a0de55cf8ab0a1e9a60e63debd4f32f58d"
+    },
+    "receiver_physical_completion_v3": {
+      "bytes": 30171,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/receiver-physical-completion-v3.json",
+      "sha256": "f959ec4d928e1b889ae82f48b9db64a2ef98d8c20f77cd1fd1a8b53d807f645e"
+    },
+    "sample_independent_acceptance_v1": {
+      "bytes": 1364,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/sample-independent-acceptance-v1.json",
+      "sha256": "b675c1eb23bab38f272e80fdae41a7992b3187d80742d1066715fb647e616a67"
+    },
+    "sample_manifest": {
+      "bytes": 280607,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/sample-manifest-v1.json",
+      "sha256": "5f1cc87c8c2f3e2916c1152424185cf8ae9a27cfb39f1b8d8b1553853aa13602"
+    },
+    "sample_physical_completion_v1": {
+      "bytes": 35744,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/code-v1/sample-physical-completion-v1.json",
+      "sha256": "6928a06eab383bf5dab0e7588885b94099e7b3ffb20ee2a2f2be339c38fe7ec2"
+    }
+  },
+  "lock": {
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "math": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 2026100209,
+    "projection_rank": 256,
+    "projection_seed": 2026100210,
+    "ridge_fraction": 0.01
+  },
+  "output_root": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1/attempt-v1/gh200",
+  "schema": "qwen-phi-latent-bottleneck-probe-protocol/v1",
+  "splits": {
+    "fit": 32,
+    "samples_per_document": 8,
+    "selection": 32,
+    "validation": 64
+  },
+  "timeout_seconds": 3600,
+  "worker_id": "gh200"
+}

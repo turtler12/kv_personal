@@ -1,0 +1,86 @@
+{
+  "contains_tensors": false,
+  "exit": {
+    "bytes": 641,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/exit.json",
+    "sha256": "9e31e3dfeb7ee0f33691981453cab5fca682389d67e8fb8e1d96539642b84c82"
+  },
+  "files": {
+    "exit.json": {
+      "bytes": 641,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/exit.json",
+      "sha256": "9e31e3dfeb7ee0f33691981453cab5fca682389d67e8fb8e1d96539642b84c82"
+    },
+    "launch.json": {
+      "bytes": 489,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/launch.json",
+      "sha256": "414998d29d43587cb7984b8efb59579259e9142d97dfaeed1f406263201fdee7"
+    },
+    "run-v1/WORK-COMPLETE.json": {
+      "bytes": 830,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/run-v1/WORK-COMPLETE.json",
+      "sha256": "ad38f8cb791d8918ea2de45686791c1a2c079a91cf38a53866e89369a3aa5caf"
+    },
+    "run-v1/cleanup.json": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/run-v1/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run-v1/diagnostic-report.json": {
+      "bytes": 414543,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/run-v1/diagnostic-report.json",
+      "sha256": "e7d82b5f3bbf93d041b03e509fba5a1418551d614284ef1bd40c9d6ffadb943c"
+    },
+    "run.log": {
+      "bytes": 1677,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/run.log",
+      "sha256": "f9c8261970cb003ef430d73b11be10be30ccc017429e1d2fe408eb9ba45aed95"
+    }
+  },
+  "historical_files_statted": 2,
+  "historical_tensor_files_rehashed": 0,
+  "installed": {
+    "PLAN.md": "8e2c1074a7e229b592f363db471608800b65abbce399d41f58824eb733442771",
+    "launch_parity_v2.py": "e8b587bfae8679c47720478d408bd873f6a3c2e3e16d0b5b41b2a278c02b9148",
+    "parity_diagnostic.py": "cadb2ab24fb12b22fd59b719bbb795e9b5980df8dfdb0b726be8869791a849c6"
+  },
+  "original_lock_released": true,
+  "promotion_allowed": false,
+  "protected_pid_present": 25085,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recovery": {
+    "collector_sha256": "1bf952c1bf174002e9fc4f441d983614bc91666051bab8bdd80807fb96d53e2b",
+    "metadata_files_transferred_this_recovery": [
+      "run.log"
+    ],
+    "previous_json_files_reused_without_retransfer": [
+      "exit.json",
+      "launch.json",
+      "run-v1/WORK-COMPLETE.json",
+      "run-v1/cleanup.json",
+      "run-v1/diagnostic-report.json"
+    ],
+    "reason": "Original Path.read_text normalized log carriage returns; five JSON files were already preserved exactly."
+  },
+  "report": {
+    "bytes": 414543,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/run-v1/diagnostic-report.json",
+    "sha256": "e7d82b5f3bbf93d041b03e509fba5a1418551d614284ef1bd40c9d6ffadb943c"
+  },
+  "route_qualified": false,
+  "schema": "source-rms-parity-diagnostic-closure/v1",
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    479886,
+    479887
+  ],
+  "unix": 1790973243.4421616,
+  "verdict": "PASS_ONE_CASE_PHYSICAL_CLOSURE",
+  "winner_selected": false,
+  "work": {
+    "bytes": 830,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/parity-diagnostic-v1/attempt-v2/run-v1/WORK-COMPLETE.json",
+    "sha256": "ad38f8cb791d8918ea2de45686791c1a2c079a91cf38a53866e89369a3aa5caf"
+  }
+}

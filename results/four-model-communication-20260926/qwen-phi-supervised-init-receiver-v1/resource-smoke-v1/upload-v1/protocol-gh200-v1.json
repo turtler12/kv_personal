@@ -1,0 +1,52 @@
+{
+  "code": {
+    "queue_job.py": {
+      "bytes": 7808,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1/resource-smoke-v1/code-v1/queue_job.py",
+      "sha256": "b3cc07a54a1fb8772cdd1d2fbf3c02b9d2e7cd05fa59e910a53fe815fd3fca7f"
+    },
+    "smoke_driver.py": {
+      "bytes": 12835,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1/resource-smoke-v1/code-v1/smoke_driver.py",
+      "sha256": "959ec02323db6aed3409021d9cc192b84e4ecf428ae124464bbfb0d260d68016"
+    },
+    "supervised_initializer.py": {
+      "bytes": 9647,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1/resource-smoke-v1/code-v1/supervised_initializer.py",
+      "sha256": "5596ccad9e717917fd309e73fed78f3795c452adb0b3e3a99b4118a289cb52e6"
+    }
+  },
+  "cuda": {
+    "allocator_limit_bytes": 12884901888,
+    "device": "cuda:0",
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "host_rss_ceiling_bytes": 34359738368,
+    "minimum_free_bytes": 53687091200,
+    "process_ceiling_bytes": 17179869184,
+    "protected_pid": 25085
+  },
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "lock": {
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "output_root": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1/resource-smoke-v1/attempt-v1/gh200",
+  "schema": "qwen-phi-supervised-init-resource-smoke-protocol/v1",
+  "shape": {
+    "chunk_rows": 128,
+    "input_width": 6144,
+    "output_width": 6144,
+    "rank": 256,
+    "ridge_fraction": 0.01,
+    "rows": 6491,
+    "seed": 2026100211
+  },
+  "timeout_seconds": 600
+}

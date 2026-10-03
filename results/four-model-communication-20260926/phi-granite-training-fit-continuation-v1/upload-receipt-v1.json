@@ -1,0 +1,15 @@
+{
+  "action": "upload",
+  "archive_sha256": "608f4b9013d0611b6c4904668a7ab6f8ba62e316031e59d6ae962190677d656d",
+  "files": 23,
+  "full_payload_preimport_verified": true,
+  "host": "ubuntu@192.222.52.111",
+  "no_tensors_uploaded": true,
+  "protocol_sha256": "40cef36c0080add402322f7075204a7e1d0c2f6468be87cca8c240140137774a",
+  "response": {
+    "cpu_validation_passed": true,
+    "gpu_started": false,
+    "protocol_sha256": "40cef36c0080add402322f7075204a7e1d0c2f6468be87cca8c240140137774a"
+  },
+  "unix": 1790850580.946183
+}

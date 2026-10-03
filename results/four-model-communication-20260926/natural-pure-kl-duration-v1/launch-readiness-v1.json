@@ -1,0 +1,155 @@
+{
+  "bundle": {
+    "archive": {
+      "bytes": 7674718,
+      "path": "code-config-data-v1.tar.gz",
+      "sha256": "dd8b7243f5a3cef73a61f895bc8369f15946c246ca1f685545ecc6dde52ea76c"
+    },
+    "exact_regular_members": true,
+    "manifest": {
+      "bytes": 6117,
+      "path": "upload-manifest-v1.json",
+      "sha256": "d58c28bdca1227fc0c1869583c4e4125630ac6ae08c2175b031a30ef60684283"
+    },
+    "manifest_matches_archive": true,
+    "member_count": 26
+  },
+  "checks": {
+    "absolute_point_02_references_descriptive_only": true,
+    "all_evaluation_rows_require_exact_int_zero_optimizer_updates": true,
+    "all_terminal_publication_flags_false": true,
+    "completion_verifier_checks_lifecycle_lock_sources_checkpoints_and_strict_zero": true,
+    "dev_cases_per_bucket": 32,
+    "dev_cases_per_phi_quartile_per_bucket": 8,
+    "distinct_dev_articles": 64,
+    "early_stopping_used": false,
+    "endpoint_frozen_before_dev": true,
+    "exact_repeated_epochs": 4,
+    "exact_training_cases": 2048,
+    "exact_training_updates": 8192,
+    "exclusive_output_and_owned_process_group_cleanup": true,
+    "fresh_adamw": true,
+    "fresh_dev_historical_article_overlap": 0,
+    "harmful_tradeoff_requires_both_bucket_kl_and_nll_failure": true,
+    "historically_exposed_article_hashes_scanned": 4564,
+    "native_parity_gate_preserved": true,
+    "new_dev_capture_only": true,
+    "new_dev_cases": 64,
+    "operator_pins_exact": true,
+    "operator_timeouts_match_protocol": true,
+    "prior_fitted_endpoints_and_optimizer_state_excluded": true,
+    "prior_gh_dev_article_overlap": 0,
+    "prior_h_dev_article_overlap": 0,
+    "protocol_file_bindings_exact": true,
+    "relative_gates_unchanged": true,
+    "reused_training_captures": 2048,
+    "root_cause_guard_passed": true,
+    "sole_endpoint_is_endpoint_08192": true,
+    "source_only_and_physical_zero_controls_preserved": true,
+    "spec_compliance": true,
+    "starting_checkpoint_is_original_0bbb5ecb": true,
+    "training_capture_index_exact": true,
+    "wrong_source_same_bucket_distinct_article": true
+  },
+  "conditions_before_launch": [
+    "Upload only the exact reviewed 26-member archive and verify every manifest hash before import.",
+    "Run the exact pinned observed CPU preflight and require CUDA uninitialized, protocol validation success, protected PID present, original lock free, output absent, and resource admission success.",
+    "Repeat fresh resource, protected-service, persistent-lock, and output-absence admission immediately before dispatch."
+  ],
+  "implementation": {
+    "PLAN.md": {
+      "bytes": 1514,
+      "path": "PLAN.md",
+      "sha256": "26235454edece3e6dede178844e9cba83359bd08233e2471e284211459ac27bb"
+    },
+    "build_bundle.py": {
+      "bytes": 9198,
+      "path": "build_bundle.py",
+      "sha256": "fa7313a0b2f49cefa5c297968e1c8a882c71e8c4b828bb421cb8f008d3385fed"
+    },
+    "cases-v1.json": {
+      "bytes": 19953119,
+      "path": "cases-v1.json",
+      "sha256": "9dafce7884ab428b259b1869e7dee3ed9fd2821115735f3ce39fda242bfb45c0"
+    },
+    "compare_generalization.py": {
+      "bytes": 34930,
+      "path": "compare_generalization.py",
+      "sha256": "8d5b611a696517a358d03a4df65aea98fd05f23464da3755fcf243dff2b3b973"
+    },
+    "data-readiness-v1.json": {
+      "bytes": 1036,
+      "path": "data-readiness-v1.json",
+      "sha256": "03d39fef95f4435fcb46aaf53d5dc5ef8d002d78178ff1cb17c1affb1f00ca3b"
+    },
+    "pilot_driver.py": {
+      "bytes": 47677,
+      "path": "pilot_driver.py",
+      "sha256": "f1c65b3d7c8a1d97205cc556d9c89a7a0f5ed48fe684f1c1f86ae297aa120049"
+    },
+    "prepare_data.py": {
+      "bytes": 8558,
+      "path": "prepare_data.py",
+      "sha256": "e0e79ca9e619811c5441153b269e8dbe0b3511648efaa25981c10489d3b93edd"
+    },
+    "train_core.py": {
+      "bytes": 20567,
+      "path": "train_core.py",
+      "sha256": "94dfae44009fe2db3591f6f1972688606e75ac36bb91021ebf3e2f316f026df5"
+    }
+  },
+  "issues": {
+    "critical": 0,
+    "high": 0,
+    "low": 0,
+    "medium": 0
+  },
+  "operators": {
+    "dispatch_fit.py": {
+      "bytes": 7132,
+      "path": "dispatch_fit.py",
+      "sha256": "54d89cf09a3938300b870ba1852f72381375f2093bd7db00d96ea643dcadead9"
+    },
+    "preflight_remote.py": {
+      "bytes": 2719,
+      "path": "preflight_remote.py",
+      "sha256": "e8fed9de0ebb051529d73f6692e37ea5dc579f0092300f41ec4b8a26b60138fc"
+    },
+    "verify_remote_completion.py": {
+      "bytes": 14240,
+      "path": "verify_remote_completion.py",
+      "sha256": "ff31439911e95a6e9311908e318632abaf1b2a2e2a6ddebbf92e38ebab84876b"
+    }
+  },
+  "protocol": {
+    "bytes": 9670,
+    "path": "protocol-gh200-v1.json",
+    "sha256": "71ae138b24d71388f4f65d66833288cbdb56494e1e12f5355698253ed8333618"
+  },
+  "reviewed_unix": 1790858187.570729,
+  "schema": "natural-pure-kl-duration-launch-readiness/v1",
+  "scope": {
+    "promotion_allowed": false,
+    "prospective_launch_readiness_only": true,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "scientific_outcome_certified": false,
+    "winner_selected": false
+  },
+  "validation": {
+    "py_compile": "PASS",
+    "pyright": {
+      "errors": 0,
+      "pythonpath": "research/kv-transfer/.venv/bin/python",
+      "warnings": 0
+    },
+    "pytest": {
+      "failed": 0,
+      "passed": 35
+    },
+    "ruff": "PASS",
+    "security_pattern_scan": "PASS_NO_SECRET_OR_SILENT_FALLBACK_FINDING"
+  },
+  "verdict": "APPROVE_GENERALIZATION_EXECUTION"
+}

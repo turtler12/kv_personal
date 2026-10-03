@@ -1,0 +1,12 @@
+{
+  "schema": "rank4-remote-preflight/v1",
+  "gpu_started": false,
+  "protocol_sha256": "33f7f5e8f0789b25d5785d0dc0aa58a982642ae402a6adc0ceda2bbd013f8c62",
+  "result": {
+    "chunk_id": "9f8670",
+    "wall_time_seconds": 0.000010958,
+    "exit_code": 1,
+    "original_token_count": 201,
+    "output": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/code-v1/mechanism_driver.py\", line 485, in <module>\n    main()\n  File \"/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/code-v1/mechanism_driver.py\", line 441, in main\n    protocol = validate(args.protocol, args.review)\n  File \"/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/code-v1/mechanism_driver.py\", line 281, in validate\n    _validate_capture_verification(\n  File \"/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/code-v1/mechanism_driver.py\", line 178, in _validate_capture_verification\n    raise MechanismDriverError(\"capture verification inventory changed\")\n__main__.MechanismDriverError: capture verification inventory changed\n"
+  }
+}

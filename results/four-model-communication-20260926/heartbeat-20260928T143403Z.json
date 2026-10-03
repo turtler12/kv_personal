@@ -1,0 +1,134 @@
+{
+  "schema": "mesh-heartbeat-transition/v1",
+  "heartbeat_iso": "2026-09-28T14:34:03.934Z",
+  "observed_unix": 1790606467.276192,
+  "training": {
+    "processes_verified_exited": [
+      24414,
+      24431,
+      24432,
+      24476
+    ],
+    "execution_passed": true,
+    "exit_code": 0,
+    "steps": 6144,
+    "query_objectives": 16896,
+    "phase_events_verified": 46080,
+    "execution_verification": {
+      "artifact": "multiquery-memory4-full-execution-verification.json",
+      "sha256": "39c7c2c5c7e0722052dfe226715eafd4f937e52d22038c7ba3a05cb2e937dfab"
+    },
+    "screen_snapshot": {
+      "artifact": "multiquery-memory4-screen-progress-through-step06144.json",
+      "sha256": "9b1a47d21b5b1f666bb3373c8c021afa435a3488b31c0a47751cf952c489aedb"
+    },
+    "independent_review": {
+      "artifact": "multiquery-memory4-step6144-review.json",
+      "sha256": "e1cd590fff8d17171e095f42084b348082aa66193a1d264f0cef564252ae963f"
+    },
+    "memory_summary": {
+      "artifact": "multiquery-memory4-train-v1-memory-summary.json",
+      "sha256": "9b8f163ca49a12f56c000403ea9cfc5e34f9f57754c37de1a80ac902c719a396"
+    },
+    "final_evaluation": {
+      "step": 6144,
+      "quality_certified": false,
+      "mapped_correct": 16,
+      "native_correct": 122,
+      "native_regressions": 107,
+      "mean_nll_delta": 0.4999178370926529,
+      "natural_documents_improved": 253,
+      "conditions": {
+        "native_regressions": false,
+        "natural_mean_nll": true,
+        "natural_documents_improved": true
+      },
+      "joint_development_screen_passed": false,
+      "exact_mapped_response_histogram": {
+        "ivory": 40,
+        "coral": 85,
+        "azure": 3
+      },
+      "mapped_forward_calls": 637,
+      "mapped_prefix_tokens_forwarded": 0,
+      "checkpoint_sha256": "8a85eacfdf274d608672c9e81a6efd6d77a798ee89ff874ce89bb7b4f71f03bc",
+      "rows_sha256": "4f0c0d18db5ea072d63b27e196f477081ee69e921d8f3ea523eed02f686c8fd4"
+    },
+    "selected_step": 4608,
+    "eligible_promotion_steps": []
+  },
+  "alignment_benchmark": {
+    "pid": 12227,
+    "power_assertion_pid": 12228,
+    "launcher_pid": 12224,
+    "tool_session": 78680,
+    "launch_sha256": "b7c474726a95ff8ece4a6a83a96463d4cd9a8b68cebd771607b58057af18ba05",
+    "protocol_sha256": "a65a0874864013ebc5c6a3ae4611976e12b825a4b407769ecb5ee65a86a45741",
+    "bindings_verified": 18,
+    "rows_observed": 185,
+    "expected_rows": 10240,
+    "partial_quality_or_speed_scored": false,
+    "old_gpu_job_exited_before_launch": true,
+    "offline_only": true
+  },
+  "quality_certified": false,
+  "qualified_routes": 0,
+  "required_routes": 48,
+  "private_source_upload": "pending explicit authorization; no upload/alternate transport/remote contact",
+  "final_followup_observed_unix": 1790608443.544194,
+  "latest_alignment_observation": {
+    "observed_unix": 1790608313.0656152,
+    "process_verified_active": true,
+    "pid": 12227,
+    "power_assertion_pid": 12228,
+    "launcher_pid": 12224,
+    "completed_rows": 2115,
+    "expected_rows": 10240,
+    "raw_prefix_bytes": 1743744,
+    "raw_prefix_sha256": "7a823051bf39e37a64f590f50a62aa8147c3bb715837ef89e1122bd530117bae",
+    "startup_byte_prefix_unchanged": true,
+    "runner_and_protocol_hashes_unchanged": true,
+    "DONE": false,
+    "FAILED": false,
+    "exit_exists": false,
+    "quality_inferred": false,
+    "partial_rows_scored": false
+  },
+  "counterfactual_diagnostic_preparation": {
+    "status": "CPU preparation v4 approved; staged runtime still unimplemented",
+    "path": "results/four-model-communication-20260926/counterfactual-logit-diagnostic",
+    "selected_step": 4608,
+    "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+    "protocol": "protocol-v4.json",
+    "selection": "selection-v4.json",
+    "tokenization": "tokenization-v1.json",
+    "case_count": 32,
+    "categories": 4,
+    "cases_per_category": 8,
+    "physical_rows_expected": 384,
+    "cpu_tests_passed": 28,
+    "ruff": "passed",
+    "pyright": "0 errors",
+    "runtime_implemented": false,
+    "gpu_launch_ready": false,
+    "gpu_run_started": false,
+    "quality_certified": false,
+    "promotion_allowed": false,
+    "runtime_design": "RUNTIME_DESIGN.md",
+    "runtime_design_review": "runtime-design-review.json",
+    "runtime_design_approved_for_planning": true,
+    "protocol_file_sha256": "69c67ce2d97ee8a98f6c84275de187d116fb39e9659a924692481ec046084c46",
+    "selection_file_sha256": "bce5942249b645df2be16672cba1a23b1374996bc315b6263e083f8123043443",
+    "tokenization_file_sha256": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186",
+    "verification": "cpu-preparation-verification-v4.json",
+    "verification_sha256": "3fc9f5748124554194292857d42af1518289de7d25fd21130f29b87ad84baf75",
+    "independent_review": "approved for CPU preparation only",
+    "source_capture_estimated_bytes": 7626424320,
+    "required_next": "Implement/test/review the counterfactual-logit-diagnostic two-stage runtime using approved protocol-v4 and RUNTIME_DESIGN. No diagnostic GPU launch until current alignment PID12227 exits and its unchanged gates are scored; acquire shared persistent lock and freeze runtime provenance first."
+  },
+  "top_level_status_reconciled_with_completed_training": true,
+  "additional_gpu_job_launched_after_alignment": false,
+  "private_source_upload_attempted": false,
+  "remote_contact_attempted": false,
+  "next_required_action": "Implement/test/review the counterfactual-logit-diagnostic two-stage runtime using approved protocol-v4 and RUNTIME_DESIGN. No diagnostic GPU launch until current alignment PID12227 exits and its unchanged gates are scored; acquire shared persistent lock and freeze runtime provenance first."
+}

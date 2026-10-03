@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "f97de9f9fe948e9ef9929f9911534256d8e6a56343cd7634194bc023597516f1",
+  "config_sha256": "6cd841502494ef140868dcb21915e4cb25fc296606b048359569e40dee27a921",
+  "driver_sha256": "15732881b4ce7eadcc221a7a12ceddadc10f5f3955ac5f663f4e9546f78ff823",
+  "launcher_sha256": "60c4cae82c221aa24ec99051e3bbd8fbb668fec435879b5970c7df0c7abafa60",
+  "manifest_sha256": "f8fc9fd24bd87cdc9feceab147e0dd2b69f7ced13d33e672385db8fb5cf09698",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-source-capture-independent-readiness/v1",
+  "verdict": "APPROVE_SOURCE_CAPTURE_RUN",
+  "winner_selected": false
+}

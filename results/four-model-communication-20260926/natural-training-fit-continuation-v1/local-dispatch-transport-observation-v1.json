@@ -1,0 +1,13 @@
+{
+  "observed_unix": 1790849508.428907,
+  "local_exec_session": 81727,
+  "local_wrapper_exit_code": 1,
+  "ssh_exit_code": 255,
+  "ssh_stderr_not_available_in_wrapper_error": true,
+  "remote_exit_code_observed": 0,
+  "remote_driver_pid": 314812,
+  "remote_monitor_pid": 314811,
+  "remote_finished_unix": 1790847153.2288394,
+  "remote_completion_requires_artifact_verification": true,
+  "no_gpu_rerun": true
+}

@@ -1,0 +1,31 @@
+{
+  "action": "run",
+  "archive_sha256": "4a6807c81ddce8ffb5cb6440e7fe3ca840874a1c176fef0da8491d271423cf9e",
+  "files": 3,
+  "full_payload_preimport_verified": true,
+  "host": "ubuntu@192.222.52.111",
+  "no_tensors_uploaded": true,
+  "protocol_sha256": "0dc6fff4942ac7f6db94a2c860a27b65f06ae83e03264f00712bcf0a7fdeae2d",
+  "response": {
+    "command": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/memory-lifetime-probe-v1/code-v1/memory_probe.py",
+      "--protocol",
+      "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/memory-lifetime-probe-v1/code-v1/memory-protocol-v1.json",
+      "--protocol-sha256",
+      "0dc6fff4942ac7f6db94a2c860a27b65f06ae83e03264f00712bcf0a7fdeae2d"
+    ],
+    "driver_running": false,
+    "error": null,
+    "finished_unix": 1790830262.4351642,
+    "monitor_pid": 323222,
+    "pid": 323223,
+    "protocol_sha256": "0dc6fff4942ac7f6db94a2c860a27b65f06ae83e03264f00712bcf0a7fdeae2d",
+    "quality_certified": false,
+    "returncode": 0,
+    "started_unix": 1790830139.3039644,
+    "timed_out": false
+  },
+  "unix": 1790830262.453182
+}

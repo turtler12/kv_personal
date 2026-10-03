@@ -1,0 +1,57 @@
+{
+  "time": 1790647187.9965017,
+  "launch": {
+    "schema": "kv-hybrid-probe-launch/v1",
+    "pid": 245054,
+    "monitor_pid": 245053,
+    "started_unix": 1790647155.3170393,
+    "command": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py",
+      "--protocol",
+      "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/plan-v1/protocol.json",
+      "--review",
+      "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/plan-v1/launch-review.json",
+      "--output",
+      "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1"
+    ],
+    "review_sha256": "af8b7f9438f801e48e1e179a9ad4955efd87109797eef2e00f9364166eebceb5",
+    "plan_file_sha256": "e8e722ed6aa89c480ce3558d7757e003b87ff5803cc632621cf8c33bd37c3ecf",
+    "quality_certified": false
+  },
+  "exit": null,
+  "RUN": {
+    "admission": {
+      "gpu": {
+        "driver_version": "580.105.08",
+        "free_bytes": 74966892544,
+        "index": 0,
+        "name": "NVIDIA GH200 480GB",
+        "total_bytes": 102625181696,
+        "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+      },
+      "processes": [
+        {
+          "name": "/home/ubuntu/inference/venv-lingbot/bin/python",
+          "pid": 25085,
+          "used_bytes": 26487029760
+        }
+      ]
+    },
+    "base_plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367",
+    "pid": 245054,
+    "promotion_allowed": false,
+    "protocol_sha256": "e8e722ed6aa89c480ce3558d7757e003b87ff5803cc632621cf8c33bd37c3ecf",
+    "quality_certified": false,
+    "schema": "kv-hybrid-probe/v1/run",
+    "source_manifest_sha256": "ed6c266eea8c2ca87a8cf4d71e49c1d248fd71cf69e74044b13ab2f80742ddba",
+    "started_unix": 1790647164.7888753
+  },
+  "FAILED": null,
+  "DONE": null,
+  "rows": 0,
+  "cases": 0,
+  "gpu_processes": "25085, 25260 MiB\n245054, 548 MiB",
+  "log_tail": "\nLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\nLoading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.44s/it]\nLoading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.04s/it]\nLoading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.10s/it]\n"
+}

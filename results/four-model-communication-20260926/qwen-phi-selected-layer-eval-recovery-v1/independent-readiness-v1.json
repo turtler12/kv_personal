@@ -1,0 +1,28 @@
+{
+  "schema": "evaluation-recovery-readiness/v1",
+  "verdict": "APPROVE_EVALUATION_RECOVERY_EXECUTION",
+  "reviewer": "local_probe_review",
+  "protocol_sha256": "b93657b990e48ef5998c03c6caf7ad6dfb6455afa0d6574dfbfde057ba723820",
+  "archive_sha256": "e9e31b1960f567824a847594ac432f7c5bc2345d6b12147492cd7d171c6ef80e",
+  "manifest_sha256": "e4b957cd885510d66a4fe420b0599134bffff7e3fd67610d1c0d65a56e978003",
+  "driver_sha256": "b13a1abde33b2fc21fd75f8cfec3408a42171c8de7cfbf06845df3f309e7a39c",
+  "comparator_sha256": "b1b3bc2ddf26def37e0a4478ac8a4420646b43bc867be7c615f96e2ae9ea03fc",
+  "tests_passed": 25,
+  "ruff_passed": true,
+  "pyright_errors": 0,
+  "installed_files": 19,
+  "conditions": [
+    "exactremotehashes",
+    "actualremoteCPUvalidate-only",
+    "freshoriginalGPUlock/resourceadmission/outputabsent"
+  ],
+  "no_retraining": true,
+  "no_source_recapture": true,
+  "original_failure_preserved": true,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false,
+  "unix": 1790914766.2663722
+}

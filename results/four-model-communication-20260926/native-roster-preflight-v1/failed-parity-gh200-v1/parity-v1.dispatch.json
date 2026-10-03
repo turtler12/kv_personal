@@ -1,0 +1,16 @@
+{
+  "unix": 1790808846.6721296,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v1/roster_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v1/protocol-gh200-v3.json",
+    "--review",
+    "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v1/launch-review-v1.json",
+    "--phase",
+    "parity"
+  ],
+  "protocol_sha256": "bad81c706cd027072fd55a2ff94955382900fb6a69bc0aeb5d0452a1e203ff49",
+  "review_sha256": "4662af9a111ce907ecbf7fbffffc8946ba964df446bcb2602cdce84fb276b7aa"
+}

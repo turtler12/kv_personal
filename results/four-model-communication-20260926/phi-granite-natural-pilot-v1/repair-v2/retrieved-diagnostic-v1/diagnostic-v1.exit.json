@@ -1,0 +1,21 @@
+{
+  "pid": 310478,
+  "monitor_pid": 310477,
+  "started_unix": 1790819356.3612063,
+  "protocol_sha256": "9844e20a704aeb32e403cf2ce9a9470f5ff45f91337bfaa76d00b3734cf685f2",
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/code-v1/diagnose_initializer.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/code-v1/diagnostic-protocol-v1.json",
+    "--protocol-sha256",
+    "9844e20a704aeb32e403cf2ce9a9470f5ff45f91337bfaa76d00b3734cf685f2"
+  ],
+  "finished_unix": 1790819616.8870952,
+  "returncode": 0,
+  "timed_out": false,
+  "error": null,
+  "driver_running": false,
+  "quality_certified": false
+}

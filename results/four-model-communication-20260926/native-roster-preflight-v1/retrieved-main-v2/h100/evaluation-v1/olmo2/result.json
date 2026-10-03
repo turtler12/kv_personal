@@ -1,0 +1,44 @@
+{
+  "adapter_loaded": false,
+  "alias": "olmo2",
+  "attention": "eager",
+  "cases": 64,
+  "checkpoint_load_dtype": "float16",
+  "directions": 128,
+  "execution_dtype": "float32",
+  "final_cleanup": {
+    "allocated_bytes": 0,
+    "reserved_bytes": 0,
+    "strict_zero": true
+  },
+  "forward_count": 512,
+  "measurements": {
+    "bytes": 548919,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/h100/evaluation-v1/olmo2/measurements.jsonl",
+    "sha256": "b209a406d0b465831aaa5cc75b65e1ce7a5291f518b6160118ef1b9c36433cc0"
+  },
+  "model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+  "parameter_after": {
+    "bytes": 110165,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/h100/evaluation-v1/olmo2/parameter-after.json",
+    "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+  },
+  "parameter_before": {
+    "bytes": 110165,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/h100/evaluation-v1/olmo2/parameter-before.json",
+    "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+  },
+  "parameter_manifest_sha256": "57bd20038d49e536d600babb22d6e654c051c09cf007568413ccefe86b6e7040",
+  "phase": "evaluation",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "recipient_unchanged": true,
+  "render_preflight": {
+    "bytes": 78365,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/h100/evaluation-v1/olmo2/render-preflight.json",
+    "sha256": "64730a1832aee38f5248db4b56984f9790f643eec5cc709e8697bbc6fe9452db"
+  },
+  "schema": "four-model-native-roster-model-result/v1",
+  "source_model_loaded": false,
+  "training_performed": false
+}

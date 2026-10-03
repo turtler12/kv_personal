@@ -1,0 +1,220 @@
+{
+  "artifacts": {
+    "reference-native": {
+      "measurement": {
+        "bytes": 1437862,
+        "sha256": "fcd8d89b1c60d24d10026c3620b6234de5dd4977c648e880922c9bebb69c14e4"
+      },
+      "raw_rows": {
+        "bytes": 589593,
+        "sha256": "130cdc6cf64a29bfda997a69f71f7a7e876f818a5494b6e0bfc4f85281b03929"
+      },
+      "raw_summary": {
+        "bytes": 280,
+        "sha256": "8771a949efeb43d0f4d7a62a0dac524c52e7f7801c22bd5bba88604030a71e47"
+      }
+    },
+    "selection-step-00384-mapped": {
+      "measurement": {
+        "bytes": 1789528,
+        "sha256": "616b4715c225817087c30d8f01ea62c9c9b506c4029c10c0f98466337cf2f828"
+      },
+      "raw_rows": {
+        "bytes": 571256,
+        "sha256": "17cba7df61e0967e822ea1b1072ff2d57bbe0f0259002544d1ad5731a7fa8c14"
+      },
+      "raw_summary": {
+        "bytes": 296,
+        "sha256": "2885bba41e107bd80fa6387a9689c6f3dae859080002cac1ea060ba13b5e4977"
+      }
+    },
+    "selection-step-00512-mapped": {
+      "measurement": {
+        "bytes": 1789262,
+        "sha256": "c8592ba0bc014c35dbfcfa6bb0ee3566e520c9599044b26f75a15ccfbfac0cde"
+      },
+      "raw_rows": {
+        "bytes": 571002,
+        "sha256": "e481d59833e955093ad80c239e5feae3198145113b472c8fda66cd8282baecab"
+      },
+      "raw_summary": {
+        "bytes": 298,
+        "sha256": "3ae2b528a7c531095d6cf44eea3963c9b0a4b93f1671e42abd436c16465f61d6"
+      }
+    }
+  },
+  "bindings": {
+    "dev_cases_sha256": "e1bdc3350fc0ca57b3befc2abb90b713525fb7189d295b80f42c0828587e25e8",
+    "protocol_sha256": "7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba",
+    "runner_sha256": "fdbe3b66a2625f2dccd744463f1bbe031a9cff0ce039c3b4cf3a2850e8f294ed",
+    "runtime_sha256": "d1384bb9cf1d6628192a6b2e9145f5e66218116dc26a2eda16ead736c2b5cb05",
+    "scorer_sha256": "340a4cdd7835e017f36c825f221e2ada7ec3e78eb1a574741c5c5355acd121d1",
+    "selection_candidates_sha256": "eb92d0b47a9f03661a27156c39ee34351cc51f3d00d3e054c77eecfb1859a177"
+  },
+  "checks": {
+    "actual_input_id_cache_decode_hooks": true,
+    "exact_1024_case_order_each": true,
+    "frozen_scorer_validate_cases": true,
+    "frozen_scorer_validate_evidence_all_three": true,
+    "global_journal_segments_exact": true,
+    "mapped_source_only_suffix_cache_geometry": true,
+    "native_full_target_geometry": true,
+    "raw_to_strict_semantic_exact_each": true,
+    "step384_candidate_metrics_and_checkpoint_hash_match": true,
+    "step512_candidate_metrics_and_checkpoint_hash_match": true
+  },
+  "evidence_counts": {
+    "reference-native": {
+      "rows": 1024,
+      "source_hooks": 0,
+      "target_hooks": 2048
+    },
+    "selection-step-00384-mapped": {
+      "rows": 1024,
+      "source_hooks": 1024,
+      "target_hooks": 2048
+    },
+    "selection-step-00512-mapped": {
+      "rows": 1024,
+      "source_hooks": 1024,
+      "target_hooks": 2048
+    }
+  },
+  "findings": [],
+  "fresh_heldout_cases_completed": 0,
+  "journal_segments": {
+    "global_through_reference_native": {
+      "source": {
+        "bytes": 1393920,
+        "sha256": "e59b43668f529eddbad733a161d672491960230f04410fe44b555a5fa7aec305"
+      },
+      "target": {
+        "bytes": 3313080,
+        "sha256": "309a3c301c0be11adbd3209a289f2e8d8d4d9356f7a9bccbe6add616a7994917"
+      }
+    },
+    "reference-native": {
+      "source": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "target": {
+        "bytes": 530944,
+        "sha256": "82a9c9de45545ac07d9d46faf1b41247d0e8d2d9d694cecd39ec97000701955e"
+      }
+    },
+    "selection-step-00384-mapped": {
+      "source": {
+        "bytes": 278784,
+        "sha256": "78798a2bfc5d49ffafeed2a7b21e35dc8cb168065c9ad7ab18f48b9f6b776fa6"
+      },
+      "target": {
+        "bytes": 550144,
+        "sha256": "e4bffbd3b9962c63c1fc51250c960290a9d5b803bbbe1288bf79d89b1fe7c2ac"
+      }
+    },
+    "selection-step-00512-mapped": {
+      "source": {
+        "bytes": 278784,
+        "sha256": "5691d6dda0d563e2812e118e32e750d4a6eed3778fb6758a6b0f3f70bd0c3e48"
+      },
+      "target": {
+        "bytes": 550144,
+        "sha256": "fe6a0df3882b019d36a7653c6d08800f43bfa46d9a26b66d14fd992812ce38d5"
+      }
+    }
+  },
+  "limitations": [
+    "The split-native measurement was partial and excluded, including its later global target-journal suffix.",
+    "Root separately owns five-candidate selection and before-controls provenance checks.",
+    "Remaining controls and complete frozen score replay are pending.",
+    "No quality, advancement, route, speed or fresh-heldout conclusion is supported."
+  ],
+  "observed_utc": "2026-09-29T13:33:16Z",
+  "quality_certified": false,
+  "results": {
+    "reference-native": {
+      "buckets": {
+        "1024": {
+          "exact_eos": 256,
+          "mean_gold_first_token_nll": 0.0016913217802532188
+        },
+        "256": {
+          "exact_eos": 256,
+          "mean_gold_first_token_nll": 0.0009964772776900332
+        },
+        "512": {
+          "exact_eos": 256,
+          "mean_gold_first_token_nll": 0.0004860863063598231
+        },
+        "90": {
+          "exact_eos": 256,
+          "mean_gold_first_token_nll": 0.0017349323480573275
+        }
+      },
+      "overall": {
+        "accuracy": 1.0,
+        "count": 1024,
+        "exact_eos": 1024,
+        "mean_gold_first_token_nll": 0.0012272044280901007
+      }
+    },
+    "selection-step-00384-mapped": {
+      "buckets": {
+        "1024": {
+          "exact_eos": 234,
+          "mean_gold_first_token_nll": 0.2602490507538444
+        },
+        "256": {
+          "exact_eos": 243,
+          "mean_gold_first_token_nll": 0.26582938996577565
+        },
+        "512": {
+          "exact_eos": 236,
+          "mean_gold_first_token_nll": 0.3115069944750217
+        },
+        "90": {
+          "exact_eos": 255,
+          "mean_gold_first_token_nll": 0.007217713913659968
+        }
+      },
+      "overall": {
+        "accuracy": 0.9453125,
+        "count": 1024,
+        "exact_eos": 968,
+        "mean_gold_first_token_nll": 0.2112007872770756
+      }
+    },
+    "selection-step-00512-mapped": {
+      "buckets": {
+        "1024": {
+          "exact_eos": 231,
+          "mean_gold_first_token_nll": 0.3351802065607645
+        },
+        "256": {
+          "exact_eos": 242,
+          "mean_gold_first_token_nll": 0.3100088681281593
+        },
+        "512": {
+          "exact_eos": 238,
+          "mean_gold_first_token_nll": 0.410977362343967
+        },
+        "90": {
+          "exact_eos": 252,
+          "mean_gold_first_token_nll": 0.058612529481592984
+        }
+      },
+      "overall": {
+        "accuracy": 0.9404296875,
+        "count": 1024,
+        "exact_eos": 963,
+        "mean_gold_first_token_nll": 0.27869474162862157
+      }
+    }
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualification": false,
+  "schema": "cross-family-diversity-final-milestones-native-review/v1",
+  "scope": "CPU-only audit of completed immutable step-384 mapped, step-512 mapped and native reference development measurements. Partial split-native and every later control, final gate decision and fresh heldout remain unaudited.",
+  "verdict": "PASS_COMPLETED_MILESTONES_NATIVE_EXECUTION"
+}

@@ -1,0 +1,6 @@
+{"arm": "native", "current_allocated_bytes": 10576588288, "driver_allocated_bytes": 14146699264, "observed_not_peak": true, "recommended_max_bytes": 26800603136, "stage": "before-cleanup"}
+{"arm": "native", "current_allocated_bytes": 10576588288, "driver_allocated_bytes": 11864997888, "observed_not_peak": true, "recommended_max_bytes": 26800603136, "stage": "after-cleanup"}
+{"arm": "split_native", "current_allocated_bytes": 10576588288, "driver_allocated_bytes": 13326237696, "observed_not_peak": true, "recommended_max_bytes": 26800603136, "stage": "before-cleanup"}
+{"arm": "split_native", "current_allocated_bytes": 10576588288, "driver_allocated_bytes": 11866619904, "observed_not_peak": true, "recommended_max_bytes": 26800603136, "stage": "after-cleanup"}
+{"arm": "mapped", "current_allocated_bytes": 10576588288, "driver_allocated_bytes": 17670569984, "observed_not_peak": true, "recommended_max_bytes": 26800603136, "stage": "before-cleanup"}
+{"arm": "mapped", "current_allocated_bytes": 10576588288, "driver_allocated_bytes": 12729679872, "observed_not_peak": true, "recommended_max_bytes": 26800603136, "stage": "after-cleanup"}

@@ -1,0 +1,18 @@
+{
+  "unix": 1790924656.895127,
+  "host": "ubuntu@192.222.58.253",
+  "remote_root": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1-cublas-retry-v1",
+  "valid": true,
+  "modules_imported": [
+    "mesh_rendering",
+    "mesh_adapter",
+    "multisource_adapter",
+    "probe_math",
+    "feature_extraction",
+    "multi_source_probe",
+    "queue_job"
+  ],
+  "torch_version": "2.7.0",
+  "cuda_initialized": false,
+  "cublas_child_environment": ":4096:8"
+}

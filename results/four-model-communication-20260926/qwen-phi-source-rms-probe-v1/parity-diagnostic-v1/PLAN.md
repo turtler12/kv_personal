@@ -1,0 +1,7 @@
+# One-case source RMS error decomposition
+
+Preserve the failed parent protocol8730882f and FAILED111e4285 unchanged. This diagnostic reruns only its first historical case, with the same FP16 SourceRuntime, source rendering, source model, original GH200 lock and resource caps. It performs no fit, target loading, new-case evaluation, classification, or tolerance adaptation. No tensors are uploaded or retrieved.
+
+Record all36-layer NRMSE and maximum-absolute-error/reference-RMS values with the original .002/.01 limits, their pass/fail flags, absolute errors, and source-RMS quantiles for every intermediate step: fresh versus historical K/V, fresh de-rotated K versus native normalized hook output, native FP16 normalization formula versus hook, hook output times RMS versus raw key times gamma, fresh de-rotated K times RMS versus raw key times gamma, historical K times RMS versus raw key times gamma, and historical-versus-fresh before and after RMS. Keep the failed parent invalid regardless of this descriptive result.
+
+Use original protected25085 and lock inode19190451/device64769. Admission50GiBfree/44GiBallocator/48GiBprocess/64GiBRSS; enforce resource observations after model loading and after case. Launcher timeout180seconds, then SIGTERM/15seconds/SIGKILL only its own child process group if necessary. Persist all metadata, exact parameter manifests, original-source stat identity, strict-zero cleanup, PID/lock/service closure. No tensor output. Independent review and four focused tests required before launch.

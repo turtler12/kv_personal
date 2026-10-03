@@ -1,0 +1,16 @@
+{
+  "install": {
+    "archive_sha256": "10dde95419eb24a051bc4e2577676606656a5cdfe9c456ebad0e3fdaa35906c6",
+    "files": 20,
+    "installed": true,
+    "manifest_sha256": "79a62d8ee7eb5329e9055c6527b1dd7441ef6d5f56223926fc6c9416fb2109b6"
+  },
+  "manifest_files": 20,
+  "protocol_sha256": "f356db173f72c1d033aee0c4de48d7c7857ffbe303af62276acd03ce0f377f0c",
+  "verification": {
+    "files": 20,
+    "manifest_sha256": "79a62d8ee7eb5329e9055c6527b1dd7441ef6d5f56223926fc6c9416fb2109b6",
+    "verified": true
+  },
+  "worker": "h100"
+}

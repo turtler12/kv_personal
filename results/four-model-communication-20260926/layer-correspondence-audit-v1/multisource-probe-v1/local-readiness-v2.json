@@ -1,0 +1,46 @@
+{
+  "archive_members_verified": 7,
+  "bindings": {
+    "code-config-data-v1.tar.gz": {
+      "bytes": 42984,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v1/multisource-probe-v1/code-config-data-v1.tar.gz",
+      "sha256": "3222a7c56c8950c7938518e50c41b31d08915c747526e6b8678fbb3c632d397c"
+    },
+    "compare_probe.py": {
+      "bytes": 21776,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v1/multisource-probe-v1/compare_probe.py",
+      "sha256": "ce66b39991fb30adfb86ffc2337165c7bbcb5dfd1b919a2e995d8f45a61bdbcc"
+    },
+    "multi_source_probe.py": {
+      "bytes": 28798,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v1/multisource-probe-v1/multi_source_probe.py",
+      "sha256": "cc00f3687fd629d821cde1f615a3990e8170542a5cfa867f683e3720fe704eb2"
+    },
+    "operate_probe.py": {
+      "bytes": 16254,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v1/multisource-probe-v1/operate_probe.py",
+      "sha256": "f89d103e7cecfc9786a98155ea2dca9861ece81c630a208b400b322abdd5b1d9"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 4549,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v1/multisource-probe-v1/protocol-gh200-v1.json",
+      "sha256": "4e165f32bfd87d49c0c36b7e3d59a68a499196f68eb90353bbc24b236ee3339a"
+    },
+    "queue_job.py": {
+      "bytes": 6761,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v1/multisource-probe-v1/queue_job.py",
+      "sha256": "a07b3c4d5f2b908cf4833a2bf3ae2c76112812ce944a0a170cf7a227fef4ee22"
+    },
+    "upload-manifest-v1.json": {
+      "bytes": 2059,
+      "path": "results/four-model-communication-20260926/layer-correspondence-audit-v1/multisource-probe-v1/upload-manifest-v1.json",
+      "sha256": "9a88ee0a77e58dda5581028aef847c679c881b9199254535920b36ba4affcef3"
+    }
+  },
+  "contains_tensors": false,
+  "gpu_started": false,
+  "schema": "multisource-local-readiness/v1",
+  "supersedes": "local-readiness-v1.json",
+  "tests_passed": 13,
+  "unix": 1790916172.5221388
+}

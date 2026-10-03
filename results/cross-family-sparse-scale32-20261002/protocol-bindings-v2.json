@@ -1,0 +1,13 @@
+{
+  "checkpoint_sha256": "b54d4d31709c269c5e4c6b2c03ff05a6acbf4cadf50b3c7bbb84311dcaf65174",
+  "deployment_manifest_sha256": "7f7f6218672a61a8a7a7d113c15409e04f314aaba0e769f9540962fc4d4d271f",
+  "final_sha256": "64738fda41937e4da531f4a1c16e27027fe3ea6fb56f4a289fd35cf0177a8136",
+  "layer_chunk_size": 8,
+  "plan_sha256": "56bd31a984cd204c96181c11d179cdb50a16b80c2c78756f151160b4491c4d3d",
+  "predecessor_exit_sha256": "7b7bb0f9aaccd8192c63e533ea3e39ea1a764c56a004d5db5f8bab60b6f057a4",
+  "predecessor_failure_sha256": "0bcfdc3a898940cf09a373a40e3f87a69910b2e1ebbdd620cdeb632d9933bb07",
+  "repair_plan_sha256": "e94d188d9cc069b76dcab3cc4a4dbb05b9ad1dd75c74769fde5bcfe099671a51",
+  "step": 512,
+  "target_first_gpu_layers": 6,
+  "target_revision": "9216db5781bf21249d130ec9da846c4624c16137"
+}

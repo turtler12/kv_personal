@@ -1,0 +1,438 @@
+{
+  "schema": "cross-family-long-context-training/v2",
+  "development_only": true,
+  "quality_certified": false,
+  "seed": 20261003,
+  "training": {
+    "steps": 512,
+    "epochs": 4,
+    "documents": 128,
+    "questions_per_step": 8,
+    "total_supervised_questions": 4096,
+    "eval_every": 128,
+    "lr": 1e-05,
+    "adamw_eps": 1e-06,
+    "weight_decay": 0.001,
+    "mse_weight": 0.05,
+    "max_grad_norm": 1.0,
+    "target_dtype": "float16",
+    "target_attention": "eager",
+    "source_attention": "sdpa",
+    "alignment": "overlap",
+    "rank": 64,
+    "memory_fraction": 0.75
+  },
+  "models": {
+    "source": {
+      "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+      "identity": "TinyLlama/TinyLlama-1.1B-Chat-v1.0@fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+      "config": {
+        "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/config.json",
+        "sha256": "486bedda3a6988332e60d9638a09ca4b260d34ebcf1b19e22cf3b140b63d8fe9",
+        "bytes": 608
+      },
+      "tokenizer_files": [
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/special_tokens_map.json",
+          "sha256": "82d96d7a9e6ced037f12394b7ea6a5b02e6ca87e0d11edaa8d60d9be857ce7db",
+          "bytes": 551
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/tokenizer.json",
+          "sha256": "bcd04f0eadf90287bd26e1a183ac487d8a141b09b06aecb7725bbdd343640f2e",
+          "bytes": 1842767
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/tokenizer.model",
+          "sha256": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+          "bytes": 499723
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/tokenizer_config.json",
+          "sha256": "7b41ba7d0eb91e77914ca3dafde559ea3e19878769b7e68409e89bed5222e77a",
+          "bytes": 1289
+        }
+      ],
+      "files": [
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/config.json",
+          "sha256": "486bedda3a6988332e60d9638a09ca4b260d34ebcf1b19e22cf3b140b63d8fe9",
+          "bytes": 608
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/eval_results.json",
+          "sha256": "637daaebe7aa8af0e678f9e79ec33fa29f8635090d45ec813f0e7474320d7351",
+          "bytes": 566
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/generation_config.json",
+          "sha256": "18046d04f5bd8b4998095ecabdd17a1bf0053d9acdccead4a05be4a3575f3c5c",
+          "bytes": 124
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/model.safetensors",
+          "sha256": "6e6001da2106d4757498752a021df6c2bdc332c650aae4bae6b0c004dcf14933",
+          "bytes": 2200119864
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/special_tokens_map.json",
+          "sha256": "82d96d7a9e6ced037f12394b7ea6a5b02e6ca87e0d11edaa8d60d9be857ce7db",
+          "bytes": 551
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/tokenizer.json",
+          "sha256": "bcd04f0eadf90287bd26e1a183ac487d8a141b09b06aecb7725bbdd343640f2e",
+          "bytes": 1842767
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/tokenizer.model",
+          "sha256": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+          "bytes": 499723
+        },
+        {
+          "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6/tokenizer_config.json",
+          "sha256": "7b41ba7d0eb91e77914ca3dafde559ea3e19878769b7e68409e89bed5222e77a",
+          "bytes": 1289
+        }
+      ]
+    },
+    "target": {
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554",
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "config": {
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json",
+        "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+        "bytes": 727
+      },
+      "tokenizer_files": [
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/merges.txt",
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+          "bytes": 1671839
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer.json",
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "bytes": 11422654
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer_config.json",
+          "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3",
+          "bytes": 9377
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/vocab.json",
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+          "bytes": 2776833
+        }
+      ],
+      "files": [
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json",
+          "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+          "bytes": 727
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/generation_config.json",
+          "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48",
+          "bytes": 238
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/merges.txt",
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+          "bytes": 1671839
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model-00001-of-00003.safetensors",
+          "sha256": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6",
+          "bytes": 3957900840
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model-00002-of-00003.safetensors",
+          "sha256": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1",
+          "bytes": 3987450520
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model-00003-of-00003.safetensors",
+          "sha256": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d",
+          "bytes": 99630640
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model.safetensors.index.json",
+          "sha256": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c",
+          "bytes": 32819
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer.json",
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "bytes": 11422654
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer_config.json",
+          "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3",
+          "bytes": 9377
+        },
+        {
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/vocab.json",
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+          "bytes": 2776833
+        }
+      ]
+    }
+  },
+  "implementation_files": [
+    {
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-source.py",
+      "sha256": "1349c9239181f8c5f4dd40df1370268f6f1a7659094d8e9b893f2b0ab191ae73",
+      "bytes": 42194
+    },
+    {
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-alignment.py",
+      "sha256": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e",
+      "bytes": 9372
+    },
+    {
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-training.py",
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29",
+      "bytes": 5047
+    },
+    {
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-transport.py",
+      "sha256": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20",
+      "bytes": 9264
+    }
+  ],
+  "frozen_helper": {
+    "path": "results/cross-family-20260925/length-sweep-v1/run.py",
+    "sha256": "21bc76dd7299fb21d759c3f902c0adeb9459ff192bc971adf5b1b261d7c5a89b",
+    "bytes": 31338
+  },
+  "checkpoint": {
+    "path": "results/cross-family-20260925/mps-train-v8-lower-lr/best.pt",
+    "sha256": "9abcc5dec735d82cff0f226833657272daddda35acecb28b24d8164b488455ad",
+    "bytes": 331665436,
+    "step": 512
+  },
+  "lock_path": "results/cache-alignment-optimization-20260928/.mps-benchmark.lock",
+  "lock_device": 16777232,
+  "lock_inode": 175999365,
+  "min_disk_free_bytes": 32212254720,
+  "min_memory_free_percent": 70,
+  "launcher": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/train_runner_v2.py",
+    "bytes": 45388,
+    "sha256": "1a8d5c3885d911c63fff4b3dc16beeed6096dc3b11763d6986adf5eacd9b3179"
+  },
+  "supervisor": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/launch.py",
+    "sha256": "04b4ec92652f70ac95be3a7aabf55f3a2f4dc343886778aa1c8095eb155c19eb",
+    "bytes": 4923
+  },
+  "old_driver": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/memory_probe.py",
+    "sha256": "93ee29255108d652d8a5f9f6d8703c83c14efa1446940cb43130d4c1a3f8b6cd",
+    "bytes": 28982
+  },
+  "curriculum_data": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/curriculum_data.py",
+    "sha256": "21744aa62f1151d09769387cbcd60911cf7e31fa01f05ae804b2d438a40d41f4",
+    "bytes": 18821
+  },
+  "microbatch_training": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/microbatch_training_v2.py",
+    "bytes": 9255,
+    "sha256": "bef84b9b7b50bf229f5f90f758af1a1734685dcd16b623b3a19c73749ef2c0d8"
+  },
+  "scorer": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/score_development.py",
+    "sha256": "445b614041116f1d3bac378f90e2714e8bcbae75630f16bee46df6345ab0a709",
+    "bytes": 8431
+  },
+  "data": {
+    "manifest": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/data-v2/manifest.json",
+      "sha256": "0d42668ce89544a40efdf4d67e6331de88b31336283c9f4eb28f03806b49a09d",
+      "bytes": 17314
+    },
+    "train_cases": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/data-v2/train-cases.json",
+      "sha256": "49cf5ec35f79a02689a7a5fcb1b42ce134489fcf1f2a0dd7b8524eb373395f59",
+      "bytes": 1058452
+    },
+    "dev_cases": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/data-v2/dev-cases.json",
+      "sha256": "ab3d1ac0388cd97835038944ab1d8b6a3d4f3563be6c7873d19227de29c981b2",
+      "bytes": 264210
+    },
+    "expanded_dev": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/expanded-dev-v2.json",
+      "sha256": "ad8d5e5e253fd55fd66cfb1bb0688c8aa15007c8ac0f0e4b72e514badf2ac321",
+      "bytes": 2147055
+    },
+    "expanded_dev_audit": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/expanded-dev-audit-v2.json",
+      "sha256": "b8d1cea7f5c292d5079d7609c7ce9e7a0a15c20b3d2a3b44bf87d39ea52c71fa",
+      "bytes": 18212
+    }
+  },
+  "prerequisites": {
+    "completion_review": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/independent-completion-review-v1.json",
+      "sha256": "f40fc521fd50e05ec3e0a078d8dd23fd387a028f6434f4340c517a5287a32971",
+      "bytes": 2343
+    },
+    "observation": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/mps-v1/child/observation.json",
+      "sha256": "cdd99c81f9eb9d7acdcee4981e6b6cebd9838bacea014c8c2cb8db6b37070cc2",
+      "bytes": 30065
+    },
+    "parent_exit": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/mps-v1/exit.json",
+      "sha256": "207758b92d750cd239fa998ed7572c5f404f8747fadb0a4b74a12295983015c6",
+      "bytes": 41
+    },
+    "child_exit": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/mps-v1/child/exit.json",
+      "sha256": "207758b92d750cd239fa998ed7572c5f404f8747fadb0a4b74a12295983015c6",
+      "bytes": 41
+    },
+    "process_release": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/process-release-v1.json",
+      "sha256": "002e14191c75b8677d83d2e70b06c74cdf3b14d2b4b579ece68bfead53328fca",
+      "bytes": 298
+    }
+  },
+  "stage_timeouts_seconds": {
+    "capture": 3600,
+    "training": 43200
+  },
+  "output_root": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v2",
+  "conflict_process_patterns": [
+    "mesh_campaign.py train",
+    "cross_family_prefill.py",
+    "benchmark_gpu.py --run",
+    "compat-dense-benchmark-v1/run.py",
+    "length-sweep-v1/run.py",
+    "long-context-curriculum-v1/memory_probe.py --run",
+    "microbatch-probe-v1/run.py --run",
+    "training-v1/train_runner.py --run",
+    "training-v1/train_runner.py --child",
+    "training-v1/train_runner_v2.py --run",
+    "training-v1/train_runner_v2.py --child"
+  ],
+  "preparation_files": [
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/PLAN-v2.md",
+      "bytes": 7243,
+      "sha256": "22571543b48b646c9bcd9345c8ca9f797a0fdda7f2e4ad3494f340d0f224ffbf"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/test_train_runner_v2.py",
+      "bytes": 12680,
+      "sha256": "6b347f4a9aa133a66c15554facb86d03744fdc9317f52747f97d9cfb1b9e798c"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/test_microbatch_training_v2.py",
+      "bytes": 12192,
+      "sha256": "c6a61533a8df5187972b22b213d871226f50fd7520f273e7130b460a24ecc5a2"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/test_capture_reuse.py",
+      "bytes": 7705,
+      "sha256": "7272727db56fb86179ab495ab5e81287edb8db44f51bc11970fefe90bf6bb14a"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/test_sustained_execution.py",
+      "bytes": 8036,
+      "sha256": "1a4f91be2ec2b04d632b68bfd48da2cc55b141721da1e5afd861e425a6602983"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/test_launch.py",
+      "bytes": 1435,
+      "sha256": "01bad23e438df20ac6b77059ac5bfae699913d82345847bc3c44067253dda044"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/test_curriculum_data.py",
+      "bytes": 11356,
+      "sha256": "ba2bd4e2e642deb61909e523a3930a6db252d29160c1dbe162c8e55ba3a5b2f3"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/test_score_development.py",
+      "bytes": 4406,
+      "sha256": "a541af5f406ef172b5b066c225c606d2edfd1725a3992cc64ea7b8fabf64e5dc"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/scorer-data-independent-review-v1.json",
+      "bytes": 2157,
+      "sha256": "cff2ed0a216459b4c4b1d3950a90d090204a3d9bd98ef6ae3cc8ede8a8d8d172"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/failure-capture-review-v1.json",
+      "bytes": 4880,
+      "sha256": "dcafddba8001d47ac51db56c598706416a4e8c91413cc040a366b83a0048a2af"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/process-release-v1.json",
+      "bytes": 466,
+      "sha256": "ca19df30c58ec2b0450c4dd0ebe486fffbbe59204082ae491f814b84fccf701c"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/prepare.py",
+      "bytes": 18416,
+      "sha256": "cfaa0f9005b999c163a3e64bfe3b9e04d768161e3c9703b22ac657af87d526b6"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/test_prepare.py",
+      "bytes": 9351,
+      "sha256": "c41866d64493a6a3741dc97bd1a7770f82da1d08e297b8d98641ffafef85ae40"
+    }
+  ],
+  "capture_reuse": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/capture_reuse.py",
+    "bytes": 9934,
+    "sha256": "3cc82a0fe522f0757a0b10d2a0e2d24f9ac5fdc514a9b4410c546f9f4d09bbf9"
+  },
+  "sustained_execution": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/sustained_execution.py",
+    "bytes": 11638,
+    "sha256": "58e4238f9c38e43d3043bd787ad1e1d6499f341bedc4d216ccf4c5a181f53022"
+  },
+  "capture_reuse_inputs": {
+    "root": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/capture",
+    "bindings": {
+      "manifest": {
+        "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/capture/capture-manifest.json",
+        "bytes": 70213,
+        "sha256": "3c8887f55a7a124c295dad8bf35f905546cfeb75f90826966560abb9751bf664"
+      },
+      "done": {
+        "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/capture/DONE.json",
+        "bytes": 133,
+        "sha256": "f36743a3f30bc458f0654e0e231d84aace05cd0e423c96aa46f1cff47770b7d5"
+      },
+      "exit": {
+        "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/capture/exit.json",
+        "bytes": 63,
+        "sha256": "ffb3220e44468a02dc7ecc7c3cfbe95c9e79b7f211286e3d72225911bc2f9a98"
+      },
+      "protocol": {
+        "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/protocol-v1.json",
+        "bytes": 17572,
+        "sha256": "b9791007a573ce23048a1da2a2527b517302befbbf940f23dc2755cdfa0bef09"
+      }
+    }
+  },
+  "execution_repair": {
+    "fresh_v8_reset": true,
+    "fresh_AdamW": true,
+    "reuse_existing128captures": true,
+    "microbatch_tensor_release": true,
+    "mps_synchronize_and_empty_cache": true,
+    "python_gc_at_update_and_evaluation_boundaries": true,
+    "durable_per_micro_memory_and_forward_events": true,
+    "mandatory_execution_guard_after_update": 129,
+    "step129_guard_before_update130": true,
+    "same512schedule_and_scientific_gates": true,
+    "causal_memory_claim": false
+  }
+}

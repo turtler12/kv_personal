@@ -1,0 +1,14 @@
+{
+  "arm": "pure_kl",
+  "checkpoint": {
+    "bytes": 616454265,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1-preflight-retry-v2/attempt-v1/h100/run-v1/recipient/training/pure_kl/step-02048.pt",
+    "sha256": "27f61e76e5a50c343942687b2663e8a312c1938439fd3eb13477da85b537d8ff"
+  },
+  "inherited_updates": 128,
+  "lineage_total_updates": 2176,
+  "optimizer_deallocated": true,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "updates": 2048
+}

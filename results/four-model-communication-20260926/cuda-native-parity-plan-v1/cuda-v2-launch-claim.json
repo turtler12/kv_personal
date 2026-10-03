@@ -1,0 +1,19 @@
+{
+  "supervisor_pid": 240806,
+  "started_unix": 1790635805.582849,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2/cuda-native-parity-plan-v1/runner.py",
+    "--run",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2/cuda-native-parity-plan-v1/protocol.json",
+    "--review",
+    "/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2/cuda-native-parity-plan-v1/launch-review-v2.json",
+    "--model-root",
+    "/home/ubuntu/model-mesh-20260926/models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77",
+    "--output",
+    "/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2/cuda-native-parity-plan-v1/cuda-v2",
+    "--gpu-index",
+    "0"
+  ]
+}

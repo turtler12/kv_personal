@@ -1,0 +1,11 @@
+{
+  "phase": "CPU tokenizer preflight",
+  "gpu_started": false,
+  "model_loaded": false,
+  "reason": "H100 isolated runtime Jinja2 3.0.3 below Transformers required >=3.1.0. GH200 has3.1.6. Match H100 to3.1.6 and freeze versions explicitly; no data changes.",
+  "retired_protocols": [
+    "protocol-gh200-v1.json",
+    "protocol-h100-v1.json"
+  ],
+  "evaluation_cohort_measured": false
+}

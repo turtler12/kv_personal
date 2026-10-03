@@ -1,0 +1,9 @@
+{
+  "unix": 1790881968.4596019,
+  "collection_session": 50809,
+  "collection_error": "Read from remote host 192.222.58.253: Connection reset by peer; Broken pipe",
+  "physical_verification_session": 31208,
+  "physical_verification_ssh_exit": 255,
+  "remote_experiment_exit": 0,
+  "training_not_rerun": true
+}

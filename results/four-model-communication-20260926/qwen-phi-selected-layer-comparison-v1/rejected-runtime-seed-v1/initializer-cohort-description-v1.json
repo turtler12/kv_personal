@@ -1,0 +1,53 @@
+{
+  "cases": {
+    "bytes": 19387162,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-phi-selected-layer-comparison-v1/cases-v1.json",
+    "payload_sha256": "420a932733fda3521a9a6e130fdd6c0341a1a5723aa8440fed1dd47f7114caea",
+    "sha256": "f9989790aaa77565374cd580b19722f3092c881344590d36b28c0699d59f22e5"
+  },
+  "cases_count": 16,
+  "historical_initializer_replay": false,
+  "initialization_ids": [
+    "wikitext-train-eae7aa8c5a8f3d856608f63a",
+    "wikitext-train-c647e4189fc70781501e7ee3",
+    "wikitext-train-8a4c67faae918683279cd1f2",
+    "wikitext-train-c589a4fc59466c7ca64b7a99",
+    "wikitext-train-6508003a990812b5cbd73986",
+    "wikitext-train-a322d687b6e088e97424808d",
+    "wikitext-train-3c380ff6268c70e3799f30f6",
+    "wikitext-train-8959d304b2733566b33e1781",
+    "wikitext-train-58dad0e569ebc9578396473a",
+    "wikitext-train-192e13230b21c3d57af03b30",
+    "wikitext-train-87ded225b9544c7e9971c31b",
+    "wikitext-train-d4aabeb75d0c5843b2cfb7c4",
+    "wikitext-train-d6accae4b757d1f2ff322ed3",
+    "wikitext-train-977766da7e65de07f7d24fd1",
+    "wikitext-train-c5987fab2ffde9b540b8ec5f",
+    "wikitext-train-0bdce1ab82a8af074c298bec"
+  ],
+  "initialization_ids_sha256": "71567b0680ab46ade2e2f4df11415d8bbe4ecc69a8b57eda01ac6a7b57657c08",
+  "initialization_seed": 2026100112,
+  "outcome_blind": true,
+  "phi_prefix_tokens": {
+    "maximum": 638,
+    "minimum": 251,
+    "total": 6491
+  },
+  "prefix_bucket_counts": {
+    "approximately-256": 10,
+    "approximately-512": 6
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-phi-selected-layer-initializer-cohort-description/v1",
+  "selection": "first_16_cases_in_frozen_training_schedule",
+  "source_model": "qwen3",
+  "source_prefix_tokens": {
+    "maximum": 599,
+    "minimum": 220,
+    "total": 5910
+  },
+  "winner_selected": false
+}

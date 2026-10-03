@@ -1,0 +1,11 @@
+{
+  "pid": 260068,
+  "monitor_pid": 260067,
+  "started_unix": 1790742873.5967407,
+  "finished_unix": 1790745684.537341,
+  "returncode": 0,
+  "error": null,
+  "driver_running": false,
+  "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52",
+  "quality_certified": false
+}

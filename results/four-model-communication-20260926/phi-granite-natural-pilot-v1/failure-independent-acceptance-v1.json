@@ -1,0 +1,163 @@
+{
+  "bindings": {
+    "completion_observations": {
+      "bytes": 1206,
+      "path": "completion-observations-v1.json",
+      "sha256": "4e179fc883f48574fb2692ef9b530b3a54fd345e808fdda7d3f77faa946349d1"
+    },
+    "driver_log": {
+      "bytes": 1820,
+      "path": "retrieved-v1/h100/run-v1.log",
+      "sha256": "2e732653a654e652038e58ba9a9ec7dc8a2835cf8d159669d35b20dddee91f1e"
+    },
+    "failed": {
+      "bytes": 1003,
+      "path": "retrieved-v1/h100/run-v1/FAILED.json",
+      "sha256": "f51085a69a36fc692755edd286e5373137c0ddbc33c6ce6303d76942c2f82a05"
+    },
+    "initialization_cleanup": {
+      "bytes": 73,
+      "path": "retrieved-v1/h100/run-v1/initialization_scratch/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "initialization_parameter_before": {
+      "bytes": 113135,
+      "path": "retrieved-v1/h100/run-v1/initialization_scratch/parameter-before.json",
+      "sha256": "32a5b1429c2cb7a5e8dc7ea9ab798d2e68b43f4df9cf353b15ef794bfdc4fbe2"
+    },
+    "launch": {
+      "bytes": 559,
+      "path": "retrieved-v1/h100/run-v1.launch.json",
+      "sha256": "6701f04c3b5c8f3d19991fe0d08ba0bc22f90d5ef233b3e7b3f7838d678f40f8"
+    },
+    "metadata_archive": {
+      "bytes": 1566720,
+      "path": "retrieved-v1/h100/metadata.tar",
+      "sha256": "450e53103593305cf03b1caec1e1c60e5c7794d4fdbb0fd3496edb0ed5d63194"
+    },
+    "monitor_log": {
+      "bytes": 768,
+      "path": "retrieved-v1/h100/run-v1.monitor.log",
+      "sha256": "331ed327674b798793b35da5803cce3cec2a9776c8e0fa127ef3ef1605ec9b4a"
+    },
+    "outer_exit": {
+      "bytes": 748,
+      "path": "retrieved-v1/h100/run-v1.exit.json",
+      "sha256": "93d222a71250d7d4be718631f142743d5d27b61c5d8c72e845071406d1a802a6"
+    },
+    "protocol": {
+      "bytes": 6883,
+      "path": "protocol-h100-v1.json",
+      "sha256": "36abe7bac70d883a6a8ff2e10b2857e5c7033cdd31e772c37a03a97f31dade42"
+    },
+    "resource_journal": {
+      "bytes": 88927,
+      "path": "retrieved-v1/h100/run-v1/resource-observations.jsonl",
+      "sha256": "8f2f1c8c81260f1b2ff44725e6565bf8b1976d61f3d1df3f132a059f1abb9c09"
+    },
+    "run": {
+      "bytes": 595,
+      "path": "retrieved-v1/h100/run-v1/RUN.json",
+      "sha256": "d0a9774a9077983b63ae04e80d52d7efb49d54a3fdc9da9634a6105422865904"
+    },
+    "source_captures_manifest": {
+      "bytes": 1194991,
+      "path": "retrieved-v1/h100/run-v1/source/captures.json",
+      "sha256": "75f9625d4c7dc5b19ee1f7442bc5c4fe54095d6b465848e91e1c7dc1402773bf"
+    },
+    "source_cleanup": {
+      "bytes": 73,
+      "path": "retrieved-v1/h100/run-v1/source/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "source_parameter_after": {
+      "bytes": 60675,
+      "path": "retrieved-v1/h100/run-v1/source/parameter-after.json",
+      "sha256": "53d3e2bc0645ef2e54a8b32a29ed575e9ed7b6d12f75cde0892114a247816fec"
+    },
+    "source_parameter_before": {
+      "bytes": 60675,
+      "path": "retrieved-v1/h100/run-v1/source/parameter-before.json",
+      "sha256": "53d3e2bc0645ef2e54a8b32a29ed575e9ed7b6d12f75cde0892114a247816fec"
+    },
+    "stage_error": {
+      "bytes": 781,
+      "path": "retrieved-v1/h100/run-v1/initialization_scratch/stage-error.json",
+      "sha256": "adbd69906ddd9bddbb4b63ec1795e9f2aa8fb369180170b00cdd0aa596ea4cba"
+    }
+  },
+  "checks": {
+    "archive_integrity": "PASS: metadata.tar contains exactly 17 safe regular members and every extracted local file is byte-identical to its archive member.",
+    "cleanup": "PASS: source and initialization_scratch cleanup records are exactly allocated=0, reserved=0, strict_zero=true.",
+    "failure_preservation": "PASS: stage-error, top-level FAILED, nonzero outer exit and logs consistently bind the same pre-scratch FreshAdapterInitError.",
+    "no_validation_exposure": "PASS: no recipient directory, training journal, checkpoint, validation measurement, result, WORK-COMPLETE or DONE exists; only source captures and TRAIN-only initialization-teacher execution occurred.",
+    "process_and_lock_release": "PASS: root completion observations record both owned PIDs absent, protected PID 68068 preserved, and the original lock device/inode available without unlink.",
+    "source_frozen": "PASS: source parameter-before and parameter-after artifacts are identical and finite; all source capture metadata replayed against frozen cases.",
+    "stage_order": "PASS: the resource journal contains exactly 160 ordered source_capture rows followed by 16 ordered initialization_teacher rows, with no scratch, training, parent or endpoint progress."
+  },
+  "completed_stage_evidence": {
+    "initialization_teacher_collection": {
+      "granite_parameter_before_finite": true,
+      "granite_parameter_before_manifest_sha256": "4174c728a7d03a984b68e1b37131001ba772d977349a69059954116984267b3e",
+      "granite_parameter_before_tensor_count": 363,
+      "ordered_progress_complete": true,
+      "progress_rows": 16,
+      "scope": "All 16 TRAIN-only teacher-collection progress events completed before the initializer rejected its returned ridge report. No initialization evidence/report was durably published, so teacher tensors or initializer validity are not independently accepted.",
+      "strict_zero_cleanup": true
+    },
+    "source_capture": {
+      "captures": 160,
+      "declared_serialized_bytes": 56233508384,
+      "metadata_replay": "PASS: all 160 case identities, article hashes, [32,S,6144] shapes, exact Phi prefix IDs, source-only single-forward traces, artifact identity, process identity and immutable remote file bindings pass the frozen comparator capture validator.",
+      "parameter_before_equals_after": true,
+      "source_manifest_sha256": "3edd13708ee84df04d58f4b6da88a75da0afc9d73298379107ff6cdf44e4416d",
+      "strict_zero_cleanup": true,
+      "unique_file_sha256s": 160
+    }
+  },
+  "execution_validated": false,
+  "failure": {
+    "driver_pid": 309222,
+    "driver_returncode": 1,
+    "location": "fresh_adapter_init.py:264 during initialize_and_scratch before scratch execution",
+    "message": "ridge initialization report changed",
+    "monitor_pid": 309221,
+    "type": "FreshAdapterInitError"
+  },
+  "limitations": [
+    "The local audit validates source capture metadata and remote file bindings, not the 56.2 GB of source tensor bytes themselves; repaired reuse must perform full remote file hash/size verification before loading.",
+    "The evidence identifies the rejecting contract and exact boundary but does not reveal the unpersisted ridge report value that caused rejection."
+  ],
+  "must_not_reuse_or_claim": [
+    "Do not reuse or claim a valid initializer, scratch update, optimizer state, training checkpoint, endpoint, validation measurement or scientific score; none completed.",
+    "Do not treat the 16 initialization progress rows as accepted teacher tensors or a valid ridge report because those tensors/report were not durably published and the initializer rejected the actual report.",
+    "Do not rerun the frozen failed protocol in place or overwrite attempt-v1. The repair must fix and regression-test the real PositionAwareAdapter.initialize report contract, then use new bound code/protocol/output bytes.",
+    "Do not classify this as a quality failure. It is an execution failure before scratch, training and DEV evaluation."
+  ],
+  "not_reached": {
+    "adam_state_allocation": true,
+    "dev_endpoint_measurement": true,
+    "dev_parent_measurement": true,
+    "production_initializer_rebuild": true,
+    "recipient_stage": true,
+    "result_work_complete_done": true,
+    "scratch_update": true,
+    "step_0_checkpoint": true,
+    "step_128_checkpoint": true,
+    "training_updates": true
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "36abe7bac70d883a6a8ff2e10b2857e5c7033cdd31e772c37a03a97f31dade42",
+  "quality_certified": false,
+  "reviewed_at_utc": "2026-10-01T01:38:29.476144+00:00",
+  "reviewer": "/root/local_probe_review",
+  "runtime_success": false,
+  "safe_reuse": [
+    "The frozen case payload, render/token bindings, training schedule and prospective decision gates remain outcome-blind because no DEV target measurement or training outcome was produced.",
+    "The 160 completed source captures may be reused only by an additive repaired protocol that binds this failed attempt and captures.json, verifies every remote capture file size/SHA-256 and case/geometry/token/trace record before loading, rechecks source parameter immutability, uses a new exclusive output directory, and preserves this failure.",
+    "The source capture stage need not be repeated if the existing remote artifacts satisfy those exact checks; this avoids duplicate source inference without changing scientific inputs."
+  ],
+  "schema": "phi-granite-natural-pilot-independent-failure-acceptance/v1",
+  "scientific_quality_result": false,
+  "verdict": "PASS_FAILURE_EVIDENCE_EXECUTION_INVALID"
+}

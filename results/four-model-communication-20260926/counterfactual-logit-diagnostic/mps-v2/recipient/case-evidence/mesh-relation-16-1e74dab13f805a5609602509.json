@@ -1,0 +1,1103 @@
+{
+  "content_artifacts": {
+    "original:mapped": {
+      "schema": "counterfactual-content-artifact/v2",
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/recipient/temporary-case-spool/mesh-relation-16-1e74dab13f805a5609602509/original-mapped.pt",
+      "file_sha256": "8efa03924e481fbea61c7a8de39fc899cf217ec46f26d8906e26c876dadfc1db",
+      "content_sha256": "8c55383b1b9c5591aad2722f16e99d843434b3d0d9ebafa51e5dd866a158961c",
+      "shape": [
+        32,
+        650,
+        6144
+      ],
+      "dtype": "torch.float32",
+      "bytes": 511180800,
+      "serialized_bytes": 511182652,
+      "metadata": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "variant": "original",
+        "arm": "mapped",
+        "domain": "mapped",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry_sha256": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+        "derivation": {
+          "method": "adapter-map-content",
+          "kind": "mapped",
+          "source_file_sha256": "d08e160f182c691949b2695390a05e71f2072ea9e1988975c169941941a14ee9",
+          "source_content_sha256": "f87094d14122f72d2b3c2828169f052e6cf22d4d563f1aa59e66162d97bee40a",
+          "source_geometry_sha256": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66",
+          "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+          "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded"
+        },
+        "source_file_sha256": "d08e160f182c691949b2695390a05e71f2072ea9e1988975c169941941a14ee9",
+        "source_content_sha256": "f87094d14122f72d2b3c2828169f052e6cf22d4d563f1aa59e66162d97bee40a",
+        "source_geometry_sha256": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66",
+        "target_geometry_sha256": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+        "intervention": null,
+        "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+        "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+        "quality_certified": false
+      },
+      "provenance": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "variant": "original",
+        "domain": "mapped",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry_sha256": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+        "derivation": {
+          "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+          "kind": "mapped",
+          "method": "adapter-map-content",
+          "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+          "source_content_sha256": "f87094d14122f72d2b3c2828169f052e6cf22d4d563f1aa59e66162d97bee40a",
+          "source_file_sha256": "d08e160f182c691949b2695390a05e71f2072ea9e1988975c169941941a14ee9",
+          "source_geometry_sha256": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66"
+        }
+      },
+      "committed_bytes": 511185363
+    },
+    "original:source_zero": {
+      "schema": "counterfactual-content-artifact/v2",
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/recipient/temporary-case-spool/mesh-relation-16-1e74dab13f805a5609602509/original-source_zero.pt",
+      "file_sha256": "a0796150e4b2df45b6d9bdb81203c16b74108bfc020135faa47514d97449815b",
+      "content_sha256": "04383801049448bad25ed2b5887efe884e505ef8a1c1390e2d39eb018fab9de9",
+      "shape": [
+        32,
+        650,
+        6144
+      ],
+      "dtype": "torch.float32",
+      "bytes": 511180800,
+      "serialized_bytes": 511182687,
+      "metadata": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "variant": "original",
+        "arm": "source_zero",
+        "domain": "zero",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry_sha256": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+        "derivation": {
+          "method": "zero-source-adapter-map-content",
+          "kind": "source_zero",
+          "source_file_sha256": "d08e160f182c691949b2695390a05e71f2072ea9e1988975c169941941a14ee9",
+          "source_content_sha256": "f87094d14122f72d2b3c2828169f052e6cf22d4d563f1aa59e66162d97bee40a",
+          "source_geometry_sha256": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66",
+          "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+          "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded"
+        },
+        "source_file_sha256": "d08e160f182c691949b2695390a05e71f2072ea9e1988975c169941941a14ee9",
+        "source_content_sha256": "f87094d14122f72d2b3c2828169f052e6cf22d4d563f1aa59e66162d97bee40a",
+        "source_geometry_sha256": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66",
+        "target_geometry_sha256": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+        "intervention": {
+          "applied": true,
+          "accumulation_dtype": "float32",
+          "post_zero_frobenius_norm": 0.0,
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0,
+          "nonzero_count": 0
+        },
+        "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+        "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+        "quality_certified": false
+      },
+      "provenance": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "variant": "original",
+        "domain": "zero",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry_sha256": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+        "derivation": {
+          "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+          "kind": "source_zero",
+          "method": "zero-source-adapter-map-content",
+          "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+          "source_content_sha256": "f87094d14122f72d2b3c2828169f052e6cf22d4d563f1aa59e66162d97bee40a",
+          "source_file_sha256": "d08e160f182c691949b2695390a05e71f2072ea9e1988975c169941941a14ee9",
+          "source_geometry_sha256": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66"
+        }
+      },
+      "committed_bytes": 1022370929
+    },
+    "counterfactual:mapped": {
+      "schema": "counterfactual-content-artifact/v2",
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/recipient/temporary-case-spool/mesh-relation-16-1e74dab13f805a5609602509/counterfactual-mapped.pt",
+      "file_sha256": "80277370ef2c2f6fd101263a6a189cf8798f98a2b522470611cde53b54589166",
+      "content_sha256": "380060ec5756946d2bc769e20b7e4bdc66ce11403b16706cbaeeb0a461d6681a",
+      "shape": [
+        32,
+        650,
+        6144
+      ],
+      "dtype": "torch.float32",
+      "bytes": 511180800,
+      "serialized_bytes": 511182694,
+      "metadata": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "variant": "counterfactual",
+        "arm": "mapped",
+        "domain": "mapped",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry_sha256": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf",
+        "derivation": {
+          "method": "adapter-map-content",
+          "kind": "mapped",
+          "source_file_sha256": "14b407771c3cc891675c598e8623d0347aa4c579f9f59556cc8ed14c17c30f4a",
+          "source_content_sha256": "bedec7bf2676790d2f22d6e48825f557f72a2349615b7976bc8779331e262b0f",
+          "source_geometry_sha256": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5",
+          "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+          "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded"
+        },
+        "source_file_sha256": "14b407771c3cc891675c598e8623d0347aa4c579f9f59556cc8ed14c17c30f4a",
+        "source_content_sha256": "bedec7bf2676790d2f22d6e48825f557f72a2349615b7976bc8779331e262b0f",
+        "source_geometry_sha256": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5",
+        "target_geometry_sha256": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf",
+        "intervention": null,
+        "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+        "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+        "quality_certified": false
+      },
+      "provenance": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "variant": "counterfactual",
+        "domain": "mapped",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry_sha256": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf",
+        "derivation": {
+          "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+          "kind": "mapped",
+          "method": "adapter-map-content",
+          "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+          "source_content_sha256": "bedec7bf2676790d2f22d6e48825f557f72a2349615b7976bc8779331e262b0f",
+          "source_file_sha256": "14b407771c3cc891675c598e8623d0347aa4c579f9f59556cc8ed14c17c30f4a",
+          "source_geometry_sha256": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5"
+        }
+      },
+      "committed_bytes": 1533556353
+    },
+    "counterfactual:source_zero": {
+      "schema": "counterfactual-content-artifact/v2",
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/recipient/temporary-case-spool/mesh-relation-16-1e74dab13f805a5609602509/counterfactual-source_zero.pt",
+      "file_sha256": "1249f58820df0d440a133aba999efd4e084e3de6208d6bd398cb18cf80d83309",
+      "content_sha256": "b9a8e24fa989f5c45466cb74a38a099c7c86de35f3066c06694c792442611412",
+      "shape": [
+        32,
+        650,
+        6144
+      ],
+      "dtype": "torch.float32",
+      "bytes": 511180800,
+      "serialized_bytes": 511182729,
+      "metadata": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "variant": "counterfactual",
+        "arm": "source_zero",
+        "domain": "zero",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry_sha256": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf",
+        "derivation": {
+          "method": "zero-source-adapter-map-content",
+          "kind": "source_zero",
+          "source_file_sha256": "14b407771c3cc891675c598e8623d0347aa4c579f9f59556cc8ed14c17c30f4a",
+          "source_content_sha256": "bedec7bf2676790d2f22d6e48825f557f72a2349615b7976bc8779331e262b0f",
+          "source_geometry_sha256": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5",
+          "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+          "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded"
+        },
+        "source_file_sha256": "14b407771c3cc891675c598e8623d0347aa4c579f9f59556cc8ed14c17c30f4a",
+        "source_content_sha256": "bedec7bf2676790d2f22d6e48825f557f72a2349615b7976bc8779331e262b0f",
+        "source_geometry_sha256": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5",
+        "target_geometry_sha256": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf",
+        "intervention": {
+          "applied": true,
+          "accumulation_dtype": "float32",
+          "post_zero_frobenius_norm": 0.0,
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0,
+          "nonzero_count": 0
+        },
+        "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+        "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+        "quality_certified": false
+      },
+      "provenance": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "variant": "counterfactual",
+        "domain": "zero",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry_sha256": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf",
+        "derivation": {
+          "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+          "kind": "source_zero",
+          "method": "zero-source-adapter-map-content",
+          "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+          "source_content_sha256": "bedec7bf2676790d2f22d6e48825f557f72a2349615b7976bc8779331e262b0f",
+          "source_file_sha256": "14b407771c3cc891675c598e8623d0347aa4c579f9f59556cc8ed14c17c30f4a",
+          "source_geometry_sha256": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5"
+        }
+      },
+      "committed_bytes": 2044741979
+    }
+  },
+  "norms": {
+    "source": {
+      "model": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "layer_count": 36,
+      "accumulation_dtype": "float32",
+      "ordered_layers": [
+        {
+          "layer": 0,
+          "diff_norm": 2003.4451904296875,
+          "a_norm": 11922.69921875,
+          "b_norm": 11922.6953125,
+          "r": 0.1680362375891178
+        },
+        {
+          "layer": 1,
+          "diff_norm": 492.03704833984375,
+          "a_norm": 2860.654541015625,
+          "b_norm": 2861.040283203125,
+          "r": 0.1719899657203501
+        },
+        {
+          "layer": 2,
+          "diff_norm": 456.1743469238281,
+          "a_norm": 1580.4305419921875,
+          "b_norm": 1580.304931640625,
+          "r": 0.28865075912190846
+        },
+        {
+          "layer": 3,
+          "diff_norm": 512.1111450195312,
+          "a_norm": 1551.227294921875,
+          "b_norm": 1551.0682373046875,
+          "r": 0.3301498130656699
+        },
+        {
+          "layer": 4,
+          "diff_norm": 511.13922119140625,
+          "a_norm": 2974.480224609375,
+          "b_norm": 2976.4560546875,
+          "r": 0.17178447128383612
+        },
+        {
+          "layer": 5,
+          "diff_norm": 886.2445678710938,
+          "a_norm": 4386.18017578125,
+          "b_norm": 4394.83740234375,
+          "r": 0.2018546392798208
+        },
+        {
+          "layer": 6,
+          "diff_norm": 422.5244140625,
+          "a_norm": 2308.4384765625,
+          "b_norm": 2310.10595703125,
+          "r": 0.18296864743324692
+        },
+        {
+          "layer": 7,
+          "diff_norm": 517.6928100585938,
+          "a_norm": 1498.7347412109375,
+          "b_norm": 1498.49560546875,
+          "r": 0.3454474632769487
+        },
+        {
+          "layer": 8,
+          "diff_norm": 453.72314453125,
+          "a_norm": 2814.524658203125,
+          "b_norm": 2814.8779296875,
+          "r": 0.16119761820099746
+        },
+        {
+          "layer": 9,
+          "diff_norm": 559.5992431640625,
+          "a_norm": 1461.872802734375,
+          "b_norm": 1461.13427734375,
+          "r": 0.382892841401606
+        },
+        {
+          "layer": 10,
+          "diff_norm": 420.08197021484375,
+          "a_norm": 2550.98681640625,
+          "b_norm": 2550.138671875,
+          "r": 0.1647016805134054
+        },
+        {
+          "layer": 11,
+          "diff_norm": 516.6173706054688,
+          "a_norm": 2303.304443359375,
+          "b_norm": 2298.32763671875,
+          "r": 0.22453658250604763
+        },
+        {
+          "layer": 12,
+          "diff_norm": 539.0,
+          "a_norm": 1878.383056640625,
+          "b_norm": 1877.5316162109375,
+          "r": 0.28701397499575293
+        },
+        {
+          "layer": 13,
+          "diff_norm": 604.0714721679688,
+          "a_norm": 1497.386474609375,
+          "b_norm": 1497.984619140625,
+          "r": 0.40333665062629187
+        },
+        {
+          "layer": 14,
+          "diff_norm": 527.951416015625,
+          "a_norm": 2111.096435546875,
+          "b_norm": 2115.14453125,
+          "r": 0.24984444576796883
+        },
+        {
+          "layer": 15,
+          "diff_norm": 602.3588256835938,
+          "a_norm": 1581.51220703125,
+          "b_norm": 1582.560302734375,
+          "r": 0.38074906553150567
+        },
+        {
+          "layer": 16,
+          "diff_norm": 599.1940307617188,
+          "a_norm": 1654.59765625,
+          "b_norm": 1656.8505859375,
+          "r": 0.3618924331221912
+        },
+        {
+          "layer": 17,
+          "diff_norm": 641.7098388671875,
+          "a_norm": 1600.3165283203125,
+          "b_norm": 1601.7325439453125,
+          "r": 0.400811995309705
+        },
+        {
+          "layer": 18,
+          "diff_norm": 666.7872314453125,
+          "a_norm": 1691.0098876953125,
+          "b_norm": 1693.818115234375,
+          "r": 0.39398588694502923
+        },
+        {
+          "layer": 19,
+          "diff_norm": 680.094970703125,
+          "a_norm": 1697.79931640625,
+          "b_norm": 1700.064208984375,
+          "r": 0.40030740824114763
+        },
+        {
+          "layer": 20,
+          "diff_norm": 716.384765625,
+          "a_norm": 1657.938720703125,
+          "b_norm": 1658.986328125,
+          "r": 0.4319571621783253
+        },
+        {
+          "layer": 21,
+          "diff_norm": 709.8875732421875,
+          "a_norm": 1748.6785888671875,
+          "b_norm": 1749.5440673828125,
+          "r": 0.40585614067411463
+        },
+        {
+          "layer": 22,
+          "diff_norm": 708.328125,
+          "a_norm": 1842.4222412109375,
+          "b_norm": 1845.2781982421875,
+          "r": 0.38415708468177145
+        },
+        {
+          "layer": 23,
+          "diff_norm": 730.5347900390625,
+          "a_norm": 2011.6236572265625,
+          "b_norm": 2012.7247314453125,
+          "r": 0.3630574291706168
+        },
+        {
+          "layer": 24,
+          "diff_norm": 804.4364013671875,
+          "a_norm": 1781.549560546875,
+          "b_norm": 1781.138427734375,
+          "r": 0.4515895885428195
+        },
+        {
+          "layer": 25,
+          "diff_norm": 670.7996215820312,
+          "a_norm": 1821.179931640625,
+          "b_norm": 1821.465087890625,
+          "r": 0.3683035914755989
+        },
+        {
+          "layer": 26,
+          "diff_norm": 748.2599487304688,
+          "a_norm": 1702.26220703125,
+          "b_norm": 1700.758056640625,
+          "r": 0.4397622645497225
+        },
+        {
+          "layer": 27,
+          "diff_norm": 716.1063842773438,
+          "a_norm": 1690.1728515625,
+          "b_norm": 1689.13671875,
+          "r": 0.4238181613003997
+        },
+        {
+          "layer": 28,
+          "diff_norm": 777.27294921875,
+          "a_norm": 1868.0526123046875,
+          "b_norm": 1869.1639404296875,
+          "r": 0.4159635591092787
+        },
+        {
+          "layer": 29,
+          "diff_norm": 1327.96484375,
+          "a_norm": 2291.135986328125,
+          "b_norm": 2294.864501953125,
+          "r": 0.579138553143808
+        },
+        {
+          "layer": 30,
+          "diff_norm": 1169.8985595703125,
+          "a_norm": 2345.611328125,
+          "b_norm": 2349.36474609375,
+          "r": 0.49836188345857974
+        },
+        {
+          "layer": 31,
+          "diff_norm": 1434.9642333984375,
+          "a_norm": 2469.740478515625,
+          "b_norm": 2473.975341796875,
+          "r": 0.5805205175841727
+        },
+        {
+          "layer": 32,
+          "diff_norm": 1723.1591796875,
+          "a_norm": 2916.107177734375,
+          "b_norm": 2922.753173828125,
+          "r": 0.5902381889391742
+        },
+        {
+          "layer": 33,
+          "diff_norm": 2884.4599609375,
+          "a_norm": 4299.5888671875,
+          "b_norm": 4314.1025390625,
+          "r": 0.6697384024797005
+        },
+        {
+          "layer": 34,
+          "diff_norm": 2219.569580078125,
+          "a_norm": 3880.711181640625,
+          "b_norm": 3881.761962890625,
+          "r": 0.5718717575575348
+        },
+        {
+          "layer": 35,
+          "diff_norm": 1642.890869140625,
+          "a_norm": 3966.69189453125,
+          "b_norm": 3960.498779296875,
+          "r": 0.41449510595593014
+        }
+      ],
+      "aggregate": {
+        "diff_norm": 6252.163245339373,
+        "a_norm": 18443.367548262508,
+        "b_norm": 18451.821637919435,
+        "r": 0.3389148224062201
+      },
+      "provenance": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "domain": "source",
+        "model": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+        "geometry": {
+          "original": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66",
+          "counterfactual": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5"
+        },
+        "inputs": {
+          "original": {
+            "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/source/sources/mesh-relation-16-1e74dab13f805a5609602509/original.pt",
+            "file_sha256": "d08e160f182c691949b2695390a05e71f2072ea9e1988975c169941941a14ee9",
+            "content_sha256": "f87094d14122f72d2b3c2828169f052e6cf22d4d563f1aa59e66162d97bee40a",
+            "geometry_sha256": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66",
+            "derivation": {
+              "kind": "source_prefill",
+              "method": "source-prefill-content",
+              "model_artifacts_sha256": "52d0a66a307d90bb89140cf33f967debafade77164c925e0b3bf69ddc8f9d553",
+              "prefix_ids_sha256": "7f7fd06d833a5daf83fc1b8a270f76374c2e45498ec51641cb489d168c7a1eb7"
+            }
+          },
+          "counterfactual": {
+            "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/source/sources/mesh-relation-16-1e74dab13f805a5609602509/counterfactual.pt",
+            "file_sha256": "14b407771c3cc891675c598e8623d0347aa4c579f9f59556cc8ed14c17c30f4a",
+            "content_sha256": "bedec7bf2676790d2f22d6e48825f557f72a2349615b7976bc8779331e262b0f",
+            "geometry_sha256": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5",
+            "derivation": {
+              "kind": "source_prefill",
+              "method": "source-prefill-content",
+              "model_artifacts_sha256": "52d0a66a307d90bb89140cf33f967debafade77164c925e0b3bf69ddc8f9d553",
+              "prefix_ids_sha256": "4890517b29501b4800c6ae308212e027b6a667c220ad12a1466f78028b673be4"
+            }
+          }
+        }
+      }
+    },
+    "mapped": {
+      "model": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "layer_count": 32,
+      "accumulation_dtype": "float32",
+      "ordered_layers": [
+        {
+          "layer": 0,
+          "diff_norm": 246.59559631347656,
+          "a_norm": 925.849853515625,
+          "b_norm": 925.8492431640625,
+          "r": 0.2663452142474457
+        },
+        {
+          "layer": 1,
+          "diff_norm": 343.389892578125,
+          "a_norm": 1573.1944580078125,
+          "b_norm": 1573.37451171875,
+          "r": 0.218263064234035
+        },
+        {
+          "layer": 2,
+          "diff_norm": 407.7376708984375,
+          "a_norm": 1621.8555908203125,
+          "b_norm": 1622.765625,
+          "r": 0.25133144596994345
+        },
+        {
+          "layer": 3,
+          "diff_norm": 393.8328857421875,
+          "a_norm": 2139.442138671875,
+          "b_norm": 2139.93701171875,
+          "r": 0.18406075830239912
+        },
+        {
+          "layer": 4,
+          "diff_norm": 449.3591003417969,
+          "a_norm": 2189.191162109375,
+          "b_norm": 2187.2783203125,
+          "r": 0.20535232892478805
+        },
+        {
+          "layer": 5,
+          "diff_norm": 523.661865234375,
+          "a_norm": 2176.868896484375,
+          "b_norm": 2183.126953125,
+          "r": 0.24021209345017677
+        },
+        {
+          "layer": 6,
+          "diff_norm": 532.3192138671875,
+          "a_norm": 1992.7479248046875,
+          "b_norm": 1998.2352294921875,
+          "r": 0.2667609424981252
+        },
+        {
+          "layer": 7,
+          "diff_norm": 570.714599609375,
+          "a_norm": 2066.5634765625,
+          "b_norm": 2065.413330078125,
+          "r": 0.27624288630670063
+        },
+        {
+          "layer": 8,
+          "diff_norm": 557.9042358398438,
+          "a_norm": 2183.08203125,
+          "b_norm": 2186.125244140625,
+          "r": 0.25538007271122876
+        },
+        {
+          "layer": 9,
+          "diff_norm": 584.6843872070312,
+          "a_norm": 2183.5244140625,
+          "b_norm": 2177.038818359375,
+          "r": 0.26816920477600553
+        },
+        {
+          "layer": 10,
+          "diff_norm": 621.3446655273438,
+          "a_norm": 2168.77783203125,
+          "b_norm": 2168.031982421875,
+          "r": 0.2865445763642258
+        },
+        {
+          "layer": 11,
+          "diff_norm": 674.1239013671875,
+          "a_norm": 2166.235107421875,
+          "b_norm": 2158.385986328125,
+          "r": 0.3117609088765905
+        },
+        {
+          "layer": 12,
+          "diff_norm": 667.054443359375,
+          "a_norm": 2230.58203125,
+          "b_norm": 2226.3623046875,
+          "r": 0.2993326337871181
+        },
+        {
+          "layer": 13,
+          "diff_norm": 692.3711547851562,
+          "a_norm": 2180.093994140625,
+          "b_norm": 2178.301513671875,
+          "r": 0.31771836839684187
+        },
+        {
+          "layer": 14,
+          "diff_norm": 725.6055908203125,
+          "a_norm": 2280.824462890625,
+          "b_norm": 2282.620361328125,
+          "r": 0.3180078290722116
+        },
+        {
+          "layer": 15,
+          "diff_norm": 676.8215942382812,
+          "a_norm": 2143.9990234375,
+          "b_norm": 2147.326416015625,
+          "r": 0.3154370852491363
+        },
+        {
+          "layer": 16,
+          "diff_norm": 777.0878295898438,
+          "a_norm": 2404.422119140625,
+          "b_norm": 2401.0390625,
+          "r": 0.32341862735619453
+        },
+        {
+          "layer": 17,
+          "diff_norm": 773.598388671875,
+          "a_norm": 2227.716796875,
+          "b_norm": 2239.34619140625,
+          "r": 0.34635660643304483
+        },
+        {
+          "layer": 18,
+          "diff_norm": 725.1122436523438,
+          "a_norm": 2139.253662109375,
+          "b_norm": 2149.382080078125,
+          "r": 0.338155202373278
+        },
+        {
+          "layer": 19,
+          "diff_norm": 948.5599365234375,
+          "a_norm": 2449.804931640625,
+          "b_norm": 2447.050537109375,
+          "r": 0.3874159417515226
+        },
+        {
+          "layer": 20,
+          "diff_norm": 905.165771484375,
+          "a_norm": 2477.20556640625,
+          "b_norm": 2479.6337890625,
+          "r": 0.36521892543712536
+        },
+        {
+          "layer": 21,
+          "diff_norm": 848.6740112304688,
+          "a_norm": 2322.589111328125,
+          "b_norm": 2322.82177734375,
+          "r": 0.3653816773452757
+        },
+        {
+          "layer": 22,
+          "diff_norm": 1002.7172241210938,
+          "a_norm": 2381.3701171875,
+          "b_norm": 2383.823974609375,
+          "r": 0.4208505277244587
+        },
+        {
+          "layer": 23,
+          "diff_norm": 921.3114624023438,
+          "a_norm": 2308.8974609375,
+          "b_norm": 2307.61572265625,
+          "r": 0.3991373687295067
+        },
+        {
+          "layer": 24,
+          "diff_norm": 1018.6669311523438,
+          "a_norm": 2575.820556640625,
+          "b_norm": 2578.182373046875,
+          "r": 0.3952915607729808
+        },
+        {
+          "layer": 25,
+          "diff_norm": 1083.3428955078125,
+          "a_norm": 2537.8662109375,
+          "b_norm": 2539.505615234375,
+          "r": 0.42673372468945514
+        },
+        {
+          "layer": 26,
+          "diff_norm": 1184.1448974609375,
+          "a_norm": 2434.76416015625,
+          "b_norm": 2440.596923828125,
+          "r": 0.4857670548139989
+        },
+        {
+          "layer": 27,
+          "diff_norm": 973.9911499023438,
+          "a_norm": 2438.374267578125,
+          "b_norm": 2443.988037109375,
+          "r": 0.3989835612843504
+        },
+        {
+          "layer": 28,
+          "diff_norm": 964.709716796875,
+          "a_norm": 2456.37646484375,
+          "b_norm": 2451.815673828125,
+          "r": 0.39310185483403637
+        },
+        {
+          "layer": 29,
+          "diff_norm": 1030.9324951171875,
+          "a_norm": 2505.225830078125,
+          "b_norm": 2507.9150390625,
+          "r": 0.41129205104260896
+        },
+        {
+          "layer": 30,
+          "diff_norm": 896.0722045898438,
+          "a_norm": 2511.656982421875,
+          "b_norm": 2512.399658203125,
+          "r": 0.35671262037299445
+        },
+        {
+          "layer": 31,
+          "diff_norm": 899.6097412109375,
+          "a_norm": 2708.64013671875,
+          "b_norm": 2704.59814453125,
+          "r": 0.3323739671046602
+        }
+      ],
+      "aggregate": {
+        "diff_norm": 4379.208255098065,
+        "a_norm": 12709.409149875295,
+        "b_norm": 12714.098188767239,
+        "r": 0.3445007171329091
+      },
+      "provenance": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "domain": "mapped",
+        "model": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry": {
+          "original": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+          "counterfactual": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf"
+        },
+        "inputs": {
+          "original": {
+            "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/recipient/temporary-case-spool/mesh-relation-16-1e74dab13f805a5609602509/original-mapped.pt",
+            "file_sha256": "8efa03924e481fbea61c7a8de39fc899cf217ec46f26d8906e26c876dadfc1db",
+            "content_sha256": "8c55383b1b9c5591aad2722f16e99d843434b3d0d9ebafa51e5dd866a158961c",
+            "geometry_sha256": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+            "derivation": {
+              "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+              "kind": "mapped",
+              "method": "adapter-map-content",
+              "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+              "source_content_sha256": "f87094d14122f72d2b3c2828169f052e6cf22d4d563f1aa59e66162d97bee40a",
+              "source_file_sha256": "d08e160f182c691949b2695390a05e71f2072ea9e1988975c169941941a14ee9",
+              "source_geometry_sha256": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66"
+            }
+          },
+          "counterfactual": {
+            "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/recipient/temporary-case-spool/mesh-relation-16-1e74dab13f805a5609602509/counterfactual-mapped.pt",
+            "file_sha256": "80277370ef2c2f6fd101263a6a189cf8798f98a2b522470611cde53b54589166",
+            "content_sha256": "380060ec5756946d2bc769e20b7e4bdc66ce11403b16706cbaeeb0a461d6681a",
+            "geometry_sha256": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf",
+            "derivation": {
+              "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+              "kind": "mapped",
+              "method": "adapter-map-content",
+              "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+              "source_content_sha256": "bedec7bf2676790d2f22d6e48825f557f72a2349615b7976bc8779331e262b0f",
+              "source_file_sha256": "14b407771c3cc891675c598e8623d0347aa4c579f9f59556cc8ed14c17c30f4a",
+              "source_geometry_sha256": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5"
+            }
+          }
+        }
+      }
+    },
+    "zero": {
+      "model": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "layer_count": 32,
+      "accumulation_dtype": "float32",
+      "ordered_layers": [
+        {
+          "layer": 0,
+          "diff_norm": 0.645941972732544,
+          "a_norm": 858.706298828125,
+          "b_norm": 858.706787109375,
+          "r": 0.0007522266809559538
+        },
+        {
+          "layer": 1,
+          "diff_norm": 1.1844136714935303,
+          "a_norm": 1779.498046875,
+          "b_norm": 1779.4986572265625,
+          "r": 0.0006655885183195331
+        },
+        {
+          "layer": 2,
+          "diff_norm": 1.3900425434112549,
+          "a_norm": 2001.952880859375,
+          "b_norm": 2001.9539794921875,
+          "r": 0.0006943430963272719
+        },
+        {
+          "layer": 3,
+          "diff_norm": 0.3216806948184967,
+          "a_norm": 1702.492431640625,
+          "b_norm": 1702.492431640625,
+          "r": 0.000188946916203619
+        },
+        {
+          "layer": 4,
+          "diff_norm": 0.20516276359558105,
+          "a_norm": 1982.07275390625,
+          "b_norm": 1982.0726318359375,
+          "r": 0.0001035092024290978
+        },
+        {
+          "layer": 5,
+          "diff_norm": 0.2586754262447357,
+          "a_norm": 1944.1077880859375,
+          "b_norm": 1944.1080322265625,
+          "r": 0.0001330561050101101
+        },
+        {
+          "layer": 6,
+          "diff_norm": 0.4063740074634552,
+          "a_norm": 1868.2650146484375,
+          "b_norm": 1868.264892578125,
+          "r": 0.00021751412008104928
+        },
+        {
+          "layer": 7,
+          "diff_norm": 0.5191711187362671,
+          "a_norm": 2398.10205078125,
+          "b_norm": 2398.10302734375,
+          "r": 0.00021649246030122998
+        },
+        {
+          "layer": 8,
+          "diff_norm": 0.4501440227031708,
+          "a_norm": 1422.9554443359375,
+          "b_norm": 1422.9554443359375,
+          "r": 0.0003163444256072566
+        },
+        {
+          "layer": 9,
+          "diff_norm": 0.4417800307273865,
+          "a_norm": 1652.759765625,
+          "b_norm": 1652.759765625,
+          "r": 0.0002672983938233304
+        },
+        {
+          "layer": 10,
+          "diff_norm": 0.40286773443222046,
+          "a_norm": 2086.51904296875,
+          "b_norm": 2086.51904296875,
+          "r": 0.00019308126412256966
+        },
+        {
+          "layer": 11,
+          "diff_norm": 0.6649713516235352,
+          "a_norm": 1847.5040283203125,
+          "b_norm": 1847.5042724609375,
+          "r": 0.0003599295576591466
+        },
+        {
+          "layer": 12,
+          "diff_norm": 0.8053169250488281,
+          "a_norm": 1968.0322265625,
+          "b_norm": 1968.0323486328125,
+          "r": 0.0004091990411559075
+        },
+        {
+          "layer": 13,
+          "diff_norm": 0.5243285894393921,
+          "a_norm": 1768.22802734375,
+          "b_norm": 1768.22802734375,
+          "r": 0.0002965276996695069
+        },
+        {
+          "layer": 14,
+          "diff_norm": 0.6135680675506592,
+          "a_norm": 2159.719482421875,
+          "b_norm": 2159.72021484375,
+          "r": 0.0002840961377185434
+        },
+        {
+          "layer": 15,
+          "diff_norm": 0.7104571461677551,
+          "a_norm": 1768.5489501953125,
+          "b_norm": 1768.54931640625,
+          "r": 0.0004017175054909408
+        },
+        {
+          "layer": 16,
+          "diff_norm": 0.6108358502388,
+          "a_norm": 1875.63671875,
+          "b_norm": 1875.6370849609375,
+          "r": 0.0003256684967301146
+        },
+        {
+          "layer": 17,
+          "diff_norm": 0.4749603867530823,
+          "a_norm": 1856.073974609375,
+          "b_norm": 1856.0743408203125,
+          "r": 0.0002558951563324618
+        },
+        {
+          "layer": 18,
+          "diff_norm": 0.692175567150116,
+          "a_norm": 1850.4788818359375,
+          "b_norm": 1850.47900390625,
+          "r": 0.0003740521175972839
+        },
+        {
+          "layer": 19,
+          "diff_norm": 0.8274271488189697,
+          "a_norm": 2057.680419921875,
+          "b_norm": 2057.679931640625,
+          "r": 0.00040211649922943746
+        },
+        {
+          "layer": 20,
+          "diff_norm": 0.6566516160964966,
+          "a_norm": 1844.275390625,
+          "b_norm": 1844.2763671875,
+          "r": 0.0003560484760479135
+        },
+        {
+          "layer": 21,
+          "diff_norm": 0.5124606490135193,
+          "a_norm": 1799.0582275390625,
+          "b_norm": 1799.0579833984375,
+          "r": 0.00028484941506655567
+        },
+        {
+          "layer": 22,
+          "diff_norm": 0.6535658240318298,
+          "a_norm": 2045.5185546875,
+          "b_norm": 2045.5185546875,
+          "r": 0.00031951107093803753
+        },
+        {
+          "layer": 23,
+          "diff_norm": 0.35499078035354614,
+          "a_norm": 1897.746826171875,
+          "b_norm": 1897.7467041015625,
+          "r": 0.00018705908863871605
+        },
+        {
+          "layer": 24,
+          "diff_norm": 0.7570422291755676,
+          "a_norm": 2107.428466796875,
+          "b_norm": 2107.427978515625,
+          "r": 0.0003592256291516181
+        },
+        {
+          "layer": 25,
+          "diff_norm": 0.6012226343154907,
+          "a_norm": 1836.7344970703125,
+          "b_norm": 1836.7344970703125,
+          "r": 0.00032733235820118383
+        },
+        {
+          "layer": 26,
+          "diff_norm": 0.810066819190979,
+          "a_norm": 1782.0435791015625,
+          "b_norm": 1782.043701171875,
+          "r": 0.00045457181908790435
+        },
+        {
+          "layer": 27,
+          "diff_norm": 0.4964297413825989,
+          "a_norm": 2158.68408203125,
+          "b_norm": 2158.6845703125,
+          "r": 0.00022996865978220523
+        },
+        {
+          "layer": 28,
+          "diff_norm": 0.664823055267334,
+          "a_norm": 2660.953125,
+          "b_norm": 2660.953857421875,
+          "r": 0.00024984392153535483
+        },
+        {
+          "layer": 29,
+          "diff_norm": 1.4459487199783325,
+          "a_norm": 2173.9658203125,
+          "b_norm": 2173.96533203125,
+          "r": 0.0006651203385310711
+        },
+        {
+          "layer": 30,
+          "diff_norm": 0.5053057074546814,
+          "a_norm": 1855.7294921875,
+          "b_norm": 1855.7294921875,
+          "r": 0.00027229491667938964
+        },
+        {
+          "layer": 31,
+          "diff_norm": 0.4742056727409363,
+          "a_norm": 2177.119384765625,
+          "b_norm": 2177.119140625,
+          "r": 0.0002178133650583116
+        }
+      ],
+      "aggregate": {
+        "diff_norm": 3.881499111326268,
+        "a_norm": 10943.521630411575,
+        "b_norm": 10943.522661936568,
+        "r": 0.00035468463073227904
+      },
+      "provenance": {
+        "case_id": "mesh-relation-16-1e74dab13f805a5609602509",
+        "domain": "zero",
+        "model": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "geometry": {
+          "original": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+          "counterfactual": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf"
+        },
+        "inputs": {
+          "original": {
+            "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/recipient/temporary-case-spool/mesh-relation-16-1e74dab13f805a5609602509/original-source_zero.pt",
+            "file_sha256": "a0796150e4b2df45b6d9bdb81203c16b74108bfc020135faa47514d97449815b",
+            "content_sha256": "04383801049448bad25ed2b5887efe884e505ef8a1c1390e2d39eb018fab9de9",
+            "geometry_sha256": "cf8604d7691187c22339ab5deaba8b205b7739393f18ac859e2b4f5ef79798b8",
+            "derivation": {
+              "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+              "kind": "source_zero",
+              "method": "zero-source-adapter-map-content",
+              "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+              "source_content_sha256": "f87094d14122f72d2b3c2828169f052e6cf22d4d563f1aa59e66162d97bee40a",
+              "source_file_sha256": "d08e160f182c691949b2695390a05e71f2072ea9e1988975c169941941a14ee9",
+              "source_geometry_sha256": "b3fbabfe22203618420ef45f01642564b5e94cc4d72f5a21e8385ecda0300d66"
+            }
+          },
+          "counterfactual": {
+            "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v2/recipient/temporary-case-spool/mesh-relation-16-1e74dab13f805a5609602509/counterfactual-source_zero.pt",
+            "file_sha256": "1249f58820df0d440a133aba999efd4e084e3de6208d6bd398cb18cf80d83309",
+            "content_sha256": "b9a8e24fa989f5c45466cb74a38a099c7c86de35f3066c06694c792442611412",
+            "geometry_sha256": "02a2d4e63fc2c139d0b01999ec06baab6c509e6f62e355884f18d3f0992775cf",
+            "derivation": {
+              "checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+              "kind": "source_zero",
+              "method": "zero-source-adapter-map-content",
+              "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+              "source_content_sha256": "bedec7bf2676790d2f22d6e48825f557f72a2349615b7976bc8779331e262b0f",
+              "source_file_sha256": "14b407771c3cc891675c598e8623d0347aa4c579f9f59556cc8ed14c17c30f4a",
+              "source_geometry_sha256": "0b70b93b6eb96ee7e3d7cb85417659c4bbffe6dbc60c3cfb07fa2ea6ee98cbf5"
+            }
+          }
+        }
+      }
+    }
+  },
+  "physical_rows": 12,
+  "metadata_validated": true,
+  "quality_certified": false
+}

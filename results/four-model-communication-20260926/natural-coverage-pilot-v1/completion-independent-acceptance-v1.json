@@ -1,0 +1,169 @@
+{
+  "bindings": {
+    "comparator": {
+      "bytes": 36440,
+      "path": "compare_pilot.py",
+      "sha256": "e023d70d44e77a13822678e68a6a75339fd8d53d1868ded6b24c1af574968ed6"
+    },
+    "comparison": {
+      "bytes": 24575,
+      "path": "comparison-v1.json",
+      "sha256": "8ceca26a4901c2fb768495a119b58285c786d182f5859e340f48a0547f0f4949"
+    },
+    "completion_observations": {
+      "bytes": 1505,
+      "path": "completion-observations-v1.json",
+      "sha256": "ee74d025fd65a83d78c1960da1b625e9be4df046d0e4451cad89a0b9faf27f65"
+    },
+    "endpoint_freeze": {
+      "bytes": 363,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/ENDPOINT-FROZEN.json",
+      "sha256": "05bd9de944ebbfe59fa843792496df3f0143f7cd7fc395b676455fe898007426"
+    },
+    "launch_readiness": {
+      "bytes": 6581,
+      "path": "launch-readiness-v1.json",
+      "sha256": "0965337fb8ff8730cef7bafde6c4f73d7f3e975d21ee80815e9852c1201318b2"
+    },
+    "launch_receipt": {
+      "bytes": 514,
+      "path": "launch-receipt-gh200-v1.json",
+      "sha256": "cc165fc66035e05d0bc20a2234e905b9c7e84ee4efb9d666e53eeee6b6adaae8"
+    },
+    "lifecycle": {
+      "done": {
+        "bytes": 276,
+        "path": "retrieved-v1/gh200/run-v1/DONE.json",
+        "sha256": "757fbcdb4067540ea7c0272fc239fa73f35cf050a20cad26cac0b0875a4e429c"
+      },
+      "exit": {
+        "bytes": 304,
+        "path": "retrieved-v1/gh200/run-v1.exit.json",
+        "sha256": "4c5b097b99e2941a582507db42530d14bc6c409cd288255d9b9fd2e6219a7830"
+      },
+      "result": {
+        "bytes": 283,
+        "path": "retrieved-v1/gh200/run-v1/result.json",
+        "sha256": "2c5f3365ea7c6310cc5f7e47bd1b2658b2e8cd7b0c030e544651dc1e66ed9b0c"
+      },
+      "work_complete": {
+        "bytes": 286,
+        "path": "retrieved-v1/gh200/run-v1/WORK-COMPLETE.json",
+        "sha256": "90d9b1bd02c98ed46ecaf3f66720c75bf341980fad8a8d0b8779df964e683d7d"
+      }
+    },
+    "measurements": {
+      "endpoint": {
+        "bytes": 536016,
+        "path": "retrieved-v1/gh200/run-v1/recipient/endpoint/measurements.jsonl",
+        "sha256": "aed729e000662e0a0db39573cb19237073adf325ffcd489565aa73515558f0c5"
+      },
+      "parent": {
+        "bytes": 535965,
+        "path": "retrieved-v1/gh200/run-v1/recipient/parent/measurements.jsonl",
+        "sha256": "a2c793eff58c7bec1b7db54a8fa9f00ca046ac2fae3f6309db2ee5eae3c0346c"
+      },
+      "repetition": {
+        "bytes": 536074,
+        "path": "retrieved-v1/gh200/run-v1/recipient/repetition/measurements.jsonl",
+        "sha256": "7b3c88f9d0083e07b270e38c2f239f7c9ab5493120d0f42390ca9c58eaad84d0"
+      }
+    },
+    "protocol": {
+      "bytes": 6666,
+      "path": "protocol-gh200-v1.json",
+      "sha256": "84e293be91a262a9c7e8ce3d32d33052f5f3cff422528ebba238ef8673641c3d"
+    },
+    "retrieval_inventory": {
+      "bytes": 7200,
+      "path": "retrieval-gh200-v1.json",
+      "sha256": "b0c8f69b6a81f0f7a8ee61586ca73ec9f49a46b3b1d96c5fd2c46f2878335bb8"
+    },
+    "source_captures": {
+      "bytes": 3735351,
+      "path": "retrieved-v1/gh200/run-v1/source/captures.json",
+      "sha256": "376d9d8b239ff10f4aba957d7d4b249b37e5cd2ff222444bf29edc271166fc08"
+    },
+    "training_summary": {
+      "bytes": 1777,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/training-summary.json",
+      "sha256": "37bf646f4917d41667d754456e253ea6226f1e7eede6c55b50707443efcca9e3"
+    },
+    "training_updates": {
+      "bytes": 3440051,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/updates.jsonl",
+      "sha256": "bd0154931434d19538904f3078262f1f828d25beac8a629d210a14fde8bcb6d3"
+    }
+  },
+  "checks": {
+    "checkpoint_and_endpoint_lineage": {
+      "passed": true,
+      "summary": "The parent, repetition, step-256, and step-512 checkpoint identities are consistent across the frozen protocol, training summary, endpoint-freeze record, recipient result, and measurement rows. The root completion observation reports physical remote size/hash verification for all three produced checkpoints; tensor bytes were not downloaded or independently rehashed in this review."
+    },
+    "comparator_replay": {
+      "passed": true,
+      "summary": "Running the exact frozen comparator over the retrieved directory reproduced comparison-v1.json byte-for-byte: 24575 bytes and SHA-256 8ceca26a4901c2fb768495a119b58285c786d182f5859e340f48a0547f0f4949."
+    },
+    "controls_and_measurements": {
+      "passed": true,
+      "summary": "All three endpoints contain exactly 32 ordered DEV rows. The frozen row validator accepted native, mapped, physical pre-adapter source-zero, shuffled-source, and frozen-untrained controls; target suffix/cache proofs, source identities, candidate checkpoint identities, and native replay parity are complete."
+    },
+    "data_and_capture_inventory": {
+      "passed": true,
+      "summary": "The source inventory contains exactly the 544 expected unique TRAIN-plus-DEV case IDs. Training contains 512 ordered updates over 512 unique TRAIN case IDs, matching the frozen training order."
+    },
+    "first_block_execution_parity": {
+      "passed": true,
+      "summary": "For updates 1-128, case IDs and CE, KL, normalized cache MSE, and total loss exactly reproduce the frozen repetition reference; maximum absolute component delta is 0.0, below the predeclared 1e-5 barrier."
+    },
+    "frozen_state_and_cleanup": {
+      "passed": true,
+      "summary": "Source and recipient parameter manifests are byte-identical before/after, validation adapter manifests are stable, training changes the adapter manifest, source/recipient cleanup each report allocated=0 and reserved=0, and no FAILED artifact exists."
+    },
+    "lifecycle": {
+      "passed": true,
+      "summary": "WORK-COMPLETE, result, DONE, and outer exit form an exact protocol/result chain with return code 0. Completion observations report driver and monitor absent, only protected service PID 25085 present, and the unchanged persistent lock free and never unlinked."
+    },
+    "training_execution": {
+      "passed": true,
+      "summary": "The run completed 512 finite updates, 512 teacher forwards, 512 mapped forwards, 512 source mappings, and 512 optimizer steps with positive finite pre-clip gradients. The endpoint was frozen before any DEV progress."
+    }
+  },
+  "decision": {
+    "classification": "IMPROVES_OVER_REPETITION_ONLY",
+    "one_pass_coverage_supported": false,
+    "per_bucket": {
+      "approximately-256": {
+        "four_way_joint_improved_cases": 13,
+        "versus_parent_kl_improvement": 0.08209284022450447,
+        "versus_parent_nll_improvement": 0.09197436645627022,
+        "versus_repetition_kl_improvement": 0.12867314368486404,
+        "versus_repetition_nll_improvement": 0.1308075673878193
+      },
+      "approximately-512": {
+        "four_way_joint_improved_cases": 9,
+        "versus_parent_kl_improvement": 0.09429097175598145,
+        "versus_parent_nll_improvement": 0.0966886579990387,
+        "versus_repetition_kl_improvement": 0.12017946317791939,
+        "versus_repetition_nll_improvement": 0.08020457625389099
+      }
+    },
+    "predeclared_absolute_diagnostics_passed": false,
+    "predeclared_relative_coverage_gates_passed": false
+  },
+  "findings": [],
+  "limitations": [
+    "This execution does not isolate diversity from repetition frequency; the tested treatment is the complete one-pass coverage schedule.",
+    "The result improves mean NLL and KL relative to the repetition endpoint in both buckets, but it fails the full prospective coverage decision because the approximately-512 bucket has only 9 of 16 four-way joint improvements and several required 0.1 mean-gain gates fail.",
+    "Neither old absolute diagnostic threshold passes in either bucket. No endpoint promotion, route qualification, or quality certification is supported.",
+    "Remote checkpoint contents are represented by root's physical size/hash attestation and frozen metadata crosslinks; this CPU review did not download checkpoint tensors."
+  ],
+  "observed_at_utc": "2026-10-01T01:03:22Z",
+  "promotion_allowed": false,
+  "protocol_sha256": "84e293be91a262a9c7e8ce3d32d33052f5f3cff422528ebba238ef8673641c3d",
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "natural-coverage-pilot-independent-completion-acceptance/v1",
+  "scope": "Independent CPU replay and metadata audit of the completed natural-coverage pilot. No GPU, SSH, model loading, checkpoint download, or new experiment was performed.",
+  "verdict": "PASS_EXECUTION_WITH_PREDECLARED_COVERAGE_GATES_FAILED"
+}

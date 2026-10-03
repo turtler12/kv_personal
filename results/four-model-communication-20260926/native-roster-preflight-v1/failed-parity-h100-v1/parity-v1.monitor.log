@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v1/roster_launch.py", line 104, in <module>
+    main()
+  File "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v1/roster_launch.py", line 89, in main
+    raise subprocess.CalledProcessError(code, command)
+subprocess.CalledProcessError: Command '['/home/ubuntu/model-mesh-20260926/runtime/bin/python', '-u', '/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v1/roster_driver.py', '--protocol', '/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v1/protocol-h100-v3.json', '--review', '/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v1/launch-review-v1.json', '--phase', 'parity']' returned non-zero exit status 1.

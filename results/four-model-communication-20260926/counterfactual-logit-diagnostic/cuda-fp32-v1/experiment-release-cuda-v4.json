@@ -1,0 +1,17 @@
+{
+  "schema": "counterfactual-cuda-experiment-release/v1",
+  "run": "cuda-v4",
+  "gpu_lane_released": true,
+  "exit_code": 0,
+  "completed_rows": 384,
+  "completed_cases": 32,
+  "independent_review_sha256": "8aeeb8f2f26c8521df21be60ece3d06fa2cad7a14593a55888c0f27ac259330d",
+  "independent_review_verdict": "OKAY",
+  "source_only_and_source_zero_controls_preserved": true,
+  "native_parity_passed": true,
+  "diagnostic_classification": "ambiguous",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "new_experiment_requires_own_review": true,
+  "recorded_unix": 1790646240.707214
+}

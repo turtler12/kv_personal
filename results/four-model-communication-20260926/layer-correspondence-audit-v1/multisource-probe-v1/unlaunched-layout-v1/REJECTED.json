@@ -1,0 +1,10 @@
+{
+  "cpu_preflight_passed": true,
+  "gpu_launched": false,
+  "protocol_sha256": "4e165f32bfd87d49c0c36b7e3d59a68a499196f68eb90353bbc24b236ee3339a",
+  "reason": "Built protocol used run-v1 as output_root while queue and producer append run-v1. Independent review caught this before launch. Installed files remain immutable. Retry changes remote root and output parent only.",
+  "remote_root": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-probe-v1",
+  "schema": "multisource-unlaunched-layout-rejection/v1",
+  "unix": 1790916277.435833,
+  "uploaded": true
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "mechanism-diagnostic-first-runtime-failure/v1",
+  "time": "2026-09-29T23:44:28.914545+00:00",
+  "output": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/mps-v1",
+  "supervisor_exit": {
+    "schema": "cross-family-mechanism-launch/v1",
+    "supervisor_pid": 38036,
+    "started_unix": 1790725217.822718,
+    "command": [
+      "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+      "-u",
+      "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py",
+      "--run",
+      "--protocol",
+      "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/protocol-v1.json",
+      "--output",
+      "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/mps-v1",
+      "--lock-fd",
+      "3"
+    ],
+    "protocol_sha256": "8baf0e82b1d2bce9e1d49dcfe1ec13aa5427a3acfa9bea0999e3cf38a6017dd8",
+    "review_sha256": "e9d2b61b68c2b02b39fbe77b3cf5c0ac73c95db02b9c2b039cb3805b2f4c7544",
+    "admission": {
+      "free_bytes": 42035458048,
+      "required_bytes": 39617495045,
+      "memory_free_percent": 84
+    },
+    "quality_certified": false,
+    "driver_pid": 38039,
+    "driver_process_group": 38039,
+    "supervisor_timeout_seconds": 3900,
+    "finished_unix": 1790725245.805814,
+    "exit_code": 1,
+    "driver_exit_code": 1,
+    "launch_record_error": null,
+    "driver_wait_error": null,
+    "process_release": {
+      "owned_driver_returned": true,
+      "conflicts_after": [],
+      "released": false
+    }
+  },
+  "failure": {
+    "done_file_present": false,
+    "error": "RuntimeError('resource admission failed: disk=42033573888/33674481669, memory=35%')",
+    "exit_file_present": false,
+    "phase": "operation",
+    "terminal_state": "failed",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 318, in execute_stage\n    result = operation()\n             ^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 371, in <lambda>\n    return execute_stage(args.output, lambda: evaluation(protocol, validated, args.output))\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 287, in evaluation\n    admit(\"after-model-load\")\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 283, in admit\n    append_json(output / \"resource-admissions.jsonl\", admission(protocol, output, label))\n                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 220, in admission\n    raise RuntimeError(f\"resource admission failed: disk={free}/{required}, memory={percent}%\")\nRuntimeError: resource admission failed: disk=42033573888/33674481669, memory=35%\n"
+  },
+  "completed_measurement_rows": 0,
+  "launch_disk_gate_passed": true,
+  "launch_memory_free_percent": 84,
+  "after_model_load_memory_free_percent": 35,
+  "unchanged_required_free_percent": 70,
+  "gpu_quality_certified": false,
+  "retry_same_output_allowed": false
+}

@@ -1,0 +1,11 @@
+{
+  "ordered_cases_sha256": "53a23a786e2d5682d85ae1ad423a6a46bc9cc2d9587131413a3433c4cf4fb63c",
+  "pid": 396348,
+  "promotion_allowed": false,
+  "protocol_sha256": "58a51459454a2ef33ba1420a3969e916b5f436d3c569da3eba14b2510f80d5ca",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "unix": 1790899209.6242242,
+  "winner_selected": false
+}

@@ -1,0 +1,9 @@
+{
+  "compatibility_accepted": true,
+  "rows": 10240,
+  "quality_certified": false,
+  "latency_certified": false,
+  "promotion_allowed": false,
+  "training_allowed": false,
+  "network_allowed": false
+}

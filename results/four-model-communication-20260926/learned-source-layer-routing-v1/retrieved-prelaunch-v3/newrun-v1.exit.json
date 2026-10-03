@@ -1,0 +1,14 @@
+{
+  "pid": 263061,
+  "monitor_pid": 263060,
+  "started_unix": 1790752568.3420537,
+  "finished_unix": 1790752652.7727697,
+  "returncode": 1,
+  "error": {
+    "type": "CalledProcessError",
+    "message": "Command '['/home/ubuntu/model-mesh-20260926/runtime/bin/python', '-u', '/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_driver.py', '--protocol', '/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-plan-v1/protocol.json', '--review', '/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-launch-review-v1.json']' returned non-zero exit status 1."
+  },
+  "driver_running": false,
+  "protocol_sha256": "46459eaedd607dd90fbb32ca79f1a358d6498d22b89fcbbda5fd06f40c0a94a9",
+  "quality_certified": false
+}

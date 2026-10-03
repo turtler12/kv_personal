@@ -1,0 +1,90 @@
+{
+  "schema": "counterfactual-cuda-independent-review/v1",
+  "verdict": "OKAY",
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root",
+  "review_scope": "Completed CUDA32-case diagnostic v4; raw-row replay, physical controls, provenance, precision and lifecycle.",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "archive_sha256": "5521977743e81ff1db84df45a5a5b76083ecd935aadc3de54490e9d406008e72",
+  "inventory_sha256": "d2a0d3d7ea3d4c948c7c76310e907477ee7acca5612bdfbe866137c6e933e16e",
+  "raw_rows_sha256": "b9a1dd3c603f84dbbbd5fdd9d6817149ce6dc73ae95de4f30f849471cb34b095",
+  "score_sha256": "930af7d8566cd2ef1864f177dfdec3df1614f1d78bab200d6ced12b02eecd8f0",
+  "local_evidence_files_verified": 160,
+  "source_tensor_remote_hash_records": 64,
+  "source_snapshot_unchanged_files": 108,
+  "cases": 32,
+  "rows": 384,
+  "source_captures": 64,
+  "case_evidence_records": 32,
+  "recipient_content_records": 128,
+  "norm_blocks": 96,
+  "frozen_scorer_replay_identical": true,
+  "independent_raw_score_calculation": true,
+  "all_rows_pass_runtime_validator": true,
+  "eligible_total": 30,
+  "eligible_by_category": {
+    "comparison": 6,
+    "lookup": 8,
+    "prose": 8,
+    "relation": 8
+  },
+  "excluded_native_invalid": 2,
+  "native_parity_failures": 0,
+  "native_token_logp_max_abs": 0.0004000663757324219,
+  "native_preference_delta_max_abs": 0.00008527437845806674,
+  "median_R": -0.00005360259968099009,
+  "median_E": 1.0254753518553337,
+  "eligible_R_labels": {
+    "weak": 30
+  },
+  "eligible_E_labels": {
+    "retained": 30
+  },
+  "classification": "ambiguous",
+  "classification_reason": "Category median R signs conflict under the unchanged frozen classifier; each eligible case nevertheless has a weak R label and retained E label.",
+  "physical_controls": {
+    "source_zero_pre_adapter_FP32_exact_zero_records": 64,
+    "target_zero_separate_records": 64,
+    "source_only_executions_with_zero_prefix_tokens": 384,
+    "immutable_cached_executions": 768,
+    "unique_execution_ids": 1152,
+    "unique_fresh_cache_ids": 1152,
+    "unique_trace_ids": 1216,
+    "unique_cached_artifact_ids": 256,
+    "runtime_batches_crosslinked": 1216,
+    "forward_call_shapes_verified": 3747
+  },
+  "precision": {
+    "recipient_execution": "float32",
+    "recipient_coefficient_basis": "CPU-FP16 conversion before FP32 upcast",
+    "recipient_coefficient_manifest_tensors": 195,
+    "adapter_execution": "float32",
+    "adapter_coefficient_manifest_tensors": 13,
+    "adapter_step": 4608,
+    "source_execution": "float16"
+  },
+  "lifecycle": {
+    "exit_code": 0,
+    "source_exited_before_recipient_seconds": 0.0097868,
+    "both_stage_result_hashes_valid": true,
+    "source_final_allocated_bytes": 0,
+    "source_final_reserved_bytes": 0,
+    "recipient_final_allocated_bytes": 0,
+    "recipient_final_reserved_bytes": 0,
+    "processes_observed_absent": [
+      243817,
+      243818,
+      243831,
+      244200
+    ],
+    "protected_service_present": 25085,
+    "observation": "observation-20260929T013057Z.json"
+  },
+  "limitations": [
+    "Source tensor bytes remain remote; audit uses freshly computed remote SHA/size inventory and validated runtime loads.",
+    "Temporary mapped tensors were deleted after in-run hash/norm checks; only crosslinked metadata remains for post-hoc audit.",
+    "Two nominated-gold preference under whole-document counterfactual changes is a diagnostic, not a quality benchmark or proof of information erasure.",
+    "Recipient FP32 execution does not establish performance or quality for an FP16 deployment."
+  ]
+}

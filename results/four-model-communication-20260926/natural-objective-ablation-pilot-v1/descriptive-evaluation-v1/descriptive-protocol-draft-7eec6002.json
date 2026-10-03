@@ -1,0 +1,133 @@
+{
+  "arms": [
+    "native_cached",
+    "mapped_correct_source",
+    "physical_source_zero",
+    "shuffled_source",
+    "frozen_untrained_mapper"
+  ],
+  "candidates": [
+    "starting_checkpoint",
+    "unchanged_objective",
+    "kl_cache_ablation"
+  ],
+  "captures": {
+    "bytes": 3994891,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/source/captures.json",
+    "sha256": "946a17500aa02550ab99a46da1393c62b9708f9db7b1453787421588a082e54c"
+  },
+  "case_count": 64,
+  "checkpoints": {
+    "kl_cache_ablation": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/kl_cache_ablation/step-00512.pt",
+      "sha256": "db9b3839ea1d494dee23c7ca31bd08041f86cb058fdb275141543d579b55c524"
+    },
+    "starting_checkpoint": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+      "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+    },
+    "unchanged_objective": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/unchanged_objective/step-00512.pt",
+      "sha256": "5843ccaf3dc9dec77960d483b014619070c8e37524a59e961e18a195862b7f84"
+    }
+  },
+  "code": {
+    "comparator": {
+      "bytes": 23431,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/compare_descriptive.py",
+      "sha256": "200b1b7d7ad5b88795e9666d29277aa6a2aabd745ec1ea371d19ddfc0c6373cf"
+    },
+    "descriptive_base": {
+      "bytes": 23407,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/descriptive_base.py",
+      "sha256": "42ff599c79c7681f2809564a922362c32f9e5e96600aa7f7bff42dd0fe641140"
+    },
+    "driver": {
+      "bytes": 18685,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/evaluation_driver.py",
+      "sha256": "31daedd089066c2d0703f75be1bdc0fcdecffec6584a72b25c374578588bb2b4"
+    }
+  },
+  "cohort_exposed": true,
+  "cuda": {
+    "allocator_limit_bytes": 47244640256,
+    "device": "cuda:0",
+    "disk_reserve_bytes": 32212254720,
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "minimum_free_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_ceiling_bytes": 51539607552,
+    "process_rss_ceiling_bytes": 68719476736,
+    "protected_pid": 25085
+  },
+  "data": {
+    "bytes": 75972820,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/cases-v1.json",
+    "sha256": "f7a744de252e87a65faac3ef5b0cd6a22d3aa633b687eaf322e4b93d877aebc2"
+  },
+  "descriptive_only": true,
+  "endpoints_frozen": {
+    "bytes": 1093,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/recipient/ENDPOINTS-FROZEN.json",
+    "sha256": "903cf5a638e18c0e13d5f4eb6faf49247ac88cded2d399c950a073aa1a13b198"
+  },
+  "failure_acceptance": {
+    "bytes": 6314,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/failure-independent-acceptance-v1.json",
+    "sha256": "5edce7d2d32dd958f3687fc8a7dfc07bc910cbd7212b35624dcec0ca88a51898"
+  },
+  "lock": {
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "manifest": {
+    "bytes": 11981,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/roster-manifest-v1.json",
+    "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+  },
+  "original_driver": {
+    "bytes": 31575,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py",
+    "sha256": "3cfb872b6e1a897854755013f30700ca3f968858929e522909b13d608c3447ce"
+  },
+  "original_protocol": {
+    "bytes": 8585,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/protocol-gh200-v1.json",
+    "sha256": "42825802ad9bf54b7319ec4c20f4f7f478a624997f15ecabbf2201e669760a48"
+  },
+  "output_root": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/attempt-v1/gh200",
+  "parity": {
+    "exact_argmax": true,
+    "kl_tolerance": 1e-05,
+    "nll_tolerance": 0.0001
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "runtime_versions": {
+    "MarkupSafe": "2.0.1",
+    "jinja2": "3.1.6",
+    "tokenizers": "0.22.2",
+    "torch": "2.7.0",
+    "transformers": "4.57.3"
+  },
+  "schema": "natural-objective-ablation-descriptive-evaluation-protocol/v1",
+  "scored_tokens": 64,
+  "seed": 2026100105,
+  "source_parameter_after": {
+    "bytes": 123101,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/source/parameter-after.json",
+    "sha256": "b66e591cbb4ab80b462d01118b6a0cfb019c9f06a79576ab6f025c40260e9479"
+  },
+  "source_parameter_before": {
+    "bytes": 123101,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/source/parameter-before.json",
+    "sha256": "b66e591cbb4ab80b462d01118b6a0cfb019c9f06a79576ab6f025c40260e9479"
+  },
+  "timeout_seconds": 1800,
+  "training_authorized": false
+}

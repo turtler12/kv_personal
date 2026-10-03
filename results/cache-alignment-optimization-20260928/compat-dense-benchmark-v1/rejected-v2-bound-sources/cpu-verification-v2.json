@@ -1,0 +1,46 @@
+{
+  "schema": "compat-dense-cpu-verification/v2",
+  "status": "passed",
+  "tests": {
+    "passed": 21,
+    "command": "OMP_NUM_THREADS=1 research/kv-transfer/.venv/bin/python -m pytest -q test_candidate.py test_runner.py"
+  },
+  "ruff": "clean",
+  "pyright_errors": 0,
+  "py_compile": "clean",
+  "diff_check": "clean",
+  "preflight": {
+    "variant_count": 512,
+    "matrix_byte_limit": 8388608,
+    "maximum_matrix_bytes": 6350968,
+    "manifest_sha256": "9ff068631cc586ff5f582adcbbad982702d3d1eb72fe87ee38fcf1dee5b6dfa3"
+  },
+  "review_repairs": {
+    "historical_full_logit_gate": true,
+    "frozen_native_release_schema_and_review_binding": true,
+    "posttimer_absolute_zero_evidence": true
+  },
+  "files": {
+    "PLAN.md": {
+      "sha256": "7e235120bd8f722303d52a58fe356aef9026c6b095b77b87c2f66117c5179ffb",
+      "bytes": 20202
+    },
+    "candidate.py": {
+      "sha256": "c234772e98f3c1945be97782ca1955f2de66180b0b0693c0af377447da46daf3",
+      "bytes": 8038
+    },
+    "runner.py": {
+      "sha256": "1c49eb422c88ba0f10ced9db7c0bf0570635cebd2fc7386e27c66dcbadaf5382",
+      "bytes": 53381
+    },
+    "test_candidate.py": {
+      "sha256": "f3e535f53283806889007332e59ccbcfbe99ecbd6d7ce5f138437fc02afb351e",
+      "bytes": 7619
+    },
+    "test_runner.py": {
+      "sha256": "8609f73b6335c351d3a7f46407ef721bb1f9048f68318bd5c62de167f0dfd2f9",
+      "bytes": 21563
+    }
+  },
+  "gpu_or_model_execution": false
+}

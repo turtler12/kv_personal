@@ -1,0 +1,63 @@
+{
+  "schema": "counterfactual-runtime-implementation-review/v1",
+  "observed_unix": 1790611206.146409,
+  "decision": "approved_for_CPU_verified_implementation",
+  "gpu_launch_ready": false,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "reviewed_binding_sha256": {
+    "PLAN.md": "f0a34a0799fac6abc4e56c4bef224a76949dfb4c3d3956fb2accff31fdf57352",
+    "RUNTIME_DESIGN.md": "57a704b5344dd6ab635cc92ea6c062e7c98b11e81ae4decc112ce167c5300f08",
+    "RUNTIME_IMPLEMENTATION.md": "ff88956bf6efbf9358cd33f3bdab75a1303edbdceb1d3bde85c3b32f38a8a4a4",
+    "actual-input-cpu-probe-v1.json": "efe125388efc4ba450b5328b5bda8b71bbe122909b10584a57bcee4d3cb647fb",
+    "protocol-v4.json": "69c67ce2d97ee8a98f6c84275de187d116fb39e9659a924692481ec046084c46",
+    "runtime-pre-review-findings-v1.json": "7eae5f079505f8a502dca74c1ed504d8e52f3a7325bf0254a156188b55cf8693",
+    "runtime_cache.py": "f5f4c37ce08ee5cd5e022e8dbc4493052a440b61335978f0e13a78fff96cbe93",
+    "runtime_driver.py": "48f706510e7c537b4ca4919c45f53f7442dbda354ee4a898dae614a6f240073d",
+    "runtime_measure.py": "5a27cb0795794b8580d1738723aa474d914f3eed41781ec4dde78d8455dad68c",
+    "runtime_stages.py": "5d6f9294fd2c633d0656309de93d37aa3de7129b290dbd78ddc62546f85cb00e",
+    "runtime_validate.py": "e7331ef6bf4b103943a2f48100b2ec4a9b2b2aea38f74526e3f9d3339a83d4be",
+    "scorer.py": "2ac24109b3ded04e7f31d5da57fe17e978e965191b4261170f84cf0e9596fff8",
+    "selection-v4.json": "bce5942249b645df2be16672cba1a23b1374996bc315b6263e083f8123043443",
+    "test_runtime_cache.py": "9a4dc66b60cf020e0444b4be2da1264dcf37ede0a4d4387e04d7ca1c08770713",
+    "test_runtime_driver.py": "ffc990fd5523eabf2f198bae23a5dca4b9614c7d82aa9f95ddba72a9dd92797a",
+    "test_runtime_measure.py": "ef389073ba20230c02c6ddec8c4972a69329b7b39051e6edf917d75e2bf074d6",
+    "test_runtime_stages.py": "41c1fb8e1887f147dfa591deb32093065e757bc421597dcfe425637c4ea863ba",
+    "test_runtime_transformer.py": "ac57e68959cf8ccd708ea881cd15cd081059f9318a14c0a255c2a5ab8d27aa47",
+    "test_scorer.py": "85e67fc538e914567180a9867b48fffd14a799ed50b5196f81775d35b848dab6",
+    "test_tokenizer_prepare.py": "6249c9852cc67a8f7b28baff44316f8281a6830f121881b218e7c67968ba6605",
+    "tokenization-v1.json": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186",
+    "tokenizer_prepare.py": "4d77093a389d3a66cbc103d74d8f6f8dfde082baf25501915ce9ad5bd462b10b"
+  },
+  "reviews": [
+    {
+      "writer": "root",
+      "reviewer": "sparse_mesh",
+      "scope": "runtime_stages and full synthetic tensor/cache stage tests",
+      "decision": "approved after absolute manifest and failure preservation fixes"
+    },
+    {
+      "writer": "sparse_mesh",
+      "reviewer": "sparse_overlap",
+      "scope": "cache provenance, tensor hashes, norms, spool and stage crosslinks",
+      "decision": "approved"
+    },
+    {
+      "writer": "sparse_overlap",
+      "reviewer": "root + initial independent critic",
+      "scope": "measure and runtime validator including native-origin swaps, teacher causality, cache growth, crosslinked tensors",
+      "decision": "approved after rejection findings repaired"
+    },
+    {
+      "writer": "alignment_opt_review",
+      "reviewer": "root",
+      "scope": "driver and tests",
+      "decision": "approved after inherited-lock exception repair, identity binding and durable records"
+    }
+  ],
+  "remaining_requirements": [
+    "Alignment PID12227 must finish and exit; unchanged benchmark gates require independent evaluation.",
+    "Prepare and independently approve a complete plan that includes immutable completed-alignment gate artifacts.",
+    "Real Qwen/Phi MPS stage execution and diagnostic results remain unverified."
+  ]
+}

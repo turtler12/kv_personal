@@ -1,0 +1,25 @@
+{
+  "free_disk_bytes": 4415175766016,
+  "gpu": {
+    "free_bytes": 65090355200,
+    "total_bytes": 85520809984,
+    "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+  },
+  "host_memory": {
+    "available_bytes": 464055115776,
+    "process_rss_bytes": 630788096
+  },
+  "own_bytes": 543162368,
+  "processes": [
+    {
+      "pid": 68068,
+      "used_bytes": 19369295872
+    },
+    {
+      "pid": 426437,
+      "used_bytes": 543162368
+    }
+  ],
+  "schema": "olmo-granite-source-capacity-admission/v1",
+  "unix": 1790979022.1644297
+}

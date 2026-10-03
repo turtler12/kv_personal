@@ -1,0 +1,62 @@
+{
+  "schema": "cuda-training-pilot-code-upload/v1",
+  "contains_cache_tensors": false,
+  "contains_training_examples": false,
+  "files": [
+    {
+      "path": "code-v1/PLAN.md",
+      "sha256": "2e2c34832cb484cc92a14ff41ce4562ee624f03eae822049d003f045a1fe0a57",
+      "bytes": 9015
+    },
+    {
+      "path": "launch_remote_v1.py",
+      "sha256": "10549e453680938d3a9e6fd434028b2e51833d5c23d558c455c12745d746f7a3",
+      "bytes": 3960
+    },
+    {
+      "path": "code-v1/pilot_driver.py",
+      "sha256": "14dc6e4e53b9a344cd149ced1981ddc195591ed8438a57022a35e1796bfe2eda",
+      "bytes": 21959
+    },
+    {
+      "path": "code-v1/pilot_runtime.py",
+      "sha256": "626d31ff68c3fd1797618dcf5f50faa5cdb8b187a19db89140799c9fc8a9a7e3",
+      "bytes": 38632
+    },
+    {
+      "path": "code-v1/schedule_contract.py",
+      "sha256": "19062688daf1a27107e5f7a99dff73e32beec9854c86333533887b0bfa682278",
+      "bytes": 10629
+    },
+    {
+      "path": "code-v1/test_pilot_driver.py",
+      "sha256": "6ca472e24091c3116664c6a1c81ed7d7d3242db58f68a3f09c20a76e03bcd293",
+      "bytes": 26085
+    },
+    {
+      "path": "code-v1/test_pilot_runtime.py",
+      "sha256": "665b93e43e3aab5bd03ba3dffa98d2228dc29f24fd9f4a9d276113cbe3923eb6",
+      "bytes": 18900
+    },
+    {
+      "path": "code-v1/test_schedule_contract.py",
+      "sha256": "4b7a0cf95b5a3b62aa281c19436e321e2762738ac474d7a273715768a5c66cab",
+      "bytes": 5446
+    },
+    {
+      "path": "plan-v1/protocol.json",
+      "sha256": "7febece665339491019c42629012bfea9265da4d396e0a9e11d47911b6889028",
+      "bytes": 10289
+    },
+    {
+      "path": "plan-v1/implementation-review.json",
+      "sha256": "d46bc87c739aed0ede8a187f7d63f2cbc903fe2aaa9335184911761240cd57a2",
+      "bytes": 6611
+    },
+    {
+      "path": "plan-v1/local-verification.json",
+      "sha256": "9cb72e977f1ab646e97ff959156fcf52c0472ce0a98e351076a31cdd568e55c0",
+      "bytes": 782
+    }
+  ]
+}

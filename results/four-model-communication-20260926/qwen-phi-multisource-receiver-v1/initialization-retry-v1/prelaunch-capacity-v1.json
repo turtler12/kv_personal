@@ -1,0 +1,19 @@
+{
+  "apps": [
+    "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, /home/ubuntu/inference/venv-lingbot/bin/python, 25260"
+  ],
+  "gpus": [
+    "0, GPU-6921986c-762e-7cca-b03f-abc354e13109, 52708, 97871"
+  ],
+  "lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 19190451
+  },
+  "old_pids_absent": {
+    "453173": true,
+    "453174": true
+  },
+  "protected_pid_present": true,
+  "unix": 1790920840.8451257
+}

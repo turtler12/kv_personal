@@ -1,0 +1,14 @@
+{
+  "cublas_workspace_config": ":4096:8",
+  "error": null,
+  "pid": 478189,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 0,
+  "route_qualified": false,
+  "signals_received": [],
+  "timed_out": false,
+  "unix": 1790962969.053679,
+  "winner_selected": false
+}

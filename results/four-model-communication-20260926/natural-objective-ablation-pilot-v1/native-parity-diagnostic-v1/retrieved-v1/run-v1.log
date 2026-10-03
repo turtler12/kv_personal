@@ -1,0 +1,13 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  3.27it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.49it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.25it/s]
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/parity_probe.py", line 499, in <module>
+    main()
+  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/parity_probe.py", line 478, in main
+    result = run_probe(protocol, case, output, torch, transformers)
+  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/parity_probe.py", line 412, in run_probe
+    result = _execute_probe_body(runtime, case, output, torch)
+  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/parity_probe.py", line 327, in _execute_probe_body
+    import transfer_runtime as runtime_api
+  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/transfer_runtime.py", line 8, in <module>
+    import mesh_architectures  # pyright: ignore[reportMissingImports]
+ModuleNotFoundError: No module named 'mesh_architectures'

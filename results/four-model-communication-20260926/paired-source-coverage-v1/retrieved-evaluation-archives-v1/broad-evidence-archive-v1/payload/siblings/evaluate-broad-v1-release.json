@@ -1,0 +1,19 @@
+{
+  "arm": "broad",
+  "checkpoint_sha256": "cf1cd7b4a3ebfb0ef3f2399da613c5def0272d68d6ae47e7e9ad73b6d330063b",
+  "gpu_lane_released": true,
+  "owned_pid_absent": true,
+  "persistent_lock": {
+    "acquired_after_evaluation": true,
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock",
+    "unlinked": false
+  },
+  "pid": 260068,
+  "promotion_allowed": false,
+  "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52",
+  "quality_certified": false,
+  "result_sha256": "04c20c34e5fde2c3317b2965155dc20dfad422f75d267a464a0906cdf27b983b",
+  "schema": "paired-source-coverage-evaluation-release/v1"
+}

@@ -1,0 +1,20 @@
+{
+  "endpoint_checkpoint_sha256": "7f6fad2eb2f482a65bb5b7b39848def2bb18e98c2dd2b0ad8dc3cdf8e33b6874",
+  "evidence": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/cuda-v2/pilot-runtime-evidence.json",
+  "evidence_sha256": "2f843955df2fc58523584f6834580fd0981d54316140d4d711935fd1816d99e6",
+  "final_cleanup": {
+    "allocated_after_cublas_clear": 0,
+    "allocated_before_cublas_clear": 67108864,
+    "event": "final_cleanup",
+    "reserved_after_cleanup": 0,
+    "stage": "training",
+    "strict_zero_required": true,
+    "time": 1790726347.9247272
+  },
+  "initial_checkpoint_sha256": "d1c82f3b7a1a063a9f9daa7af8c98943dde4616f9c86a568ab471f0a0d96cb48",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "cuda-training-pilot-runtime/v2/result",
+  "training_ablation_allowed": false,
+  "training_rows_sha256": "f243b7e3442044a0097d66f1fe193998a6a64f76ce0014879a9b81bfe452d614"
+}

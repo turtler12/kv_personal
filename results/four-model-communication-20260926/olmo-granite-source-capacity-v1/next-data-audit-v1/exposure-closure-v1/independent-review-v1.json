@@ -1,0 +1,38 @@
+{
+  "schema": "olmo-granite-fresh-dev-exposure-independent-review/v1",
+  "reviewer": "/root/local_probe_review",
+  "recorded_by": "/root",
+  "recorded_at_utc": "2026-10-02T23:13:23.079466+00:00",
+  "verdict": "APPROVE_PROVENANCE_PREREQUISITE",
+  "producer": {
+    "path": "results/four-model-communication-20260926/olmo-granite-source-capacity-v1/next-data-audit-v1/exposure-closure-v1/audit_exposure.py",
+    "bytes": 8889,
+    "sha256": "d144e278b10e48a4f9cef13a4945312e07bf21f3537833de7f0e6a3e6cf4b240"
+  },
+  "receipt": {
+    "path": "results/four-model-communication-20260926/olmo-granite-source-capacity-v1/next-data-audit-v1/exposure-closure-v1/exposure-closure-v1.json",
+    "bytes": 326603,
+    "sha256": "751de5416737a9979cf0bf23a01d985323414f28b788959aee0b370133bf466e"
+  },
+  "review_findings": {
+    "original_exact_bindings_replayed": 744,
+    "additional_authoritative_metadata_files": 35,
+    "total_files": 779,
+    "historical_article_identities": 13076,
+    "candidate_articles": 64,
+    "overlap_count": 0,
+    "exact_candidate_order_preserved": true,
+    "no_arbitrary_size_skip": true,
+    "singular_and_plural_article_identity_fields_supported": true
+  },
+  "root_regression_tests_passed": 4,
+  "final_route_data_frozen": false,
+  "conditions": [
+    "Independently accept the bounded fit under its unchanged positive gates.",
+    "Freeze final cases/exclusions/readiness/construction receipts from these exact rows and order without reselection.",
+    "Freeze initialized-start before update1 and endpoint after update2048. Evaluate both heldout candidates only after endpoint freeze."
+  ],
+  "quality_certified": false,
+  "route_qualified": false,
+  "promotion_allowed": false
+}

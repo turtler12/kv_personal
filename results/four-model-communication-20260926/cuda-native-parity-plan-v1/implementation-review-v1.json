@@ -1,0 +1,66 @@
+{
+  "schema": "cuda-native-parity-implementation-review/v1",
+  "recorded_unix": 1790633286.504222,
+  "reviewers": [
+    "/root",
+    "/root/alignment_opt_review"
+  ],
+  "verdict": "revision_required",
+  "bindings": {
+    "PLAN.md": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/cuda-native-parity-plan-v1/rejected-v1-bound-sources/PLAN.md",
+      "sha256": "e2c3b2fc4e787682b281eea4e75b5e031d285ea8a040c8e9174c25cd196667ef"
+    },
+    "protocol.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/cuda-native-parity-plan-v1/rejected-v1-bound-sources/protocol.json",
+      "sha256": "7ed0f25ea66d85ec84235544cc38733bcb70653ef9bc73f3d439302d4107ec0e"
+    },
+    "runner.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/cuda-native-parity-plan-v1/rejected-v1-bound-sources/runner.py",
+      "sha256": "49a543824738914b15423b15a7b9032aad04a98bd7ff2bce29698f65eecc6f3c"
+    },
+    "test_runner.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/cuda-native-parity-plan-v1/rejected-v1-bound-sources/test_runner.py",
+      "sha256": "ff75d6f1f9cc085a37b5b48eee84eae92707c392d12a398747b63bd0bf848243"
+    }
+  },
+  "cpu_checks": {
+    "pytest_passed": 11,
+    "root_pytest_seconds": 5.18,
+    "ruff": "passed",
+    "pyright_errors": 0,
+    "limitations": "Tiny-model CPU tests did not cover production geometry and artifact rejection paths."
+  },
+  "findings": [
+    {
+      "id": "phi-config-head-dimension",
+      "evidence": "Actual bound Phi3Config has no head_dim. hidden_size=3072,num_attention_heads=32,num_key_value_heads=32,layers=32. Config-only check loaded no weights.",
+      "repair": "Validate divisible hidden_size/attention_heads and use derived96."
+    },
+    {
+      "id": "fp32-cache-byte-count",
+      "evidence": "Production prefix byte guard is fixed at173801472 for both dtypes; FP32 requires347602944.",
+      "repair": "Derive byte geometry from dtype; test production FP32 path."
+    },
+    {
+      "id": "actual-token-digests",
+      "repair": "Recompute actual array lengths/digests, with stale-metadata mutation tests."
+    },
+    {
+      "id": "saved-logit-integrity-and-score-recomputation",
+      "repair": "Enforce file inventory/hash/shape/dtype/finite/labels; retain selected logits and recompute all scores. Use consistent preference formula and labeled sign."
+    },
+    {
+      "id": "precision-and-mask-evidence-enforcement",
+      "repair": "Reject autocast/cache or logit dtype/device mismatches and wrong complete mask geometry."
+    },
+    {
+      "id": "phi-runtime-provenance",
+      "repair": "Bind installed modeling_phi3.py bytes alongside cache_utils.py."
+    }
+  ],
+  "private_upload_authorized": false,
+  "gpu_launch_authorized": false,
+  "quality_certified": false,
+  "promotion_allowed": false
+}

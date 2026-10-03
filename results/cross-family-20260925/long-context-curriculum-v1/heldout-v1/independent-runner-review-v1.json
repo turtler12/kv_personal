@@ -1,0 +1,150 @@
+{
+  "approval_condition": "Repair both owned-process cleanup gaps, add the two focused regression tests, update all affected bindings into a new exact protocol, and obtain a new independent review artifact for that protocol.",
+  "bindings": {
+    "archived_alignment": {
+      "bytes": 9372,
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-alignment.py",
+      "sha256": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e"
+    },
+    "archived_experiment": {
+      "bytes": 42194,
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-source.py",
+      "sha256": "1349c9239181f8c5f4dd40df1370268f6f1a7659094d8e9b893f2b0ab191ae73"
+    },
+    "archived_training": {
+      "bytes": 5047,
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-training.py",
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    "archived_transport": {
+      "bytes": 9264,
+      "path": "results/cross-family-20260925/mps-heldout-v3/execution-transport.py",
+      "sha256": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20"
+    },
+    "frozen_loader": {
+      "bytes": 31338,
+      "path": "results/cross-family-20260925/length-sweep-v1/run.py",
+      "sha256": "21bc76dd7299fb21d759c3f902c0adeb9459ff192bc971adf5b1b261d7c5a89b"
+    },
+    "launcher": {
+      "bytes": 5022,
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/launch.py",
+      "sha256": "ca0c234e8de7403005bf42376fb2531b401bbfa345be9e4c107a8feff094552d"
+    },
+    "old_lifecycle_driver": {
+      "bytes": 28982,
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/memory_probe.py",
+      "sha256": "93ee29255108d652d8a5f9f6d8703c83c14efa1446940cb43130d4c1a3f8b6cd"
+    },
+    "plan": {
+      "bytes": 9743,
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/PLAN.md",
+      "sha256": "01f9f5b59645502eb987624227a72ab490c3c607af38706611f64f0635106971"
+    },
+    "protocol": {
+      "bytes": 17779,
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v1.json",
+      "sha256": "094bee6aade5193c055c5c54f49b76f08d1a970b10ad9149f3021bbb40c81de2"
+    },
+    "runner": {
+      "bytes": 31702,
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/run.py",
+      "sha256": "148f77c5fcff2d35edf5105c972da3d8eda86d3f5a362784ef58bc307c1d0e00"
+    },
+    "runner_tests": {
+      "bytes": 14779,
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/test_run.py",
+      "sha256": "6f6c104da4a4bb2768db0f1f01147eb03cd1cdae2097f4104a3fa14a31e33f77"
+    },
+    "sourcezero_dependency": {
+      "bytes": 18821,
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/curriculum_data.py",
+      "sha256": "21744aa62f1151d09769387cbcd60911cf7e31fa01f05ae804b2d438a40d41f4"
+    }
+  },
+  "findings": [
+    {
+      "evidence": "subprocess.Popen starts the runner before record construction calls old.file_sha(args.protocol) and old.file_sha(args.review); supervise is entered only after those calls finish.",
+      "files": [
+        "heldout-v1/launch.py"
+      ],
+      "id": "RUNNER-LIFECYCLE-001",
+      "impact": "An exception while constructing the launch record leaves the spawned runner neither terminated nor waited. ExitStack closes streams and the parent lock descriptor, while the inherited descriptor can keep the experiment and lock alive without a supervisor.",
+      "lines": "100-108",
+      "required_fix": "Construct and validate every fallible record field before Popen, or place all post-spawn work in a finally path that terminates/kills as needed and always waits for the owned process.",
+      "required_test": "Inject a post-Popen record-construction failure and assert the owned process is terminated if necessary, waited exactly to completion, and no success exit is recorded.",
+      "severity": "high",
+      "status": "blocking"
+    },
+    {
+      "evidence": "orchestrate terminates and reaps only for subprocess.TimeoutExpired. Any other exception from process.wait after Popen reaches the outer failure recorder without a terminate/kill/wait cleanup.",
+      "files": [
+        "heldout-v1/run.py"
+      ],
+      "id": "RUNNER-LIFECYCLE-002",
+      "impact": "An unexpected wait failure or interruption can leave the evaluation child alive after the orchestrator reports failure and returns.",
+      "lines": "557-577",
+      "required_fix": "Track the spawned child and unconditionally ensure it has exited before leaving orchestrate on every BaseException path.",
+      "required_test": "Make the fake process raise a non-timeout exception from wait while remaining alive; assert terminate/kill fallback and final wait occur before orchestrate returns.",
+      "severity": "medium",
+      "status": "blocking"
+    }
+  ],
+  "protocol_sha256": "094bee6aade5193c055c5c54f49b76f08d1a970b10ad9149f3021bbb40c81de2",
+  "quality_certified": false,
+  "reviewed_unix": 1790666502.056641,
+  "route_qualification": false,
+  "schema": "cross-family-heldout-independent-runner-review/v1",
+  "scope": {
+    "excluded": [
+      "prepare_heldout.py and generated held-out data correctness",
+      "score_heldout.py statistical and gate correctness",
+      "GPU execution",
+      "model-output quality",
+      "latency or route qualification"
+    ],
+    "included": [
+      "heldout-v1/run.py",
+      "heldout-v1/launch.py",
+      "heldout-v1/test_run.py",
+      "exact protocol-v1.json",
+      "PLAN.md runner/lifecycle requirements",
+      "bound archived Experiment arm behavior",
+      "CaseTracker and forward/cache/sourcezero/targetzero journals"
+    ]
+  },
+  "verdict": "REJECT_CPU_READINESS",
+  "verification": {
+    "gpu_used": false,
+    "network_used": false,
+    "pyright": {
+      "command": "research/kv-transfer/.venv/bin/pyright --pythonpath research/kv-transfer/.venv/bin/python run.py launch.py test_run.py",
+      "result": "0 errors, 0 warnings, 0 informations"
+    },
+    "ruff": {
+      "command": "research/kv-transfer/.venv/bin/ruff check run.py launch.py test_run.py",
+      "result": "All checks passed"
+    },
+    "targeted_tests": {
+      "command": "research/kv-transfer/.venv/bin/python -m pytest -q .../heldout-v1/test_run.py",
+      "result": "17 passed in 1.10s"
+    },
+    "validate_only": {
+      "command": "research/kv-transfer/.venv/bin/python heldout-v1/run.py --validate-only --protocol heldout-v1/protocol-v1.json",
+      "result": "valid; 768 cases; eight arms"
+    }
+  },
+  "verified_behavior": [
+    "The exact protocol binds all primary code, archived implementation files, complete model/tokenizer inventories, selected step256 checkpoint, selection record, development evidence, cases, manifest, lock inode and execution settings.",
+    "Eight external arms map correctly to archived Experiment arms, preserving raw zero/mapped names while producing semantic targetzero/sourcezero names.",
+    "CaseTracker associates every synchronous archived evaluator forward with the frozen case order and rejects extra cases.",
+    "Target journals bind initial token hashes, batch-one geometry, suffix-only transferred forwards, split-native prefix/suffix stages, generated-token identity and cache growth.",
+    "Source journals require exactly one cache-free source prefill for mapped, wrong_source, targetzero and sourcezero, and prohibit source forwards in native, split_native, wrong_native and no_context.",
+    "sourcezero audits exact zero source features at the mapper input; targetzero audits exact zero translated content before cache construction.",
+    "All source-backed arms require zero recipient prefix-token forwarding by checking suffix-only target input with a prefix-length cache.",
+    "Raw rows remain arm-native and timing-complete; semantic combined rows preserve raw_arm, remove timing claims, and require 6144 total rows.",
+    "Source, target and mapper parameters are inference-only with requires_grad false, no gradients, stable parameter versions, and a stable checkpoint file hash; no optimizer exists in the runner.",
+    "Child timeout handling terminates then kills and waits for the owned child; canonical inherited lock identity and exclusive output/reservation checks are enforced.",
+    "Supervisor waits after a launch-record write error inside supervise, but the blocking pre-supervise post-spawn gap remains."
+  ]
+}

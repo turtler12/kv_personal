@@ -1,0 +1,141 @@
+{
+  "R": {
+    "median": 0.000168386313636477,
+    "positive_count": 18
+  },
+  "absolute_development_criteria": {
+    "broad_both_variants_exact_eos_pairs": false,
+    "broad_positive_R_count": false,
+    "median_broad_R": false,
+    "native_full_split_parity": true,
+    "source_zero_exact_eos_per_variant": true
+  },
+  "arm": "broad",
+  "both_variants_exact_eos_pairs": 2,
+  "comparative_criteria_pending": true,
+  "counts_exact_eos": {
+    "mapped": {
+      "counterfactual": 4,
+      "original": 7
+    },
+    "source_zero": {
+      "counterfactual": 0,
+      "original": 0
+    },
+    "split_native": {
+      "counterfactual": 31,
+      "original": 31
+    }
+  },
+  "execution": {
+    "checkpoint": {
+      "bytes": 392226317,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/train-broad-v1/endpoint.pt",
+      "sha256": "cf1cd7b4a3ebfb0ef3f2399da613c5def0272d68d6ae47e7e9ad73b6d330063b"
+    },
+    "evaluation_plan_sha256": "cefd42bd371991ad97a8bc952b48ba13812a175feaa538dd93dd5b7e0383dc29",
+    "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52",
+    "result_sha256": "04c20c34e5fde2c3317b2965155dc20dfad422f75d267a464a0906cdf27b983b",
+    "runtime_validations": 384
+  },
+  "failed_absolute_criteria": [
+    "broad_both_variants_exact_eos_pairs",
+    "broad_positive_R_count",
+    "median_broad_R"
+  ],
+  "frozen_bindings": {
+    "decision_contract": {
+      "bytes": 4767,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/development-decision-contract-v2.json",
+      "sha256": "01ef301c799c1ce9ea4fb712a448e6df274fe03106fea578a3c45670b05d3ba6"
+    },
+    "plan": {
+      "bytes": 7697,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/PLAN.md",
+      "sha256": "d2c761d5893256c4af0de96ca436fcd7301164e2fa62c4990626e1014552c854"
+    },
+    "protocol": {
+      "bytes": 57595,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+      "sha256": "69c67ce2d97ee8a98f6c84275de187d116fb39e9659a924692481ec046084c46"
+    },
+    "reference_score": {
+      "bytes": 38070,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/retrieved-completion-v4/cuda-v4/recipient/score.json",
+      "sha256": "930af7d8566cd2ef1864f177dfdec3df1614f1d78bab200d6ced12b02eecd8f0"
+    },
+    "runtime_config": {
+      "bytes": 14576,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/cuda-fp32-v1/remote-preflight-v4/plan-v4/runtime-config.json",
+      "sha256": "a6770aaf5acc2e22ee12e03186a4767fff7402ef758386ce5ce09a9578387e80"
+    },
+    "runtime_validate": {
+      "bytes": 15841,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_validate.py",
+      "sha256": "e7331ef6bf4b103943a2f48100b2ec4a9b2b2aea38f74526e3f9d3339a83d4be"
+    },
+    "scorer": {
+      "bytes": 63294,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/scorer.py",
+      "sha256": "2ac24109b3ded04e7f31d5da57fe17e978e965191b4261170f84cf0e9596fff8"
+    },
+    "selection": {
+      "bytes": 95343,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json",
+      "sha256": "bce5942249b645df2be16672cba1a23b1374996bc315b6263e083f8123043443"
+    },
+    "tokenization": {
+      "bytes": 660893,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "sha256": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186"
+    }
+  },
+  "input_bindings": {
+    "done": {
+      "bytes": 304,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/evaluate-broad-v1/DONE.json",
+      "sha256": "4052ffaa0b963d5baa25f75786e65801451b8b3101b806da2782b45794a5e510"
+    },
+    "evaluation_plan": {
+      "bytes": 48835,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/evaluate-broad-v1/evaluation-plan.json",
+      "sha256": "cefd42bd371991ad97a8bc952b48ba13812a175feaa538dd93dd5b7e0383dc29"
+    },
+    "exit": {
+      "bytes": 303,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/evaluate-broad-v1.exit.json",
+      "sha256": "bf74dbabd0ab34ac7861920550b6ab2d6dd2e30d9887e7021b67f14469eb91d4"
+    },
+    "protocol": {
+      "bytes": 5832,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/evaluation-protocol-broad-v1.json",
+      "sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52"
+    },
+    "raw_rows": {
+      "bytes": 12975521,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/evaluate-broad-v1/raw-rows.jsonl",
+      "sha256": "ab766e95330ae12f20d9a4d486adf224484ad317ea86f3c0b19656db0e155361"
+    },
+    "release": {
+      "bytes": 694,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/evaluate-broad-v1-release.json",
+      "sha256": "f651041ff78adc5426620a6bdf19bf327d9047343dca34c88908267400c266c6"
+    },
+    "result": {
+      "bytes": 12080,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/evaluate-broad-v1/result.json",
+      "sha256": "04c20c34e5fde2c3317b2965155dc20dfad422f75d267a464a0906cdf27b983b"
+    },
+    "score": {
+      "bytes": 37967,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/evaluate-broad-v1/score.json",
+      "sha256": "3930739a6522988101d4b837ae65702374a600482cb34fe1e6a7e3d128cd8164"
+    }
+  },
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "reused_development_data": true,
+  "runtime_validations": 384,
+  "saved_score_equals_frozen_replay": true,
+  "schema": "paired-source-coverage-single-arm-completion-audit/v1"
+}

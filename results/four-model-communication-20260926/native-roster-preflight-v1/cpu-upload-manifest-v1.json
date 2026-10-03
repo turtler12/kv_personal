@@ -1,0 +1,26 @@
+{
+  "destination": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/cpu-v1",
+  "files": [
+    {
+      "path": "tokenizer_preflight.py",
+      "bytes": 16866,
+      "sha256": "2a8ff041c99f4cf34c4c3796e70f619dab8276a3196de75660b744862b21f672"
+    },
+    {
+      "path": "cases-v1.json",
+      "bytes": 483727,
+      "sha256": "1dfc438449ff4f558d00dd035a44e847e6c130be73a4063b6134fbee1cb76aff"
+    },
+    {
+      "path": "roster-manifest-v1.json",
+      "bytes": 11981,
+      "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+    },
+    {
+      "path": "mesh_rendering.py",
+      "bytes": 34984,
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    }
+  ],
+  "payload_kind": "authorized experiment code/config/evaluation only"
+}

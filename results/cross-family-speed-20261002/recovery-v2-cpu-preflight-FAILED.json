@@ -1,0 +1,7 @@
+{
+  "stage": "CPU-only import before supervisor launch",
+  "error": "ModuleNotFoundError: No module named 'router.research.real_kv_transfer.artifacts'",
+  "cause": "Subset bundle included full repository package initializer; original standalone bundle used empty initializers",
+  "gpu_launched": false,
+  "successor": "src-v3/supervise_recovery_v3.py"
+}

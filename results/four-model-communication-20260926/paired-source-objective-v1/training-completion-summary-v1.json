@@ -1,0 +1,63 @@
+{
+  "schema": "paired-source-training-completion/v1",
+  "arms": {
+    "control": {
+      "exit_code": 0,
+      "seconds": 140.9520742893219,
+      "pid": 253687,
+      "monitor_pid": 253686,
+      "updates": 64,
+      "teacher_forwards": 128,
+      "mapped_training_forwards": 256,
+      "mapped_margin_forwards": 64,
+      "cache_connected_tensors": 16384,
+      "target_parameters_unchanged": true,
+      "adapter_unchanged_by_margin_evaluation": true,
+      "train_margins": {
+        "directions": 32,
+        "fully_satisfied_margins": 0,
+        "positive_margins": 32
+      },
+      "checkpoint": {
+        "bytes": 392226317,
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/train-control-v1/endpoint.pt",
+        "sha256": "c55fa3a11fda5e71943f5a1f1958bf192ea98d460ae76ff11b955cd5f3a38ddf",
+        "source_identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+        "step": 64,
+        "target_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77"
+      },
+      "quality_certified": false
+    },
+    "sensitivity": {
+      "exit_code": 0,
+      "seconds": 137.79613757133484,
+      "pid": 254138,
+      "monitor_pid": 254137,
+      "updates": 64,
+      "teacher_forwards": 128,
+      "mapped_training_forwards": 256,
+      "mapped_margin_forwards": 64,
+      "cache_connected_tensors": 16384,
+      "target_parameters_unchanged": true,
+      "adapter_unchanged_by_margin_evaluation": true,
+      "train_margins": {
+        "directions": 32,
+        "fully_satisfied_margins": 0,
+        "positive_margins": 32
+      },
+      "checkpoint": {
+        "bytes": 392226317,
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/train-sensitivity-v1/endpoint.pt",
+        "sha256": "80bf44fec3cfea86e3c597e116dfd2c0d94570f3e5aaf81eec5de8effd1e1f1d",
+        "source_identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+        "step": 64,
+        "target_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77"
+      },
+      "quality_certified": false
+    }
+  },
+  "root_verified_all_evidence_and_checkpoint_hashes": true,
+  "gpu_lane_released": true,
+  "quality_certified": false,
+  "promotion_allowed": false
+}

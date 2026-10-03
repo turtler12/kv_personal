@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/transfer_launch.py", line 321, in <module>
+    main()
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/transfer_launch.py", line 287, in main
+    raise subprocess.CalledProcessError(returncode, command)
+subprocess.CalledProcessError: Command '['/home/ubuntu/model-mesh-20260926/runtime/bin/python', '-u', '/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py', '--protocol', '/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/protocol-h100-v3.json', '--protocol-sha256', '947255dac3ad5fbb9eed0d5b20a54a962b4a4143b247da20143535ade9a02817']' returned non-zero exit status 1.

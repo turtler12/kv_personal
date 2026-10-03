@@ -1,0 +1,10 @@
+{
+  "schema": "protocol-builder-postwrite-report-failure/v1",
+  "protocol": "capture-protocol-v2.json",
+  "protocol_sha256": "cfb3ba60d6f9020c76f257c268448b4b66068ef69c00ea956ce080d84c8b69b5",
+  "failure": "CLI reporting bind(args.output) was given relative --output and relative_to(absolute ROOT) raised after exclusive protocol file write/close completed",
+  "protocol_complete_and_parseable": true,
+  "scientific_execution_started": false,
+  "model_execution_started": false,
+  "preservation": "Keep artifact and builder unchanged; use absolute --output for future builder calls; complete protocol validated independently before use"
+}

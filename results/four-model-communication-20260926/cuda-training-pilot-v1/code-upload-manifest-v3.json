@@ -1,0 +1,37 @@
+{
+  "archive_bytes": 25253,
+  "archive_sha256": "48b494b0d88540dd32bef03a21bb4cc41e8627d9f4fa946b9a8b9bbab59876e4",
+  "files": [
+    {
+      "path": "code-v3/pilot_driver_v3.py",
+      "bytes": 23494,
+      "sha256": "78c188144d0d1a40a36ad73927ffe1201e29b6df9ce149b1cc16cea26ca7e1cc"
+    },
+    {
+      "path": "code-v3/test_pilot_driver_v3.py",
+      "bytes": 31380,
+      "sha256": "ff1a8674ef85755449802b2447db5b3611f3e5a365282d400bfb5e6b5632ebc1"
+    },
+    {
+      "path": "code-v3/PLAN-v4.md",
+      "bytes": 11741,
+      "sha256": "3bb167f4b458aed08ae628a745ab77a443dbfea510f301b5357e5a5736768a2e"
+    },
+    {
+      "path": "launch_remote_v3.py",
+      "bytes": 3963,
+      "sha256": "ce94a95c88d7c8c16b5e4ad2871aa4f1a4774224ef260162e8d5ae731e936717"
+    },
+    {
+      "path": "remote_preflight_v2.py",
+      "bytes": 12953,
+      "sha256": "73c40d73e7248b51ec1fd30c6cf2cd93fc95eff22e771efd11cfdb88d4310bc9"
+    },
+    {
+      "path": "plan-v3/protocol.json",
+      "bytes": 10305,
+      "sha256": "c30ef0a44a641839a31bbe3451e5a94f54de3d3ef4ac17de9144f85a0b92d33a"
+    }
+  ],
+  "contains_cache_tensors": false
+}

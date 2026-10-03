@@ -1,0 +1,15 @@
+{
+  "pid": 321638,
+  "monitor_pid": 321637,
+  "started_unix": 1790854955.8971803,
+  "protocol_sha256": "729ed6757ebba800e5c857896d81751f8191e0f3d05da64fad4e06eb3291e11b",
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/natural-pure-kl-generalization-v1/code-v1/pilot_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/natural-pure-kl-generalization-v1/code-v1/protocol-gh200-v1.json",
+    "--protocol-sha256",
+    "729ed6757ebba800e5c857896d81751f8191e0f3d05da64fad4e06eb3291e11b"
+  ]
+}

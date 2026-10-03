@@ -1,0 +1,28 @@
+{
+  "schema": "cross-family-diversity-evaluation-recovery-launch/v1",
+  "supervisor_pid": 4826,
+  "started_unix": 1790694480.4055622,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/run.py",
+    "--run",
+    "--protocol",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/protocol-v2.json",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1",
+    "--lock-fd",
+    "3"
+  ],
+  "protocol_sha256": "e469384d8d8298f125955dcb3cf4e1dd8e8311194e8ff05ff02a27557a6c1949",
+  "review_sha256": "9c79e9ce9a97913d0263973d6a88d2119e23e0f7378addd68340489f5bdabe2e",
+  "admission": {
+    "free_bytes": 36916740096,
+    "required_bytes": 33554432000,
+    "memory_free_percent": 87
+  },
+  "quality_certified": false,
+  "driver_pid": 4829,
+  "driver_process_group": 4829,
+  "supervisor_timeout_seconds": 21900
+}

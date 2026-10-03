@@ -1,0 +1,90 @@
+{
+  "bindings": {
+    "dev_cases_sha256": "e1bdc3350fc0ca57b3befc2abb90b713525fb7189d295b80f42c0828587e25e8",
+    "measurement": {
+      "bytes": 1809685,
+      "sha256": "e1e521bb1fad14d0ff68a58db0e74d2560fe44452e7de74c9f3fbcfeab98fa13"
+    },
+    "native_measurement_sha256": "fcd8d89b1c60d24d10026c3620b6234de5dd4977c648e880922c9bebb69c14e4",
+    "protocol_sha256": "7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba",
+    "raw_rows": {
+      "bytes": 579587,
+      "sha256": "968ffdc0a35ef2d5547209f23b735cd5a929860426e67fd6e26fd83cd3b5d0f1"
+    },
+    "raw_summary": {
+      "bytes": 286,
+      "sha256": "e37a557ae719dbe99e8e2776043030322820d06aa9dfade918d9d82b0fbcf9a6"
+    },
+    "scorer_sha256": "340a4cdd7835e017f36c825f221e2ada7ec3e78eb1a574741c5c5355acd121d1",
+    "selection_frozen_sha256": "550ce3135e8ba7802c32f1de5a75ba3684d89af81e4144f865bb0e6fcb200158"
+  },
+  "checks": {
+    "actual_input_id_and_decode_growth": true,
+    "all_match_gate": true,
+    "exact_case_order": true,
+    "frozen_case_and_evidence_validators": true,
+    "global_target_journal_segment_exact": true,
+    "native_generated_tokens_and_termination_match_every_case": true,
+    "raw_to_strict_semantic_exact": true,
+    "selection_frozen_unchanged": true,
+    "split_prefix_then_suffix_cache_geometry": true
+  },
+  "counts": {
+    "rows": 1024,
+    "source_hooks": 0,
+    "target_hooks": 3072
+  },
+  "findings": [],
+  "journal": {
+    "target_prefix_through_split": {
+      "bytes": 4144824,
+      "sha256": "63b7c5b2927e7c9e6525ee7a93024bf1032e49bdbd98d636a6a4fcfa84017976"
+    },
+    "target_segment": {
+      "bytes": 831744,
+      "offset": 3313080,
+      "sha256": "fc2f4aa1619d86fcb28a6f13d42e5113a7ac231b97b5506a70875937415216f2"
+    }
+  },
+  "limitations": [
+    "Wrong-native and all later controls were incomplete or unaudited.",
+    "Parity establishes control validity only; it does not establish transfer quality, advancement or route qualification.",
+    "No model, capture or GPU operation was used."
+  ],
+  "observed_utc": "2026-09-29T13:57:09Z",
+  "quality_certified": false,
+  "results": {
+    "buckets": {
+      "1024": {
+        "count": 256,
+        "exact_eos": 256,
+        "native_generation_matches": 256
+      },
+      "256": {
+        "count": 256,
+        "exact_eos": 256,
+        "native_generation_matches": 256
+      },
+      "512": {
+        "count": 256,
+        "exact_eos": 256,
+        "native_generation_matches": 256
+      },
+      "90": {
+        "count": 256,
+        "exact_eos": 256,
+        "native_generation_matches": 256
+      }
+    },
+    "overall": {
+      "count": 1024,
+      "exact_eos": 1024,
+      "native_generation_matches": 1024
+    }
+  },
+  "reviewer": "/root/local_probe_review",
+  "route_qualification": false,
+  "schema": "cross-family-diversity-split-native-review/v1",
+  "scope": "Completed split-native reference control only; wrong-native was partial and excluded.",
+  "verdict": "PASS_SPLIT_NATIVE_CONTROL_EXECUTION"
+}

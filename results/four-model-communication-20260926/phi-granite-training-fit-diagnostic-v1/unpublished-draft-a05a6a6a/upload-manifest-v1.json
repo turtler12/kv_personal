@@ -1,0 +1,140 @@
+{
+  "files": [
+    {
+      "bytes": 6918,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/PLAN.md",
+      "sha256": "8c0107b88317abd6f3b200d905e1ff73c489569ad5e773c3f786f5922c36eed9"
+    },
+    {
+      "bytes": 13122,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/base_driver.py",
+      "sha256": "f47c6dbb63a882999f3db51d1de9f3c0dee599b4ceab697092354e3a5ef7336c"
+    },
+    {
+      "bytes": 225236,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/cases-v1.json",
+      "sha256": "b9f69d52e0c9470c9784353324055524e132f53f089c6abb0345d5ca7485c316"
+    },
+    {
+      "bytes": 51838,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/checkpoint_source_driver.py",
+      "sha256": "3715216975c4e6df534608b73816d7e7d1ad3b3a34570cfb6b039960ac3e3990"
+    },
+    {
+      "bytes": 37821,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/compare_fit.py",
+      "sha256": "28fa526f9d26ecc6d451d5de218ad8812c3c3f728a7faaaafe26a95522d43044"
+    },
+    {
+      "bytes": 10666,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    {
+      "bytes": 10577,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/fresh_adapter_init.py",
+      "sha256": "51974141f931b9223556385433832dccfaa42abe0fcd31329729ec7de77f6519"
+    },
+    {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    {
+      "bytes": 1271,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/objective_switch.py",
+      "sha256": "6fe7c2fbe36da0a3213b1441568715d1e1e894a6caf910891fa0384b7c989da1"
+    },
+    {
+      "bytes": 39177,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/pilot_driver.py",
+      "sha256": "3d0b47792761f2b3a49ced2aa9c3661562dab64ae20d90e21fc3751076ec4cd6"
+    },
+    {
+      "bytes": 17797,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/prepare_data.py",
+      "sha256": "7a26bfc30a00a49d4f47f8283086e8eff430e7565b1dee4d26ed8ed7cc5b4c4f"
+    },
+    {
+      "bytes": 10140,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "a05a6a6a08814470cc646c5db8552564ebb1dac2d7aa5ed89bbc9106bd81e425"
+    },
+    {
+      "bytes": 17088,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/resource_guard.py",
+      "sha256": "87ecf028e85006b4462868a558b6a65fbaa4a7280e6fc6dd019c236afb8d2079"
+    },
+    {
+      "bytes": 11981,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/roster-manifest-v1.json",
+      "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+    },
+    {
+      "bytes": 30766,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    {
+      "bytes": 3302,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/source-evaluation-acceptance.json",
+      "sha256": "13a341749330fbe7a444bd60770014b6c95f45235173eed618448b7e467837e0"
+    },
+    {
+      "bytes": 6935,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/source-evaluation-comparison.json",
+      "sha256": "c5bda842db672ffa15e88fcb7d263a1523eb69f47ae7d10f0c48dbbfa50d57f6"
+    },
+    {
+      "bytes": 15338,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/source-initialization-report.json",
+      "sha256": "d5cc59a3e38f0ec666239955aedc9e92981470921dcace315553bc6c8aa382d9"
+    },
+    {
+      "bytes": 9411,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/source-protocol-h100-v3.json",
+      "sha256": "947255dac3ad5fbb9eed0d5b20a54a962b4a4143b247da20143535ade9a02817"
+    },
+    {
+      "bytes": 97907,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/source-solver-validation.json",
+      "sha256": "0567d6101cc8cea8941a559e31a416c401460e3c525d1fc2f608b37dea920bb0"
+    },
+    {
+      "bytes": 7787,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/source-training-acceptance.json",
+      "sha256": "d6d21eca7dccff5e41060936666488086b514823c576054868a9c479ae76eb50"
+    },
+    {
+      "bytes": 18352,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/train_core.py",
+      "sha256": "e5832926c37a3cf71b8b3fa3d41aa8fc21bb534828a6a1303b12fc243a572791"
+    },
+    {
+      "bytes": 10385,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/transfer_controls.py",
+      "sha256": "b7f2c03b2e81a8120f2b0f1173a34e0c7e579fae7e9b85c6e83732dcc2b421f8"
+    },
+    {
+      "bytes": 10847,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    }
+  ],
+  "fit_diagnostic_only": true,
+  "no_model_or_cache_tensor_upload": true,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "phi-granite-training-fit-diagnostic-bundle/v1",
+  "training_only": true
+}

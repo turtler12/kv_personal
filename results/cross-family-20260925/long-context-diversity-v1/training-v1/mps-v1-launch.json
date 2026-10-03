@@ -1,0 +1,28 @@
+{
+  "schema": "cross-family-diversity-training-launch/v1",
+  "supervisor_pid": 24201,
+  "started_unix": 1790680025.595113,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/run.py",
+    "--run",
+    "--protocol",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/protocol-v1.json",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1",
+    "--lock-fd",
+    "3"
+  ],
+  "protocol_sha256": "7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba",
+  "review_sha256": "a9afcb099f6e4a697dec540412b974ec82d5324572925296e8320aa40fc1b10a",
+  "admission": {
+    "free_bytes": 38598438912,
+    "required_bytes": 35071184901,
+    "memory_free_percent": 85
+  },
+  "quality_certified": false,
+  "driver_pid": 24204,
+  "driver_process_group": 24204,
+  "supervisor_timeout_seconds": 43500
+}

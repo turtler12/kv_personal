@@ -1,0 +1,77 @@
+{
+  "archive_sha256": "dd8b7243f5a3cef73a61f895bc8369f15946c246ca1f685545ecc6dde52ea76c",
+  "endpoint": {
+    "bytes": 392225209,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-duration-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/endpoint-08192.pt",
+    "sha256": "59f56641b851e654d4cbf627401fab6848f244fc8cc9eaa7fe176138c280ac3b"
+  },
+  "endpoint_frozen_before_evaluation": true,
+  "evaluation_rows": 128,
+  "exit": {
+    "command": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/model-mesh-20260926/natural-pure-kl-duration-v1/code-v1/pilot_driver.py",
+      "--protocol",
+      "/home/ubuntu/model-mesh-20260926/natural-pure-kl-duration-v1/code-v1/protocol-gh200-v1.json",
+      "--protocol-sha256",
+      "71ae138b24d71388f4f65d66833288cbdb56494e1e12f5355698253ed8333618"
+    ],
+    "driver_running": false,
+    "error": null,
+    "finished_unix": 1790864659.6595519,
+    "monitor_pid": 331177,
+    "pid": 331178,
+    "protocol_sha256": "71ae138b24d71388f4f65d66833288cbdb56494e1e12f5355698253ed8333618",
+    "quality_certified": false,
+    "returncode": 0,
+    "started_unix": 1790858321.4067822,
+    "timed_out": false
+  },
+  "frozen_manifests": [
+    "source",
+    "training_model",
+    "recipient",
+    "evaluation_start",
+    "evaluation_endpoint"
+  ],
+  "gpu_processes": "25085, 25260 MiB\n",
+  "owned_processes": {
+    "monitor_pid": {
+      "absent": true,
+      "pid": 331177
+    },
+    "pid": {
+      "absent": true,
+      "pid": 331178
+    }
+  },
+  "persistent_lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 19190451,
+    "unlinked": false
+  },
+  "physical_source_files": {
+    "all_after": 2112,
+    "new_dev": 64,
+    "reused_train": 2048
+  },
+  "promotion_allowed": false,
+  "protected_service_present_on_gpu": true,
+  "protocol_sha256": "71ae138b24d71388f4f65d66833288cbdb56494e1e12f5355698253ed8333618",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result_sha256": "da7c966c5beabccb48e9dd4f42fce958374d4396270ec5a5abcdac2216485f0f",
+  "starting_checkpoint": {
+    "bytes": 392225017,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+    "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+  },
+  "strict_zero_cleanups": [
+    "source",
+    "training/pure_kl",
+    "recipient"
+  ],
+  "unix": 1790891785.7015252
+}

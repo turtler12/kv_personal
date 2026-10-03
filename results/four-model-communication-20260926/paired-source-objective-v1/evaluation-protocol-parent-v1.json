@@ -1,0 +1,98 @@
+{
+  "all_six_arms_recomputed": true,
+  "arm": "parent",
+  "base": {
+    "driver": {
+      "bytes": 19183,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v4/cuda_driver.py",
+      "sha256": "5f5ce8e3dcf3a86b4d8e2918a4ef64014866fb10248b95b73589c0a15f13c8e7"
+    },
+    "plan": {
+      "bytes": 47562,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/plan.json",
+      "sha256": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda"
+    },
+    "review": {
+      "bytes": 4907,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/launch-review.json",
+      "sha256": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d"
+    }
+  },
+  "case_count": 32,
+  "checkpoint_expectation": {
+    "arm": "parent",
+    "source_identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+    "step": 4608,
+    "target_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77"
+  },
+  "code": {
+    "capture_driver": {
+      "bytes": 7920,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/capture_driver.py",
+      "sha256": "92b2fbfdaa1b500a77f8c0d903c1306ed676c62d474b6e25815a4cb2878ae696"
+    },
+    "evaluation_driver": {
+      "bytes": 16644,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v1/evaluation_driver.py",
+      "sha256": "d3f494dcde5d2c6eae75c77c2817c8351b2c8af00b9931f91e5b98bc74d45796"
+    },
+    "launch": {
+      "bytes": 3977,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v1/launch_evaluate.py",
+      "sha256": "8d257cb9178a02b4c398ae611583118273021bc4df7068311b05dd796bb53de7"
+    },
+    "pair_evaluate": {
+      "bytes": 21443,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v1/pair_evaluate.py",
+      "sha256": "222cbc2cda9f534f550a0090b8b5962b5d401d526a52f997b0bc7dc10ce22a34"
+    }
+  },
+  "evaluation_arms": 6,
+  "expected_rows": 384,
+  "inputs": {
+    "checkpoint": {
+      "bytes": 392225205,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/inputs/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137"
+    },
+    "source_done": {
+      "bytes": 557,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/source-DONE.json",
+      "sha256": "8f8bb7404d4f3869d65c295dd9a2d3ae372d19764eaf5eb1e9cfb004909acffb"
+    },
+    "source_exit": {
+      "bytes": 470,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/stage-source-result.json",
+      "sha256": "0859b0e6ea08279b4b0fab70fa578c5bf66e7d930eb8dfa93750f08b348ed5ad"
+    },
+    "source_manifest": {
+      "bytes": 11513879,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/source/sources/manifest.json",
+      "sha256": "ed6c266eea8c2ca87a8cf4d71e49c1d248fd71cf69e74044b13ab2f80742ddba"
+    },
+    "source_release": {
+      "bytes": 594,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-inputs-v1/original-source-release.json",
+      "sha256": "b9ad53ab5901e4cd835322375cae18e89b18aae59d26393bc141bb02d1ea3d71"
+    },
+    "source_result": {
+      "bytes": 639,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/source/result.json",
+      "sha256": "3560ccd3b27a94ebdc17c55be9e6d41382e37d7d0cbf8f93062931cc1663651f"
+    }
+  },
+  "output": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluate-parent-v1",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "resource_limits": {
+    "allocator_limit_bytes": 55834574848,
+    "disk_bytes": 32212254720,
+    "minimum_free_bytes": 68719476736,
+    "observed_process_ceiling_bytes": 64424509440
+  },
+  "schema": "paired-source-evaluation-protocol/v1",
+  "source_capture_plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367",
+  "timeout_seconds": 2400,
+  "training_allowed": false,
+  "variants_per_case": 2
+}

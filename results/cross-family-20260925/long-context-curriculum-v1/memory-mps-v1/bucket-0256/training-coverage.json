@@ -1,0 +1,10 @@
+{
+  "step": 1,
+  "all_queries": true,
+  "documents": [
+    {
+      "id": "train-20261001-003-t0256",
+      "supervised_questions": 8
+    }
+  ]
+}

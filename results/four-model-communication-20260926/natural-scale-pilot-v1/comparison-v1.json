@@ -1,0 +1,673 @@
+{
+  "data": {
+    "bytes": 20019182,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/cases-v1.json",
+    "sha256": "7ebc77796ef7769d5d9703480155c30ca313b244ad8899cd3f31eb2c3aa438bd"
+  },
+  "decision": {
+    "classification": "2048_UNIQUE_SCHEDULE_NOT_SUPPORTED",
+    "four_way_joint_improvement": {
+      "approximately-256": {
+        "joint_improved_cases": 24,
+        "joint_improved_cases_at_least_20": true
+      },
+      "approximately-512": {
+        "joint_improved_cases": 25,
+        "joint_improved_cases_at_least_20": true
+      }
+    },
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "scale_schedule_supported": false,
+    "versus_parent": {
+      "buckets": {
+        "approximately-256": {
+          "absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "cases_beating_all_controls": 32,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.3515765024349093,
+              "nll_advantage": 1.4979847520589828
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.4637176739051938,
+              "nll_advantage": 1.5569013766944408
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.6492771478369832,
+              "nll_advantage": 0.693640161305666
+            }
+          },
+          "joint_improved_cases": 30,
+          "mean_nll_gap_improvement": 0.15353573486208916,
+          "mean_teacher_kl_improvement": 0.14102234970778227,
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_20": true,
+            "joint_improved_cases_at_least_20": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": true,
+            "mean_teacher_kl_improvement_at_least_0_10": true
+          }
+        },
+        "approximately-512": {
+          "absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "cases_beating_all_controls": 32,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.559051876887679,
+              "nll_advantage": 1.660742036998272
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.6177856028079987,
+              "nll_advantage": 1.65322045981884
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.6756061259657145,
+              "nll_advantage": 0.6388130187988281
+            }
+          },
+          "joint_improved_cases": 31,
+          "mean_nll_gap_improvement": 0.1874847151339054,
+          "mean_teacher_kl_improvement": 0.17218427918851376,
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_20": true,
+            "joint_improved_cases_at_least_20": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": true,
+            "mean_teacher_kl_improvement_at_least_0_10": true
+          }
+        }
+      },
+      "promotion_allowed": false,
+      "quality_certified": false,
+      "relative_pilot_criteria_passed": true,
+      "route_qualified": false
+    },
+    "versus_reference": {
+      "buckets": {
+        "approximately-256": {
+          "absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "cases_beating_all_controls": 32,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.3515765024349093,
+              "nll_advantage": 1.4979847520589828
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.4637176739051938,
+              "nll_advantage": 1.5569013766944408
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.6492771478369832,
+              "nll_advantage": 0.693640161305666
+            }
+          },
+          "joint_improved_cases": 26,
+          "mean_nll_gap_improvement": 0.07450515404343605,
+          "mean_teacher_kl_improvement": 0.07362519297748804,
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_20": true,
+            "joint_improved_cases_at_least_20": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": false,
+            "mean_teacher_kl_improvement_at_least_0_10": false
+          }
+        },
+        "approximately-512": {
+          "absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "cases_beating_all_controls": 32,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.559051876887679,
+              "nll_advantage": 1.660742036998272
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.6177856028079987,
+              "nll_advantage": 1.65322045981884
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.6756061259657145,
+              "nll_advantage": 0.6388130187988281
+            }
+          },
+          "joint_improved_cases": 25,
+          "mean_nll_gap_improvement": 0.06421705707907677,
+          "mean_teacher_kl_improvement": 0.05637681484222412,
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_20": true,
+            "joint_improved_cases_at_least_20": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": false,
+            "mean_teacher_kl_improvement_at_least_0_10": false
+          }
+        }
+      },
+      "promotion_allowed": false,
+      "quality_certified": false,
+      "relative_pilot_criteria_passed": false,
+      "route_qualified": false
+    }
+  },
+  "lifecycle": {
+    "done": {
+      "bytes": 276,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/DONE.json",
+      "sha256": "6440c7c62c63dac7b007030da9f6cc4ec21da36d8e2208675daa6a2ebf887735"
+    },
+    "outer_exit": {
+      "bytes": 302,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1.exit.json",
+      "sha256": "67aa7eb0dd8e186acf3b44862335f0c96815a4c7aec26da79030af1513e71bae"
+    },
+    "result": {
+      "bytes": 282,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/result.json",
+      "sha256": "c30e2ecff165b253bf8cb1f455555b1372d27d0aa30cbd93d48f14713383cd3b"
+    },
+    "work_complete": {
+      "bytes": 286,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/WORK-COMPLETE.json",
+      "sha256": "386240517d869e4571641392384e29c24b10cdd878ffbe15ef972838cb31f3ad"
+    }
+  },
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 6608,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/protocol-gh200-v1.json",
+    "sha256": "bf9fe275783574f349df6609efcb79e1298ea9981d6780b736ba4919c8d8e428"
+  },
+  "quality_certified": false,
+  "recipient_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+  "route_qualified": false,
+  "run": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1",
+  "schema": "natural-scale-pilot-comparison/v1",
+  "source": {
+    "captures": {
+      "bytes": 14477917,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/source/captures.json",
+      "sha256": "ead57f7b42f3a3ee2cdd138212a159a25645dbb23b54ae44132c6591ae995e84"
+    },
+    "parameter_manifest_sha256": "b8db8912ff4f6c8b14effd2fd5fc50eb1483f580fe10927450acdf281e1a9ce6"
+  },
+  "training": {
+    "after_manifest": {
+      "finite": true,
+      "manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+      "tensor_count": 13,
+      "tensors": [
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "bias",
+          "native_sha256": "597908ad603abfd106ec0471fffefc15365f37ab6f3abb562d45a004fb1b4d67",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "count": 50331648,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "decoder",
+          "native_sha256": "91b7931390874614d3d073c1af184d5136602615e2bea0773f6b2a5392e1e368",
+          "shape": [
+            32,
+            256,
+            6144
+          ]
+        },
+        {
+          "count": 33554432,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "encoder",
+          "native_sha256": "b62031ac296ca5916145d99c23a4f1368f4c3f9b747cd8e22443e636cc77cccb",
+          "shape": [
+            32,
+            4096,
+            256
+          ]
+        },
+        {
+          "count": 8192,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_scale_bias",
+          "native_sha256": "4befb370a82269c3e82c23ab135fecd933922d248582414b535b44d7bc317708",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "count": 65536,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_scale_weight",
+          "native_sha256": "c9146fa4010e9a073f22198dbc6cf76d030741ffd66cd2370972ae9192c3c5b8",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "count": 8192,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_shift_bias",
+          "native_sha256": "72da0079e02a6cb4ff3a3f099b51b18490635bef68f8e57aeac8db53dc6f1ec7",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "count": 65536,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_shift_weight",
+          "native_sha256": "48fbbe1ce42afa67931a376f897ae27c747788e39217f6d36cbebfaf272795ae",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "count": 524288,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "residual_down",
+          "native_sha256": "98d463b8b432bee80051f4de600dc543a29d8cd91c7e30530b75842dfa85cb60",
+          "shape": [
+            32,
+            256,
+            64
+          ]
+        },
+        {
+          "count": 12582912,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "residual_up",
+          "native_sha256": "b46905f0cd0b88919a22d54c06bdda5bf0178b5ba8f467e2b6b75a91127cb058",
+          "shape": [
+            32,
+            64,
+            6144
+          ]
+        },
+        {
+          "count": 131072,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "x_mean",
+          "native_sha256": "e8258fb96e9993d9d80cfdfc7fba39d458c51a837fffffeae4b8c7ac22921148",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "count": 131072,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "x_scale",
+          "native_sha256": "84003e9892da15a61c9caa24040758ffdc3d6205c9470a7a98387ca46966246d",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "y_mean",
+          "native_sha256": "e5192af0012ba36cb3594a2639cc8736bebee046134eb913ba1db8bf89ff1802",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "y_scale",
+          "native_sha256": "e4af9e76bc4649c10a46504f9836350a87813ebe7a4f7b2877b4338c0ec6a402",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        }
+      ]
+    },
+    "barrier": {
+      "bytes": 360,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/ENDPOINT-FROZEN.json",
+      "sha256": "e52a8f1f3e76be84e3a9d7bf716a9b62cf349cdf16ad746e188030a0b21fe63a"
+    },
+    "barrier_unix": 1790818814.2456331,
+    "before_manifest": {
+      "finite": true,
+      "manifest_sha256": "6ddd71cb03cbe8e2e80104df11edb28aeca9caac8dda3dca0b9e9bb864de0d4c",
+      "tensor_count": 13,
+      "tensors": [
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "bias",
+          "native_sha256": "51d323bf132e9b55e4d4b78fed17bfda235c53a06d1739fd8f3437c4bbb1e963",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "count": 50331648,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "decoder",
+          "native_sha256": "450abfdaf4a0e9905a0d9d07c5c689253ee92cb9558e16461f7eb961af24259c",
+          "shape": [
+            32,
+            256,
+            6144
+          ]
+        },
+        {
+          "count": 33554432,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "encoder",
+          "native_sha256": "d0098d15605712515b964db67caf505e8eed175ed252aeadbb6539fddc66164b",
+          "shape": [
+            32,
+            4096,
+            256
+          ]
+        },
+        {
+          "count": 8192,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_scale_bias",
+          "native_sha256": "5c75d81e3c943b9713bffba9cf33264abdd1f3d2bd42339e5d762b72fa385aaf",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "count": 65536,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_scale_weight",
+          "native_sha256": "34932de7673d581f992b9a707b87b97f9996f9c3efe6c7bc135a56ef909deac1",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "count": 8192,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_shift_bias",
+          "native_sha256": "f8d80a072c85e4256bf0a7114cd378984e4117bf216161908d71a707b4671748",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "count": 65536,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_shift_weight",
+          "native_sha256": "b01414668e6405151afcf49d6d5fbeb4b45065d8f529343f2af9085e610cac6e",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "count": 524288,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "residual_down",
+          "native_sha256": "da62bf37f6e13bb2bf9252749ce311488649b8f2747150f4ff752d16e179fbab",
+          "shape": [
+            32,
+            256,
+            64
+          ]
+        },
+        {
+          "count": 12582912,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "residual_up",
+          "native_sha256": "9d85312d1fcb3264d9d4eb039dc306352b7524e82c4f3eb1b9a4a0a9b8ad5906",
+          "shape": [
+            32,
+            64,
+            6144
+          ]
+        },
+        {
+          "count": 131072,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "x_mean",
+          "native_sha256": "e8258fb96e9993d9d80cfdfc7fba39d458c51a837fffffeae4b8c7ac22921148",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "count": 131072,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "x_scale",
+          "native_sha256": "84003e9892da15a61c9caa24040758ffdc3d6205c9470a7a98387ca46966246d",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "y_mean",
+          "native_sha256": "e5192af0012ba36cb3594a2639cc8736bebee046134eb913ba1db8bf89ff1802",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "y_scale",
+          "native_sha256": "e4af9e76bc4649c10a46504f9836350a87813ebe7a4f7b2877b4338c0ec6a402",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        }
+      ]
+    },
+    "checkpoints": {
+      "0": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00000.pt",
+        "sha256": "d3807532b2826fb076213d14df670ced6696f10c9350a4acec2116ae8c19b0ea"
+      },
+      "1024": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-01024.pt",
+        "sha256": "c5b2b1ed0cc64ae75397a82329effc10a49fdb4088e068257b5d650bd6da5e6c"
+      },
+      "2048": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+        "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+      }
+    },
+    "summary": {
+      "bytes": 1772,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/training-summary.json",
+      "sha256": "75f2c00de81976f5eb9ac8df7dde4aa78df49ff0938809c4a3c576bba93bc279"
+    },
+    "updates": {
+      "bytes": 13748920,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/updates.jsonl",
+      "sha256": "efec9fc4c5ec8ee4da0bf618828f43010fb6ca444cbb795edea6e65322c56334"
+    }
+  },
+  "validation": {
+    "endpoint": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/adapter-after.json",
+        "sha256": "21c4141c83f4df93810be4512f3ba3c57894f93b7d5528c123472006cb753cb9"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/adapter-before.json",
+        "sha256": "21c4141c83f4df93810be4512f3ba3c57894f93b7d5528c123472006cb753cb9"
+      },
+      "candidate_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 1070450,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/measurements.jsonl",
+        "sha256": "d4916755108f025e48f6ce62c3b81b61c952c206ba32a3186347c1f90dbe3da7"
+      }
+    },
+    "parent": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/adapter-after.json",
+        "sha256": "adb5aa6f2f1dab74c6946944f0c2bb22a291f33b9877372e3ec0ec0729d5321d"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/adapter-before.json",
+        "sha256": "adb5aa6f2f1dab74c6946944f0c2bb22a291f33b9877372e3ec0ec0729d5321d"
+      },
+      "candidate_manifest_sha256": "6ddd71cb03cbe8e2e80104df11edb28aeca9caac8dda3dca0b9e9bb864de0d4c",
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 1070343,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/measurements.jsonl",
+        "sha256": "89c242a116c4c849ed8dd6e18b8895e8b6202f776e818205822e3682b772d2da"
+      }
+    },
+    "recipient_result": {
+      "bytes": 1939,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/result.json",
+      "sha256": "db5dc98c99de5a9fefa6bbdddccb3f79fb701a9569f007fdb669413a8922c788"
+    },
+    "reference": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/reference/adapter-after.json",
+        "sha256": "bf9bfc18983130256b55d6df484449e224af0d486104c5eb8fa512b406c6429f"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/reference/adapter-before.json",
+        "sha256": "bf9bfc18983130256b55d6df484449e224af0d486104c5eb8fa512b406c6429f"
+      },
+      "candidate_manifest_sha256": "c2a60b27308971da0a6b86216737e646c1f8d1548945e595457866a847060f4a",
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/reference/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 1070528,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-scale-pilot-v1/retrieved-v1/gh200/run-v1/recipient/reference/measurements.jsonl",
+        "sha256": "8d4bdf1abfd41275fac0c28a170dbba35a9555fb6ddfc8f7df2ecc74184cd16b"
+      }
+    },
+    "reference_manifest": {
+      "bytes": 3976,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/adapter-after.json",
+      "sha256": "96540470838ec9f97d5a6b1d4d17d17e0e9adfaa9fd09325ccfc3ca0d8d2c6cb"
+    }
+  }
+}

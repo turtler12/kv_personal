@@ -1,0 +1,13 @@
+{
+  "checked_at": 1790906293.902923,
+  "campaign": "campaign-v2",
+  "phase": "14b-full-heldout",
+  "heldout_rows": 4429,
+  "expected_rows": 6144,
+  "last_write": 1790906283.597703,
+  "worker_pid": 392162,
+  "worker_alive": true,
+  "failed": false,
+  "selected_step": 256,
+  "32b_started": false
+}

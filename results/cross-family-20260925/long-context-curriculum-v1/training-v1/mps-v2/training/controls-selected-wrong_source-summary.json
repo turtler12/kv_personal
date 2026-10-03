@@ -1,0 +1,12 @@
+{
+  "wrong_source": {
+    "correct": 2,
+    "count": 256,
+    "accuracy": 0.0078125,
+    "counterfactual_accuracy": 0.9453125,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 15.372189989029721,
+    "median_ttft_ms": 787.8813330025878,
+    "median_total_ms": 861.5131870028563
+  }
+}

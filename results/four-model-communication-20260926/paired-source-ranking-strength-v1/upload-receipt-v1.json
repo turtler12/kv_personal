@@ -1,0 +1,81 @@
+{
+  "archive_sha256": "805c26a5c27b4a116e14211c3540c42306f40bf44cbada951d748b7b919c1c70",
+  "bytes_verified": 98797,
+  "files": [
+    {
+      "bytes": 21589,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/mechanism_driver.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/code-v1/mechanism_driver.py",
+      "sha256": "bc8c7d70f07964ee841db566b15cae463765e31df686ab5d05aee2b2eeb72d49"
+    },
+    {
+      "bytes": 11907,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/endpoint_stage.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/code-v1/endpoint_stage.py",
+      "sha256": "2e9aa7849e549c7056492362989c70249104bd5234055d3262b1f4fa8eced521"
+    },
+    {
+      "bytes": 4895,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/pair_train_rank4.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/code-v1/pair_train_rank4.py",
+      "sha256": "f280f4107d45cace85b9eb6118afbc0a803e4bad4416fce57f76d136a13a2940"
+    },
+    {
+      "bytes": 3319,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/rank4_training_stage.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/code-v1/rank4_training_stage.py",
+      "sha256": "58416d69d4872971ce1bd82a96fcd9762f1017cdc9b6d0ed42fd5e15220782bb"
+    },
+    {
+      "bytes": 8501,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/endpoint_diagnostic.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/code-v1/endpoint_diagnostic.py",
+      "sha256": "92e744a13a164a051de798d7c88581765e94b6a161f670006bde7085f39ca3f7"
+    },
+    {
+      "bytes": 5698,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/PLAN.md",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/inputs-v1/PLAN.md",
+      "sha256": "c33d0ec57c09d2fd513029a3bf228ee0f854316bcc83a5605825cc135c4c92f2"
+    },
+    {
+      "bytes": 3097,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/mechanism-decision-contract-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/inputs-v1/mechanism-decision-contract-v1.json",
+      "sha256": "ac72639266f39f8846135507d98354c612e51df8747aeafd5f8faeb445d959a3"
+    },
+    {
+      "bytes": 18865,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/development-comparison-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/inputs-v1/development-comparison-v1.json",
+      "sha256": "26f177d742d744e46f1ca600a0a8cb224f93b621ae939fac1d3905d7de7bfa9c"
+    },
+    {
+      "bytes": 6147,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/comparison-independent-acceptance-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/inputs-v1/comparison-independent-acceptance-v1.json",
+      "sha256": "9c098a8eeaa68b61f58cebd006a345bc32d55ca84200c1a3cc978558e6f8f0bf"
+    },
+    {
+      "bytes": 992,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/evaluation-queue-release-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/inputs-v1/evaluation-queue-release-v1.json",
+      "sha256": "b757b82daa952b48f536f3af8020bf8b83dd42b4ce546954dd68cc4a7befb6e8"
+    },
+    {
+      "bytes": 9283,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/mechanism-protocol-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/plan-v1/protocol.json",
+      "sha256": "33f7f5e8f0789b25d5785d0dc0aa58a982642ae402a6adc0ceda2bbd013f8c62"
+    },
+    {
+      "bytes": 4504,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-ranking-strength-v1/launch-review-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/plan-v1/review.json",
+      "sha256": "2aad9ca01fdcdcd46ebda7ce3d071073f1261cc1d669e36a5b7872a6730fba26"
+    }
+  ],
+  "files_verified": 12,
+  "gpu_started": false,
+  "schema": "rank4-mechanism-upload-receipt/v1"
+}

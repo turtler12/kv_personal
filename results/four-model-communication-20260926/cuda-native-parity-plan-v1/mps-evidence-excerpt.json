@@ -1,0 +1,33 @@
+{
+  "derivation": {
+    "release": {
+      "path": "../counterfactual-logit-diagnostic/native-parity-probe-v1/experiment-release-mps-v1.json",
+      "sha256": "8605abd8ca5229bd2b83753d460434f685bfb96e0b523f4aa1b17907d32be929"
+    },
+    "review": {
+      "path": "../counterfactual-logit-diagnostic/native-parity-probe-v1/independent-review-mps-v1.json",
+      "sha256": "4be4cca4f14a0ee2f38fd02695ee009d30e38d8740573c0fbcedd8f4c4c65714"
+    },
+    "tokenization": {
+      "path": "../counterfactual-logit-diagnostic/tokenization-v1.json",
+      "sha256": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186"
+    }
+  },
+  "mps_runtime": {
+    "device": "mps",
+    "dtype": "float16",
+    "torch": "2.9.1"
+  },
+  "observations": {
+    "A_B_prefix_kv_bitwise_equal": true,
+    "A_vs_B_selected_logp_max_abs": 0.15059471130371094,
+    "A_vs_split_full_logit_max_abs": 0.15625,
+    "B_C_D_E_full_logits_bitwise_equal": true,
+    "repeat_max_abs": 0.0
+  },
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "cuda-native-parity-mps-evidence-excerpt/v1",
+  "selected_case_id": "mesh-comparison-16-202d38cae3300b616fd2df50",
+  "selected_variant": "counterfactual"
+}

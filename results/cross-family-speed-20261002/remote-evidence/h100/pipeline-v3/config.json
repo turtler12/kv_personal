@@ -1,0 +1,48 @@
+{
+  "arguments": {
+    "attention": "sdpa",
+    "checkpoint": "/home/ubuntu/cross-family-scale-20261001/campaign-v2/14b-full/best.pt",
+    "dev_count": 2,
+    "expected_step": 256,
+    "final_cases": "/home/ubuntu/cross-family-speed-20261002/final-cases.json",
+    "final_count": 64,
+    "mapper_device": "cuda:0",
+    "max_new_tokens": 8,
+    "original_manifest": "/home/ubuntu/cross-family-scale-20261001/campaign-v2/14b-full",
+    "output": "/home/ubuntu/cross-family-speed-20261002/pipeline-v3",
+    "selected_pipeline": null,
+    "skip_revision_path_check": false,
+    "source": "/home/ubuntu/.cache/huggingface/hub/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "source_device": "cuda:0",
+    "source_revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "stage": "all",
+    "target": "/home/ubuntu/cross-family-scale-20261001/models/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+    "target_device": "cuda:1",
+    "target_dtype": "bfloat16",
+    "target_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+    "timing_repeats": 3,
+    "warmups": 1
+  },
+  "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+  "final_cases_sha256": "8dfc00ea64552ad43cb3d02bdf5dc7ff7509d91bba319416ac452684b34e2dd9",
+  "host": {
+    "comparison_limitation": "Absolute latency is comparable only within this host/device placement. Do not compare GH200 milliseconds directly with the historical H100 run.",
+    "cuda": "12.8",
+    "gpu_observation": "0, NVIDIA H100 80GB HBM3, GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 81559 MiB, 40645 MiB, 40435 MiB, 0 %\n1, NVIDIA H100 80GB HBM3, GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 81559 MiB, 18481 MiB, 62599 MiB, 0 %",
+    "hostname": "192-222-52-111",
+    "pid": 417269,
+    "platform": "Linux-6.8.0-1046-nvidia-x86_64-with-glibc2.35",
+    "shared_host": true,
+    "torch": "2.7.0"
+  },
+  "protocol_artifact_sha256": {
+    "config.json": "25045e2a39660bbb712280129983b360e601ee4f8b69edbebe513be4c76d02a4",
+    "dev-cases.json": "9d4d34f43cdf7c39fb39fd177b62ee156cf74fb784780a6755266ca9a126a690",
+    "frozen-heldout.json": "642a294e621bb65991d809b5cdae957b8d86d875441d34c5f43ca79426b51d7f",
+    "selection.json": "3641f6109fe65998784e0453c4590e43fcfd51c127cf3fe451ea5d045f370a92",
+    "test-cases.json": "79bd2f91facd9e8fa366c7ffb5b320ff4a45298662eb45a0eca6ff72b0a3ad62",
+    "train-cases.json": "6126b4144a67c9a08fb6680b9c775745208198e093871ff779b651b7d243152a",
+    "warmup-cases.json": "b0269387596aeee63988615168a07f7dee598d4f3fc3437b477dd26ab1fb2887"
+  },
+  "schema_version": "cross-family-layer-pipeline-experiment/v1"
+}

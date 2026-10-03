@@ -1,0 +1,10 @@
+{
+  "monitor_pid": 395361,
+  "output": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1/attempt-v1/h100/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "unix": 1790910358.3433797,
+  "winner_selected": false
+}

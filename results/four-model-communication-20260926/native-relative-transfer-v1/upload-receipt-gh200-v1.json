@@ -1,0 +1,17 @@
+{
+  "host": "192.222.58.253",
+  "worker": "gh200",
+  "unix": 1790811172.699218,
+  "upload": {
+    "bundle_sha256": "d0f2416e58ebc194afc20015a0ec6d4d88500a5bbf116525249d36d61c107b8f",
+    "files": 17,
+    "unix": 1790811171.1564798
+  },
+  "cpu_preflight": {
+    "validated": true,
+    "gpu_started": false,
+    "protocol_sha256": "437a028d6df133cfe20908fa44c44402963e9b74b6e0e02844cbca96defda505"
+  },
+  "gpu_started": false,
+  "no_tensors_uploaded": true
+}

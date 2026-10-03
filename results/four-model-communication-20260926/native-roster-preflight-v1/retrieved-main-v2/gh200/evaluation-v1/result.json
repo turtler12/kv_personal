@@ -1,0 +1,234 @@
+{
+  "models": {
+    "phi3": {
+      "bytes": 1778,
+      "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/gh200/evaluation-v1/phi3/result.json",
+      "sha256": "0dd81e1d4d57ab71c84bf2d51cf2dc4eb322b44c59b1fea8171c8b32a5a513a4"
+    },
+    "qwen3": {
+      "bytes": 1781,
+      "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/gh200/evaluation-v1/qwen3/result.json",
+      "sha256": "d6a438acfef8002f68180228de91466f5050f373675fdee4b56da907db07e9f4"
+    }
+  },
+  "parity_gate": {
+    "checks": {
+      "complete_inventory": true,
+      "frozen_model_lineage": true,
+      "identical_generated_ids": true,
+      "identical_gold_ids": true,
+      "identical_parameter_manifest": true,
+      "identical_primary_and_accepted_eos": true,
+      "identical_render_input_ids": true,
+      "identical_teacher_argmax": true,
+      "identical_termination": true,
+      "maximum_abs_nll_delta": true
+    },
+    "comparator_sha256": "8fb6f111fc1f2e61214729f4b2f54228a6aff672e7a090c1c3d084a876ece104",
+    "criteria": {
+      "exact_generated_ids": true,
+      "exact_teacher_argmax": true,
+      "exact_termination": true,
+      "maximum_abs_nll_delta": 0.001
+    },
+    "data_sha256": "1dfc438449ff4f558d00dd035a44e847e6c130be73a4063b6134fbee1cb76aff",
+    "details": {
+      "all_checks_passed": true,
+      "directions": [
+        {
+          "absolute_teacher_nll_delta": 0.0,
+          "case_id": "native-roster-parity-comparison-8-bea9d473ed20fbeee87150e1",
+          "generated_ids_equal": true,
+          "gh200_teacher_nll": 1.5930925607681274,
+          "gold_ids_equal": true,
+          "h100_teacher_nll": 1.5930925607681274,
+          "nll_within_tolerance": true,
+          "primary_and_accepted_eos_equal": true,
+          "render_input_ids_equal": true,
+          "teacher_argmax_equal": true,
+          "termination_equal": true,
+          "variant": "original"
+        },
+        {
+          "absolute_teacher_nll_delta": 0.0,
+          "case_id": "native-roster-parity-comparison-8-bea9d473ed20fbeee87150e1",
+          "generated_ids_equal": true,
+          "gh200_teacher_nll": 0.010859405621886253,
+          "gold_ids_equal": true,
+          "h100_teacher_nll": 0.010859405621886253,
+          "nll_within_tolerance": true,
+          "primary_and_accepted_eos_equal": true,
+          "render_input_ids_equal": true,
+          "teacher_argmax_equal": true,
+          "termination_equal": true,
+          "variant": "counterfactual"
+        },
+        {
+          "absolute_teacher_nll_delta": 0.0,
+          "case_id": "native-roster-parity-lookup-8-4cb4dc534bd91fa30832f1e1",
+          "generated_ids_equal": true,
+          "gh200_teacher_nll": 5.9728569984436035,
+          "gold_ids_equal": true,
+          "h100_teacher_nll": 5.9728569984436035,
+          "nll_within_tolerance": true,
+          "primary_and_accepted_eos_equal": true,
+          "render_input_ids_equal": true,
+          "teacher_argmax_equal": true,
+          "termination_equal": true,
+          "variant": "original"
+        },
+        {
+          "absolute_teacher_nll_delta": 0.0,
+          "case_id": "native-roster-parity-lookup-8-4cb4dc534bd91fa30832f1e1",
+          "generated_ids_equal": true,
+          "gh200_teacher_nll": 0.33844712376594543,
+          "gold_ids_equal": true,
+          "h100_teacher_nll": 0.33844712376594543,
+          "nll_within_tolerance": true,
+          "primary_and_accepted_eos_equal": true,
+          "render_input_ids_equal": true,
+          "teacher_argmax_equal": true,
+          "termination_equal": true,
+          "variant": "counterfactual"
+        },
+        {
+          "absolute_teacher_nll_delta": 0.0,
+          "case_id": "native-roster-parity-prose-8-f4e0cc90d5886b4e9ff729c5",
+          "generated_ids_equal": true,
+          "gh200_teacher_nll": 6.269854929996654e-05,
+          "gold_ids_equal": true,
+          "h100_teacher_nll": 6.269854929996654e-05,
+          "nll_within_tolerance": true,
+          "primary_and_accepted_eos_equal": true,
+          "render_input_ids_equal": true,
+          "teacher_argmax_equal": true,
+          "termination_equal": true,
+          "variant": "original"
+        },
+        {
+          "absolute_teacher_nll_delta": 0.0,
+          "case_id": "native-roster-parity-prose-8-f4e0cc90d5886b4e9ff729c5",
+          "generated_ids_equal": true,
+          "gh200_teacher_nll": 1.3867725101590622e-05,
+          "gold_ids_equal": true,
+          "h100_teacher_nll": 1.3867725101590622e-05,
+          "nll_within_tolerance": true,
+          "primary_and_accepted_eos_equal": true,
+          "render_input_ids_equal": true,
+          "teacher_argmax_equal": true,
+          "termination_equal": true,
+          "variant": "counterfactual"
+        },
+        {
+          "absolute_teacher_nll_delta": 0.0,
+          "case_id": "native-roster-parity-relation-16-92545a73a9cd5d287892aff3",
+          "generated_ids_equal": true,
+          "gh200_teacher_nll": 5.006752417102689e-06,
+          "gold_ids_equal": true,
+          "h100_teacher_nll": 5.006752417102689e-06,
+          "nll_within_tolerance": true,
+          "primary_and_accepted_eos_equal": true,
+          "render_input_ids_equal": true,
+          "teacher_argmax_equal": true,
+          "termination_equal": true,
+          "variant": "original"
+        },
+        {
+          "absolute_teacher_nll_delta": 0.0,
+          "case_id": "native-roster-parity-relation-16-92545a73a9cd5d287892aff3",
+          "generated_ids_equal": true,
+          "gh200_teacher_nll": 7.71868599258596e-06,
+          "gold_ids_equal": true,
+          "h100_teacher_nll": 7.71868599258596e-06,
+          "nll_within_tolerance": true,
+          "primary_and_accepted_eos_equal": true,
+          "render_input_ids_equal": true,
+          "teacher_argmax_equal": true,
+          "termination_equal": true,
+          "variant": "counterfactual"
+        }
+      ],
+      "failed_checks": [],
+      "maximum_observed_abs_nll_delta": 0.0
+    },
+    "failed_checks": [],
+    "hosts": {
+      "gh200": {
+        "directions": 8,
+        "forward_count": 35,
+        "measurements_sha256": "0d92ab24da9987617d4e83507414282e4d996270788397adb04e92d8b764ca74",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "model_result_sha256": "7f417d364ac1213b6d6201a3025c79f8ded8eb06ca1840f523da07818be2b976",
+        "parameter_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+        "protocol_sha256": "2ce582436420527b78c5364fd578a2f6f764ec8cbc96c2d7d68d19cb5340d90d",
+        "render_preflight_sha256": "51241507252b5cdb322dee37e395cdd6330f8bed44ccc11ab5543774cf396a01",
+        "result_sha256": "ddfc5aa6c45086f7bb5f4bb0197d68a64308401c711d35d6310839aec87d5e62",
+        "returncode": 0,
+        "strict_zero_cleanup": true
+      },
+      "h100": {
+        "directions": 8,
+        "forward_count": 35,
+        "measurements_sha256": "b9614de8bddb5da73c9a363650e5718d9c47ccd190fa945364ff549b89c2631a",
+        "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "model_result_sha256": "8367f140d96b14422fd8ec2752ceb2abf466ebc320347ded1ff0f7212d30e09f",
+        "parameter_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+        "protocol_sha256": "1c57ff97c678d15e53554fd9c46e99bf3b6b78ed056def5f8d30d3d9f49bf6c9",
+        "render_preflight_sha256": "51241507252b5cdb322dee37e395cdd6330f8bed44ccc11ab5543774cf396a01",
+        "result_sha256": "683316fda66ac9a84b2f3b6e2f8e26961f8422c8fa643520f2b30dbf2131561a",
+        "returncode": 0,
+        "strict_zero_cleanup": true
+      }
+    },
+    "manifest_sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3",
+    "model_lineage": {
+      "artifact_manifest_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "parameter_manifest_sha256s": {
+        "gh200": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+        "h100": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64"
+      },
+      "protocol_manifest_sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+    },
+    "passed": true,
+    "promotion_allowed": false,
+    "protocol_sha256s": [
+      "2ce582436420527b78c5364fd578a2f6f764ec8cbc96c2d7d68d19cb5340d90d",
+      "1c57ff97c678d15e53554fd9c46e99bf3b6b78ed056def5f8d30d3d9f49bf6c9"
+    ],
+    "quality_certified": false,
+    "schema": "native-roster-cross-host-parity/v1",
+    "training_performed": false
+  },
+  "phase": "evaluation",
+  "promotion_allowed": false,
+  "protocol_sha256": "2ce582436420527b78c5364fd578a2f6f764ec8cbc96c2d7d68d19cb5340d90d",
+  "quality_certified": false,
+  "resources_final": {
+    "free_disk_bytes": 4001744142336,
+    "gpu": {
+      "free_bytes": 74252812288,
+      "total_bytes": 102625181696,
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+    },
+    "host_memory": {
+      "available_bytes": 477819895808,
+      "process_rss_bytes": 3973775360
+    },
+    "own_bytes": 708837376,
+    "processes": [
+      {
+        "pid": 25085,
+        "used_bytes": 26487029760
+      },
+      {
+        "pid": 267792,
+        "used_bytes": 708837376
+      }
+    ],
+    "unix": 1790809294.0413463
+  },
+  "schema": "native-roster-worker-result/v1",
+  "training_performed": false,
+  "worker_id": "gh200"
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "prospective-plan-review/v1",
+  "verdict": "APPROVE_FROZEN_DIAGNOSTIC_PLAN",
+  "reviewer": "local_probe_review",
+  "plan": {
+    "path": "results/four-model-communication-20260926/qwen-phi-source-rms-probe-v1/PLAN.md",
+    "bytes": 9059,
+    "sha256": "211fe92cb06f59b5ad7efc4f0a4d09cfa6b253b13be953f5109b47a6efaf5f2c"
+  },
+  "review_scope": "Latest delta approved: FIT-mean equivalence interpretation and on-server RMS evidence retention. Full executable readiness remains separate.",
+  "recorded_utc": "2026-10-02T19:27:23.734779+00:00",
+  "gpu_started": false,
+  "quality_certified": false,
+  "route_qualified": false
+}

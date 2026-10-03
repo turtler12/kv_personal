@@ -1,0 +1,172 @@
+{
+  "bindings": {
+    "all_layer_validation": {
+      "bytes": 98176,
+      "path": "retrieved-v1/run-v1/all-layer-validation.json",
+      "sha256": "55043e0c0524b11d821e19a024d8f88135242b97879678590035aff663b1755c"
+    },
+    "durable_layer_journal": {
+      "bytes": 77396,
+      "path": "retrieved-v1/run-v1/layer-evidence.jsonl",
+      "sha256": "02324a5bdc1907e232939d1ebd902a0dbb4a1d663f2f9070fa6d2e01c797d251"
+    },
+    "exit": {
+      "bytes": 742,
+      "path": "retrieved-v1/run-v1.exit.json",
+      "sha256": "4767903f4c647808c00a8e988ce8bb59cd5fbe3677ac0901544298b0d4f44c26"
+    },
+    "full_run_report": {
+      "bytes": 246576,
+      "path": "retrieved-v1/run-v1/repair-validation-report.json",
+      "sha256": "8da203fcc0778fd7d28f648067952071186ecdccbf4e528b79d01e060419b501"
+    },
+    "launch": {
+      "bytes": 589,
+      "path": "retrieved-v1/run-v1.launch.json",
+      "sha256": "e2c0504bf40d3ea1dfd96157f233bb418e96cfdc4df193e7793869b3eead58ad"
+    },
+    "log": {
+      "bytes": 503,
+      "path": "retrieved-v1/run-v1.log",
+      "sha256": "05476aa2932bbe18a202f2ec71360ebbb7e161b27039fc7b3f4b4403da136776"
+    },
+    "prospective_launch_review": {
+      "bytes": 3420,
+      "path": "launch-readiness-v1.json",
+      "sha256": "fd1ea241915c30be3b3e6ba7f573c1474ca055e7474e447cc7a172ad2bdeaa72"
+    },
+    "protocol": {
+      "bytes": 4618,
+      "path": "repair-protocol-v1.json",
+      "sha256": "fa122664654f5d1eee29f46d7d103c3bd9ddf8936ced464710d986cbac001de0"
+    },
+    "retrieval_and_process_release": {
+      "bytes": 1367,
+      "path": "repair-completion-retrieval-v1.json",
+      "sha256": "3bc4ae018dd99c4342a51318aaab8bed4390bcff8df5ce2aa4c4be82ecb78b15"
+    },
+    "run_receipt": {
+      "bytes": 2198,
+      "path": "repair-run-receipt-v1.json",
+      "sha256": "2fd7ba3e2443797ab8dda9101a5df0c3ef9f7bc2e0cf3d369b8b9cc1c981bbad"
+    },
+    "upload_receipt": {
+      "bytes": 1484,
+      "path": "repair-upload-receipt-v1.json",
+      "sha256": "623fb125662af2e8ce1c231acadbaad9e16f492601d433ab106623e67af6f2f3"
+    }
+  },
+  "checks": {
+    "artifact_closure": {
+      "all_retrieved_file_bytes_and_sha256_match_receipt": true,
+      "full_run_report_embeds_exact_all_layer_validation": true,
+      "protocol_matches_approved_launch_review": true,
+      "retrieved_inventory_exact": true,
+      "validation_embeds_exact_durable_journal_bytes_sha256_and_120_events": true
+    },
+    "lifecycle": {
+      "driver_pid": 314063,
+      "driver_running_after_exit": false,
+      "duration_seconds": 269.47305250167847,
+      "monitor_pid": 314062,
+      "no_unprotected_gpu_processes_after_exit": true,
+      "owned_processes_absent": true,
+      "persistent_lock_device": 64769,
+      "persistent_lock_free": true,
+      "persistent_lock_inode": 30718008,
+      "persistent_lock_unlinked": false,
+      "protected_service_pid": 68068,
+      "returncode": 0,
+      "timed_out": false
+    },
+    "numerical_validation": {
+      "aligned_rows_per_layer": 7715,
+      "all_backward_errors_at_most_1e_10": true,
+      "all_postcast_coefficients_and_reports_finite": true,
+      "all_regularized_training_objectives_no_worse_than_zero": true,
+      "durable_events": 120,
+      "event_order_exact_and_no_foreign_events": true,
+      "events_per_layer": [
+        "exact_original_system",
+        "cuda_fp64_solve",
+        "postcast_and_objective"
+      ],
+      "layer0_original_float32_gram_sha256": "8e60a5463ebbf00b7946701a65f079db4d276c0d5349cc3c99569e769c5e0d20",
+      "layer0_original_float32_rhs_sha256": "4e0d063a8d57253383f6728d0be5b9e8281eadd5faa7299a146972b55058ac93",
+      "layer0_persisted_system_hashes_match_prior_evidence": true,
+      "layers": 40,
+      "maximum_backward_error": 3.8994086467883225e-17,
+      "maximum_objective_to_zero_ratio": 0.8122827870871803,
+      "maximum_postcast_normalized_mse": 0.7312490940093994,
+      "minimum_postcast_normalized_mse": 0.3976553976535797,
+      "per_layer_report_mse_matches_postcast_evidence": true,
+      "per_layer_validation_matches_raw_journal": true,
+      "solver": "torch.linalg.solve/cuda/fp64"
+    },
+    "scientific_boundary": {
+      "dev_accessed": false,
+      "failed_attempt_lineage_exactly_bound": true,
+      "granite_frozen": true,
+      "initialization_case_ids_unique_and_exactly_crosslinked": true,
+      "initialization_cases": 16,
+      "maximum_tokens": 16384,
+      "optimizer_created": false,
+      "ridge": 0.01,
+      "runtime_io_performed_by_initialization_contract": false,
+      "seed": 2026100103,
+      "source_capture_files_verified": 160,
+      "source_capture_model_manifest_sha256": "3edd13708ee84df04d58f4b6da88a75da0afc9d73298379107ff6cdf44e4416d",
+      "source_cleanup_strict_zero": true,
+      "source_files_unchanged": true,
+      "teacher_count": 16,
+      "teacher_progress_exact_1_through_16": true,
+      "training_only": true,
+      "training_performed": false
+    },
+    "state_and_resource_evidence": {
+      "adapter_manifest": {
+        "device": "cpu",
+        "dtype": "torch.float32",
+        "finite": true,
+        "tensor_count": 13
+      },
+      "all_teacher_resource_samples_within_declared_caps": true,
+      "final_allocated_bytes": 0,
+      "final_reserved_bytes": 0,
+      "granite_manifest": {
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "tensor_count": 363
+      },
+      "maximum_observed_own_gpu_bytes": 35343302656,
+      "strict_zero_cleanup": true
+    }
+  },
+  "limitations": [
+    "This receipt validates the exact aligned 40-layer CUDA FP64 ridge initialization evidence and lifecycle only.",
+    "Postcast normalized MSE is descriptive and ranges from 0.3976553976535797 to 0.7312490940093994; this run does not establish training benefit, recipient quality, route qualification, or promotion.",
+    "No optimizer, training update, DEV access, model inference, or quality evaluation occurred in this diagnostic."
+  ],
+  "observed_at_utc": "2026-10-01T03:53:56.527288+00:00",
+  "promotion_allowed": false,
+  "protocol_sha256": "fa122664654f5d1eee29f46d7d103c3bd9ddf8936ced464710d986cbac001de0",
+  "quality_certified": false,
+  "review_method": {
+    "gpu_used": false,
+    "independent_replay_assertions_passed": true,
+    "mode": "read-only CPU JSON and JSONL replay",
+    "model_or_tensor_payload_loaded": false
+  },
+  "schema": "phi-granite-cuda-ridge-independent-acceptance/v1",
+  "scope": {
+    "dev_evaluation_validated": false,
+    "execution_validated": true,
+    "numerical_initializer_validation_only": true,
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "training_validated": false
+  },
+  "verdict": "PASS_ALL_40_LAYER_NUMERICAL_VALIDATION"
+}

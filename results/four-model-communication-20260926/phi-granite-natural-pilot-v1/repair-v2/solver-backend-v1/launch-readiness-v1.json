@@ -1,0 +1,22 @@
+{
+  "verdict": "APPROVE_BOUNDED_EXACT_INPUT_BACKEND_PROBE",
+  "reviewer": "root independent of rank4 author",
+  "unix": 1790825440.449177,
+  "protocol_sha256": "80ae4372c4ad5c3f63b41b74eb21ee1516f9bcf145ac1a9e5b4b4213b3989efc",
+  "code_sha256": "731dc006ed50fa0de925dcbc2d5b1c7996c83b2c3d4653abcbb8c95a9627a0a1",
+  "tests_passed": 8,
+  "ruff": "pass",
+  "pyright_errors": 0,
+  "checks": [
+    "Persisted originalSPDmatrix/RHS/source solution SHA-bound; no unalignedreconstruction used",
+    "CPUtorch1/8threads andNumPyC/F andCUDAFP64 results",
+    "NumPy andCUDA independently rescore residuals",
+    "Input tensors remainremote, onlycode/configupload",
+    "Originalpersistentflock+resourceguard protectedservice/caps",
+    "Supervisor120s processlimit andlocalSSH200s timeout/keepalive",
+    "StrictzeroCUDAcleanup and lifecyclecollector"
+  ],
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "final_semantic_change": "Supported classifications now return no failed_checks, retaining unmet checks for inconclusive. No numerical/execution/gate changes; 8 tests re-passed."
+}

@@ -1,0 +1,688 @@
+{
+  "arms": {
+    "mapped": {
+      "accuracy": 0.9955357142857143,
+      "all_finite_logits": true,
+      "correct": 446,
+      "median_completion_ms": 148.9038816653192,
+      "median_first_forward_ms": 110.37427163682878,
+      "timing_observation_count": 1344,
+      "unique_case_count": 448
+    },
+    "native": {
+      "accuracy": 1.0,
+      "all_finite_logits": true,
+      "correct": 448,
+      "median_completion_ms": 105.18281697295606,
+      "median_first_forward_ms": 67.31434678658843,
+      "timing_observation_count": 1344,
+      "unique_case_count": 448
+    },
+    "original_serial": {
+      "accuracy": 0.9955357142857143,
+      "all_finite_logits": true,
+      "correct": 446,
+      "median_completion_ms": 151.87361324205995,
+      "median_first_forward_ms": 114.01437758468091,
+      "timing_observation_count": 1344,
+      "unique_case_count": 448
+    },
+    "serial_tf32": {
+      "accuracy": 0.9955357142857143,
+      "all_finite_logits": true,
+      "correct": 446,
+      "median_completion_ms": 140.1222455315292,
+      "median_first_forward_ms": 102.26899152621627,
+      "timing_observation_count": 1344,
+      "unique_case_count": 448
+    },
+    "source_zero": {
+      "accuracy": 0.0,
+      "all_finite_logits": true,
+      "correct": 0,
+      "median_completion_ms": 372.0191898755729,
+      "median_first_forward_ms": 110.32133549451828,
+      "timing_observation_count": 448,
+      "unique_case_count": 448
+    },
+    "wrong_source": {
+      "accuracy": 0.9754464285714286,
+      "all_finite_logits": true,
+      "correct": 437,
+      "median_completion_ms": 148.78810034133494,
+      "median_first_forward_ms": 110.25716946460307,
+      "timing_observation_count": 448,
+      "unique_case_count": 448
+    }
+  },
+  "development_selection": {
+    "case_count": 64,
+    "eligible_candidates": [
+      "group8_tf32",
+      "group8_fp32",
+      "group2_fp32",
+      "group2_tf32"
+    ],
+    "methods": {
+      "group2_fp32": {
+        "all_finite_logits": true,
+        "max_abs_logit_diff": 0.3125,
+        "median_first_forward_ms": 91.20876318775117,
+        "row_count": 192,
+        "serial_behavior_exact": true
+      },
+      "group2_tf32": {
+        "all_finite_logits": true,
+        "max_abs_logit_diff": 0.4375,
+        "median_first_forward_ms": 91.96835244074464,
+        "row_count": 192,
+        "serial_behavior_exact": true
+      },
+      "group8_fp32": {
+        "all_finite_logits": true,
+        "max_abs_logit_diff": 0.3125,
+        "median_first_forward_ms": 75.77958656474948,
+        "row_count": 192,
+        "serial_behavior_exact": true
+      },
+      "group8_tf32": {
+        "all_finite_logits": true,
+        "max_abs_logit_diff": 0.4375,
+        "median_first_forward_ms": 75.66239754669368,
+        "row_count": 192,
+        "serial_behavior_exact": true
+      },
+      "manual_sync": {
+        "all_finite_logits": true,
+        "max_abs_logit_diff": 0.3125,
+        "median_first_forward_ms": 87.7042063511908,
+        "row_count": 192,
+        "serial_behavior_exact": true
+      },
+      "native": {
+        "all_finite_logits": true,
+        "max_abs_logit_diff": 28.875,
+        "median_first_forward_ms": 39.348685182631016,
+        "row_count": 192,
+        "serial_behavior_exact": true
+      },
+      "original_serial": {
+        "all_finite_logits": true,
+        "max_abs_logit_diff": 0.0,
+        "median_first_forward_ms": 74.62817314080894,
+        "row_count": 192,
+        "serial_behavior_exact": true
+      },
+      "serial_tf32": {
+        "all_finite_logits": true,
+        "max_abs_logit_diff": 0.375,
+        "median_first_forward_ms": 68.47505178302526,
+        "row_count": 192,
+        "serial_behavior_exact": true
+      }
+    },
+    "rows_sha256": "8a2eeb0bf524ce82eda138de448b7784af131821c2882d7b32c206ab3871b75f",
+    "selected": "group8_tf32",
+    "selection_sha256": "c36a5aa5f2a1817b2488728f8c2debfbe691f42af1ab57431b8124a2dc4d7aae",
+    "summary_sha256": "a193ae32d45ffaa66fa673c6e984d153af16d48c8fee54d732827ef869220def"
+  },
+  "hashes": {
+    "DONE.json": "755afedacd3ebb670c644d412862da8be91aa2f77200237330e3d65ba2a67662",
+    "config.json": "ed2a2994329bb6aa27661b5beb9fa2c3266d11f1bdfb089809f0d428f4a44173",
+    "final-cases.json": "8dfc00ea64552ad43cb3d02bdf5dc7ff7509d91bba319416ac452684b34e2dd9",
+    "final-manifest.json": "8311b48ceaf1714dd3a03b582216c66803d5d86febb26a5275dd8ff62e5e6917",
+    "final/manifest.json": "662abc8d2640ea24d676cf28b8bc300fb1bdb9ec81c92516adc7aac624194a44",
+    "final/rows.jsonl": "aa4f8f012dae075850f0aa0014e8647a3374a09983117c5aeb11a000ec1acd65",
+    "final/summary.json": "0777c0bec4ff4ba6bf896e2663497e20e22520b7f39b3f755864ea3a7cbd176e",
+    "original-protocol/config.json": "25045e2a39660bbb712280129983b360e601ee4f8b69edbebe513be4c76d02a4",
+    "original-protocol/dev-cases.json": "9d4d34f43cdf7c39fb39fd177b62ee156cf74fb784780a6755266ca9a126a690",
+    "original-protocol/frozen-heldout.json": "642a294e621bb65991d809b5cdae957b8d86d875441d34c5f43ca79426b51d7f",
+    "original-protocol/selection.json": "3641f6109fe65998784e0453c4590e43fcfd51c127cf3fe451ea5d045f370a92",
+    "original-protocol/test-cases.json": "79bd2f91facd9e8fa366c7ffb5b320ff4a45298662eb45a0eca6ff72b0a3ad62",
+    "original-protocol/train-cases.json": "6126b4144a67c9a08fb6680b9c775745208198e093871ff779b651b7d243152a",
+    "original-protocol/warmup-cases.json": "b0269387596aeee63988615168a07f7dee598d4f3fc3437b477dd26ab1fb2887",
+    "selection.json": "c36a5aa5f2a1817b2488728f8c2debfbe691f42af1ab57431b8124a2dc4d7aae"
+  },
+  "paired_timing": {
+    "native": {
+      "median_completion_delta_ms": 50.26786169037223,
+      "median_first_forward_delta_ms": 49.59127097390592,
+      "median_first_forward_percent_saved": -66.12453937858064,
+      "pair_count": 1344
+    },
+    "original_serial": {
+      "median_completion_delta_ms": 2.3603804875165224,
+      "median_first_forward_delta_ms": 1.6168253496289253,
+      "median_first_forward_percent_saved": -1.7037473943807724,
+      "pair_count": 1344
+    },
+    "serial_tf32": {
+      "median_completion_delta_ms": 6.956508383154869,
+      "median_first_forward_delta_ms": 6.220576353371143,
+      "median_first_forward_percent_saved": -6.2190156457694545,
+      "pair_count": 1344
+    }
+  },
+  "per_bucket": {
+    "1024": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 148.9038816653192,
+          "median_first_forward_ms": 110.37427163682878,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "native": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 105.18281697295606,
+          "median_first_forward_ms": 67.31434678658843,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "original_serial": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 151.87361324205995,
+          "median_first_forward_ms": 114.01437758468091,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "serial_tf32": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 140.10645868256688,
+          "median_first_forward_ms": 102.26606414653361,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "source_zero": {
+          "accuracy": 0.0,
+          "all_finite_logits": true,
+          "correct": 0,
+          "median_completion_ms": 372.0191898755729,
+          "median_first_forward_ms": 110.32133549451828,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        },
+        "wrong_source": {
+          "accuracy": 0.984375,
+          "all_finite_logits": true,
+          "correct": 63,
+          "median_completion_ms": 148.71155307628214,
+          "median_first_forward_ms": 110.2447365410626,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        }
+      }
+    },
+    "128": {
+      "arms": {
+        "mapped": {
+          "accuracy": 0.96875,
+          "all_finite_logits": true,
+          "correct": 62,
+          "median_completion_ms": 126.44569459371269,
+          "median_first_forward_ms": 87.66631688922644,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "native": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 77.2961494512856,
+          "median_first_forward_ms": 39.3584615085274,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "original_serial": {
+          "accuracy": 0.96875,
+          "all_finite_logits": true,
+          "correct": 62,
+          "median_completion_ms": 121.29956646822393,
+          "median_first_forward_ms": 83.1204957794398,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "serial_tf32": {
+          "accuracy": 0.96875,
+          "all_finite_logits": true,
+          "correct": 62,
+          "median_completion_ms": 121.14194128662348,
+          "median_first_forward_ms": 83.02630204707384,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "source_zero": {
+          "accuracy": 0.0,
+          "all_finite_logits": true,
+          "correct": 0,
+          "median_completion_ms": 350.9585806168616,
+          "median_first_forward_ms": 87.87828031927347,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        },
+        "wrong_source": {
+          "accuracy": 0.953125,
+          "all_finite_logits": true,
+          "correct": 61,
+          "median_completion_ms": 126.1800080537796,
+          "median_first_forward_ms": 87.60745101608336,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        }
+      }
+    },
+    "2048": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 198.4546158928424,
+          "median_first_forward_ms": 159.745620097965,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "native": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 161.3234707619995,
+          "median_first_forward_ms": 123.36567835882306,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "original_serial": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 219.90903047844768,
+          "median_first_forward_ms": 181.80695245973766,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "serial_tf32": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 196.38574100099504,
+          "median_first_forward_ms": 158.37028436362743,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "source_zero": {
+          "accuracy": 0.0,
+          "all_finite_logits": true,
+          "correct": 0,
+          "median_completion_ms": 422.0431777648628,
+          "median_first_forward_ms": 159.49700260534883,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        },
+        "wrong_source": {
+          "accuracy": 0.984375,
+          "all_finite_logits": true,
+          "correct": 63,
+          "median_completion_ms": 198.10791569761932,
+          "median_first_forward_ms": 159.48562300764024,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        }
+      }
+    },
+    "256": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 126.81257305666804,
+          "median_first_forward_ms": 88.1854435428977,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "native": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 76.83707075193524,
+          "median_first_forward_ms": 38.840650115162134,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "original_serial": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 121.30854208953679,
+          "median_first_forward_ms": 83.38419441133738,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "serial_tf32": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 121.36238836683333,
+          "median_first_forward_ms": 83.33825878798962,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "source_zero": {
+          "accuracy": 0.0,
+          "all_finite_logits": true,
+          "correct": 0,
+          "median_completion_ms": 350.3478521015495,
+          "median_first_forward_ms": 88.31547712907195,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        },
+        "wrong_source": {
+          "accuracy": 0.984375,
+          "all_finite_logits": true,
+          "correct": 63,
+          "median_completion_ms": 126.86899420805275,
+          "median_first_forward_ms": 88.2586664520204,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        }
+      }
+    },
+    "4096": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 351.9190866500139,
+          "median_first_forward_ms": 312.9628053866327,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "native": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 283.4113258868456,
+          "median_first_forward_ms": 245.2480299398303,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "original_serial": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 379.895314341411,
+          "median_first_forward_ms": 341.80673118680716,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "serial_tf32": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 330.22076613269746,
+          "median_first_forward_ms": 292.195410002023,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "source_zero": {
+          "accuracy": 0.0,
+          "all_finite_logits": true,
+          "correct": 0,
+          "median_completion_ms": 575.0058819539845,
+          "median_first_forward_ms": 311.9710290338844,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        },
+        "wrong_source": {
+          "accuracy": 0.96875,
+          "all_finite_logits": true,
+          "correct": 62,
+          "median_completion_ms": 397.0071650110185,
+          "median_first_forward_ms": 358.4378531668335,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        }
+      }
+    },
+    "512": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 128.44234448857605,
+          "median_first_forward_ms": 90.08995769545436,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "native": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 77.77591235935688,
+          "median_first_forward_ms": 40.05285887978971,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "original_serial": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 126.44209014251828,
+          "median_first_forward_ms": 88.67026632651687,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "serial_tf32": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 122.74041515775025,
+          "median_first_forward_ms": 85.00831504352391,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "source_zero": {
+          "accuracy": 0.0,
+          "all_finite_logits": true,
+          "correct": 0,
+          "median_completion_ms": 351.50729143060744,
+          "median_first_forward_ms": 90.20645800046623,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        },
+        "wrong_source": {
+          "accuracy": 0.984375,
+          "all_finite_logits": true,
+          "correct": 63,
+          "median_completion_ms": 128.33308102563024,
+          "median_first_forward_ms": 89.9128660093993,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        }
+      }
+    },
+    "8192": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 748.5972649883479,
+          "median_first_forward_ms": 709.182845428586,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "native": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 558.3074789028615,
+          "median_first_forward_ms": 519.9108892120421,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "original_serial": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 818.0038689170033,
+          "median_first_forward_ms": 779.8057454638183,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "serial_tf32": {
+          "accuracy": 1.0,
+          "all_finite_logits": true,
+          "correct": 64,
+          "median_completion_ms": 679.2076360434294,
+          "median_first_forward_ms": 640.888650668785,
+          "timing_observation_count": 192,
+          "unique_case_count": 64
+        },
+        "source_zero": {
+          "accuracy": 0.0,
+          "all_finite_logits": true,
+          "correct": 0,
+          "median_completion_ms": 929.6781870070845,
+          "median_first_forward_ms": 664.5634332671762,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        },
+        "wrong_source": {
+          "accuracy": 0.96875,
+          "all_finite_logits": true,
+          "correct": 62,
+          "median_completion_ms": 734.0818929951638,
+          "median_first_forward_ms": 694.739738246426,
+          "timing_observation_count": 64,
+          "unique_case_count": 64
+        }
+      }
+    }
+  },
+  "per_bucket_quality_gates": {
+    "1024": {
+      "mapped_accuracy_gap_at_most_5pp": true,
+      "mapped_matched_serial_behavior_exact": true,
+      "mapped_serial_behavior_exact": true,
+      "native_accuracy_at_least_95pct": true,
+      "source_zero_accuracy_at_most_40pct": true,
+      "wrong_source_accuracy_at_least_90pct": true
+    },
+    "128": {
+      "mapped_accuracy_gap_at_most_5pp": true,
+      "mapped_matched_serial_behavior_exact": true,
+      "mapped_serial_behavior_exact": true,
+      "native_accuracy_at_least_95pct": true,
+      "source_zero_accuracy_at_most_40pct": true,
+      "wrong_source_accuracy_at_least_90pct": true
+    },
+    "2048": {
+      "mapped_accuracy_gap_at_most_5pp": true,
+      "mapped_matched_serial_behavior_exact": true,
+      "mapped_serial_behavior_exact": true,
+      "native_accuracy_at_least_95pct": true,
+      "source_zero_accuracy_at_most_40pct": true,
+      "wrong_source_accuracy_at_least_90pct": true
+    },
+    "256": {
+      "mapped_accuracy_gap_at_most_5pp": true,
+      "mapped_matched_serial_behavior_exact": true,
+      "mapped_serial_behavior_exact": true,
+      "native_accuracy_at_least_95pct": true,
+      "source_zero_accuracy_at_most_40pct": true,
+      "wrong_source_accuracy_at_least_90pct": true
+    },
+    "4096": {
+      "mapped_accuracy_gap_at_most_5pp": true,
+      "mapped_matched_serial_behavior_exact": true,
+      "mapped_serial_behavior_exact": true,
+      "native_accuracy_at_least_95pct": true,
+      "source_zero_accuracy_at_most_40pct": true,
+      "wrong_source_accuracy_at_least_90pct": true
+    },
+    "512": {
+      "mapped_accuracy_gap_at_most_5pp": true,
+      "mapped_matched_serial_behavior_exact": true,
+      "mapped_serial_behavior_exact": true,
+      "native_accuracy_at_least_95pct": true,
+      "source_zero_accuracy_at_most_40pct": true,
+      "wrong_source_accuracy_at_least_90pct": true
+    },
+    "8192": {
+      "mapped_accuracy_gap_at_most_5pp": true,
+      "mapped_matched_serial_behavior_exact": true,
+      "mapped_serial_behavior_exact": true,
+      "native_accuracy_at_least_95pct": true,
+      "source_zero_accuracy_at_most_40pct": true,
+      "wrong_source_accuracy_at_least_90pct": true
+    }
+  },
+  "quality_acceptance_passed": true,
+  "quality_gates": {
+    "mapped_accuracy_gap_at_most_5pp": true,
+    "mapped_matched_serial_behavior_exact": true,
+    "mapped_serial_behavior_exact": true,
+    "native_accuracy_at_least_95pct": true,
+    "source_zero_accuracy_at_most_40pct": true,
+    "wrong_source_accuracy_at_least_90pct": true
+  },
+  "reported_summary_matches": true,
+  "scope": {
+    "buckets": [
+      128,
+      256,
+      512,
+      1024,
+      2048,
+      4096,
+      8192
+    ],
+    "case_ids": 448,
+    "cases_per_bucket": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "controls": [
+      "wrong_source",
+      "source_zero"
+    ],
+    "core_methods": [
+      "native",
+      "original_serial",
+      "serial_tf32",
+      "mapped"
+    ],
+    "fact_sets_reused_across_lengths": 64,
+    "selected_pipeline": "group8_tf32",
+    "timing_repeats": 3
+  },
+  "timing_position_counts": {
+    "mapped@0": 336,
+    "mapped@1": 336,
+    "mapped@2": 336,
+    "mapped@3": 336,
+    "native@0": 336,
+    "native@1": 336,
+    "native@2": 336,
+    "native@3": 336,
+    "original_serial@0": 336,
+    "original_serial@1": 336,
+    "original_serial@2": 336,
+    "original_serial@3": 336,
+    "serial_tf32@0": 336,
+    "serial_tf32@1": 336,
+    "serial_tf32@2": 336,
+    "serial_tf32@3": 336
+  },
+  "validation_passed": true
+}

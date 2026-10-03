@@ -1,0 +1,35 @@
+{
+  "cases_per_epoch": 16,
+  "checkpoint": {
+    "bytes": 392225081,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-continuation-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/step-02048.pt",
+    "sha256": "62f9cc477967a8fa031001e0b420d5db15e4015a1a141ba11cc4a4364aab79cf"
+  },
+  "continuation_epochs": 96,
+  "cumulative_endpoint_step": 2048,
+  "cumulative_epochs": 128,
+  "endpoint_manifest_sha256": "f18819566414a7435620d6b81b14130160e4506430eb9839610c5267b59ecdf8",
+  "first_loss": 0.04630531370639801,
+  "last_loss": 0.015766311436891556,
+  "mapped_forward_calls": 1536,
+  "maximum_pre_clip_grad_norm": 3.7360427379608154,
+  "minimum_pre_clip_grad_norm": 0.11357968300580978,
+  "objective": {
+    "ce_coefficient": 0.0,
+    "kl_native_to_mapped_coefficient": 1.0,
+    "label": "pure_kl",
+    "normalized_prefix_cache_mse_coefficient": 0.0,
+    "weight_sweep": false
+  },
+  "optimizer_updates": 1536,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schedule_sha256": "444c98f16435aad10573ac6f8d2c5ebd647b2b7935c24f2ac1e8a56cd89d1ceb",
+  "source_mappings": 1536,
+  "starting_cumulative_step": 512,
+  "starting_epoch": 32,
+  "starting_manifest_sha256": "87797bb8d742111c4bac3915d26ae7c7fbddda7b76b5a98c53ba387b421a4f6c",
+  "teacher_forward_calls": 1536,
+  "unique_cases": 16,
+  "updates": 1536
+}

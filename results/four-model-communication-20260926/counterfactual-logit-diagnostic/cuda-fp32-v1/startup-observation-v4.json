@@ -1,0 +1,8 @@
+{
+  "observed_unix": 1790640822.8409941,
+  "records": {},
+  "source_files": 0,
+  "recipient_rows": 0,
+  "gpu": "25085, 25260 MiB\n243831, 548 MiB\n",
+  "source_log_tail": "\nLoading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]\nLoading checkpoint shards:  33%|\u2588\u2588\u2588\u258e      | 1/3 [00:01<00:02,  1.15s/it]\nLoading checkpoint shards:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 2/3 [00:02<00:01,  1.14s/it]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 3/3 [00:02<00:00,  1.30it/s]\n"
+}

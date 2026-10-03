@@ -1,0 +1,120 @@
+{
+  "actual_execution": {
+    "bf16_load_model_manifest_sha256": "0d9ed69399631ab266fd35931d6dbdde55de098fa4acf45a04e6d435b2d13da8",
+    "bf16_load_normalized_manifest_sha256": "dbda438cde883c9c26b0581b1599facd7e862fe0af6c369089a80eb62ffc68e3",
+    "historical_fp16_normalized_manifest_sha256": "cb28c70e5259b1d90172527e2f045e90134722fe21a8b112b34fd3fcb6fd7954",
+    "recipient_manifest_matches_bf16_domain": false,
+    "recipient_manifest_matches_historical_fp16_domain_exactly": true,
+    "recipient_model_manifest_sha256": "4174c728a7d03a984b68e1b37131001ba772d977349a69059954116984267b3e",
+    "target_execution_dtype": "float32",
+    "target_load_dtype": "float16"
+  },
+  "assessment": {
+    "actual_fp16_execution_completed_and_physically_closed": true,
+    "bf16_load_adapter_training_or_generalization_supported": false,
+    "declared_bf16_protocol_conformance": false,
+    "original_bf16_execution_validity_claim_supported": false,
+    "original_supported_classification_may_be_reported_only_with_actual_fp16_domain_qualifier": true,
+    "relative_coverage_comparison_internally_matched_in_actual_fp16_domain": true
+  },
+  "code_evidence": [
+    {
+      "fact": "The immutable protocol declares target_load_dtype=bfloat16.",
+      "location": "phi-granite-pure-kl-coverage-v1/protocol-h100-v1.json:267"
+    },
+    {
+      "fact": "Protocol validation checks the bfloat16 string but does not pass it to recipient construction.",
+      "location": "phi-granite-pure-kl-coverage-v1/pilot_driver.py:239"
+    },
+    {
+      "fact": "Training and evaluation instantiate roster_runtime.NativeRuntime without a load-dtype argument.",
+      "location": "phi-granite-pure-kl-coverage-v1/pilot_driver.py:900-902,1226-1228"
+    },
+    {
+      "fact": "The exact bound runtime hardcodes dtype=torch.float16 for checkpoint load, then converts to FP32 for execution.",
+      "location": "phi-granite-pure-kl-coverage-v1/upload-v1/roster_runtime.py:295-301"
+    }
+  ],
+  "declared_contract": {
+    "protocol_sha256": "8ca4715897d4c876ff36a9c5b58e9b9746324f1d2bfa843b6b80da2cbd42ef2c",
+    "target_execution_dtype": "float32",
+    "target_load_dtype": "bfloat16"
+  },
+  "evidence": {
+    "bound_roster_runtime": {
+      "bytes": 30766,
+      "path": "phi-granite-pure-kl-coverage-v1/upload-v1/roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "original_comparison": {
+      "bytes": 17710,
+      "path": "phi-granite-pure-kl-coverage-v1/comparison-v1.json",
+      "sha256": "56153559ecbc241dc3a90aa9a858e0411611199d3e438cfe0cf95e2a314d75f7"
+    },
+    "original_independent_acceptance": {
+      "bytes": 6471,
+      "path": "phi-granite-pure-kl-coverage-v1/completion-independent-acceptance-v1.json",
+      "sha256": "a80d245acfdbd190ba3bd62cefb8df0d19f43dcacce3e0b09ccd3838f81b5050"
+    },
+    "pilot_driver": {
+      "bytes": 60766,
+      "path": "phi-granite-pure-kl-coverage-v1/pilot_driver.py",
+      "sha256": "d36184f03f9e9d54226e8f2edd4b9cf987a64eb916d210247c7a6890075270f2"
+    },
+    "precision_independent_acceptance": {
+      "bytes": 5045,
+      "path": "granite-native-precision-diagnostic-v1/completion-independent-acceptance-v1.json",
+      "sha256": "19bbac907dd1cf504e2b14325efa0ba080e487a2776b5c80b31e65e2ee83ed94"
+    },
+    "precision_repeat_1": {
+      "bytes": 10659437,
+      "path": "granite-native-precision-diagnostic-v1/retrieved-v1/h100/run-v1/repeat-1.json",
+      "sha256": "a8bec158722c5918826150c162f2bc6498df2893563073ab1484377203dda28a"
+    },
+    "protocol": {
+      "bytes": 11189,
+      "path": "phi-granite-pure-kl-coverage-v1/protocol-h100-v1.json",
+      "sha256": "8ca4715897d4c876ff36a9c5b58e9b9746324f1d2bfa843b6b80da2cbd42ef2c"
+    },
+    "recipient_parameter_after": {
+      "bytes": 113135,
+      "path": "phi-granite-pure-kl-coverage-v1/retrieved-v1/h100/run-v1/recipient/parameter-after.json",
+      "sha256": "32a5b1429c2cb7a5e8dc7ea9ab798d2e68b43f4df9cf353b15ef794bfdc4fbe2"
+    },
+    "recipient_parameter_before": {
+      "bytes": 113135,
+      "path": "phi-granite-pure-kl-coverage-v1/retrieved-v1/h100/run-v1/recipient/parameter-before.json",
+      "sha256": "32a5b1429c2cb7a5e8dc7ea9ab798d2e68b43f4df9cf353b15ef794bfdc4fbe2"
+    },
+    "training_model_after": {
+      "bytes": 113135,
+      "path": "phi-granite-pure-kl-coverage-v1/retrieved-v1/h100/run-v1/recipient/training/pure_kl/model-after.json",
+      "sha256": "32a5b1429c2cb7a5e8dc7ea9ab798d2e68b43f4df9cf353b15ef794bfdc4fbe2"
+    },
+    "training_model_before": {
+      "bytes": 113135,
+      "path": "phi-granite-pure-kl-coverage-v1/retrieved-v1/h100/run-v1/recipient/training/pure_kl/model-before.json",
+      "sha256": "32a5b1429c2cb7a5e8dc7ea9ab798d2e68b43f4df9cf353b15ef794bfdc4fbe2"
+    }
+  },
+  "limitations": [
+    "This correction does not invalidate the recorded relative metrics among starting, narrow, and coverage adapters because all recipient candidates used the same actual FP16-loaded base.",
+    "It does invalidate attribution or generalization claims for a BF16-loaded Granite recipient and weakens the original unqualified PASS_EXECUTION_VALID verdict.",
+    "No claim is made here about whether repeating the study with BF16 load would preserve the relative result."
+  ],
+  "original_artifacts_immutable": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "required_correction": [
+    "Do not rewrite the immutable protocol, comparison, or original acceptance; preserve them as historical evidence.",
+    "Any status, continuation, or scientific summary must state that recipient training and evaluation used float16 checkpoint load followed by float32 execution, despite the protocol metadata declaring bfloat16.",
+    "Treat the original independent acceptance as execution-valid only for the actual historical FP16-load/FP32-execution recipient domain, not as protocol-conformant BF16 evidence.",
+    "Before any future BF16 study, make load dtype an enforced runtime input and gate the loaded model manifest against the reviewed BF16 manifest before training or evaluation."
+  ],
+  "route_qualified": false,
+  "schema": "phi-granite-pure-kl-coverage-target-load-provenance-correction/v1",
+  "severity": "HIGH",
+  "verdict": "LIMIT_EXECUTION_ACCEPTANCE_TO_ACTUAL_HISTORICAL_FP16_LOAD_DOMAIN",
+  "winner_selected": false
+}

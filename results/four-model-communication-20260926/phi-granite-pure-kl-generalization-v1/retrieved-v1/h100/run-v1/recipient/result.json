@@ -1,0 +1,67 @@
+{
+  "evaluation_rows": 128,
+  "generalization_only": true,
+  "inherited_updates": 128,
+  "lineage_total_updates": 2176,
+  "models_frozen": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "results": {
+    "pure_kl_endpoint": {
+      "candidate_manifest_sha256": "2ca855b28c327f7497b1997122d7f4bd759e37e4f7e09f35062caeea6cca5dd7",
+      "checkpoint": {
+        "bytes": 616454265,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/attempt-v1/h100/run-v1/recipient/training/pure_kl/step-02048.pt",
+        "sha256": "6644ea7f7cf1a90202f0bfe04abe77c3fc64762af453fd6e9ad0701261785020"
+      },
+      "measurements": {
+        "bytes": 1074067,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/attempt-v1/h100/run-v1/recipient/evaluation/pure_kl_endpoint/measurements.jsonl",
+        "sha256": "d97e5912ae92fddfe1850396f1155c10a1603c669264008a40606ec999df889f"
+      },
+      "memory_observations": {
+        "bytes": 26167,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/attempt-v1/h100/run-v1/recipient/evaluation/pure_kl_endpoint/memory-observations.jsonl",
+        "sha256": "47955a6a3799781773fb6508bfdeda817bc33472df132d97ca9fea7e986da854"
+      },
+      "rows": 64
+    },
+    "starting_checkpoint": {
+      "candidate_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+      "checkpoint": {
+        "bytes": 616454265,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/recipient/training/step-00128.pt",
+        "sha256": "ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff"
+      },
+      "measurements": {
+        "bytes": 1074281,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/attempt-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "398e69a6da084db2611f38e0f9c25829c143c52506970048e585368193aacf2c"
+      },
+      "memory_observations": {
+        "bytes": 26359,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/attempt-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/memory-observations.jsonl",
+        "sha256": "eba9e1e01dac6956dc16d3071d6bbc4d807abfa0090f2f5d0eae887e0d5a1e5d"
+      },
+      "rows": 64
+    }
+  },
+  "route_qualified": false,
+  "source_files_after": {
+    "bytes": 63370,
+    "rows": 192,
+    "sha256": "abab9aaa620b6ce7086bd5fdc68097015e968f20092e31bc20b742412a78062a"
+  },
+  "source_files_unchanged": true,
+  "training_endpoints": {
+    "pure_kl": {
+      "bytes": 616454265,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/attempt-v1/h100/run-v1/recipient/training/pure_kl/step-02048.pt",
+      "sha256": "6644ea7f7cf1a90202f0bfe04abe77c3fc64762af453fd6e9ad0701261785020"
+    }
+  },
+  "training_only": false,
+  "updates_per_arm": 2048,
+  "winner_selected": false
+}

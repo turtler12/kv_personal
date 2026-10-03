@@ -1,0 +1,38 @@
+{
+  "unix": 1790829619.2662961,
+  "protocol_sha256": "0e00eeeeb91697c72df69286609096a4724a9c797f4a8ba0e2445744a570a4ae",
+  "all_payload_hashes_verified": true,
+  "imported_keys": [
+    "probe",
+    "base_driver",
+    "transfer_runtime",
+    "scoring",
+    "roster_runtime",
+    "resource_guard",
+    "mesh_rendering",
+    "mesh_architectures"
+  ],
+  "torch_cuda_initialized_observed": false,
+  "persistent_lock_free": true,
+  "admission": {
+    "gpu": {
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+      "free_bytes": 70833405952,
+      "total_bytes": 102625181696
+    },
+    "host_memory": {
+      "available_bytes": 477410623488,
+      "process_rss_bytes": 453902336
+    },
+    "processes": [
+      {
+        "pid": 25085,
+        "used_bytes": 26487029760
+      }
+    ],
+    "own_bytes": 0,
+    "free_disk_bytes": 3578224500736,
+    "unix": 1790829619.2662356
+  },
+  "gpu_experiment_started": false
+}

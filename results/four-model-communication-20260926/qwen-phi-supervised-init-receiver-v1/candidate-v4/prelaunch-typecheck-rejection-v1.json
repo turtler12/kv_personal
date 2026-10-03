@@ -1,0 +1,12 @@
+{
+  "unix": 1790927048.253437,
+  "state": "PRELAUNCH_STAGED_TYPECHECK_REJECTED_UNLAUNCHED",
+  "reviewer": "local_probe_review",
+  "reason": "Exact staged Pyright resolves base_driver.measure_case protocol dict contract; evaluate annotation Mapping conflicts. Runtime inputs are dict. Minimal annotation plus isolated path repair only.",
+  "exact_staged_pyright_errors": 1,
+  "behavior_tests_passed": 57,
+  "gpu_started": false,
+  "protocol_sha256": "a2a61ff2b4193c6ef808bedb40fd811f5f844f9d7906d9095f8046327639f93f",
+  "quality_certified": false,
+  "route_qualified": false
+}

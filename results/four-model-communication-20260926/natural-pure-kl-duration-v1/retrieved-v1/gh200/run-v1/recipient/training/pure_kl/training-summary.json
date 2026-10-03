@@ -1,0 +1,77 @@
+{
+  "cases_per_epoch": 2048,
+  "checkpoint": {
+    "bytes": 392225209,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-duration-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/endpoint-08192.pt",
+    "sha256": "59f56641b851e654d4cbf627401fab6848f244fc8cc9eaa7fe176138c280ac3b"
+  },
+  "continuation_epochs": 4,
+  "cumulative_endpoint_step": 8192,
+  "cumulative_epochs": 4,
+  "early_stopping_used": false,
+  "endpoint_manifest_sha256": "4ed78f0e02a89eb88ace45819777652b4dca86320b56bb1048a5208d798f7e96",
+  "epoch_kl_summaries": [
+    {
+      "case_ids_sha256": "e40bf2b0ecb6627fe4176e3ece54b4adf71ec7e435844b8bc5e741b804289834",
+      "cases": 2048,
+      "descriptive_only": true,
+      "early_stopping_allowed": false,
+      "epoch": 1,
+      "mean_kl_native_to_mapped": 0.5042686285560194,
+      "mean_same_case_kl_improvement_vs_epoch_1": 0.0
+    },
+    {
+      "case_ids_sha256": "e40bf2b0ecb6627fe4176e3ece54b4adf71ec7e435844b8bc5e741b804289834",
+      "cases": 2048,
+      "descriptive_only": true,
+      "early_stopping_allowed": false,
+      "epoch": 2,
+      "mean_kl_native_to_mapped": 0.3809607989533106,
+      "mean_same_case_kl_improvement_vs_epoch_1": 0.12330782960270881
+    },
+    {
+      "case_ids_sha256": "e40bf2b0ecb6627fe4176e3ece54b4adf71ec7e435844b8bc5e741b804289834",
+      "cases": 2048,
+      "descriptive_only": true,
+      "early_stopping_allowed": false,
+      "epoch": 3,
+      "mean_kl_native_to_mapped": 0.3005083723946882,
+      "mean_same_case_kl_improvement_vs_epoch_1": 0.2037602561613312
+    },
+    {
+      "case_ids_sha256": "e40bf2b0ecb6627fe4176e3ece54b4adf71ec7e435844b8bc5e741b804289834",
+      "cases": 2048,
+      "descriptive_only": true,
+      "early_stopping_allowed": false,
+      "epoch": 4,
+      "mean_kl_native_to_mapped": 0.24882748666823318,
+      "mean_same_case_kl_improvement_vs_epoch_1": 0.2554411418877862
+    }
+  ],
+  "first_loss": 0.6111131310462952,
+  "last_loss": 0.301592081785202,
+  "mapped_forward_calls": 8192,
+  "maximum_pre_clip_grad_norm": 759.4359130859375,
+  "minimum_pre_clip_grad_norm": 0.677777886390686,
+  "objective": {
+    "ce_coefficient": 0.0,
+    "kl_native_to_mapped_coefficient": 1.0,
+    "label": "pure_kl",
+    "normalized_prefix_cache_mse_coefficient": 0.0,
+    "weight_sweep": false
+  },
+  "optimizer_updates": 8192,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "09ac7ec9a674746eed71f6c6d01cea13f36b6aa7836cd3df6ee9d76bfb4b57e4",
+  "source_mappings": 8192,
+  "starting_cumulative_step": 0,
+  "starting_epoch": 0,
+  "starting_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+  "teacher_forward_calls": 8192,
+  "unique_cases": 2048,
+  "updates": 8192,
+  "winner_selected": false
+}

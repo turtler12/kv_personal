@@ -1,0 +1,7 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:00<00:00, 179.08it/s]
+W1002 03:07:47.956000 432070 torch/_dynamo/convert_frame.py:964] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1002 03:07:47.956000 432070 torch/_dynamo/convert_frame.py:964] [0/8]    function: 'wrapper' (/home/ubuntu/model-mesh-20260926/runtime/lib/python3.10/site-packages/transformers/utils/generic.py:912)
+W1002 03:07:47.956000 432070 torch/_dynamo/convert_frame.py:964] [0/8]    last reason: 0/0: len(kwargs) == 4                                       
+W1002 03:07:47.956000 432070 torch/_dynamo/convert_frame.py:964] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1002 03:07:47.956000 432070 torch/_dynamo/convert_frame.py:964] [0/8] To diagnose recompilation issues, see https://pytorch.org/docs/main/torch.compiler_troubleshooting.html.

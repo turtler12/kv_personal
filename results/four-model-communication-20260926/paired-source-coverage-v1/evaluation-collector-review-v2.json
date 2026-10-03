@@ -1,0 +1,15 @@
+{
+  "schema": "paired-source-coverage-collector-review/v1",
+  "reviewer": "/root/local_probe_review",
+  "verdict": "REQUEST_CHANGES",
+  "collector_sha256": "dbec37beba236f1111552dd989397ccc2d957abbd6d8ee0f762990a97ab4d23b",
+  "collector_bytes": 17711,
+  "test_sha256": "660ff531cc1b180422ad7920f5ca40ddd84e8daac6f6c4121cb40a0fd01ea9c0",
+  "execution_attempted": false,
+  "findings": [
+    "Per-file and total metadata size limits were enforced after parsing. Move protocol and allowlist lstat size admission before every text/JSON/JSONL read and add an oversized-before-parse regression."
+  ],
+  "other_prior_repairs_accepted": true,
+  "quality_certified": false,
+  "promotion_allowed": false
+}

@@ -1,0 +1,17 @@
+{
+  "free_bytes": 4415175024640,
+  "passed": true,
+  "projected_tensor_bytes": 16270790484,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reserve_bytes": 32212254720,
+  "route_qualified": false,
+  "schema": "olmo-granite-adapter-fit-storage-admission/v1",
+  "storage_plan": {
+    "bytes": 802,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/storage-plan-v1.json",
+    "sha256": "6e557b6bee9b09310d6c4569340568e2f6c1aa108ade378a967a29bd52c6de4d"
+  },
+  "winner_selected": false
+}

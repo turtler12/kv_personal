@@ -1,0 +1,15 @@
+{
+  "pid": 253687,
+  "monitor_pid": 253686,
+  "unix": 1790729713.9037528,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/training-code-v1/study_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/training-plan-v1/control.json",
+    "--review",
+    "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/training-plan-v1/training-review-control-v1.json"
+  ],
+  "protocol_sha256": "13caca72f70db2333383b8320078dec8a6d8edd259f98bb5b94ccd2ec2567f05"
+}

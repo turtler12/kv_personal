@@ -1,0 +1,11 @@
+{
+  "schema": "task-storage-transparent-compression-probe-failure/v1",
+  "reason": "Sandboxed ditto copy did not preserve logical bytes/UF_COMPRESSED despite zero process exit; verification rejected it. A later separately escalated copy verified successfully.",
+  "original_unchanged": true,
+  "original_sha256": "37ca4fc705d05e118368bdd93ea7e33e710a8fe68e6f38d36abee5c1b1491389",
+  "failed_copy": "results/four-model-communication-20260926/storage-preservation-v1/compression-probe.log",
+  "failed_copy_logical_bytes": 0,
+  "failed_copy_allocated_bytes": 40960,
+  "failed_copy_flags": 0,
+  "replacement_attempted": false
+}

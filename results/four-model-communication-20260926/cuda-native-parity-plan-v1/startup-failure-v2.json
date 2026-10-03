@@ -1,0 +1,27 @@
+{
+  "schema": "cuda-native-parity-startup-failure/v2",
+  "observed_unix": 1790635942.544263,
+  "failed_before_model_forward": true,
+  "cause": "Transformers Phi3 import failed: inherited system PIL.Image lacks Resampling",
+  "underlying_exception": "AttributeError: module PIL.Image has no attribute Resampling",
+  "failure_stage": "model class import",
+  "failed_output": "cuda-v2",
+  "exit": {
+    "exit_code": 1,
+    "pid": 240807,
+    "supervisor_pid": 240806,
+    "started_unix": 1790635805.5829527,
+    "finished_unix": 1790635812.943574,
+    "quality_certified": false
+  },
+  "artifact_sha256": {
+    "cuda-v2/RUN.json": "675329294501c80b429805dcb8df4ddac67d70646aaed850e7b746939e308810",
+    "cuda-v2/FAILED.json": "44061a49257ce5ec628548f0823fbde83a3218e03e076a6c1ffeab22d5fb5f30",
+    "cuda-v2-exit.json": "766267e353f860ed5d3fd3069dde1372454f0857dd3adbaf8830736dcb2dbbbd",
+    "cuda-v2-launch.json": "14b2793523833fd65e2a59100108ed013a1f55cca4a41cfd7f3536097a451163",
+    "cuda-v2.log": "a1cf9d0742ef7e451189d89ab85c80023f21905ac8f428a028ea52b9d0c039ea"
+  },
+  "frozen_protocol_or_runner_changed": false,
+  "repair": "Install Pillow12.3.0 within the task virtualenv only; disable unused TensorFlow/Flax imports for retry",
+  "quality_certified": false
+}

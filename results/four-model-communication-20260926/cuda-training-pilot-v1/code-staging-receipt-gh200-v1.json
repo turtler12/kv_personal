@@ -1,0 +1,14 @@
+{
+  "schema": "cuda-training-pilot-code-staging/v1",
+  "time": 1790652031.7785916,
+  "archive_sha256": "705494dd0eb51b01658d02a9d57d4d4bdb0dee9c0cfff447c1d60d3bafcb60c5",
+  "files": 12,
+  "verified_regular_files": true,
+  "python_compile": "passed",
+  "cache_tensors_uploaded": false,
+  "training_examples_uploaded": false,
+  "input_archive_present": false,
+  "gpu_started": false,
+  "remote_full_preflight": false,
+  "quality_certified": false
+}

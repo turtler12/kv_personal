@@ -1,0 +1,47 @@
+{
+  "models_frozen": true,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "results": {
+    "endpoint": {
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00512.pt",
+        "sha256": "2f64d70bbe3990942c641c669ba2761b339ca80fef1f54709b5db4a070c91c1c"
+      },
+      "measurements": {
+        "bytes": 536016,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/endpoint/measurements.jsonl",
+        "sha256": "aed729e000662e0a0db39573cb19237073adf325ffcd489565aa73515558f0c5"
+      },
+      "rows": 32
+    },
+    "parent": {
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00000.pt",
+        "sha256": "af4f7c3eb27300a086d64a5616ef4b52982ea75008f9a121970b5557021e88a2"
+      },
+      "measurements": {
+        "bytes": 535965,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/parent/measurements.jsonl",
+        "sha256": "a2c793eff58c7bec1b7db54a8fa9f00ca046ac2fae3f6309db2ee5eae3c0346c"
+      },
+      "rows": 32
+    },
+    "repetition": {
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-distillation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00512.pt",
+        "sha256": "63b19995cc09555c3fa471c910f4c7bb7332c207f980974d95263e4d8c2b6046"
+      },
+      "measurements": {
+        "bytes": 536074,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/repetition/measurements.jsonl",
+        "sha256": "7b3c88f9d0083e07b270e38c2f239f7c9ab5493120d0f42390ca9c58eaad84d0"
+      },
+      "rows": 32
+    }
+  },
+  "source_files_unchanged": true
+}

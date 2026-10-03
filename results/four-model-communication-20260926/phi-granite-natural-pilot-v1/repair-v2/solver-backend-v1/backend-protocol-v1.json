@@ -1,0 +1,77 @@
+{
+  "code": {
+    "resource_guard": {
+      "bytes": 17088,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/resource_guard.py",
+      "sha256": "87ecf028e85006b4462868a558b6a65fbaa4a7280e6fc6dd019c236afb8d2079"
+    },
+    "solver_backend": {
+      "bytes": 24455,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-backend-v1/code-v1/solver_backend.py",
+      "sha256": "731dc006ed50fa0de925dcbc2d5b1c7996c83b2c3d4653abcbb8c95a9627a0a1"
+    }
+  },
+  "cuda": {
+    "allocator_limit_bytes": 47244640256,
+    "device": "cuda:0",
+    "disk_reserve_bytes": 32212254720,
+    "gpu_uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+    "minimum_free_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_ceiling_bytes": 46170898432,
+    "process_rss_ceiling_bytes": 68719476736,
+    "protected_pid": 68068
+  },
+  "dev_access_allowed": false,
+  "inputs": {
+    "matrix": {
+      "bytes": 525865,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/run-v2/layer0-captured-matrix-before.pt",
+      "sha256": "5f7435a307fe2f41153e170db3bb0604dcef72b0faaa75e37c1238812ff97b52"
+    },
+    "original_solution": {
+      "bytes": 4195881,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/run-v2/layer0-original-solution.pt",
+      "sha256": "b9ee13734587c9271c3c4592f7b77fc4857622e9774ed5f7e0023ec0be4993dc"
+    },
+    "rhs": {
+      "bytes": 4195881,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/run-v2/layer0-captured-rhs-before.pt",
+      "sha256": "a1b9f5989478b66ec28122312473c431efce7f18e58c36a0ba388ab42f4fff5e"
+    }
+  },
+  "lock": {
+    "device": 64769,
+    "inode": 30718008,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "output_root": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-backend-v1/run-v1",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "runtime": {
+    "cpu_threads": [
+      8,
+      1
+    ],
+    "timeout_seconds": 120
+  },
+  "runtime_versions": {
+    "MarkupSafe": "2.0.1",
+    "jinja2": "3.1.6",
+    "tokenizers": "0.22.2",
+    "torch": "2.7.0",
+    "transformers": "4.57.3"
+  },
+  "schema": "phi-granite-solver-backend-protocol/v1",
+  "source_report": {
+    "bytes": 41239,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/run-v2/solver-probe-report.json",
+    "sha256": "13c361658e36be8a8b9c71cf4b59f7f98f4c444e81079330bfbba459206863f5"
+  },
+  "thresholds": {
+    "failed_backward_error_min": 1e-06,
+    "solution_relative_difference_max": 1e-10,
+    "valid_backward_error_max": 1e-10
+  },
+  "training_authorized": false
+}

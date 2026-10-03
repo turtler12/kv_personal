@@ -1,0 +1,66 @@
+{
+  "schema": "cross-family-diversity-fresh-heldout-startup/v1",
+  "observed_utc": "2026-09-29T17:22:35.863356+00:00",
+  "supervisor_pid": 45497,
+  "driver_pid": 45501,
+  "child_pid": 45530,
+  "driver_process_group": 45501,
+  "exec_session": 23185,
+  "started_unix": 1790702466.76633,
+  "protocol": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/protocol-v2.json",
+    "bytes": 22386,
+    "sha256": "caae13fc130bd4eec2a98625e88d360f9d7ab8c2ee90e81e6500bcfc0061c97d"
+  },
+  "independent_cpu_review": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/independent-cpu-review-v2.json",
+    "bytes": 4412,
+    "sha256": "217796bd0b3efaae146e2666a671ff71b792140346686de3fe24b7ecccc221c1"
+  },
+  "root_cpu_validation": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/root-cpu-validation-v2.json",
+    "bytes": 2000,
+    "sha256": "fefe4e42f523d29b27a35e722fb3709ab3d9b827b5c493907194d4e673aef838"
+  },
+  "data_review": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/independent-data-review-v1.json",
+    "bytes": 5266,
+    "sha256": "ceda84bd2b2f77861fdc4dc5e4e38a2ee6a690b47a3d428c051649d57ab2b60b"
+  },
+  "launch": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1-launch.json",
+    "bytes": 1073,
+    "sha256": "14d6a699dfe4b04946d841bf36295ec86b05ebe99b68839e89612ff49b6b7027"
+  },
+  "runtime": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation/runtime.json",
+    "bytes": 1729,
+    "sha256": "a586e34fdd3e0a0cdbf31afb890e740d969caa44c6e18add91da4d5aaad22648"
+  },
+  "admission": {
+    "free_bytes": 34716856320,
+    "required_bytes": 33554432000,
+    "memory_free_percent": 88
+  },
+  "runtime_contract_verified": true,
+  "all_models_and_mapper_mps0": true,
+  "no_failed": true,
+  "no_final_done": true,
+  "current_phase": "native",
+  "complete_measurement_groups": 0,
+  "partial_native_rows": 57,
+  "partial_native_case_order_verified": true,
+  "partial_native_prefix": {
+    "bytes": 32715,
+    "sha256": "c023c870a5e70d1f6d70a3298c7a1387d12feea2d0f8f19c6f04d8d5003e11af"
+  },
+  "all_recorded_disk_admissions_pass": true,
+  "planned_rows": 6144,
+  "planned_cases": 768,
+  "independent_factual_bases": 192,
+  "selected_step": 256,
+  "quality_certified": false,
+  "route_qualification": false,
+  "partial_accuracy_scored": false,
+  "next": "Do not duplicate or edit frozen run. Audit each complete arm and final all8-arm score/lifecycle; preserve any failures."
+}

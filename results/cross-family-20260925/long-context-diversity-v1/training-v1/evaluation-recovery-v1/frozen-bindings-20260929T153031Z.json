@@ -1,0 +1,16 @@
+{
+  "all_nine_original_measurements_and_failure_evidence_unchanged": true,
+  "binding_size_limit_bytes": 67108864,
+  "full_training_journals_unchanged": true,
+  "observed_unix": 1790695896.056405,
+  "partial_accuracy_scored": false,
+  "partial_baseline_sourcezero_all_actual_mapper_inputs_zero": true,
+  "partial_baseline_sourcezero_case_order_and_measurement_labels_valid": true,
+  "partial_baseline_sourcezero_physical_entries": 48,
+  "partial_baseline_sourcezero_prefix_bytes": 6240,
+  "partial_baseline_sourcezero_prefix_sha256": "bd65e538cd1a379cbca95dd8d32c44d0462bf4830c651e3945ad704f4b5fbdb7",
+  "quality_certified": false,
+  "route_qualification": false,
+  "runtime_and_frozen_selection_unchanged": true,
+  "unique_bound_files_verified": 161
+}

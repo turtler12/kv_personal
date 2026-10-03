@@ -135,7 +135,7 @@ def cache_from_content(content, model, normalize_keys=False, batch_size=1):
     return dynamic(result)
 
 
-def make_cases(tokenizer, seed, count, records):
+def make_cases(tokenizer, seed, count, records, *, stable_history=False, system_prompt=None):
     if not 2 <= records <= len(NAMES):
         raise ValueError("records must be between 2 and the available distinct names")
     rng = random.Random(seed)
@@ -148,13 +148,18 @@ def make_cases(tokenizer, seed, count, records):
             colors[(query + 1) % records] = COLORS[(COLORS.index(colors[query]) + 1) % len(COLORS)]
         document = "Box records:\n" + "\n".join(f"The {n} box is {c}." for n, c in zip(names, colors))
         messages = [
-            {"role": "system", "content": "Use the supplied box records. Answer each question with only the color, no explanation."},
+            {"role": "system", "content": system_prompt or "Use the supplied box records. Answer each question with only the color, no explanation."},
             {"role": "user", "content": document},
             {"role": "assistant", "content": "I will use these records."},
         ]
         prefix = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False, enable_thinking=False)
         question = {"role": "user", "content": f"What color is the {names[query]} box?"}
         whole = tokenizer.apply_chat_template(messages + [question], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        # Qwen3 renders a final assistant history turn differently when a user
+        # turn follows it. Derive that history from the actual complete prompt.
+        user_boundary = "<|im_start|>user\n"
+        if stable_history and user_boundary in whole:
+            prefix = whole[:whole.rindex(user_boundary)]
         if not whole.startswith(prefix):
             raise ValueError("chat template prefix is not stable")
         suffix = whole[len(prefix):]
@@ -168,6 +173,14 @@ def make_cases(tokenizer, seed, count, records):
         wrong_colors[query], wrong_colors[other] = wrong_colors[other], wrong_colors[query]
         wrong_document = "Box records:\n" + "\n".join(f"The {n} box is {c}." for n, c in zip(names, wrong_colors))
         wrong_prefix = tokenizer.apply_chat_template([messages[0], {"role": "user", "content": wrong_document}, messages[2]], tokenize=False, add_generation_prompt=False, enable_thinking=False)
+        if stable_history and user_boundary in whole:
+            wrong_whole = tokenizer.apply_chat_template(
+                [messages[0], {"role": "user", "content": wrong_document}, messages[2], question],
+                tokenize=False, add_generation_prompt=True, enable_thinking=False)
+            boundary = wrong_whole.rindex(user_boundary)
+            wrong_prefix = wrong_whole[:boundary]
+            if wrong_whole[boundary:] != suffix:
+                raise ValueError("counterfactual control changed question suffix")
         if len(tokenizer.encode(wrong_prefix, add_special_tokens=False)) != len(pid):
             raise ValueError("counterfactual control changed target cache length")
         cases.append({"id": f"{seed}-{index}", "prefix": prefix, "suffix": suffix,

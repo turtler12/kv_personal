@@ -1,0 +1,9 @@
+{
+  "reason": "Administrative early interruption: declared2400s budget is below prior identical384rowrecipient4001.456311s. Preservepartialunscoredrecords; revisedprotocol8100s withoutscientificchanges.",
+  "pid": 255207,
+  "pgid": 255207,
+  "command": "/home/ubuntu/model-mesh-20260926/runtime/bin/python -u /home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v1/evaluation_driver.py --protocol /home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v1/parent.json --review /home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v1/evaluation-review-parent-v1.json",
+  "unix": 1790730946.5060153,
+  "signal": "SIGTERM",
+  "quality_certified": false
+}

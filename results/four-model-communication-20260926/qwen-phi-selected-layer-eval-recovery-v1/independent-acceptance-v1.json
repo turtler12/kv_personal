@@ -1,0 +1,106 @@
+{
+  "bindings": {
+    "additive_postprocessor_v2": {
+      "bytes": 33482,
+      "sha256": "7d2a94ad5423bf1a78a0f4cdc7f57d5b9fd0e23c63d80ec253225672693a51a5"
+    },
+    "comparison": {
+      "bytes": 4601176,
+      "sha256": "39ec05a91c3cd411225c35485cc5c297a647f4205d6cbfc94f2785e70aff0d95"
+    },
+    "immutable_protocol_postprocessor": {
+      "bytes": 32978,
+      "sha256": "b1b3bc2ddf26def37e0a4478ac8a4420646b43bc867be7c615f96e2ae9ea03fc"
+    },
+    "original_physical_closure": {
+      "bytes": 739726,
+      "sha256": "0036efde2c083b3310bb17485537723613f1829c3e10125cd9a1d369bd635417"
+    },
+    "original_protocol": {
+      "bytes": 10951,
+      "sha256": "703f4a14e62a31b0e869287e8b904e07577230bf06ce1f36af11a356c2598262"
+    },
+    "physical_completion": {
+      "bytes": 8114,
+      "sha256": "a52c84e811f883356a8bdddd813702b2296f080b35d22fcf17c9e3a358c9fb1c"
+    },
+    "preserved_postprocessor_failure": {
+      "bytes": 4779,
+      "sha256": "f1843364a966226b32b93d7a2547a37e00a9411c334de23c8b19e991277b90b9"
+    },
+    "recovery_archive": {
+      "bytes": 222410,
+      "sha256": "e9e31b1960f567824a847594ac432f7c5bc2345d6b12147492cd7d171c6ef80e"
+    },
+    "recovery_manifest": {
+      "bytes": 5530,
+      "sha256": "e4b957cd885510d66a4fe420b0599134bffff7e3fd67610d1c0d65a56e978003"
+    },
+    "recovery_protocol": {
+      "bytes": 12533,
+      "sha256": "b93657b990e48ef5998c03c6caf7ad6dfb6455afa0d6574dfbfde057ba723820"
+    },
+    "recovery_result": {
+      "bytes": 1031711,
+      "sha256": "39ec9a70814b24e43e74f0b05c48aa7b7ae50b94cea7a0305fc965064dbc93ac"
+    },
+    "retrieval_receipt": {
+      "bytes": 4627,
+      "sha256": "0c39f2f4b7b9f0dfb0d17411f5baffbaa36669a5a39337f1e226f3a44d1dad08"
+    }
+  },
+  "checks": {
+    "absolute_quality_references_fail_both_candidates_both_buckets": true,
+    "each_candidate_rows_exact_64": true,
+    "endpoint_files_rehashed_exact_two": true,
+    "evaluation_rows_exact_128": true,
+    "fresh_dev_files_identity_statted_exact_64": true,
+    "independent_comparator_replay_byte_identical": true,
+    "native_model_before_after_exact": true,
+    "native_parity_passes_all_cases": true,
+    "original_failure_preserved_without_synthesized_success": true,
+    "original_lock_released": true,
+    "original_training_endpoints_reused_without_retraining": true,
+    "owned_pids_absent": true,
+    "protected_service_preserved": true,
+    "raw_optimizer_updates_exact_integer_zero": true,
+    "raw_publication_flags_all_false": true,
+    "recipient_cleanup_strict_zero": true,
+    "recovery_exit_zero_and_work_result_linked": true,
+    "relative_quality_gates_fail_both_buckets": true,
+    "source_controls_pass_all_cases": true,
+    "source_inventory_exact_2112": true
+  },
+  "classification": "SELECTED_LAYER_RECEIVER_QUALITY_NOT_SUPPORTED",
+  "cohort_exposed": true,
+  "interpretation": "The evaluation recovery is execution-valid and preserves the failed original run. The selected-layer receiver does not satisfy the prospective relative or absolute quality gates. Control and parity success does not qualify, certify, promote, or select either candidate.",
+  "metrics": {
+    "approximately-256": {
+      "cases_beating_all_controls": 32,
+      "mean_kl_gain": 0.006292343605309725,
+      "mean_nll_degradation_vs_normalized_depth": -0.03369015455245972,
+      "native_parity_passes": 32,
+      "normalized_depth_mean_kl": 0.6253978982567787,
+      "paired_kl_improvements": 16,
+      "primary_monotone_mean_kl": 0.619105554651469,
+      "primary_monotone_mean_nll_delta": 0.4739800803363323
+    },
+    "approximately-512": {
+      "cases_beating_all_controls": 32,
+      "mean_kl_gain": 0.006246041506528854,
+      "mean_nll_degradation_vs_normalized_depth": 0.011508699506521225,
+      "native_parity_passes": 32,
+      "normalized_depth_mean_kl": 0.6224287915974855,
+      "paired_kl_improvements": 19,
+      "primary_monotone_mean_kl": 0.6161827500909567,
+      "primary_monotone_mean_nll_delta": 0.5285895019769669
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-phi-selected-layer-eval-recovery-independent-acceptance/v1",
+  "verdict": "PASS_EXECUTION_VALID_NEGATIVE_SCIENTIFIC_RESULT",
+  "winner_selected": false
+}

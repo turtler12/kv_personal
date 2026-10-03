@@ -1,0 +1,15 @@
+{
+  "pid": 263711,
+  "monitor_pid": 263710,
+  "unix": 1790753891.64948,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v3/routing_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-plan-v3/protocol.json",
+    "--review",
+    "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-launch-review-v4.json"
+  ],
+  "protocol_sha256": "1ea4ff95bece1988befe00b76fd4b83d80a3aba88432a96806f4fc8025819939"
+}

@@ -1,0 +1,139 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 5281518,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/code-config-data-v1.tar.gz",
+      "sha256": "1a866ff85f1e2a57fe26a37cd68640379c8ee9e4e7cc4b20d999dee091a66d92"
+    },
+    "comparison": {
+      "bytes": 635680,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/comparison-v2.json",
+      "sha256": "9f1e696cbe67a3f2f46bfbd66c45ff517c48418d26d53bc86881a5a441700411"
+    },
+    "independent_raw_metrics": {
+      "bytes": 2562,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/independent-raw-metrics-v1.json",
+      "sha256": "54ca9caafd429b596656b3827ddfbc3ab5824fc78fe51c6e921df6174e9e0612"
+    },
+    "manifest": {
+      "bytes": 4342,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/upload-manifest-v1.json",
+      "sha256": "a71350e52f9c18043706e283b14ea6b4ff5111c6903acd8c9c6364be38063472"
+    },
+    "original_consumer": {
+      "bytes": 23754,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/evaluate_outcome.py",
+      "sha256": "451ad81653e2a008c62445370a2634bde4d433397f53f727f4b89b7c16240696"
+    },
+    "original_consumer_failure": {
+      "bytes": 1473,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/outcome-consumer-v1-failure.json",
+      "sha256": "2fc018de11769744861fe7bd929e2a7e355c158a5a237b41ae0fec1dfd754129"
+    },
+    "physical_completion": {
+      "bytes": 2141,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/physical-completion-v1.json",
+      "sha256": "cba3e65a72c2c1889e9b868927813273eda3c8ee971a4fbcb88e7af75324e141"
+    },
+    "protocol": {
+      "bytes": 5397,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/protocol-gh200-v1.json",
+      "sha256": "090bf1ccb392a2c66587d903ccfa9863e7ee4cd6141d76512d59f5bd3c536e05"
+    },
+    "result": {
+      "bytes": 7050120,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/retrieved-v1/gh200/run-v1/result.json",
+      "sha256": "ca9408b72bbb2d0b00c10ec3a5401ef0032b0c5df4b5e2614d07a09a60567487"
+    },
+    "retrieval_receipt": {
+      "bytes": 2377,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/retrieved-v1/gh200/retrieval-receipt.json",
+      "sha256": "e904030e09cb6d89a5e792a98ee8d83dd356ef54d277cd67a5ec636873b9d2e7"
+    },
+    "v2_consumer": {
+      "bytes": 23890,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/evaluate_outcome_v2.py",
+      "sha256": "57b303af4faf3ffd53331d057e6198417ca718abaa174537179910942ac80ca9"
+    },
+    "v2_consumer_tests": {
+      "bytes": 11554,
+      "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/test_evaluate_outcome_v2.py",
+      "sha256": "dcfd4de25d2b444e510e541541a6797a4637585afa444f2a10e95c2bf5cc5ea0"
+    }
+  },
+  "checks": {
+    "admission_bound_and_valid": true,
+    "archive_and_manifest_match_frozen_protocol": true,
+    "historical_tensor_files_rehashed": 0,
+    "input_files_statted": 256,
+    "installed_files_verified": 16,
+    "model_loaded": false,
+    "original_consumer_failure_preserved": true,
+    "original_lock_released": true,
+    "physical_and_lifecycle_closure_passed": true,
+    "protected_service_preserved": true,
+    "raw_numerical_replay_matches_frozen_comparator": true,
+    "strict_zero_cleanup": true,
+    "target_blind_alignment_choices_bound_before_target_load": true,
+    "task_pids_absent": true,
+    "training_performed": false,
+    "v2_changes_only_remote_monitor_path_binding": true
+  },
+  "classification": "TOKEN_ENDPOINT_ALIGNMENT_LINEAR_SIGNAL_NOT_SUPPORTED",
+  "interpretation": "At the frozen probe capacity and historically exposed TRAIN cohort, latest shared character-end selection reduced linear predictability relative to overlap pooling on both SELECTION and OUTER. This is a valid negative representation diagnostic; it is not receiver inference, route qualification, or a global alignment optimality claim.",
+  "metrics": {
+    "alignment": {
+      "changed_rows": 110,
+      "duplicate_selections": 0,
+      "fallbacks": 0,
+      "total_positions": 1024
+    },
+    "outer": {
+      "baseline_article_macro_r2": {
+        "k": 0.3578200410239883,
+        "v": 0.0900316071061865
+      },
+      "joint_improved_layers": 0,
+      "mean_gain": {
+        "k": -0.09867084517262037,
+        "v": -0.07888161446401326
+      },
+      "paired_article_bootstrap_95": [
+        -0.1004501232313776,
+        -0.07761623744200842
+      ],
+      "passed": false,
+      "treatment_article_macro_r2": {
+        "k": 0.2591491958513679,
+        "v": 0.011149992642173256
+      }
+    },
+    "selection": {
+      "baseline_article_macro_r2": {
+        "k": 0.36317961506191737,
+        "v": 0.11768987741455653
+      },
+      "joint_improved_layers": 0,
+      "mean_gain": {
+        "k": -0.0444604054012507,
+        "v": -0.04258775965102979
+      },
+      "paired_article_bootstrap_95": [
+        -0.05343184943214088,
+        -0.03564835160741227
+      ],
+      "passed": false,
+      "treatment_article_macro_r2": {
+        "k": 0.31871920966066664,
+        "v": 0.07510211776352674
+      }
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-phi-token-alignment-independent-acceptance/v1",
+  "verdict": "PASS_EXECUTION_VALID_NEGATIVE_SCIENTIFIC_RESULT",
+  "winner_selected": false
+}

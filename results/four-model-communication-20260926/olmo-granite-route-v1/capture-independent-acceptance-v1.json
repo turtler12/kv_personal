@@ -1,0 +1,21 @@
+{
+  "approved": true,
+  "config_sha256": "6cd841502494ef140868dcb21915e4cb25fc296606b048359569e40dee27a921",
+  "physical_closure": {
+    "bytes": 546994,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/capture-physical-closure-v1.json",
+    "sha256": "3fa66b3957c2a09870b808a855bb312f15d4724ae87fc73379616201f96acc61"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 6206,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/retrieved-capture-v1/run-v1/result.json",
+    "sha256": "b4e8d811f38d4f08c035f32a3193c4a32906a55ac84daa9843d69d39efb744e7"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-route-source-capture-independent-acceptance/v1",
+  "verdict": "ACCEPT_VALID_SOURCE_CAPTURE_PHASE",
+  "winner_selected": false
+}

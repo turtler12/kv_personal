@@ -1,0 +1,59 @@
+{
+  "jobs_launched": false,
+  "local": {
+    "experiment_processes_exited": [
+      79986,
+      79989,
+      80004
+    ],
+    "free_bytes": 35885670400,
+    "protected_pid": 984,
+    "release_receipt": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/failed-process-release-mps-v2.json"
+  },
+  "observation": "Fresh SSH nvidia-smi and task/protected process inspection in current heartbeat; read-only",
+  "recorded_at": "2026-09-29T21:02:40.966404+00:00",
+  "remote": [
+    {
+      "free_mib": 71494,
+      "gpu_processes": [
+        {
+          "pid": 25085,
+          "protected_service": true,
+          "used_mib": 25260
+        }
+      ],
+      "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+      "host": "192.222.58.253",
+      "research_gpu_job_active": false,
+      "utilization_percent": 0
+    },
+    {
+      "free_mib": [
+        40435,
+        62599
+      ],
+      "gpu_processes": [
+        {
+          "pid": 68068,
+          "protected_service": true,
+          "used_mib": [
+            40636,
+            18472
+          ]
+        }
+      ],
+      "gpu_uuids": [
+        "GPU-159d274b-cc96-19b1-783a-9d5685f24c76",
+        "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+      ],
+      "host": "192.222.52.111",
+      "research_gpu_job_active": false,
+      "utilization_percent": [
+        0,
+        0
+      ]
+    }
+  ],
+  "schema": "research-gpu-capacity-observation/v1",
+  "uploads_performed": false
+}

@@ -1,0 +1,15 @@
+{
+  "pid": 306244,
+  "monitor_pid": 306243,
+  "started_unix": 1790834991.902525,
+  "protocol_sha256": "94da619279e390183c88c1d2a8a52d65409f292f8be6ba3929b6758b0450c44a",
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/evaluation_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/descriptive-protocol-v1.json",
+    "--protocol-sha256",
+    "94da619279e390183c88c1d2a8a52d65409f292f8be6ba3929b6758b0450c44a"
+  ]
+}

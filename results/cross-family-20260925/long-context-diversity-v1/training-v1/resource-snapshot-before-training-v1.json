@@ -1,0 +1,10 @@
+{
+  "observed_unix": 1790679856.8513548,
+  "free_bytes": 38600683520,
+  "memory_pressure": "The system has 34359738368 (2097152 pages with a page size of 16384).\nSystem-wide memory free percentage: 84%\n",
+  "conflicts": [],
+  "lock_path": "results/cache-alignment-optimization-20260928/.mps-benchmark.lock",
+  "lock_device": 16777232,
+  "lock_inode": 175999365,
+  "no_gpu_launch": true
+}

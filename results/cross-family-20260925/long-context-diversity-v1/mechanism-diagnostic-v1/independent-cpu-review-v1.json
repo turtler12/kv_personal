@@ -1,0 +1,109 @@
+{
+  "bindings": {
+    "builder": {
+      "bytes": 4710,
+      "sha256": "c802c6d5958eaecbbbc1a3f24366fc079ef79e90fede4f34edb5c0fc975b800e"
+    },
+    "capture_manifest": {
+      "sha256": "057480920e2a0c5d83172c5974b9920be5165167e569c15366c7aa50acf9689c"
+    },
+    "data_manifest": {
+      "sha256": "6d7613c896e72b45fdf982dadcdece9839b67953969baf8281fb9be7c44c624e"
+    },
+    "helper": {
+      "bytes": 16528,
+      "sha256": "6677d005c1b92f1d5934ed0d459bfe91433e370be1d453d172f91fef9e72625b"
+    },
+    "plan": {
+      "bytes": 6651,
+      "sha256": "33085983d5adfc9b560daf3562fd6e93053f5b5b4ed165ddcbbfeecf80cb0d2b"
+    },
+    "readme": {
+      "sha256": "41d4a0ccf832c727c994c26da9ea54a94d383a5a827ba51cecf131187bba8c3d"
+    },
+    "tests": {
+      "sha256": "ce1baad3a558006b651064e207b7d842527cf5c10026abe7d01bea04b010a02c"
+    },
+    "train_cases": {
+      "sha256": "cd6149c1ae5e7a49d255a60edb81f431de88b1523686ccf3ab6f819304c9fe7c"
+    }
+  },
+  "checks": {
+    "answer_colors_each": 3,
+    "bucket90_cases": 6,
+    "bucket90_placement_effective_count": 0,
+    "builder_exclusive_no_overwrite_output": true,
+    "builder_offline_fast_tokenizer_files_and_package_versions_bound": true,
+    "builder_rechecks_helper_and_tokenizer_files_after_preparation": true,
+    "capture_identity_binds_original_v8_checkpoint_models_attention_alignment_order_and_geometry": true,
+    "cases_per_bucket_placement_cell": 2,
+    "data_manifest_binds_frozen_train_cases": true,
+    "distinct_bases": 24,
+    "fact_and_counterfactual_identity_hashes_published": true,
+    "literal_nonzero_offset_qwen_special_tokens_excluded_by_all_special_ids": true,
+    "nonfact_control_labeled_without_neutral_filler_claim": true,
+    "query_indices_each": 3,
+    "raw_inputs_hashed_before_parse_and_rehashed_before_metadata": true,
+    "selected_cases": 24,
+    "selected_ids_sha256": "b319475aba0c9d6bf2423c6c73d41fda0b244f724f1b5f03867cccb4025ead6f",
+    "selected_step256_checkpoint_is_separate_future_protocol_binding": true,
+    "selection_training_only_and_model_outcome_blind": true,
+    "target_token_ids_and_offsets_validated": true,
+    "transplant_clones_inputs_and_preserves_unselected_rows": true,
+    "transplant_copies_all_layers_heads_k_and_v": true,
+    "transplant_rejects_invalid_rows_dtype_device_and_geometry": true
+  },
+  "findings": [],
+  "gpu_protocol_approved": false,
+  "limitations": [
+    "Matched nonfact controls may include headers or instructions and are not neutral filler.",
+    "The 90-token placement labels are balancing strata without actual filler variation.",
+    "Approval covers CPU helper and one metadata publication only, not a GPU runner or protocol.",
+    "No captured tensors, model weights, checkpoint tensors, GPU execution, outcome interpretation, quality certification, or route qualification were reviewed."
+  ],
+  "quality_certified": false,
+  "reviewed_at_utc": "2026-09-29T20:14:03.558869Z",
+  "route_qualification": false,
+  "schema": "cross-family-diversity-mechanism-preparation-cpu-review/v1",
+  "validation": {
+    "in_memory_builder_smoke": {
+      "all_special_ids": [
+        151643,
+        151644,
+        151645,
+        151646,
+        151647,
+        151648,
+        151649,
+        151650,
+        151651,
+        151652,
+        151653,
+        151654,
+        151655,
+        151656
+      ],
+      "cases": 24,
+      "gpu_used": false,
+      "model_or_cache_tensors_loaded": false,
+      "nonfact_control_special_overlap": 0,
+      "output_file_created": false,
+      "queried_special_overlap": 0,
+      "row_count_range": [
+        6,
+        7
+      ],
+      "versions": {
+        "tokenizers": "0.22.2",
+        "torch": "2.9.1",
+        "transformers": "4.57.3"
+      },
+      "would_publish_bytes": 43266,
+      "would_publish_sha256": "72d9f5d4314b7a07561910736db3b8af56310ef840f7915b84e055a13e2e7df9"
+    },
+    "pyright": "helper, tests, and builder: 0 errors",
+    "pytest": "31 passed",
+    "ruff": "helper, tests, and builder passed"
+  },
+  "verdict": "APPROVE_CPU_METADATA_READINESS"
+}

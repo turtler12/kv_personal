@@ -1,0 +1,63 @@
+{
+  "archive": {
+    "bytes": 39896,
+    "name": "code-protocol-v2.tar.gz",
+    "sha256": "bed0e884b454f76b0c8dc1009c240e33fcf973d697526133442b41e6d268fc21"
+  },
+  "contains_cache_tensors": false,
+  "contains_training_examples": false,
+  "files": [
+    {
+      "bytes": 10644,
+      "path": "code-v2/PLAN-v3.md",
+      "sha256": "93372c613f14b5bb15d5482e8884fd177c3405e2fe4c8572c93537ada940536d"
+    },
+    {
+      "bytes": 3963,
+      "path": "launch_remote_v2.py",
+      "sha256": "36c0d54d292a7d85d1a1a2142e5522be0307b746ce15f3871c0753b4f24d9059"
+    },
+    {
+      "bytes": 22783,
+      "path": "code-v2/pilot_driver_v2.py",
+      "sha256": "ba34d9944c68847f50e33fc031bf0b7965fbcdefb9cc2bffe48743b6ddbf1ad4"
+    },
+    {
+      "bytes": 39978,
+      "path": "code-v2/pilot_runtime_v2.py",
+      "sha256": "e50481ddd0702995a0bf83d17c7152ba2c8d89ddd443e1f097a2112c7ac3761d"
+    },
+    {
+      "bytes": 10629,
+      "path": "code-v2/schedule_contract.py",
+      "sha256": "19062688daf1a27107e5f7a99dff73e32beec9854c86333533887b0bfa682278"
+    },
+    {
+      "bytes": 29673,
+      "path": "code-v2/test_pilot_driver_v2.py",
+      "sha256": "aed8a10002786f0e8aa350524749fa5151e0000b78d1904668cad4e2fd3025cc"
+    },
+    {
+      "bytes": 22474,
+      "path": "code-v2/test_pilot_runtime_v2.py",
+      "sha256": "77db0756eb49e2e0ccd67c0ad881162b80695d594ed466d41a50910568495101"
+    },
+    {
+      "bytes": 5446,
+      "path": "code-v2/test_schedule_contract.py",
+      "sha256": "4b7a0cf95b5a3b62aa281c19436e321e2762738ac474d7a273715768a5c66cab"
+    },
+    {
+      "bytes": 10305,
+      "path": "plan-v2/protocol.json",
+      "sha256": "6c2d877579b23b0128115b3330fe30b2b06cace555f64892bee36dd84887d32a"
+    },
+    {
+      "bytes": 5410,
+      "path": "plan-v2/implementation-review.json",
+      "sha256": "2a136345930cb1c90baf8c27b1eb76174b18722c3f1b0e99f05fa604f1c33b98"
+    }
+  ],
+  "gpu_launch_authorized_by_this_bundle": false,
+  "schema": "cuda-training-pilot-code-upload/v2"
+}

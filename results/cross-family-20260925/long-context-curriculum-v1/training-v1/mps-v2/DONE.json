@@ -1,0 +1,8 @@
+{
+  "development_only": true,
+  "quality_certified": false,
+  "stages": [
+    "capture",
+    "training"
+  ]
+}

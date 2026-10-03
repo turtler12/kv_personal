@@ -1,0 +1,272 @@
+{
+  "comparator_sha256": "99247665d365a3e2f164232e82f16c45f96677ebcccd3ce5f2b62f1dabfa2595",
+  "complete": true,
+  "data_exposure": {
+    "both_main_splits_are_selection_exposed_development": true,
+    "one_use_internal_validation_retired_from_training": true,
+    "one_use_internal_validation_split": "selection_exposed_development_retired",
+    "optimization_split": "selection_exposed_development",
+    "posthoc_case_removal_allowed": false
+  },
+  "data_sha256": "1dfc438449ff4f558d00dd035a44e847e6c130be73a4063b6134fbee1cb76aff",
+  "hosts": {
+    "gh200": {
+      "directions": 256,
+      "models": {
+        "phi3": {
+          "artifact_manifest_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+          "directions": 128,
+          "forward_count": 552,
+          "measurements_sha256": "3ea087af7a2f0c3d5cedf10d9e2e7ef7926b806d8c14250da08e7ff53b79b26c",
+          "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "parameter_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+          "recipient_unchanged": true,
+          "render_preflight_sha256": "edb85c04a9f87164f2f6760b6f60d41ba93cf1a1acaa2b450ade26874838f6b6",
+          "result_sha256": "0dd81e1d4d57ab71c84bf2d51cf2dc4eb322b44c59b1fea8171c8b32a5a513a4",
+          "strict_zero_cleanup": true
+        },
+        "qwen3": {
+          "artifact_manifest_sha256": "52d0a66a307d90bb89140cf33f967debafade77164c925e0b3bf69ddc8f9d553",
+          "directions": 128,
+          "forward_count": 481,
+          "measurements_sha256": "29545268155aa02b8a06eec17356a9ef3815fdb920d44c7d148fcd60d38611d8",
+          "model_identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "parameter_manifest_sha256": "f3f9bc3e32e7a4bf9cbe98b709d473d4e6f4198989861a0821d9cd2ad48d4aee",
+          "recipient_unchanged": true,
+          "render_preflight_sha256": "b3bc863984b5a57e0f8983b191368449876bef8bcdd1543e33619b3d4485de66",
+          "result_sha256": "d6a438acfef8002f68180228de91466f5050f373675fdee4b56da907db07e9f4",
+          "strict_zero_cleanup": true
+        }
+      },
+      "protocol_sha256": "2ce582436420527b78c5364fd578a2f6f764ec8cbc96c2d7d68d19cb5340d90d",
+      "result_sha256": "3091a4310d01e65a6f0587f7650bb038e5bfa447b72a29498c4bc3da5d6d5b83",
+      "returncode": 0
+    },
+    "h100": {
+      "directions": 256,
+      "models": {
+        "granite": {
+          "artifact_manifest_sha256": "696ec44a0e05f3f599c9157a9daa70e5d08fa2a5723a5bf69e08020f9b121e0a",
+          "directions": 128,
+          "forward_count": 463,
+          "measurements_sha256": "55f9534f314c734d28e8fcea020fafc30ae0f233dc82f3a7f34821f531b21b9c",
+          "model_identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+          "parameter_manifest_sha256": "4174c728a7d03a984b68e1b37131001ba772d977349a69059954116984267b3e",
+          "recipient_unchanged": true,
+          "render_preflight_sha256": "67a80ab743215d3ff2aaecbbd37dd6881618e621225e74e0a53cb481b9f51aac",
+          "result_sha256": "5ccce64f0ef63f7ef0292a5dcc0ef8521ae7f20359a95742596c0ce6d89723db",
+          "strict_zero_cleanup": true
+        },
+        "olmo2": {
+          "artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+          "directions": 128,
+          "forward_count": 512,
+          "measurements_sha256": "b209a406d0b465831aaa5cc75b65e1ce7a5291f518b6160118ef1b9c36433cc0",
+          "model_identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84",
+          "parameter_manifest_sha256": "57bd20038d49e536d600babb22d6e654c051c09cf007568413ccefe86b6e7040",
+          "recipient_unchanged": true,
+          "render_preflight_sha256": "64730a1832aee38f5248db4b56984f9790f643eec5cc709e8697bbc6fe9452db",
+          "result_sha256": "e5a53cc7ea079c54716834499a9cc8b31cf2d7de9a50e9fcb59c0ed9188a79aa",
+          "strict_zero_cleanup": true
+        }
+      },
+      "protocol_sha256": "1c57ff97c678d15e53554fd9c46e99bf3b6b78ed056def5f8d30d3d9f49bf6c9",
+      "result_sha256": "66986829f68e1cf542c766c57bdd5f9ae616a86e498d55697b919916d487ddeb",
+      "returncode": 0
+    }
+  },
+  "manifest_sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3",
+  "model_lineage": {
+    "granite": {
+      "artifact_manifest_sha256": "696ec44a0e05f3f599c9157a9daa70e5d08fa2a5723a5bf69e08020f9b121e0a",
+      "identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b"
+    },
+    "olmo2": {
+      "artifact_manifest_sha256": "450cd11eddc2eaf4285a0b89c58f5588bd348bef68ea0c53aef4c8f69e023400",
+      "identity": "allenai/OLMo-2-1124-7B-Instruct@470b1fba1ae01581f270116362ee4aa1b97f4c84"
+    },
+    "phi3": {
+      "artifact_manifest_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77"
+    },
+    "qwen3": {
+      "artifact_manifest_sha256": "52d0a66a307d90bb89140cf33f967debafade77164c925e0b3bf69ddc8f9d553",
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554"
+    }
+  },
+  "parity_comparator_sha256": "8fb6f111fc1f2e61214729f4b2f54228a6aff672e7a090c1c3d084a876ece104",
+  "parity_prerequisite": {
+    "passed": true,
+    "receipt_sha256": "91dadc7ca748e3db42ad35556f61cc0a173a95a77d55318a3101edc217a2dd9c",
+    "schema": "native-roster-cross-host-parity/v1"
+  },
+  "payload_sha256": "db0831d203cbf0c11472cde3aff23a393e3dfa701a237d2ca4a58e730a2a42d0",
+  "predeclared_native_gate": {
+    "at_least_one_fully_eligible_recipient_required": true,
+    "complete_inventory_required": true,
+    "directions_per_split": 64,
+    "directions_per_split_category": 16,
+    "directions_per_split_variant": 32,
+    "each_recipient_scored_independently": true,
+    "if_no_recipient_passes": "stop_without_bridge_training",
+    "minimum_exact_eos_per_split": 60,
+    "minimum_exact_eos_per_split_category": 14,
+    "minimum_exact_eos_per_split_variant": 28,
+    "selection_rule": "first_fully_eligible_recipient_in_frozen_priority"
+  },
+  "predeclared_recipient_priority": [
+    "granite",
+    "olmo2",
+    "qwen3",
+    "phi3"
+  ],
+  "prepare_sha256": "9ac4e760439ebc7691092b0e9373fdd970ff76f916072d9f82ad493c52099def",
+  "promotion_allowed": false,
+  "protocol_sha256s": [
+    "2ce582436420527b78c5364fd578a2f6f764ec8cbc96c2d7d68d19cb5340d90d",
+    "1c57ff97c678d15e53554fd9c46e99bf3b6b78ed056def5f8d30d3d9f49bf6c9"
+  ],
+  "quality_certified": false,
+  "schema": "native-roster-main-comparison/v1",
+  "summary": {
+    "all_four_recipients_passed": false,
+    "bridge_training_eligible": false,
+    "complete_inventory": true,
+    "if_ineligible": "stop_without_bridge_training",
+    "payload_sha256": "db0831d203cbf0c11472cde3aff23a393e3dfa701a237d2ca4a58e730a2a42d0",
+    "posthoc_rows_dropped": 0,
+    "quality_certified": false,
+    "recipient_reports": {
+      "granite": {
+        "exact_eos_by_split": {
+          "one_use_internal_validation": 53,
+          "optimization": 55
+        },
+        "exact_eos_by_split_category": {
+          "one_use_internal_validation": {
+            "comparison": 9,
+            "lookup": 14,
+            "prose": 15,
+            "relation": 15
+          },
+          "optimization": {
+            "comparison": 11,
+            "lookup": 14,
+            "prose": 14,
+            "relation": 16
+          }
+        },
+        "exact_eos_by_split_variant": {
+          "one_use_internal_validation": {
+            "counterfactual": 26,
+            "original": 27
+          },
+          "optimization": {
+            "counterfactual": 27,
+            "original": 28
+          }
+        },
+        "native_gate_passed": false
+      },
+      "olmo2": {
+        "exact_eos_by_split": {
+          "one_use_internal_validation": 45,
+          "optimization": 45
+        },
+        "exact_eos_by_split_category": {
+          "one_use_internal_validation": {
+            "comparison": 0,
+            "lookup": 16,
+            "prose": 15,
+            "relation": 14
+          },
+          "optimization": {
+            "comparison": 2,
+            "lookup": 16,
+            "prose": 15,
+            "relation": 12
+          }
+        },
+        "exact_eos_by_split_variant": {
+          "one_use_internal_validation": {
+            "counterfactual": 22,
+            "original": 23
+          },
+          "optimization": {
+            "counterfactual": 24,
+            "original": 21
+          }
+        },
+        "native_gate_passed": false
+      },
+      "phi3": {
+        "exact_eos_by_split": {
+          "one_use_internal_validation": 51,
+          "optimization": 55
+        },
+        "exact_eos_by_split_category": {
+          "one_use_internal_validation": {
+            "comparison": 4,
+            "lookup": 16,
+            "prose": 16,
+            "relation": 15
+          },
+          "optimization": {
+            "comparison": 7,
+            "lookup": 16,
+            "prose": 16,
+            "relation": 16
+          }
+        },
+        "exact_eos_by_split_variant": {
+          "one_use_internal_validation": {
+            "counterfactual": 26,
+            "original": 25
+          },
+          "optimization": {
+            "counterfactual": 27,
+            "original": 28
+          }
+        },
+        "native_gate_passed": false
+      },
+      "qwen3": {
+        "exact_eos_by_split": {
+          "one_use_internal_validation": 49,
+          "optimization": 54
+        },
+        "exact_eos_by_split_category": {
+          "one_use_internal_validation": {
+            "comparison": 1,
+            "lookup": 16,
+            "prose": 16,
+            "relation": 16
+          },
+          "optimization": {
+            "comparison": 6,
+            "lookup": 16,
+            "prose": 16,
+            "relation": 16
+          }
+        },
+        "exact_eos_by_split_variant": {
+          "one_use_internal_validation": {
+            "counterfactual": 25,
+            "original": 24
+          },
+          "optimization": {
+            "counterfactual": 28,
+            "original": 26
+          }
+        },
+        "native_gate_passed": false
+      }
+    },
+    "rows": 512,
+    "schema": "four-model-native-roster-preflight-summary/v1",
+    "selected_recipient": null,
+    "training_authorized": false
+  },
+  "training_authorized": false,
+  "training_performed": false
+}

@@ -1,0 +1,149 @@
+{
+  "schema": "long-context-interim-mapped-development/v1",
+  "observed_unix": 1790660403.361988,
+  "checkpoint_step": 128,
+  "baseline_exact_eos": 205,
+  "step128_exact_eos": 245,
+  "questions": 256,
+  "independent_fact_sets": 8,
+  "by_bucket": {
+    "90": {
+      "questions": 64,
+      "baseline_exact_eos": 63,
+      "step128_exact_eos": 63,
+      "regressions": 0,
+      "rescues": 0,
+      "net_change": 0
+    },
+    "256": {
+      "questions": 64,
+      "baseline_exact_eos": 53,
+      "step128_exact_eos": 62,
+      "regressions": 1,
+      "rescues": 10,
+      "net_change": 9
+    },
+    "512": {
+      "questions": 64,
+      "baseline_exact_eos": 42,
+      "step128_exact_eos": 61,
+      "regressions": 1,
+      "rescues": 20,
+      "net_change": 19
+    },
+    "1024": {
+      "questions": 64,
+      "baseline_exact_eos": 47,
+      "step128_exact_eos": 59,
+      "regressions": 1,
+      "rescues": 13,
+      "net_change": 12
+    }
+  },
+  "by_fact_set": {
+    "dev-20261002-000": {
+      "questions": 32,
+      "baseline_exact_eos": 25,
+      "step128_exact_eos": 32,
+      "regressions": 0,
+      "rescues": 7,
+      "net_change": 7
+    },
+    "dev-20261002-001": {
+      "questions": 32,
+      "baseline_exact_eos": 29,
+      "step128_exact_eos": 31,
+      "regressions": 1,
+      "rescues": 3,
+      "net_change": 2
+    },
+    "dev-20261002-002": {
+      "questions": 32,
+      "baseline_exact_eos": 24,
+      "step128_exact_eos": 30,
+      "regressions": 0,
+      "rescues": 6,
+      "net_change": 6
+    },
+    "dev-20261002-003": {
+      "questions": 32,
+      "baseline_exact_eos": 25,
+      "step128_exact_eos": 31,
+      "regressions": 0,
+      "rescues": 6,
+      "net_change": 6
+    },
+    "dev-20261002-004": {
+      "questions": 32,
+      "baseline_exact_eos": 28,
+      "step128_exact_eos": 30,
+      "regressions": 1,
+      "rescues": 3,
+      "net_change": 2
+    },
+    "dev-20261002-005": {
+      "questions": 32,
+      "baseline_exact_eos": 24,
+      "step128_exact_eos": 27,
+      "regressions": 1,
+      "rescues": 4,
+      "net_change": 3
+    },
+    "dev-20261002-006": {
+      "questions": 32,
+      "baseline_exact_eos": 24,
+      "step128_exact_eos": 32,
+      "regressions": 0,
+      "rescues": 8,
+      "net_change": 8
+    },
+    "dev-20261002-007": {
+      "questions": 32,
+      "baseline_exact_eos": 26,
+      "step128_exact_eos": 32,
+      "regressions": 0,
+      "rescues": 6,
+      "net_change": 6
+    }
+  },
+  "improved_fact_sets": 8,
+  "worsened_fact_sets": 0,
+  "baseline_mean_gold_first_token_nll": 0.9077478682204723,
+  "step128_mean_gold_first_token_nll": 0.17765750520900658,
+  "source_only_row_metadata_passed": true,
+  "native_controls_complete": false,
+  "wrong_source_controls_complete": false,
+  "sourcezero_controls_complete": false,
+  "checkpoint_selection_frozen": false,
+  "statistical_independence_claim": false,
+  "development_gates_evaluated": false,
+  "quality_certified": false,
+  "timings_not_speed_benchmark": true,
+  "bindings": {
+    "cases": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/expanded-dev-v2.json",
+      "bytes": 2147055,
+      "sha256": "ad8d5e5e253fd55fd66cfb1bb0688c8aa15007c8ac0f0e4b72e514badf2ac321"
+    },
+    "baseline": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v2/training/selection-baseline-v8-mapped-rows.jsonl",
+      "bytes": 142868,
+      "sha256": "7af02ee80470464c071fc9640e9601b1189147c1241a89e152252abc35453023"
+    },
+    "step128": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v2/training/selection-step-00128-mapped-rows.jsonl",
+      "bytes": 142694,
+      "sha256": "a97c75fc518418d9549554f12b29134cc7cf815cb6b4d04ba002ae96b995fdf2"
+    },
+    "checkpoint": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v2/training/step-00128.pt",
+      "bytes": 331760758,
+      "sha256": "a6fe32934fa6e314999ac4b8e379d6455ff9be14033c4f928d105a5ef17ebffe"
+    },
+    "guard": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v2/training/sustained-execution-129.json",
+      "bytes": 8467,
+      "sha256": "1b043593b03420b5840a570b067524a5dad53586a26be22fb605500e87c897c9"
+    }
+  }
+}

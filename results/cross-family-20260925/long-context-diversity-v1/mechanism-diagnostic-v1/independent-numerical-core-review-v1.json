@@ -1,0 +1,55 @@
+{
+  "bindings": [
+    {
+      "bytes": 30566,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/runner.py",
+      "sha256": "e8f0a32f6059844f3422470633c9f51ef462b66cda716f3b6aab815c6d4a8b35"
+    },
+    {
+      "bytes": 14630,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/test_runner.py",
+      "sha256": "43feaada840b46e40bfd09581b0fe7c4eaeb1dc6abf039ff9af9593373493fe7"
+    },
+    {
+      "bytes": 7371,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/score.py",
+      "sha256": "076d00ce97a8c070c7666920b8d6feff69c667fa36143b4fb3ef183e715273d5"
+    },
+    {
+      "bytes": 4443,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/test_score.py",
+      "sha256": "41e9125d481c65aff301c5178b4f807ece98cd3a38a5b98809a2c234a4234c90"
+    }
+  ],
+  "blocking_findings": [],
+  "checks": [
+    "exact case/repeat/rotated-arm schedule; one suffix and greedy decoding chain per saved row",
+    "saved CPUFP32 logits,NLL and prefix/suffix/gold identity bindings",
+    "actual forward hooks exact ordered closure, input hashes, cache lengths",
+    "all arm caches deep cloned, immutable original fingerprints persisted",
+    "all-layer/head K/V exact physical transplantation, untouched row proof",
+    "frozen parameter and buffer identity",
+    "scorer complete24base coverage, binding/shape/finite/NLL replay, fixed descriptive statistics"
+  ],
+  "gpu_protocol_approved": false,
+  "quality_certified": false,
+  "recorded_unix": 1790715014.77792,
+  "reviewer": "/root/local_probe_review",
+  "route_qualification": false,
+  "schema": "cross-family-mechanism-numerical-cpu-review/v1",
+  "scope_excludes": [
+    "coordinator",
+    "protocol",
+    "lifecycle",
+    "GPU execution",
+    "scientific outcome or quality certification"
+  ],
+  "validation": {
+    "additional_integration_parity_comparisons": 168,
+    "additional_runner_scorer_integration_rows": 240,
+    "pyright": "0 errors",
+    "pytest": "19 passed in 3.30s",
+    "ruff": "clean"
+  },
+  "verdict": "APPROVE_CPU_NUMERICAL_CORE"
+}

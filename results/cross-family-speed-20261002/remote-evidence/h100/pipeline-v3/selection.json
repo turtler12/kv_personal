@@ -1,0 +1,6 @@
+{
+  "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+  "final_cases_sha256": "8dfc00ea64552ad43cb3d02bdf5dc7ff7509d91bba319416ac452684b34e2dd9",
+  "rule": "lowest median whole-boundary first-forward time among predeclared group2/group8 x FP32/TF32 candidates with exact generated-token and EOS parity to original_serial",
+  "selected": "group8_tf32"
+}

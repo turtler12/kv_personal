@@ -1,0 +1,46 @@
+{
+  "arm": "parent",
+  "code_files": {
+    "capture_driver": {
+      "bytes": 7920,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/capture_driver.py",
+      "sha256": "92b2fbfdaa1b500a77f8c0d903c1306ed676c62d474b6e25815a4cb2878ae696"
+    },
+    "evaluation_driver": {
+      "bytes": 16644,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v2/evaluation_driver.py",
+      "sha256": "28b398597e8e23d49a91ceef3672b434235636a9c36a5fe4854d5d6b9a422437"
+    },
+    "launch": {
+      "bytes": 3977,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v2/launch_evaluate.py",
+      "sha256": "8d257cb9178a02b4c398ae611583118273021bc4df7068311b05dd796bb53de7"
+    },
+    "pair_evaluate": {
+      "bytes": 21443,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v2/pair_evaluate.py",
+      "sha256": "222cbc2cda9f534f550a0090b8b5962b5d401d526a52f997b0bc7dc10ce22a34"
+    }
+  },
+  "independent_checks": {
+    "actual_source_and_control_lifecycle_tested": true,
+    "adapter_and_recipient_immutability": true,
+    "all_local_code_base_input_hashes_verified": true,
+    "pyright_errors": 0,
+    "resource_guards_lock_owned_timeout": true,
+    "ruff_passed": true,
+    "six_arms_runtime_validation": true,
+    "tests_passed": 27
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "3bafb12efecd3c0e05e35a3e8c312b2a3c5f53488ed0accbbb9aab120ece7565",
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "root_checks": {
+    "all7_upload_hashes_verified": true,
+    "tests_passed": 18
+  },
+  "schema": "paired-source-evaluation-review/v1",
+  "scope": "V2 execution readiness:8100s derivedfrom2xprior4001.456s roundedto100s; freshv2outputs. Scientificdata/checkpoints/gates/resourcecaps/pair_evaluate/launcher unchanged. Noquality/promotioncertification.",
+  "verdict": "APPROVE_EVALUATION_EXECUTION"
+}

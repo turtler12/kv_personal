@@ -1,0 +1,303 @@
+{
+  "arm": "repetition",
+  "driver_pid": 260468,
+  "file_count": 47,
+  "files": [
+    {
+      "bytes": 5877,
+      "category": "protocol",
+      "name": "repetition.json",
+      "sha256": "ff548d48f30f750335e118420985ea4d282f1de2f334e7301e67829a79934c2e"
+    },
+    {
+      "bytes": 584,
+      "category": "evaluation",
+      "name": "RUN.json",
+      "sha256": "bdfccbfd483a62687e4e1a1c333b80f29312ac76299dc63b1505a7668553d15b"
+    },
+    {
+      "bytes": 48860,
+      "category": "evaluation",
+      "name": "evaluation-plan.json",
+      "sha256": "c4ad1562e5f4cb4490a115883ede5e17dd26181e5b0a7a5b8b1bd71bc444e177"
+    },
+    {
+      "bytes": 12095,
+      "category": "evaluation",
+      "name": "result.json",
+      "sha256": "75402973be2b0025bdc99937ae5cda06e11f82e8aa7ff893f94390f625f07bf0"
+    },
+    {
+      "bytes": 12976104,
+      "category": "evaluation",
+      "name": "raw-rows.jsonl",
+      "sha256": "7fa7bbcb68e43e676f90ba0169b5da38d0e5b1c3073077ca9e724dc0e735e6bc"
+    },
+    {
+      "bytes": 37873,
+      "category": "evaluation",
+      "name": "score.json",
+      "sha256": "1a598cd5023e8b98d07f6c1e38dfee909a505bbffe2eee2e45704ffff6815e2a"
+    },
+    {
+      "bytes": 482796,
+      "category": "evaluation",
+      "name": "cuda-memory.jsonl",
+      "sha256": "d6f523ac0c6b05e81a1c17d5bb4764cdb8f3fcdd1c125c8b03ef50cf37200de2"
+    },
+    {
+      "bytes": 798378,
+      "category": "evaluation",
+      "name": "cuda-runtime-evidence.jsonl",
+      "sha256": "9c8e112b4c81c9470ce7372a30da852fe981c35917582f4461b1c760a59fc34e"
+    },
+    {
+      "bytes": 309,
+      "category": "evaluation",
+      "name": "DONE.json",
+      "sha256": "f3169ba04b0f175f88239e8e564a9df6997ee2f3ebdc1c60a3bba1f9ad7d2dc9"
+    },
+    {
+      "bytes": 42984,
+      "category": "case-evidence",
+      "name": "mesh-comparison-16-1582b8bf9dcaed3873df4c40.json",
+      "sha256": "0d65848a1f9f35920f3a9dc8fccdc923cbbcedc714c7afd2f751740948457a21"
+    },
+    {
+      "bytes": 42997,
+      "category": "case-evidence",
+      "name": "mesh-comparison-16-202d38cae3300b616fd2df50.json",
+      "sha256": "d080a0e88bcdcd938f3d4d370074caa2b600bf9007e1064b758ffa28c32fa481"
+    },
+    {
+      "bytes": 42997,
+      "category": "case-evidence",
+      "name": "mesh-comparison-16-7e7a429d12c289f63c687727.json",
+      "sha256": "fbec50d7c9c4788df5556dd8f1d6e73abe18f9471139e5bade04d13b124b0838"
+    },
+    {
+      "bytes": 42980,
+      "category": "case-evidence",
+      "name": "mesh-comparison-16-8c9b047bef5ea2163f9d82a3.json",
+      "sha256": "7a62344bdbec054b5437151c68afda669bac3f646bbb2bec37a5758c1c144dc6"
+    },
+    {
+      "bytes": 43003,
+      "category": "case-evidence",
+      "name": "mesh-comparison-16-a12fd445a48e772038327a93.json",
+      "sha256": "df53d48f59987a0603f38c9daaccf0380840898e8e5c5e276b9e4ba955e61828"
+    },
+    {
+      "bytes": 42991,
+      "category": "case-evidence",
+      "name": "mesh-comparison-16-ac599896f3be754f702ca291.json",
+      "sha256": "18ae31f6c1f4824ace36da50d8b24f130faba7f982dd715eb97fb2e8c6878aac"
+    },
+    {
+      "bytes": 43034,
+      "category": "case-evidence",
+      "name": "mesh-comparison-16-af0db54b9f9732a08f22ec19.json",
+      "sha256": "83bb72bbebc5fd3c3c88d4a96fad59de513e9be3675bec98794dccb5c89a8b3c"
+    },
+    {
+      "bytes": 43019,
+      "category": "case-evidence",
+      "name": "mesh-comparison-16-b8f8a62fa6e5376cac25a676.json",
+      "sha256": "4ec5f06f407f9fe4c77ca9301d2bc2a4841825a1e7d1d717e1840e4e68269f46"
+    },
+    {
+      "bytes": 43977,
+      "category": "case-evidence",
+      "name": "mesh-lookup-16-11d1a0a1fa38bebfabc1f237.json",
+      "sha256": "0936e6a3a29983c034f7cf1e804ea600e0cbafe6815b3edb2ad8338adb4b86ac"
+    },
+    {
+      "bytes": 43977,
+      "category": "case-evidence",
+      "name": "mesh-lookup-16-1f3f86d9e6df10d6f32336b3.json",
+      "sha256": "7ea62d906ee63ac52a4521509596c238598b60994ae188e8c7423bb8a2f9b619"
+    },
+    {
+      "bytes": 43936,
+      "category": "case-evidence",
+      "name": "mesh-lookup-16-436598d880b23a584a738527.json",
+      "sha256": "7adc9456688cfad60d6b331692b4d0984ce82f7f9f951ae6fae5d410bd32f9dd"
+    },
+    {
+      "bytes": 43944,
+      "category": "case-evidence",
+      "name": "mesh-lookup-16-8f395e4bb093aac180db1ff0.json",
+      "sha256": "b103f284775160e13a8d686dcba44a851f09aaa67e18dfcbc461dcd470919b36"
+    },
+    {
+      "bytes": 43933,
+      "category": "case-evidence",
+      "name": "mesh-lookup-16-c77c6df03b8df48690302d5a.json",
+      "sha256": "2c7969cc03f87873ef96775c96da563e0b944c560342b0cb3fc1412bb0a091e1"
+    },
+    {
+      "bytes": 43959,
+      "category": "case-evidence",
+      "name": "mesh-lookup-16-cb13e80a61003fb46906f270.json",
+      "sha256": "2f3be8973e78c5878125c559eb87f9146058bb323e7f4fbc326348263724933b"
+    },
+    {
+      "bytes": 43906,
+      "category": "case-evidence",
+      "name": "mesh-lookup-16-d2031a2cef0a2ee8e37ec45b.json",
+      "sha256": "8e0880cb52a4be5208183844e62251abe17d75ba66fafdce6c9c1506020959fe"
+    },
+    {
+      "bytes": 43905,
+      "category": "case-evidence",
+      "name": "mesh-lookup-16-e22d7e79c73e4c0117d4339f.json",
+      "sha256": "9930d84c5b1509fef70c0f96a565c136e5982fa99e88f339816491038599599e"
+    },
+    {
+      "bytes": 43961,
+      "category": "case-evidence",
+      "name": "mesh-prose-16-18bac10982e311d6c1a3880e.json",
+      "sha256": "90fd36e7ebb0d74eedfcf0198b545d4d3b5d3eee30a14ef240171c932966436e"
+    },
+    {
+      "bytes": 43928,
+      "category": "case-evidence",
+      "name": "mesh-prose-16-2f7fe12238646f90534f7ce2.json",
+      "sha256": "5b88b211f11fe6be7b5ff6ebc02d26b88cfa6035d5f220ef277e171fdbaf9c94"
+    },
+    {
+      "bytes": 43903,
+      "category": "case-evidence",
+      "name": "mesh-prose-16-333a20fd7ba75fac4b3b96ee.json",
+      "sha256": "180d64eaaf9e76a5f28bd7009debcb466a821d9fed0e20ec5097d74015276b08"
+    },
+    {
+      "bytes": 43862,
+      "category": "case-evidence",
+      "name": "mesh-prose-16-346b7aa59e77542ddb64a827.json",
+      "sha256": "f9f2173dc08aef9be43e7072b56270869d407de0f01233f36de8e2c15ea5c96f"
+    },
+    {
+      "bytes": 43899,
+      "category": "case-evidence",
+      "name": "mesh-prose-16-5edc85b755a0e2c3c08c79f2.json",
+      "sha256": "b6136c179db2c1f242ddd01ffc0c6b2e3e7ef2c8cdc07ef3a4e746f9fdb776fb"
+    },
+    {
+      "bytes": 43935,
+      "category": "case-evidence",
+      "name": "mesh-prose-16-828ca81238873656d591a0db.json",
+      "sha256": "c1365af2029bc784cad8dccf53e1125c0913e4fef8663fe6423e30660ef5ce0c"
+    },
+    {
+      "bytes": 43907,
+      "category": "case-evidence",
+      "name": "mesh-prose-16-af9d2e28d2ebd92f33120f31.json",
+      "sha256": "f4b3de22b3586e0e68846b48e641b92bf59be805556c309edcb7f0b9ae406105"
+    },
+    {
+      "bytes": 43919,
+      "category": "case-evidence",
+      "name": "mesh-prose-16-b07027d3628a5faa2792f63d.json",
+      "sha256": "4ee194bdd833d72dc3da563fbafc8d11bb8570aa7ed4fa1018366fa39b7dbe3f"
+    },
+    {
+      "bytes": 43796,
+      "category": "case-evidence",
+      "name": "mesh-relation-16-0bef5bb40e9ecaf8876441fc.json",
+      "sha256": "c2bf812dd203c48f30600db0c8b08ec64b2f8773b72662ceb459d56762041a41"
+    },
+    {
+      "bytes": 43882,
+      "category": "case-evidence",
+      "name": "mesh-relation-16-0e6aed6ca284140697d893fb.json",
+      "sha256": "8f831b0b1b90878e79ec86a4ec71589845e6c1eaf42ca5e4b017f32690bb813a"
+    },
+    {
+      "bytes": 43929,
+      "category": "case-evidence",
+      "name": "mesh-relation-16-1cded48572b35c39045068be.json",
+      "sha256": "af36997ecbb85ba1ff6f77ef72e1d3cd5381be1c314d97a8cccce0a08e51a177"
+    },
+    {
+      "bytes": 43932,
+      "category": "case-evidence",
+      "name": "mesh-relation-16-1e74dab13f805a5609602509.json",
+      "sha256": "2371a1d452396bcf916dd36aac573cffce90697b4bca05c1e78d966c0f24b4fa"
+    },
+    {
+      "bytes": 43869,
+      "category": "case-evidence",
+      "name": "mesh-relation-16-81260669a43a6e1d373ede0a.json",
+      "sha256": "00f7e05124e005ca545da2358d8012853c7f172d68e67840e7396bc9cd8b067c"
+    },
+    {
+      "bytes": 43932,
+      "category": "case-evidence",
+      "name": "mesh-relation-16-9ba847055ea09c75f8d01a54.json",
+      "sha256": "4aa89dd5d815b8f73f2849eff20f395ee9bcfbe35153fdb08d7c10dcedb059b7"
+    },
+    {
+      "bytes": 43923,
+      "category": "case-evidence",
+      "name": "mesh-relation-16-9f6ac5287e681c469406ae74.json",
+      "sha256": "cb04aa83f513fe4a00b5180096779e510119e335ab4f2cf3fed86eae9f801892"
+    },
+    {
+      "bytes": 43861,
+      "category": "case-evidence",
+      "name": "mesh-relation-16-a0df409e0adbdbdb8b65b73a.json",
+      "sha256": "8ca85164007674bf94014d5683017b5b36496535ef8b01c91b6bd32171abee43"
+    },
+    {
+      "bytes": 601,
+      "category": "siblings",
+      "name": "evaluate-repetition-v1.launch.json",
+      "sha256": "fd8809e8f9925a9896f0c473d95a787aa4db6c98326fa95e8f094991074143f3"
+    },
+    {
+      "bytes": 304,
+      "category": "siblings",
+      "name": "evaluate-repetition-v1.exit.json",
+      "sha256": "ec60f50f1b387769193024fe7924c6eade1c3de8155bbb404d924a2f91ea4da2"
+    },
+    {
+      "bytes": 335,
+      "category": "siblings",
+      "name": "evaluate-repetition-v1.log",
+      "sha256": "a24fdf84ef300ae04a7aa3f6a3bccb0b57940463ce5de3501ef5ff5a7401ddde"
+    },
+    {
+      "bytes": 699,
+      "category": "siblings",
+      "name": "evaluate-repetition-v1-release.json",
+      "sha256": "aed067b28f0b0e4bfc696c6af65146bcc26c480c7726cf1f63d3174ced326a75"
+    },
+    {
+      "bytes": 892,
+      "category": "queue",
+      "name": "01-repetition.json",
+      "sha256": "93ac1ea9737e2748a5ffa87b95cd752f58fec2a48dd4ccf6f9730fb12e2b1ecf"
+    },
+    {
+      "bytes": 314,
+      "category": "queue",
+      "name": "RUN.json",
+      "sha256": "561e04e4f0f0105112e149444837667497c8d6e9ac7aaec9e9845698bdf5a131"
+    }
+  ],
+  "monitor_pid": 260467,
+  "owned_processes_absent": true,
+  "persistent_lock": {
+    "acquired_after_evaluation": true,
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock",
+    "unlinked": false
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "ff548d48f30f750335e118420985ea4d282f1de2f334e7301e67829a79934c2e",
+  "quality_certified": false,
+  "result_sha256": "75402973be2b0025bdc99937ae5cda06e11f82e8aa7ff893f94390f625f07bf0",
+  "schema": "paired-source-coverage-evaluation-evidence-archive/v1"
+}

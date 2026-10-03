@@ -1,0 +1,28 @@
+{
+  "changed_adapter_tensors": 9,
+  "checkpoint_provenance_and_all_lifecycle_crosslinks_verified": true,
+  "connected_cache_tensors_per_arm": 16384,
+  "cpu_checkpoint_tensor_manifests_recomputed": true,
+  "exact_matched_parent_prepared_capture_and_four_epoch_case_order": true,
+  "finite_fp32_tensors": 13,
+  "forward_calls_per_arm": 448,
+  "fresh_optimizer": true,
+  "frozen_phi_and_adapter_margin_eval_verified": true,
+  "mapped_margin_calls_per_arm": 64,
+  "mapped_training_calls_per_arm": 256,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "reviewed_arms": [
+    "control",
+    "sensitivity"
+  ],
+  "reviewer": "/root/local_probe_review",
+  "schema": "paired-source-training-completion-review/v1",
+  "scope": "Execution evidence only; excludes DEV outcome or taskquality/advancement claims.",
+  "strict_zero_cleanup": true,
+  "teacher_calls_per_arm": 128,
+  "train_fully_satisfied_directions_each": 0,
+  "train_positive_directions_each": 32,
+  "updates_per_arm": 64,
+  "verdict": "PASS_MATCHED_TRAINING_EXECUTION"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "cuda-training-pilot-experiment-release/v1",
+  "released": true,
+  "runtime_success": true,
+  "execution_validated": true,
+  "review": {
+    "path": "results/four-model-communication-20260926/cuda-training-pilot-v1/independent-completion-review-cuda-v2.json",
+    "bytes": 7242,
+    "sha256": "5e68b39f25b3b5f1f73f21f73edebd3a0185ad4210cd29cc2bbd7362b2ad3e07"
+  },
+  "process_release": {
+    "path": "results/four-model-communication-20260926/cuda-training-pilot-v1/process-release-cuda-v2.json",
+    "bytes": 390,
+    "sha256": "99af2be1d8f8f501a581ad8a71324e5f08384808f5edafeade33343b8b56a298"
+  },
+  "all_owned_processes_exited": true,
+  "protected_service_preserved": true,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "training_benefit_certified": false,
+  "completed_run": "cuda-v2",
+  "elapsed_seconds": 155.443274,
+  "next": "Define evidence-supported scientific training experiment separately; do not promote pilot endpoint or rerun completed pilot."
+}

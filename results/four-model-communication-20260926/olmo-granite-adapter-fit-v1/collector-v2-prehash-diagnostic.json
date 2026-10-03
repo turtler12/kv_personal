@@ -1,0 +1,7 @@
+{
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 184, in <module>\nRuntimeError: checkpoint inventory changed\n",
+  "diagnostic_blocks_all_tensor_hashing": true,
+  "collector_sha256": "b2986f220ae5bd80e54223aa4d3f0c54fd9a561458c6f0161f207ecdb5beb92a"
+}

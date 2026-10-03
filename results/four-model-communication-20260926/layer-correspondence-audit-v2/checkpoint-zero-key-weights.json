@@ -1,0 +1,272 @@
+{
+  "model_identity": "ibm-granite/granite-3.3-8b-instruct@51dd4bc2ade4059a6bd87649d68aa11e4fb2529b",
+  "rows": [
+    {
+      "name": "model.layers.0.self_attn.k_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        1024,
+        4096
+      ],
+      "stored_nonzero": 4194304,
+      "stored_max_abs": 0.265625,
+      "after_cast_nonzero": 4194297,
+      "after_cast_max_abs": 0.265625,
+      "negative_zero_count": 2
+    },
+    {
+      "name": "model.layers.0.self_attn.q_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096,
+        4096
+      ],
+      "stored_nonzero": 16777216,
+      "stored_max_abs": 0.263671875,
+      "after_cast_nonzero": 16777171,
+      "after_cast_max_abs": 0.263671875,
+      "negative_zero_count": 20
+    },
+    {
+      "name": "model.layers.0.input_layernorm.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096
+      ],
+      "stored_nonzero": 4096,
+      "stored_max_abs": 48.5,
+      "after_cast_nonzero": 4096,
+      "after_cast_max_abs": 48.5,
+      "negative_zero_count": 0
+    },
+    {
+      "name": "model.layers.20.self_attn.k_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        1024,
+        4096
+      ],
+      "stored_nonzero": 4194304,
+      "stored_max_abs": 3.042011087472929e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 2097578
+    },
+    {
+      "name": "model.layers.20.self_attn.q_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096,
+        4096
+      ],
+      "stored_nonzero": 16777216,
+      "stored_max_abs": 2.220446049250313e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 8386854
+    },
+    {
+      "name": "model.layers.20.input_layernorm.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096
+      ],
+      "stored_nonzero": 4096,
+      "stored_max_abs": 0.4296875,
+      "after_cast_nonzero": 4096,
+      "after_cast_max_abs": 0.4296875,
+      "negative_zero_count": 0
+    },
+    {
+      "name": "model.layers.23.self_attn.k_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        1024,
+        4096
+      ],
+      "stored_nonzero": 4194304,
+      "stored_max_abs": 3.2862601528904634e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 2097865
+    },
+    {
+      "name": "model.layers.23.self_attn.q_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096,
+        4096
+      ],
+      "stored_nonzero": 16777216,
+      "stored_max_abs": 2.4091839634365897e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 8389863
+    },
+    {
+      "name": "model.layers.23.input_layernorm.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096
+      ],
+      "stored_nonzero": 4096,
+      "stored_max_abs": 0.216796875,
+      "after_cast_nonzero": 4096,
+      "after_cast_max_abs": 0.216796875,
+      "negative_zero_count": 0
+    },
+    {
+      "name": "model.layers.24.self_attn.k_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        1024,
+        4096
+      ],
+      "stored_nonzero": 4194304,
+      "stored_max_abs": 2.4313884239290928e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 2096474
+    },
+    {
+      "name": "model.layers.24.self_attn.q_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096,
+        4096
+      ],
+      "stored_nonzero": 16777216,
+      "stored_max_abs": 1.942890293094024e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 8392535
+    },
+    {
+      "name": "model.layers.24.input_layernorm.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096
+      ],
+      "stored_nonzero": 4096,
+      "stored_max_abs": 0.1962890625,
+      "after_cast_nonzero": 4096,
+      "after_cast_max_abs": 0.1962890625,
+      "negative_zero_count": 0
+    },
+    {
+      "name": "model.layers.26.self_attn.k_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        1024,
+        4096
+      ],
+      "stored_nonzero": 4194304,
+      "stored_max_abs": 2.3425705819590803e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 2097518
+    },
+    {
+      "name": "model.layers.26.self_attn.q_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096,
+        4096
+      ],
+      "stored_nonzero": 16777216,
+      "stored_max_abs": 2.0761170560490427e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 8382529
+    },
+    {
+      "name": "model.layers.26.input_layernorm.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096
+      ],
+      "stored_nonzero": 4096,
+      "stored_max_abs": 0.224609375,
+      "after_cast_nonzero": 4096,
+      "after_cast_max_abs": 0.224609375,
+      "negative_zero_count": 0
+    },
+    {
+      "name": "model.layers.27.self_attn.k_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        1024,
+        4096
+      ],
+      "stored_nonzero": 4194304,
+      "stored_max_abs": 2.7977620220553945e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 2096842
+    },
+    {
+      "name": "model.layers.27.self_attn.q_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096,
+        4096
+      ],
+      "stored_nonzero": 16777216,
+      "stored_max_abs": 2.1760371282653068e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 8389437
+    },
+    {
+      "name": "model.layers.27.input_layernorm.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096
+      ],
+      "stored_nonzero": 4096,
+      "stored_max_abs": 0.259765625,
+      "after_cast_nonzero": 4096,
+      "after_cast_max_abs": 0.259765625,
+      "negative_zero_count": 0
+    },
+    {
+      "name": "model.layers.29.self_attn.k_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        1024,
+        4096
+      ],
+      "stored_nonzero": 4194304,
+      "stored_max_abs": 1.1546319456101628e-13,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 2096469
+    },
+    {
+      "name": "model.layers.29.self_attn.q_proj.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096,
+        4096
+      ],
+      "stored_nonzero": 16777216,
+      "stored_max_abs": 5.861977570020827e-14,
+      "after_cast_nonzero": 0,
+      "after_cast_max_abs": 0.0,
+      "negative_zero_count": 8389189
+    },
+    {
+      "name": "model.layers.29.input_layernorm.weight",
+      "stored_dtype": "torch.bfloat16",
+      "shape": [
+        4096
+      ],
+      "stored_nonzero": 4096,
+      "stored_max_abs": 0.345703125,
+      "after_cast_nonzero": 4096,
+      "after_cast_max_abs": 0.345703125,
+      "negative_zero_count": 0
+    }
+  ],
+  "cuda_initialized": false
+}

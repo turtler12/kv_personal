@@ -1,0 +1,17 @@
+{
+  "action": "run",
+  "archive_sha256": "31fa1bb7c1fdee37bfe13d54c14a24a7938bd879e46895273dd8a6a8a5090872",
+  "files": 28,
+  "full_payload_preimport_verified": true,
+  "host": "ubuntu@192.222.58.253",
+  "no_tensors_uploaded": true,
+  "protocol_sha256": "32f8cdc3ef3f35867e98c0d1e60ae4cec005beeb5410ac676371b8ed03a6f491",
+  "response": {
+    "experiment_completion_inferred": false,
+    "monitor_dispatched": true,
+    "monitor_pid": 367015,
+    "monitor_script_sha256": "9ab3ae7cf6a3c4280ed49e17ab6699a08d558b0baeda8e940e514169d74457f0",
+    "unix": 1790896717.6872947
+  },
+  "unix": 1790896717.758961
+}

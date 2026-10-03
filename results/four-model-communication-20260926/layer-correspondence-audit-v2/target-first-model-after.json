@@ -1,0 +1,12 @@
+{
+  "finite": true,
+  "matches_before_ignoring_device": true,
+  "matches_v1_ignoring_device": true,
+  "native_manifest_sha256": "a2bf4137f2a8476a6d3fa7b730736d25d09b66959586d4aa3631f98aa3be64b5",
+  "normalized_manifest_sha256": "cb28c70e5259b1d90172527e2f045e90134722fe21a8b112b34fd3fcb6fd7954",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "winner_selected": false
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "counterfactual-logit-exit/v1",
+  "finished_unix": 1790619268.033281,
+  "pid": 67495,
+  "exit_code": 0,
+  "quality_certified": false,
+  "promotion_allowed": false
+}

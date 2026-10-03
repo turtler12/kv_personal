@@ -1,0 +1,26 @@
+{
+  "schema": "counterfactual-logit-launch/v1",
+  "started_unix": 1790613849.680148,
+  "pid": 64341,
+  "launcher_pid": 64335,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_driver.py",
+    "--run",
+    "--plan",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v1.json",
+    "--review",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-launch-review-v1.json",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v1"
+  ],
+  "plan_sha256": "988241aed2bcd1e88d4d90a2dc85799d9cbd609a518f550b78971451217e3e71",
+  "plan_file_sha256": "34c79adc64bd22ef8766bdf0806e40f415e1a4f0a814cb3e24f0808589cd8d35",
+  "review_sha256": "875e920956f18a172ac2a3f8e0c45873602384007fa8c3eba25822f58a89b08e",
+  "output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v1",
+  "log": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v1.log",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "network_allowed": false
+}

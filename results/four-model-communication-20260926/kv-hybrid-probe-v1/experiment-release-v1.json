@@ -1,0 +1,18 @@
+{
+  "schema": "kv-hybrid-gpu-lane-release/v1",
+  "recorded_unix": 1790649419.601525,
+  "gpu_lane_released": true,
+  "processes_verified_exited": [
+    245053,
+    245054
+  ],
+  "protected_service_pid": 25085,
+  "operational_observation_sha256": "15c6bfc2a0e021d339d384bd18f9ce03139d0174d60894a2f30384348c2abd07",
+  "measurement_review_sha256": "bb31840db77295b9a91b88f0159897c2631c3400c73d8d0e6d4489f55bcf56b0",
+  "original_exit_returncode": 1,
+  "original_terminal": "FAILED-post-measurement-integration",
+  "final_cleanup_verified": false,
+  "evaluation_valid": true,
+  "quality_certified": false,
+  "promotion_allowed": false
+}

@@ -1,0 +1,14 @@
+{
+  "driver_running": false,
+  "error": {
+    "message": "Command '['/home/ubuntu/model-mesh-20260926/runtime/bin/python', '-u', '/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py', '--protocol', '/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/protocol-h100-v3.json', '--protocol-sha256', '947255dac3ad5fbb9eed0d5b20a54a962b4a4143b247da20143535ade9a02817']' returned non-zero exit status 1.",
+    "type": "CalledProcessError"
+  },
+  "finished_unix": 1790835588.5447578,
+  "monitor_pid": 325520,
+  "pid": 325521,
+  "protocol_sha256": "947255dac3ad5fbb9eed0d5b20a54a962b4a4143b247da20143535ade9a02817",
+  "quality_certified": false,
+  "returncode": 1,
+  "started_unix": 1790834934.1068716
+}

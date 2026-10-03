@@ -1,0 +1,139 @@
+{
+  "schema": "kv-hybrid-probe/v1",
+  "cases": 8,
+  "variants": [
+    "original",
+    "counterfactual"
+  ],
+  "arms": [
+    "split_native",
+    "mapped",
+    "source_zero",
+    "oracle_native_k_mapped_v",
+    "oracle_mapped_k_native_v"
+  ],
+  "expected_rows": 80,
+  "expected_executions": 240,
+  "expected_native_captures": 16,
+  "selection_rule": "first-two-lexical-per-category",
+  "case_ids": [
+    "mesh-comparison-16-1582b8bf9dcaed3873df4c40",
+    "mesh-comparison-16-202d38cae3300b616fd2df50",
+    "mesh-lookup-16-11d1a0a1fa38bebfabc1f237",
+    "mesh-lookup-16-1f3f86d9e6df10d6f32336b3",
+    "mesh-prose-16-18bac10982e311d6c1a3880e",
+    "mesh-prose-16-2f7fe12238646f90534f7ce2",
+    "mesh-relation-16-0bef5bb40e9ecaf8876441fc",
+    "mesh-relation-16-0e6aed6ca284140697d893fb"
+  ],
+  "selection_after_prior_results": true,
+  "training_allowed": false,
+  "network_allowed": false,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "baseline_token_logp_atol": 0.01,
+  "baseline_preference_atol": 0.02,
+  "baseline_generation_and_stop_exact": true,
+  "bindings": {
+    "base_plan": {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/plan.json",
+      "sha256": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda",
+      "bytes": 47562
+    },
+    "base_review": {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/launch-review.json",
+      "sha256": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d",
+      "bytes": 4907
+    },
+    "base_driver": {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v4/cuda_driver.py",
+      "sha256": "5f5ce8e3dcf3a86b4d8e2918a4ef64014866fb10248b95b73589c0a15f13c8e7",
+      "bytes": 19183
+    },
+    "source_manifest": {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/source/sources/manifest.json",
+      "sha256": "ed6c266eea8c2ca87a8cf4d71e49c1d248fd71cf69e74044b13ab2f80742ddba",
+      "bytes": 11513879
+    },
+    "previous_rows": {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/recipient/raw-rows.jsonl",
+      "sha256": "b9a1dd3c603f84dbbbd5fdd9d6817149ce6dc73ae95de4f30f849471cb34b095",
+      "bytes": 12847638
+    },
+    "previous_score": {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/recipient/score.json",
+      "sha256": "930af7d8566cd2ef1864f177dfdec3df1614f1d78bab200d6ced12b02eecd8f0",
+      "bytes": 38070
+    },
+    "previous_exit": {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4-exit.json",
+      "sha256": "379101a705c81382a44ea6a5689806b27633b471379ed2992cc26f78afe89a8f",
+      "bytes": 459
+    },
+    "previous_done": {
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/DONE.json",
+      "sha256": "2bfb65b986453c0eafa31640ca66346b4bf7e8652303e68e7e753bd9b6414439",
+      "bytes": 1319
+    },
+    "prerequisite_review": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/input-evidence/independent-review-cuda-v4.json",
+      "sha256": "8aeeb8f2f26c8521df21be60ece3d06fa2cad7a14593a55888c0f27ac259330d",
+      "bytes": 3581
+    },
+    "prerequisite_release": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/input-evidence/experiment-release-cuda-v4.json",
+      "sha256": "b9ad53ab5901e4cd835322375cae18e89b18aae59d26393bc141bb02d1ea3d71",
+      "bytes": 594
+    }
+  },
+  "code_files": {
+    "PLAN.md": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/PLAN.md",
+      "sha256": "29b3e810011271dade075496072ce263a7a1302cf9522aeb294216bd897bc845",
+      "bytes": 6990
+    },
+    "hybrid_science.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/hybrid_science.py",
+      "sha256": "5a0d5f823d2e0d6b812e29f803f3231c47f9d683d4e2a34c9099fa690a7e82ee",
+      "bytes": 35695
+    },
+    "hybrid_score.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/hybrid_score.py",
+      "sha256": "f2247d99da84db37e342b4a78555f0699c780e7197f423e205d64732388dc585",
+      "bytes": 47798
+    },
+    "launch_remote_v1.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/launch_remote_v1.py",
+      "sha256": "0d144defe4f746c8e18c8b19e0c04113ca77dabe3f7b6f538d35219ecd75d5ec",
+      "bytes": 3998
+    },
+    "probe_driver.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py",
+      "sha256": "fd0b14b04c35ec576670f96097239d6cddf7b29bd088bb0027cb0b9e2b2daf81",
+      "bytes": 13790
+    },
+    "test_hybrid_science.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/test_hybrid_science.py",
+      "sha256": "a9299a16038213ab9793a86d9b34307a497768b278258773f4bec621994b6b9d",
+      "bytes": 11825
+    },
+    "test_hybrid_score.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/test_hybrid_score.py",
+      "sha256": "68b5e5cecdbc51d050ca2f1d99947c8a1591239ec89f98c41bc66c13644fc8b1",
+      "bytes": 20150
+    },
+    "test_probe_driver.py": {
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/test_probe_driver.py",
+      "sha256": "31c754df1dbef764ac7ca376ba955304fc8a3477eb7a2466d816d7b1e018fa56",
+      "bytes": 9184
+    }
+  },
+  "bootstrap": {
+    "seed": 20260929,
+    "draws": 10000,
+    "unit": "case with both variants retained"
+  },
+  "output": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1",
+  "failure_policy": "Abort on reference replay, structural or resource invalidity; preserve partial evidence and mark FAILED/unscored. All80rows required for valid scientific interpretation.",
+  "claim_scope": "Posthoc8case oracle-localization diagnostic; never a transfer-quality or performance certificate."
+}

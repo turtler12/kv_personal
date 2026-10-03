@@ -1,0 +1,15 @@
+{
+  "schema": "completion-verifier-review/v1",
+  "verdict": "APPROVE_READ_ONLY_COMPLETION_VERIFIER",
+  "reviewer": "local_probe_review",
+  "verifier_sha256": "69ebfa5ec17a75ad535b0780114165712b24052c2dc894f566d6c3efd1011491",
+  "tests_sha256": "7081e4851553a0f6190a50de4c3965dd2ac0a12a3147bacb3ff7402ae3a4ba9c",
+  "tests_passed": 6,
+  "ruff_passed": true,
+  "pyright_errors": 0,
+  "atomic_exclusive_receipt": true,
+  "gpu_execution": false,
+  "tensor_transport": false,
+  "quality_certified": false,
+  "unix": 1790915190.9105432
+}

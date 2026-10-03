@@ -1,0 +1,169 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 24026758,
+      "members": 28,
+      "path": "code-config-data-v1.tar.gz",
+      "sha256": "31fa1bb7c1fdee37bfe13d54c14a24a7938bd879e46895273dd8a6a8a5090872"
+    },
+    "builder": {
+      "bytes": 9580,
+      "path": "build_bundle.py",
+      "sha256": "0386afb2db492d692aaacd2524430f2e1136bb0d8cd4c2e18f7ca3bcbda7b45e"
+    },
+    "comparator": {
+      "bytes": 45133,
+      "path": "compare_generalization.py",
+      "sha256": "c2017156ad23866501114dbddccbf9c4e2528c13bb4c41c6a2d2b64de9bfae15"
+    },
+    "completion_verifier": {
+      "bytes": 16952,
+      "path": "verify_remote_completion.py",
+      "sha256": "e16e970daf3a38b386453e4415050cd333e81a2a3e7bc1aae81a64ca0602dc6a"
+    },
+    "dispatcher": {
+      "bytes": 8301,
+      "path": "dispatch_fit.py",
+      "sha256": "68667c7d973209ee34032e83432a905576f080e4c042369837d633e40821f8a7"
+    },
+    "driver": {
+      "bytes": 61946,
+      "path": "pilot_driver.py",
+      "sha256": "f1ddf1e489fc28a2b9fa07fa2ba891c488011ab64f0c061d4d895fe6a9a34360"
+    },
+    "manifest": {
+      "bytes": 7262,
+      "path": "upload-manifest-v1.json",
+      "sha256": "fdfee941efb5992eb46c93aa2e4d6207e215a14fc8cffe31fef1e34171e28da4"
+    },
+    "observed_cpu_preflight": {
+      "bytes": 1794,
+      "path": "observed-cpu-preflight-v1.json",
+      "sha256": "173633056a0966fb638ea351f090a7f6c19a23823170e499b3ab1eb2c0680a13"
+    },
+    "plan_data_readiness": {
+      "bytes": 6816,
+      "path": "plan-data-readiness-v1.json",
+      "sha256": "0eea6a592a4798d468a27941d1c07404c1e2b38149752455dcfdec9b195ee9dc"
+    },
+    "preflight": {
+      "bytes": 3022,
+      "path": "preflight_remote.py",
+      "sha256": "ca99f4eb45c09253ed9b4afae18f2b7de39e08930de22ac2828cf6e91f00d02d"
+    },
+    "protocol": {
+      "bytes": 11576,
+      "path": "protocol-gh200-v1.json",
+      "sha256": "32f8cdc3ef3f35867e98c0d1e60ae4cec005beeb5410ac676371b8ed03a6f491"
+    },
+    "training_core": {
+      "bytes": 20465,
+      "path": "train_core.py",
+      "sha256": "7c450a5b851ea3f810fefbc823b1dd6c97bcb172f978d32f76fc73b2b45166b4"
+    },
+    "upload_receipt": {
+      "bytes": 527,
+      "path": "upload-receipt-v1.json",
+      "sha256": "cb13e953b63dcdbaa5de2bd747db7cb0bcced09157f9d39dd48810efa3016def"
+    }
+  },
+  "execution_scope": {
+    "evaluation_candidates": [
+      "starting_checkpoint",
+      "duration_endpoint",
+      "coverage_endpoint"
+    ],
+    "evaluation_rows": 192,
+    "fresh_dev_cases": 64,
+    "host": "gh200",
+    "inherited_updates": 2048,
+    "lineage_total_updates": 10240,
+    "new_source_captures": 6208,
+    "new_training_captures": 6144,
+    "reused_training_captures": 2048,
+    "single_exact_payload_only": true,
+    "study": "Qwen3-to-Phi3 pure-KL broad-coverage generalization",
+    "training_updates": 8192,
+    "unique_training_cases": 8192
+  },
+  "launch_approved": true,
+  "limitations": [
+    "This receipt approves execution of the exact hash-bound candidate only.",
+    "It does not certify model quality, qualification, routing, selection, a winner, or promotion.",
+    "Any code, protocol, data, operator, manifest, archive, prerequisite, or remote-path change requires renewed review.",
+    "Scientific conclusions require successful completion, frozen comparator replay, physical closure, and a separate independent outcome acceptance."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "32f8cdc3ef3f35867e98c0d1e60ae4cec005beeb5410ac676371b8ed03a6f491",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "review_checks": {
+    "archive_matches_manifest_exactly": true,
+    "arm_complete_requires_all_five_publication_flags_false": true,
+    "bounded_detached_monitor_and_process_group_cleanup_reviewed": true,
+    "endpoint_freeze_requires_all_five_publication_flags_false": true,
+    "evaluation_rows_require_all_five_publication_flags_false": true,
+    "evaluation_rows_require_exact_integer_zero_optimizer_updates": true,
+    "local_rebound_validate_passed": true,
+    "no_masking_fallback_introduced": true,
+    "original_lock_and_protected_service_contract_preserved": true,
+    "plan_data_readiness_requires_launch_false_and_all_five_publication_flags_false": true,
+    "prospective_plan_and_data_bound": true,
+    "rejected_predecessor_preserved_and_unlaunched": true,
+    "result_and_work_envelopes_require_nonqualification": true,
+    "root_cause_publication_contract_repaired": true,
+    "source_capture_storage_admission_uses_float32_bytes": true,
+    "source_only_and_physical_pre_adapter_zero_controls_preserved": true,
+    "training_rows_require_all_five_publication_flags_false": true,
+    "training_summary_requires_all_five_publication_flags_false": true,
+    "wrong_source_and_frozen_untrained_controls_preserved": true
+  },
+  "reviewer": "independent-code-reviewer",
+  "route_qualified": false,
+  "schema": "natural-pure-kl-coverage-independent-launch-readiness/v2",
+  "validation": {
+    "archive_replay": {
+      "members": 28,
+      "passed": true
+    },
+    "py_compile": {
+      "passed": true
+    },
+    "pyright": {
+      "errors": 0,
+      "scope": "current production and test files",
+      "warnings": 0
+    },
+    "pytest": {
+      "failed": 0,
+      "passed": 73
+    },
+    "remote_observed_preflight": {
+      "cuda_initialized": false,
+      "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+      "imported_modules": 14,
+      "new_source_captures": 6208,
+      "observed_disk_free_bytes": 3556690243584,
+      "observed_gpu_free_bytes": 68069359616,
+      "original_lock_free": true,
+      "output_absent": true,
+      "passed": true,
+      "payload_hashes_verified": true,
+      "projected_source_capture_bytes": 749044629504,
+      "protected_pid": 25085,
+      "required_disk_free_bytes": 1099511627776,
+      "unix": 1790896555.3747504
+    },
+    "remote_upload": {
+      "cpu_validation_passed": true,
+      "full_payload_preimport_verified": true,
+      "gpu_started": false
+    },
+    "ruff": {
+      "passed": true,
+      "scope": "current production and test files"
+    }
+  },
+  "verdict": "APPROVE_GENERALIZATION_EXECUTION",
+  "winner_selected": false
+}

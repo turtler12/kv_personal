@@ -1,0 +1,145 @@
+{
+  "classification": "EXPOSED_COHORT_DESCRIPTIVE_ONLY",
+  "cohort_exposed": true,
+  "decision_authorized": false,
+  "descriptive_gate_replay": {
+    "buckets": {
+      "approximately-256": {
+        "absolute_diagnostics": {
+          "mean_nll_gap_at_most_0_02": false,
+          "mean_teacher_kl_at_most_0_02": false
+        },
+        "cases_beating_all_controls": 16,
+        "control_mean_advantages": {
+          "frozen_untrained_mapper": {
+            "kl_advantage": 2.942113623023033,
+            "nll_advantage": 3.0102046877145767
+          },
+          "physical_source_zero": {
+            "kl_advantage": 4.138673342764378,
+            "nll_advantage": 4.157444432377815
+          },
+          "shuffled_source": {
+            "kl_advantage": 0.3569095619022846,
+            "nll_advantage": 0.3361949920654297
+          }
+        },
+        "joint_improved_cases": 16,
+        "mean_nll_gap_improvement": 4.360377073287964,
+        "mean_teacher_kl_improvement": 4.497414715588093,
+        "relative_criteria": {
+          "cases_beating_all_controls_at_least_10": true,
+          "joint_improved_cases_at_least_10": true,
+          "mapped_mean_beats_each_control": true,
+          "mean_nll_gap_improvement_at_least_0_10": true,
+          "mean_teacher_kl_improvement_at_least_0_10": true
+        }
+      },
+      "approximately-512": {
+        "absolute_diagnostics": {
+          "mean_nll_gap_at_most_0_02": false,
+          "mean_teacher_kl_at_most_0_02": false
+        },
+        "cases_beating_all_controls": 16,
+        "control_mean_advantages": {
+          "frozen_untrained_mapper": {
+            "kl_advantage": 2.459928162395954,
+            "nll_advantage": 2.5449294671416283
+          },
+          "physical_source_zero": {
+            "kl_advantage": 5.368773587048054,
+            "nll_advantage": 5.295506678521633
+          },
+          "shuffled_source": {
+            "kl_advantage": 0.30241161957383156,
+            "nll_advantage": 0.3246232494711876
+          }
+        },
+        "joint_improved_cases": 16,
+        "mean_nll_gap_improvement": 4.2845351323485374,
+        "mean_teacher_kl_improvement": 4.33375159651041,
+        "relative_criteria": {
+          "cases_beating_all_controls_at_least_10": true,
+          "joint_improved_cases_at_least_10": true,
+          "mapped_mean_beats_each_control": true,
+          "mean_nll_gap_improvement_at_least_0_10": true,
+          "mean_teacher_kl_improvement_at_least_0_10": true
+        }
+      }
+    },
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "relative_pilot_criteria_passed": true,
+    "route_qualified": false
+  },
+  "evidence": {
+    "endpoint": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/endpoint/adapter-after.json",
+        "sha256": "8b846146d4f3020ffbf26e1059f704f0db9bb2ed7f22ce6464c1c7b85724c147"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/endpoint/adapter-before.json",
+        "sha256": "8b846146d4f3020ffbf26e1059f704f0db9bb2ed7f22ce6464c1c7b85724c147"
+      },
+      "candidate_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/endpoint/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 533976,
+        "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/endpoint/measurements.jsonl",
+        "sha256": "742703e5da7634ea30509f29149241a05a8d689aef11882a1213363f2593239c"
+      },
+      "memory_observations": {
+        "bytes": 25072,
+        "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/endpoint/memory-observations.jsonl",
+        "sha256": "ae6fb2532065b3c6f2e26584a60312bff0600029914be6a337263058f29216eb"
+      }
+    },
+    "parent": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/parent/adapter-after.json",
+        "sha256": "f10cbd736a357b1114ab3488df4f8039edbbed9f4b833997489f6b1a79052655"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/parent/adapter-before.json",
+        "sha256": "f10cbd736a357b1114ab3488df4f8039edbbed9f4b833997489f6b1a79052655"
+      },
+      "candidate_manifest_sha256": "fe73ddfb829c34999323b306001b74218da685c45b36f4ae4c7662ee74e69f97",
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/parent/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 533766,
+        "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/parent/measurements.jsonl",
+        "sha256": "74c139a53953b3eb44ec5054f5ee191a2abb64958a33989c1b033833eb1a40cd"
+      },
+      "memory_observations": {
+        "bytes": 25005,
+        "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/parent/memory-observations.jsonl",
+        "sha256": "f3763da963b6d9b65a3089fafc7ca39f63bb0bba2d64061babbe7693815cb493"
+      }
+    }
+  },
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 7212,
+    "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/evaluation-protocol-v1.json",
+    "sha256": "b37e60e2bf12ad6799929f9bb86f334ca22e38d93c9faefa8520db4a7ccf479e"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "run": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1",
+  "schema": "phi-granite-natural-evaluation-retry-comparison/v2",
+  "source_execution_failed": true
+}

@@ -1,0 +1,21 @@
+{
+  "pid": 323223,
+  "monitor_pid": 323222,
+  "started_unix": 1790830139.3039644,
+  "protocol_sha256": "0dc6fff4942ac7f6db94a2c860a27b65f06ae83e03264f00712bcf0a7fdeae2d",
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/memory-lifetime-probe-v1/code-v1/memory_probe.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/memory-lifetime-probe-v1/code-v1/memory-protocol-v1.json",
+    "--protocol-sha256",
+    "0dc6fff4942ac7f6db94a2c860a27b65f06ae83e03264f00712bcf0a7fdeae2d"
+  ],
+  "finished_unix": 1790830262.4351642,
+  "returncode": 0,
+  "timed_out": false,
+  "error": null,
+  "driver_running": false,
+  "quality_certified": false
+}

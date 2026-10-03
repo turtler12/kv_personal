@@ -1,0 +1,5 @@
+{
+  "mechanism": "SIGALRM/ITIMER_REAL",
+  "outer_monitor_required": true,
+  "seconds": 600
+}

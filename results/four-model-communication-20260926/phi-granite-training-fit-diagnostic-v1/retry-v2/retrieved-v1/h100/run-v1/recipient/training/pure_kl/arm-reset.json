@@ -1,0 +1,21 @@
+{
+  "objective": {
+    "ce_coefficient": 0.0,
+    "kl_native_to_mapped_coefficient": 1.0,
+    "label": "pure_kl",
+    "normalized_prefix_cache_mse_coefficient": 0.0,
+    "weight_sweep": false
+  },
+  "optimizer_fresh": true,
+  "optimizer_state_inherited": false,
+  "restart_kind": "fresh_optimizer_from_fixed_step_128_endpoint",
+  "rng_initial_seed": 2026100107,
+  "schedule_sha256": "e4221b48307fabd5cb25ab9a3de2d5e1187440ba70d94514833bab8f504f2069",
+  "seed": 2026100107,
+  "starting_checkpoint": {
+    "bytes": 616454265,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/recipient/training/step-00128.pt",
+    "sha256": "ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff"
+  },
+  "starting_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b"
+}

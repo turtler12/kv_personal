@@ -1,0 +1,120 @@
+{
+  "bindings": {
+    "captures": {
+      "bytes": 120921,
+      "path": "retrieved-v1/h100/run-v1/source/captures.json",
+      "sha256": "24b2e92e891cbdacac8234ef4a59b1f15252c76267ba4508a9152d7ce9030733"
+    },
+    "completion_observations": {
+      "bytes": 8424,
+      "path": "failure-completion-observations-v1.json",
+      "sha256": "daa2090c0772a015e14208e8547e549a21ad2df69edc5840cd0ab5c7e5349530"
+    },
+    "exit": {
+      "bytes": 739,
+      "path": "retrieved-v1/h100/run-v1.exit.json",
+      "sha256": "49a43505047b9b5ea7816b8759db996231b125cc4b205221016dc9b4206740bb"
+    },
+    "failed": {
+      "bytes": 1833,
+      "path": "retrieved-v1/h100/run-v1/FAILED.json",
+      "sha256": "71c647bc14f62ac3faf89dbb3a0bc49b50c0b36e49868a37af0b29d4791bf381"
+    },
+    "final_cleanup": {
+      "bytes": 73,
+      "path": "retrieved-v1/h100/run-v1/failure-final-cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "launch": {
+      "bytes": 585,
+      "path": "retrieved-v1/h100/run-v1.launch.json",
+      "sha256": "fe97687efd2d16dba458f04cdb156028ad76f5ae63540cec03003cd184b95a76"
+    },
+    "metadata_archive": {
+      "bytes": 296960,
+      "path": "retrieved-v1/h100/metadata.tar",
+      "sha256": "2fc00b4c29418676c269b6fcef1b3b0818197ca6bdaff614a06b9b6fdf82661d"
+    },
+    "recipient_cleanup": {
+      "bytes": 73,
+      "path": "retrieved-v1/h100/run-v1/recipient/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "resource_journal": {
+      "bytes": 8043,
+      "path": "retrieved-v1/h100/run-v1/resource-observations.jsonl",
+      "sha256": "151d7378291ecde11ec622bea9c94ddbe50718099ab9dcd2ca2d7a7f932a1528"
+    },
+    "run": {
+      "bytes": 595,
+      "path": "retrieved-v1/h100/run-v1/RUN.json",
+      "sha256": "9cf6b9725a9574fa5dae95dc43686b370ac5da795011bd4013376306c1e0c8ed"
+    },
+    "source_cleanup": {
+      "bytes": 73,
+      "path": "retrieved-v1/h100/run-v1/source/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "source_parameter_after": {
+      "bytes": 60675,
+      "path": "retrieved-v1/h100/run-v1/source/parameter-after.json",
+      "sha256": "53d3e2bc0645ef2e54a8b32a29ed575e9ed7b6d12f75cde0892114a247816fec"
+    },
+    "source_parameter_before": {
+      "bytes": 60675,
+      "path": "retrieved-v1/h100/run-v1/source/parameter-before.json",
+      "sha256": "53d3e2bc0645ef2e54a8b32a29ed575e9ed7b6d12f75cde0892114a247816fec"
+    },
+    "stage_error": {
+      "bytes": 1529,
+      "path": "retrieved-v1/h100/run-v1/recipient/stage-error.json",
+      "sha256": "53f058825f2f2abf96672297cbdfe2dabcbcdf2124ba08fa044be60c59434c9a"
+    },
+    "training_arm_cleanup": {
+      "bytes": 73,
+      "path": "retrieved-v1/h100/run-v1/recipient/training/ce_kl_cache/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    }
+  },
+  "checks": {
+    "cleanup": "PASS: source, first-arm, recipient and final cleanup all record allocated_bytes=0, reserved_bytes=0, strict_zero=true.",
+    "failure_preserved": "PASS: stage-error, FAILED, log and exit consistently preserve the double-nested destination FileNotFoundError.",
+    "lifecycle": "PASS: owned PIDs 335700/335701 are absent; persistent lock device64769/inode30718008 is free and not unlinked; protected PID68068 remains present.",
+    "no_training_or_evaluation": "PASS: training_updates=0, evaluation_rows=0, no final recipient manifest, checkpoint, endpoint, measurement or scientific result exists.",
+    "source_stage": "PASS: exactly 16 fixed source captures and 16 source_capture journal rows completed; source parameter manifests are byte-identical before/after.",
+    "starting_checkpoint": "PASS: completion observations rehash the unchanged 616454265-byte step128 checkpoint ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff."
+  },
+  "evaluation_performed": false,
+  "execution_validated": false,
+  "failure": {
+    "cause": "run_training_arm passed recipient/training/ce_kl_cache to train_arm, which appended training/ce_kl_cache again",
+    "driver_pid": 335701,
+    "driver_returncode": 1,
+    "location": "pilot_driver.py:366 before first optimizer update",
+    "missing_path": "attempt-v1/h100/run-v1/recipient/training/ce_kl_cache/training/ce_kl_cache/adapter-before.json",
+    "monitor_pid": 335700,
+    "timed_out": false,
+    "type": "FileNotFoundError"
+  },
+  "limitations": [
+    "This audit validates metadata and root physical closure; it does not load the remote source tensors.",
+    "The failed run provides no training or evaluation evidence and cannot support a scientific quality conclusion."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "3e3680b043a02f7a9ebcc5185efdc47f12f6997fe97382f54685cd68dd3820ce",
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "runtime_success": false,
+  "safe_retry_contract": [
+    "Preserve attempt-v1 and this receipt unchanged.",
+    "Use a distinct retry-v2 code directory and attempt-v2 output root.",
+    "Pass the shared recipient root to train_arm; train_arm remains the sole owner of deriving training/<arm>.",
+    "Exercise the production run_training_arm-to-train_arm boundary and reject the historical double nesting.",
+    "The retry may recapture the same fixed 16 cases; it must not rerun the historical 160-case capture or original 128-update training.",
+    "Keep cases, schedule, objectives, gates, resource caps and quality flags unchanged."
+  ],
+  "schema": "phi-granite-training-fit-failure-independent-acceptance/v1",
+  "scientific_quality_result": false,
+  "training_performed": false,
+  "verdict": "PASS_FAILURE_EVIDENCE_EXECUTION_INVALID"
+}

@@ -1,0 +1,24 @@
+{
+  "archive_sha256": "64254a8f9a629ff50d70a6963097516e41cd89dee5bbde6f856f7126cf838280",
+  "base_archive_sha256": "a9c09eefd7bed2e025756aaca9e028293f7e17414b442f71bbd39028ffc4cbd4",
+  "base_candidate": "candidate-v3",
+  "base_protocol_sha256": "91383b6ec5879dbf9761e14c6be976c35b078a8ccff922f451462b1b853de709",
+  "changed_staged_files": [
+    "pilot_driver.py",
+    "protocol-h100-v1.json"
+  ],
+  "gpu_started": false,
+  "manifest_sha256": "6ed187ddb104bd95e64e9647a325efe7322b9e7bac3cafd197bee1bbe714a9d0",
+  "new_remote_root": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1",
+  "old_remote_root": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1",
+  "payload_file_count": 35,
+  "promotion_allowed": false,
+  "protocol_sha256": "897c966857d85f10e0a8ac278258f700593d177dc953f3e81134fb577ee4b432",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "phi-granite-selected-layer-admission-retry-delta/v1",
+  "scientific_contract_changed": false,
+  "uploaded": false,
+  "winner_selected": false
+}

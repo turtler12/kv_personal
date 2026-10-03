@@ -1,0 +1,391 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:00,  2.89it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:00<00:00,  2.39it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00,  3.63it/s]
+{"event": "checkpoint_loaded", "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt", "step": 512, "time": 1790654758.0473962}
+{"done": 1, "event": "capture", "source_tokens": 141, "target_tokens": 93, "time": 1790654760.2602549, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 381, "target_tokens": 253, "time": 1790654761.113419, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 765, "target_tokens": 509, "time": 1790654762.9689019, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1533, "target_tokens": 1021, "time": 1790654767.401252, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 93, "time": 1790654768.2632651, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 379, "target_tokens": 253, "time": 1790654768.988999, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 763, "target_tokens": 509, "time": 1790654770.7822661, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1531, "target_tokens": 1021, "time": 1790654774.8948429, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 141, "target_tokens": 92, "time": 1790654775.7860658, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 381, "target_tokens": 252, "time": 1790654776.548398, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 765, "target_tokens": 508, "time": 1790654778.436367, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1533, "target_tokens": 1020, "time": 1790654782.585571, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 91, "time": 1790654783.4923992, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 392, "target_tokens": 259, "time": 1790654784.339823, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 776, "target_tokens": 515, "time": 1790654786.212969, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1544, "target_tokens": 1027, "time": 1790654790.565629, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 138, "target_tokens": 92, "time": 1790654791.3839202, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 378, "target_tokens": 252, "time": 1790654792.1138518, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 762, "target_tokens": 508, "time": 1790654794.06125, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1530, "target_tokens": 1020, "time": 1790654798.509333, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 136, "target_tokens": 89, "time": 1790654799.3828428, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 388, "target_tokens": 257, "time": 1790654800.2222238, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 772, "target_tokens": 513, "time": 1790654802.128217, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1540, "target_tokens": 1025, "time": 1790654806.43971, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 92, "time": 1790654807.243337, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 379, "target_tokens": 252, "time": 1790654807.9755552, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 763, "target_tokens": 508, "time": 1790654809.85601, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1531, "target_tokens": 1020, "time": 1790654813.992652, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 141, "target_tokens": 91, "time": 1790654814.781394, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 393, "target_tokens": 259, "time": 1790654815.5979068, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 777, "target_tokens": 515, "time": 1790654817.5202718, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1545, "target_tokens": 1027, "time": 1790654821.988832, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 91, "time": 1790654822.803382, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 392, "target_tokens": 259, "time": 1790654823.594801, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 776, "target_tokens": 515, "time": 1790654825.761864, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1544, "target_tokens": 1027, "time": 1790654830.069352, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 91, "time": 1790654830.850857, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 391, "target_tokens": 259, "time": 1790654831.66346, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 775, "target_tokens": 515, "time": 1790654833.62145, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1543, "target_tokens": 1027, "time": 1790654837.906872, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 92, "time": 1790654838.668503, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 379, "target_tokens": 252, "time": 1790654839.404521, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 763, "target_tokens": 508, "time": 1790654841.273986, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1531, "target_tokens": 1020, "time": 1790654845.3887382, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 92, "time": 1790654846.166633, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 379, "target_tokens": 252, "time": 1790654846.871441, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 763, "target_tokens": 508, "time": 1790654848.745028, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1531, "target_tokens": 1020, "time": 1790654852.838068, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 92, "time": 1790654853.61517, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 380, "target_tokens": 252, "time": 1790654854.439171, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 764, "target_tokens": 508, "time": 1790654856.500698, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1532, "target_tokens": 1020, "time": 1790654860.717994, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 93, "time": 1790654861.468711, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 380, "target_tokens": 253, "time": 1790654862.245853, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 764, "target_tokens": 509, "time": 1790654864.160193, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1532, "target_tokens": 1021, "time": 1790654868.387168, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 92, "time": 1790654869.222751, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 380, "target_tokens": 252, "time": 1790654869.9290292, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 764, "target_tokens": 508, "time": 1790654871.798238, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1532, "target_tokens": 1020, "time": 1790654875.942625, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 92, "time": 1790654876.710268, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 379, "target_tokens": 252, "time": 1790654877.4335308, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 763, "target_tokens": 508, "time": 1790654879.322098, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1531, "target_tokens": 1020, "time": 1790654883.497548, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 93, "time": 1790654884.405897, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 380, "target_tokens": 253, "time": 1790654885.231507, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 764, "target_tokens": 509, "time": 1790654887.1941729, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1532, "target_tokens": 1021, "time": 1790654891.3772988, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 141, "target_tokens": 93, "time": 1790654892.153162, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 381, "target_tokens": 253, "time": 1790654892.913483, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 765, "target_tokens": 509, "time": 1790654894.835433, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1533, "target_tokens": 1021, "time": 1790654898.988885, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 90, "time": 1790654899.781142, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 391, "target_tokens": 258, "time": 1790654900.625953, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 775, "target_tokens": 514, "time": 1790654902.584221, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1543, "target_tokens": 1026, "time": 1790654907.009065, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 94, "time": 1790654907.817417, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 379, "target_tokens": 254, "time": 1790654908.57258, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 763, "target_tokens": 510, "time": 1790654910.4573581, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1531, "target_tokens": 1022, "time": 1790654915.1114318, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 141, "target_tokens": 93, "time": 1790654915.987593, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 381, "target_tokens": 253, "time": 1790654916.8027258, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 765, "target_tokens": 509, "time": 1790654918.769568, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1533, "target_tokens": 1021, "time": 1790654922.98843, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 138, "target_tokens": 92, "time": 1790654923.902415, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 378, "target_tokens": 252, "time": 1790654924.632908, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 762, "target_tokens": 508, "time": 1790654926.514313, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1530, "target_tokens": 1020, "time": 1790654930.708547, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 142, "target_tokens": 93, "time": 1790654931.511968, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 382, "target_tokens": 253, "time": 1790654932.270795, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 766, "target_tokens": 509, "time": 1790654934.170754, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1534, "target_tokens": 1021, "time": 1790654938.399632, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 94, "time": 1790654939.1932611, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 380, "target_tokens": 254, "time": 1790654939.9269671, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 764, "target_tokens": 510, "time": 1790654941.812004, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1532, "target_tokens": 1022, "time": 1790654946.483565, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 142, "target_tokens": 91, "time": 1790654947.353305, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 394, "target_tokens": 259, "time": 1790654948.1784708, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 778, "target_tokens": 515, "time": 1790654950.186377, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1546, "target_tokens": 1027, "time": 1790654954.738851, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 91, "time": 1790654955.546696, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 392, "target_tokens": 259, "time": 1790654956.314817, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 776, "target_tokens": 515, "time": 1790654958.255896, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1544, "target_tokens": 1027, "time": 1790654962.556298, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 138, "target_tokens": 93, "time": 1790654963.377296, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 378, "target_tokens": 253, "time": 1790654964.131308, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 762, "target_tokens": 509, "time": 1790654966.03931, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1530, "target_tokens": 1021, "time": 1790654970.272732, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 93, "time": 1790654971.067838, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 379, "target_tokens": 253, "time": 1790654971.810844, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 763, "target_tokens": 509, "time": 1790654973.749227, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1531, "target_tokens": 1021, "time": 1790654978.333142, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 93, "time": 1790654979.12014, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 380, "target_tokens": 253, "time": 1790654979.858529, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 764, "target_tokens": 509, "time": 1790654981.778558, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1532, "target_tokens": 1021, "time": 1790654985.976524, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 140, "target_tokens": 90, "time": 1790654986.826914, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 392, "target_tokens": 258, "time": 1790654987.635124, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 776, "target_tokens": 514, "time": 1790654989.6051269, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1544, "target_tokens": 1026, "time": 1790654994.019215, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 90, "time": 1790654994.793691, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 391, "target_tokens": 258, "time": 1790654995.578957, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 775, "target_tokens": 514, "time": 1790654997.514952, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1543, "target_tokens": 1026, "time": 1790655001.8133278, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 91, "time": 1790655002.641592, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 391, "target_tokens": 259, "time": 1790655003.4737952, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 775, "target_tokens": 515, "time": 1790655005.460896, "total": 1}
+{"done": 1, "event": "capture", "source_tokens": 1543, "target_tokens": 1027, "time": 1790655010.092722, "total": 1}
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:00,  2.88it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:00<00:00,  2.65it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00,  3.97it/s]
+{"event": "checkpoint_loaded", "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt", "step": 512, "time": 1790655035.055893}
+{"answers": {"mapped": "red"}, "done": 1, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655047.1035001, "total": 256}
+{"answers": {"mapped": "black"}, "done": 2, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655047.490722, "total": 256}
+{"answers": {"mapped": "white"}, "done": 3, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655047.734216, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 4, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655047.977379, "total": 256}
+{"answers": {"mapped": "white"}, "done": 5, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655048.222739, "total": 256}
+{"answers": {"mapped": "red"}, "done": 6, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655048.472568, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 7, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655048.707516, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 8, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655048.9612958, "total": 256}
+{"answers": {"mapped": "red"}, "done": 9, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655049.4359622, "total": 256}
+{"answers": {"mapped": "black"}, "done": 10, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655049.889772, "total": 256}
+{"answers": {"mapped": "white"}, "done": 11, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655050.294181, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 12, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655050.710289, "total": 256}
+{"answers": {"mapped": "white"}, "done": 13, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655051.1573708, "total": 256}
+{"answers": {"mapped": "red"}, "done": 14, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655051.6876009, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 15, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655052.197391, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 16, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655052.721288, "total": 256}
+{"answers": {"mapped": "red"}, "done": 17, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655053.70433, "total": 256}
+{"answers": {"mapped": "red"}, "done": 18, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655054.681043, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 19, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655055.6347609, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 20, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655056.575146, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 21, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655057.5214221, "total": 256}
+{"answers": {"mapped": "none"}, "done": 22, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655058.4719841, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 23, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655059.3921769, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 24, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655060.361213, "total": 256}
+{"answers": {"mapped": "red"}, "done": 25, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655062.605249, "total": 256}
+{"answers": {"mapped": "black"}, "done": 26, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655065.034306, "total": 256}
+{"answers": {"mapped": "black"}, "done": 27, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655067.3332381, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 28, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655069.580529, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 29, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655071.892232, "total": 256}
+{"answers": {"mapped": "red"}, "done": 30, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655074.102776, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 31, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655076.2640991, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 32, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655078.470749, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 33, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655078.795558, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 34, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655079.070606, "total": 256}
+{"answers": {"mapped": "black"}, "done": 35, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655079.4025102, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 36, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655079.706923, "total": 256}
+{"answers": {"mapped": "red"}, "done": 37, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655080.040711, "total": 256}
+{"answers": {"mapped": "green"}, "done": 38, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655080.3792691, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 39, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655080.702834, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 40, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655081.013789, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 41, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655081.635691, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 42, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655082.143678, "total": 256}
+{"answers": {"mapped": "black"}, "done": 43, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655082.718427, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 44, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655083.24597, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 45, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655083.789702, "total": 256}
+{"answers": {"mapped": "green"}, "done": 46, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655084.328332, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 47, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655084.866845, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 48, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655085.409451, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 49, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655086.448978, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 50, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655087.408227, "total": 256}
+{"answers": {"mapped": "black"}, "done": 51, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655088.4300501, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 52, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655089.3965938, "total": 256}
+{"answers": {"mapped": "red"}, "done": 53, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655090.401222, "total": 256}
+{"answers": {"mapped": "green"}, "done": 54, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655091.376482, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 55, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655092.3706439, "total": 256}
+{"answers": {"mapped": "dove"}, "done": 56, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655093.436738, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 57, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655096.042712, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 58, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655098.409472, "total": 256}
+{"answers": {"mapped": "black"}, "done": 59, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655100.694293, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 60, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655102.949453, "total": 256}
+{"answers": {"mapped": "red"}, "done": 61, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655105.2086039, "total": 256}
+{"answers": {"mapped": "green"}, "done": 62, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655107.504628, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 63, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655109.748255, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 64, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655112.0009758, "total": 256}
+{"answers": {"mapped": "green"}, "done": 65, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655112.3439941, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 66, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655112.6789062, "total": 256}
+{"answers": {"mapped": "green"}, "done": 67, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655112.977839, "total": 256}
+{"answers": {"mapped": "red"}, "done": 68, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655113.275132, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 69, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655113.573055, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 70, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655113.913506, "total": 256}
+{"answers": {"mapped": "black"}, "done": 71, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655114.248127, "total": 256}
+{"answers": {"mapped": "red"}, "done": 72, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655114.564972, "total": 256}
+{"answers": {"mapped": "green"}, "done": 73, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655115.132226, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 74, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655115.690149, "total": 256}
+{"answers": {"mapped": "green"}, "done": 75, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655116.185588, "total": 256}
+{"answers": {"mapped": "red"}, "done": 76, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655116.711927, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 77, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655117.2143428, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 78, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655117.7488818, "total": 256}
+{"answers": {"mapped": "black"}, "done": 79, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655118.273542, "total": 256}
+{"answers": {"mapped": "red"}, "done": 80, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655118.7940822, "total": 256}
+{"answers": {"mapped": "green"}, "done": 81, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655119.803714, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 82, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655120.794142, "total": 256}
+{"answers": {"mapped": "green"}, "done": 83, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655121.7527208, "total": 256}
+{"answers": {"mapped": "red"}, "done": 84, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655122.721041, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 85, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655123.672024, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 86, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655124.968458, "total": 256}
+{"answers": {"mapped": "red"}, "done": 87, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655125.906116, "total": 256}
+{"answers": {"mapped": "red"}, "done": 88, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655126.9174569, "total": 256}
+{"answers": {"mapped": "green"}, "done": 89, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655129.206966, "total": 256}
+{"answers": {"mapped": "green"}, "done": 90, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655131.461339, "total": 256}
+{"answers": {"mapped": "green"}, "done": 91, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655133.6705768, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 92, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655135.884869, "total": 256}
+{"answers": {"mapped": "willow"}, "done": 93, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655138.1743932, "total": 256}
+{"answers": {"mapped": "dove box is orange"}, "done": 94, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655140.758021, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 95, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655143.0079439, "total": 256}
+{"answers": {"mapped": "red"}, "done": 96, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655145.232759, "total": 256}
+{"answers": {"mapped": "red"}, "done": 97, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655145.5902941, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 98, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655145.872763, "total": 256}
+{"answers": {"mapped": "white"}, "done": 99, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655146.168187, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 100, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655146.525954, "total": 256}
+{"answers": {"mapped": "white"}, "done": 101, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655146.865619, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 102, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655147.190062, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 103, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655147.508231, "total": 256}
+{"answers": {"mapped": "green"}, "done": 104, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655147.818848, "total": 256}
+{"answers": {"mapped": "red"}, "done": 105, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655148.446561, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 106, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655148.981987, "total": 256}
+{"answers": {"mapped": "white"}, "done": 107, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655149.5211399, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 108, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655150.100181, "total": 256}
+{"answers": {"mapped": "white"}, "done": 109, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655150.629743, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 110, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655151.16334, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 111, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655151.710081, "total": 256}
+{"answers": {"mapped": "green"}, "done": 112, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655152.260323, "total": 256}
+{"answers": {"mapped": "red"}, "done": 113, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655153.3189461, "total": 256}
+{"answers": {"mapped": "red"}, "done": 114, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655154.5114, "total": 256}
+{"answers": {"mapped": "red"}, "done": 115, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655155.551797, "total": 256}
+{"answers": {"mapped": "red"}, "done": 116, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655156.616574, "total": 256}
+{"answers": {"mapped": "red"}, "done": 117, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655157.587876, "total": 256}
+{"answers": {"mapped": "none"}, "done": 118, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655158.606336, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 119, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655159.5833678, "total": 256}
+{"answers": {"mapped": "green"}, "done": 120, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655160.637492, "total": 256}
+{"answers": {"mapped": "red"}, "done": 121, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655168.156217, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 122, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655170.692788, "total": 256}
+{"answers": {"mapped": "white"}, "done": 123, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655172.9275389, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 124, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655175.229429, "total": 256}
+{"answers": {"mapped": "white"}, "done": 125, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655177.4775739, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 126, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655179.7691011, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 127, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655182.0496871, "total": 256}
+{"answers": {"mapped": "green"}, "done": 128, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655184.5083132, "total": 256}
+{"answers": {"mapped": "red"}, "done": 129, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655184.897869, "total": 256}
+{"answers": {"mapped": "red"}, "done": 130, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655185.231442, "total": 256}
+{"answers": {"mapped": "green"}, "done": 131, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655185.546113, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 132, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655185.893745, "total": 256}
+{"answers": {"mapped": "white"}, "done": 133, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655186.25795, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 134, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655186.611504, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 135, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655186.9087338, "total": 256}
+{"answers": {"mapped": "green"}, "done": 136, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655187.1959229, "total": 256}
+{"answers": {"mapped": "red"}, "done": 137, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655187.773891, "total": 256}
+{"answers": {"mapped": "red"}, "done": 138, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655188.321695, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 139, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655188.8221881, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 140, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655189.342067, "total": 256}
+{"answers": {"mapped": "white"}, "done": 141, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655189.871339, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 142, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655190.399754, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 143, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655190.8973289, "total": 256}
+{"answers": {"mapped": "green"}, "done": 144, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655191.40544, "total": 256}
+{"answers": {"mapped": "red"}, "done": 145, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655192.430544, "total": 256}
+{"answers": {"mapped": "red"}, "done": 146, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655193.407713, "total": 256}
+{"answers": {"mapped": "green"}, "done": 147, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655194.379457, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 148, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655195.3344939, "total": 256}
+{"answers": {"mapped": "white"}, "done": 149, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655196.3004448, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 150, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655197.259485, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 151, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655198.2106528, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 152, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655199.162559, "total": 256}
+{"answers": {"mapped": "red"}, "done": 153, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655201.424413, "total": 256}
+{"answers": {"mapped": "red"}, "done": 154, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655203.6857028, "total": 256}
+{"answers": {"mapped": "green"}, "done": 155, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655205.918633, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 156, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655208.1633239, "total": 256}
+{"answers": {"mapped": "white"}, "done": 157, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655210.369041, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 158, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655212.604646, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 159, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655215.067449, "total": 256}
+{"answers": {"mapped": "green"}, "done": 160, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655217.371878, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 161, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655217.7201579, "total": 256}
+{"answers": {"mapped": "green"}, "done": 162, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655218.054982, "total": 256}
+{"answers": {"mapped": "green"}, "done": 163, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655218.372867, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 164, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655218.669347, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 165, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655218.999192, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 166, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655219.34258, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 167, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655219.663247, "total": 256}
+{"answers": {"mapped": "white"}, "done": 168, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655219.979887, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 169, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655220.6607392, "total": 256}
+{"answers": {"mapped": "green"}, "done": 170, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655221.177666, "total": 256}
+{"answers": {"mapped": "green"}, "done": 171, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655221.716813, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 172, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655222.2185442, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 173, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655222.752065, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 174, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655223.274347, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 175, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655223.7875059, "total": 256}
+{"answers": {"mapped": "white"}, "done": 176, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655224.315352, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 177, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655225.3023732, "total": 256}
+{"answers": {"mapped": "green"}, "done": 178, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655226.288626, "total": 256}
+{"answers": {"mapped": "green"}, "done": 179, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655227.253969, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 180, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655228.23536, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 181, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655229.179887, "total": 256}
+{"answers": {"mapped": "black"}, "done": 182, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655230.1576068, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 183, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655231.112036, "total": 256}
+{"answers": {"mapped": "white"}, "done": 184, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655232.072723, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 185, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655234.298091, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 186, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655236.5433621, "total": 256}
+{"answers": {"mapped": "daisy is not in the records."}, "done": 187, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655239.280127, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 188, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655241.515828, "total": 256}
+{"answers": {"mapped": "violet"}, "done": 189, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655244.017153, "total": 256}
+{"answers": {"mapped": "lily"}, "done": 190, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655246.4500742, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 191, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655248.6695192, "total": 256}
+{"answers": {"mapped": "hawken"}, "done": 192, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655251.0767932, "total": 256}
+{"answers": {"mapped": "green"}, "done": 193, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655251.44123, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 194, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655251.780427, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 195, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655252.0772932, "total": 256}
+{"answers": {"mapped": "red"}, "done": 196, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655252.389827, "total": 256}
+{"answers": {"mapped": "white"}, "done": 197, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655252.708569, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 198, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655253.047057, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 199, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655253.38973, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 200, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655253.70402, "total": 256}
+{"answers": {"mapped": "green"}, "done": 201, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655254.2762182, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 202, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655254.826068, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 203, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655255.325421, "total": 256}
+{"answers": {"mapped": "red"}, "done": 204, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655255.8591769, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 205, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655256.397674, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 206, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655256.91568, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 207, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655257.449374, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 208, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655257.97682, "total": 256}
+{"answers": {"mapped": "green"}, "done": 209, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655258.987149, "total": 256}
+{"answers": {"mapped": "green"}, "done": 210, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655259.9911418, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 211, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655260.9528792, "total": 256}
+{"answers": {"mapped": "red"}, "done": 212, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655262.028694, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 213, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655263.0877628, "total": 256}
+{"answers": {"mapped": "none"}, "done": 214, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655264.148287, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 215, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655265.235368, "total": 256}
+{"answers": {"mapped": "haw?"}, "done": 216, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655266.445615, "total": 256}
+{"answers": {"mapped": "none"}, "done": 217, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655268.932584, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 218, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655271.63142, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 219, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655274.239823, "total": 256}
+{"answers": {"mapped": "red"}, "done": 220, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655276.92507, "total": 256}
+{"answers": {"mapped": "white"}, "done": 221, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655279.367674, "total": 256}
+{"answers": {"mapped": "yellow"}, "done": 222, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655281.761194, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 223, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655284.187874, "total": 256}
+{"answers": {"mapped": "hawk"}, "done": 224, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655286.6755269, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 225, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655287.036622, "total": 256}
+{"answers": {"mapped": "green"}, "done": 226, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655287.356846, "total": 256}
+{"answers": {"mapped": "red"}, "done": 227, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655287.7085361, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 228, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655288.101195, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 229, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655288.435505, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 230, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655288.8069959, "total": 256}
+{"answers": {"mapped": "white"}, "done": 231, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655289.1488588, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 232, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655289.510435, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 233, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655290.0925062, "total": 256}
+{"answers": {"mapped": "green"}, "done": 234, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655290.625056, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 235, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655291.1457212, "total": 256}
+{"answers": {"mapped": "none"}, "done": 236, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655291.6890502, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 237, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655292.186094, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 238, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655292.741029, "total": 256}
+{"answers": {"mapped": "swan box is orange"}, "done": 239, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655293.536292, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 240, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655294.0668821, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 241, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655295.101588, "total": 256}
+{"answers": {"mapped": "green"}, "done": 242, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655296.0878341, "total": 256}
+{"answers": {"mapped": "red"}, "done": 243, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655297.0501518, "total": 256}
+{"answers": {"mapped": "swan box is orange."}, "done": 244, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655298.420897, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 245, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655299.382036, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 246, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655300.529449, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 247, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655301.5242891, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 248, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655302.4895449, "total": 256}
+{"answers": {"mapped": "purple"}, "done": 249, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655305.0911832, "total": 256}
+{"answers": {"mapped": "green"}, "done": 250, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655307.398138, "total": 256}
+{"answers": {"mapped": "red"}, "done": 251, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655309.66826, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 252, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655311.94533, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 253, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655314.21979, "total": 256}
+{"answers": {"mapped": "blue"}, "done": 254, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655316.548116, "total": 256}
+{"answers": {"mapped": "white"}, "done": 255, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655318.7951648, "total": 256}
+{"answers": {"mapped": "orange"}, "done": 256, "event": "evaluation", "label": "selection-baseline-v8-mapped", "time": 1790655321.052199, "total": 256}
+{"event": "summary", "label": "selection-baseline-v8-mapped", "metrics": {"mapped": {"accuracy": 0.80078125, "correct": 205, "count": 256, "counterfactual_accuracy": 0.03515625, "mean_gold_first_token_nll": 0.9077478682204723, "median_total_ms": 928.1148750160355, "median_ttft_ms": 866.0059999965597, "termination_rate": 0.99609375}}, "time": 1790655321.053216}

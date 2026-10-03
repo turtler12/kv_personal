@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "exact_code_and_prepared_bindings": true,
+    "geometry_and_source_prefix_trace": true,
+    "inherited_device_model_lock_resource_limits": true,
+    "owned_timeout_and_nonzero_exit": true,
+    "pyright_errors": 0,
+    "pytest_passed": 20,
+    "ruff_passed": true,
+    "same_cuda_model_for_both_variants": true,
+    "source_only_stage": true
+  },
+  "protocol_sha256": "101039a777ca5a89fdac8fd950d180a8a240e90d9bbcc5cb51f315adb52c11b6",
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "root_remote_preflight": {
+    "base_validated": true,
+    "gpu_started": false,
+    "protocol_sha256": "101039a777ca5a89fdac8fd950d180a8a240e90d9bbcc5cb51f315adb52c11b6",
+    "torch_imported": false
+  },
+  "schema": "paired-source-capture-review/v1",
+  "scope": "32 fresh source captures only; no training, evaluation, promotion or qualification",
+  "training_performed": false,
+  "verdict": "APPROVE_CAPTURE_EXECUTION"
+}

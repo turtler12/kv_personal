@@ -1,0 +1,16 @@
+{
+  "observed_unix": 1790636037.0830998,
+  "sys_prefix": "/home/ubuntu/model-mesh-20260926/runtime",
+  "pillow_version": "12.3.0",
+  "pillow_image_file": "/home/ubuntu/model-mesh-20260926/runtime/lib/python3.10/site-packages/PIL/Image.py",
+  "pillow_image_sha256": "04af3f2db7ffdd61e829fa7aa8f5481d394a0a4129a8fd8aa5b13908928fcd6d",
+  "pillow_RECORD_sha256": "9c1a0e711f152b826979714b870d08e090828e26da7f18e9c14c650ae77a42aa",
+  "Resampling_available": true,
+  "direct_phi_import": "Phi3ForCausalLM",
+  "AutoModel_from_config": "Phi3ForCausalLM",
+  "cuda_initialized_before": false,
+  "cuda_initialized_after": false,
+  "protocol_validation_passed": true,
+  "preceding_inventory_fixture_error": "The second inventory-only tiny config omitted pad_token_id and inherited Phi's large-vocabulary default; corrected to pad0/bos1/eos2. The earlier full/continuation CPU smoke already used these correct IDs and passed.",
+  "quality_certified": false
+}

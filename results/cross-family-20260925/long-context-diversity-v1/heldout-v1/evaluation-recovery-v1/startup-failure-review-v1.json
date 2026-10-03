@@ -1,0 +1,55 @@
+{
+  "unix": 1790710128.670146,
+  "verdict": "FAILED_BEFORE_MODEL_LOAD",
+  "exec_session": 1661,
+  "exec_exit_code": 1,
+  "supervisor_pid": 77739,
+  "driver_pid": 77742,
+  "files": [
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v1/FAILED.json",
+      "bytes": 435,
+      "sha256": "117322d684a22a79df5d91741647572247c0653cbee70956cce54a31b02c41fd"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v1/RUN.json",
+      "bytes": 61,
+      "sha256": "7dc19046b1226d07573f5dad24df74001c03fa02778b21903c9d6e92aaad4038"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v1/admission.json",
+      "bytes": 228,
+      "sha256": "e7ee8a7099ef17bdd1213184eafe3a5c2425ebc13908c0bccde010b13cb5e0b5"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v1/exit.json",
+      "bytes": 43,
+      "sha256": "403f9b4feee8f99859e082311c445c5dad4484e779dbac8cceb60f5f8c7bc10c"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v1-launch.json",
+      "bytes": 1152,
+      "sha256": "7eb0972ac66b4d11972d9302d51ceb5a5e22495590652e98a65f85536387f426"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v1-supervisor-exit.json",
+      "bytes": 1404,
+      "sha256": "3236784e919f1e0a886cf931b9b44439e10412c12d2f2db7b7fc66bad148c32e"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v1-supervisor.log",
+      "bytes": 887,
+      "sha256": "9e8d0fc621c227314010392053e436a7d35e93dd945385d1efde4fd5dcf41014"
+    }
+  ],
+  "canonical_lock": {
+    "device": 16777232,
+    "inode": 175999365,
+    "acquired_and_released_without_unlink": true
+  },
+  "cause": "Child output_root/evaluation rejected by validator expecting exact parent output_root; validation happens before execute_stage/model loading.",
+  "runtime_or_parity_or_control_rows_produced": false,
+  "original_failure_artifacts_preserved": true,
+  "protocol_v2_execution_readiness_rejected": true,
+  "next_action": "Additive mode-specific exact output validation repair with CLI regression, new runner/test/protocol hashes and fresh output; no retry of v2."
+}

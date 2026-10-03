@@ -1,0 +1,16 @@
+{
+  "monitor_pid": 465174,
+  "unix": 1790926026.8740628,
+  "protocol_sha256": "44c82f989fd2b5ba86bbc8926de5ec3b1ecfe9d9f2e11ea0420bbe1113a629ee",
+  "free_mib": 52707,
+  "owners": [
+    [
+      "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+      "25085",
+      "25260"
+    ]
+  ],
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-phi-supervised-init-receiver-v1/resource-smoke-v1",
+  "gpu_work_dispatched": true,
+  "quality_certified": false
+}

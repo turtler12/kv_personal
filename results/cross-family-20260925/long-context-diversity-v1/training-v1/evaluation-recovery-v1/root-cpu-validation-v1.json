@@ -1,0 +1,42 @@
+{
+  "schema": "cross-family-diversity-evaluation-recovery-root-cpu-validation/v1",
+  "protocol_sha256": "2eb7715af7484dedb1d8dc25d9d4b883ba15a72d72dd64b590a6ba3f62a0b249",
+  "runner_sha256": "0721fa8a7a4fb39503d49c82fbeec4386e68d5436179d1d0c4d02a75f774055c",
+  "launcher_sha256": "8d0884ad801bf5c1a4f3ff80bf45e83b15cc27ca6db66a697aa5282a2563281b",
+  "tests_sha256": "4b13ac6333f6df61b947c0bd82075bdca98290983383744b230cb048e3d0a0fb",
+  "combined_tests": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "59cbbb",
+      "wall_time_seconds": 3.251533708,
+      "exit_code": 0,
+      "original_token_count": 25,
+      "output": ".........................................                                [100%]\n41 passed in 3.16s\n"
+    }
+  },
+  "static_checks": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "be12e5",
+      "wall_time_seconds": 6.2016045,
+      "exit_code": 0,
+      "original_token_count": 14,
+      "output": "All checks passed!\n0 errors, 0 warnings, 0 informations\n"
+    }
+  },
+  "preflight": {
+    "chunk_id": "8a3d7f",
+    "wall_time_seconds": 1.721716375,
+    "exit_code": 0,
+    "original_token_count": 16,
+    "output": "{\"valid\": true, \"gpu_used\": false, \"remaining_measurements\": 5}\n"
+  },
+  "test_invocation_note": "Default pytest collection collided on duplicate test_run filenames; --import-mode=importlib resolved collection and all41 tests passed. Initial preflight command omitted required validate-only/output arguments and exited argparse; corrected exact-protocol validation passed.",
+  "tests_passed": 41,
+  "ruff": "passed",
+  "pyright_errors": 0,
+  "gpu_used": false,
+  "quality_certified": false,
+  "route_qualification": false,
+  "verdict": "PASS_ROOT_CPU_READINESS"
+}

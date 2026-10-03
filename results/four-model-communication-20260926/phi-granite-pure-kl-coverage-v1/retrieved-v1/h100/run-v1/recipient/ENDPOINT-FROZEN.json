@@ -1,0 +1,45 @@
+{
+  "candidates": {
+    "coverage_endpoint": {
+      "bytes": 616454265,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1-preflight-retry-v2/attempt-v1/h100/run-v1/recipient/training/pure_kl/step-02048.pt",
+      "sha256": "27f61e76e5a50c343942687b2663e8a312c1938439fd3eb13477da85b537d8ff"
+    },
+    "narrow_endpoint": {
+      "bytes": 616454265,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/attempt-v1/h100/run-v1/recipient/training/pure_kl/step-02048.pt",
+      "sha256": "6644ea7f7cf1a90202f0bfe04abe77c3fc64762af453fd6e9ad0701261785020"
+    },
+    "starting_checkpoint": {
+      "bytes": 616454265,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/recipient/training/step-00128.pt",
+      "sha256": "ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff"
+    }
+  },
+  "dev_evaluation_observed": false,
+  "endpoints": {
+    "pure_kl": {
+      "bytes": 616454265,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1-preflight-retry-v2/attempt-v1/h100/run-v1/recipient/training/pure_kl/step-02048.pt",
+      "sha256": "27f61e76e5a50c343942687b2663e8a312c1938439fd3eb13477da85b537d8ff"
+    }
+  },
+  "narrow_adapter_manifest": {
+    "bytes": 3978,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1-preflight-retry-v2/code-v1/narrow-adapter-manifest.json",
+    "sha256": "2e2ad10ee7f1db6bec5132246d8811fda3fd05767c68f357012060362c70d707"
+  },
+  "narrow_checkpoint": {
+    "bytes": 616454265,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/attempt-v1/h100/run-v1/recipient/training/pure_kl/step-02048.pt",
+    "sha256": "6644ea7f7cf1a90202f0bfe04abe77c3fc64762af453fd6e9ad0701261785020"
+  },
+  "quality_certified": false,
+  "starting_checkpoint": {
+    "bytes": 616454265,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/recipient/training/step-00128.pt",
+    "sha256": "ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff"
+  },
+  "starting_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+  "unix": 1790898045.8680031
+}

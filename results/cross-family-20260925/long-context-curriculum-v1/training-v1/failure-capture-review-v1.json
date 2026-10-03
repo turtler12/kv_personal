@@ -1,0 +1,108 @@
+{
+  "schema": "long-context-training-failure-and-capture-review/v1",
+  "reviewer": "/root/local_probe_review",
+  "serialized_by": "root from read-only reviewer report",
+  "verdict": "PASS_CAPTURE_REUSE_ONLY__TRAINING_FAILED",
+  "observed_unix": 1790658257.541905,
+  "protocol": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/protocol-v1.json",
+    "bytes": 17572,
+    "sha256": "b9791007a573ce23048a1da2a2527b517302befbbf940f23dc2755cdfa0bef09"
+  },
+  "files": {
+    "capture/capture-manifest.json": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/capture/capture-manifest.json",
+      "bytes": 70213,
+      "sha256": "3c8887f55a7a124c295dad8bf35f905546cfeb75f90826966560abb9751bf664"
+    },
+    "capture/DONE.json": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/capture/DONE.json",
+      "bytes": 133,
+      "sha256": "f36743a3f30bc458f0654e0e231d84aace05cd0e423c96aa46f1cff47770b7d5"
+    },
+    "capture/exit.json": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/capture/exit.json",
+      "bytes": 63,
+      "sha256": "ffb3220e44468a02dc7ecc7c3cfbe95c9e79b7f211286e3d72225911bc2f9a98"
+    },
+    "training/FAILED.json": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/training/FAILED.json",
+      "bytes": 2263,
+      "sha256": "f2972c9226309be5bff8da055b90f8fdc4b2f0ae2a3076dac2cafb43647cb97c"
+    },
+    "training/exit.json": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/training/exit.json",
+      "bytes": 66,
+      "sha256": "f6833f4b7104758720ac7394e381f6aa93d86a30ef67c0ca2567c08007542133"
+    },
+    "FAILED.json": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/FAILED.json",
+      "bytes": 78,
+      "sha256": "1a5f577def7ab40030a1e5866c5a9b30384fcb01cf860e339251b648e6937346"
+    },
+    "exit.json": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/exit.json",
+      "bytes": 43,
+      "sha256": "403f9b4feee8f99859e082311c445c5dad4484e779dbac8cceb60f5f8c7bc10c"
+    },
+    "training/gradient-records.jsonl": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/training/gradient-records.jsonl",
+      "bytes": 90085,
+      "sha256": "4e558bf5bfe2b18db13fb002a18da9fef9dc987fcb061594bf07319dce86f6eb"
+    },
+    "training/training-progress.json": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/training/training-progress.json",
+      "bytes": 4568,
+      "sha256": "216c79f4ed480c7b19b57e9a15d38084bb8d60502746462f1648aaf4c6ded3f6"
+    },
+    "training/selection-baseline-v8-mapped-rows.jsonl": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/training/selection-baseline-v8-mapped-rows.jsonl",
+      "bytes": 142851,
+      "sha256": "fc223733f99901ee58e521311f46cc17a827b1ad1ba523c9ab9b32e4e38b1d03"
+    },
+    "training/selection-baseline-v8-mapped-summary.json": {
+      "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/training/selection-baseline-v8-mapped-summary.json",
+      "bytes": 302,
+      "sha256": "6ee7af84ea42b92961fe7e492d9819ac41bcd8b339aa2faa3fd6094414f2040b"
+    }
+  },
+  "supervisor_exit": {
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1-supervisor-exit.json",
+    "bytes": 1148,
+    "sha256": "253515e751ad62e169a692ef48eeaaa9da3d9baa2ca2dac5e4a33cf8c0dcdb81"
+  },
+  "capture_shards_verified": 128,
+  "capture_total_bytes": 10226461312,
+  "capture_checks": [
+    "allSHA/bytes",
+    "CPU BF16",
+    "source22xtarget_tokensx512",
+    "target36xtarget_tokensx2048",
+    "ordered128caseIDs",
+    "same source/target token counts",
+    "samev8/models/trainidentity",
+    "all128progressmanifestcrosslinks"
+  ],
+  "training_completed_steps": 89,
+  "training_completed_questions": 712,
+  "finite_steps": 89,
+  "completed_prefixes_by_bucket": {
+    "90": 26,
+    "256": 21,
+    "512": 22,
+    "1024": 20
+  },
+  "failed_step": 90,
+  "failed_case": "train-20261001-009-t1024",
+  "failed_phase": "microbatch backward; exact microbatch not recorded",
+  "failure": "MPS OOM,19.07GiB allocated vs18.72GiB cap,288.84MiB allocation request",
+  "baseline_mapped_exact_eos": 205,
+  "baseline_questions": 256,
+  "baseline_mean_gold_first_token_nll": 0.9077478682204723,
+  "raw_hook_audit_saved": false,
+  "checkpoint_or_selected_candidate_exists": false,
+  "development_controls_exist": false,
+  "quality_certified": false,
+  "capture_reuse_only": true,
+  "retention_cause": "Unproven: no per-update memory trace. Cleanup/allocator accumulation is the next hypothesis, not an established cause."
+}

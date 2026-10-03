@@ -1,0 +1,13 @@
+{
+  "code_sha256": "b3b5f4233192944b8868e5b0c4c46d26fe347b06d08ff7b80206df47ebc7e1c3",
+  "promotion_allowed": false,
+  "pyright_errors": 0,
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "ruff_passed": true,
+  "schema": "paired-source-comparator-review/v1",
+  "scope": "ReusedDEV comparison only; actual measurement artifacts remain required. Allprospectivegates unchanged, separately boundhistoricalreference preserves30IDs; mandatorysensitivityTRAINfit>=28/32. Noquality/promotion certification.",
+  "test_sha256": "0bc31aa4095b359eb6efab563ab72b3c489e525f858f3df1a176c55983f0a289",
+  "tests_passed": 9,
+  "verdict": "APPROVE"
+}

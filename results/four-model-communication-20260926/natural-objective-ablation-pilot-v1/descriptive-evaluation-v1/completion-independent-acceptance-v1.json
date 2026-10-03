@@ -1,0 +1,168 @@
+{
+  "bindings": {
+    "cleanup": {
+      "bytes": 73,
+      "path": "retrieved-v1/gh200/run-v1/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "comparison": {
+      "bytes": 15624,
+      "path": "comparison-v1.json",
+      "sha256": "7a5b840a8a6d14ba7215d2fb7496da958623ae3f87b995a853e9794e66e407f0"
+    },
+    "completion_observations": {
+      "bytes": 1733,
+      "path": "completion-observations-v1.json",
+      "sha256": "00d468da263b9cf669b0f9e70e157efe7f6eee67ab369a201bcbb839320de5fb"
+    },
+    "launch_review": {
+      "bytes": 4627,
+      "path": "launch-readiness-v1.json",
+      "sha256": "e33dc48eb8a390a7ebf65102cf5611d5b5c811da83a632f7eb09cc3693a3de35"
+    },
+    "model_after": {
+      "bytes": 60675,
+      "path": "retrieved-v1/gh200/run-v1/model-after.json",
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    "model_before": {
+      "bytes": 60675,
+      "path": "retrieved-v1/gh200/run-v1/model-before.json",
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    "protocol": {
+      "bytes": 5568,
+      "path": "descriptive-protocol-v1.json",
+      "sha256": "94da619279e390183c88c1d2a8a52d65409f292f8be6ba3929b6758b0450c44a"
+    },
+    "result": {
+      "bytes": 3784,
+      "path": "retrieved-v1/gh200/run-v1/result.json",
+      "sha256": "5ab9ba4a77868a68ff58f8a549b036dd6cbc6fa7325c46f409dc41e0593b5108"
+    },
+    "retrieval": {
+      "bytes": 4112,
+      "path": "retrieval-gh200-v1.json",
+      "sha256": "4bab4e7c127a3a410169eb2e278e6c4d603e2536a381b68f93c2ce3273b2a57b"
+    },
+    "run_receipt": {
+      "bytes": 1204,
+      "path": "run-receipt-v1.json",
+      "sha256": "7671bcde4aa5557534a3b9054eeff93e544e498e3511621a28f8b9d492447dea"
+    },
+    "work_complete": {
+      "bytes": 510,
+      "path": "retrieved-v1/gh200/run-v1/WORK-COMPLETE.json",
+      "sha256": "5d3f34176d34e7e434b7ecae2871b54ae67cb0301c4f282a42fac349782027a8"
+    }
+  },
+  "checks": {
+    "all_frozen_untrained_controls_validated": true,
+    "all_physical_zero_controls_applied_before_adapter_with_zero_nonzero_values": true,
+    "all_shuffled_sources_different_and_bound_to_frozen_evidence": true,
+    "all_source_only_and_suffix_only_proofs_validated": true,
+    "candidate_order_and_case_order_exact": true,
+    "cases_per_candidate": 64,
+    "checkpoint_hashes_unchanged": true,
+    "exit_code": 0,
+    "failed_marker_absent": true,
+    "frozen_candidate_and_control_adapters_before_after_identical": true,
+    "frozen_comparator_replay_byte_exact": true,
+    "frozen_model_before_after_identical": true,
+    "mapped_strictly_better_than_all_three_controls_per_bucket_and_candidate": 32,
+    "measurement_rows": 192,
+    "native_full_reference_identical_across_candidates": true,
+    "owned_driver_and_monitor_absent": true,
+    "persistent_lock_same_device_inode_and_free": true,
+    "protected_service_present": true,
+    "retrieved_regular_metadata_files": 22,
+    "source_captures_verified": 576,
+    "strict_zero_cleanup": true,
+    "training_performed": false,
+    "winner_selected": false
+  },
+  "descriptive_only": true,
+  "interpretation": [
+    "The unchanged objective has lower descriptive mean NLL delta and KL than the starting checkpoint in both buckets.",
+    "The KL/cache ablation has slightly lower descriptive KL than the unchanged objective but worse descriptive NLL delta in both buckets.",
+    "All candidates beat all three source controls on all 32 cases in each bucket, which supports source sensitivity but does not qualify a route.",
+    "Because this DEV cohort is exposed and the original strict parity gate failed, these observations cannot select an objective, certify quality, or promote an endpoint."
+  ],
+  "metrics": {
+    "kl_cache_ablation": {
+      "approximately_256": {
+        "mean_mapped_native_kl": 0.5252212365157902,
+        "mean_mapped_nll_delta": 0.3732863813638687
+      },
+      "approximately_512": {
+        "mean_mapped_native_kl": 0.6524049937725067,
+        "mean_mapped_nll_delta": 0.5451961569488049
+      }
+    },
+    "kl_cache_ablation_minus_unchanged_objective": {
+      "approximately_256": {
+        "mean_mapped_native_kl_difference": -0.005786806344985962,
+        "mean_mapped_nll_delta_difference": 0.020419221371412277
+      },
+      "approximately_512": {
+        "mean_mapped_native_kl_difference": -0.0028336429968476295,
+        "mean_mapped_nll_delta_difference": 0.02650437131524086
+      }
+    },
+    "starting_checkpoint": {
+      "approximately_256": {
+        "mean_mapped_native_kl": 0.5439417324960232,
+        "mean_mapped_nll_delta": 0.37580278888344765
+      },
+      "approximately_512": {
+        "mean_mapped_native_kl": 0.6729064146056771,
+        "mean_mapped_nll_delta": 0.5498396009206772
+      }
+    },
+    "unchanged_objective": {
+      "approximately_256": {
+        "mean_mapped_native_kl": 0.5310080428607762,
+        "mean_mapped_nll_delta": 0.35286715999245644
+      },
+      "approximately_512": {
+        "mean_mapped_native_kl": 0.6552386367693543,
+        "mean_mapped_nll_delta": 0.518691785633564
+      }
+    }
+  },
+  "next_direction": {
+    "constraints": [
+      "Do not tune from these exposed descriptive outcomes.",
+      "Keep the original full-versus-cached exact-argmax, NLL, and KL gates unchanged and report any failure as disqualifying for qualification.",
+      "Retain the same source-zero, shuffled-source, frozen-untrained, source-only, suffix-only, frozen-model, lifecycle, and resource controls.",
+      "A future descriptive result still cannot rescue a failed qualification gate."
+    ],
+    "recommendation": "Use a new article-disjoint TRAIN-only objective-conflict study to fix one objective or coefficient from gradient and numerical evidence before any new DEV is opened, then freeze that endpoint and evaluate once on a fresh article-disjoint DEV cohort."
+  },
+  "original_strict_parity_gate_passed": false,
+  "parity_failure": {
+    "bucket": "approximately-256",
+    "candidates": [
+      "starting_checkpoint",
+      "unchanged_objective",
+      "kl_cache_ablation"
+    ],
+    "case_id": "wikitext-train-ca15696364a5ca41a975a63b",
+    "interpretation": "The same known full-versus-cached exact-argmax failure remains explicit for every candidate; it is not relabeled or waived."
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "94da619279e390183c88c1d2a8a52d65409f292f8be6ba3929b6758b0450c44a",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "natural-objective-ablation-descriptive-independent-acceptance/v1",
+  "scope": {
+    "execution_and_descriptive_measurements_validated": true,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "scientific_selection_performed": false
+  },
+  "verdict": "PASS_DESCRIPTIVE_EXECUTION_WITH_ORIGINAL_PARITY_FAILURE"
+}

@@ -1,0 +1,40 @@
+{
+  "heartbeat": "2026-09-29T15:54:01.524Z",
+  "scope": "Read-only process/GPU inspection; no launches or uploads.",
+  "local": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "446e08",
+      "wall_time_seconds": 0.000011625,
+      "exit_code": 0,
+      "original_token_count": 412,
+      "output": " 4826 50224  4826 46:34   0.0   7984 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -u results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/launch.py --protocol results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/protocol-v2.json --review results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/independent-cpu-review-v2.json\n 4829  4826  4829 46:34   0.0  12240 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -u /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/run.py --run --protocol /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/protocol-v2.json --output /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1 --lock-fd 3\n 4867  4829  4829 46:26  96.7 509952 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -u /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/run.py --child --protocol /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/protocol-v2.json --output /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation --lock-fd 3\n"
+    }
+  },
+  "gh200": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "642880",
+      "wall_time_seconds": 0.942786833,
+      "exit_code": 1,
+      "original_token_count": 87,
+      "output": "0, GPU-6921986c-762e-7cca-b03f-abc354e13109, 71494 MiB, 0 %\n25085, /home/ubuntu/inference/venv-lingbot/bin/python, 25260 MiB\n    PID    PPID     ELAPSED COMMAND\n  25085   24954 32-09:25:59 /home/ubuntu/inference/venv-lingbot/bin/python -u wan_va/wan_va_server.py --config-name libero --port 29056 --save_root /home/ubuntu/inference/outputs/lingbot\n"
+    }
+  },
+  "h100": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "43bb6b",
+      "wall_time_seconds": 0.71722925,
+      "exit_code": 1,
+      "original_token_count": 109,
+      "output": "0, GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %\n1, GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %\n68068, /home/ubuntu/ultravox-live-venv/bin/python, 40636 MiB\n68068, /home/ubuntu/ultravox-live-venv/bin/python, 18472 MiB\n    PID    PPID     ELAPSED COMMAND\n  68068       1 20-21:30:16 /home/ubuntu/ultravox-live-venv/bin/python /home/ubuntu/ultravox_campaign/serve_live_comparison.py --port 8000 --local-files-only\n"
+    }
+  },
+  "protected_pids": [
+    25085,
+    68068
+  ],
+  "pgrep_exit_note": "Remote exit1 is the final pgrep with no matching task process; GPU and protected-service reads succeeded.",
+  "separate_training_tensor_upload": "Pending explicit authorization; no retry or alternate transport."
+}

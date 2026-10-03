@@ -1,0 +1,48 @@
+{
+  "adapter_class": "PositionAwareAdapter",
+  "all_parameters_frozen": true,
+  "buffer_storage_aliased": false,
+  "buffer_values_equal": true,
+  "control": "frozen_untrained_mapper",
+  "copied_buffers": [
+    "selected",
+    "x_mean",
+    "x_scale",
+    "y_mean",
+    "y_scale"
+  ],
+  "dimensions": {
+    "rank": 256,
+    "residual_rank": 64,
+    "source_layers": 36,
+    "source_width": 2048,
+    "target_layers": 32,
+    "target_width": 6144
+  },
+  "dtype": "float32",
+  "endpoint_parameters_copied": false,
+  "normalization_buffers": [
+    "x_mean",
+    "x_scale",
+    "y_mean",
+    "y_scale"
+  ],
+  "normalization_sha256": "c5c95e0a9b997072891f730bb45d00e9f9f4d9fcfebb6d3c06ec6eeee101a12a",
+  "parameter_initialization": "adapter_class_default_initialization",
+  "parameter_names": [
+    "bias",
+    "decoder",
+    "encoder",
+    "film_scale_bias",
+    "film_scale_weight",
+    "film_shift_bias",
+    "film_shift_weight",
+    "residual_down",
+    "residual_up"
+  ],
+  "parameter_storage_aliased": false,
+  "position_feature_schema": "mesh-alignment-geometry/v1",
+  "position_feature_width": 8,
+  "seed": 2026093004,
+  "training": false
+}

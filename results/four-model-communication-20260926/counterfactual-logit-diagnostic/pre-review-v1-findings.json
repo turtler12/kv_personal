@@ -1,0 +1,41 @@
+{
+  "schema": "counterfactual-logit-preparation-review/v1",
+  "observed_unix": 1790607523.197244,
+  "decision": "reject pre-review v1 runtime contract; fixes in progress",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "gpu_runtime_implemented": false,
+  "preserved_protocol_sha256": "18f01d766d2335b0c718954d2f53fd22bb3c942d4087384d8b6465891eb6d5fe",
+  "preserved_selection_sha256": "9f82a12859cd38583b84f3c96d91680908d16cffd1b62569e1d75377b07e52b9",
+  "reviewer": "/root/alignment_opt_review",
+  "initial_tests_passed": 15,
+  "initial_pyright_errors": 0,
+  "findings": [
+    {
+      "area": "norms",
+      "issue": "Combined per-layer domain cannot represent Qwen36/Phi32; aggregate norm components not reconstructed from layers.",
+      "repair": "Separate source/mapped/zero domains with full ordered layer inventories and quadratic aggregation."
+    },
+    {
+      "area": "execution provenance",
+      "issue": "A row-level trace does not bind three independent teacher/generation cache calls; split-native cache presence unvalidated.",
+      "repair": "Per-call execution records, fresh cache-instance IDs, immutable artifact/prefix checks and observed forward traces."
+    },
+    {
+      "area": "geometry and source-zero",
+      "issue": "Claimed geometry hash can coexist with inconsistent mapped/zero fields; source tensor zeroing not represented.",
+      "repair": "Recomputed geometry digest and exact frozen manifest comparison, per-variant source-zero geometry preservation, explicit actual-tensor zero provenance in future runtime."
+    },
+    {
+      "area": "tokens and probabilities",
+      "issue": "Teacher tokens and generation correctness not bound to frozen tokenizer answers; positive log-probabilities and invalid token IDs accepted.",
+      "repair": "Tokenizer preparation manifest, token-domain and log-probability checks, exactness/EOS derived from recorded generated IDs."
+    },
+    {
+      "area": "protocol",
+      "issue": "Selection reconstruction, full classifier thresholds, control roles and auxiliary semantics not all frozen/validated.",
+      "repair": "New versioned protocol binds full tokenization, selection, inventory, aliases, classifier thresholds and control requirements."
+    }
+  ],
+  "next": "Repair and independently re-review new version without changing preserved v1 artifacts. Do not run diagnostic GPU while alignment PID12227 owns lane."
+}

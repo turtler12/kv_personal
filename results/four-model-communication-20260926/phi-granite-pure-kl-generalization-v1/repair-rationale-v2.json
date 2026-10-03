@@ -1,0 +1,35 @@
+{
+  "observed_failure": {
+    "cause": "evaluation adapter manifests are two-entry JSON lists, while the frozen verifier obj reader requires a JSON object",
+    "remote_exec_pid": 48632,
+    "reproduced_locally": true,
+    "returncode": 1,
+    "stderr_unavailable_because_capture_output_hid_remote_assertion": true
+  },
+  "original_verifier": {
+    "bytes": 15601,
+    "path": "results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/verify_remote_completion.py",
+    "sha256": "ac3f453af4a2c80172b415b14877b4c4e171a017fe5125a79ac6d8219daa0df5"
+  },
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "repair_scope": "additive verifier only; use a strict two-row finite list reader only for evaluation adapter before/after manifests",
+  "representative_existing_h100_evidence": {
+    "adapter_after": {
+      "bytes": 8665,
+      "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/endpoint/adapter-after.json",
+      "sha256": "8b846146d4f3020ffbf26e1059f704f0db9bb2ed7f22ce6464c1c7b85724c147"
+    },
+    "adapter_before": {
+      "bytes": 8665,
+      "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2/retrieved-v1/h100/run-v1/endpoint/adapter-before.json",
+      "sha256": "8b846146d4f3020ffbf26e1059f704f0db9bb2ed7f22ce6464c1c7b85724c147"
+    },
+    "all_rows_finite": true,
+    "before_equals_after": true,
+    "json_type": "list",
+    "rows": 2
+  },
+  "runtime_or_science_changed": false,
+  "schema": "phi-granite-pure-kl-generalization-verifier-repair-rationale/v2"
+}

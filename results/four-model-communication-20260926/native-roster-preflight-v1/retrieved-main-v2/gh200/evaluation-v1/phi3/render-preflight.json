@@ -1,0 +1,2306 @@
+{
+  "native-roster-one-use-internal-validation-comparison-16-926152060ac72cd5ba72deef": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "4e3af2412f5fa00c59659da1934a326952d0e4f0c78479e0a35bda4621f77c0f",
+      "prefix_tokens": 534,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "4c3d655438455c35c9f81eff0cc318673f30689b648cad7682e8abd97da4dde0",
+      "prefix_tokens": 534,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-comparison-16-bc235fa6a783c36065a4f913": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "1a50613b07d82d3aaa11e0063591e1fe6c006ccc07cc7432b114eef02bf35568",
+      "prefix_tokens": 532,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "050d927355ea5cb021bfb81cf68c27a15a46a6881c45826378ec638dde97bc52",
+      "prefix_tokens": 532,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-comparison-16-cd9554c1c0957c067230048d": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "ed9f67dd10b842395e8bc4ce42d5ba2f5298e241fa4455cd3d1269bb38cb5ac3",
+      "prefix_tokens": 533,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "f73355de0642fc5adf567d4ac7eac2c241ba175409ded9a7250a094ca6351733",
+      "prefix_tokens": 533,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-comparison-32-ea0d5b784e11173f037d1623": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "b2f97aa389d204f3296082ccdfa048f3d36b47f30cb10b3c345174f5d2419c7e",
+      "prefix_tokens": 1048,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "da25328c2b3a4952fbb834fbcc2638ab99258f1a4f400244dfa092449ceadd38",
+      "prefix_tokens": 1048,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-comparison-32-edf5fa8cbab6e1d362817b7e": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "d751b38a8960f0fd995da10db031271538ec589cf3ebabc9b27e394bc61cb1e5",
+      "prefix_tokens": 1044,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "234e506af32ea47a7e77e41fba814b1870d164e4a11c24969149f5f91860eb0e",
+      "prefix_tokens": 1044,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-comparison-8-7853a9cd795cdbde4ce5b404": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "5d154e28277cca78ca6109728306cf31baeefe27e3ab7f961a7dbce2168a4729",
+      "prefix_tokens": 276,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "25fc3ce04f509e8c841b69cd4f8cdfe6f3a6ab4161fd3e7fbe46f40affb92255",
+      "prefix_tokens": 276,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-comparison-8-7fd907a2d0573ff68954624f": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "83c218e1feab82c30fec898b853f98f1ac877c6bc5927c2d989d1bb876ed2fc4",
+      "prefix_tokens": 271,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "0ac0991ba3e762fc95de80bff09e1cda0f43730031202d308e3126d0c6e65f58",
+      "prefix_tokens": 271,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-comparison-8-fe9d82b29a596af85a9c50f5": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "6396e01cd062b0c7123b5227c58feb857c766eee2f150c9884e0a3f9cd5ca1e5",
+      "prefix_tokens": 271,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "f53492040e631c4b341e5b180f06c08952fd0b8b80430c75c4e609ed72e2851f",
+      "prefix_tokens": 271,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a952179d0e0f23194aaccfa5b2159346b6b87d5deb4f825df2ec74ae76ee28a",
+      "suffix_tokens": 30
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-lookup-16-75a7cde0539780cf6aacff6d": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "107fc516d4c77867cfc2a90ba59683e8560fa9b6f57098a3dd9cba9a7dd560f0",
+      "prefix_tokens": 344,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "1c81facc85de30c2c4ead84ba1ba291b84a2f7ae6763e70c55dfc5b685b87e5f",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "6ed282a57fb49722286771990d80fde9b5039bd6ccdeef3ca1d5c04f36e6d5c7",
+      "prefix_tokens": 344,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "1c81facc85de30c2c4ead84ba1ba291b84a2f7ae6763e70c55dfc5b685b87e5f",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-lookup-16-a3fec631b75ed5c06137a657": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "45db47365ec9df9e9851c8971f2db5101742af7f2f74afc5e956166ba2a7a144",
+      "prefix_tokens": 345,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "8b5a468adcc24e9f06eb2a6fd901242fc7fdfb585e16ff429ee695df9f68850b",
+      "suffix_tokens": 35
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "d4dd61b5feeec0bf0bde646fd80d4141af9f26e2cd49e12628e362347e9183b0",
+      "prefix_tokens": 345,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "8b5a468adcc24e9f06eb2a6fd901242fc7fdfb585e16ff429ee695df9f68850b",
+      "suffix_tokens": 35
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-lookup-16-e25bc1f768ebc47af5f1f324": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "be459ddbe3c72dce216d59ec178122ea06adcec44a8bce18335c19057271243d",
+      "prefix_tokens": 348,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "0fca8ac3b2b8d5390c4e55a38b492d6f8aa5bcaf47028368e0f7af0422f41ade",
+      "suffix_tokens": 35
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "074a59697d785a88fece0c11060c3631f4fb78d7f287758c1c8d17efb3dc35a5",
+      "prefix_tokens": 348,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "0fca8ac3b2b8d5390c4e55a38b492d6f8aa5bcaf47028368e0f7af0422f41ade",
+      "suffix_tokens": 35
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-lookup-32-857a4109de8125edee4e3fde": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "cf3dedc58871f5642d2251d85d1972ff55d6c6974dcbd94194fb12e33014de7a",
+      "prefix_tokens": 669,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "91752741cf8860869b45dd2a6d091dbe5033abc94523256e0c2d7e00e19bc686",
+      "suffix_tokens": 34
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "9a853837db1e8182aac58bfbfe09d70ec69fc8c87bf191fb59518dc22a5d9bc6",
+      "prefix_tokens": 669,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "91752741cf8860869b45dd2a6d091dbe5033abc94523256e0c2d7e00e19bc686",
+      "suffix_tokens": 34
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-lookup-32-e92f10db98830763e5344790": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "ad0d8ce0e61090fd28c68027e0467c744873b044c5b7df605bb78bd5c45ab97d",
+      "prefix_tokens": 671,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "afbab2d84bf64c1b409685658b9a233f94ec0249b3ee22ef8d43c01025ab7773",
+      "suffix_tokens": 35
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "7d358530bf58863fe121890a6feb50550dc8958f89bc8cea5b9b44efd88e70f2",
+      "prefix_tokens": 671,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "afbab2d84bf64c1b409685658b9a233f94ec0249b3ee22ef8d43c01025ab7773",
+      "suffix_tokens": 35
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-lookup-8-01ee22992139d069d776ce89": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "64dd71f8e4bc9496245bc2dd3368d71b4dc2a2eebd127acd0b01b8cddc86f0db",
+      "prefix_tokens": 180,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "c84ec9b695dfc0918a56159da8fe9cbc701215f7a89d2ac9d03dff19bcddfe27",
+      "suffix_tokens": 34
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "b1ed4d9377ec0ef209c1e393935581e49bc316baadb445227a9346dec3230495",
+      "prefix_tokens": 180,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "c84ec9b695dfc0918a56159da8fe9cbc701215f7a89d2ac9d03dff19bcddfe27",
+      "suffix_tokens": 34
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-lookup-8-6b75759efea6b3ccaf1b525e": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "6d8242627746241ae413d07024538045d34335487620a05fdd5819a8be53dc45",
+      "prefix_tokens": 179,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "879411b61dced009b52cd57db32a9686cb3ca8b91154ef9d2afef5d420eb4546",
+      "suffix_tokens": 33
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "071e48f54752be899c069240d32a91e0b6a13c7d11830e3653e628e15c2296f9",
+      "prefix_tokens": 179,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "879411b61dced009b52cd57db32a9686cb3ca8b91154ef9d2afef5d420eb4546",
+      "suffix_tokens": 33
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-lookup-8-ad5633abe90012adbbe96b85": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "8ebccfce63df857d1b59985d612861434fe5a815b5ab8ee5954b352fd5e75e3d",
+      "prefix_tokens": 184,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "d00bdf22dd31dbca18d75bdf4d71db230211369ca573caf10e3ab1d9163c5b14",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "898a586302d03be1e060649b2bcc061c882e6bd4bb1204f1479619fd72aa2a84",
+      "prefix_tokens": 184,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "d00bdf22dd31dbca18d75bdf4d71db230211369ca573caf10e3ab1d9163c5b14",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-prose-16-1cf2235b019e9f9e6144b953": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "03e2fdead7af6aa1063ce7ed0ddf226a69aa8bb4f768b3664205f55718cf1309",
+      "prefix_tokens": 341,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "c0c8901cdc27b701f1b018b7eb6a9599db23b4d669f83d26701429873562b8af",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "e5ded3357f50583f354e895cfe2a7c6084da5dd9c110e4b4cd92e36d621217cf",
+      "prefix_tokens": 341,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "c0c8901cdc27b701f1b018b7eb6a9599db23b4d669f83d26701429873562b8af",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-prose-16-593ea7af51c7c77dda4f4486": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "047d7eee6b760e2855fa87bea23f35cfd150fb691b6eccc409a7f2c45b52b9a1",
+      "prefix_tokens": 347,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "cb93d327db916c2c0d33cbb97316e6a246accf98c72256c821e1c3e52e40e47e",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "8b96b66dae42f126a6eae8bf4d4a0e7f990d81f4464e15b1784ff8440e4c692e",
+      "prefix_tokens": 347,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "cb93d327db916c2c0d33cbb97316e6a246accf98c72256c821e1c3e52e40e47e",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-prose-16-e545efdfa06a151083081087": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "df32a20d709ff1096cdf2017933cbd3f3bc7a834f06d6a42b84356e273828676",
+      "prefix_tokens": 347,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "9c91aa5340ae3d22b5600b6990e4ddbd0935813bce4069aa567e7105d447d23c",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "fe81a68036ef7d5700313705d238b101a73853c747f207b2dff6b56d8c5ab3b6",
+      "prefix_tokens": 347,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "9c91aa5340ae3d22b5600b6990e4ddbd0935813bce4069aa567e7105d447d23c",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-prose-32-022df3861305071baba1d23b": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "8cab17758c02fdc1e784d46ade552fc8e3e7a7667933ab2c8813445a97bbf52f",
+      "prefix_tokens": 670,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "22e3ea7dd3a86f5dab6024ffbc054b7d47c97f818b5a22a77e868f07d79325f8",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "2a3cd63a3e49365a9d9a92fac16281cd721a48a133da50e0ffc7b23dcc6903f5",
+      "prefix_tokens": 670,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "22e3ea7dd3a86f5dab6024ffbc054b7d47c97f818b5a22a77e868f07d79325f8",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-prose-32-b54abad3a5bf4686d1aa75d9": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "722e1a0a9c69cec2a25042c97ce72871e102bd19417b83b1a8484e4265e53dd4",
+      "prefix_tokens": 673,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "8ca0462d409ccf598ddd287c2aec9e7bd93e47ff9b439e878b54cc2d51f730f6",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "1b2c212a35bde5c627145581c1178e6292c09ff8426092ab68c5c345017b5f73",
+      "prefix_tokens": 673,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "8ca0462d409ccf598ddd287c2aec9e7bd93e47ff9b439e878b54cc2d51f730f6",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-prose-8-99023db52a27ed6764c77e7a": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "7844e656c06b899a4ef20b59997cd504be18548c192588ffcbb4c11c2c4dd6d5",
+      "prefix_tokens": 182,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "df386c9980645b47e397138afdeec9c27dff22567ce7a1b84ae795a58b7aaf1f",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "8f877be90e00a31a6efe2d8d82b2781db3c673c5ca7500f8144b34ccb9c851fc",
+      "prefix_tokens": 182,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "df386c9980645b47e397138afdeec9c27dff22567ce7a1b84ae795a58b7aaf1f",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-prose-8-d246adab3ee79806537fec8c": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "cee80335c82ad2723d2eff9465e6b3bda632f3c038a820a3fbeba1e0a0f666ca",
+      "prefix_tokens": 180,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a7d2a1ed54e6d75ef5e2df3443a897f6c3081525c50abbd59888892230693c5",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "1b42a51dc8703614129d6a5eaf8b5f353b95b3cc5bdb259537e1dbbefe559ea9",
+      "prefix_tokens": 180,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4a7d2a1ed54e6d75ef5e2df3443a897f6c3081525c50abbd59888892230693c5",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-prose-8-ef4a378eaab8fce045b1f66f": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "3d49c2d5702f3c7899bea6c9b77bd905b5d77e3d4e72bef72866b4083a956829",
+      "prefix_tokens": 183,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "04578e4943ee346acaa7c1cef36e6c3acbdca17c351cffb9187b2b08d2f87bbe",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "0fc0a5f454417158a6cc9ba9f16706fc400d2af4917dbf148e45980d6f2b9d0f",
+      "prefix_tokens": 183,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "04578e4943ee346acaa7c1cef36e6c3acbdca17c351cffb9187b2b08d2f87bbe",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-relation-16-a7c124fa94b41247a73375a7": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "2330f59421af206fc2d4cfcf03ffe1795d6e0c127f09ea0baaed0e94dd930953",
+      "prefix_tokens": 686,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "0596af056f34da90628de886520f37c347540eb98f3154abb13fedaabccea8e6",
+      "suffix_tokens": 38
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "ce3a81673abd5a92f8d54beb691705f6e64c92088b0f217fb323f726c0c1fa6d",
+      "prefix_tokens": 686,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "0596af056f34da90628de886520f37c347540eb98f3154abb13fedaabccea8e6",
+      "suffix_tokens": 38
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-relation-16-bf1487f67f3951deeb4a5564": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "9fe9298fb14dfa84794c8202a7f4fef8bd416d4d0a3f8d2386c62a4dd8e23452",
+      "prefix_tokens": 689,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "f8f2cb3d7d162ad8c11c9b02a5551916fcedc0231377c2d987055d1118ee0830",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "7a78ed3635476a0d7917349c93e4d1a1ba092a7fc45a468e28998923a0173dbd",
+      "prefix_tokens": 689,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "f8f2cb3d7d162ad8c11c9b02a5551916fcedc0231377c2d987055d1118ee0830",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-relation-16-f6337a87940645211d5bb25a": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "07d954aa76ea75740deac54f5f71aec72bb7bd834933ed0b62329926c6fab330",
+      "prefix_tokens": 683,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "ed4b0efb3ce29acf025976cad8edbacd38032235bf9b6086f66b2950bbe99ff0",
+      "suffix_tokens": 38
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "a53274009a2845ee7f3192813cc216ff71b100ee370ee9a0686a691c9f1cf88c",
+      "prefix_tokens": 683,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "ed4b0efb3ce29acf025976cad8edbacd38032235bf9b6086f66b2950bbe99ff0",
+      "suffix_tokens": 38
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-relation-32-27e0fd825d41f57d688bd060": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "6625d8beddd2867db36b84e153e8690820fe06e3b863ee8d458079b3c357d7fd",
+      "prefix_tokens": 1358,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "085b2186fc08fe2c976480c3d60a2adc98b1a4260325f5fa24782425c0bf187f",
+      "suffix_tokens": 38
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "7cbc7b68e526ade137cdaac9e1d623fbd89f44f4d7d81478585ac8d4ce79cb78",
+      "prefix_tokens": 1358,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "085b2186fc08fe2c976480c3d60a2adc98b1a4260325f5fa24782425c0bf187f",
+      "suffix_tokens": 38
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-relation-32-afcd05feb031547e229bc994": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "0d41d5eec498ebaf544d5a822c77380b22cdf44b74d35eb220d45d9c9c943237",
+      "prefix_tokens": 1366,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "f5f934d81294179afb58831afba047d161ea6b1aada3699f9e8e76bfd98ef44d",
+      "suffix_tokens": 38
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "68f70d1b8d38a635702484269513fb52bbfc5269e5b59b2a5d1bfc7386de962b",
+      "prefix_tokens": 1366,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "f5f934d81294179afb58831afba047d161ea6b1aada3699f9e8e76bfd98ef44d",
+      "suffix_tokens": 38
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-relation-8-95b2a0137537f029ed614e73": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "71fb453199f8613e0a6f81c259afb41f8962ba18d24c196f9134ded65990225c",
+      "prefix_tokens": 352,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "e9285b43ad0dc12cc3f28bf643a97098b668cbd8f205c84657d66f9405fa7fda",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "3079d8038b8e64b3b79be18c7018de20ed9a6b91b62362a178c686e6910bcab7",
+      "prefix_tokens": 352,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "e9285b43ad0dc12cc3f28bf643a97098b668cbd8f205c84657d66f9405fa7fda",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-relation-8-a9600963f03c4edc0413fab5": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "e8ae557333820b00ba51bcef9c93acc7da74bda3aed9d2f40e22d122996053bd",
+      "prefix_tokens": 357,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "27dbf2509f2e1368d90195d230359abfbb9534921c72c163db45effb95e9b0f0",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "7b975fe364c46fba09a8be82826dff2082f45b937c058c20b32dda8e92596b6a",
+      "prefix_tokens": 357,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "27dbf2509f2e1368d90195d230359abfbb9534921c72c163db45effb95e9b0f0",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-one-use-internal-validation-relation-8-ede4aa8dcc32d9d78883684d": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "12d8554355f6317c72e69163cfd0489394eb502fa35a0c0d1b3b60b4993cc5fc",
+      "prefix_tokens": 360,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "d5c2f814b132b928aadfc8303052785f2e58249efc2045cde8298bc37f847eb0",
+      "suffix_tokens": 35
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "4efe13f67e12f8c14a853394a520710782353ffbb984aeceb8f9a6fc6f8c6e40",
+      "prefix_tokens": 360,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "d5c2f814b132b928aadfc8303052785f2e58249efc2045cde8298bc37f847eb0",
+      "suffix_tokens": 35
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-comparison-16-0929260f9bb29e7dd88972f4": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "f7e95a1bf3dfc673f4a151c8ef5cc1b03d90156e126af58cc32483b438f99c61",
+      "prefix_tokens": 522,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "8b2662ed953c4139650e519d43713814969a6d1996d9c3cbc11b27572fde6ef3",
+      "prefix_tokens": 522,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-comparison-16-aa7e59dea2aff2cb26f0e29c": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "1c3620f3ff8cb161f4f43a9c303f1c1201966790f12a8caf91c5089f2d6b17ae",
+      "prefix_tokens": 515,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "a3b27b6e0222bcf2c8560d719a56dfe442954152aaf8500c57386ad12876127d",
+      "prefix_tokens": 515,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-comparison-16-d801376a1c42f75976311632": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "132d2aaef513c0d6b6ec3567fdeae6a73234434ce19e4e6236daa8e2bf9a9608",
+      "prefix_tokens": 516,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "51c1b8c16f44fbb65e67c1378155ffa1e9ed9e90c7c9ec33e56f0543247439e8",
+      "prefix_tokens": 516,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-comparison-32-182e2beeac95782a68ae2eb1": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "2c6175243cbb761b86a8b9980743b597912821626c5b42578f7e435a2e06220a",
+      "prefix_tokens": 999,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "86bb4a707c2711158c365ffcaf812f9e0f43f83772728923e4243f39f1591fe0",
+      "prefix_tokens": 999,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-comparison-32-2f574884f5c151fa1b5f01e9": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "06add5cbb59980fd5996adc0c99b43d9088b7d7731b70ff05d82c813bb45f5fb",
+      "prefix_tokens": 993,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "44482093c355f0dbaacd3a23897cce817d4b8a1b7ac71d88fb0f301a94f0abd7",
+      "prefix_tokens": 993,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-comparison-8-8c07c8e003088507717f90c5": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "31eb0ffe6e02efe13f197a7917f830fbbddc6746dcda3542483966b0671fa118",
+      "prefix_tokens": 276,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "aa83d40ba55c0b6015c8a0be5556b22209cc9963b536bf0b06d2901a3a2f1193",
+      "prefix_tokens": 276,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-comparison-8-a5b56b3d8515971b46bfcd13": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "3ffd1d0e5bd87d515f350e079e9e99dfb6bd9b7c6cc863ecd811394193214ca4",
+      "prefix_tokens": 272,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "a71baa4aae100b7211a59f0956542f52f2ea041e724ce75c08d99758e1fd8486",
+      "prefix_tokens": 272,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-comparison-8-fa879aaa05a6ac7fe9790e96": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "4ccfa20e97a32715abc9f2d4a8868534bce6e948f94e5a443a211810e4ef3174",
+      "prefix_tokens": 271,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "71e8d9661883fb1be5dd2c041f738642ef627da55a07803b52141ddc5af4b7d0",
+      "prefix_tokens": 271,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "168f746939433fc7d8b8271caa196cc52ef878959576ea0c87decb304faad4e8",
+      "suffix_tokens": 28
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-lookup-16-81a9c3ba291f13b24b91330f": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "017ded458274bbac27666b91a85c507e574a3d0f81c762275751c8de2d98fc9a",
+      "prefix_tokens": 343,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "5cfc2e1ea12cbcff3b08f3676b87ff3ba7bca1d16a5ca6433bf1986729de94f2",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "ba0a32af0ce70bc1cbb771fb43ca5af5fb6cdeffcf640f905a948a11e8872fdd",
+      "prefix_tokens": 343,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "5cfc2e1ea12cbcff3b08f3676b87ff3ba7bca1d16a5ca6433bf1986729de94f2",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-lookup-16-983b5be82b60fe56aae38480": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "4e9f290a9f79e56002499b023fe1c9042dc39a1d14cd941467e99631ded3a7f5",
+      "prefix_tokens": 343,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "b1bf7cdc903153f2a43131aa0766106f870fc468466dbf7b9c68e48b9f82c639",
+      "suffix_tokens": 35
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "cc29f75874bdbc86fcc795b037a2ce3065c89905270319bb9868952978e9bc06",
+      "prefix_tokens": 343,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "b1bf7cdc903153f2a43131aa0766106f870fc468466dbf7b9c68e48b9f82c639",
+      "suffix_tokens": 35
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-lookup-16-fd67dc8306731a8170623701": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "4064e6036f393e251fcc65374462e526418e10fc5f90363b50471cb40b89c1eb",
+      "prefix_tokens": 345,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "83c77eeebb9c3315e7bc08f845efa25d5ffb31b921c00c7140aa9cf2cf3229a9",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "83ef887b16f8659bc3d84335ab5dfec7c7a95bb05c9c74d85ffa45cfe21cc091",
+      "prefix_tokens": 345,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "83c77eeebb9c3315e7bc08f845efa25d5ffb31b921c00c7140aa9cf2cf3229a9",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-lookup-32-6dc4b310e47e617264b18501": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "1bc9c98355ea52f4d7b91c545a50ff28c4dab601368b53256bad37b1b82522f5",
+      "prefix_tokens": 662,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "412bdcdadfc64e6f5d653154911e289d08f322aae72fba17d9bf410ebae35885",
+      "suffix_tokens": 34
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "06021e7c6cda79b04347d5925a4c4d4d37decda4c43ff4bc6f0af4a8a83a206e",
+      "prefix_tokens": 662,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "412bdcdadfc64e6f5d653154911e289d08f322aae72fba17d9bf410ebae35885",
+      "suffix_tokens": 34
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-lookup-32-beb5eab767d8a7a6c292eac9": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "530a38c1103b2c8745a3ad4ca7110c023860c7cf6b5a350083d982023aea1dba",
+      "prefix_tokens": 668,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "95c856fc4a858622397c7073451490f7908b55e8eef54245c394e38cba993c77",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "a13f8ea7b0b547d89d3f977b8eae5540fcff0b7e387cfbf2038981c9c8be12c7",
+      "prefix_tokens": 668,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "95c856fc4a858622397c7073451490f7908b55e8eef54245c394e38cba993c77",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-lookup-8-8250e2e1c99bb4163e692c28": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "e6e05da3e7feebc9810fe8dbc0085f081d0ed73cb536af9da8f070d1397652ac",
+      "prefix_tokens": 184,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "077c75211dcbb6c85710dea72aab0642c08a591bef75489bc2db91a0ad378209",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "e68894790d30f9192209034e95a9620c3a3ce296ea1c0467bbfeb30cab401b44",
+      "prefix_tokens": 184,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "077c75211dcbb6c85710dea72aab0642c08a591bef75489bc2db91a0ad378209",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-lookup-8-e85482c3dbd99f63a069e80a": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "b3f204f731f8525e4e0f14c6ac6465f838ff617967aa72b95ae55c64c1838c15",
+      "prefix_tokens": 183,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "bb0d7fc193b84dcef0d9c20ce4c6d00d32bb85813a28979c7c731b1d9f763cf2",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "4b9a6c11aa147b74f48e3be9d25bc6e6f3a5a92b87edbda51cad9be731240597",
+      "prefix_tokens": 183,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "bb0d7fc193b84dcef0d9c20ce4c6d00d32bb85813a28979c7c731b1d9f763cf2",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-lookup-8-fd89857c106c5037c2b82a5c": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "831b81d869634954d1e1122bfa89de872f0be1f8e1803d823061901193c81c06",
+      "prefix_tokens": 182,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "102900c3c7aee5e0b836c5d1c3f211ee76209e7ba9ccf1744c1456a58e17d92c",
+      "suffix_tokens": 35
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "ddc5d39cef18a75df354a4a77cfebc4a98dfe3fd7865606a04fe473cf781c811",
+      "prefix_tokens": 182,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "102900c3c7aee5e0b836c5d1c3f211ee76209e7ba9ccf1744c1456a58e17d92c",
+      "suffix_tokens": 35
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-prose-16-6a1b2a3077fb40a1b38c222c": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "18b093141198784bbb5e394f8c0942061a857bb26219bd27a89dea9d2b3d0c5d",
+      "prefix_tokens": 364,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "87a39c85fead13dba4194724f7053cfca0347607dfd78ba4810baf8eb374d8ee",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "150d880fde5cb7a7b48f93d1c0cdca948c4546e689e92953d8c4649f70739e55",
+      "prefix_tokens": 364,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "87a39c85fead13dba4194724f7053cfca0347607dfd78ba4810baf8eb374d8ee",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-prose-16-716df39698a7a64b85ec97e4": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "b4603e11422bd331e0c2d5b0becabd7b437373c624793357ab5d00bef01a15c3",
+      "prefix_tokens": 360,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "352499cc386193aeef29315e236bbe6230fac7a612403f99a3f41c525194a4c5",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "f3c931287b20e6ed2f5ab892baa0bf80a4bef1fe115975e6ecde13e293973ae2",
+      "prefix_tokens": 360,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "352499cc386193aeef29315e236bbe6230fac7a612403f99a3f41c525194a4c5",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-prose-16-8ff9cb98efdd2b3a3f271949": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "cbddef8492afa867eae76eb22abf7af445c46d7ae4edac89d6977fd20070ec11",
+      "prefix_tokens": 363,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "528e24dd53f31bdfbbf89c22542abb2637f940b26f611f8fbf7b1f9438c25fde",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "9df1f021cfd89a4669adabafa828bf9f0591e687f104672b32fff0d6a4687ac5",
+      "prefix_tokens": 363,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "528e24dd53f31bdfbbf89c22542abb2637f940b26f611f8fbf7b1f9438c25fde",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-prose-32-67cc0766c501f56b5502f841": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "717b7e4d1d6a051e5af68d0717e7d072a24ebf45033db96e2c2051ce448f5ec6",
+      "prefix_tokens": 705,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4125dff9143513f3d417c3213bf798f79e0b5cd94dab3970a70957fdaa3d7a4c",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "d8a5debd53bc34cf3c05a9292480b7a079fb2220fefe4e5d19e217d164f02f68",
+      "prefix_tokens": 705,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4125dff9143513f3d417c3213bf798f79e0b5cd94dab3970a70957fdaa3d7a4c",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-prose-32-83186dcd5fa6b42be75a67fe": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "4c48b92a63ca102aa105769c6b355d0aaae05f70dd7a82ac6306ec3c971da8f2",
+      "prefix_tokens": 700,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4680dd26cc7f015bd9e1b00cedeabb3f51308af9686b6a6905c698c13e15f8ff",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "dc3c175aba48fe7c2aa5d26e589d0826e1621d530ec702c23de8a791d1ad52eb",
+      "prefix_tokens": 700,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "4680dd26cc7f015bd9e1b00cedeabb3f51308af9686b6a6905c698c13e15f8ff",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-prose-8-045b874f67247e844f1d9745": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "390f4c54d71e9f031c69196b9f0367b133b8eabef4247410292b5e54ceff7902",
+      "prefix_tokens": 190,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "3ec14f0ef36e36f3abd00feff4d2b70f419468fddf44cb6f15eb6c28919e9dcc",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "7e9f831371b561855f97312990b4182071c83307725b72474ff307fafed0484a",
+      "prefix_tokens": 190,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "3ec14f0ef36e36f3abd00feff4d2b70f419468fddf44cb6f15eb6c28919e9dcc",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-prose-8-c1c6e63858945e32db3609d5": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "23e2933ac4e56c6b2b8088ed728b183c4963d896e472ae5eccd75e148caf379e",
+      "prefix_tokens": 194,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "32c7c440e8e7b47314369bdce8d4dcec4a43bb605a1126735b6fb9cdb56bef5d",
+      "suffix_tokens": 37
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "d483f0e11afe26458c4d699b1b78e59625a66cbc4c56d423e7ada06457f1a5ec",
+      "prefix_tokens": 194,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "32c7c440e8e7b47314369bdce8d4dcec4a43bb605a1126735b6fb9cdb56bef5d",
+      "suffix_tokens": 37
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-prose-8-d7210fcfd792cad65ef344f0": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "7adb98ce29471a87b81c0f6f162dd1018da2d27d487fabc40cff21b5ac2da41a",
+      "prefix_tokens": 191,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "f08d07ad86aa74294e81380609c60d40d125cccbe5ae14d82b6b09ab7b6c175c",
+      "suffix_tokens": 36
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "a113071d4241da28f9a460f67f8f4109d0fab2d8e067955b73f5502dc80de54b",
+      "prefix_tokens": 191,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "f08d07ad86aa74294e81380609c60d40d125cccbe5ae14d82b6b09ab7b6c175c",
+      "suffix_tokens": 36
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-relation-16-4f3948c56c9f489ac52f8212": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "2ee54c59a2c5a740736de4c0e0027f790fd5346062cabb48b6fef7fdf660fa22",
+      "prefix_tokens": 726,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "820f6417681ffd0a8da56eabf2120e632ab831a0740d5d0e6a8b3dc91ffb593e",
+      "suffix_tokens": 38
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "50172bfab76730dbc89c1c7c49db90b1c17ceb0f72f8979a166c543ffb7beb60",
+      "prefix_tokens": 726,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "820f6417681ffd0a8da56eabf2120e632ab831a0740d5d0e6a8b3dc91ffb593e",
+      "suffix_tokens": 38
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-relation-16-9a5f10504d4ab6542e4678cb": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "c61ed41138a834479d9f82e566ea42b52513be72fe7ccd1b577872d0e0b2e2ec",
+      "gold_tokens_including_eos": 4,
+      "prefix_ids_sha256": "044ad3faf1f1a12f1ea7e16a094ebaddfc8c34f9885b962345c2d170838a14d4",
+      "prefix_tokens": 718,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "f7e43a6ae6ec79e53c488695db3d9e360a24f0d5a65bd59197c5d43aee63ebb2",
+      "suffix_tokens": 39
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "589ac228dfebed54a524474810506c383b61da8a48164b0e854b72ae380e5d96",
+      "prefix_tokens": 718,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "f7e43a6ae6ec79e53c488695db3d9e360a24f0d5a65bd59197c5d43aee63ebb2",
+      "suffix_tokens": 39
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-relation-16-e68f73abf98a0aec2319dba8": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "ab1fe64cc526d4267872262f5ffb7ee06ebf138aca2512144ebd45c7f04ed00e",
+      "prefix_tokens": 736,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "3ccdd1c452a79439b035a61e35c2e4d405c296d4c26743776679f1cb7abe02db",
+      "suffix_tokens": 38
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "5f638900e365a8a4fb88c4442add731b89efe539983e108bd782800ff1d4f3a9",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "ace910d9971e6346fecbfd6ae539fab4928b67cc1082b58139eff76d5acc9dfc",
+      "prefix_tokens": 736,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "3ccdd1c452a79439b035a61e35c2e4d405c296d4c26743776679f1cb7abe02db",
+      "suffix_tokens": 38
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-relation-32-2fba1bb1ce0c653d077f3ad4": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "5e02089b0d135e18a0d8e906c2ec06d34d125fe30ef609b94c0455a072179fa8",
+      "prefix_tokens": 1454,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "55920ec076263c246d9b9be9daf297f736f7039b42422ef7162f5f1c09531fc1",
+      "suffix_tokens": 38
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "b8a910feb264721e32c94c893096424cb7b4cc88f68e2a53c4a825790c5b0a15",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "f8a066fe50629c1d08a0085a813baeae467af37106959141248f22c87e56b220",
+      "prefix_tokens": 1454,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "55920ec076263c246d9b9be9daf297f736f7039b42422ef7162f5f1c09531fc1",
+      "suffix_tokens": 38
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-relation-32-6739eebd1463a701eb4977a4": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "d78a7fed9b588e1c991f4bc32336d31f53a9518e07a4b1264fc171f3f6fe7486",
+      "prefix_tokens": 1426,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "2b89e9d18e739ceeccd9530a26284771fed81394c7533aba0be272d31011ffc2",
+      "suffix_tokens": 38
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "09adf034ffd0cee5a72b35f0eeb9edbde1099b8f5d54c0688edd3c2e7bc733ef",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "0532d2166af501da39f56f91f34a2b6d1fb9fef5555d108b601d8cb04c6facd0",
+      "prefix_tokens": 1426,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "2b89e9d18e739ceeccd9530a26284771fed81394c7533aba0be272d31011ffc2",
+      "suffix_tokens": 38
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-relation-8-2f95fe4f8cf64cdc92ec7ada": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "2f1bcf748a15a16799c465507c8158caa88c5b3a12c4d809651e1aaf5a7c88f1",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "3a76441d8a59b594543cb0ec2ba1baacc548f9aff8ec982fb3a0deebfc68b904",
+      "prefix_tokens": 376,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "cf73717cf82de720cf57f0253788e20e7344519f59a477ad73f86525d7d45a4f",
+      "suffix_tokens": 39
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "46345ae8f6244e27381854488fccb0c0995d95b0808a8034bf22ea6fd9011ec7",
+      "prefix_tokens": 376,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "cf73717cf82de720cf57f0253788e20e7344519f59a477ad73f86525d7d45a4f",
+      "suffix_tokens": 39
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-relation-8-68c9a851913838d7f1690270": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "4ef757ea908171d8bc481c7fa1580fb598ea46d8675976716d25da752328fb08",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "fc79ff1de29b627b071f11e8e8e942a18fa75163b9259474e552ef32d55e8060",
+      "prefix_tokens": 367,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "c7e941e606caa8daee238c60a8f53232ffc5e6e406f6d74ddcdad03841d2162b",
+      "suffix_tokens": 38
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "21635c6aa900c888464d8d8b616fa9f5271e440ba3c1d7bda5699181b4f01620",
+      "prefix_tokens": 367,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "c7e941e606caa8daee238c60a8f53232ffc5e6e406f6d74ddcdad03841d2162b",
+      "suffix_tokens": 38
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  },
+  "native-roster-optimization-relation-8-b138289a8ada8eed0abb02f3": {
+    "counterfactual": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "8f151f74345c2aa25c5e612b3a0b59e0d395f20f55dce65b1784ebd13389d004",
+      "gold_tokens_including_eos": 2,
+      "prefix_ids_sha256": "7656783fca92a44cba3b46d768e1e31ff0c46aafe936eac4da9f009d92cc2914",
+      "prefix_tokens": 376,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "692f04f4f9f7d0ab7d16ba7e07b0117ced2c81144bfc72ca3ee56abeff73738e",
+      "suffix_tokens": 39
+    },
+    "original": {
+      "accepted_eos_ids": [
+        32000,
+        32001,
+        32007
+      ],
+      "gold_ids_sha256": "3a57246f66c3dded61a22053b68b7aaf3cb6839784a2f65fac19623375766bfb",
+      "gold_tokens_including_eos": 3,
+      "prefix_ids_sha256": "9aaa2d0636bf1be584af3b9b158878dea4271ce504e1abd553c1f44a06fd3e2a",
+      "prefix_tokens": 376,
+      "primary_eos_id": 32007,
+      "suffix_ids_sha256": "692f04f4f9f7d0ab7d16ba7e07b0117ced2c81144bfc72ca3ee56abeff73738e",
+      "suffix_tokens": 39
+    },
+    "paired_geometry": {
+      "cache_control_compatible": true,
+      "empty_ids_equal": true,
+      "prefix_length_equal": true,
+      "suffix_ids_equal": true
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "allocated_after_cublas_workspace_clear_and_empty_cache": 0,
+  "allocated_before_cublas_workspace_clear": 33554432,
+  "context_floor_process_bytes": 708837376,
+  "dtype": "fp32",
+  "free_bytes": 74252812288,
+  "reserved_after_cleanup": 0,
+  "schema": "cuda-native-parity-cleanup/v3"
+}

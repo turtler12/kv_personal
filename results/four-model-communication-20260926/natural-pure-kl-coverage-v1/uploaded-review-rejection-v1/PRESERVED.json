@@ -1,0 +1,165 @@
+{
+  "reason": "Comparator/runtime/physical verifier did not uniformly reject qualification, route, winner and promotion flag drift in all publication records. Existing payload flags correct; harden fail-closed validation before GPU execution.",
+  "unix": 1790896290.044775,
+  "gpu_started": false,
+  "remote_original_preserved": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-coverage-v1",
+  "protocol_sha256": "fca0534cb874ec735521437f4dd4a09136c010f9bd0604e0be775b1dbd128e5f",
+  "science_data_and_quality_thresholds_unchanged": true,
+  "files": [
+    {
+      "file": "dispatch_fit.py",
+      "bytes": 8280,
+      "sha256": "b2438f4ba05d5cfebcebd8d7c52dc514e9b4f8f6c07e080683586d6700257f39"
+    },
+    {
+      "file": "preflight_remote.py",
+      "bytes": 3022,
+      "sha256": "ca99f4eb45c09253ed9b4afae18f2b7de39e08930de22ac2828cf6e91f00d02d"
+    },
+    {
+      "file": "test_compare_generalization.py",
+      "bytes": 16405,
+      "sha256": "8b62f9576c9592cd0e28576dc6232dfc890282c71ada5f670d3454f44fca4940"
+    },
+    {
+      "file": "prepare_data.py",
+      "bytes": 18975,
+      "sha256": "85f6b8542893afbb7c4235b535752da470efd973c2b601e050a3c6524cba11c4"
+    },
+    {
+      "file": "train_core.py",
+      "bytes": 20465,
+      "sha256": "7c450a5b851ea3f810fefbc823b1dd6c97bcb172f978d32f76fc73b2b45166b4"
+    },
+    {
+      "file": "collect_results.py",
+      "bytes": 2993,
+      "sha256": "358beabd44442974d48724519ac51a7207e8c7d4e757c51e6f901a30f8e2c244"
+    },
+    {
+      "file": "duration-prefix-reference-v1.json",
+      "bytes": 581144,
+      "sha256": "6105339c7433269857165331424cbfa3c438d3a8ae0cba2245c09d8dba05657e"
+    },
+    {
+      "file": "test_driver.py",
+      "bytes": 11891,
+      "sha256": "efccaf09e096aa25530b145ea8226e097986aa22209aa0883915d1fdc3dd0fa3"
+    },
+    {
+      "file": "upload-receipt-v1.json",
+      "bytes": 527,
+      "sha256": "f0d347cf2e7a1c9394e5e76c3589b98a67b650175320efb4459b04533c5d7a69"
+    },
+    {
+      "file": "plan-data-readiness-v1.json",
+      "bytes": 6816,
+      "sha256": "0eea6a592a4798d468a27941d1c07404c1e2b38149752455dcfdec9b195ee9dc"
+    },
+    {
+      "file": "reuse-inventory-v1.json",
+      "bytes": 392043,
+      "sha256": "04bddcedeba3dd14e19ff2961e144758e3b556fa8023e26c61d343b30e4dd956"
+    },
+    {
+      "file": "objective_switch.py",
+      "bytes": 1271,
+      "sha256": "6fe7c2fbe36da0a3213b1441568715d1e1e894a6caf910891fa0384b7c989da1"
+    },
+    {
+      "file": "upload-manifest-v1.json",
+      "bytes": 6674,
+      "sha256": "73695ae47e0c8734adb13b259fcf50a4b291de3a5ca858fd6c8b45e4c79ec126"
+    },
+    {
+      "file": "protocol-gh200-v1.json",
+      "bytes": 10988,
+      "sha256": "fca0534cb874ec735521437f4dd4a09136c010f9bd0604e0be775b1dbd128e5f"
+    },
+    {
+      "file": "verify_remote_completion.py",
+      "bytes": 16778,
+      "sha256": "88266f2ce34f535a9beba7c1c42634b89746487245ed95e03e31a44aff273cd0"
+    },
+    {
+      "file": "compare_generalization.py",
+      "bytes": 44386,
+      "sha256": "0c89b9bb8bcab79c1499a05136254b983bde3a219bcd0275e1b187cf72046b0f"
+    },
+    {
+      "file": "test_verify_remote_completion.py",
+      "bytes": 4577,
+      "sha256": "ae3723fc95efc914eaf07177e9b39fd3c0b6586d119802bfed595c34bc9c0e8f"
+    },
+    {
+      "file": "test_train_core.py",
+      "bytes": 2740,
+      "sha256": "5a3e964bbccc914de8d5d76499f7725ab912f3a13d1c85f5f55945aa48afcdfd"
+    },
+    {
+      "file": "pilot_driver.py",
+      "bytes": 61824,
+      "sha256": "c75a3c6ddab09c9de0817d718371ffe05e2a5085684b9b788c17c64a4463decc"
+    },
+    {
+      "file": "observed-cpu-preflight-entrypoint-v1.py",
+      "bytes": 7577,
+      "sha256": "1c8a75a61d7295b8d8c15c4b2de5a33de2f48174452ef6795ca52ff03933cce2"
+    },
+    {
+      "file": "build_bundle.py",
+      "bytes": 9559,
+      "sha256": "7c8b35f4e6c534318af06db4f53282754e5668f453411a8b22cec101b7168ce6"
+    },
+    {
+      "file": "code-config-data-v1.tar.gz",
+      "bytes": 24026611,
+      "sha256": "0f1838606b9bfd4eb88759a464081ebc9c3b54f8e1402843351869a72eb00a02"
+    },
+    {
+      "file": "test_verifier_repair_v2.py",
+      "bytes": 3422,
+      "sha256": "0138796e7b153cc89dee75b50a5dd54d16d1eee9a6a511101fee81bbf3abbfe5"
+    },
+    {
+      "file": "PLAN.md",
+      "bytes": 5680,
+      "sha256": "b7716525ee95d918d297a9887e65211b5e9bb2e4971876518f9efc4a40ebd611"
+    },
+    {
+      "file": "entrypoint-upload-v1.py",
+      "bytes": 6317,
+      "sha256": "e66260a6944c02da678f55ce104b09af16b3f595466b23dcfa0e32a7a65703a6"
+    },
+    {
+      "file": "test_dispatch_fit.py",
+      "bytes": 1316,
+      "sha256": "46889c47627c144ba1f9466b67224530e77c8038457b3beb12ba5e0a76fed604"
+    },
+    {
+      "file": "observed-cpu-preflight-v1.json",
+      "bytes": 1794,
+      "sha256": "7ae77fd3c1740d7c4798031fbd22dc52b078d9ef85fd2cb0a6158918d2862052"
+    },
+    {
+      "file": "cases-v1.json",
+      "bytes": 75255924,
+      "sha256": "164b48098a2328c7501e7bb36d81e417f9a54e5cea64bd06e797a24398669b0a"
+    },
+    {
+      "file": "inspect_remote.py",
+      "bytes": 2128,
+      "sha256": "d7e287713aa44c3f80a55a1b3eb5cda9fac95001b2e81b727f6eb0972c9f5c4b"
+    },
+    {
+      "file": "test_prepare_data.py",
+      "bytes": 3562,
+      "sha256": "4be9e9d9ba8d01f44af3ef8b284850ab75e35ba3b560fbbe02d3b27cca97dccb"
+    },
+    {
+      "file": "data-construction-readiness-v1.json",
+      "bytes": 3130,
+      "sha256": "52163afb2194d61196d1352f43e8d8b6cfbf56328700705a681f7240118620a4"
+    }
+  ]
+}

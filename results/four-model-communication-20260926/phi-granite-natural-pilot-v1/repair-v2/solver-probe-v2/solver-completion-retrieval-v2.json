@@ -1,0 +1,58 @@
+{
+  "files": [
+    {
+      "bytes": 620,
+      "path": "run-v2.launch.json",
+      "sha256": "d8a856fcb178f3e6f9faa152398fd5daf13cdb228191dba259ba9e403f6c24c8"
+    },
+    {
+      "bytes": 774,
+      "path": "run-v2.exit.json",
+      "sha256": "7c9914d3fdeccb7e9dd3d8fb98a997963dd88dba8a80d817dd653d3549b0d1f6"
+    },
+    {
+      "bytes": 503,
+      "path": "run-v2.log",
+      "sha256": "05476aa2932bbe18a202f2ec71360ebbb7e161b27039fc7b3f4b4403da136776"
+    },
+    {
+      "bytes": 4142,
+      "path": "run-v2/captured-evidence.json",
+      "sha256": "3c81b210b7672e404a4ffd93b7da8552e9f65c3866924aa790b0d3fdff8fe43c"
+    },
+    {
+      "bytes": 2783,
+      "path": "run-v2/precomparison-evidence.json",
+      "sha256": "c76c3558f606872c26343a7cf5531d04b566467564cd2eb40a0b8f1c84efc572"
+    },
+    {
+      "bytes": 6202,
+      "path": "run-v2/reproduction-evidence.json",
+      "sha256": "1919f247c71072e4037c77b12682bcd361c9045d3b38874366a94b6ca22becf8"
+    },
+    {
+      "bytes": 41239,
+      "path": "run-v2/solver-probe-report.json",
+      "sha256": "13c361658e36be8a8b9c71cf4b59f7f98f4c444e81079330bfbba459206863f5"
+    }
+  ],
+  "gpu_processes": "68068, 40636 MiB\n68068, 18472 MiB\n",
+  "owned_processes": {
+    "monitor_pid": {
+      "absent": true,
+      "pid": 311939
+    },
+    "pid": {
+      "absent": true,
+      "pid": 311940
+    }
+  },
+  "persistent_lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 30718008,
+    "unlinked": false
+  },
+  "protected_service_present": true,
+  "unix": 1790824959.2688773
+}

@@ -1,0 +1,17 @@
+{
+  "time": 1790647155.2939599,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/plan-v1/protocol.json",
+    "--review",
+    "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/plan-v1/launch-review.json",
+    "--output",
+    "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1"
+  ],
+  "review_sha256": "af8b7f9438f801e48e1e179a9ad4955efd87109797eef2e00f9364166eebceb5",
+  "plan_file_sha256": "e8e722ed6aa89c480ce3558d7757e003b87ff5803cc632621cf8c33bd37c3ecf",
+  "quality_certified": false
+}

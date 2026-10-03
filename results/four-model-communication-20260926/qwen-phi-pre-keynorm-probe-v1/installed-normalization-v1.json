@@ -1,0 +1,9 @@
+{
+  "class_source": "@use_kernel_forward_from_hub(\"RMSNorm\")\nclass Qwen3RMSNorm(nn.Module):\n    def __init__(self, hidden_size, eps: float = 1e-6) -> None:\n        \"\"\"\n        Qwen3RMSNorm is equivalent to T5LayerNorm\n        \"\"\"\n        super().__init__()\n        self.weight = nn.Parameter(torch.ones(hidden_size))\n        self.variance_epsilon = eps\n\n    def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:\n        input_dtype = hidden_states.dtype\n        hidden_states = hidden_states.to(torch.float32)\n        variance = hidden_states.pow(2).mean(-1, keepdim=True)\n        hidden_states = hidden_states * torch.rsqrt(variance + self.variance_epsilon)\n        return self.weight * hidden_states.to(input_dtype)\n\n    def extra_repr(self):\n        return f\"{tuple(self.weight.shape)}, eps={self.variance_epsilon}\"\n",
+  "class_sha256": "a6be7f34ad2c3c57d911aec05e654a3791345ac50bfbedbaf7bd9b39f2ad485b",
+  "forward_module": "transformers.models.qwen3.modeling_qwen3",
+  "forward_qualname": "Qwen3RMSNorm.forward",
+  "torch": "2.7.0",
+  "transformers": "4.57.3",
+  "cuda_initialized": false
+}

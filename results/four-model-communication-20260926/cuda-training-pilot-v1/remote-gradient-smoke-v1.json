@@ -1,0 +1,52 @@
+{
+  "conditions": {
+    "detach_rejections": [
+      {
+        "component": "K",
+        "layer": 0
+      },
+      {
+        "component": "V",
+        "layer": 0
+      },
+      {
+        "component": "K",
+        "layer": 1
+      },
+      {
+        "component": "V",
+        "layer": 1
+      },
+      {
+        "component": "K",
+        "layer": 2
+      },
+      {
+        "component": "V",
+        "layer": 2
+      }
+    ],
+    "detached_inference_allowed": true,
+    "fully_connected_layers": 3,
+    "fully_connected_tensors": 6,
+    "old_any_connected_blind_spot_rejected": true,
+    "synthetic_adapter_backward": true
+  },
+  "cuda_initialized": false,
+  "cuda_visible_devices": "",
+  "execution_only": true,
+  "limits": [
+    "requires_grad proves tensor-level autograd connectivity flags, not nonzero gradients in the real pilot",
+    "a detached leaf with requires_grad reset can pass without reaching a particular adapter parameter",
+    "the synthetic backward covers only this CPU fixture and does not execute model weights or CUDA"
+  ],
+  "quality_certified": false,
+  "runtime": {
+    "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/pilot_runtime_v2.py",
+    "schema": "cuda-training-pilot-runtime/v2",
+    "sha256": "e50481ddd0702995a0bf83d17c7152ba2c8d89ddd443e1f097a2112c7ac3761d"
+  },
+  "schema": "cuda-training-pilot-gradient-smoke/v1",
+  "torch_version": "2.7.0",
+  "training_performed": false
+}

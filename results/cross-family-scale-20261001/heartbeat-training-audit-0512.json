@@ -1,0 +1,17 @@
+{
+  "time": 1790905641.307116,
+  "current_stage": "training",
+  "updates": 512,
+  "finite_losses_and_gradients": true,
+  "questions_per_update": 8,
+  "unique_train_prefixes": 256,
+  "updates_per_prefix_min": 2,
+  "updates_per_prefix_max": 2,
+  "selection": {
+    "step": 256,
+    "accuracy": 0.9765625,
+    "mean_gold_first_token_nll": 0.22726574768907382,
+    "rule": "development exact+EOS, lower first-token NLL, earliest tie"
+  },
+  "final_results_pending": true
+}

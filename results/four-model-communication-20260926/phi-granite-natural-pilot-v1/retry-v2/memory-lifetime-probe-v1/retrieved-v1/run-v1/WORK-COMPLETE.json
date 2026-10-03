@@ -1,0 +1,8 @@
+{
+  "promotion_allowed": false,
+  "protocol_sha256": "0dc6fff4942ac7f6db94a2c860a27b65f06ae83e03264f00712bcf0a7fdeae2d",
+  "quality_certified": false,
+  "result_sha256": "88ca519ff950b3b5ce87628e276bbfa35ed89de7fecf6b4416542e5139c602d9",
+  "strict_zero": true,
+  "updates": 16
+}

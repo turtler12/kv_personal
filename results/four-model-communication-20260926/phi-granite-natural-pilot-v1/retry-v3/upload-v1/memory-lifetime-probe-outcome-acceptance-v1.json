@@ -1,0 +1,104 @@
+{
+  "bindings": {
+    "cleanup": {
+      "bytes": 73,
+      "path": "retrieved-v1/run-v1/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "completion_retrieval": {
+      "bytes": 1952,
+      "path": "completion-retrieval-v1.json",
+      "sha256": "e49dcd712ce5fed39d36aa10b73510510c9fdee17e0e92ccf0fa7d8e27596865"
+    },
+    "exit": {
+      "bytes": 790,
+      "path": "retrieved-v1/run-v1.exit.json",
+      "sha256": "d908136684d8e470379882fcebca79b41c1cb3c6a3133a3555f6259a9a638385"
+    },
+    "launch": {
+      "bytes": 636,
+      "path": "retrieved-v1/run-v1.launch.json",
+      "sha256": "c837f70267b2b188690dbf263d7d629fa82011b8158fd9a18da664befd81e359"
+    },
+    "observations": {
+      "bytes": 106156,
+      "path": "retrieved-v1/run-v1/observations.jsonl",
+      "sha256": "dd90245a6889d7cdfc87b0f0c564ce4ee5111220e703d0f62d22f5208d1241a5"
+    },
+    "probe": {
+      "bytes": 28737,
+      "path": "memory_probe.py",
+      "sha256": "f4aa0bc46a3544869e676eed080fbe33be3e3e1985f9fe02a76f3e63bc80f1c8"
+    },
+    "protocol": {
+      "bytes": 3957,
+      "path": "memory-protocol-v1.json",
+      "sha256": "0dc6fff4942ac7f6db94a2c860a27b65f06ae83e03264f00712bcf0a7fdeae2d"
+    },
+    "replay": {
+      "bytes": 4966,
+      "path": "retrieved-v1/run-v1/replay.json",
+      "sha256": "091b1e8e87fa6dd3376bc6244b095519cd2c086ead3932b3952f509d2434abdb"
+    },
+    "result": {
+      "bytes": 1692,
+      "path": "retrieved-v1/run-v1/result.json",
+      "sha256": "88ca519ff950b3b5ce87628e276bbfa35ed89de7fecf6b4416542e5139c602d9"
+    },
+    "run": {
+      "bytes": 595,
+      "path": "retrieved-v1/run-v1/RUN.json",
+      "sha256": "6aabdf4041b4bb50dbd464e59bd6a12aeaf0cbf6d86804868d30d89874a407ac"
+    },
+    "work_complete": {
+      "bytes": 279,
+      "path": "retrieved-v1/run-v1/WORK-COMPLETE.json",
+      "sha256": "92193f505b3ac337fb7352c8e9972a9ff4a40b03112a818d4dec43e4fc677206"
+    }
+  },
+  "checks": {
+    "all_local_retrieved_inputs_match_protocol_bindings": true,
+    "dev_accessed": false,
+    "first_15_actual_journal_rows_exact_order": true,
+    "first_15_all_five_field_max_absolute_delta": 0.0,
+    "granite_model_manifest_unchanged": true,
+    "lifecycle_barrier_exact": [
+      "gc.collect",
+      "cuda.synchronize",
+      "cuda.empty_cache",
+      "cuda.synchronize"
+    ],
+    "maximum_process_bytes": 41181134848,
+    "maximum_process_gib": 38.353515625,
+    "owned_driver_and_monitor_pids_absent": true,
+    "persistent_lock_free_and_original_inode_preserved": true,
+    "post_barrier_allocated_bytes_all_steps": 34591179776,
+    "post_barrier_process_bytes_all_steps": 36731617280,
+    "post_barrier_reserved_bytes_all_steps": 36018585600,
+    "process_abort_margin_exceeded": false,
+    "process_hard_ceiling_exceeded": false,
+    "protected_service_present": true,
+    "replay_tolerance": 1e-05,
+    "returncode_zero": true,
+    "source_captures_rehashed_at_completion": true,
+    "starting_checkpoint_binding_preserved": true,
+    "step_16_completed_and_ungated": true,
+    "strict_zero_cleanup": true,
+    "timed_out": false,
+    "updates_completed": 16
+  },
+  "limitations": [
+    "The evidence validates the exact post-update lifetime barrier through the first 16 TRAIN updates; it does not predict peak memory for every remaining case.",
+    "Acceptance authorizes the minimal production retry mechanism only and makes no quality or promotion claim."
+  ],
+  "reviewed_unix": 1790831165.794278,
+  "schema": "phi-granite-memory-lifetime-probe-independent-outcome/v1",
+  "scope": {
+    "allocator_fragmentation_proven": false,
+    "objective_optimizer_precision_schedule_and_caps_must_remain_unchanged": true,
+    "production_retry_may_insert_exact_lifetime_barrier": true,
+    "promotion_allowed": false,
+    "quality_certified": false
+  },
+  "verdict": "ACCEPT_LIFETIME_BARRIER_FOR_PRODUCTION_RETRY"
+}

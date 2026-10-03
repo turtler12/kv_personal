@@ -1,0 +1,144 @@
+{
+  "approved_phases": [
+    "parity",
+    "evaluation_after_passed_parity_barrier"
+  ],
+  "bindings": {
+    "data": {
+      "bytes": 483727,
+      "sha256": "1dfc438449ff4f558d00dd035a44e847e6c130be73a4063b6134fbee1cb76aff"
+    },
+    "main_comparison": {
+      "bytes": 24688,
+      "sha256": "99247665d365a3e2f164232e82f16c45f96677ebcccd3ce5f2b62f1dabfa2595"
+    },
+    "parity_comparison": {
+      "bytes": 27174,
+      "sha256": "8fb6f111fc1f2e61214729f4b2f54228a6aff672e7a090c1c3d084a876ece104"
+    },
+    "plan": {
+      "bytes": 5562,
+      "sha256": "c6380e0fc4c62c422fa2cac94eb31c40d0c5a657c5ad0fceeb74a0e6bafc57fc"
+    },
+    "preceding_launch_review_v1": {
+      "bytes": 6852,
+      "sha256": "4662af9a111ce907ecbf7fbffffc8946ba964df446bcb2602cdce84fb276b7aa"
+    },
+    "preceding_request_changes_review": {
+      "bytes": 5761,
+      "sha256": "ecdcbda965010c7cd8c95e530e4296658a69cde98a1e5fedc44df2255f6e01e3"
+    },
+    "protocol_gh200_v4": {
+      "bytes": 4137,
+      "sha256": "2ce582436420527b78c5364fd578a2f6f764ec8cbc96c2d7d68d19cb5340d90d"
+    },
+    "protocol_h100_v4": {
+      "bytes": 4138,
+      "sha256": "1c57ff97c678d15e53554fd9c46e99bf3b6b78ed056def5f8d30d3d9f49bf6c9"
+    },
+    "roster_driver_v2": {
+      "bytes": 17088,
+      "sha256": "bfc170c98ccaec99f4d82ea94c9a3a351e116af5eb7145ee4a68431665683337"
+    },
+    "roster_launch": {
+      "bytes": 4700,
+      "sha256": "be68bc4623103a27c671c5e2a2331388183e992fcb7183e147ba7b3ba2c2913d"
+    },
+    "roster_manifest": {
+      "bytes": 11981,
+      "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+    },
+    "roster_runtime_v2": {
+      "bytes": 30766,
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    }
+  },
+  "checks": {
+    "exact_revision_directory_required": true,
+    "external_symlink_target_rejected": true,
+    "failed_checks": [],
+    "main_comparator_unchanged": true,
+    "manifest_inventory_size_sha256_and_total_bytes_revalidated": true,
+    "new_attempt_output_roots_exclusive": true,
+    "parity_comparator_unchanged": true,
+    "prior_zero_row_failures_preserved": true,
+    "same_repository_blob_directory_required": true,
+    "standard_huggingface_snapshot_blob_symlink_accepted": true,
+    "v3_to_v4_scientific_fields_unchanged": true
+  },
+  "execution_conditions": {
+    "any_failure_is_preserved_and_no_automatic_duplicate_run": true,
+    "evaluation_requires_exact_passed_parity_receipt_sha_and_all_ten_checks": true,
+    "exact_v4_protocol_validate_only_must_pass_on_each_target": true,
+    "fresh_host_ram_gpu_memory_disk_process_and_lock_admission_must_pass": true,
+    "full_artifact_inventory_for_every_assigned_model_must_pass_on_each_actual_host_before_gpu": true,
+    "parity_runs_on_both_hosts_before_evaluation": true
+  },
+  "findings": [],
+  "promotion_allowed": false,
+  "protocol_order": [
+    "gh200",
+    "h100"
+  ],
+  "protocol_sha256s": [
+    "2ce582436420527b78c5364fd578a2f6f764ec8cbc96c2d7d68d19cb5340d90d",
+    "1c57ff97c678d15e53554fd9c46e99bf3b6b78ed056def5f8d30d3d9f49bf6c9"
+  ],
+  "quality_certified": false,
+  "repair_review": {
+    "data_threshold_model_seed_and_gate_changes": false,
+    "minimal_repair": "For an exact snapshots/<revision> layout only, allow a resolved file target under the same repository blobs directory. Continue to require the declared relative inventory, size, SHA256, total bytes, model type, and manifest hash.",
+    "output_isolation": "Retry outputs are exclusive under attempt-v2/{gh200,h100}; the failed original attempts remain immutable.",
+    "root_cause": "The original verifier required each snapshot symlink target to remain under the snapshot directory, rejecting the standard Hugging Face snapshots/<revision> symlink into the sibling repository blobs directory.",
+    "scientific_delta": false,
+    "security_boundary": "Resolved targets outside both the snapshot root and its same-repository blobs directory are rejected. Absolute and parent-traversal manifest paths remain rejected."
+  },
+  "retry_failure_evidence": {
+    "failure_stage": "artifact verification before model construction and before any measurement row",
+    "gh200": {
+      "exit_json_sha256": "0bc3027ac99b89ea1b21b0e935440503af1c28e150a13909fd6e098491d7a667",
+      "failed_json_sha256": "35be0ce764c83a71e70d3e2b5cc091c5d5631d034c7b41ca9aa03df032b5f418",
+      "measurements_bytes": 0
+    },
+    "h100": {
+      "exit_json_sha256": "5a43ff4f00e50df2275eef0d6843ec684047ff2754d0ca5f3a010e46cc0c4856",
+      "failed_json_sha256": "abf506e3840ede5b0e8cd5d5c6817b0ec3353facfb04ec48fdedd7c9718a4302",
+      "measurements_bytes": 0
+    },
+    "scientific_outcomes_observed": false,
+    "shared_traceback_log_sha256": "2d3ab45f3bc4b71a45d61ae6d13ede61875c044948fc6f3b07c3cb38976ad76d"
+  },
+  "reviewed_at_utc": "2026-09-30T22:56:50.360239+00:00",
+  "schema": "native-roster-independent-launch-review/v2",
+  "scope": {
+    "excluded_claims": [
+      "quality certification",
+      "promotion",
+      "training authorization",
+      "cache communication",
+      "route qualification",
+      "speed"
+    ],
+    "execution_readiness": "CPU/code readiness for the isolated retry, conditional on full target-host artifact verification, target validate-only, and fresh capacity admission.",
+    "scientific_scope": "Unchanged native-only development screening."
+  },
+  "training_authorized": false,
+  "training_performed": false,
+  "validation": {
+    "pyright": {
+      "errors": 0,
+      "status": "PASS",
+      "warnings": 0
+    },
+    "pytest": {
+      "command_scope": "runtime, driver, parity comparator, and main comparator modules",
+      "failed": 0,
+      "passed": 43,
+      "seconds": 1.55
+    },
+    "ruff": {
+      "status": "PASS"
+    }
+  },
+  "verdict": "APPROVE_NATIVE_ROSTER_PREFLIGHT"
+}

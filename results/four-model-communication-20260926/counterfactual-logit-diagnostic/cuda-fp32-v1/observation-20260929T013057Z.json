@@ -1,0 +1,100 @@
+{
+  "schema": "counterfactual-completion-operational-observation/v1",
+  "gh200": {
+    "schema": "counterfactual-cuda-operational-observation/v1",
+    "observed_unix": 1790645478.3648908,
+    "host": "192.222.58.253",
+    "records": {
+      "cuda-v4-exit.json": {
+        "schema": "counterfactual-cuda-exit/v1",
+        "pid": 243818,
+        "monitor_pid": 243817,
+        "started_unix": 1790640789.4271727,
+        "finished_unix": 1790644903.3918192,
+        "returncode": 0,
+        "monitor_error": null,
+        "driver_running_at_monitor_exit": false,
+        "review_sha256": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d",
+        "plan_file_sha256": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda",
+        "quality_certified": false
+      },
+      "cuda-v4/DONE.json": {
+        "schema": "counterfactual-logit-run-complete/v1",
+        "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367",
+        "quality_certified": false,
+        "promotion_allowed": false,
+        "stages": {
+          "source": {
+            "schema": "counterfactual-logit-stage-exit/v1",
+            "stage": "source",
+            "pid": 243831,
+            "started_unix": 1790640798.9412565,
+            "finished_unix": 1790640901.9131255,
+            "exit_code": 0,
+            "log_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/stage-source.log",
+            "output_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/source",
+            "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367"
+          },
+          "recipient": {
+            "schema": "counterfactual-logit-stage-exit/v1",
+            "stage": "recipient",
+            "pid": 244200,
+            "started_unix": 1790640901.9229124,
+            "finished_unix": 1790644903.3792238,
+            "exit_code": 0,
+            "log_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/stage-recipient.log",
+            "output_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/recipient",
+            "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367"
+          }
+        },
+        "finished_unix": 1790644903.3825333
+      },
+      "cuda-v4/recipient/DONE.json": {
+        "schema": "counterfactual-logit-cuda-stage-complete/v1",
+        "stage": "recipient",
+        "pid": 244200,
+        "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367",
+        "quality_certified": false,
+        "promotion_allowed": false,
+        "finished_unix": 1790644902.9211934
+      }
+    },
+    "processes": {
+      "25085": "25085   24954 2746962 Ssl  /home/ubuntu/inference/venv-lingbot/bin/python -u wan_va/wan_va_server.py --config-name libero --port 29056 --save_root /home/ubuntu/inference/outputs/lingbot",
+      "243817": null,
+      "243818": null,
+      "243831": null,
+      "244200": null
+    },
+    "quality_scored": false,
+    "quality_certified": false,
+    "complete_rows": 384,
+    "raw_prefix_bytes": 12847638,
+    "raw_prefix_sha256": "b9a1dd3c603f84dbbbd5fdd9d6817149ce6dc73ae95de4f30f849471cb34b095",
+    "trailing_partial_bytes": 0,
+    "last_modified_unix": 1790644901.9657962,
+    "prior_336_row_prefix_unchanged": true,
+    "completed_case_evidence": 32,
+    "gpu": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 71494 MiB, 0 %",
+    "gpu_processes": "25085, 25260 MiB",
+    "hashes": {
+      "plan-v4/plan.json": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda",
+      "plan-v4/launch-review.json": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d",
+      "launch_remote_v4.py": "ee359f730558b647217aa555b58d31121bffe5827cf13d049a61b4924c072ed3"
+    },
+    "additive_bindings_unchanged": true,
+    "recipient_log_tail": "\nLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\nLoading checkpoint shards:  50%|\u2588\u2588\u2588\u2588\u2588     | 1/2 [00:01<00:01,  1.44s/it]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:02<00:00,  1.05s/it]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:02<00:00,  1.11s/it]\n"
+  },
+  "h100": {
+    "observed_unix": 1790645478.6106782,
+    "host": "192.222.52.111",
+    "gpu": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %\n",
+    "gpu_processes": "68068, 40636 MiB\n68068, 18472 MiB\n",
+    "protected_service": "68068       1 1753620 Ssl  /home/ubuntu/ultravox-live-venv/bin/python /home/ubuntu/ultravox_campaign/serve_live_comparison.py --port 8000 --local-files-only"
+  },
+  "local": {
+    "observed_unix": 1790645478.083745,
+    "local_research_processes": []
+  },
+  "quality_certified": false
+}

@@ -1,0 +1,17 @@
+{
+  "heartbeat": "2026-09-29T14:57:31.282Z",
+  "inspection": {
+    "chunk_id": "b0fa2b",
+    "wall_time_seconds": 0.000012125,
+    "exit_code": 0,
+    "original_token_count": 442,
+    "output": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1-supervisor-exit.json {\n  \"schema\": \"cross-family-diversity-training-launch/v1\",\n  \"supervisor_pid\": 24201,\n  \"started_unix\": 1790680025.595113,\n  \"command\": [\n    \"/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python\",\n    \"-u\",\n    \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/run.py\",\n    \"--run\",\n    \"--protocol\",\n    \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/protocol-v1.json\",\n    \"--output\",\n    \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1\",\n    \"--lock-fd\",\n    \"3\"\n  ],\n  \"protocol_sha256\": \"7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba\",\n  \"review_sha256\": \"a9afcb099f6e4a697dec540412b974ec82d5324572925296e8320aa40fc1b10a\",\n  \"admission\": {\n    \"free_bytes\": 38598438912,\n    \"required_bytes\": 35071184901,\n    \"memory_free_percent\": 85\n  },\n  \"quality_certified\": false,\n  \"driver_pid\": 24204,\n  \"driver_process_group\": 24204,\n  \"supervisor_timeout_seconds\": 43500,\n  \"finished_unix\": 1790692629.4636889,\n  \"exit_code\": 1,\n  \"driver_exit_code\": 1,\n  \"launch_record_error\": null,\n  \"driver_wait_error\": null,\n  \"process_release\": {\n    \"owned_driver_returned\": true,\n    \"conflicts_after\": [],\n    \"released\": false\n  }\n}\n\nresults/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/exit.json {\n  \"exit_code\": 1,\n  \"status\": \"failed\"\n}\n\nresults/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/exit.json {\n  \"exit_code\": 1,\n  \"status\": \"failed\"\n}\n\nFREE 36930486272\nLOCK_AVAILABLE 16777232 175999365\nARTIFACT_FILES 46\n"
+  },
+  "all_three_owned_pids_absent": true,
+  "exec_session_id": 81472,
+  "exec_exit_code": 1,
+  "permanent_lock_same_inode_available_without_unlink": true,
+  "allocator_zero_not_claimed": true,
+  "original_failed_evidence_preserved": true,
+  "quality_certified": false
+}

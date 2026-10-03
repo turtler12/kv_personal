@@ -1,0 +1,54 @@
+{
+  "arm_timeout_seconds": 2460,
+  "evaluations": [
+    {
+      "arm": "parent",
+      "protocol": {
+        "bytes": 4193,
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v1/parent.json",
+        "sha256": "027bdaac07fe0e58dd77c399201651ec8b4ccbdb3ba78030116f70df86f13014"
+      },
+      "review": {
+        "bytes": 1878,
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v1/evaluation-review-parent-v1.json",
+        "sha256": "d3ae93c4f070ae4a3737c54fd1093a54813587d91ad1320aee2b5b828dc3f2cf"
+      }
+    },
+    {
+      "arm": "control",
+      "protocol": {
+        "bytes": 5851,
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v1/control.json",
+        "sha256": "2bdf6c77407f8739d69641b6c45d210e47c763f1927c7c24f543e189c7c8cffa"
+      },
+      "review": {
+        "bytes": 1879,
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v1/evaluation-review-control-v1.json",
+        "sha256": "ab11360773bd7d925d1664267e93ffcf4ded4b61a29e7fc47a3804090211cf2e"
+      }
+    },
+    {
+      "arm": "sensitivity",
+      "protocol": {
+        "bytes": 5887,
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v1/sensitivity.json",
+        "sha256": "6659793f2f0df0bdac967161cd3e26459898ba8e1949b15bfe19d68f4ab72acc"
+      },
+      "review": {
+        "bytes": 1883,
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v1/evaluation-review-sensitivity-v1.json",
+        "sha256": "89fa361a7e72e234252af93125fefddea7feb862eab0a19e6f3268a295f11419"
+      }
+    }
+  ],
+  "launch": {
+    "bytes": 3977,
+    "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v1/launch_evaluate.py",
+    "sha256": "8d257cb9178a02b4c398ae611583118273021bc4df7068311b05dd796bb53de7"
+  },
+  "output": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/queue-v1",
+  "promotion_allowed": false,
+  "python": "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+  "quality_certified": false,
+  "schema": "paired-source-evaluation-queue/v1"
+}

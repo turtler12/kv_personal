@@ -1,0 +1,43 @@
+{
+  "schema": "diversity-training-root-cpu-validation/v1",
+  "protocol_sha256": "7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba",
+  "tests": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "29fe5d",
+      "wall_time_seconds": 3.33107775,
+      "exit_code": 0,
+      "original_token_count": 25,
+      "output": "..............................                                           [100%]\n30 passed in 3.22s\n"
+    }
+  },
+  "ruff": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "4e6831",
+      "wall_time_seconds": 0.000010416,
+      "exit_code": 0,
+      "original_token_count": 5,
+      "output": "All checks passed!\n"
+    }
+  },
+  "pyright": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "7e3cf3",
+      "wall_time_seconds": 6.22213425,
+      "exit_code": 0,
+      "original_token_count": 10,
+      "output": "0 errors, 0 warnings, 0 informations\n"
+    }
+  },
+  "exact_offline_cli": {
+    "chunk_id": "fad3b5",
+    "wall_time_seconds": 7.934209542,
+    "exit_code": 0,
+    "original_token_count": 22,
+    "output": "{\"gpu_used\": false, \"unique_development_rows\": 14336, \"updates\": 512, \"valid\": true}\n"
+  },
+  "gpu_used": false,
+  "quality_certified": false
+}

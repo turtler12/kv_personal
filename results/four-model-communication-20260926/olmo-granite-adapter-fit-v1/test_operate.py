@@ -1,0 +1,42 @@
+"""Reject a launch preflight when imports or the installed runtime have drifted."""
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path, PurePosixPath
+from types import SimpleNamespace
+
+import pytest
+
+SPEC = importlib.util.spec_from_file_location('fit_operator_test', Path(__file__).with_name('operate.py'))
+assert SPEC and SPEC.loader
+operator = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(operator)
+
+
+def transport(*, cuda_initialized: bool = False, version: str = '2.7.0') -> SimpleNamespace:
+    receipt = {'config_sha256': 'bound-config', 'cpu_validation_passed': True,
+               'torch_imported': True, 'cuda_initialized': cuda_initialized,
+               'imported_helpers': sorted(['continuation_scoring', 'mesh_architectures',
+                   'mesh_rendering', 'resource_guard', 'roster_runtime', 'transfer_runtime',
+                   'mesh_adapter', 'selected_layer_training', 'train_core', 'objective_switch',
+                   'transfer_controls'])}
+    versions = {'torch': version, 'transformers': '4.57.3', 'tokenizers': '0.22.2',
+                'jinja2': '3.1.6', 'MarkupSafe': '2.0.1'}
+    return SimpleNamespace(
+        REMOTE_PYTHON='/approved/runtime/bin/python',
+        _remote_command=lambda *_args, **_kwargs: SimpleNamespace(stdout=json.dumps(receipt)),
+        _remote_python=lambda *_args, **_kwargs: SimpleNamespace(stdout=json.dumps(versions)),
+    )
+
+
+def test_preflight_records_actual_package_versions() -> None:
+    receipt = operator.cpu_preflight(transport(), PurePosixPath('/approved/config.json'), 'bound-config')
+    assert receipt['runtime_versions']['torch'] == '2.7.0'
+    assert receipt['cuda_initialized'] is False
+
+
+@pytest.mark.parametrize('changed', [{'cuda_initialized': True}, {'version': '2.8.0'}])
+def test_preflight_rejects_cuda_initialization_or_version_drift(changed: dict) -> None:
+    with pytest.raises(ValueError):
+        operator.cpu_preflight(transport(**changed), PurePosixPath('/approved/config.json'), 'bound-config')

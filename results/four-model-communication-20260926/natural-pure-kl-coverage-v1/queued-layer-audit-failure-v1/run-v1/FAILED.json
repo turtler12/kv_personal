@@ -1,0 +1,10 @@
+{
+  "error": "RuntimeError('insufficient free GPU memory at admission')",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/code-v1/audit_driver.py\", line 420, in main\n    raise RuntimeError(\"insufficient free GPU memory at admission\")\nRuntimeError: insufficient free GPU memory at admission\n",
+  "unix": 1790906176.6739964,
+  "winner_selected": false
+}

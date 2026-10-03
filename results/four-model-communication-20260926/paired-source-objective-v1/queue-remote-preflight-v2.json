@@ -1,0 +1,17 @@
+{
+  "records": [
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v2/queue_evaluations.py",
+      "bytes": 11319,
+      "sha256": "24eb47037bb1c29a6c2ef6b26d6207ba347004ed0fe854c5160e56f8c6eaa539"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v2/queue.json",
+      "bytes": 2445,
+      "sha256": "a982a357595641745687860dd6340862327814cccfe4e84a4dc7059ed6cb71d2"
+    }
+  ],
+  "all_hashes_verified": true,
+  "preflight": "{\"config_sha256\": \"a982a357595641745687860dd6340862327814cccfe4e84a4dc7059ed6cb71d2\", \"arms\": [\"parent\", \"control\", \"sensitivity\"]}\n",
+  "gpu_started": false
+}

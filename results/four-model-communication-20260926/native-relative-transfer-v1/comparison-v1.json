@@ -1,0 +1,344 @@
+{
+  "classification": "VALID_DIAGNOSTIC_NOT_SUPPORTED",
+  "cohort_retired_from_fresh_or_heldout_use": true,
+  "comparator": {
+    "bytes": 31935,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/compare_results.py",
+    "sha256": "bb550fab1897a202dea593e8a6179830c37aa1d01b4a872761626fb38c0c2a88"
+  },
+  "cross_host_phi": {
+    "cases": 32,
+    "identical_case_inventory": true,
+    "identical_native_argmax": true,
+    "identical_native_logit_hashes_descriptive_count": 32,
+    "identical_parameter_manifests": true,
+    "identical_prefix_counts": true,
+    "identical_target_ids": true,
+    "maximum_abs_native_nll_difference": 0.0,
+    "maximum_allowed_nll_difference": 0.001,
+    "passed": true
+  },
+  "data": {
+    "bytes": 303733,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/cases-v1.json",
+    "sha256": "4ee43b165486c1f163fb3a3a5709789b355b5695bf38accde301ebce8ae461eb"
+  },
+  "descriptive_native_references": {
+    "granite": {
+      "approximately-256": {
+        "cases": 16,
+        "mean_native_nll": 1.5636781807988882
+      },
+      "approximately-512": {
+        "cases": 16,
+        "mean_native_nll": 1.6487311236560345
+      }
+    },
+    "olmo2": {
+      "approximately-256": {
+        "cases": 16,
+        "mean_native_nll": 1.8769903779029846
+      },
+      "approximately-512": {
+        "cases": 16,
+        "mean_native_nll": 2.0379566848278046
+      }
+    }
+  },
+  "diagnostic_support": false,
+  "execution_valid": true,
+  "failed_checks": [
+    "approximately-256:mapped_nll_delta",
+    "approximately-256:mapped_kl",
+    "approximately-512:mapped_nll_delta",
+    "approximately-512:mapped_kl"
+  ],
+  "hosts": {
+    "gh200": {
+      "done": {
+        "bytes": 167,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/DONE.json",
+        "sha256": "dcf4c5f844694c37ee6d0c4d6f44262f6d342daecf2a5f766eaa491e66a43653"
+      },
+      "outer_exit": {
+        "bytes": 304,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1.exit.json",
+        "sha256": "ca8a18e054da46d6651511633a17f3e551a3acb635863c5bba65ed55f3ea306c"
+      },
+      "result": {
+        "bytes": 590,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/result.json",
+        "sha256": "6a593088cf80c1510dd7a94172674a6cecc9778368a803337e2a6338540b7596"
+      },
+      "run": {
+        "bytes": 596,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/RUN.json",
+        "sha256": "fa716fa68d51923a9da99ee1aa2e05f4871b55d4e1f3690a10cf896608810eec"
+      },
+      "source": {
+        "captures": {
+          "bytes": 222776,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/source/captures.json",
+          "sha256": "beb2b40dcb99a0759c1b8b54922a8db54dd6b0734143a25cd25d59646c3cbd84"
+        },
+        "cleanup": {
+          "bytes": 73,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/source/cleanup.json",
+          "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+        },
+        "parameter_manifest_sha256": "b8db8912ff4f6c8b14effd2fd5fc50eb1483f580fe10927450acdf281e1a9ce6"
+      }
+    },
+    "h100": {
+      "done": {
+        "bytes": 166,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/DONE.json",
+        "sha256": "89c1ce7724d96ef4ddc59c2a531a5a463fe065bad45f8072782bccb74a718346"
+      },
+      "outer_exit": {
+        "bytes": 303,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1.exit.json",
+        "sha256": "734b60d4f89ac7be775aaf9ffc731799abd6b9ab34a4104b2f0d80918886eada"
+      },
+      "result": {
+        "bytes": 1324,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/result.json",
+        "sha256": "b22b543c8f95edbf29a86fd27b794d0530605d5d7be0ca3205ba293b6bde8e8c"
+      },
+      "run": {
+        "bytes": 593,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/RUN.json",
+        "sha256": "18893c25befe2145f689680170d6a32cf86556fb56b8bd5a4009a0c41f56bab9"
+      },
+      "source": null
+    }
+  },
+  "model_measurements": {
+    "gh200": {
+      "phi3": {
+        "adapter_after": {
+          "bytes": 8661,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/phi3/adapter-after.json",
+          "sha256": "adb5aa6f2f1dab74c6946944f0c2bb22a291f33b9877372e3ec0ec0729d5321d"
+        },
+        "adapter_before": {
+          "bytes": 8661,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/phi3/adapter-before.json",
+          "sha256": "adb5aa6f2f1dab74c6946944f0c2bb22a291f33b9877372e3ec0ec0729d5321d"
+        },
+        "cleanup": {
+          "bytes": 73,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/phi3/cleanup.json",
+          "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+        },
+        "measurements": {
+          "bytes": 540237,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/phi3/measurements.jsonl",
+          "sha256": "a5061562595e51317204711e6eb4ad639954ae236d9ca5ae1501c04bb9b5ff31"
+        },
+        "parameter_after": {
+          "bytes": 60675,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/phi3/parameter-after.json",
+          "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+        },
+        "parameter_before": {
+          "bytes": 60675,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/phi3/parameter-before.json",
+          "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+        },
+        "parameter_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+        "untrained_control": {
+          "bytes": 1143,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/gh200/run-v1/phi3/untrained-control.json",
+          "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+        }
+      }
+    },
+    "h100": {
+      "granite": {
+        "cleanup": {
+          "bytes": 73,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/granite/cleanup.json",
+          "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+        },
+        "measurements": {
+          "bytes": 219608,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/granite/measurements.jsonl",
+          "sha256": "6bc3fc4a5b138b9efd9c29899e304219e76cebe49db8ad43581c009c238fc8d8"
+        },
+        "parameter_after": {
+          "bytes": 113135,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/granite/parameter-after.json",
+          "sha256": "32a5b1429c2cb7a5e8dc7ea9ab798d2e68b43f4df9cf353b15ef794bfdc4fbe2"
+        },
+        "parameter_before": {
+          "bytes": 113135,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/granite/parameter-before.json",
+          "sha256": "32a5b1429c2cb7a5e8dc7ea9ab798d2e68b43f4df9cf353b15ef794bfdc4fbe2"
+        },
+        "parameter_manifest_sha256": "4174c728a7d03a984b68e1b37131001ba772d977349a69059954116984267b3e"
+      },
+      "olmo2": {
+        "cleanup": {
+          "bytes": 73,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/olmo2/cleanup.json",
+          "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+        },
+        "measurements": {
+          "bytes": 205404,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/olmo2/measurements.jsonl",
+          "sha256": "5b9828870e970f36e68bc7e6517c7d680feaeeda4b3129662291d8bccf127b00"
+        },
+        "parameter_after": {
+          "bytes": 110165,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/olmo2/parameter-after.json",
+          "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+        },
+        "parameter_before": {
+          "bytes": 110165,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/olmo2/parameter-before.json",
+          "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+        },
+        "parameter_manifest_sha256": "57bd20038d49e536d600babb22d6e654c051c09cf007568413ccefe86b6e7040"
+      },
+      "phi3": {
+        "cleanup": {
+          "bytes": 73,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/phi3/cleanup.json",
+          "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+        },
+        "measurements": {
+          "bytes": 219880,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/phi3/measurements.jsonl",
+          "sha256": "3fb989bbd1ec9350d5051ebe54aebc825f983a9344e1b32705c6bd68befbb4fc"
+        },
+        "parameter_after": {
+          "bytes": 60675,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/phi3/parameter-after.json",
+          "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+        },
+        "parameter_before": {
+          "bytes": 60675,
+          "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/retrieved-v1/h100/run-v1/phi3/parameter-before.json",
+          "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+        },
+        "parameter_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64"
+      }
+    }
+  },
+  "per_bucket": {
+    "approximately-256": {
+      "arms": {
+        "frozen_untrained_mapper": {
+          "mean_kl_native_to_arm": 2.0814938992261887,
+          "mean_nll_delta": 1.9795769080519676
+        },
+        "mapped_correct_source": {
+          "mean_kl_native_to_arm": 0.799953319132328,
+          "mean_nll_delta": 0.6073489300906658
+        },
+        "native_cached": {
+          "mean_kl_native_to_arm": 5.780466771909687e-09,
+          "mean_nll_delta": 6.92903995513916e-07
+        },
+        "physical_source_zero": {
+          "mean_kl_native_to_arm": 1.9581979475915432,
+          "mean_nll_delta": 1.888879880309105
+        },
+        "shuffled_source": {
+          "mean_kl_native_to_arm": 1.4185931012034416,
+          "mean_nll_delta": 1.2548388615250587
+        }
+      },
+      "cases": 16,
+      "fidelity": {
+        "mapped_kl_at_most_0_02": false,
+        "mapped_nll_delta_at_most_0_02": false
+      },
+      "source_dependence": {
+        "frozen_untrained_mapper": {
+          "mean_control_minus_mapped_kl": 1.2815405800938606,
+          "mean_control_minus_mapped_nll": 1.3722279891371727,
+          "passed": true
+        },
+        "physical_source_zero": {
+          "mean_control_minus_mapped_kl": 1.1582446284592152,
+          "mean_control_minus_mapped_nll": 1.2815309390425682,
+          "passed": true
+        },
+        "shuffled_source": {
+          "mean_control_minus_mapped_kl": 0.6186397820711136,
+          "mean_control_minus_mapped_nll": 0.6474899351596832,
+          "passed": true
+        }
+      }
+    },
+    "approximately-512": {
+      "arms": {
+        "frozen_untrained_mapper": {
+          "mean_kl_native_to_arm": 2.5884897895157337,
+          "mean_nll_delta": 2.395130567252636
+        },
+        "mapped_correct_source": {
+          "mean_kl_native_to_arm": 0.7901659086346626,
+          "mean_nll_delta": 0.4581272006034851
+        },
+        "native_cached": {
+          "mean_kl_native_to_arm": 1.0981724418712702e-09,
+          "mean_nll_delta": 9.685754776000977e-08
+        },
+        "physical_source_zero": {
+          "mean_kl_native_to_arm": 1.7986169829964638,
+          "mean_nll_delta": 1.5997152924537659
+        },
+        "shuffled_source": {
+          "mean_kl_native_to_arm": 1.4206980019807816,
+          "mean_nll_delta": 1.111415483057499
+        }
+      },
+      "cases": 16,
+      "fidelity": {
+        "mapped_kl_at_most_0_02": false,
+        "mapped_nll_delta_at_most_0_02": false
+      },
+      "source_dependence": {
+        "frozen_untrained_mapper": {
+          "mean_control_minus_mapped_kl": 1.798323880881071,
+          "mean_control_minus_mapped_nll": 1.9370033666491508,
+          "passed": true
+        },
+        "physical_source_zero": {
+          "mean_control_minus_mapped_kl": 1.0084510743618011,
+          "mean_control_minus_mapped_nll": 1.1415880993008614,
+          "passed": true
+        },
+        "shuffled_source": {
+          "mean_control_minus_mapped_kl": 0.6305320933461189,
+          "mean_control_minus_mapped_nll": 0.6532882824540138,
+          "passed": true
+        }
+      }
+    }
+  },
+  "plan": {
+    "bytes": 5789,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/PLAN.md",
+    "sha256": "6ee392ebfbd1222782769867bb5440e59bce431a2c42d241789cd5a6d2a77b26"
+  },
+  "promotion_allowed": false,
+  "protocols": {
+    "gh200": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/upload-v1/protocol-gh200-v1.json",
+      "sha256": "437a028d6df133cfe20908fa44c44402963e9b74b6e0e02844cbca96defda505"
+    },
+    "h100": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/native-relative-transfer-v1/upload-v1/protocol-h100-v1.json",
+      "sha256": "d6a571aa41eaf8763d167431e11cfc38dcb06e0c97e22714cb16034be99cf87a"
+    }
+  },
+  "quality_certified": false,
+  "routes_promoted": 0,
+  "schema": "native-relative-transfer-comparison/v1",
+  "scope": "small selection-exposed DEV mechanism diagnostic",
+  "training_performed": false
+}

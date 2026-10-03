@@ -1,0 +1,38 @@
+{
+  "action": "upload",
+  "files": [
+    {
+      "bytes": 12622,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v3/code-v1/repair_driver.py",
+      "sha256": "cd872cc4c465f51e75cea5f091d1b2486bf1cb4d160795c2fffc1b545f1b11e6"
+    },
+    {
+      "bytes": 21927,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v3/code-v1/cuda_fp64_ridge.py",
+      "sha256": "f19ec89eaed33902640f896204690c4c6535f1e97f6b2e042712155fd356dbd6"
+    },
+    {
+      "bytes": 2449,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v3/code-v1/validate_repair.py",
+      "sha256": "0e8113b8b1bb237ae3e21542ae30cbc7407e19c89b1d065b139ddc2f40cad533"
+    },
+    {
+      "bytes": 32425,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v3/code-v1/diagnose_initializer.py",
+      "sha256": "83c4ff95e765fe286ceef2a10763d08b6b7e8f23771e76a787c3624499c0f6e4"
+    },
+    {
+      "bytes": 4618,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v3/code-v1/repair-protocol-v1.json",
+      "sha256": "fa122664654f5d1eee29f46d7d103c3bd9ddf8936ced464710d986cbac001de0"
+    }
+  ],
+  "host": "ubuntu@192.222.52.111",
+  "no_tensors_uploaded": true,
+  "protocol_sha256": "fa122664654f5d1eee29f46d7d103c3bd9ddf8936ced464710d986cbac001de0",
+  "response": {
+    "files": 5,
+    "full_payload_preimport_verified": true
+  },
+  "unix": 1790826367.7195141
+}

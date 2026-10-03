@@ -1,0 +1,115 @@
+{
+  "schema": "heldout-complete-mapped-reference-interim/v1",
+  "observed_at": "2026-09-29T08:18:41.465527+00:00",
+  "metrics": {
+    "90": {
+      "count": 192,
+      "strict_exact_eos": {
+        "native": 192,
+        "split_native": 192,
+        "mapped": 189
+      },
+      "native_minus_mapped_count": 3,
+      "native_regressions": 3,
+      "mapped_rescues": 0,
+      "split_matches": 192,
+      "mapped_wilson95": [
+        0.9550757206357001,
+        0.9946721066121318
+      ],
+      "observed_gates": {
+        "native_at_least_183": true,
+        "mapped_at_least_173": true,
+        "native_minus_mapped_at_most_9": true,
+        "split_native_all_192_match": true
+      }
+    },
+    "256": {
+      "count": 192,
+      "strict_exact_eos": {
+        "native": 191,
+        "split_native": 191,
+        "mapped": 177
+      },
+      "native_minus_mapped_count": 14,
+      "native_regressions": 15,
+      "mapped_rescues": 1,
+      "split_matches": 192,
+      "mapped_wilson95": [
+        0.8751136305885575,
+        0.9520860899176188
+      ],
+      "observed_gates": {
+        "native_at_least_183": true,
+        "mapped_at_least_173": true,
+        "native_minus_mapped_at_most_9": false,
+        "split_native_all_192_match": true
+      }
+    },
+    "512": {
+      "count": 192,
+      "strict_exact_eos": {
+        "native": 191,
+        "split_native": 191,
+        "mapped": 176
+      },
+      "native_minus_mapped_count": 15,
+      "native_regressions": 15,
+      "mapped_rescues": 0,
+      "split_matches": 192,
+      "mapped_wilson95": [
+        0.868931374051098,
+        0.9480560042266069
+      ],
+      "observed_gates": {
+        "native_at_least_183": true,
+        "mapped_at_least_173": true,
+        "native_minus_mapped_at_most_9": false,
+        "split_native_all_192_match": true
+      }
+    },
+    "1024": {
+      "count": 192,
+      "strict_exact_eos": {
+        "native": 192,
+        "split_native": 192,
+        "mapped": 168
+      },
+      "native_minus_mapped_count": 24,
+      "native_regressions": 24,
+      "mapped_rescues": 0,
+      "split_matches": 192,
+      "mapped_wilson95": [
+        0.8207453583387585,
+        0.9145432821111759
+      ],
+      "observed_gates": {
+        "native_at_least_183": true,
+        "mapped_at_least_173": false,
+        "native_minus_mapped_at_most_9": false,
+        "split_native_all_192_match": true
+      }
+    }
+  },
+  "source_files": {
+    "native": {
+      "sha256": "7dfc789d2997b976e7cef20eee72558614a17e363c26152d2d7a9f8d20cfcfe7",
+      "rows": 768
+    },
+    "split_native": {
+      "sha256": "8d702007cbd5c914e02a7398c9ecd931fee0884d3661a34dcb8ff70a458964e7",
+      "rows": 768
+    },
+    "mapped": {
+      "sha256": "c545113b3125c4e5ea3d9741b8a5601867b427ce46c860a8d28a6c1635506ccd",
+      "rows": 768
+    }
+  },
+  "candidate_frozen": true,
+  "checkpoint_sha256": "0d5282333850621e12a6d628925738feb6e28dab4d4fb890e7c5b308092b0bf6",
+  "full_result_pending": true,
+  "controls_pending": true,
+  "quality_certified": false,
+  "route_qualification": false,
+  "timings_not_speed_benchmark": true
+}

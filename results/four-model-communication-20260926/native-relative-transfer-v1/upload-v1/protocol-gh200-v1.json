@@ -1,0 +1,143 @@
+{
+  "arms": [
+    "native_cached",
+    "mapped_correct_source",
+    "physical_source_zero",
+    "shuffled_source",
+    "frozen_untrained_mapper"
+  ],
+  "attention": "eager",
+  "case_count": 32,
+  "checkpoint": {
+    "bytes": 392225205,
+    "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/inputs/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+    "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137"
+  },
+  "code": {
+    "controls": {
+      "bytes": 10385,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/transfer_controls.py",
+      "sha256": "b7f2c03b2e81a8120f2b0f1173a34e0c7e579fae7e9b85c6e83732dcc2b421f8"
+    },
+    "driver": {
+      "bytes": 23423,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/transfer_driver.py",
+      "sha256": "15670b2b0fcaea775964612745833c868ee34c8a8f7a22b2fecfdf58fa56a004"
+    },
+    "launch": {
+      "bytes": 8667,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/transfer_launch.py",
+      "sha256": "0fd83d269cd725be96990d7995199f86ce513a6f89702c6de89f95d3fdcdb323"
+    },
+    "mesh_adapter": {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "mesh_architectures": {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_rendering": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "prepare": {
+      "bytes": 13188,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/prepare_data.py",
+      "sha256": "c762d154268c5ac48202d0c3de677c53ce615cdd73d1b94193536fdcf71d6ab5"
+    },
+    "resource_guard": {
+      "bytes": 17088,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/resource_guard.py",
+      "sha256": "bfc170c98ccaec99f4d82ea94c9a3a351e116af5eb7145ee4a68431665683337"
+    },
+    "roster_runtime": {
+      "bytes": 30766,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "runtime": {
+      "bytes": 10847,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    },
+    "scoring": {
+      "bytes": 10666,
+      "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    }
+  },
+  "cross_host_phi_gate": {
+    "exact_native_argmax": true,
+    "exact_parameters": true,
+    "exact_target_ids": true,
+    "maximum_nll_difference": 0.001
+  },
+  "cuda": {
+    "allocator_limit_bytes": 47244640256,
+    "device": "cuda:0",
+    "disk_reserve_bytes": 32212254720,
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "minimum_free_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_ceiling_bytes": 51539607552,
+    "process_rss_ceiling_bytes": 68719476736,
+    "protected_pid": 25085
+  },
+  "data": {
+    "bytes": 303733,
+    "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/cases-v1.json",
+    "sha256": "4ee43b165486c1f163fb3a3a5709789b355b5695bf38accde301ebce8ae461eb"
+  },
+  "diagnostic_gates_per_bucket": {
+    "correct_source_nll_and_kl_strictly_lower_than_each_control": true,
+    "mapped_kl_maximum": 0.02,
+    "mapped_nll_delta_maximum": 0.02
+  },
+  "lock": {
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "manifest": {
+    "bytes": 11981,
+    "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/roster-manifest-v1.json",
+    "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+  },
+  "output_root": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/attempt-v1/gh200",
+  "parity": {
+    "exact_argmax": true,
+    "kl_tolerance": 1e-05,
+    "nll_tolerance": 0.0001
+  },
+  "plan": {
+    "bytes": 5789,
+    "path": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1/PLAN.md",
+    "sha256": "6ee392ebfbd1222782769867bb5440e59bce431a2c42d241789cd5a6d2a77b26"
+  },
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "recipient_aliases": [
+    "phi3"
+  ],
+  "recipient_execution_dtype": "float32",
+  "recipient_load_dtype": "float16",
+  "runtime_versions": {
+    "MarkupSafe": "2.0.1",
+    "jinja2": "3.1.6",
+    "tokenizers": "0.22.2",
+    "torch": "2.7.0",
+    "transformers": "4.57.3"
+  },
+  "schema": "native-relative-transfer-protocol/v1",
+  "scored_tokens": 64,
+  "seed": 2026093004,
+  "source_alias": "qwen3",
+  "source_load_dtype": "float16",
+  "timeout_seconds": 3600,
+  "training_authorized": false,
+  "worker_id": "gh200"
+}

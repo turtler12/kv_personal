@@ -1,0 +1,111 @@
+{
+  "bindings": {
+    "cases": {
+      "bytes": 483727,
+      "sha256": "1dfc438449ff4f558d00dd035a44e847e6c130be73a4063b6134fbee1cb76aff"
+    },
+    "manifest": {
+      "bytes": 11981,
+      "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+    },
+    "parity_comparison": {
+      "bytes": 23295,
+      "sha256": "42d8070e58c9eca6e4479815c5fcfd85a60a7a660773c2d52f1a63ec9b7f2d5f"
+    },
+    "prepare_data": {
+      "bytes": 30008,
+      "sha256": "9ac4e760439ebc7691092b0e9373fdd970ff76f916072d9f82ad493c52099def"
+    },
+    "roster_driver": {
+      "bytes": 14327,
+      "sha256": "ab1cfd814525ff180f5c348349a6bfbbb98966d0b93542325345e7f9ab8d45ad"
+    },
+    "roster_launch": {
+      "bytes": 4700,
+      "sha256": "be68bc4623103a27c671c5e2a2331388183e992fcb7183e147ba7b3ba2c2913d"
+    },
+    "roster_runtime": {
+      "bytes": 30079,
+      "sha256": "45bcc094e7c3778ebad958af913216964e46b9aafeb036e156fcc2dc017b2a7d"
+    },
+    "test_parity_comparison": {
+      "bytes": 13802,
+      "sha256": "638a6b55e000d8af567f31cfc49815000f938fc5304a59c4e54ef5ebead95700"
+    },
+    "test_prepare_data": {
+      "bytes": 7037,
+      "sha256": "0e5de0672f586e5b6fde96227dd1e6936439012e3a1167b947cdc9aecf6ce7ff"
+    },
+    "test_roster_driver": {
+      "bytes": 6051,
+      "sha256": "9b6b03681873bc835bb737178e207f40976cc99c5caf99dc6c8b06bd5497e059"
+    },
+    "test_roster_runtime": {
+      "bytes": 12270,
+      "sha256": "83e39f8b8b7cb6cb9d45541c23706d0b485814787ba0247b9dce4d3466b02223"
+    },
+    "test_tokenizer_preflight": {
+      "bytes": 6737,
+      "sha256": "d8a0893286ea0e33e27b2468f37490302fb478822866170f6b73480120a88c1d"
+    },
+    "tokenizer_preflight": {
+      "bytes": 16866,
+      "sha256": "2a8ff041c99f4cf34c4c3796e70f619dab8276a3196de75660b744862b21f672"
+    }
+  },
+  "checks": {
+    "data_validation": "PASS: exact 64-case development inventory plus four parity cases; split/category/row-count/answer balance, counterfactual answer changes, novelty exclusions, fixed recipient priority, and frozen gates validate",
+    "dtype_and_eos": "PASS: models load from FP16 storage into fully verified CUDA FP32 state; teacher evidence uses primary EOS and greedy exact+EOS additionally requires termination at that same primary EOS",
+    "native_only_scope": "PASS: no source model, adapter, cache-transfer, optimizer, or training path exists; results keep quality and promotion false",
+    "recipient_immutability": "PASS: complete finite parameter manifests are written before and after each model and must compare exactly; strict zero CUDA cleanup is required before the next model",
+    "renderer_and_seams": "PASS conditional on target tokenizer preflight: native chat rendering disables thinking, verifies answer seams, exact token limits, accepted/primary EOS, and paired geometry for all 68 cases and four recipients",
+    "worker_lifecycle": "PASS: canonical lock identity, exclusive outputs, per-phase timeout, owned process-group termination, protected GPU PID allowlist, per-model admission, preserved failures, and sequential models are enforced"
+  },
+  "findings": [
+    {
+      "file": "parity_comparison.py:417",
+      "fix": "Require identical bound roster manifests across hosts; validate Phi-3 model_identity and artifact manifest against that binding; require equal before/after parameter-manifest SHA across hosts; add hostile lineage mutations.",
+      "issue": "The parity comparator requires identical data but does not require identical frozen Phi-3 model lineage. A different snapshot or weight state can satisfy the sampled output checks and authorize a cross-host comparison.",
+      "severity": "HIGH"
+    },
+    {
+      "file": "roster_driver.py:167",
+      "fix": "Bind the reviewed parity comparator and either bind the completed gate before evaluation or validate its exact schema and all crosslinks: exactly the two current protocol SHAs, both host lifecycle/model records, all checks true, no failed checks, identical Phi lineage and parameter manifests, and quality/promotion false.",
+      "issue": "Evaluation trusts a dynamically supplied receipt with passed=true after shallow checks. It does not prove the other host evidence or that the comparator's criteria and failed-check inventory are internally consistent, so the cross-host barrier is not fail-closed.",
+      "severity": "HIGH"
+    },
+    {
+      "file": "roster_driver.py:130",
+      "fix": "Add frozen host-available-memory admission and process-RSS ceilings to the protocol, and enforce them before each model, in progress observations, and at final cleanup.",
+      "issue": "Admission covers GPU memory and disk but not host memory, although each 7B/8B checkpoint is first constructed on CPU before CUDA FP32 transfer.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "issues_by_severity": {
+    "CRITICAL": 0,
+    "HIGH": 2,
+    "LOW": 0,
+    "MEDIUM": 1
+  },
+  "limitations": [
+    "The local tokenizer preflight artifact records FAILED_PREIMPORT_BINDING because the public model blobs are absent locally. A complete successful target-host tokenizer preflight remains mandatory.",
+    "Final protocols, target receipts, cross-host parity evidence, and the 512-row combined scorer/publisher were not yet frozen and are outside this review.",
+    "No GPU execution, remote staging, scientific outcome, quality, route, or training claim is made."
+  ],
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "schema": "native-roster-preflight-independent-implementation-review/v1",
+  "tests": {
+    "prepare_validate_only": "PASS",
+    "pyright": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "pytest": {
+      "failed": 0,
+      "passed": 38
+    },
+    "ruff": "PASS"
+  },
+  "verdict": "REQUEST_CHANGES"
+}

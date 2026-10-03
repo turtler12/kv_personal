@@ -1,0 +1,9 @@
+{
+  "verdict": "REJECTED_DO_NOT_EXECUTE",
+  "verifier_sha256": "2e098386193b07ec17eb4fb886a79b50795840eba2ac9d29bde111e7aafce2e5",
+  "reason": "Incorrect GH host192.222.52.59; authorized/current GH is192.222.58.253. Successful-original lifecycle also unsuitable for failedrun recovery.",
+  "executed": false,
+  "replacement": "../qwen-phi-selected-layer-eval-recovery-v1/verify_failed_run.py",
+  "reviewer": "local_probe_review",
+  "unix": 1790914596.081621
+}

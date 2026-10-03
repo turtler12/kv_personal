@@ -1,0 +1,31 @@
+{
+  "action": "run",
+  "archive_sha256": "7bb5b1fb9e9c3c2dd848d111d14d2f43b53c5766eb90de924cb9cf886b29a851",
+  "files": 24,
+  "full_payload_preimport_verified": true,
+  "host": "ubuntu@192.222.58.253",
+  "no_tensors_uploaded": true,
+  "protocol_sha256": "729ed6757ebba800e5c857896d81751f8191e0f3d05da64fad4e06eb3291e11b",
+  "response": {
+    "command": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/model-mesh-20260926/natural-pure-kl-generalization-v1/code-v1/pilot_driver.py",
+      "--protocol",
+      "/home/ubuntu/model-mesh-20260926/natural-pure-kl-generalization-v1/code-v1/protocol-gh200-v1.json",
+      "--protocol-sha256",
+      "729ed6757ebba800e5c857896d81751f8191e0f3d05da64fad4e06eb3291e11b"
+    ],
+    "driver_running": false,
+    "error": null,
+    "finished_unix": 1790857171.0490623,
+    "monitor_pid": 321637,
+    "pid": 321638,
+    "protocol_sha256": "729ed6757ebba800e5c857896d81751f8191e0f3d05da64fad4e06eb3291e11b",
+    "quality_certified": false,
+    "returncode": 0,
+    "started_unix": 1790854955.8971803,
+    "timed_out": false
+  },
+  "unix": 1790857171.080252
+}

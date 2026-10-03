@@ -1,0 +1,50 @@
+[
+  {
+    "model": "source",
+    "case_id": "warmup-202610110-0000-t128",
+    "tokens": 157,
+    "key_max_absolute_error": 1.1920928955078125e-07,
+    "values_bit_equal": true,
+    "tolerance": {
+      "rtol": 0.02,
+      "atol": 0.04
+    },
+    "dtype": "torch.bfloat16"
+  },
+  {
+    "model": "target",
+    "case_id": "warmup-202610110-0000-t128",
+    "tokens": 133,
+    "key_max_absolute_error": 2.384185791015625e-07,
+    "values_bit_equal": true,
+    "tolerance": {
+      "rtol": 0.02,
+      "atol": 0.04
+    },
+    "dtype": "torch.bfloat16"
+  },
+  {
+    "model": "source",
+    "case_id": "warmup-202610110-0001-t1024",
+    "tokens": 1053,
+    "key_max_absolute_error": 4.76837158203125e-07,
+    "values_bit_equal": true,
+    "tolerance": {
+      "rtol": 0.02,
+      "atol": 0.04
+    },
+    "dtype": "torch.bfloat16"
+  },
+  {
+    "model": "target",
+    "case_id": "warmup-202610110-0001-t1024",
+    "tokens": 1028,
+    "key_max_absolute_error": 4.76837158203125e-07,
+    "values_bit_equal": true,
+    "tolerance": {
+      "rtol": 0.02,
+      "atol": 0.04
+    },
+    "dtype": "torch.bfloat16"
+  }
+]

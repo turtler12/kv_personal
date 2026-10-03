@@ -1,0 +1,73 @@
+{
+  "all_receiver_variants_logits_close": false,
+  "all_receiver_variants_token_exact": true,
+  "all_static_reuse_storage_stable": true,
+  "case_count": 1,
+  "failures": {},
+  "median_ms": {
+    "full_native:end_to_end": 60.782019048929214,
+    "static_reuse:end_to_end": 76.69082004576921,
+    "static_reuse:suffix_only": 16.29014778882265
+  },
+  "median_ms_without_new_compilation": {
+    "full_native:end_to_end": 60.782019048929214,
+    "static_reuse:end_to_end": 76.69082004576921,
+    "static_reuse:suffix_only": 16.29014778882265
+  },
+  "methods": [
+    "static_reuse"
+  ],
+  "mode": "compile",
+  "repeats": 5,
+  "rows_path": "/home/ubuntu/cross-family-speed-20261002/receiver-compile-static_reuse-v3/rows.jsonl",
+  "timed_rows_with_new_compilation": 0,
+  "timing_contract": "suffix_only excludes cache prefill/copy; end_to_end includes it. Warmups and profiler runs are excluded from benchmark rows. Rows that create a new Dynamo graph are labeled and excluded from median_ms_without_new_compilation.",
+  "warmup_compile_observations": [
+    {
+      "after": {
+        "available": true,
+        "graph_breaks": 3,
+        "stats": {
+          "calls_captured": 6515,
+          "unique_graphs": 4
+        },
+        "unique_graphs": 4
+      },
+      "before": {
+        "available": true,
+        "graph_breaks": 0,
+        "stats": {},
+        "unique_graphs": 0
+      },
+      "case": "dev-202610010-0000-t1024",
+      "included_in_benchmark": false,
+      "method": "static_reuse",
+      "new_compilations": 4
+    },
+    {
+      "after": {
+        "available": true,
+        "graph_breaks": 6,
+        "stats": {
+          "calls_captured": 9813,
+          "unique_graphs": 7
+        },
+        "unique_graphs": 7
+      },
+      "before": {
+        "available": true,
+        "graph_breaks": 3,
+        "stats": {
+          "calls_captured": 6515,
+          "unique_graphs": 4
+        },
+        "unique_graphs": 4
+      },
+      "case": "dev-202610010-0000-t1024",
+      "included_in_benchmark": false,
+      "method": "full_native",
+      "new_compilations": 3
+    }
+  ],
+  "warmups_excluded": 2
+}

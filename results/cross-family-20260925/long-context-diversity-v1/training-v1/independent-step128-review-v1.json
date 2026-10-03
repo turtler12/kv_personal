@@ -1,0 +1,130 @@
+{
+  "baseline_comparison": {
+    "baseline_accuracy": 0.783203125,
+    "baseline_exact_eos": 802,
+    "baseline_mean_gold_first_token_nll": 1.161992546863408,
+    "descriptive_only": true,
+    "step128_minus_baseline_exact_eos": {
+      "1024": 62,
+      "256": 35,
+      "512": 41,
+      "90": 4
+    }
+  },
+  "bindings": {
+    "checkpoint": {
+      "bytes": 331969187,
+      "sha256": "dc5f43816ad167e3ebe6d01a0afcc1aa50b0190b27a3a99a53d5e5cfb44b7051",
+      "step": 128
+    },
+    "dev_cases_sha256": "e1bdc3350fc0ca57b3befc2abb90b713525fb7189d295b80f42c0828587e25e8",
+    "measurement": {
+      "bytes": 1788915,
+      "sha256": "98ffd0780c9bd1d77bebd7a0a6e283367b20a1946d4310954e850507f0653f22"
+    },
+    "protocol_sha256": "7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba",
+    "raw_rows": {
+      "bytes": 570727,
+      "sha256": "3fb743cb461b34cda49bc27787d7ffe2e204754731e8cbf4742622f8167a65e7"
+    },
+    "raw_summary": {
+      "bytes": 295,
+      "sha256": "b18c49af9bc875f2f57010ae331aa64837bfe929f37fa5e4e4d258b76bce0e00"
+    },
+    "runner_sha256": "fdbe3b66a2625f2dccd744463f1bbe031a9cff0ce039c3b4cf3a2850e8f294ed",
+    "runtime": {
+      "bytes": 3147,
+      "sha256": "d1384bb9cf1d6628192a6b2e9145f5e66218116dc26a2eda16ead736c2b5cb05"
+    },
+    "scorer_sha256": "340a4cdd7835e017f36c825f221e2ada7ec3e78eb1a574741c5c5355acd121d1",
+    "selection_candidates_snapshot": {
+      "bytes": 548,
+      "mutable_later": true,
+      "sha256": "a2f041548d93adb381c91731425723a4c08efbe530646b1deab5a0cee3f4ba0c"
+    }
+  },
+  "checks": {
+    "candidate_checkpoint_hash_matches": true,
+    "candidate_metrics_exactly_recomputed": true,
+    "exact_1024_case_order": true,
+    "frozen_scorer_validate_cases": true,
+    "frozen_scorer_validate_evidence": true,
+    "raw_to_strict_semantic_exact": true,
+    "runtime_protocol_and_model_bindings": true,
+    "source_actual_id_source_only_hooks": true,
+    "suffix_only_target_with_cache": true,
+    "target_actual_id_cache_decode_hooks": true
+  },
+  "evidence_counts": {
+    "rows": 1024,
+    "source_forward_hooks": 1024,
+    "target_forward_hooks": 2048
+  },
+  "findings": [],
+  "journal_prefixes": {
+    "source_step128": {
+      "bytes": 278784,
+      "sha256": "1fac067ea2490cfd3d95ed328d7a0c69f40a2faa5934f490dc590aa5f7f92f65"
+    },
+    "source_through_step128": {
+      "bytes": 557568,
+      "sha256": "fc8f95ab3c4a0fdb1a44b4e4c15a696fc25bc55a3e5115117b64d1ee215d796e"
+    },
+    "target_step128": {
+      "bytes": 550144,
+      "sha256": "58db04a3927270703e6e63e1fdb77df1e8b7b1d789ef248230dedb89c84cb96c"
+    },
+    "target_through_step128": {
+      "bytes": 1131704,
+      "sha256": "b4ac227ebb387df4edf99b69065e5596429b48b179a2990094f0f462c787f232"
+    }
+  },
+  "observed_utc": "2026-09-29T11:55:45Z",
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "route_qualification": false,
+  "schema": "cross-family-diversity-step128-review/v1",
+  "scope": "Completed step-128 mapped development measurement only; active training, later milestones, controls, final selection, gates, heldout quality, route and speed remain unaudited.",
+  "step128": {
+    "buckets": {
+      "1024": {
+        "count": 256,
+        "exact_eos": 226,
+        "mean_gold_first_token_nll": 0.3683333934149573,
+        "swapped_exact_eos": 3,
+        "terminated": 256
+      },
+      "256": {
+        "count": 256,
+        "exact_eos": 236,
+        "mean_gold_first_token_nll": 0.20885715008390093,
+        "swapped_exact_eos": 2,
+        "terminated": 256
+      },
+      "512": {
+        "count": 256,
+        "exact_eos": 227,
+        "mean_gold_first_token_nll": 0.3494733532200769,
+        "swapped_exact_eos": 0,
+        "terminated": 256
+      },
+      "90": {
+        "count": 256,
+        "exact_eos": 255,
+        "mean_gold_first_token_nll": 0.01624827593965783,
+        "swapped_exact_eos": 0,
+        "terminated": 256
+      }
+    },
+    "overall": {
+      "accuracy": 0.921875,
+      "count": 1024,
+      "exact_eos": 944,
+      "mean_gold_first_token_nll": 0.23572804316464824,
+      "swapped_exact_eos": 5,
+      "terminated": 1024
+    }
+  },
+  "training_complete": false,
+  "verdict": "PASS_STEP128_MILESTONE_EXECUTION"
+}

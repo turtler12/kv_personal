@@ -1,0 +1,11 @@
+{
+  "pid": 266050,
+  "monitor_pid": 266049,
+  "started_unix": 1790803204.1809108,
+  "finished_unix": 1790803346.7371197,
+  "returncode": 0,
+  "error": null,
+  "driver_running": false,
+  "protocol_sha256": "48142fcd9292038194c5514fa9a69949fae6fe5cc8b7879c4d62be7c35c0d616",
+  "quality_certified": false
+}

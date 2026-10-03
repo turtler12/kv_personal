@@ -1,0 +1,30 @@
+{
+  "schema": "independent-codec-review/v1",
+  "reviewer": "/root/local_probe_review",
+  "recorded_by": "/root from independent final and supporting messages",
+  "recorded_unix": 1790673709.8269582,
+  "verdict": "APPROVE_CPU_CODEC_READINESS",
+  "bindings": {
+    "capture_codec.py": "c911eccad4030874a3ad449ad24bf3d63aba5bdd0fcd7603d70fa42716d7b0e1",
+    "test_capture_codec.py": "3423810eabb4fbf873dd88f5c286452d58652d33577e428622c695c45d5c4c01",
+    "CONTRACT.md": "d329b0086a4565471802942d29975fda413e85b1fe1b50fe640bf11ee4e2bcf0",
+    "INTEGRATION-NOTES.md": "c3445b9f2482e3ae17558a90b949a01c38ddb538b4552887152fad4ed19f67cd"
+  },
+  "scope": "CPU-only additive codec/API readiness. Not integrated; no real new captures, corpus capacity, GPU, latency or scientific qualification.",
+  "issues": [],
+  "validation": {
+    "pytest_passed": 23,
+    "pytest_seconds": 1.92,
+    "ruff": "passed",
+    "pyright_errors": 0
+  },
+  "resolved": [
+    "Decode outputs bounded through max_length, no decompressor.flush",
+    "Descriptor explicitly owned and closed before context entry",
+    "Irrevocable link commit eliminates stat/unlink destination rollback race; explicit committed-cleanup exception carries metadata/temporary/destination and tests preserve concurrent replacement"
+  ],
+  "prior_reviews": [
+    "independent-codec-review-v1.json",
+    "independent-codec-review-v2.json"
+  ]
+}

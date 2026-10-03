@@ -1,0 +1,37 @@
+{
+  "findings": [
+    {
+      "severity": "HIGH",
+      "summary": "Baseline replay accepts NaN metrics and duplicate extra rows."
+    },
+    {
+      "severity": "HIGH",
+      "summary": "Primary errors can hide release or strict-cleanup failures."
+    },
+    {
+      "severity": "MEDIUM",
+      "summary": "Broadcastable logits shapes can silently corrupt per-token KL."
+    },
+    {
+      "severity": "MEDIUM",
+      "summary": "AdamW weight decay uses implicit default while reporting0.01; bind explicitly."
+    }
+  ],
+  "gpu_execution_allowed": false,
+  "note": "Root recorded the reviewer message; this is not the unavailable full canonical receipt.",
+  "quality_certified": false,
+  "repairs_requested": true,
+  "reported_source_hashes": {
+    "endpoint_diagnostic.py": "428b720c4918e6a5ee5dc98daf7c9f20db5b2143870d6f8d9cd0a9b8b62ee3ed",
+    "pair_train_rank4.py": "94d76eff2e33297ee08b59cfbdfb938afdd26d3b512238879f3488c9b6e298a7",
+    "rank4_training_stage.py": "58416d69d4872971ce1bd82a96fcd9762f1017cdc9b6d0ed42fd5e15220782bb"
+  },
+  "reviewer": "/root/local_probe_review",
+  "schema": "rank4-core-review-summary/v1",
+  "tests": {
+    "pyright_errors": 0,
+    "pytest_passed": 9,
+    "ruff_passed": true
+  },
+  "verdict": "REQUEST_CHANGES"
+}

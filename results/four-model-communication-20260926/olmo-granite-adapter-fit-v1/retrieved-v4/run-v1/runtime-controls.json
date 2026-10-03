@@ -1,0 +1,12 @@
+{
+  "allocator_limit_bytes": 47244640256,
+  "cublas_workspace_config": ":4096:8",
+  "cuda_seeded": true,
+  "cuda_visible_devices": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+  "cudnn_allow_tf32": false,
+  "deterministic_algorithms": true,
+  "device_total_memory": 85017624576,
+  "matmul_allow_tf32": false,
+  "schema": "olmo-granite-adapter-fit-runtime-controls/v1",
+  "seed": 2026100222
+}

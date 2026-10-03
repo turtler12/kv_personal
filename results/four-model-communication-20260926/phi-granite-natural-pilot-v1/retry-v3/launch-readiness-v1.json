@@ -1,0 +1,95 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 541937,
+      "path": "code-config-data-v3.tar.gz",
+      "sha256": "019f36db74d3131cf83d7b47d79081c04152515998ef2aacac41a942e48d4bf0"
+    },
+    "comparator": {
+      "bytes": 67261,
+      "path": "compare_pilot.py",
+      "sha256": "20ebff0412d9d3543c672f90621da7badc297f500da726e1c228a63054c6c1cf"
+    },
+    "comparator_tests": {
+      "bytes": 8151,
+      "path": "test_compare_pilot.py",
+      "sha256": "6353880bcfd8678ee7cda4cf4b24a0086169ea4f517738ac40efbe8559966a15"
+    },
+    "driver": {
+      "bytes": 51838,
+      "path": "pilot_driver.py",
+      "sha256": "3715216975c4e6df534608b73816d7e7d1ad3b3a34570cfb6b039960ac3e3990"
+    },
+    "driver_tests": {
+      "bytes": 14907,
+      "path": "test_pilot_driver.py",
+      "sha256": "b4c4be3decbd22d2dda24f38a469c368ac39a5670d439ba024c54a0f641abb92"
+    },
+    "memory_lifetime_probe_acceptance": {
+      "bytes": 3897,
+      "path": "memory-lifetime-probe-outcome-acceptance-v1.json",
+      "sha256": "957a1ce64532b30842c5b8041bbcf91bcba7811b9a1d727f70c243b0cdc0286e"
+    },
+    "observed_cpu_preflight": {
+      "bytes": 576,
+      "path": "observed-cpu-preflight-v1.json",
+      "sha256": "e9ccbb048c13d0e117bb63afa37baed6839668a6205930cb15fa71136157d062"
+    },
+    "protocol": {
+      "bytes": 9411,
+      "path": "protocol-h100-v3.json",
+      "sha256": "947255dac3ad5fbb9eed0d5b20a54a962b4a4143b247da20143535ade9a02817"
+    },
+    "train_core": {
+      "bytes": 18634,
+      "path": "train_core.py",
+      "sha256": "ab07274dbe7a58f9fe0901023df659ac35db534135788c05119b8f071935a5ed"
+    },
+    "train_core_tests": {
+      "bytes": 2357,
+      "path": "test_train_core.py",
+      "sha256": "cc03f27958269041a909b933f7105e0cd35c36534dafa764f291a3f804366b7d"
+    },
+    "upload_manifest": {
+      "bytes": 6252,
+      "path": "upload-manifest-v3.json",
+      "sha256": "4c3fa3786ef3088810a491bb9ae6826bd900ffa0cf5ac2c3a430c2c87f602a9f"
+    }
+  },
+  "checks": {
+    "archive_manifest_and_staged_bytes_exact": true,
+    "archive_regular_nonsymlink_files": 26,
+    "barrier_count_required_exactly_128_before_checkpoint_and_evaluation": true,
+    "barrier_sequence_exact_gc_sync_empty_cache_sync": true,
+    "completed_case_tensor_references_dropped_before_every_barrier": true,
+    "memory_probe_acceptance_exact_and_scope_limited_to_16_train_updates": true,
+    "memory_probe_first_15_numerical_replay_max_absolute_delta": 0.0,
+    "no_masking_fallback_or_gate_change": true,
+    "observed_cpu_preflight_models_not_loaded_and_cuda_uninitialized": true,
+    "only_production_delta_is_accepted_post_update_lifetime_barrier_and_its_fail_closed_evidence": true,
+    "pyright_errors": 0,
+    "root_cause_guard_passed": true,
+    "ruff_clean": true,
+    "scientific_schedule_objective_data_models_gates_and_checkpoint_steps_unchanged_from_reviewed_retry_v2": true,
+    "spec_compliance": true,
+    "tests_passed": 20
+  },
+  "conditions": [
+    "Launch only the exact bound protocol, manifest, archive, and staged bytes.",
+    "Fresh remote capacity, protected-service, owned-process, and persistent-lock admission must remain valid at launch.",
+    "The 16-update memory probe supports this exact barrier but does not guarantee the 128-update run; the 43 GiB process and 44 GiB allocator caps remain authoritative and any breach must fail terminally with evidence.",
+    "Any runtime, numerical, cleanup, or resource failure remains a failed execution and cannot be relabeled as scientific evidence."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "947255dac3ad5fbb9eed0d5b20a54a962b4a4143b247da20143535ade9a02817",
+  "quality_certified": false,
+  "schema": "phi-granite-natural-pilot-retry-launch-readiness/v3",
+  "scope": {
+    "cpu_code_and_bundle_readiness": true,
+    "gpu_execution_performed_by_reviewer": false,
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "training_outcome_observed": false
+  },
+  "verdict": "APPROVE_TRAINING_EXECUTION"
+}

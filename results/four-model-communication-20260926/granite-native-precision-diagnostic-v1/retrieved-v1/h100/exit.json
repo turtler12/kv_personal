@@ -1,0 +1,12 @@
+{
+  "pid": 387618,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 0,
+  "route_qualified": false,
+  "signals_received": [],
+  "timed_out": false,
+  "unix": 1790903957.7520163,
+  "winner_selected": false
+}

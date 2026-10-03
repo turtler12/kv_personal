@@ -1,0 +1,39 @@
+{
+  "capacity": {
+    "bytes": 1868,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/capacity-20260929T145731Z.json",
+    "sha256": "fca26d07c1d1cc0e19f8e6df14fb0ae3aff3bdbd19b5bcc3d85e415c363b01b8"
+  },
+  "complete_unique_measurement_rows": 9216,
+  "free_disk_bytes_at_observation": 36917755904,
+  "heartbeat": "2026-09-29T14:57:31.282Z",
+  "next": "Separate evaluation-only recovery being implemented/reviewed; no new GPU job yet.",
+  "observed_unix": 1790694170.227254,
+  "original_failure_preserved": true,
+  "owned_local_gpu_job_active": false,
+  "owned_pids_absent": [
+    24201,
+    24204,
+    24232
+  ],
+  "planned_unique_measurement_rows": 14336,
+  "process_release": {
+    "bytes": 2370,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/failed-process-release-v1.json",
+    "sha256": "507349239ad34945978a7480410fa5e1ded154587d6da97a83e683aebada537f"
+  },
+  "quality_certified": false,
+  "root_replayed_review_artifact_hashes_and_journals": true,
+  "route_qualification": false,
+  "selected_step": 256,
+  "selection_unchanged": true,
+  "state": "failed disk admission after nine complete measurement groups",
+  "targetzero_exact_eos_total": 0,
+  "targetzero_failure_review": {
+    "bytes": 7305,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/independent-targetzero-failure-review-v1.json",
+    "sha256": "e16bd027332f733d1a0d0fd40444a54d778daed5b74fa4339880f379ace01037"
+  },
+  "targetzero_gate_pass": true,
+  "uploads_attempted": false
+}

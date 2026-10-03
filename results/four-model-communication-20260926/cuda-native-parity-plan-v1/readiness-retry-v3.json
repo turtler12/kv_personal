@@ -1,0 +1,68 @@
+{
+  "schema": "cuda-native-parity-retry-readiness/v3",
+  "observed_unix": 1790635936.864175,
+  "reviewer": "/root/alignment_opt_review",
+  "independent_review": true,
+  "decision": "conditionally approved after runtime repair smoke passes",
+  "scope": "Environment-only retry review. Scientific runner, protocol, selection, coefficients, call schedule and scoring remain frozen.",
+  "frozen_science": {
+    "PLAN.md": "234c9304ef144bdf52a35e31aea72e1f693bfe79dfe50389c93560e9d0dfff86",
+    "runner.py": "309bc839e2f70e7fb7d35914d8681303b642943d5a944570016fa2c8e49a8748",
+    "test_runner.py": "92aea23f9e054c0807820ef33f6be202c477110cfbb59997fbc1cdd5b569574b",
+    "protocol_file_sha256": "9aa02dc84f3972f855ed8ed947208c15e0bf52eb9f4969cb27096b5cc7a1366a",
+    "protocol_sha256": "8e724cd112c2a9241d2f9a35b9b99cece4a8957f3b3802ef6e49812834e71b83"
+  },
+  "preserved_failed_v2": {
+    "RUN.json": "675329294501c80b429805dcb8df4ddac67d70646aaed850e7b746939e308810",
+    "FAILED.json": "44061a49257ce5ec628548f0823fbde83a3218e03e076a6c1ffeab22d5fb5f30",
+    "cuda-v2.log": "a1cf9d0742ef7e451189d89ab85c80023f21905ac8f428a028ea52b9d0c039ea",
+    "cuda-v2-exit.json": "766267e353f860ed5d3fd3069dde1372454f0857dd3adbaf8830736dcb2dbbbd",
+    "cuda-v2-launch.json": "14b2793523833fd65e2a59100108ed013a1f55cca4a41cfd7f3536097a451163",
+    "cuda-v2-launch-claim.json": "72e638a1295855ed4c1811ee5fb31ced8659b8a19ac1f38bc520498e49052ef2",
+    "launch-review-v2.json": "1b58847925e624bfb2d4ba801d01abb3a1341b920a3cd15047088e11ffc1423f",
+    "launch-admission-v2.json": "83ee773297a9a8ae3e328711a1ed930af154bfe63bb438ab19755ab91562a812",
+    "exit_code": 1,
+    "failure_stage": "Transformers lazy model-class import before AutoModelForCausalLM construction completed",
+    "failure_summary": "Phi3ForCausalLM resolution failed because the inherited system Pillow lacks PIL.Image.Resampling.",
+    "model_forward_count": 0,
+    "logits_directory_present": false,
+    "raw_result_present": false,
+    "done_marker_present": false,
+    "quality_certified": false
+  },
+  "approved_runtime_repair": {
+    "runtime_prefix": "/home/ubuntu/model-mesh-20260926/runtime",
+    "python": "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "package": "Pillow",
+    "version": "12.3.0",
+    "installation_mode": "python -m pip install --ignore-installed --no-deps Pillow==12.3.0",
+    "rationale": "Install an isolated virtualenv overlay without attempting to uninstall the inherited system Pillow. Pillow 12.3.0 is the locally verified runtime version and exposes PIL.Image.Resampling.",
+    "scientific_files_changed": false
+  },
+  "required_runtime_repair_evidence": [
+    "Run the install through the exact reviewed runtime Python and preserve command, exit code and pip output.",
+    "In a fresh process record Pillow distribution version, PIL.__version__, PIL.Image.__file__, and require version 12.3.0, Image.py under the reviewed runtime prefix, and PIL.Image.Resampling present.",
+    "Record the installed Pillow distribution metadata or RECORD digest so the overlay is reproducible and distinguishable from the retained system package.",
+    "Using the reviewed runtime in a fresh CPU-only process, import Phi3ForCausalLM and require its module to be transformers.models.phi3.modeling_phi3.",
+    "Instantiate AutoModelForCausalLM.from_config from a tiny Phi3Config on CPU only; record the resolved class, parameter count, all-CPU device inventory, and require torch.cuda.is_initialized() to remain false before and after.",
+    "Re-run frozen runner.py --validate and record unchanged protocol and 11-binding validation."
+  ],
+  "retry_contract": {
+    "host": "192.222.58.253",
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "driver_version": "580.105.08",
+    "protected_service_pid": 25085,
+    "model_root": "/home/ubuntu/model-mesh-20260926/models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77",
+    "evidence_root": "/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2",
+    "new_output_name": "cuda-v3",
+    "preserve_cuda_v2": true,
+    "fresh_launch_review_required": true,
+    "fresh_launch_claim_required": true,
+    "output_must_be_absent": true,
+    "reuse_frozen_scientific_protocol": true,
+    "fresh_lock_gpu_memory_disk_peer_and_service_checks_required": true
+  },
+  "interpretation": "A successful retry evaluates the unchanged CUDA native-parity diagnostic after repairing only an optional image-library import dependency. The failed v2 attempt provides no CUDA numerical evidence and must remain preserved as startup evidence.",
+  "quality_certified": false,
+  "promotion_allowed": false
+}

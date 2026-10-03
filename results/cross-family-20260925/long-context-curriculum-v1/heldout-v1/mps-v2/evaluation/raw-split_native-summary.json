@@ -1,0 +1,12 @@
+{
+  "split_native": {
+    "correct": 766,
+    "count": 768,
+    "accuracy": 0.9973958333333334,
+    "counterfactual_accuracy": 0,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 0.024883568718760962,
+    "median_ttft_ms": 805.7628959941212,
+    "median_total_ms": 887.6227499858942
+  }
+}

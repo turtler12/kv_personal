@@ -1,0 +1,20 @@
+{
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-pre-keynorm-cuda-reference-v1/attempt-v1/gh200/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "exit_status": 0,
+  "promotion_allowed": false,
+  "protocol_sha256": "444da19d024ca3e44302f8977d70baadbbc9e1d0307d3edeabf55e6b00476dec",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 9042589,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-pre-keynorm-cuda-reference-v1/attempt-v1/gh200/run-v1/result.json",
+    "sha256": "72c28441ec0370d103418aa44db0b875f1f6e89388e167807260da3c6b243841"
+  },
+  "route_qualified": false,
+  "schema": "qwen-phi-pre-keynorm-cuda-reference-probe-result/v1",
+  "winner_selected": false
+}

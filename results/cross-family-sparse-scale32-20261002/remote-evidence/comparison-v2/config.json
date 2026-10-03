@@ -1,0 +1,109 @@
+{
+  "arguments": {
+    "attention": "sdpa",
+    "checkpoint": "/home/ubuntu/cross-family-scale-20261001/campaign-32b-recovery-v1/32b-full-expandable-l6/best.pt",
+    "dev_count": 2,
+    "expected_step": 512,
+    "final_cases": "/home/ubuntu/cross-family-sparse-scale32-20261002/final-cases.json",
+    "final_count": 64,
+    "layer_chunk_size": 8,
+    "mapper_device": "cuda:0",
+    "original_manifest": "/home/ubuntu/cross-family-scale-20261001/campaign-32b-recovery-v1/32b-full-expandable-l6",
+    "output": "/home/ubuntu/cross-family-sparse-scale32-20261002/comparison-v2",
+    "prior_final_cases": "/home/ubuntu/cross-family-speed-20261002/final-cases.json",
+    "skip_revision_path_check": false,
+    "source": "/home/ubuntu/.cache/huggingface/hub/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "source_device": "cuda:0",
+    "source_revision": "d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "target": "/home/ubuntu/cross-family-scale-20261001/models/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137",
+    "target_device": "cuda:1",
+    "target_dtype": "bfloat16",
+    "target_first_gpu_layers": 6,
+    "target_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+    "timing_repeats": 3
+  },
+  "checkpoint_sha256": "b54d4d31709c269c5e4c6b2c03ff05a6acbf4cadf50b3c7bbb84311dcaf65174",
+  "checkpoint_step": 512,
+  "cold_request_contract": "source KV and preprocessing metadata are rebuilt for every invocation",
+  "final_cases_sha256": "64738fda41937e4da531f4a1c16e27027fe3ea6fb56f4a289fd35cf0177a8136",
+  "fingerprints": {
+    "renderer": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "source_config": "29e4c210b0d6ac178b16b2a255a568bdb23b581e50ca1ef6a6d071dd85704e6e",
+    "target_config": "97e295b63283935788fac5e4f8860862a56d4089538cafc93f0431f2ebe483bb"
+  },
+  "host": {
+    "comparison_limitation": "Absolute latency is comparable only within this host/device placement. Do not compare GH200 milliseconds directly with the historical H100 run.",
+    "cuda": "12.8",
+    "gpu_observation": "0, NVIDIA H100 80GB HBM3, GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 81559 MiB, 40645 MiB, 40435 MiB, 0 %\n1, NVIDIA H100 80GB HBM3, GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 81559 MiB, 18481 MiB, 62599 MiB, 0 %",
+    "hostname": "192-222-52-111",
+    "pid": 441787,
+    "platform": "Linux-6.8.0-1046-nvidia-x86_64-with-glibc2.35",
+    "shared_host": true,
+    "torch": "2.7.0"
+  },
+  "lengths": [
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "original_protocol_sha256": {
+    "config.json": "086913cdd43f69478a94527c0036e616792f8be34071e367535c1a61d3eb06d8",
+    "dev-cases.json": "8be847a2c96e5f45531ff57ba69695c95e09727d163c3208019a5b41f1afbfa1",
+    "frozen-heldout.json": "d2fd521a249ac4826bde888ea347f131c291030f0a5f9e81c780bfc67fe9f1a8",
+    "selection.json": "36e39b33cafc6e4550604502d0da553fb6db9fd383673f680cd75a5c917a27af",
+    "test-cases.json": "49bf9f7b236a6a999f1ae634e1269348e9a26ad08ef8b2c4e2cda00a4b513730",
+    "train-cases.json": "5efdff9bf0d6ba10dbd79a77777e010a6beccc3609ac7831f03fbd355844a190",
+    "warmup-cases.json": "16c1279200eda2cebd417862a9081c61d79ef229624c27ce997eb15f37871982"
+  },
+  "precision": "bfloat16 folded mapper and BF16 SDPA receiver",
+  "prior_final_sha256": "8dfc00ea64552ad43cb3d02bdf5dc7ff7509d91bba319416ac452684b34e2dd9",
+  "schema_version": "cross-family-sparse-alignment-experiment/v1",
+  "selection": null,
+  "source_code_sha256": {
+    "cross_family_alignment_fast.py": "112e25621400919c1a8bbd1d37f13d37ff84c8191d3c7385f413e03c3e8f8bf2",
+    "cross_family_multigpu.py": "262e52cfdd897b462e362d84edfda83d50afcecead63b724c076d6394f180c5f",
+    "cross_family_optimized.py": "e8569000e0697d73706a160a71a287d121f3e8a14a8b8a190a4b4a8c3e03630d",
+    "cross_family_preprocessing.py": "8d2c3cda88936532a31da7cb2b50f605ba1498fef2339559c477f52cba6a78aa",
+    "cross_family_scale_eval.py": "6eb93df333386a96cf3b7185d613f12b97b8e2094c9360ef9b7c798fa62efb95",
+    "cross_family_sparse_experiment.py": "5248b3b11b2279baecd2e6c07221460c6485b2522a281606e6117bcf4714743b",
+    "cross_family_speed_experiments.py": "81887e2e7e807995012123fba9f712e0cc4f2257e972a6632a9c7f03601ea15d"
+  },
+  "sparse_controls": [
+    "split_native",
+    "wrong_source",
+    "wrong_native",
+    "source_zero",
+    "target_zero",
+    "no_context"
+  ],
+  "timing_arms": [
+    "native",
+    "dense",
+    "sparse"
+  ],
+  "variants": {
+    "dense": {
+      "config": {
+        "alignment_mode": "dense",
+        "cache_builder": "batched",
+        "compile_mapper": false,
+        "layer_chunk_size": 8,
+        "metadata_overlap": true,
+        "precision": "bf16_folded"
+      },
+      "name": "optimized_bf16_chunk8"
+    },
+    "sparse": {
+      "config": {
+        "alignment_mode": "sparse",
+        "cache_builder": "batched",
+        "compile_mapper": false,
+        "layer_chunk_size": 8,
+        "metadata_overlap": true,
+        "precision": "bf16_folded"
+      },
+      "name": "optimized_sparse_bf16_chunk8"
+    }
+  }
+}

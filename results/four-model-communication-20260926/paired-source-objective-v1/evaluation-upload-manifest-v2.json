@@ -1,0 +1,42 @@
+{
+  "host": "ubuntu@192.222.58.253",
+  "files": [
+    {
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/evaluation-protocol-parent-v2.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v2/parent.json",
+      "sha256": "3bafb12efecd3c0e05e35a3e8c312b2a3c5f53488ed0accbbb9aab120ece7565",
+      "bytes": 4193
+    },
+    {
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/evaluation-protocol-control-v2.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v2/control.json",
+      "sha256": "194738c30465b6531d072d4d310aaae10195b29cea9976629263e8ef702d54ff",
+      "bytes": 5851
+    },
+    {
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/evaluation-protocol-sensitivity-v2.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v2/sensitivity.json",
+      "sha256": "9b6b479887176f6755067df1e3f22a519eb25523b2b4ff633fc11368135ffc39",
+      "bytes": 5887
+    },
+    {
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/evaluation_driver.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v2/evaluation_driver.py",
+      "sha256": "28b398597e8e23d49a91ceef3672b434235636a9c36a5fe4854d5d6b9a422437",
+      "bytes": 16644
+    },
+    {
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/pair_evaluate.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v2/pair_evaluate.py",
+      "sha256": "222cbc2cda9f534f550a0090b8b5962b5d401d526a52f997b0bc7dc10ce22a34",
+      "bytes": 21443
+    },
+    {
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-objective-v1/launch_evaluate.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v2/launch_evaluate.py",
+      "sha256": "8d257cb9178a02b4c398ae611583118273021bc4df7068311b05dd796bb53de7",
+      "bytes": 3977
+    }
+  ],
+  "private_derived_tensors": false
+}

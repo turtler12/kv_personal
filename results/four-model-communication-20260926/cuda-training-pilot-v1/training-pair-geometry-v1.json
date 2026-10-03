@@ -1,0 +1,4057 @@
+{
+  "artifact_sha256": "cd3f3eb95d8b4fd2dee844bf0a9fb00c5dc81361d476b1387d00de7a32d82085",
+  "bindings": {
+    "memory4_config": {
+      "bytes": 14592,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "sha256": "3cb612e7faecce98d11aac1929333584d517a330dad7b62f9b19af944ea77539"
+    },
+    "renderer": {
+      "bytes": 34984,
+      "path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "schedule": {
+      "bytes": 101300,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/cuda-training-pilot-v1/schedule-v1.json",
+      "sha256": "748c3550a42495f1223f90bb8b5100ee1c256e4e78ecb010771189fe525dca3f"
+    },
+    "schedule_contract": {
+      "bytes": 10629,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/cuda-training-pilot-v1/schedule_contract.py",
+      "sha256": "19062688daf1a27107e5f7a99dff73e32beec9854c86333533887b0bfa682278"
+    },
+    "tokenizer_preparer": {
+      "bytes": 17688,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenizer_prepare.py",
+      "sha256": "4d77093a389d3a66cbc103d74d8f6f8dfde082baf25501915ce9ad5bd462b10b"
+    },
+    "train_cases": {
+      "bytes": 4735469,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/train.json",
+      "sha256": "7a5cf3ecea1718997f694d43566409d3f76493a171c4a0ff352c7013da67ee96"
+    }
+  },
+  "candidate_counts": {
+    "comparison": 7,
+    "lookup": 4,
+    "prose": 7,
+    "relation": 11
+  },
+  "candidates": [
+    {
+      "case_id": "mesh-relation-32-08de8f83199053148df30a49",
+      "case_sha256": "08b47492e1630d4c1a1dc92ae035f5f27c4b69dac044c90940772f8e94782576",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30",
+        "different": true,
+        "original_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 1297,
+              "sha256": "0cbe631114a9f352e430c410f7c34f36cdc64e60c2d9d01aa3837ac9f8d9361a"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "597bc6992800b493e19ff3bcaf89bc559f58caa20358c76efe89973664509303"
+            },
+            "prefix_ids": {
+              "count": 1297,
+              "sha256": "46fa769cc8074e1634a4f4ef287858728dd0558276138c257b30429e3c6a5ab9"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "6ac9a1c68ef819ef39f3c0521cd89064d535ae9ef1fe2c17e77caed22e25d30e"
+            },
+            "token_positions": {
+              "count": 1297,
+              "sha256": "7718654f2c648c35aa9a6d29a9fa1c415908da18008db183025f72f9ce8813e9"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 1297,
+              "sha256": "0cbe631114a9f352e430c410f7c34f36cdc64e60c2d9d01aa3837ac9f8d9361a"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "597bc6992800b493e19ff3bcaf89bc559f58caa20358c76efe89973664509303"
+            },
+            "prefix_ids": {
+              "count": 1297,
+              "sha256": "9ea91775b3286a4bb57099ca0b93578d1b7890e620057dd6cedac512504df505"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "6ac9a1c68ef819ef39f3c0521cd89064d535ae9ef1fe2c17e77caed22e25d30e"
+            },
+            "token_positions": {
+              "count": 1297,
+              "sha256": "7718654f2c648c35aa9a6d29a9fa1c415908da18008db183025f72f9ce8813e9"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 1234,
+              "sha256": "51d8288b226acbe0d8f243912630efb3be7bac4ad867fa711c0f1a218dab4506"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "409fbf12f11b86141856bd08914a74dfc0a4609109b26dca38c9f7213f0a741b"
+            },
+            "prefix_ids": {
+              "count": 1234,
+              "sha256": "468012fee7e8d07904bbf3f8605af642ef947658fd4061a742402b9f03b3e3e9"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "ea3be6054fc65e73dba57d9876f7a9b140f6fec1d1139b23d906aa1ef0d6f688"
+            },
+            "token_positions": {
+              "count": 1234,
+              "sha256": "3650fb5874509f47e89eed9808ea0dec09a9cc64954e9b444caa6752916e5713"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 1234,
+              "sha256": "51d8288b226acbe0d8f243912630efb3be7bac4ad867fa711c0f1a218dab4506"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "409fbf12f11b86141856bd08914a74dfc0a4609109b26dca38c9f7213f0a741b"
+            },
+            "prefix_ids": {
+              "count": 1234,
+              "sha256": "892590089bd03abaa1f015aeea019ee3097c0a817362b9f750546d40b5779f96"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "ea3be6054fc65e73dba57d9876f7a9b140f6fec1d1139b23d906aa1ef0d6f688"
+            },
+            "token_positions": {
+              "count": 1234,
+              "sha256": "3650fb5874509f47e89eed9808ea0dec09a9cc64954e9b444caa6752916e5713"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 1,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-16-78b16ecd91a4ef93b61a9a71",
+      "case_sha256": "870023fb96f7add5409ccd30dcee83f804688a71ec9769bc8221319f52048e1e",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30",
+        "different": true,
+        "original_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 643,
+              "sha256": "95269fe197b0d692f8540fe84d46417fa92e0d2a38f2e5608645b83936549c8f"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "9d601cc1fe8ea138714b21b8c611351d4b2f4be43e6a4b99902ae2dd170eaa20"
+            },
+            "prefix_ids": {
+              "count": 643,
+              "sha256": "94b2ee28424c4d004a63634622d8f10b967e799aa3e6fa26e8959c7af03d9cca"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "edaf07d2a08cd7d0f1d9e85a080cdb3e8eef3a779aa63ffd6807c651a8e60698"
+            },
+            "token_positions": {
+              "count": 643,
+              "sha256": "2be03dc617f262f6c8b12c9c4ba3c7cbb69a961c33f7bbb3207ebc46c1affbb8"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 643,
+              "sha256": "95269fe197b0d692f8540fe84d46417fa92e0d2a38f2e5608645b83936549c8f"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "9d601cc1fe8ea138714b21b8c611351d4b2f4be43e6a4b99902ae2dd170eaa20"
+            },
+            "prefix_ids": {
+              "count": 643,
+              "sha256": "0c6c34717f6aebc733aa70926e14806d8e2dd760fe5e19ac3677e2858e75d287"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "edaf07d2a08cd7d0f1d9e85a080cdb3e8eef3a779aa63ffd6807c651a8e60698"
+            },
+            "token_positions": {
+              "count": 643,
+              "sha256": "2be03dc617f262f6c8b12c9c4ba3c7cbb69a961c33f7bbb3207ebc46c1affbb8"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 613,
+              "sha256": "c0205c5445441838454572fb9053c132441adb1af0ef4e6e2f436512786e3de5"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "ac114d65c4152e2126f8055dc3202514c7f6a287fa9fe4a96ccea5c83b70222c"
+            },
+            "prefix_ids": {
+              "count": 613,
+              "sha256": "de9bb1dc92854b8023a481d5cc877c696fd7798d3bdc79432ca568e59cb6163c"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "6c514e7fab09097725e5b08f823c35548183e7a4be48ffaf637a964277d42261"
+            },
+            "token_positions": {
+              "count": 613,
+              "sha256": "c2b9d4bfaa1eafa0f03580ae3af841e62b636e607f2d5a5ba94d97970cbe28f9"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 613,
+              "sha256": "c0205c5445441838454572fb9053c132441adb1af0ef4e6e2f436512786e3de5"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "ac114d65c4152e2126f8055dc3202514c7f6a287fa9fe4a96ccea5c83b70222c"
+            },
+            "prefix_ids": {
+              "count": 613,
+              "sha256": "1aa02dd04149ce30c8884343a573ecf6b1e7b2a512cd990550886d4f8ec9e37e"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "6c514e7fab09097725e5b08f823c35548183e7a4be48ffaf637a964277d42261"
+            },
+            "token_positions": {
+              "count": 613,
+              "sha256": "c2b9d4bfaa1eafa0f03580ae3af841e62b636e607f2d5a5ba94d97970cbe28f9"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 2,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-prose-32-9cd0df4283e217e95da41c27",
+      "case_sha256": "37c5bc94d5de44db34cd2ef4f6cd1d53c77586d02a706e4c20297c97cccb2e5a",
+      "category": "prose",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa",
+        "different": true,
+        "original_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 737,
+              "sha256": "ee5619a399d7f1e4a200d60190d8aedae153959667b38b67c94eadd8504a9917"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "0ec11c271f988297235377adf2cc5f5b13f28ee7e5d80bc5f81deb1fc7753454"
+            },
+            "prefix_ids": {
+              "count": 737,
+              "sha256": "b732724d403d0d6edf2b3f5dcd9cee88d24390ebc0ca22428fd010ef1844005a"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "4a5ca06b63034f295a7dbe45c0b2a1b8f7bce8544c3ac772ece702cf64509553"
+            },
+            "token_positions": {
+              "count": 737,
+              "sha256": "9b726ddf1812028a0de87b03b36f9eda4c2869e2ff1ff25bc93451046e9b86cb"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 737,
+              "sha256": "ee5619a399d7f1e4a200d60190d8aedae153959667b38b67c94eadd8504a9917"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "0ec11c271f988297235377adf2cc5f5b13f28ee7e5d80bc5f81deb1fc7753454"
+            },
+            "prefix_ids": {
+              "count": 737,
+              "sha256": "5df0a9bcf0ccfb514afa8b3415be0ae007d53435ee263d93b8715dd9f82231c0"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "4a5ca06b63034f295a7dbe45c0b2a1b8f7bce8544c3ac772ece702cf64509553"
+            },
+            "token_positions": {
+              "count": 737,
+              "sha256": "9b726ddf1812028a0de87b03b36f9eda4c2869e2ff1ff25bc93451046e9b86cb"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 646,
+              "sha256": "f3f0cadd1a5a008881f82206aeb19ba0a5fdfb8f3ff68a8766cf5fa23ad54011"
+            },
+            "empty_ids": {
+              "count": 60,
+              "sha256": "f51b5e02492c8ced3d369ba5665009a619f200c706a8348c09bb8e21f87aa765"
+            },
+            "prefix_ids": {
+              "count": 646,
+              "sha256": "d80afcb5d220e82bcc764b8ca90e13d10115a39eb22e4a30ae6230036405512e"
+            },
+            "suffix_ids": {
+              "count": 41,
+              "sha256": "475e61dc33d7c5607ba9db76d7bce5ca500484468b8cb4bbd48570809ed6f05b"
+            },
+            "token_positions": {
+              "count": 646,
+              "sha256": "5870f7dce9cb01fab49fbd834cd1d668d52c847bba5ac8784f1da4231538a00c"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 646,
+              "sha256": "f3f0cadd1a5a008881f82206aeb19ba0a5fdfb8f3ff68a8766cf5fa23ad54011"
+            },
+            "empty_ids": {
+              "count": 60,
+              "sha256": "f51b5e02492c8ced3d369ba5665009a619f200c706a8348c09bb8e21f87aa765"
+            },
+            "prefix_ids": {
+              "count": 646,
+              "sha256": "e1e59e82c4580dbbdc9452c5bdf7757237e51d75f414ad8ca34ac57905df54f1"
+            },
+            "suffix_ids": {
+              "count": 41,
+              "sha256": "475e61dc33d7c5607ba9db76d7bce5ca500484468b8cb4bbd48570809ed6f05b"
+            },
+            "token_positions": {
+              "count": 646,
+              "sha256": "5870f7dce9cb01fab49fbd834cd1d668d52c847bba5ac8784f1da4231538a00c"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 3,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-32-0304321988eb938581e379ae",
+      "case_sha256": "46a33cdf67581401d4771baa7e861dcb74b7b8278c7cd7db5b0cfc72617ee71c",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30",
+        "different": true,
+        "original_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 1290,
+              "sha256": "66856809615cb590b201cb7b68be4334fa56263f6c484ee90e0535ba6e135d5a"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "cf07c0748d698fef8045e237c534094276d0492c00a4f561c7027bd9c9e3c094"
+            },
+            "prefix_ids": {
+              "count": 1290,
+              "sha256": "52e05c9bef69f6625fc3f8bb047be20db038a89b2d5de14d54cf6763ec43ea3d"
+            },
+            "suffix_ids": {
+              "count": 37,
+              "sha256": "bdf9f6a43814b8f19a506d100d0837d2145fa936f03cc402c90ba2e89af89dce"
+            },
+            "token_positions": {
+              "count": 1290,
+              "sha256": "63267d74d4ce64526b00f5893129ec096b9d2dc006df5e24485b91b988e439b3"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 1290,
+              "sha256": "66856809615cb590b201cb7b68be4334fa56263f6c484ee90e0535ba6e135d5a"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "cf07c0748d698fef8045e237c534094276d0492c00a4f561c7027bd9c9e3c094"
+            },
+            "prefix_ids": {
+              "count": 1290,
+              "sha256": "3fbc48c0687015684956cb9c8999a548355e2b7323a2832022908cd850121464"
+            },
+            "suffix_ids": {
+              "count": 37,
+              "sha256": "bdf9f6a43814b8f19a506d100d0837d2145fa936f03cc402c90ba2e89af89dce"
+            },
+            "token_positions": {
+              "count": 1290,
+              "sha256": "63267d74d4ce64526b00f5893129ec096b9d2dc006df5e24485b91b988e439b3"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 1212,
+              "sha256": "091eef2cc7f59e47a6f03d7c520150a4eff0d14bb42fe2954a88ccb469a1a41e"
+            },
+            "empty_ids": {
+              "count": 57,
+              "sha256": "9aed03f0208678a3f7930ee94b1df687feaf22315771de6ac1a648e14f6fd6dc"
+            },
+            "prefix_ids": {
+              "count": 1212,
+              "sha256": "654d17fc2a0ad599d5d288686addc2b037548e1067de201100530871cfbb0d66"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "dd2129315ef106dd995dd5bbd5b2b78c68176c7f6738236519f9a03a4bd54203"
+            },
+            "token_positions": {
+              "count": 1212,
+              "sha256": "8c3300efcc3797880e6b7ea6db3b4e341fe86cb889d1c0e4efb7ecbd46b9a665"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 1212,
+              "sha256": "091eef2cc7f59e47a6f03d7c520150a4eff0d14bb42fe2954a88ccb469a1a41e"
+            },
+            "empty_ids": {
+              "count": 57,
+              "sha256": "9aed03f0208678a3f7930ee94b1df687feaf22315771de6ac1a648e14f6fd6dc"
+            },
+            "prefix_ids": {
+              "count": 1212,
+              "sha256": "856f4a6e5ffa1cfb250fdcbcbc34d94b6a077dabd46f0b81cf6ba48792ca8f5e"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "dd2129315ef106dd995dd5bbd5b2b78c68176c7f6738236519f9a03a4bd54203"
+            },
+            "token_positions": {
+              "count": 1212,
+              "sha256": "8c3300efcc3797880e6b7ea6db3b4e341fe86cb889d1c0e4efb7ecbd46b9a665"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 5,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-comparison-8-93b185f007ac7ef700e023ec",
+      "case_sha256": "64f05ae6d5e6288f073e16c10bff3268b1cb384b07c1b332d3f4b168d2f9aefa",
+      "category": "comparison",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "0dda43b4cdcb066454ab122056e9ce406d611487dde032b18bd82381f6a040b0",
+        "different": true,
+        "original_sha256": "a59215c8e969d7f4d9063c484d453c61887b4ec30fff221a3eac59f0b89b52b0"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 235,
+              "sha256": "0b106febd5238c565076a8299c3878619a6635ccba18e001a60bfc18e437f30c"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 235,
+              "sha256": "d66ac2c8d5193016182c21453679f90cdf717f5e00449fa88a54561a59cd289c"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 235,
+              "sha256": "c54e4d771014ec77aa26305997dcc45473ed7640cf4fa6d8b546c6c9df9f6f09"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 235,
+              "sha256": "0b106febd5238c565076a8299c3878619a6635ccba18e001a60bfc18e437f30c"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 235,
+              "sha256": "0c0b6f942bad622381e325799f59e6764cf0c433b64133379c3fa44ad1227872"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 235,
+              "sha256": "c54e4d771014ec77aa26305997dcc45473ed7640cf4fa6d8b546c6c9df9f6f09"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 227,
+              "sha256": "a70837dd1505ef4df87fef912e10b30c93ee1cb6bbabf7f07e9890e30f2af3b1"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 227,
+              "sha256": "003aa89fe5ec5b29a7605f6fc2e2df0be4389a8b4aa80e618153de15e7910313"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 227,
+              "sha256": "2ae1d47fdcc74f8bdcb0b435d403739b444b142f14708ae40a2d0f71efe1e83e"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 227,
+              "sha256": "a70837dd1505ef4df87fef912e10b30c93ee1cb6bbabf7f07e9890e30f2af3b1"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 227,
+              "sha256": "11b5bffa5fde2d1d201d5a5ac8c4f630e4ced4a72c22294d26559f40c769c3fb"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 227,
+              "sha256": "2ae1d47fdcc74f8bdcb0b435d403739b444b142f14708ae40a2d0f71efe1e83e"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 7,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 3,
+          "sha256": "c2ac79f70a9e33d993c23103ee80ece574cd8ac460e5a8178a251dce45f0a6a2",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "477f6eea15cecb0117cd6ae4b181703b4ac744b37af73c32eb0269d526c0b5b7",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-8-08714e5d018331b830828539",
+      "case_sha256": "79b3b4b30424f707a069c6cd0a9deb805023812b37631c8cb38e54ba32a2f5ec",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "a59215c8e969d7f4d9063c484d453c61887b4ec30fff221a3eac59f0b89b52b0",
+        "different": true,
+        "original_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 340,
+              "sha256": "2c0b68d81f9afafc5e56418d5e9e609cbc11b9d207eeb98f2851177d1f953421"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "5a47458054e96ba3b29e1101aea34414863b7e007bfd070f3574531feb4a1f49"
+            },
+            "prefix_ids": {
+              "count": 340,
+              "sha256": "0a1e6f047988238eecb5ca15a36777fc8b322f4205da595efc40c1bc4848d547"
+            },
+            "suffix_ids": {
+              "count": 37,
+              "sha256": "86b7a50da278a61107d771b61eeddd9b8c18858dec7b98b5ef5691506f061bdf"
+            },
+            "token_positions": {
+              "count": 340,
+              "sha256": "b906f942fe1128e4bbcd0f6410a318c0100b6d053c68a02d0ca2d32d10fef833"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 340,
+              "sha256": "2c0b68d81f9afafc5e56418d5e9e609cbc11b9d207eeb98f2851177d1f953421"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "5a47458054e96ba3b29e1101aea34414863b7e007bfd070f3574531feb4a1f49"
+            },
+            "prefix_ids": {
+              "count": 340,
+              "sha256": "100697493720156cd0349ae61fbd9675cdc978039559343625ce56ee00d5fff1"
+            },
+            "suffix_ids": {
+              "count": 37,
+              "sha256": "86b7a50da278a61107d771b61eeddd9b8c18858dec7b98b5ef5691506f061bdf"
+            },
+            "token_positions": {
+              "count": 340,
+              "sha256": "b906f942fe1128e4bbcd0f6410a318c0100b6d053c68a02d0ca2d32d10fef833"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 321,
+              "sha256": "93d1fa4d874a438590df2316bfb3d7e4418f478f09457a4e17767cdc595e3e15"
+            },
+            "empty_ids": {
+              "count": 57,
+              "sha256": "1f2551045f7f01def0c482fdef216c038500fe9460d66648971a4c52117d6095"
+            },
+            "prefix_ids": {
+              "count": 321,
+              "sha256": "8220ff5c7bc4683b273fdabd7811dd69c2bc61f75467eb05de316351d417feb3"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "4a691c6a05d0b4aee8be1dd8615f882ea19d83c2ede9091bfe264aec17b2a1a2"
+            },
+            "token_positions": {
+              "count": 321,
+              "sha256": "683e50de345374af0d31cf15c8c88b003ad422cf1c1a4c664954242d15a5519c"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 321,
+              "sha256": "93d1fa4d874a438590df2316bfb3d7e4418f478f09457a4e17767cdc595e3e15"
+            },
+            "empty_ids": {
+              "count": 57,
+              "sha256": "1f2551045f7f01def0c482fdef216c038500fe9460d66648971a4c52117d6095"
+            },
+            "prefix_ids": {
+              "count": 321,
+              "sha256": "db3198afaa0fc44a00422c5584c34d1a78cac0bf3c90277d30f463d271b86bff"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "4a691c6a05d0b4aee8be1dd8615f882ea19d83c2ede9091bfe264aec17b2a1a2"
+            },
+            "token_positions": {
+              "count": 321,
+              "sha256": "683e50de345374af0d31cf15c8c88b003ad422cf1c1a4c664954242d15a5519c"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 9,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "477f6eea15cecb0117cd6ae4b181703b4ac744b37af73c32eb0269d526c0b5b7",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-comparison-16-bfe1ee0edb707ed7544b0fbd",
+      "case_sha256": "79f98bbb0a51e7a6f2fa6003415de0d31d78da83b58c8bade5b29cee6646cc2b",
+      "category": "comparison",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "ee76d5d2dc257ff97e890fd439c6cfcfeb3e3eb7a074ab3e29715da2497a839e",
+        "different": true,
+        "original_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 445,
+              "sha256": "02cdd05aad0b9aec258cd81c98e31cbb974af9178009c62177aafa719692d257"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 445,
+              "sha256": "3e2fd8828dfa95de7e78bf675347f0734e0960448812beb176cc03939df6ce4e"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 445,
+              "sha256": "8535337623b08df3188287e2d418ab4b97415fb8d40642067e0e15b85f5e9c41"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 445,
+              "sha256": "02cdd05aad0b9aec258cd81c98e31cbb974af9178009c62177aafa719692d257"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 445,
+              "sha256": "7428cdae0e6dec04c8ba454967508a23416f952111dc357d2d363d03a0e746b2"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 445,
+              "sha256": "8535337623b08df3188287e2d418ab4b97415fb8d40642067e0e15b85f5e9c41"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 418,
+              "sha256": "70d34e9f3a2a9025d3fe35e8fb0414f60999eb860e31ca2df691827e0f2a8759"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 418,
+              "sha256": "3f1d2c060142b3eec0dd9db95c0bf2c8a0e6a7782bfbef55597b62b86125a0e1"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 418,
+              "sha256": "bb7383d7a91e58aaba7f76547e0a6e07573b130f91373fb65ee1881d9cd30be7"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 418,
+              "sha256": "70d34e9f3a2a9025d3fe35e8fb0414f60999eb860e31ca2df691827e0f2a8759"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 418,
+              "sha256": "1da8bb9f9c7bd3ae97eede00ac08b5703e275992f3157375a38ad38ff3d7cfc5"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 418,
+              "sha256": "bb7383d7a91e58aaba7f76547e0a6e07573b130f91373fb65ee1881d9cd30be7"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 10,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "e2c425a0fd7cc9f925c528455a8640f1c10618052a17a2ec47a8af96a0028d2e",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-8-6db008923ca6661afa39f4ca",
+      "case_sha256": "601ea26495f5ffc9b39030bd2906643c9b7be413050a4fdf17b6f15a008ca166",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "a59215c8e969d7f4d9063c484d453c61887b4ec30fff221a3eac59f0b89b52b0",
+        "different": true,
+        "original_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 318,
+              "sha256": "cd590abb117a8cc1f5b8aa702ffe6960236c233716c0d4148ec4f096750dbc5e"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "e1a2bae6abf53b90ba7f1cfb2792590a02a999db6df30f6ff9e3a1b7dac8391f"
+            },
+            "prefix_ids": {
+              "count": 318,
+              "sha256": "d5bab1808c004f2329e3640ed50c3cbe694f1586abf2aeff3cb1d31e6b52e5de"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "2f682d8663155f7ff80591b2da58c437a30b2117bbfad0efcafb5adb75145fef"
+            },
+            "token_positions": {
+              "count": 318,
+              "sha256": "cd39cfd16bdb6f882b26e4e53afd6d2cdba12e30637f639741c3366db08184ff"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 318,
+              "sha256": "cd590abb117a8cc1f5b8aa702ffe6960236c233716c0d4148ec4f096750dbc5e"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "e1a2bae6abf53b90ba7f1cfb2792590a02a999db6df30f6ff9e3a1b7dac8391f"
+            },
+            "prefix_ids": {
+              "count": 318,
+              "sha256": "ea4da4e0c4515b01b6fc22d11359e0c01fbec85a92da30ef3a2a3094414a56d0"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "2f682d8663155f7ff80591b2da58c437a30b2117bbfad0efcafb5adb75145fef"
+            },
+            "token_positions": {
+              "count": 318,
+              "sha256": "cd39cfd16bdb6f882b26e4e53afd6d2cdba12e30637f639741c3366db08184ff"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 306,
+              "sha256": "35e662c2bb1937a8ff7b0311401eaa56a57023f4bcaf65a2c64efddcd26850f2"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "a6126156006cd12b8f21a7ea6b7b446ef04ec9902a1df9ea7048cb7059ad555e"
+            },
+            "prefix_ids": {
+              "count": 306,
+              "sha256": "9f1c76f36d7ed3d9081b000e3ff7c25e0582135a5f5a701c2f12dc88268e6e24"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "3e567d516033ffc3f3bdc9b0a1d6bc90728b1e7dd87dee36a682e5f76cc238d4"
+            },
+            "token_positions": {
+              "count": 306,
+              "sha256": "82894b29f7e921eec3247ee9f14157cbcbb65b139d841dba79c344195b48a088"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 306,
+              "sha256": "35e662c2bb1937a8ff7b0311401eaa56a57023f4bcaf65a2c64efddcd26850f2"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "a6126156006cd12b8f21a7ea6b7b446ef04ec9902a1df9ea7048cb7059ad555e"
+            },
+            "prefix_ids": {
+              "count": 306,
+              "sha256": "92dbf248e5a743c0308c254eb7cfb38a925f65c75fbf792a7c306227f57119f8"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "3e567d516033ffc3f3bdc9b0a1d6bc90728b1e7dd87dee36a682e5f76cc238d4"
+            },
+            "token_positions": {
+              "count": 306,
+              "sha256": "82894b29f7e921eec3247ee9f14157cbcbb65b139d841dba79c344195b48a088"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 13,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "477f6eea15cecb0117cd6ae4b181703b4ac744b37af73c32eb0269d526c0b5b7",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-prose-8-1d45f959b095a6dda2999c66",
+      "case_sha256": "16348727262cdc10ffbb836e51a8f709b7018df4eb8babcfe98735f2e347da58",
+      "category": "prose",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "a59215c8e969d7f4d9063c484d453c61887b4ec30fff221a3eac59f0b89b52b0",
+        "different": true,
+        "original_sha256": "ee76d5d2dc257ff97e890fd439c6cfcfeb3e3eb7a074ab3e29715da2497a839e"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 202,
+              "sha256": "04ac97fec9f0c3253056a97d811f048d12e8727465748476c82bfc4fbe51fe29"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "01366a53b59110320d9de51dcc1ff0e9b64246c34703414bb55ea4bd54252902"
+            },
+            "prefix_ids": {
+              "count": 202,
+              "sha256": "bcc268f7832183cc630a34385461a4b8a0556b449d919847b0b3d4a973d1cfdb"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "53e97168ffb6d766b903221d79d35d6ffe3cebabdbf616e681815cbff5af4b57"
+            },
+            "token_positions": {
+              "count": 202,
+              "sha256": "3659a2db7fa238dbae323ffe838bb14a5456536cf6753ff5060adf9ea076409d"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 202,
+              "sha256": "04ac97fec9f0c3253056a97d811f048d12e8727465748476c82bfc4fbe51fe29"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "01366a53b59110320d9de51dcc1ff0e9b64246c34703414bb55ea4bd54252902"
+            },
+            "prefix_ids": {
+              "count": 202,
+              "sha256": "11c6b25285b5bc969584c26ff187d3418788344d29e40fc8f1c1d7ac278433d0"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "53e97168ffb6d766b903221d79d35d6ffe3cebabdbf616e681815cbff5af4b57"
+            },
+            "token_positions": {
+              "count": 202,
+              "sha256": "3659a2db7fa238dbae323ffe838bb14a5456536cf6753ff5060adf9ea076409d"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 185,
+              "sha256": "7da6ade544c7769b1f26e34cba4070ca41f10be8159b897243891fb2113a6bd9"
+            },
+            "empty_ids": {
+              "count": 59,
+              "sha256": "158e774901b0aac63d09a6b3c5ee696c6dad643807a8e6ca8df73cde87509dbe"
+            },
+            "prefix_ids": {
+              "count": 185,
+              "sha256": "eca69a451ef307569244b8a0a6787f48aeb5f7ec00b83c00e3340ef71d3a5fc1"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "b4a22aeecf63b43f063ed29e459e927c552b1f742325d6095612eae53b098c7a"
+            },
+            "token_positions": {
+              "count": 185,
+              "sha256": "db3d5a4e9d28518baf94a27f63a10edf02f098fbda2e18e18e6ec62aaa6ade59"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 185,
+              "sha256": "7da6ade544c7769b1f26e34cba4070ca41f10be8159b897243891fb2113a6bd9"
+            },
+            "empty_ids": {
+              "count": 59,
+              "sha256": "158e774901b0aac63d09a6b3c5ee696c6dad643807a8e6ca8df73cde87509dbe"
+            },
+            "prefix_ids": {
+              "count": 185,
+              "sha256": "d876bb9d886f7d18993862184685c66af845d7eb63a76891cc48b50f2a46d290"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "b4a22aeecf63b43f063ed29e459e927c552b1f742325d6095612eae53b098c7a"
+            },
+            "token_positions": {
+              "count": 185,
+              "sha256": "db3d5a4e9d28518baf94a27f63a10edf02f098fbda2e18e18e6ec62aaa6ade59"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 14,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "477f6eea15cecb0117cd6ae4b181703b4ac744b37af73c32eb0269d526c0b5b7",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "e2c425a0fd7cc9f925c528455a8640f1c10618052a17a2ec47a8af96a0028d2e",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-prose-32-e287cbac840eaf6a93f7a4b6",
+      "case_sha256": "7bdc393a6fb690a11acba7f87cbf9421b71e7ad3b09f7bbe4444df06a90d8cae",
+      "category": "prose",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa",
+        "different": true,
+        "original_sha256": "a59215c8e969d7f4d9063c484d453c61887b4ec30fff221a3eac59f0b89b52b0"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 738,
+              "sha256": "0db90a2c0b76117e1016ac32b4e5e0e7f0ea1606a549294eabca6e470a4e2077"
+            },
+            "empty_ids": {
+              "count": 57,
+              "sha256": "e8a54e79d2bca94ab3882726c314585c58128ed4355b1bca0ede3fce5299f641"
+            },
+            "prefix_ids": {
+              "count": 738,
+              "sha256": "60b09393c38f9803b6049cac51e957cc4670649f169482b894697c8cf751da81"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "faf32a2ad1a87554e8d8270d6e7508e6dcbdc09ca6a73f5077feb5450062467f"
+            },
+            "token_positions": {
+              "count": 738,
+              "sha256": "66bd0febcfb51cd2c3650b4e810335a75d07795bcc83d87968757df6b084bf08"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 738,
+              "sha256": "0db90a2c0b76117e1016ac32b4e5e0e7f0ea1606a549294eabca6e470a4e2077"
+            },
+            "empty_ids": {
+              "count": 57,
+              "sha256": "e8a54e79d2bca94ab3882726c314585c58128ed4355b1bca0ede3fce5299f641"
+            },
+            "prefix_ids": {
+              "count": 738,
+              "sha256": "a3ef2e2fcc9b53b5fcfa8b0ee51af9d0ca4dddfee40406a95c17a85bf800d6a1"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "faf32a2ad1a87554e8d8270d6e7508e6dcbdc09ca6a73f5077feb5450062467f"
+            },
+            "token_positions": {
+              "count": 738,
+              "sha256": "66bd0febcfb51cd2c3650b4e810335a75d07795bcc83d87968757df6b084bf08"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 653,
+              "sha256": "a595b64a83b2c2bdd895d46e7e04373e904bf7f4b223aafa3f4d92da06f1d538"
+            },
+            "empty_ids": {
+              "count": 61,
+              "sha256": "ac79b17ee67f80c99abf882aae8cc9270fc77c1e2ecd42ce4fe79b4955b398eb"
+            },
+            "prefix_ids": {
+              "count": 653,
+              "sha256": "14676f33a0680bb09e7f7cdee82f37abe424495d411de24dcc5f0a9883ef3440"
+            },
+            "suffix_ids": {
+              "count": 42,
+              "sha256": "5ab288715a9fec159b049e26ca794588998484fabd22945d35870eebece7c486"
+            },
+            "token_positions": {
+              "count": 653,
+              "sha256": "8a17309f839ff9c2a601f7e156c0a1d2ade1a6bba3bee47b22e3046334cb5ee8"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 653,
+              "sha256": "a595b64a83b2c2bdd895d46e7e04373e904bf7f4b223aafa3f4d92da06f1d538"
+            },
+            "empty_ids": {
+              "count": 61,
+              "sha256": "ac79b17ee67f80c99abf882aae8cc9270fc77c1e2ecd42ce4fe79b4955b398eb"
+            },
+            "prefix_ids": {
+              "count": 653,
+              "sha256": "1c276d0032ab73705fcd69bd49459cffc1072e70bf30ff0e7c367317ee0374d9"
+            },
+            "suffix_ids": {
+              "count": 42,
+              "sha256": "5ab288715a9fec159b049e26ca794588998484fabd22945d35870eebece7c486"
+            },
+            "token_positions": {
+              "count": 653,
+              "sha256": "8a17309f839ff9c2a601f7e156c0a1d2ade1a6bba3bee47b22e3046334cb5ee8"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 15,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "477f6eea15cecb0117cd6ae4b181703b4ac744b37af73c32eb0269d526c0b5b7",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-16-9e61fb4abed75000a6b33c6f",
+      "case_sha256": "1da36561b8a0dca46ee97b4de75e7905529ca8606128ea5d9197eb7744fc1d26",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30",
+        "different": true,
+        "original_sha256": "9505cf2a7d7a51039645d69011d01d8024a7e5f74b285b5eefaef5e388119b8c"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 652,
+              "sha256": "ccc005fc1ff72831b3f8d62b709678318ce616a0f0f46ed4cb81ca2b7ba649bb"
+            },
+            "empty_ids": {
+              "count": 50,
+              "sha256": "9a4c5fc9ca1341a3356390ff62eeb5d2acc56c9737a73f03a6338b436f369db3"
+            },
+            "prefix_ids": {
+              "count": 652,
+              "sha256": "eb2f22e8db040ae51f940c89d0959dfa51996c9ea33f0b51da6b8009ffb0353c"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "3ef926a71177381f895a78150125c08a45b8e535857495583d85dbd959f1a7c9"
+            },
+            "token_positions": {
+              "count": 652,
+              "sha256": "b6918c53981192fe7339eb0a9d3ea78c5e274f5ae59e3e0f2719fc1f022223a8"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 652,
+              "sha256": "ccc005fc1ff72831b3f8d62b709678318ce616a0f0f46ed4cb81ca2b7ba649bb"
+            },
+            "empty_ids": {
+              "count": 50,
+              "sha256": "9a4c5fc9ca1341a3356390ff62eeb5d2acc56c9737a73f03a6338b436f369db3"
+            },
+            "prefix_ids": {
+              "count": 652,
+              "sha256": "fdf7a7de46ff552edc5a3681a2f68aa7d704c635146ef24e274ba74960ab91dd"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "3ef926a71177381f895a78150125c08a45b8e535857495583d85dbd959f1a7c9"
+            },
+            "token_positions": {
+              "count": 652,
+              "sha256": "b6918c53981192fe7339eb0a9d3ea78c5e274f5ae59e3e0f2719fc1f022223a8"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 619,
+              "sha256": "1c5d4079899385f6f059400fc5a96c2441079775d908c46fd0c9e2d85134bd84"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "ac03ebd11d6d76ffc6073cb64cff61c2b587d6ad97b2197b25e2311864f78703"
+            },
+            "prefix_ids": {
+              "count": 619,
+              "sha256": "35a2daa694237a962e466be35e9c2bdcc7ad0ab6484c3c5e6abd6fc2b9e3ec1c"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "4caf4ec314debe562791257aa4e5ac9189f7203ef40daff88d6c0b6105d32a37"
+            },
+            "token_positions": {
+              "count": 619,
+              "sha256": "dbc5727d5cc4fc6edd8fa1583f1f8d393defad20addd9e3390a018c52876b31c"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 619,
+              "sha256": "1c5d4079899385f6f059400fc5a96c2441079775d908c46fd0c9e2d85134bd84"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "ac03ebd11d6d76ffc6073cb64cff61c2b587d6ad97b2197b25e2311864f78703"
+            },
+            "prefix_ids": {
+              "count": 619,
+              "sha256": "e5018acda1e5a3616a79f2c63db40d26a060d00c434a2202d5ab181590695afe"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "4caf4ec314debe562791257aa4e5ac9189f7203ef40daff88d6c0b6105d32a37"
+            },
+            "token_positions": {
+              "count": 619,
+              "sha256": "dbc5727d5cc4fc6edd8fa1583f1f8d393defad20addd9e3390a018c52876b31c"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 19,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 1,
+          "sha256": "d0b891b6884675190dfdf6bcf46365028fa80f5a8ea52285b8b38a7a034a5376",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-8-6303fc2538db3ed588d97310",
+      "case_sha256": "1446f9569d2f7913ef6bbea417c11245597d92fcc54d6bff7ae12529a381112a",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30",
+        "different": true,
+        "original_sha256": "0dda43b4cdcb066454ab122056e9ce406d611487dde032b18bd82381f6a040b0"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 330,
+              "sha256": "7b4d7307a157365fc1b6307f0092839a5c125af50e80c4ae21a522a0706a99e1"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "096454339de55a7890a17b86747ba82c81d1d8ad6e678d098a9424206278edc4"
+            },
+            "prefix_ids": {
+              "count": 330,
+              "sha256": "e280fce579b0fbfd183a2b55a2d95c31e267451b567e18e38b02b965a49855c9"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "c954c94772b434465e69e805405c1aec8229cc02abeaba8e8b461b076ae64151"
+            },
+            "token_positions": {
+              "count": 330,
+              "sha256": "545668e5419edb320309695ef77563afef1ebade1d0012ff86c7e0b89d192305"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 330,
+              "sha256": "7b4d7307a157365fc1b6307f0092839a5c125af50e80c4ae21a522a0706a99e1"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "096454339de55a7890a17b86747ba82c81d1d8ad6e678d098a9424206278edc4"
+            },
+            "prefix_ids": {
+              "count": 330,
+              "sha256": "42a6ce792dff2925137b6932ee6b8e1a0b98882ae22fc2a96cae031ac16eae07"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "c954c94772b434465e69e805405c1aec8229cc02abeaba8e8b461b076ae64151"
+            },
+            "token_positions": {
+              "count": 330,
+              "sha256": "545668e5419edb320309695ef77563afef1ebade1d0012ff86c7e0b89d192305"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 321,
+              "sha256": "93d1fa4d874a438590df2316bfb3d7e4418f478f09457a4e17767cdc595e3e15"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "a112171f9cc36ff544221ba05a2b963c799b177e14456e1a53d63b017de9c796"
+            },
+            "prefix_ids": {
+              "count": 321,
+              "sha256": "117737cd47304177dd035395005d5aab2bb5d060c9633d2b7eed89c8698b24be"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "e90aebc0ddef06cafd4d00c36922ee4a2bd882bfdb31374be09576afcee85dab"
+            },
+            "token_positions": {
+              "count": 321,
+              "sha256": "683e50de345374af0d31cf15c8c88b003ad422cf1c1a4c664954242d15a5519c"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 321,
+              "sha256": "93d1fa4d874a438590df2316bfb3d7e4418f478f09457a4e17767cdc595e3e15"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "a112171f9cc36ff544221ba05a2b963c799b177e14456e1a53d63b017de9c796"
+            },
+            "prefix_ids": {
+              "count": 321,
+              "sha256": "387ef4177441df31bbde7847294512c12bceabe444749a2b5b9dce17bd5b745f"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "e90aebc0ddef06cafd4d00c36922ee4a2bd882bfdb31374be09576afcee85dab"
+            },
+            "token_positions": {
+              "count": 321,
+              "sha256": "683e50de345374af0d31cf15c8c88b003ad422cf1c1a4c664954242d15a5519c"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 25,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 3,
+          "sha256": "c2ac79f70a9e33d993c23103ee80ece574cd8ac460e5a8178a251dce45f0a6a2",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-comparison-16-8b5ea9aeb2ecdec34190d892",
+      "case_sha256": "1e6514e2266385d258febb8b85abf0294c979bd22a526619cf899611067b50fa",
+      "category": "comparison",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30",
+        "different": true,
+        "original_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 441,
+              "sha256": "2629b3bb55ea7536fee714aa8692c42a5d661a8b0c8463869571f4baa3622d0e"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 441,
+              "sha256": "934d774d2bc11ed6bef6c839cd52be115b14fbed4717624d8b469dcf9fd0b348"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 441,
+              "sha256": "8f30e553d6cfa2b66690bf891813879c06c08f0332b73d629837e9581b996c78"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 441,
+              "sha256": "2629b3bb55ea7536fee714aa8692c42a5d661a8b0c8463869571f4baa3622d0e"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 441,
+              "sha256": "4bce1a6f7d173120d060e122e57b4c1dd28af94e81bc0e3b05aa522515732d13"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 441,
+              "sha256": "8f30e553d6cfa2b66690bf891813879c06c08f0332b73d629837e9581b996c78"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 413,
+              "sha256": "86d539b1cd81726063c29ddde4666522432fcffa5fdfad12c46459a9ea56d54f"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 413,
+              "sha256": "abe47939fe0dc2c9d22ecd82fbc205251c0ddf0268e529ae73a886073406c663"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 413,
+              "sha256": "54d6e1748a277898c4b6fd755917c24e77675d208629f63da9eb3822a40cf985"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 413,
+              "sha256": "86d539b1cd81726063c29ddde4666522432fcffa5fdfad12c46459a9ea56d54f"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 413,
+              "sha256": "dc8ec16995294e0ce36b24abd11b884f3c0a237596220e908d87b254e6c2de5e"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 413,
+              "sha256": "54d6e1748a277898c4b6fd755917c24e77675d208629f63da9eb3822a40cf985"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 30,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-comparison-8-3b18e4adc2b6f9887238ebfd",
+      "case_sha256": "7430f61919c981e14b0636a3c67cd11ee02bbd9ec76580f53298fa5c625ad4d1",
+      "category": "comparison",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f",
+        "different": true,
+        "original_sha256": "a59215c8e969d7f4d9063c484d453c61887b4ec30fff221a3eac59f0b89b52b0"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 228,
+              "sha256": "c192521ed8b78bc001230f93b415c733c0825ade662697c21481d91c0bce9bc7"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 228,
+              "sha256": "67148cf271736dc33c800b984e20c2387cc675eaa59c692adb0185da638c4ef3"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 228,
+              "sha256": "371459771ba9cc9df69e0cd190bd4f24bb5eb8d99ef5307d8743771f6220dc20"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 228,
+              "sha256": "c192521ed8b78bc001230f93b415c733c0825ade662697c21481d91c0bce9bc7"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 228,
+              "sha256": "4f8b398172599deb06b5c063c08006c09264f075b4e75606a3a979fb4322668e"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 228,
+              "sha256": "371459771ba9cc9df69e0cd190bd4f24bb5eb8d99ef5307d8743771f6220dc20"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 218,
+              "sha256": "f59907cbed08a6de9d667265c91a630c8da11a6cd48f24a15800bea92147f916"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 218,
+              "sha256": "2d8ea43d501a3d7ba13932b64553207d1f036a0ea43ddfe7e510f379aa73c00b"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 218,
+              "sha256": "f1d29c182a200d229b8601431d6760d4d3490c4f145b594d490653202ecc0f69"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 218,
+              "sha256": "f59907cbed08a6de9d667265c91a630c8da11a6cd48f24a15800bea92147f916"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 218,
+              "sha256": "71afc6944e218838527de7209a3682ce8b6c0565b652c7d0db7f08a03d104a15"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 218,
+              "sha256": "f1d29c182a200d229b8601431d6760d4d3490c4f145b594d490653202ecc0f69"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 31,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "477f6eea15cecb0117cd6ae4b181703b4ac744b37af73c32eb0269d526c0b5b7",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-lookup-32-15c17142544ed089ee428679",
+      "case_sha256": "91ca2148edf0a01ac47691fafd609071db0a8b414530ba4d2806f31afdae2aea",
+      "category": "lookup",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fb9313a0f8a6dfb0c7a309880d07703733305fbb81833bf999cd134ff16d4c8d",
+        "different": true,
+        "original_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 506,
+              "sha256": "237feb9d4ec701cd2d9733655e5ae935b249ea69c14ec4185084e9a3c6b8af71"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "52a5c55569b936e63db89c7f417a6659941899f7d8e190c81f63e92e57e37713"
+            },
+            "prefix_ids": {
+              "count": 506,
+              "sha256": "1e0815e97e072766d94e556b5df703a88563427f08d317c3490c4d155d9babed"
+            },
+            "suffix_ids": {
+              "count": 33,
+              "sha256": "0ac98f8260e53c02d16e4c9bbf7590f43fdf158c67b27f75dc0bddf8545410b4"
+            },
+            "token_positions": {
+              "count": 506,
+              "sha256": "53c32667a4be302294309c5b0f8ee3d979f8e8fddada23e431ddbbd1a0523fab"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 506,
+              "sha256": "237feb9d4ec701cd2d9733655e5ae935b249ea69c14ec4185084e9a3c6b8af71"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "52a5c55569b936e63db89c7f417a6659941899f7d8e190c81f63e92e57e37713"
+            },
+            "prefix_ids": {
+              "count": 506,
+              "sha256": "62ff5aabefbf8dd4091a463387954c6be91b6df01a7a76dd8f377e2c8d8659b8"
+            },
+            "suffix_ids": {
+              "count": 33,
+              "sha256": "0ac98f8260e53c02d16e4c9bbf7590f43fdf158c67b27f75dc0bddf8545410b4"
+            },
+            "token_positions": {
+              "count": 506,
+              "sha256": "53c32667a4be302294309c5b0f8ee3d979f8e8fddada23e431ddbbd1a0523fab"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 453,
+              "sha256": "6c35f1265056b1e7c03b4a4e30083645abb1974eb73722414ddfd4850e634f2d"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "21acb541972e0591390203e331d28a1252b0f48c0925c0eeb0c44dffab631d12"
+            },
+            "prefix_ids": {
+              "count": 453,
+              "sha256": "fb634d78db489a2c7b1eeb20b578c39e2b50cf09745dc2bc63843768ee3b1980"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "c157cf561a126ba5ff0ffc1b35eb9031a83ea516de532f100871083bbf69d889"
+            },
+            "token_positions": {
+              "count": 453,
+              "sha256": "ba9a6ec8a60aef2dca49dc20611db43cc26173a979876d94982693ddc4c84b64"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 453,
+              "sha256": "6c35f1265056b1e7c03b4a4e30083645abb1974eb73722414ddfd4850e634f2d"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "21acb541972e0591390203e331d28a1252b0f48c0925c0eeb0c44dffab631d12"
+            },
+            "prefix_ids": {
+              "count": 453,
+              "sha256": "a31e5230e77bb6717b1249f8787a26c91f473a45ba55b92c884884623d12b853"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "c157cf561a126ba5ff0ffc1b35eb9031a83ea516de532f100871083bbf69d889"
+            },
+            "token_positions": {
+              "count": 453,
+              "sha256": "ba9a6ec8a60aef2dca49dc20611db43cc26173a979876d94982693ddc4c84b64"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 32,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "6b44ddb8eda42c955cd4df2082593972348b9b5d48b6ab3608eb7faa008115b9",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-lookup-32-3d5dc80ea9c748d5b0929649",
+      "case_sha256": "5c0946f9b666e49927fad96e567e477268fff574fed174be85c2a73f82075b54",
+      "category": "lookup",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30",
+        "different": true,
+        "original_sha256": "9505cf2a7d7a51039645d69011d01d8024a7e5f74b285b5eefaef5e388119b8c"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 508,
+              "sha256": "bce2687b6d0d3cd9d5a735c120521057289fa617aa5af946540ca3e4ff805063"
+            },
+            "empty_ids": {
+              "count": 46,
+              "sha256": "4aa1d3121aae4ed7106ccee273f6a400de81ac192cdc913d26c3bb1c4c3f53d4"
+            },
+            "prefix_ids": {
+              "count": 508,
+              "sha256": "87cf907f2fdbc6c0f7ca65f5b0d258318ebaa0a0216ca7e8b67f8b7bf88863b1"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "743254f9c56905837cbcfe43d4498ae5642dfbef53a8e0bbe11f9f61afae4465"
+            },
+            "token_positions": {
+              "count": 508,
+              "sha256": "3cdb17e325be2dd2fa3fe61ab9e22ce936f6d4541b42025164debadea29909ed"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 508,
+              "sha256": "bce2687b6d0d3cd9d5a735c120521057289fa617aa5af946540ca3e4ff805063"
+            },
+            "empty_ids": {
+              "count": 46,
+              "sha256": "4aa1d3121aae4ed7106ccee273f6a400de81ac192cdc913d26c3bb1c4c3f53d4"
+            },
+            "prefix_ids": {
+              "count": 508,
+              "sha256": "79ecccf2553f454d61b91d5fb11d8669c6387b6eae5dbbe16608fedd1d3dbdb2"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "743254f9c56905837cbcfe43d4498ae5642dfbef53a8e0bbe11f9f61afae4465"
+            },
+            "token_positions": {
+              "count": 508,
+              "sha256": "3cdb17e325be2dd2fa3fe61ab9e22ce936f6d4541b42025164debadea29909ed"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 450,
+              "sha256": "278249f9586442314b10cac16f5d7309439572c949b7760367aa5cad6d7b7647"
+            },
+            "empty_ids": {
+              "count": 50,
+              "sha256": "8563b4b709169eebffe7ca07b6a79cb3b868e267a4420f6cb49396447995c06a"
+            },
+            "prefix_ids": {
+              "count": 450,
+              "sha256": "94ff777cbf7dacf9ef6c5d1b5c67e56d5e0b11aa33aaa499b913d90cd5ba28e8"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "b3feb1c99ebb73eebbf7baad4a83a194e1f11d19fda90f7ab53d5cde35b084e7"
+            },
+            "token_positions": {
+              "count": 450,
+              "sha256": "1b7981de509e054de40d6d47b2270f258a6cce22a1d087f7415fb36d2d4ce0d8"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 450,
+              "sha256": "278249f9586442314b10cac16f5d7309439572c949b7760367aa5cad6d7b7647"
+            },
+            "empty_ids": {
+              "count": 50,
+              "sha256": "8563b4b709169eebffe7ca07b6a79cb3b868e267a4420f6cb49396447995c06a"
+            },
+            "prefix_ids": {
+              "count": 450,
+              "sha256": "461d2975d5c8744916c4f19fb1e4196c5b19dc75aa814bca1efcc4abba79879c"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "b3feb1c99ebb73eebbf7baad4a83a194e1f11d19fda90f7ab53d5cde35b084e7"
+            },
+            "token_positions": {
+              "count": 450,
+              "sha256": "1b7981de509e054de40d6d47b2270f258a6cce22a1d087f7415fb36d2d4ce0d8"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 37,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 1,
+          "sha256": "d0b891b6884675190dfdf6bcf46365028fa80f5a8ea52285b8b38a7a034a5376",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-16-9cff6f3fbd68ffc8f544ba93",
+      "case_sha256": "b912a16b910a88eaa6c524e2c336fd0abc703e3e71c7a6e87c5bb689e079afa8",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "9505cf2a7d7a51039645d69011d01d8024a7e5f74b285b5eefaef5e388119b8c",
+        "different": true,
+        "original_sha256": "a59215c8e969d7f4d9063c484d453c61887b4ec30fff221a3eac59f0b89b52b0"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 671,
+              "sha256": "a6e5281fc2d7742be51cdae77e92c0b47695b7b3e2c4c4a378a4bb9f29034ecb"
+            },
+            "empty_ids": {
+              "count": 50,
+              "sha256": "f3c9bc256e0e9795bb4056e80d62e770c2c40d43c2bcf189d31d3b5d3af50ae6"
+            },
+            "prefix_ids": {
+              "count": 671,
+              "sha256": "b4a7f3b3cebe8821be4e5cf2c4ce285289676e40a99767e231a0716e29b6e322"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "3325a411debf60d1cf096e63791db7db04b260b8e231c0304b6ee3bb38c03354"
+            },
+            "token_positions": {
+              "count": 671,
+              "sha256": "50cc617b951e5f621dea2ea1843f503b2354d887eddea82f17bc3bfbeaeed729"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 671,
+              "sha256": "a6e5281fc2d7742be51cdae77e92c0b47695b7b3e2c4c4a378a4bb9f29034ecb"
+            },
+            "empty_ids": {
+              "count": 50,
+              "sha256": "f3c9bc256e0e9795bb4056e80d62e770c2c40d43c2bcf189d31d3b5d3af50ae6"
+            },
+            "prefix_ids": {
+              "count": 671,
+              "sha256": "784a2f73fcfdf697c47a4fc712188e9127d2a55cf0bd608bd6019d237d24e8a2"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "3325a411debf60d1cf096e63791db7db04b260b8e231c0304b6ee3bb38c03354"
+            },
+            "token_positions": {
+              "count": 671,
+              "sha256": "50cc617b951e5f621dea2ea1843f503b2354d887eddea82f17bc3bfbeaeed729"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 643,
+              "sha256": "95269fe197b0d692f8540fe84d46417fa92e0d2a38f2e5608645b83936549c8f"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "58fe9666054e5c4fe82a8ee4c6503cdb99c1eb8923cfc4e7600ccf64e64b0c56"
+            },
+            "prefix_ids": {
+              "count": 643,
+              "sha256": "3b27249c767abf8fd99119c635f8679565416e3f49be2f76dd3f5c57ba34186d"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "43a8164b814cc5387aafaa320446067dc2c81f6c16b1f33f963c7633df78bde6"
+            },
+            "token_positions": {
+              "count": 643,
+              "sha256": "2be03dc617f262f6c8b12c9c4ba3c7cbb69a961c33f7bbb3207ebc46c1affbb8"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 643,
+              "sha256": "95269fe197b0d692f8540fe84d46417fa92e0d2a38f2e5608645b83936549c8f"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "58fe9666054e5c4fe82a8ee4c6503cdb99c1eb8923cfc4e7600ccf64e64b0c56"
+            },
+            "prefix_ids": {
+              "count": 643,
+              "sha256": "7622cf79778dc707106d2bc4cd40aeda726c443c10ce71ca1a012d18213df5db"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "43a8164b814cc5387aafaa320446067dc2c81f6c16b1f33f963c7633df78bde6"
+            },
+            "token_positions": {
+              "count": 643,
+              "sha256": "2be03dc617f262f6c8b12c9c4ba3c7cbb69a961c33f7bbb3207ebc46c1affbb8"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 39,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 1,
+          "sha256": "d0b891b6884675190dfdf6bcf46365028fa80f5a8ea52285b8b38a7a034a5376",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "477f6eea15cecb0117cd6ae4b181703b4ac744b37af73c32eb0269d526c0b5b7",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-comparison-32-2cba586ed54406a464bf56c0",
+      "case_sha256": "8ae010592d65973a32d8868843129ee5211ff3e311a1cd3b482fa9e3b41c887c",
+      "category": "comparison",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fb9313a0f8a6dfb0c7a309880d07703733305fbb81833bf999cd134ff16d4c8d",
+        "different": true,
+        "original_sha256": "ee76d5d2dc257ff97e890fd439c6cfcfeb3e3eb7a074ab3e29715da2497a839e"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 865,
+              "sha256": "d7208ea58934bd092bb8264b79e9acdbb027255395e146c2c7e70b5e73000e19"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 865,
+              "sha256": "6a4334fc5c573b95ca3bbc47bdb33c5d8813ffe6a2c384234e2288477550e3dc"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 865,
+              "sha256": "613efb878e9c42173b165aa13854ab979d1ae6f0a60955c810e260d19e3baabb"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 865,
+              "sha256": "d7208ea58934bd092bb8264b79e9acdbb027255395e146c2c7e70b5e73000e19"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 865,
+              "sha256": "41832133e716fb5c327d9b55ee7ea1d0c2c8c68b5b03ef0bc7b38213a0fedbe6"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 865,
+              "sha256": "613efb878e9c42173b165aa13854ab979d1ae6f0a60955c810e260d19e3baabb"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 812,
+              "sha256": "aa67af336f4bacde94c945e5dbad06ed22f1158524367dedd88279e66686d71f"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 812,
+              "sha256": "cd457cd10f6ef94fd396a409c4c5c1313d4740e5279953fd270bd15f7eb9c1c8"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 812,
+              "sha256": "f7ccfc4fa886ef087a0940932c1e644c8dc0f644b3b2526ec374904c70834d1c"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 812,
+              "sha256": "aa67af336f4bacde94c945e5dbad06ed22f1158524367dedd88279e66686d71f"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 812,
+              "sha256": "1cd1f35eb3c7f8b002c46c4965b852eb4073ece33e5d0d7f0b3f98d0b9fb808a"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 812,
+              "sha256": "f7ccfc4fa886ef087a0940932c1e644c8dc0f644b3b2526ec374904c70834d1c"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 44,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "6b44ddb8eda42c955cd4df2082593972348b9b5d48b6ab3608eb7faa008115b9",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "e2c425a0fd7cc9f925c528455a8640f1c10618052a17a2ec47a8af96a0028d2e",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-lookup-32-a269620f9b38d4fba922eca7",
+      "case_sha256": "2a6686d53d9702ee5a5ec11bc1468060cad87d737e2d7bc60f015c37c41e4689",
+      "category": "lookup",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f",
+        "different": true,
+        "original_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 507,
+              "sha256": "ed2d0093bf977e67dec90ee63d399e7de7ae5410a3541e7eeeec3dcd1df8dece"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "75009128727be2174747e72581b70c89877748807786535491131967e087eaf6"
+            },
+            "prefix_ids": {
+              "count": 507,
+              "sha256": "9971ef07baf4417cdcb1e7f54a1dff092627e617e805b8cdce8b54e54ae799f5"
+            },
+            "suffix_ids": {
+              "count": 33,
+              "sha256": "b22cd5b57237373427b1a64bd290ca432157b067f4440960010492144b890857"
+            },
+            "token_positions": {
+              "count": 507,
+              "sha256": "9658a89c8dd39731cc5adc01fa02e63058b8ea2decf818c1b8e6dcc22d3009d1"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 507,
+              "sha256": "ed2d0093bf977e67dec90ee63d399e7de7ae5410a3541e7eeeec3dcd1df8dece"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "75009128727be2174747e72581b70c89877748807786535491131967e087eaf6"
+            },
+            "prefix_ids": {
+              "count": 507,
+              "sha256": "500e66a73c5a00b6a6e55cf9d15c8558a177b7ba1f4a9d3e9642335f1bb90d89"
+            },
+            "suffix_ids": {
+              "count": 33,
+              "sha256": "b22cd5b57237373427b1a64bd290ca432157b067f4440960010492144b890857"
+            },
+            "token_positions": {
+              "count": 507,
+              "sha256": "9658a89c8dd39731cc5adc01fa02e63058b8ea2decf818c1b8e6dcc22d3009d1"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 450,
+              "sha256": "278249f9586442314b10cac16f5d7309439572c949b7760367aa5cad6d7b7647"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "0aa7b33ccd58704b6198148bac2d81fa14ff201e39160ebe21bdbe23d28befa1"
+            },
+            "prefix_ids": {
+              "count": 450,
+              "sha256": "cbcdd96f5baf812d8607500e2eda74c73548b10b7abe2c501756b6add2bb5a06"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "97a5ed743a976be2f5e1d1a6a5b022a8a58271229e003997ad6c0940abf3bc26"
+            },
+            "token_positions": {
+              "count": 450,
+              "sha256": "1b7981de509e054de40d6d47b2270f258a6cce22a1d087f7415fb36d2d4ce0d8"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 450,
+              "sha256": "278249f9586442314b10cac16f5d7309439572c949b7760367aa5cad6d7b7647"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "0aa7b33ccd58704b6198148bac2d81fa14ff201e39160ebe21bdbe23d28befa1"
+            },
+            "prefix_ids": {
+              "count": 450,
+              "sha256": "eea2c89212588ae6080278b190872c4ccfbd2f2d5470de911804236f7ad1100c"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "97a5ed743a976be2f5e1d1a6a5b022a8a58271229e003997ad6c0940abf3bc26"
+            },
+            "token_positions": {
+              "count": 450,
+              "sha256": "1b7981de509e054de40d6d47b2270f258a6cce22a1d087f7415fb36d2d4ce0d8"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 45,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-prose-32-193f922aee54f5067430367d",
+      "case_sha256": "55e3cb720c7cb679fcfdb3db4360c0479f90ba21a3e982fca4946f871a877a63",
+      "category": "prose",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30",
+        "different": true,
+        "original_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 731,
+              "sha256": "91db45afd905938ff3b34e68c3948f9aaf23f293112b903a7174851e71e31318"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "ebb2efd1968c1951b2da86a66c95c252315dad4382965a54116a7bb9c22d2fec"
+            },
+            "prefix_ids": {
+              "count": 731,
+              "sha256": "15a8c9b61d2de4c16e8d0f72c2244791d0b5a5b166c6c3dfca93c23def2ae58a"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "3d5962d4e5a0a00360937e697cffbd32f2d017530854f7dae652924c97f5f4ed"
+            },
+            "token_positions": {
+              "count": 731,
+              "sha256": "9357906a959edaa0ea497b10070af37c346ee022c1a3a8c8025abbc9578eb9d7"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 731,
+              "sha256": "91db45afd905938ff3b34e68c3948f9aaf23f293112b903a7174851e71e31318"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "ebb2efd1968c1951b2da86a66c95c252315dad4382965a54116a7bb9c22d2fec"
+            },
+            "prefix_ids": {
+              "count": 731,
+              "sha256": "2092bef36284a7ea2297f474e11960decc6e4213e4100cdffabd834d92f421b3"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "3d5962d4e5a0a00360937e697cffbd32f2d017530854f7dae652924c97f5f4ed"
+            },
+            "token_positions": {
+              "count": 731,
+              "sha256": "9357906a959edaa0ea497b10070af37c346ee022c1a3a8c8025abbc9578eb9d7"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 645,
+              "sha256": "dd289b308881352ed8f66c023828311a0e82d57e89d3e35c85e2535bec33814d"
+            },
+            "empty_ids": {
+              "count": 59,
+              "sha256": "c053c3142c561cd67eb4d8d14bcc8ecefb82c21d6f47959f78c875e8a254f795"
+            },
+            "prefix_ids": {
+              "count": 645,
+              "sha256": "f19f45ee74451e427734f8e27cfae5d071daf4197d15fc24fdb0145b3f7d1fce"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "9de14680a60c4f606c88e1bbbe063dbab14a946c4054a3c158b81d94943ff16a"
+            },
+            "token_positions": {
+              "count": 645,
+              "sha256": "90bd212bdeadbc834d941d32bcd8ccd1ecc2fa8c2599d6211525c3715c842e0f"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 645,
+              "sha256": "dd289b308881352ed8f66c023828311a0e82d57e89d3e35c85e2535bec33814d"
+            },
+            "empty_ids": {
+              "count": 59,
+              "sha256": "c053c3142c561cd67eb4d8d14bcc8ecefb82c21d6f47959f78c875e8a254f795"
+            },
+            "prefix_ids": {
+              "count": 645,
+              "sha256": "f78c466ebe35e1adfc7773d1ab252be8c020833d0317198568cb069f78c05377"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "9de14680a60c4f606c88e1bbbe063dbab14a946c4054a3c158b81d94943ff16a"
+            },
+            "token_positions": {
+              "count": 645,
+              "sha256": "90bd212bdeadbc834d941d32bcd8ccd1ecc2fa8c2599d6211525c3715c842e0f"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 46,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-prose-16-4b8204bfa36ead9589aee93b",
+      "case_sha256": "79635573453d80fbb10750aea01a53671a9f80c6ba2f4579a4b8cbfbde8f6efd",
+      "category": "prose",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f",
+        "different": true,
+        "original_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 383,
+              "sha256": "0ce39e1c45e1886d3693f1c020aea697b23cbd4dca80f359d4479f092a479761"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "556529f9ef99c0d089b043af486d7a4cb08a92e8bd7b8689d4205af250caf14b"
+            },
+            "prefix_ids": {
+              "count": 383,
+              "sha256": "a1e42ade765bdf0156c297167ad73445b6371de608693b20d3cfcf1c50795f3e"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "de2f6dcb00c6c0bcb741871198800ed8d4de51ac8c928b3fe74fe4656c606ffa"
+            },
+            "token_positions": {
+              "count": 383,
+              "sha256": "0dd5898181f903ef72004b6c0980c96c3bb4b2521489f3f1996f4435cec81b48"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 383,
+              "sha256": "0ce39e1c45e1886d3693f1c020aea697b23cbd4dca80f359d4479f092a479761"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "556529f9ef99c0d089b043af486d7a4cb08a92e8bd7b8689d4205af250caf14b"
+            },
+            "prefix_ids": {
+              "count": 383,
+              "sha256": "4420ff6fa06228bab0d49d03a24e6d93771a298f99abab5b076d889682a0b9db"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "de2f6dcb00c6c0bcb741871198800ed8d4de51ac8c928b3fe74fe4656c606ffa"
+            },
+            "token_positions": {
+              "count": 383,
+              "sha256": "0dd5898181f903ef72004b6c0980c96c3bb4b2521489f3f1996f4435cec81b48"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 343,
+              "sha256": "5c196404e5f73e8e46c6ac57a9dae26c89f706acd98df37293346666b3c2022c"
+            },
+            "empty_ids": {
+              "count": 59,
+              "sha256": "73b69b57912b18cfbbfcfdb59d394e3760ff3b1cc96d487a22a9a22cef909dd6"
+            },
+            "prefix_ids": {
+              "count": 343,
+              "sha256": "8d0713e65db997ccfb84c4878f07c6a0dc19ad0ac03ebf85f215c1ee4dbefe3b"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "714977010f0b5ffa49735ae5845b00795d457e503428ffa3ba2b19daa62ce0cd"
+            },
+            "token_positions": {
+              "count": 343,
+              "sha256": "19903ab58a4a8a3cf6a06ff1cad0f8338fcd36a035df9b4209318131b9c22ad2"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 343,
+              "sha256": "5c196404e5f73e8e46c6ac57a9dae26c89f706acd98df37293346666b3c2022c"
+            },
+            "empty_ids": {
+              "count": 59,
+              "sha256": "73b69b57912b18cfbbfcfdb59d394e3760ff3b1cc96d487a22a9a22cef909dd6"
+            },
+            "prefix_ids": {
+              "count": 343,
+              "sha256": "95db718306765549ee74b8c0742cc123858dfa9cbf4c346a1e74d083baff6deb"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "714977010f0b5ffa49735ae5845b00795d457e503428ffa3ba2b19daa62ce0cd"
+            },
+            "token_positions": {
+              "count": 343,
+              "sha256": "19903ab58a4a8a3cf6a06ff1cad0f8338fcd36a035df9b4209318131b9c22ad2"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 51,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-prose-32-635d72e5b2dbe7e9ca494d5d",
+      "case_sha256": "9578d62bc6f7755e1b058091b49d738eee07d2799c4a2b63509781b5d9f43078",
+      "category": "prose",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "9505cf2a7d7a51039645d69011d01d8024a7e5f74b285b5eefaef5e388119b8c",
+        "different": true,
+        "original_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 735,
+              "sha256": "0bdb2f2f39d430d8fc847b8833350307e98c592d6053f893212bbc4f00ff7ca8"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "70f3e0126a69a8ae6ed2cc68b987124fdac18f51d0699fc868815a8678667139"
+            },
+            "prefix_ids": {
+              "count": 735,
+              "sha256": "f934f76c4f9760c8d78a93b94f7f0913c1bcc80fe6ef6e5db39adcd7767ada8c"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "a339318706730c08de3c7bc7c0452958894b02c2cca9a320469b44627a8f674a"
+            },
+            "token_positions": {
+              "count": 735,
+              "sha256": "e261c187bab7274889a488c1639cd2eeb1caa2de066bde4f9b73aab64daa8cc4"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 735,
+              "sha256": "0bdb2f2f39d430d8fc847b8833350307e98c592d6053f893212bbc4f00ff7ca8"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "70f3e0126a69a8ae6ed2cc68b987124fdac18f51d0699fc868815a8678667139"
+            },
+            "prefix_ids": {
+              "count": 735,
+              "sha256": "666cfc59ee7438d1ebf721a050f69c007b3e14e0b3e1c1428bc292a9d50b0914"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "a339318706730c08de3c7bc7c0452958894b02c2cca9a320469b44627a8f674a"
+            },
+            "token_positions": {
+              "count": 735,
+              "sha256": "e261c187bab7274889a488c1639cd2eeb1caa2de066bde4f9b73aab64daa8cc4"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 647,
+              "sha256": "01696a2d0e493e304c82ce862af75baa30ef3edb5b675dd97c97723a189d772d"
+            },
+            "empty_ids": {
+              "count": 58,
+              "sha256": "22786889018315b7cacf2d93504d8647749b76a586d1360388bb533f05376cf6"
+            },
+            "prefix_ids": {
+              "count": 647,
+              "sha256": "bbe382f10b6cb72da8d252b2426c35a67f912b4bcb5abfb820cfc8f0bff788ef"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "938f3831c8fe1836904f758547b3953e214e4ba6899b5abab8bd08a9df7e1270"
+            },
+            "token_positions": {
+              "count": 647,
+              "sha256": "857a57b448f08c9e3781850125244dfb5d15ab4c5776b6680814b0cf360de68b"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 647,
+              "sha256": "01696a2d0e493e304c82ce862af75baa30ef3edb5b675dd97c97723a189d772d"
+            },
+            "empty_ids": {
+              "count": 58,
+              "sha256": "22786889018315b7cacf2d93504d8647749b76a586d1360388bb533f05376cf6"
+            },
+            "prefix_ids": {
+              "count": 647,
+              "sha256": "35111629ed10d8f811aecb8c9818bc3f52eee1a2c352f35dfeac57918d6c4685"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "938f3831c8fe1836904f758547b3953e214e4ba6899b5abab8bd08a9df7e1270"
+            },
+            "token_positions": {
+              "count": 647,
+              "sha256": "857a57b448f08c9e3781850125244dfb5d15ab4c5776b6680814b0cf360de68b"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 54,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 1,
+          "sha256": "d0b891b6884675190dfdf6bcf46365028fa80f5a8ea52285b8b38a7a034a5376",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-comparison-8-598607425ce81e3e22eb6554",
+      "case_sha256": "0bc72186dbef87cba473c0c75ed96c92b0b4f87cdf52a2f5e83143f1ee89c30d",
+      "category": "comparison",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f",
+        "different": true,
+        "original_sha256": "9505cf2a7d7a51039645d69011d01d8024a7e5f74b285b5eefaef5e388119b8c"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 236,
+              "sha256": "30ccc9ed2d677ae57d357460b6988ee7e9bd1cd6dcb1776283570487952f5dcd"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 236,
+              "sha256": "69a233094bde9c4e7df1f16615a5379c5a15ddf31389cb4978c354d19bdb0a47"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 236,
+              "sha256": "a1cbacee8ee9859b8a7489d16553116a64b62ba16157bd80cbf59a19020ce078"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 236,
+              "sha256": "30ccc9ed2d677ae57d357460b6988ee7e9bd1cd6dcb1776283570487952f5dcd"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 236,
+              "sha256": "e65a79cb4e6142e89353a8007cf8d332f92359667b834e3adf19b130b6590bd8"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 236,
+              "sha256": "a1cbacee8ee9859b8a7489d16553116a64b62ba16157bd80cbf59a19020ce078"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 229,
+              "sha256": "ae0eb3d769420b53193c65f26152ccbac4574057c5ee1358c9f3ffa1951d8ec2"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 229,
+              "sha256": "9310c11dfe9b6773221bc94d2f8a0b1b6779087e87a4882196d741412ce44f5c"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 229,
+              "sha256": "e4786b667bb96a273e19a16f4e2a5fd0bafc94e6f2e821ab50fb36ff67097286"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 229,
+              "sha256": "ae0eb3d769420b53193c65f26152ccbac4574057c5ee1358c9f3ffa1951d8ec2"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 229,
+              "sha256": "f30348b57cb7fdcb06409c50a723e58d6b27f3e509fe98308833fdbd86d6d510"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 229,
+              "sha256": "e4786b667bb96a273e19a16f4e2a5fd0bafc94e6f2e821ab50fb36ff67097286"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 56,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 1,
+          "sha256": "d0b891b6884675190dfdf6bcf46365028fa80f5a8ea52285b8b38a7a034a5376",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-prose-32-62b09c5ac813e771e55e2471",
+      "case_sha256": "f9916cce0a197523e7c724991eafc5fc34ce734487f8dc152aa61d66b78299be",
+      "category": "prose",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "9505cf2a7d7a51039645d69011d01d8024a7e5f74b285b5eefaef5e388119b8c",
+        "different": true,
+        "original_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 733,
+              "sha256": "ad306b7ea0a7ab11b6404bbf17dc068773aad1f964bc88f3347d31cb89f22548"
+            },
+            "empty_ids": {
+              "count": 57,
+              "sha256": "6f24c436a1d2478897886080c1b18c04c441878232b2c9363441a99a0948d672"
+            },
+            "prefix_ids": {
+              "count": 733,
+              "sha256": "47a0b90f885331844ce7c046cb723f88dddc63caf3ff50822446f557b0f7ef68"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "b9c3b362b13adc16e9173524850c492e2da3b7cf61854d6fc6aa2c2da2c87b4d"
+            },
+            "token_positions": {
+              "count": 733,
+              "sha256": "5a26cc38ea34feaf1f16d012f96bec8ac563d72811743d4952132c1fb66bd957"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 733,
+              "sha256": "ad306b7ea0a7ab11b6404bbf17dc068773aad1f964bc88f3347d31cb89f22548"
+            },
+            "empty_ids": {
+              "count": 57,
+              "sha256": "6f24c436a1d2478897886080c1b18c04c441878232b2c9363441a99a0948d672"
+            },
+            "prefix_ids": {
+              "count": 733,
+              "sha256": "229c0785846838d5a35bc3e295797ca083532cbe1d9ae15c4b7005d771fc6c07"
+            },
+            "suffix_ids": {
+              "count": 40,
+              "sha256": "b9c3b362b13adc16e9173524850c492e2da3b7cf61854d6fc6aa2c2da2c87b4d"
+            },
+            "token_positions": {
+              "count": 733,
+              "sha256": "5a26cc38ea34feaf1f16d012f96bec8ac563d72811743d4952132c1fb66bd957"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 640,
+              "sha256": "e57e4aee67b6865431995bf85ca45ea44c5e998b5e14b780a41b7087a90fe2e6"
+            },
+            "empty_ids": {
+              "count": 60,
+              "sha256": "218c863f14244e0196ca409a0df0555ad8815faad6091346be1e54a569737c07"
+            },
+            "prefix_ids": {
+              "count": 640,
+              "sha256": "a94d8d2dc0cb9ecbb4ca3e0b68ed8b48f43b25db54b4263c80c9b72637bc0984"
+            },
+            "suffix_ids": {
+              "count": 41,
+              "sha256": "2ba9d079aa95024767f2f7ae1d283f5e273a55974d33c21188f9404f884ebae2"
+            },
+            "token_positions": {
+              "count": 640,
+              "sha256": "59301db6310920535eebff32a5cd3667c18b3382aed0a4673029af1954303a4d"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 640,
+              "sha256": "e57e4aee67b6865431995bf85ca45ea44c5e998b5e14b780a41b7087a90fe2e6"
+            },
+            "empty_ids": {
+              "count": 60,
+              "sha256": "218c863f14244e0196ca409a0df0555ad8815faad6091346be1e54a569737c07"
+            },
+            "prefix_ids": {
+              "count": 640,
+              "sha256": "3e4e30e5738ade934549ce447678bd3244b1473ecf498ff638f1ff2bfce72188"
+            },
+            "suffix_ids": {
+              "count": 41,
+              "sha256": "2ba9d079aa95024767f2f7ae1d283f5e273a55974d33c21188f9404f884ebae2"
+            },
+            "token_positions": {
+              "count": 640,
+              "sha256": "59301db6310920535eebff32a5cd3667c18b3382aed0a4673029af1954303a4d"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 58,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 1,
+          "sha256": "d0b891b6884675190dfdf6bcf46365028fa80f5a8ea52285b8b38a7a034a5376",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-16-bcf757f76d69199c768032b8",
+      "case_sha256": "b6cab10eeb0963d7abb71754116b9cde65e15f856e360fb113cc1891c55ce9a2",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "0dda43b4cdcb066454ab122056e9ce406d611487dde032b18bd82381f6a040b0",
+        "different": true,
+        "original_sha256": "9505cf2a7d7a51039645d69011d01d8024a7e5f74b285b5eefaef5e388119b8c"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 663,
+              "sha256": "75ce862a0ad72b2b90f730f6e25ee15fce41c23c45d68dfccead6c38d28836eb"
+            },
+            "empty_ids": {
+              "count": 50,
+              "sha256": "982a31a1a88f7344c714a21dc8706addec13ca1f30d23b679e6db05c2f328743"
+            },
+            "prefix_ids": {
+              "count": 663,
+              "sha256": "9361c149de355bea6cecf80b665571aa0991ca45c79889e402ac704332059001"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "d5fa0b1712cf0ad02233b0981f2c7d6e1156d6771ff307d673d68b4d09c9ec14"
+            },
+            "token_positions": {
+              "count": 663,
+              "sha256": "5132b5317a5394c29e66ad5f862f383596c9862eaba1e323a6dab3ed8ce7a901"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 663,
+              "sha256": "75ce862a0ad72b2b90f730f6e25ee15fce41c23c45d68dfccead6c38d28836eb"
+            },
+            "empty_ids": {
+              "count": 50,
+              "sha256": "982a31a1a88f7344c714a21dc8706addec13ca1f30d23b679e6db05c2f328743"
+            },
+            "prefix_ids": {
+              "count": 663,
+              "sha256": "d35d3073ebc8ec62fe728370b71cf3a51f5cc88608ce93df49c67f1a8e3fa3b7"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "d5fa0b1712cf0ad02233b0981f2c7d6e1156d6771ff307d673d68b4d09c9ec14"
+            },
+            "token_positions": {
+              "count": 663,
+              "sha256": "5132b5317a5394c29e66ad5f862f383596c9862eaba1e323a6dab3ed8ce7a901"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 628,
+              "sha256": "9ad3ee043e0d3805fe3c02b3da7d3c0d0c2f9ca497c639eb370ad3443299bb3b"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "655f65549d3b30c93c5444350cc89d042bb1cff6d9f1f0ecb92230ea1f9c24d9"
+            },
+            "prefix_ids": {
+              "count": 628,
+              "sha256": "8ad6dd874c835b449707f95346e35a1ecfce32ce8a8360ddfbb3b488267e9f1e"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "1acd5bb6386bc1a858a9b170097098fa9752865aa9021916d88562dbbde0a757"
+            },
+            "token_positions": {
+              "count": 628,
+              "sha256": "d3b3e2c6b90e0ad2ed5ca3c54b7dcc5788850cfbb9e35e8503fe48d518d2beea"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 628,
+              "sha256": "9ad3ee043e0d3805fe3c02b3da7d3c0d0c2f9ca497c639eb370ad3443299bb3b"
+            },
+            "empty_ids": {
+              "count": 55,
+              "sha256": "655f65549d3b30c93c5444350cc89d042bb1cff6d9f1f0ecb92230ea1f9c24d9"
+            },
+            "prefix_ids": {
+              "count": 628,
+              "sha256": "9a69e482c97487bd2d529c200b27f40dd6ff3c1022fdad67ec6f9e0655552c82"
+            },
+            "suffix_ids": {
+              "count": 38,
+              "sha256": "1acd5bb6386bc1a858a9b170097098fa9752865aa9021916d88562dbbde0a757"
+            },
+            "token_positions": {
+              "count": 628,
+              "sha256": "d3b3e2c6b90e0ad2ed5ca3c54b7dcc5788850cfbb9e35e8503fe48d518d2beea"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 59,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 3,
+          "sha256": "c2ac79f70a9e33d993c23103ee80ece574cd8ac460e5a8178a251dce45f0a6a2",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 1,
+          "sha256": "d0b891b6884675190dfdf6bcf46365028fa80f5a8ea52285b8b38a7a034a5376",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-16-6aba0424be5feaadeb3220b1",
+      "case_sha256": "7ad1ee89db74f82dc19b62ce22127aaf81ef7808821763874477099f13b2475c",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fcd04a09c2fe5c4d5d925777fc9ec443e5b08ca5eb0282441f4ce076be71df30",
+        "different": true,
+        "original_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 648,
+              "sha256": "786b778e169e85f97b1e597fd872edf8c49008c2a71061ad10b64b8a3081255f"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "0d62695bf12beb1263de2ca1662b827105a7bc5fca45345f50a8d3d7340bcfcf"
+            },
+            "prefix_ids": {
+              "count": 648,
+              "sha256": "4188a4721c1229099e18f1752956a8d94a045efa25c0e95cc438cadff1644927"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "d16475ed189a4b1db4e0c6b66c8bf795ed6bdb5faea98ace595668fd9cce936c"
+            },
+            "token_positions": {
+              "count": 648,
+              "sha256": "a07279288e23e6c3466e49517d12722b23356b2b68e8d5a16966d101b42e235a"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 648,
+              "sha256": "786b778e169e85f97b1e597fd872edf8c49008c2a71061ad10b64b8a3081255f"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "0d62695bf12beb1263de2ca1662b827105a7bc5fca45345f50a8d3d7340bcfcf"
+            },
+            "prefix_ids": {
+              "count": 648,
+              "sha256": "21e0fcce6c2b592c61f7035e250d91b006f2172c47cefdf6642889d9a62e4f2d"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "d16475ed189a4b1db4e0c6b66c8bf795ed6bdb5faea98ace595668fd9cce936c"
+            },
+            "token_positions": {
+              "count": 648,
+              "sha256": "a07279288e23e6c3466e49517d12722b23356b2b68e8d5a16966d101b42e235a"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 622,
+              "sha256": "4cd9226c1b192d2128384db21063539a619c663c77c132d98678a5cf74115c81"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "6c7b49c659dcbd89065ee37d2bfa3b211057d3b2251ca0bea60822396713084e"
+            },
+            "prefix_ids": {
+              "count": 622,
+              "sha256": "b64d77041308c4dd4a116a04a8d09bd3f8b077b90b19559e01964c09a5ffe19d"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "a2a9df0717f00e0b6737aef692cfe84497899e9439d5ac26e34e118a9019c4a2"
+            },
+            "token_positions": {
+              "count": 622,
+              "sha256": "af737b88b981ba0a83dadf70611ff78ba0155dc5229d7b42517c40f6e1f13e57"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 622,
+              "sha256": "4cd9226c1b192d2128384db21063539a619c663c77c132d98678a5cf74115c81"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "6c7b49c659dcbd89065ee37d2bfa3b211057d3b2251ca0bea60822396713084e"
+            },
+            "prefix_ids": {
+              "count": 622,
+              "sha256": "f88241e8d898703540305b8e4e79de7c643174bffd2333a99d053024bcc06a7d"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "a2a9df0717f00e0b6737aef692cfe84497899e9439d5ac26e34e118a9019c4a2"
+            },
+            "token_positions": {
+              "count": 622,
+              "sha256": "af737b88b981ba0a83dadf70611ff78ba0155dc5229d7b42517c40f6e1f13e57"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 60,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "c20cac8fefb2c6d68ce65c8259c00c21f02185c49d293f12cfd20e92147d7022",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-comparison-16-9ef0a2fe94f9d69b50343b09",
+      "case_sha256": "a4113369eceb591ae24e842a3edce93492ae47b1d58faff1105bddc1227ad523",
+      "category": "comparison",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "de7cfd104200134335a8ad59c6d3f1e3f37a06f5524d8eba795f7454ffe8aafa",
+        "different": true,
+        "original_sha256": "a59215c8e969d7f4d9063c484d453c61887b4ec30fff221a3eac59f0b89b52b0"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 444,
+              "sha256": "542332007d0050e057e7ee57a476a3c13e42592fa2565398990ab10eef1ac31b"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 444,
+              "sha256": "9fa58a50c999c1239b6da55b9d136e095b7e397025a0f21a737a19dca920367c"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 444,
+              "sha256": "b0022888b7981d82b67089fe35823424482d485ccbd7e260d5478cc937109182"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 444,
+              "sha256": "542332007d0050e057e7ee57a476a3c13e42592fa2565398990ab10eef1ac31b"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "84de0cf35601572574783c9618ebb80ec6a4816759c35c47806135988dae505e"
+            },
+            "prefix_ids": {
+              "count": 444,
+              "sha256": "45915a9b7dfa825206ea09528df64a6621c3c040f1da8aa7ce40b6b1e8dbf690"
+            },
+            "suffix_ids": {
+              "count": 31,
+              "sha256": "630ab2d912fdc1301e623171648ab65a195e91c68bb38f0eb3e3379b15beae55"
+            },
+            "token_positions": {
+              "count": 444,
+              "sha256": "b0022888b7981d82b67089fe35823424482d485ccbd7e260d5478cc937109182"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 417,
+              "sha256": "71f1f0760c3c4f9744d21492e51bb5057b3542c623668f46c9df088598635789"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 417,
+              "sha256": "b6634d73139f7988f3b12f41e79afe644fa3dc473f079c26bd2cc088374bd25a"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 417,
+              "sha256": "5b0fc96c1a5f619121eb557fd08b38edcd97dba894f85bbacb06be2424952a1a"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 417,
+              "sha256": "71f1f0760c3c4f9744d21492e51bb5057b3542c623668f46c9df088598635789"
+            },
+            "empty_ids": {
+              "count": 52,
+              "sha256": "54dc1c0d799673f8d3eb5cb7f69c3f71a57049ef5489d26ce7328a8865255f4b"
+            },
+            "prefix_ids": {
+              "count": 417,
+              "sha256": "12729bc1844984525be36e4b797a70dbfaf3ef138f2a114f96e49d472946958d"
+            },
+            "suffix_ids": {
+              "count": 34,
+              "sha256": "e5a198fd4f813a6827b04cc58973244d61e747089e11fe84f690a46a03c896ac"
+            },
+            "token_positions": {
+              "count": 417,
+              "sha256": "5b0fc96c1a5f619121eb557fd08b38edcd97dba894f85bbacb06be2424952a1a"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 61,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "a0aacfb0416f6cdab4f91722254f79942e41722af6e20a3e78bee3b69099c7db",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "477f6eea15cecb0117cd6ae4b181703b4ac744b37af73c32eb0269d526c0b5b7",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-relation-16-9fb159305bcbb4556ffc541f",
+      "case_sha256": "10214a3226daaf20a59d9fa685380c56e880194f23ec408971deed67d252894d",
+      "category": "relation",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "475f3a1a60cc48e60cb7bd42e45220fd090da61cef17b73b93892b1617f90d6f",
+        "different": true,
+        "original_sha256": "a59215c8e969d7f4d9063c484d453c61887b4ec30fff221a3eac59f0b89b52b0"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 645,
+              "sha256": "dd289b308881352ed8f66c023828311a0e82d57e89d3e35c85e2535bec33814d"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "b6cfc6debd14fc127ce28ce58b85568bcbb51c26c495d4a1abcf0df3e5947130"
+            },
+            "prefix_ids": {
+              "count": 645,
+              "sha256": "c27b5697857b13ff2bd0e1e2f3b10b580457522a9c895afc95408390515ee8ca"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "454964d8f6e773c59682260987def32a26c34dbe8d2c23a18bc7fd96b9af54a4"
+            },
+            "token_positions": {
+              "count": 645,
+              "sha256": "90bd212bdeadbc834d941d32bcd8ccd1ecc2fa8c2599d6211525c3715c842e0f"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 645,
+              "sha256": "dd289b308881352ed8f66c023828311a0e82d57e89d3e35c85e2535bec33814d"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "b6cfc6debd14fc127ce28ce58b85568bcbb51c26c495d4a1abcf0df3e5947130"
+            },
+            "prefix_ids": {
+              "count": 645,
+              "sha256": "d018c3827b8b135328edc975470a0cb85451bbcaea63e1d4b3066cc0843eb0bc"
+            },
+            "suffix_ids": {
+              "count": 36,
+              "sha256": "454964d8f6e773c59682260987def32a26c34dbe8d2c23a18bc7fd96b9af54a4"
+            },
+            "token_positions": {
+              "count": 645,
+              "sha256": "90bd212bdeadbc834d941d32bcd8ccd1ecc2fa8c2599d6211525c3715c842e0f"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 617,
+              "sha256": "4ba26b658d8fe72ce1eedfa72404f9145b361e964304134143164d5df6eb9e61"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "cfdc4a5091cac3dcdb9d6fdc99bb2e63bb4e0e1d6cfb536d8a8f77388cb3e842"
+            },
+            "prefix_ids": {
+              "count": 617,
+              "sha256": "8b915e973619809af3645cc42a6deb340adf9b06fb8fa0b2024201ebdd6075c8"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "baa7cff4cab1ba987ded2d4ed3a4e2724f8daf8aafb364b8ef943521d1df26f4"
+            },
+            "token_positions": {
+              "count": 617,
+              "sha256": "7a697d671cea6a054bee10805aaebf7e1fb830e2c8e2630c8c4a498258d8d780"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 617,
+              "sha256": "4ba26b658d8fe72ce1eedfa72404f9145b361e964304134143164d5df6eb9e61"
+            },
+            "empty_ids": {
+              "count": 56,
+              "sha256": "cfdc4a5091cac3dcdb9d6fdc99bb2e63bb4e0e1d6cfb536d8a8f77388cb3e842"
+            },
+            "prefix_ids": {
+              "count": 617,
+              "sha256": "0425eeaa653f0078bdb2d26857834d805694000ae9e5095f353eeee5b14f2036"
+            },
+            "suffix_ids": {
+              "count": 39,
+              "sha256": "baa7cff4cab1ba987ded2d4ed3a4e2724f8daf8aafb364b8ef943521d1df26f4"
+            },
+            "token_positions": {
+              "count": 617,
+              "sha256": "7a697d671cea6a054bee10805aaebf7e1fb830e2c8e2630c8c4a498258d8d780"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": false,
+      "step": 62,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "1c8dd4d15bf0b9bea66245c2c06e1e2aff3996f48508d71f7b9674dc606b8d87",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "477f6eea15cecb0117cd6ae4b181703b4ac744b37af73c32eb0269d526c0b5b7",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    },
+    {
+      "case_id": "mesh-lookup-16-d0862dc68259fba4f25083bb",
+      "case_sha256": "1d1ed8393485d37290a95c5141a201fec9794cf784e1316bf8a5ab3d1163d500",
+      "category": "lookup",
+      "eligible": true,
+      "gold_answers": {
+        "counterfactual_sha256": "fb9313a0f8a6dfb0c7a309880d07703733305fbb81833bf999cd134ff16d4c8d",
+        "different": true,
+        "original_sha256": "ee76d5d2dc257ff97e890fd439c6cfcfeb3e3eb7a074ab3e29715da2497a839e"
+      },
+      "models": {
+        "phi3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 263,
+              "sha256": "184339582d3e3eb032ff42ef897083fd27f3ce8cb1601c7972a5c1dad83dd8a1"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "fc5930fab1877537142ec41d687c448890d67582b42ca1fe2be4eceb2ed1ef38"
+            },
+            "prefix_ids": {
+              "count": 263,
+              "sha256": "8edd76197fcc55739008a49a03827d84c2ec13410c624ed78bb31f28c22995bf"
+            },
+            "suffix_ids": {
+              "count": 33,
+              "sha256": "fe84446fd8f68c165380c477e317ee61e2916fe541ba7c167fc379476ad619f7"
+            },
+            "token_positions": {
+              "count": 263,
+              "sha256": "18870fafc16f200cebe9ce4a5c1c16266b1d4801fd729ba17cf478e2971b0ae5"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "original": {
+            "attention_mask": {
+              "count": 263,
+              "sha256": "184339582d3e3eb032ff42ef897083fd27f3ce8cb1601c7972a5c1dad83dd8a1"
+            },
+            "empty_ids": {
+              "count": 48,
+              "sha256": "fc5930fab1877537142ec41d687c448890d67582b42ca1fe2be4eceb2ed1ef38"
+            },
+            "prefix_ids": {
+              "count": 263,
+              "sha256": "88f9d2e275be2e550648170f9f47609118dcffc150fd3cd3f9391f1890849fb8"
+            },
+            "suffix_ids": {
+              "count": 33,
+              "sha256": "fe84446fd8f68c165380c477e317ee61e2916fe541ba7c167fc379476ad619f7"
+            },
+            "token_positions": {
+              "count": 263,
+              "sha256": "18870fafc16f200cebe9ce4a5c1c16266b1d4801fd729ba17cf478e2971b0ae5"
+            }
+          },
+          "prefix_content_differs": true
+        },
+        "qwen3": {
+          "counterfactual": {
+            "attention_mask": {
+              "count": 238,
+              "sha256": "2a83de2ba3890e4d0b51343fea7e25f8ca8c9a9afd7cc396fe403a7e001def3f"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "ac16939f36b0ea26896962068aafa517b7e96c15b8af00057c210e7accd855e0"
+            },
+            "prefix_ids": {
+              "count": 238,
+              "sha256": "d028fe432943b0541942b814af8b5263c11ced86830587c0f44aa6d5e32653e1"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "954218a982672c7fb3fd6ceb12c7727e817314e89cb400917bace547d482dc12"
+            },
+            "token_positions": {
+              "count": 238,
+              "sha256": "ab39f4738480d6d99cd705c7ec199953267c7095f7958355b5ad651990593417"
+            }
+          },
+          "geometry_equal": true,
+          "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+          "original": {
+            "attention_mask": {
+              "count": 238,
+              "sha256": "2a83de2ba3890e4d0b51343fea7e25f8ca8c9a9afd7cc396fe403a7e001def3f"
+            },
+            "empty_ids": {
+              "count": 51,
+              "sha256": "ac16939f36b0ea26896962068aafa517b7e96c15b8af00057c210e7accd855e0"
+            },
+            "prefix_ids": {
+              "count": 238,
+              "sha256": "aebe4447e6528e8a82fd9f81b51df8fcc35aa2632aff6b999172c0b7d97519dd"
+            },
+            "suffix_ids": {
+              "count": 35,
+              "sha256": "954218a982672c7fb3fd6ceb12c7727e817314e89cb400917bace547d482dc12"
+            },
+            "token_positions": {
+              "count": 238,
+              "sha256": "ab39f4738480d6d99cd705c7ec199953267c7095f7958355b5ad651990593417"
+            }
+          },
+          "prefix_content_differs": true
+        }
+      },
+      "rejection_reasons": [],
+      "selected": true,
+      "step": 64,
+      "target_answer_boundaries": {
+        "counterfactual_gold": {
+          "count": 2,
+          "sha256": "6b44ddb8eda42c955cd4df2082593972348b9b5d48b6ab3608eb7faa008115b9",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        },
+        "original_gold": {
+          "count": 2,
+          "sha256": "e2c425a0fd7cc9f925c528455a8640f1c10618052a17a2ec47a8af96a0028d2e",
+          "valid_after_context_variants": [
+            "original",
+            "counterfactual"
+          ],
+          "valid_after_empty": true
+        }
+      }
+    }
+  ],
+  "claims": {
+    "cache_values_equal_claimed": false,
+    "geometry_equal_means": "within each tokenizer, original and counterfactual prefix counts, token-position counts, attention-mask geometry, suffix IDs, and empty IDs match",
+    "prefix_content_equal": false,
+    "training_benefit_claimed": false
+  },
+  "development_cases_used": false,
+  "eligible_counts": {
+    "comparison": 7,
+    "lookup": 4,
+    "prose": 7,
+    "relation": 11
+  },
+  "future_capture_requirement": {
+    "captures": 32,
+    "cases": 16,
+    "reason": "avoid platform confounding between original and counterfactual source caches",
+    "reuse_existing_mps_original_capture": false,
+    "same_fresh_cuda_qwen_runtime_required": true,
+    "variants_per_case": [
+      "original",
+      "counterfactual"
+    ]
+  },
+  "quality_certified": false,
+  "schema": "cuda-training-pilot-train-pair-geometry/v1",
+  "scope": "outcome-free CPU render and token geometry readiness for scheduled factual TRAIN cases",
+  "selected_case_ids": [
+    "mesh-comparison-16-8b5ea9aeb2ecdec34190d892",
+    "mesh-comparison-16-9ef0a2fe94f9d69b50343b09",
+    "mesh-comparison-16-bfe1ee0edb707ed7544b0fbd",
+    "mesh-comparison-32-2cba586ed54406a464bf56c0",
+    "mesh-lookup-16-d0862dc68259fba4f25083bb",
+    "mesh-lookup-32-15c17142544ed089ee428679",
+    "mesh-lookup-32-3d5dc80ea9c748d5b0929649",
+    "mesh-lookup-32-a269620f9b38d4fba922eca7",
+    "mesh-prose-16-4b8204bfa36ead9589aee93b",
+    "mesh-prose-32-193f922aee54f5067430367d",
+    "mesh-prose-32-62b09c5ac813e771e55e2471",
+    "mesh-prose-32-635d72e5b2dbe7e9ca494d5d",
+    "mesh-relation-16-6aba0424be5feaadeb3220b1",
+    "mesh-relation-16-78b16ecd91a4ef93b61a9a71",
+    "mesh-relation-16-9cff6f3fbd68ffc8f544ba93",
+    "mesh-relation-16-9e61fb4abed75000a6b33c6f"
+  ],
+  "selected_case_ids_sha256": "c45cd16d5f22f8b84e16779f119d0ce47be6c960b566542f451362229d640ce0",
+  "selection_rule": "lexicographically first four eligible case IDs per category after fail-closed geometry checks",
+  "tokenizers": {
+    "phi3": {
+      "files": [
+        {
+          "bytes": 306,
+          "filename": "added_tokens.json",
+          "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/178968dec606c790aa335e9142f6afec37288470",
+          "sha256": "f8e5a880c6c563a126d9efacb654e105fc4b66f21e5a540f04436e9487a955fb"
+        },
+        {
+          "bytes": 3451,
+          "filename": "config.json",
+          "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/62d1ca8d4b3c8ab21ac9a30775e1a224be66ef58",
+          "sha256": "224de4f6a15b9d2a89695ec04b7f7ab2dd93a008a506979925e5a88cb5804974"
+        },
+        {
+          "bytes": 195,
+          "filename": "generation_config.json",
+          "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/93dfd6366eab0bbae1613c5deab3a43bc989e5f8",
+          "sha256": "71ff75d883319b53e16cbb8c7b61363a5138e3d342fc79dd96c2b1cb208d8ff8"
+        },
+        {
+          "bytes": 665,
+          "filename": "special_tokens_map.json",
+          "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/badfd2a349071a6b3ae2681838e51695781f60e1",
+          "sha256": "4e87d5e13d218af26da10a072490ebc08ccadddaef10ab0ec52b33204a49e918"
+        },
+        {
+          "bytes": 1844408,
+          "filename": "tokenizer.json",
+          "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/e213d846868b09aefa5225e6026d91b41e19e7ff",
+          "sha256": "9e2ae3d66819f163cdcfedba5078f3a3af8118c2712491ed60912f77886bda6f"
+        },
+        {
+          "bytes": 499723,
+          "filename": "tokenizer.model",
+          "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+          "sha256": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+        },
+        {
+          "bytes": 3984,
+          "filename": "tokenizer_config.json",
+          "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/7280c871b0d18a2a03000fb8d638983793aa33e1",
+          "sha256": "92a6e3f894075fda19f47d8755c6ce65b2a974716307d13ae5d79196011ebb44"
+        }
+      ],
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "root": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77"
+    },
+    "qwen3": {
+      "files": [
+        {
+          "bytes": 727,
+          "filename": "config.json",
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/6988f134db143052042f2bd6e0c897bc6a605189",
+          "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+        },
+        {
+          "bytes": 238,
+          "filename": "generation_config.json",
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/432531a002c181a19de338313d2375e9d7494d7e",
+          "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48"
+        },
+        {
+          "bytes": 11422654,
+          "filename": "tokenizer.json",
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+        },
+        {
+          "bytes": 9377,
+          "filename": "tokenizer_config.json",
+          "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/51c1be0d9192e7f6e6596de71d0f07d58fbc32ac",
+          "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3"
+        }
+      ],
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "root": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554"
+    }
+  },
+  "training_outcomes_used": false
+}

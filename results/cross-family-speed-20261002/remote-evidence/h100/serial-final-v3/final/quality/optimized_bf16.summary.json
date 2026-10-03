@@ -1,0 +1,1195 @@
+{
+  "acceptance": {
+    "applicable": true,
+    "gates": [
+      {
+        "name": "native_split_exact_equality",
+        "observed": true,
+        "passed": true,
+        "requirement": "all rows equal"
+      },
+      {
+        "name": "native_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "mapped_native_gap",
+        "observed": 0.004464285714285698,
+        "passed": true,
+        "requirement": "<= 0.05"
+      },
+      {
+        "name": "wrong_source_counterfactual_accuracy",
+        "observed": 0.9754464285714286,
+        "passed": true,
+        "requirement": ">= 0.90"
+      },
+      {
+        "name": "counterfactual_geometry",
+        "observed": true,
+        "passed": true,
+        "requirement": "mapped equals wrong_source"
+      },
+      {
+        "name": "mapped_forward_trace",
+        "observed": true,
+        "passed": true,
+        "requirement": "suffix then one-token decode"
+      },
+      {
+        "name": "source_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "target_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "no_context_accuracy_ceiling",
+        "observed": 0.0625,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_1024_native_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_1024_mapped_native_gap",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.05"
+      },
+      {
+        "name": "bucket_1024_wrong_source_counterfactual_accuracy",
+        "observed": 0.984375,
+        "passed": true,
+        "requirement": ">= 0.90"
+      },
+      {
+        "name": "bucket_1024_wrong_native_counterfactual_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_1024_source_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_1024_target_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_1024_no_context_accuracy_ceiling",
+        "observed": 0.0625,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_128_native_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_128_mapped_native_gap",
+        "observed": 0.03125,
+        "passed": true,
+        "requirement": "<= 0.05"
+      },
+      {
+        "name": "bucket_128_wrong_source_counterfactual_accuracy",
+        "observed": 0.953125,
+        "passed": true,
+        "requirement": ">= 0.90"
+      },
+      {
+        "name": "bucket_128_wrong_native_counterfactual_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_128_source_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_128_target_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_128_no_context_accuracy_ceiling",
+        "observed": 0.0625,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_2048_native_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_2048_mapped_native_gap",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.05"
+      },
+      {
+        "name": "bucket_2048_wrong_source_counterfactual_accuracy",
+        "observed": 0.984375,
+        "passed": true,
+        "requirement": ">= 0.90"
+      },
+      {
+        "name": "bucket_2048_wrong_native_counterfactual_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_2048_source_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_2048_target_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_2048_no_context_accuracy_ceiling",
+        "observed": 0.0625,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_256_native_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_256_mapped_native_gap",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.05"
+      },
+      {
+        "name": "bucket_256_wrong_source_counterfactual_accuracy",
+        "observed": 0.984375,
+        "passed": true,
+        "requirement": ">= 0.90"
+      },
+      {
+        "name": "bucket_256_wrong_native_counterfactual_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_256_source_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_256_target_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_256_no_context_accuracy_ceiling",
+        "observed": 0.0625,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_4096_native_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_4096_mapped_native_gap",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.05"
+      },
+      {
+        "name": "bucket_4096_wrong_source_counterfactual_accuracy",
+        "observed": 0.96875,
+        "passed": true,
+        "requirement": ">= 0.90"
+      },
+      {
+        "name": "bucket_4096_wrong_native_counterfactual_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_4096_source_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_4096_target_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_4096_no_context_accuracy_ceiling",
+        "observed": 0.0625,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_512_native_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_512_mapped_native_gap",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.05"
+      },
+      {
+        "name": "bucket_512_wrong_source_counterfactual_accuracy",
+        "observed": 0.984375,
+        "passed": true,
+        "requirement": ">= 0.90"
+      },
+      {
+        "name": "bucket_512_wrong_native_counterfactual_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_512_source_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_512_target_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_512_no_context_accuracy_ceiling",
+        "observed": 0.0625,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_8192_native_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_8192_mapped_native_gap",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.05"
+      },
+      {
+        "name": "bucket_8192_wrong_source_counterfactual_accuracy",
+        "observed": 0.96875,
+        "passed": true,
+        "requirement": ">= 0.90"
+      },
+      {
+        "name": "bucket_8192_wrong_native_counterfactual_accuracy",
+        "observed": 1,
+        "passed": true,
+        "requirement": ">= 0.95"
+      },
+      {
+        "name": "bucket_8192_source_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_8192_target_zero_accuracy_ceiling",
+        "observed": 0,
+        "passed": true,
+        "requirement": "<= 0.40"
+      },
+      {
+        "name": "bucket_8192_no_context_accuracy_ceiling",
+        "observed": 0.0625,
+        "passed": true,
+        "requirement": "<= 0.40"
+      }
+    ],
+    "reason": null
+  },
+  "arms": {
+    "mapped": {
+      "accuracy": 0.9955357142857143,
+      "correct": 446,
+      "count": 448,
+      "counterfactual_accuracy": 0.002232142857142857,
+      "mean_gold_first_token_nll": 0.010785661991855886,
+      "median_total_first_logit_ms": 88.1663088221103,
+      "termination_rate": 1
+    },
+    "native": {
+      "accuracy": 1,
+      "correct": 448,
+      "count": 448,
+      "counterfactual_accuracy": 0,
+      "mean_gold_first_token_nll": 1.303851514057795e-08,
+      "median_total_first_logit_ms": 66.61688932217658,
+      "termination_rate": 1
+    },
+    "no_context": {
+      "accuracy": 0.0625,
+      "correct": 28,
+      "count": 448,
+      "counterfactual_accuracy": 0.078125,
+      "mean_gold_first_token_nll": 10.682633049415017,
+      "median_total_first_logit_ms": 29.952555429190397,
+      "termination_rate": 1
+    },
+    "source_zero": {
+      "accuracy": 0,
+      "correct": 0,
+      "count": 448,
+      "counterfactual_accuracy": 0,
+      "mean_gold_first_token_nll": 14.320619484143597,
+      "median_total_first_logit_ms": 88.14219944179058,
+      "termination_rate": 0.015625
+    },
+    "split_native": {
+      "accuracy": 1,
+      "correct": 448,
+      "count": 448,
+      "counterfactual_accuracy": 0,
+      "mean_gold_first_token_nll": 1.3038515108857292e-08,
+      "median_total_first_logit_ms": 106.72199563123286,
+      "termination_rate": 1
+    },
+    "target_zero": {
+      "accuracy": 0,
+      "correct": 0,
+      "count": 448,
+      "counterfactual_accuracy": 0,
+      "mean_gold_first_token_nll": 36.83416655233928,
+      "median_total_first_logit_ms": 88.06586940772831,
+      "termination_rate": 0
+    },
+    "wrong_native": {
+      "accuracy": 0,
+      "correct": 0,
+      "count": 448,
+      "counterfactual_accuracy": 1,
+      "mean_gold_first_token_nll": 24.344308037843025,
+      "median_total_first_logit_ms": 66.60431367345154,
+      "termination_rate": 1
+    },
+    "wrong_source": {
+      "accuracy": 0.017857142857142856,
+      "correct": 8,
+      "count": 448,
+      "counterfactual_accuracy": 0.9754464285714286,
+      "mean_gold_first_token_nll": 16.020327092554496,
+      "median_total_first_logit_ms": 87.82732672989368,
+      "termination_rate": 1
+    }
+  },
+  "by_arm": {
+    "mapped": {
+      "accuracy": 0.9955357142857143,
+      "correct": 446,
+      "count": 448,
+      "counterfactual_accuracy": 0.002232142857142857,
+      "mean_gold_first_token_nll": 0.010785661991855886,
+      "median_total_first_logit_ms": 88.1663088221103,
+      "termination_rate": 1
+    },
+    "native": {
+      "accuracy": 1,
+      "correct": 448,
+      "count": 448,
+      "counterfactual_accuracy": 0,
+      "mean_gold_first_token_nll": 1.303851514057795e-08,
+      "median_total_first_logit_ms": 66.61688932217658,
+      "termination_rate": 1
+    },
+    "no_context": {
+      "accuracy": 0.0625,
+      "correct": 28,
+      "count": 448,
+      "counterfactual_accuracy": 0.078125,
+      "mean_gold_first_token_nll": 10.682633049415017,
+      "median_total_first_logit_ms": 29.952555429190397,
+      "termination_rate": 1
+    },
+    "source_zero": {
+      "accuracy": 0,
+      "correct": 0,
+      "count": 448,
+      "counterfactual_accuracy": 0,
+      "mean_gold_first_token_nll": 14.320619484143597,
+      "median_total_first_logit_ms": 88.14219944179058,
+      "termination_rate": 0.015625
+    },
+    "split_native": {
+      "accuracy": 1,
+      "correct": 448,
+      "count": 448,
+      "counterfactual_accuracy": 0,
+      "mean_gold_first_token_nll": 1.3038515108857292e-08,
+      "median_total_first_logit_ms": 106.72199563123286,
+      "termination_rate": 1
+    },
+    "target_zero": {
+      "accuracy": 0,
+      "correct": 0,
+      "count": 448,
+      "counterfactual_accuracy": 0,
+      "mean_gold_first_token_nll": 36.83416655233928,
+      "median_total_first_logit_ms": 88.06586940772831,
+      "termination_rate": 0
+    },
+    "wrong_native": {
+      "accuracy": 0,
+      "correct": 0,
+      "count": 448,
+      "counterfactual_accuracy": 1,
+      "mean_gold_first_token_nll": 24.344308037843025,
+      "median_total_first_logit_ms": 66.60431367345154,
+      "termination_rate": 1
+    },
+    "wrong_source": {
+      "accuracy": 0.017857142857142856,
+      "correct": 8,
+      "count": 448,
+      "counterfactual_accuracy": 0.9754464285714286,
+      "mean_gold_first_token_nll": 16.020327092554496,
+      "median_total_first_logit_ms": 87.82732672989368,
+      "termination_rate": 1
+    }
+  },
+  "by_bucket": {
+    "1024": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "no_context": {
+          "accuracy": 0.0625,
+          "count": 64,
+          "counterfactual_accuracy": 0.078125
+        },
+        "source_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "split_native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "target_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "wrong_native": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 1
+        },
+        "wrong_source": {
+          "accuracy": 0.015625,
+          "count": 64,
+          "counterfactual_accuracy": 0.984375
+        }
+      },
+      "gates": [
+        {
+          "name": "native_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "mapped_native_gap",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.05"
+        },
+        {
+          "name": "wrong_source_counterfactual_accuracy",
+          "observed": 0.984375,
+          "passed": true,
+          "requirement": ">= 0.90"
+        },
+        {
+          "name": "wrong_native_counterfactual_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "source_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "target_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "no_context_accuracy_ceiling",
+          "observed": 0.0625,
+          "passed": true,
+          "requirement": "<= 0.40"
+        }
+      ],
+      "passed": true,
+      "primary_gate": {
+        "mapped_accuracy": 1,
+        "native_accuracy": 1,
+        "native_minus_mapped": 0,
+        "passed": true,
+        "requirement": "native >= 0.95 and native - mapped <= 0.05"
+      }
+    },
+    "128": {
+      "arms": {
+        "mapped": {
+          "accuracy": 0.96875,
+          "count": 64,
+          "counterfactual_accuracy": 0.015625
+        },
+        "native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "no_context": {
+          "accuracy": 0.0625,
+          "count": 64,
+          "counterfactual_accuracy": 0.078125
+        },
+        "source_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "split_native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "target_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "wrong_native": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 1
+        },
+        "wrong_source": {
+          "accuracy": 0.03125,
+          "count": 64,
+          "counterfactual_accuracy": 0.953125
+        }
+      },
+      "gates": [
+        {
+          "name": "native_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "mapped_native_gap",
+          "observed": 0.03125,
+          "passed": true,
+          "requirement": "<= 0.05"
+        },
+        {
+          "name": "wrong_source_counterfactual_accuracy",
+          "observed": 0.953125,
+          "passed": true,
+          "requirement": ">= 0.90"
+        },
+        {
+          "name": "wrong_native_counterfactual_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "source_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "target_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "no_context_accuracy_ceiling",
+          "observed": 0.0625,
+          "passed": true,
+          "requirement": "<= 0.40"
+        }
+      ],
+      "passed": true,
+      "primary_gate": {
+        "mapped_accuracy": 0.96875,
+        "native_accuracy": 1,
+        "native_minus_mapped": 0.03125,
+        "passed": true,
+        "requirement": "native >= 0.95 and native - mapped <= 0.05"
+      }
+    },
+    "2048": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "no_context": {
+          "accuracy": 0.0625,
+          "count": 64,
+          "counterfactual_accuracy": 0.078125
+        },
+        "source_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "split_native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "target_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "wrong_native": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 1
+        },
+        "wrong_source": {
+          "accuracy": 0.015625,
+          "count": 64,
+          "counterfactual_accuracy": 0.984375
+        }
+      },
+      "gates": [
+        {
+          "name": "native_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "mapped_native_gap",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.05"
+        },
+        {
+          "name": "wrong_source_counterfactual_accuracy",
+          "observed": 0.984375,
+          "passed": true,
+          "requirement": ">= 0.90"
+        },
+        {
+          "name": "wrong_native_counterfactual_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "source_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "target_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "no_context_accuracy_ceiling",
+          "observed": 0.0625,
+          "passed": true,
+          "requirement": "<= 0.40"
+        }
+      ],
+      "passed": true,
+      "primary_gate": {
+        "mapped_accuracy": 1,
+        "native_accuracy": 1,
+        "native_minus_mapped": 0,
+        "passed": true,
+        "requirement": "native >= 0.95 and native - mapped <= 0.05"
+      }
+    },
+    "256": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "no_context": {
+          "accuracy": 0.0625,
+          "count": 64,
+          "counterfactual_accuracy": 0.078125
+        },
+        "source_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "split_native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "target_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "wrong_native": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 1
+        },
+        "wrong_source": {
+          "accuracy": 0.015625,
+          "count": 64,
+          "counterfactual_accuracy": 0.984375
+        }
+      },
+      "gates": [
+        {
+          "name": "native_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "mapped_native_gap",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.05"
+        },
+        {
+          "name": "wrong_source_counterfactual_accuracy",
+          "observed": 0.984375,
+          "passed": true,
+          "requirement": ">= 0.90"
+        },
+        {
+          "name": "wrong_native_counterfactual_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "source_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "target_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "no_context_accuracy_ceiling",
+          "observed": 0.0625,
+          "passed": true,
+          "requirement": "<= 0.40"
+        }
+      ],
+      "passed": true,
+      "primary_gate": {
+        "mapped_accuracy": 1,
+        "native_accuracy": 1,
+        "native_minus_mapped": 0,
+        "passed": true,
+        "requirement": "native >= 0.95 and native - mapped <= 0.05"
+      }
+    },
+    "4096": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "no_context": {
+          "accuracy": 0.0625,
+          "count": 64,
+          "counterfactual_accuracy": 0.078125
+        },
+        "source_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "split_native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "target_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "wrong_native": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 1
+        },
+        "wrong_source": {
+          "accuracy": 0.015625,
+          "count": 64,
+          "counterfactual_accuracy": 0.96875
+        }
+      },
+      "gates": [
+        {
+          "name": "native_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "mapped_native_gap",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.05"
+        },
+        {
+          "name": "wrong_source_counterfactual_accuracy",
+          "observed": 0.96875,
+          "passed": true,
+          "requirement": ">= 0.90"
+        },
+        {
+          "name": "wrong_native_counterfactual_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "source_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "target_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "no_context_accuracy_ceiling",
+          "observed": 0.0625,
+          "passed": true,
+          "requirement": "<= 0.40"
+        }
+      ],
+      "passed": true,
+      "primary_gate": {
+        "mapped_accuracy": 1,
+        "native_accuracy": 1,
+        "native_minus_mapped": 0,
+        "passed": true,
+        "requirement": "native >= 0.95 and native - mapped <= 0.05"
+      }
+    },
+    "512": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "no_context": {
+          "accuracy": 0.0625,
+          "count": 64,
+          "counterfactual_accuracy": 0.078125
+        },
+        "source_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "split_native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "target_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "wrong_native": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 1
+        },
+        "wrong_source": {
+          "accuracy": 0.015625,
+          "count": 64,
+          "counterfactual_accuracy": 0.984375
+        }
+      },
+      "gates": [
+        {
+          "name": "native_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "mapped_native_gap",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.05"
+        },
+        {
+          "name": "wrong_source_counterfactual_accuracy",
+          "observed": 0.984375,
+          "passed": true,
+          "requirement": ">= 0.90"
+        },
+        {
+          "name": "wrong_native_counterfactual_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "source_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "target_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "no_context_accuracy_ceiling",
+          "observed": 0.0625,
+          "passed": true,
+          "requirement": "<= 0.40"
+        }
+      ],
+      "passed": true,
+      "primary_gate": {
+        "mapped_accuracy": 1,
+        "native_accuracy": 1,
+        "native_minus_mapped": 0,
+        "passed": true,
+        "requirement": "native >= 0.95 and native - mapped <= 0.05"
+      }
+    },
+    "8192": {
+      "arms": {
+        "mapped": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "no_context": {
+          "accuracy": 0.0625,
+          "count": 64,
+          "counterfactual_accuracy": 0.078125
+        },
+        "source_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "split_native": {
+          "accuracy": 1,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "target_zero": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 0
+        },
+        "wrong_native": {
+          "accuracy": 0,
+          "count": 64,
+          "counterfactual_accuracy": 1
+        },
+        "wrong_source": {
+          "accuracy": 0.015625,
+          "count": 64,
+          "counterfactual_accuracy": 0.96875
+        }
+      },
+      "gates": [
+        {
+          "name": "native_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "mapped_native_gap",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.05"
+        },
+        {
+          "name": "wrong_source_counterfactual_accuracy",
+          "observed": 0.96875,
+          "passed": true,
+          "requirement": ">= 0.90"
+        },
+        {
+          "name": "wrong_native_counterfactual_accuracy",
+          "observed": 1,
+          "passed": true,
+          "requirement": ">= 0.95"
+        },
+        {
+          "name": "source_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "target_zero_accuracy_ceiling",
+          "observed": 0,
+          "passed": true,
+          "requirement": "<= 0.40"
+        },
+        {
+          "name": "no_context_accuracy_ceiling",
+          "observed": 0.0625,
+          "passed": true,
+          "requirement": "<= 0.40"
+        }
+      ],
+      "passed": true,
+      "primary_gate": {
+        "mapped_accuracy": 1,
+        "native_accuracy": 1,
+        "native_minus_mapped": 0,
+        "passed": true,
+        "requirement": "native >= 0.95 and native - mapped <= 0.05"
+      }
+    }
+  },
+  "case_count": 448,
+  "instrumented": true,
+  "outcome": "pass",
+  "passed": true,
+  "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-final-v3/final/quality/optimized_bf16.jsonl",
+  "runtime": {
+    "gpu_other_job_utilization": null,
+    "mapper": "CacheTranslator",
+    "mapper_device": "cuda:0",
+    "normalize_target_keys": false,
+    "source": "/home/ubuntu/.cache/huggingface/hub/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77",
+    "target": "/home/ubuntu/cross-family-scale-20261001/models/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+    "target_input_device": "cuda:1",
+    "timing_limitation": "Concurrent GPU jobs can perturb latency. Treat timings as controlled only when gpu_other_job_utilization documents an idle or isolated host."
+  },
+  "schema_version": "cross-family-scale-eval/v1",
+  "validation_errors": []
+}

@@ -1,0 +1,9 @@
+{
+  "promotion_allowed": false,
+  "protocol_sha256": "94a4776e58902477a9763b40f293762c3a54bf2847751969d88fd1fe8b48542d",
+  "quality_certified": false,
+  "schema": "natural-distillation-pilot-result/v1",
+  "source_captures": 160,
+  "updates": 512,
+  "validation_cases_per_endpoint": 32
+}

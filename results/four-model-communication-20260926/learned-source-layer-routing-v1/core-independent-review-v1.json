@@ -1,0 +1,65 @@
+{
+  "bindings": {
+    "PLAN-DRAFT.md": "c26d81841766dae4dbc98e3b936a05e340df8f6e68ecbb1a449ae8381745e764",
+    "compare_routing.py": "a2c8a0cbff3dbc226969f98500d30999dd56484b6a16a2e7f2b30dde9b340219",
+    "decision-contract-DRAFT.json": "d3aebab06fadfd9789f51775d6eaa410190d7f822136e1bc67b4aa8b47f6c14d",
+    "routing.py": "43947305020c61e65d50a2d1d435d37732c88a93283f12c21c458df5f235f909",
+    "routing_adapter.py": "21224a284732addddf74f3a6b7b56b312fed411270608416c4a851f82681b356",
+    "routing_diagnostic.py": "3055420518957a4359fd3c64e6fec1160cba3e95c769b9e003cb41fe037419d7",
+    "routing_recipient.py": "82da91334352afd4a42061bf5c77474da7e675b2e71cd859f7fe153cf11e1427",
+    "routing_stage.py": "e2dea45184e885f50e254e9f98cb1a07e470ea30b68b023888986ca2a2b2fd03",
+    "routing_train.py": "0ee5ece609a35a7a129f3a702746ca84e5a82bc3c3a1a9d30844b456123fafd7",
+    "test_compare_routing.py": "cd25c3e4910c97ac7651590f35d95f009fc402a4df14d994481fb5b1fc0b78a9",
+    "test_routing.py": "a00f5ede76eeda1a6ba3e109fdd53f1f7d8ad8e45883e97b073cb9f1872ac2e6",
+    "test_routing_adapter.py": "e8868bbbb3344a0439e4018436d27efcdd8bfd1b26b297af92a17040133ab1fc",
+    "test_routing_diagnostic.py": "a9a411232ae25433a8305690412c6d6326ca40da5e2a100a18be29385ce83989",
+    "test_routing_recipient.py": "a7654346685d4d54449db24a6cff5c424253764904920a05f5504380531ac66c",
+    "test_routing_stage.py": "ae0fa9c2b50c4e8f93bfbcee891e819949fd9aa7f6a7191b0390820f4ee55639",
+    "test_routing_train.py": "30f774d9c6b1bb6d001af5f995f8808a6bc6455f94e2bb03dcca96b398fe49c5"
+  },
+  "findings": [
+    {
+      "file": "routing_recipient.py",
+      "fix": "Require every declared logical binding field to equal the payload and frozen constants; require the exact payload key set; add mutation tests for every field.",
+      "issue": "load_endpoint does not cross-check binding schema, step, parent checkpoint, source identity, or target identity against the payload and frozen constants. Those provenance fields can be mutated while the same endpoint is accepted.",
+      "lines": "267-290",
+      "severity": "MEDIUM"
+    },
+    {
+      "file": "routing_recipient.py",
+      "fix": "Require manifest.get('finite') is True and test missing, false, and non-boolean values.",
+      "issue": "A parameter manifest missing the finite field passes because the check defaults missing finite to true.",
+      "lines": "46-48",
+      "severity": "MEDIUM"
+    },
+    {
+      "file": "routing_stage.py",
+      "fix": "Validate and persist the optimizer block and fresh_optimizer evidence, including arm-specific groups, counts, lr, weight decay, epsilon, and foreach=false.",
+      "issue": "The training core returns exact optimizer groups and parameter counts, but stage-result.json discards that evidence. The durable artifacts therefore cannot replay the requested optimizer-group audit.",
+      "lines": "455-471",
+      "severity": "MEDIUM"
+    }
+  ],
+  "limitations": [
+    "The unfinished routing execution bridge, protocol closure, resource admission, hook journals, cleanup, and lifecycle supervision were not reviewed.",
+    "This review does not authorize GPU execution or make source-model, route-quality, generalization, or promotion claims."
+  ],
+  "quality_certified": false,
+  "runtime_execution_approved": false,
+  "schema": "learned-source-layer-routing-core-independent-review/v1",
+  "scope": "CPU science, numerical core, comparator, recipient and diagnostic helpers; execution bridge excluded",
+  "validation": {
+    "pyright": "0 errors, 0 warnings, 0 informations",
+    "pytest": "37 passed",
+    "ruff": "passed"
+  },
+  "verdict": "REQUEST_CHANGES",
+  "verified_clean": [
+    "Projected-simplex routing starts at exact parent one-hot state, supports nonzero gradients at the constrained vertex, and projects after every routed update.",
+    "Fixed routing remains gradient-free and invariant; routed rows require finite nonzero gradients across all 32 target rows in comparator evidence.",
+    "The paired objective correctly averages original and counterfactual losses; CE, token-normalized teacher KL, cache MSE coefficient 0.02, ranking hinge, and one optimizer update per pair are recomputed.",
+    "Initial content parity, complete-cache parity, own-NLL tolerance, physical pre-adapter source-zero construction, finite logits, suffix-only diagnostic geometry, and endpoint immutability checks are present.",
+    "Prospective native, margin, paired-direction, category, variant, preservation, route-exercise, and failure-classification gates match the draft contract.",
+    "All lifecycle outputs retain quality_certified=false, promotion_allowed=false, and require later execution verification."
+  ]
+}

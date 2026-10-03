@@ -1,0 +1,52 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "PLAN.md": {
+      "bytes": 10284,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/PLAN.md",
+      "sha256": "7eb0c5780d2e1bdb87e06409370d7db315efc6f2b387da180df7f29f9d5a2999"
+    },
+    "fit_probe.py": {
+      "bytes": 62981,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/fit_probe.py",
+      "sha256": "363e8ae276d0e7c1e9cee5a744001d6eee3185f1c88d0a7d9718a6427cb977f4"
+    },
+    "launch_probe.py": {
+      "bytes": 12771,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/launch_probe.py",
+      "sha256": "00db3fcb469bab84e0b98f101c831bc7fe62481059034eb7d2a281e84ced8afe"
+    },
+    "precision-acceptance-v1.json": {
+      "bytes": 5045,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/precision-acceptance-v1.json",
+      "sha256": "19bbac907dd1cf504e2b14325efa0ba080e487a2776b5c80b31e65e2ee83ed94"
+    },
+    "prospective-plan-approval-v1.json": {
+      "bytes": 4870,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/prospective-plan-approval-v1.json",
+      "sha256": "c095e96e6a292bed436d17d451c124e879be4e10cf87e332248385d451124fff"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 7647,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "6b7f792c2fa902d7f539c67490f8480ae6bfd111e384b91b31a93f6eab260230"
+    },
+    "selection-v1.json": {
+      "bytes": 43434,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/selection-v1.json",
+      "sha256": "b1f0ad5f4fa7c76da26bf05522f7173dfb07b1a126dab1028fc761445780337d"
+    },
+    "source-feasibility-acceptance-v1.json": {
+      "bytes": 4664,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/source-feasibility-acceptance-v1.json",
+      "sha256": "270728ef8c3030123ec2980f93c8e5d929c2f6fd9633484748f8970a6f968f8a"
+    },
+    "storage-plan-v1.json": {
+      "bytes": 802,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1/storage-plan-v1.json",
+      "sha256": "6e557b6bee9b09310d6c4569340568e2f6c1aa108ade378a967a29bd52c6de4d"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

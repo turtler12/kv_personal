@@ -1,0 +1,13 @@
+{
+  "case_id": "wikitext-train-7e054017684bbdd73a26fa87",
+  "key_cka": {
+    "error": "ValueError('CKA is undefined for zero-variance or nonfinite layers')",
+    "error_type": "ValueError",
+    "succeeded": false
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "winner_selected": false
+}

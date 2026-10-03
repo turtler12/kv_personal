@@ -1,0 +1,21 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.04s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.33it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.25it/s]
+{"stage": "source_capture", "completed": 16, "total": 16}
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.01it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:02<00:02,  1.01s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:03<00:01,  1.02s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.37it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.20it/s]
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/pilot_driver.py", line 737, in <module>
+    raise SystemExit(main())
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/pilot_driver.py", line 685, in main
+    recipient(protocol, payload, manifest, captures, output, torch, transformers, monitor)
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/pilot_driver.py", line 573, in recipient
+    endpoint, start_manifest = run_training_arm(
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/pilot_driver.py", line 481, in run_training_arm
+    raise error.with_traceback(error_traceback)
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/pilot_driver.py", line 462, in run_training_arm
+    result = train_arm(
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/pilot_driver.py", line 366, in train_arm
+    write(destination / "adapter-before.json", before)
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1/pilot_driver.py", line 99, in write
+    with path.open("x") as stream:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v1/h100/run-v1/recipient/training/ce_kl_cache/training/ce_kl_cache/adapter-before.json'

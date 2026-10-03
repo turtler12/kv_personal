@@ -1,0 +1,68 @@
+{
+  "bindings": {
+    "cases": {
+      "bytes": 1945385,
+      "sha256": "f82fad02ce58498a4a105e687ef346de18a71c48cd2c0d681fd4afa4bd48868b"
+    },
+    "plan": {
+      "bytes": 7663,
+      "sha256": "1212035d2a34c3bec552e2dec6ccd11e6a90ee53d95bf5dc1508345c0619c314"
+    },
+    "prepare": {
+      "bytes": 11475,
+      "sha256": "2f9639d12db64072951e0a6ac4b5f0f2bf4b07794c4e9208c3c8c0f62ded44ce"
+    },
+    "reuse_inventory": {
+      "bytes": 91475,
+      "sha256": "19bf5a60571398e3dd43bf44174f979723c62c5363a98cf5e7bc6c27e2f9eefc"
+    },
+    "starting_checkpoint": {
+      "bytes": 616454265,
+      "sha256": "ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff"
+    },
+    "supporting_fit_comparison": {
+      "bytes": 16881,
+      "sha256": "43657343a5f8b0ab983ec2cda4cd6e0b1b057e4b0aa0f484ae9d18893b90fc91"
+    },
+    "supporting_fit_independent_acceptance": {
+      "bytes": 6058,
+      "sha256": "6207cbd1df215984ed88a2fe2e4902a9284c59604dc8befafe9d76fd37280cd2"
+    }
+  },
+  "checks": {
+    "controls": "PASS: every DEV case has a distinct within-bucket rotated wrong-source donor; the plan retains mapped-correct, physical pre-adapter zero, shuffled-source, frozen-untrained, and native full/cached parity evidence.",
+    "fresh_dev": "PASS: exactly 64 validation cases are present, balanced 32 per prefix bucket and 8 per Granite-prefix quartile, with 64 scored target tokens each.",
+    "history_disjointness": "PASS: an independent scan reproduced the declared 4,500 historical article hashes and canonical digest 3d40193b141fb3be18cabe19453321f15095f8444790dac05ab979ef93653a5d; none of the 64 fresh DEV article hashes overlap.",
+    "lineage": "PASS: the plan and reuse inventory distinguish the new-study step-02048 file from its lineage total of 2,176 updates (128 inherited plus 2,048 new).",
+    "schedule": "PASS: the payload contains exactly 2,048 updates as 16 cycles of the original 128-case training_order, with a canonical training_schedule_sha256.",
+    "scientific_scope": "PASS: the conjunctive relative gates assess held-out generalization, while the unchanged absolute .02 references remain descriptive and cannot qualify or promote an endpoint.",
+    "selection_blinding": "PASS: the payload records data_only=true, outcomes_inspected=false, and false quality/promotion flags; selection uses fixed seed 2026100111 and deterministic quartile cuts.",
+    "training_reuse": "PASS: exactly 128 original TRAIN identities and physical Phi source-capture bindings are reused; Phi loading and TRAIN recapture are forbidden.",
+    "validation": "PASS: six focused data tests passed; Ruff and py_compile passed; author reported Pyright 0."
+  },
+  "integration_conditions": [
+    "The protocol, producer, and comparator must bind and consume cases.training_order and training_schedule_sha256; reuse_inventory.training.case_ids is a physical capture inventory and must not define schedule order.",
+    "Protocol, result, checkpoint metadata, and comparator must preserve endpoint file step 2,048 separately from lineage total 2,176.",
+    "The final protocol must bind the exact plan, reuse inventory, cases, prepare code, source captures, starting checkpoint, and this readiness receipt before execution."
+  ],
+  "launch_approved": false,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "phi-granite-pure-kl-generalization-plan-data-readiness/v1",
+  "scope": {
+    "approved": "prospective scientific plan and frozen data/inventory only",
+    "excluded": [
+      "implementation readiness",
+      "protocol readiness",
+      "GPU launch",
+      "execution validity",
+      "quality certification",
+      "route qualification",
+      "promotion"
+    ]
+  },
+  "verdict": "APPROVE_PROSPECTIVE_PLAN_AND_DATA"
+}

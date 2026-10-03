@@ -1,0 +1,89 @@
+{
+  "schema": "counterfactual-native-parity-independent-review/v1",
+  "recorded_unix": 1790630642.922545,
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root",
+  "independent_review": true,
+  "evaluation_valid": true,
+  "all_bound_processes_exited": true,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "network_allowed": false,
+  "bindings": {
+    "launch-plan-v1.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/launch-plan-v1.json",
+      "sha256": "4d91909b8376cd20bf06073e405465839264f6ed1bf15e5efda0d88f336f1b0f"
+    },
+    "launch-review-v1.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/launch-review-v1.json",
+      "sha256": "39b847275d7137ed16644ca2c0082c80d0e656632a7df03d9163cea253e0f07c"
+    },
+    "mps-v1-launch.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1-launch.json",
+      "sha256": "0f3b6ed3e2631bd3c66324f2b722cc0f23399ba2eea86d1d5c5ac362efe356c1"
+    },
+    "mps-v1-exit.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1-exit.json",
+      "sha256": "2387d00bf04c01afda677d4533442ab645ba7d3df9068d57f561a687cb61f1c3"
+    },
+    "mps-v1.log": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1.log",
+      "sha256": "848996582144190fce31ab626506b8157bd33e97dee0ee6dae59b0958669b06e"
+    }
+  },
+  "outputs": {
+    "RUN.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1/RUN.json",
+      "sha256": "d90df19d38b0f3d74b3b943d23b8162d910b578588c25f02e61c36c1f5d34787"
+    },
+    "raw-forward-records.jsonl": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1/raw-forward-records.jsonl",
+      "sha256": "b5e5ba4315afb7bc1e983d117d723284725e37b7fb760eb5bdd5bf395224db0b"
+    },
+    "prefix-kv-evidence.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1/prefix-kv-evidence.json",
+      "sha256": "ce98be97de8c00912f58b634660b11b3a451d6ffd146a88b5223b1fa37ac0be9"
+    },
+    "score.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1/score.json",
+      "sha256": "eea6180a3aacecd8450d03d75f31c4dbc7fe468076bf11e3f8cd1e3f98843479"
+    },
+    "DONE.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/mps-v1/DONE.json",
+      "sha256": "6d74e82ee9bb78b38ae88cde0cb0f3a750ad029b7cf420ddfcaf59aab91b1308"
+    }
+  },
+  "verified_counts": {
+    "physical_forwards": 25,
+    "preparations": 5,
+    "scored_forwards": 20,
+    "layer_traces": 800,
+    "saved_fp32_full_vocab_logits": 20,
+    "prefix_comparisons": 17,
+    "score_comparisons": 26
+  },
+  "all_prefix_values_bitwise_identical": true,
+  "input_variance_confounds": [],
+  "positions_masks_cache_identity_parentage_and_prefix_immutability_valid": true,
+  "full_logit_comparison_max_abs": {
+    "A_B": 0.15625,
+    "A_E": 0.15625,
+    "B_C": 0.0,
+    "C_D": 0.0,
+    "B_E": 0.0,
+    "repeats": 0.0
+  },
+  "descriptive_observed": {
+    "A_vs_B_max_preference_D_delta": 0.018698235973715782,
+    "A_vs_B_max_token_logp_abs": 0.15059471130371094,
+    "A_vs_B_preference_D_deltas": [
+      -0.018698235973715782,
+      -0.018698235973715782
+    ]
+  },
+  "recorded_vs_recomputed_logp_max_abs": 4.76837158203125e-07,
+  "memory_peak_accounted_bytes": 904101888,
+  "memory_final_live_bytes": 0,
+  "twenty_logit_manifest_sha256": "f799a632c4123fd2f89538978c0fb6b6817dde6a741634e59de9fafec4393d81",
+  "conclusion": "This post-selected case supports a deterministic full-prompt versus cached-continuation execution-shape effect. Prefix values, CPU roundtrip, and cache class/config do not account for the discrepancy here. It does not identify the first divergent operation, estimate prevalence, certify quality, or permit promotion."
+}

@@ -1,0 +1,92 @@
+{
+  "unix": 1790712260.336107,
+  "verdict": "PASS_COMPLETED_WRONG_NATIVE_ARM_EXECUTION_AND_CONTROL_GATES",
+  "reviewer": "/root/local_probe_review",
+  "protocol_sha256": "4875f9b88e1283ad5a8740d62fc09422e8a208a35adeb161a307d109e306d420",
+  "artifacts": [
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/raw-wrong_native-rows.jsonl",
+      "bytes": 430809,
+      "sha256": "728d54cb7d0d6a6b806558a830db7a763317bda3fd05468aa6d68764eed766a7"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/raw-wrong_native-summary.json",
+      "bytes": 296,
+      "sha256": "fbac46ebae5f0c44fa77fcf0556d68cc37b20eb299b2196487ec5e117bede52a"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/wrong_native-DONE.json",
+      "bytes": 63,
+      "sha256": "d0d53429a7758b378d9e4ee6b8131e5e68fb7f0a01afb8fe1fd49985732dda39"
+    }
+  ],
+  "journal_segments": [
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/target-forwards.jsonl",
+      "selected_arm": "wrong_native",
+      "rows": 1536,
+      "canonical_bytes": 335232,
+      "serialization": "compact sorted-key JSON line plus newline",
+      "sha256": "0f4b030f07b2b5cd62ba4a9e5200b313320adc54c1eb8828f1a029061bfb70ef"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/source-forwards.jsonl",
+      "selected_arm": "wrong_native",
+      "rows": 0,
+      "canonical_bytes": 0,
+      "serialization": "compact sorted-key JSON line plus newline",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/new-combined-rows.jsonl",
+      "selected_arm": "wrong_native",
+      "rows": 768,
+      "canonical_bytes": 392181,
+      "serialization": "compact sorted-key JSON line plus newline",
+      "sha256": "ae3b9230ed0078feca23430a42a40f13758112994c1b8e59f4003006f344d2c1"
+    }
+  ],
+  "root_binding_recheck": true,
+  "independent_checks": [
+    "frozen original runner._validate_arm passed exact768caseorder",
+    "actual full-target/decode1536hooks,zero source hooks,no zero-control evidence",
+    "strict raw-to-semantic conversion exact"
+  ],
+  "per_bucket": {
+    "90": {
+      "cases": 192,
+      "swapped_exact_eos": 192,
+      "original_exact_eos": 0,
+      "terminated": 192,
+      "gate_passed": true
+    },
+    "256": {
+      "cases": 192,
+      "swapped_exact_eos": 191,
+      "original_exact_eos": 0,
+      "terminated": 192,
+      "gate_passed": true
+    },
+    "512": {
+      "cases": 192,
+      "swapped_exact_eos": 192,
+      "original_exact_eos": 0,
+      "terminated": 192,
+      "gate_passed": true
+    },
+    "1024": {
+      "cases": 192,
+      "swapped_exact_eos": 192,
+      "original_exact_eos": 0,
+      "terminated": 192,
+      "gate_passed": true
+    }
+  },
+  "all_wrong_native_gates_pass": true,
+  "partial_arms_excluded": [
+    "targetzero"
+  ],
+  "quality_certified": false,
+  "full_score_pending": true,
+  "route_qualification": false
+}

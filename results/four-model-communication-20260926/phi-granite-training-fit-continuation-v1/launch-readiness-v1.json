@@ -1,0 +1,70 @@
+{
+  "archive_bytes": 156298,
+  "archive_sha256": "608f4b9013d0611b6c4904668a7ab6f8ba62e316031e59d6ae962190677d656d",
+  "bindings": {
+    "builder_sha256": "3849c40e01205838f22448cc775098a688fd56d1ed9f7a7ce48cbf070c46b83f",
+    "comparator_sha256": "dac5c0e42d4abbabebf1e648470535d13ef1b2402c6223b53f05b950cace13a4",
+    "driver_sha256": "529e6d664dc868c1fa6975c7c77c09da027a960bee80e134c33a97c5421c176e",
+    "plan_sha256": "70dbdfa310388978589efb03445c699b49353cfec08d6bd5aaf79d6dea3097ed",
+    "source_comparison_sha256": "85878d51053fa517722a1864a57d68e80f9ccc482fdb4e1b04c1a8273e83c147",
+    "source_completion_observations_sha256": "264a2988954c31de0eca1fdad2c990168b6858a3c798b66a12c0f67711b5aa15",
+    "source_fit_protocol_sha256": "1668e46d06ba36c2222eace73719704526675ed5f149423d2e13b48bfd64e217",
+    "source_independent_acceptance_sha256": "1a89f3a170de32b9947b42baf7740f054d801d12a73be8bf381c15514246e509",
+    "starting_checkpoint_sha256": "d3a9de9ea448a0fea4e43c36c589ddce1d5a07ef0bb5a92a8fef684376a6b17d",
+    "training_sha256": "58249859776e387f47b4421a24d308ea9da8d0e343f303e102984c0a0e218858"
+  },
+  "checks": {
+    "bundle_exact_regular_members": 23,
+    "bundle_hash_and_size_replay_passed": true,
+    "continuation_updates_exactly_1536": true,
+    "cumulative_endpoint_step_exactly_2048": true,
+    "endpoint_frozen_before_evaluation": true,
+    "evaluation_inventory_exactly_2_by_16": true,
+    "fresh_adamw_optimizer_without_state_resume": true,
+    "model_and_adapter_immutability_checks_bound": true,
+    "operator_protocol_archive_and_manifest_pins_exact": true,
+    "post_update_and_post_case_memory_barriers_bound": true,
+    "promotion_allowed": false,
+    "prospective_train_only_contract_exact": true,
+    "pure_kl_objective_only": true,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "resource_lock_process_and_timeout_contract_bound": true,
+    "source_captures_reused_exactly_16": true,
+    "source_model_or_capture_stage_absent": true,
+    "source_only_and_physical_zero_controls_preserved": true,
+    "strict_cleanup_and_failure_evidence_preserved": true
+  },
+  "findings": [],
+  "manifest_sha256": "a90cfff2c1e8417659efc7d9524c1e112927fb044fcc09cf7ccc4fd5a92fdf42",
+  "protocol_bytes": 8905,
+  "protocol_sha256": "40cef36c0080add402322f7075204a7e1d0c2f6468be87cca8c240140137774a",
+  "reviewer_note": "No CRITICAL, HIGH, or MEDIUM issue found. A duplicate side-effect-free validate call in main is non-blocking and does not alter the frozen execution contract.",
+  "schema": "phi-granite-training-fit-continuation-independent-launch-readiness/v1",
+  "scope": {
+    "approved": "one H100 TRAIN-only pure-KL continuation and frozen TRAIN-cohort evaluation under the exact protocol",
+    "launch_conditions": [
+      "exact staged file hashes remain unchanged",
+      "fresh target CPU preflight passes",
+      "fresh capacity, protected-service, and persistent-lock admission passes"
+    ],
+    "not_approved": [
+      "quality certification",
+      "route qualification",
+      "promotion",
+      "generalization claim",
+      "checkpoint selection"
+    ]
+  },
+  "validation": {
+    "manual_protocol_and_archive_binding_replay": "PASS",
+    "py_compile": "PASS",
+    "pyright": "AUTHOR_AND_ROOT_REPORTED_0_ERRORS; reviewer environment has no pyright executable",
+    "pytest": {
+      "failed": 0,
+      "passed": 26
+    },
+    "ruff": "PASS"
+  },
+  "verdict": "APPROVE_TRAINING_EXECUTION"
+}

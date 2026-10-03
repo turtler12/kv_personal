@@ -1,0 +1,61 @@
+{
+  "bindings": {
+    "PLAN.md": {
+      "bytes": 7454,
+      "path": "PLAN.md",
+      "sha256": "ad3c5da663c210daa6dc8c291c07eeb8b12ee3c57fd527c2da3beda87bede37c"
+    },
+    "cases-v1.json": {
+      "bytes": 19187443,
+      "path": "cases-v1.json",
+      "sha256": "225adbd609db7f26a84e768c011f536c72bbf7f91ef3898c09308acdbf097b21"
+    },
+    "prepare_data.py": {
+      "bytes": 18993,
+      "path": "prepare_data.py",
+      "sha256": "dc75205258feade1dbaa38da88d297ab616c83a7f06cd65d89ac2feae4dc3a8e"
+    },
+    "reuse-inventory-v1.json": {
+      "bytes": 78987,
+      "path": "reuse-inventory-v1.json",
+      "sha256": "217f1fa055b70df4381d1a84fb33aea23806fa0e981ba53baddff9d892d85249"
+    },
+    "test_prepare_data.py": {
+      "bytes": 5722,
+      "path": "test_prepare_data.py",
+      "sha256": "0394d0db6fe6aa89f6664ff5fe67c157b3865d03499af7a611fac8f6d8088b53"
+    }
+  },
+  "checks": {
+    "capture_required_cases": 1984,
+    "capture_reuse_cases": 128,
+    "dev_per_bucket_quartile": 8,
+    "external_original_order_validation_supported": true,
+    "fresh_articles_disjoint_from_recomputed_history": true,
+    "fresh_dev_cases": 64,
+    "new_train_cases": 1920,
+    "original_128_records_byte_identical": true,
+    "original_first_128_schedule_case_order_exact": true,
+    "outcomes_inspected": false,
+    "schedule_epochs": 1,
+    "schedule_updates": 2048,
+    "standalone_payload_validation": true,
+    "train_added_per_bucket_quartile": 240,
+    "unique_train_cases": 2048
+  },
+  "independent_approval": false,
+  "payload_sha256": "ca4563a2395072ba0b85ce10e6bf9a2d6125cf3cb393e936b290d6d7aae6edca",
+  "promotion_allowed": false,
+  "py_compile": "passed",
+  "pyright": "0 errors",
+  "pytest": "7 passed",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "ruff": "clean",
+  "schema": "phi-granite-pure-kl-coverage-data-construction-readiness/v1",
+  "training_order_sha256": "ce32552aab226eefc733deb8a7cb81f38b7d2f559c9760b54fbe4d7930292b65",
+  "training_schedule_sha256": "ce32552aab226eefc733deb8a7cb81f38b7d2f559c9760b54fbe4d7930292b65",
+  "verdict": "READY_FOR_INDEPENDENT_PLAN_AND_DATA_REVIEW",
+  "winner_selected": false
+}

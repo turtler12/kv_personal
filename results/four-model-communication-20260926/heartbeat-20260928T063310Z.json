@@ -1,0 +1,66 @@
+{
+  "schema": "mesh-heartbeat-observation/v1",
+  "heartbeat_iso": "2026-09-28T06:33:10.834Z",
+  "observed_unix": 1790577327.987029,
+  "pid": 24431,
+  "power_assertion_pid": 24432,
+  "monitor_pid": 24476,
+  "processes_verified_active": true,
+  "completed_steps": 1740,
+  "completed_query_objectives": 4729,
+  "planned_steps": 6144,
+  "planned_query_objectives": 16896,
+  "phase_events_verified": 12938,
+  "source_only_traces_verified": 4729,
+  "finite_gradient_loss_and_schedule_checks_passed": true,
+  "launch_and_config_provenance_verified": true,
+  "execution_copies_verified": 13,
+  "prelaunch_files_verified": 148,
+  "prior_snapshot_prefixes_unchanged": true,
+  "training_snapshot_sha256": "3cf9644aca1eea4aa256a9c8bce2de5a6dcad7ab20c30383408c820507419220",
+  "training_snapshot_bytes": 5805335,
+  "log_snapshot_sha256": "25bd89bcd265d1ea8129cab45405cbf6a875fb5431d15504be6afe7285fc10fe",
+  "log_snapshot_bytes": 8197752,
+  "completed_evaluation_steps": [
+    0,
+    1536
+  ],
+  "next_evaluation_step": 3072,
+  "latest_completed_evaluation": {
+    "step": 1536,
+    "quality_certified": false,
+    "mapped_correct": 12,
+    "native_correct": 122,
+    "native_regressions": 112,
+    "mean_nll_delta": 0.5821135600563139,
+    "natural_documents_improved": 251,
+    "conditions": {
+      "native_regressions": false,
+      "natural_mean_nll": true,
+      "natural_documents_improved": true
+    },
+    "joint_development_screen_passed": false,
+    "exact_mapped_response_histogram": {
+      "peach": 128
+    },
+    "mapped_forward_calls": 640,
+    "mapped_prefix_tokens_forwarded": 0,
+    "checkpoint_sha256": "da6a3300e98e6143be2ae5f89491a3e1893c76fc5748fcad5e88177797b51bef",
+    "rows_sha256": "584047fa1883614fcf4aa3b1f6e875734a55dc9ad8ca6e94de76068523469584"
+  },
+  "quality_certified": false,
+  "execution_complete": false,
+  "checkpoint_promotion_allowed": false,
+  "new_gpu_job_launched": false,
+  "DONE": false,
+  "FAILED": false,
+  "alignment_gpu_benchmark_bindings_verified": 18,
+  "alignment_gpu_benchmark_launched": false,
+  "private_source_upload": "approval pending; no upload/alternate transport/remote contact",
+  "decision": "First post-training development screen fails factual gate (all128answers peach). Natural-language NLL gates pass. Preserve failure evidence and continue unchanged full6144schedule; no promotion or route qualification.",
+  "independent_development_review": {
+    "artifact": "multiquery-memory4-step1536-review.json",
+    "sha256": "d5952d016426bf8e46d177d3ad2be8e333701fc2009fb30e5a6e969b4fdbf8f7",
+    "verdict": "interim joint screen failed; continue ongoing run"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "independent-storage-review/v1",
+  "reviewer": "/root/local_probe_review",
+  "recorded_by": "/root from reviewer messages",
+  "verdict": "REQUEST_CHANGES",
+  "source_sha256": "154351fa3eca26634eb0245ccfad9a5601da1da6dfda0d4022aae5c0084b1155",
+  "tests_sha256": "b6a0471fdaf922e272ff8f2df4a4ac4fe826a12c5dd03bbf8ed9888f36fe2259",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "location": "capture_storage.py:125",
+      "issue": "Metadata mismatch after successful codec.encode_file publication raises ordinary ValueError despite committed destination. Must explicitly report committed integrity failure with destination, complete codec and independently verified raw metadata; preserve destination, no retry."
+    }
+  ],
+  "tests_passed": 10,
+  "ruff": "passed",
+  "pyright_errors": 0,
+  "quality_certified": false
+}

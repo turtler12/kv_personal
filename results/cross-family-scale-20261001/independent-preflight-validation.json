@@ -1,0 +1,25 @@
+{
+  "checked_at": 1790904812.587198,
+  "fact_identity_overlap": false,
+  "splits": {
+    "train": {
+      "variants": 256,
+      "unique_original_and_swapped_factsets": 128
+    },
+    "dev": {
+      "variants": 64,
+      "unique_original_and_swapped_factsets": 32
+    },
+    "test": {
+      "variants": 768,
+      "unique_original_and_swapped_factsets": 384
+    },
+    "warmup": {
+      "variants": 16,
+      "unique_original_and_swapped_factsets": 8
+    }
+  },
+  "native_baseline": "16/16",
+  "native_split_raw_equal": true,
+  "frozen_models": true
+}

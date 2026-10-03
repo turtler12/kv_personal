@@ -1,0 +1,15 @@
+{
+  "schema": "compat-dense-independent-review-rejection/v2",
+  "decision": "rejected",
+  "scope": "release authorization evidence completeness",
+  "finding": "authorize_run validated exit_marker, exit_record, and review but did not validate announced raw_rows and score artifacts",
+  "required_release_artifact_keys": [
+    "raw_rows",
+    "score",
+    "exit_marker",
+    "exit_record",
+    "review"
+  ],
+  "science_changed": false,
+  "gpu_executed": false
+}

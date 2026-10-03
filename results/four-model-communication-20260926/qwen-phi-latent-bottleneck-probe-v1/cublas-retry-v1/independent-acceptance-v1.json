@@ -1,0 +1,48 @@
+{
+  "schema": "latent-probe-independent-acceptance/v1",
+  "unix": 1790925598.791348,
+  "reviewer": "/root/local_probe_review",
+  "verdict": "PASS_EXECUTION_VALID_DIAGNOSTIC",
+  "classification": "LATENT_BOTTLENECK_LINEAR_SIGNAL",
+  "result": {
+    "path": "results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/retrieved-v1/gh200/run-v1/result.json",
+    "bytes": 8124694,
+    "sha256": "b6f99d2633b5d71101d500cc6ed5e3be8acd08f8920dbd6ab7e8ec994d3a7567"
+  },
+  "comparison": {
+    "path": "results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/postprocess-v1/comparison-v1.json",
+    "bytes": 2981,
+    "sha256": "c72aeddebcb10ba44b515e5d800279201cfcd6a4eecd56b690f349745a1ca8bd"
+  },
+  "physical_completion": {
+    "path": "results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/physical-completion-v1.json",
+    "bytes": 2834,
+    "sha256": "23b1bb20cfac55c270f6e43c580a164ca4d24a98b589f0710c272b799f13c282"
+  },
+  "protocol": {
+    "path": "results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/protocol-gh200-v1.json",
+    "bytes": 4965,
+    "sha256": "cd168980f3c80f7acc93cd48d8aa808807fc4a2e615a779c3f34cf6edbefde5d"
+  },
+  "archive": {
+    "path": "results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/code-config-data-v1.tar.gz",
+    "bytes": 4387583,
+    "sha256": "14d64bb2ff222ee245ab2fc53d820ec96b46c2c22f9ce2a12b184604beda84e1"
+  },
+  "manifest": {
+    "path": "results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/upload-manifest-v1.json",
+    "bytes": 5873,
+    "sha256": "2ac2a0ed3bbf324d885192bc0821ea003525ffebaf935f20d7f4ebf76ad052f9"
+  },
+  "limits": [
+    "Historically exposed TRAIN documents; not fresh route evaluation.",
+    "Absolute latent R2 is poor; raw model fits near sample capacity.",
+    "Random 256D control also weak; result does not isolate width from orientation, optimization, geometry, or regularization.",
+    "No answer-quality, latency, route, or four-model qualification."
+  ],
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

@@ -1,0 +1,31 @@
+{
+  "checkpoint_header": {
+    "dtypes": {
+      "BF16": 195
+    },
+    "tensor_count": 195
+  },
+  "initial_gpu": {
+    "gpu": {
+      "driver_version": "580.105.08",
+      "free_bytes": 74967941120,
+      "index": 0,
+      "name": "NVIDIA GH200 480GB",
+      "total_bytes": 102625181696,
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+    },
+    "processes": [
+      {
+        "name": "/home/ubuntu/inference/venv-lingbot/bin/python",
+        "pid": 25085,
+        "used_bytes": 26487029760
+      }
+    ]
+  },
+  "pid": 241501,
+  "promotion_allowed": false,
+  "protocol_sha256": "8e724cd112c2a9241d2f9a35b9b99cece4a8957f3b3802ef6e49812834e71b83",
+  "quality_certified": false,
+  "schema": "cuda-native-parity-run/v2",
+  "static_fp32_cuda_bytes": 32468971070
+}

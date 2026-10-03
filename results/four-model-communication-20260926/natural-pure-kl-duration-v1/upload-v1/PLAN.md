@@ -1,0 +1,7 @@
+# Natural pure-KL duration study — prospective
+
+Train the original Qwen→Phi adapter checkpoint `0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37` with fresh AdamW and unchanged pure-KL objective over the exact original 2,048 TRAIN order for four continuous epochs (8,192 updates). Reuse the bound TRAIN captures; do not use the prior one-pass endpoint or optimizer state. Record per-case/epoch TRAIN means descriptively; no early stopping or checkpoint selection.
+
+Freeze one `endpoint-08192` before evaluating the start and endpoint on 64 new outcome-blind DEV cases: 32 per bucket and eight per fixed Phi-prefix TRAIN quartile. Preserve native parity, correct source, physical zero, shuffled source and frozen-untrained controls. Relative gates remain: mean KL gain ≥.10, paired improvement ≥20/32, NLL degradation ≤.05, ≤8 cases above .10, ≥20/32 beating all controls, native parity 32/32, in both buckets. Harmful tradeoff requires KL criteria in both buckets and an NLL failure. Absolute KL/NLL .02 are descriptive. Classifications: `DURATION_GENERALIZATION_SUPPORTED`, `DURATION_HARMFUL_TRADEOFF`, `DURATION_GENERALIZATION_NOT_SUPPORTED`. No quality, qualification, route, promotion, or winner claim.
+
+Seed 2026100112. Timeouts: source 900s, training 7800s, evaluation 1200s, inner 10800s, outer 10860s, SSH 10950s. Measured prior runtime was 0.68306s/update; expected training is about 5,596s (93.3 minutes). All prior DEV cohorts are retired and excluded by article identity.

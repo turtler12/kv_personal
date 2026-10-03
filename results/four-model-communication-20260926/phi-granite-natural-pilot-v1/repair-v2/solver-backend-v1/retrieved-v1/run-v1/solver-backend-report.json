@@ -1,0 +1,191 @@
+{
+  "admission": {
+    "free_disk_bytes": 5529637580800,
+    "gpu": {
+      "free_bytes": 65639809024,
+      "total_bytes": 85520809984,
+      "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+    },
+    "host_memory": {
+      "available_bytes": 463636754432,
+      "process_rss_bytes": 24842240
+    },
+    "own_bytes": 0,
+    "processes": [
+      {
+        "pid": 68068,
+        "used_bytes": 19369295872
+      }
+    ],
+    "unix": 1790825452.1330209
+  },
+  "classification": "BACKEND_DIAGNOSIS_INCONCLUSIVE",
+  "cleanup": {
+    "allocated_bytes": 0,
+    "reserved_bytes": 0,
+    "strict_zero": true
+  },
+  "dev_accessed": false,
+  "failed_checks": [
+    "numpy_c_valid",
+    "numpy_f_valid",
+    "torch_1_valid",
+    "numpy_gpu_agree"
+  ],
+  "input_evidence": {
+    "bytes": 2293,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-backend-v1/run-v1/input-evidence.json",
+    "sha256": "e52579944412ecd856b9f31c26859ce5cd1670e21ca6a330137ed0c3dab9cf6c"
+  },
+  "probe_complete": true,
+  "promotion_allowed": false,
+  "protocol_sha256": "80ae4372c4ad5c3f63b41b74eb21ee1516f9bcf145ac1a9e5b4b4213b3989efc",
+  "quality_certified": false,
+  "runtime": {
+    "numpy": "1.21.5",
+    "python": "3.10.12",
+    "torch": "2.7.0"
+  },
+  "schema": "phi-granite-solver-backend-report/v1",
+  "source_files_unchanged": true,
+  "strict_zero_cleanup": true,
+  "training_performed": false,
+  "trials": {
+    "cuda_fp64": {
+      "binding": {
+        "bytes": 4195881,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-backend-v1/run-v1/cuda_fp64-solution.pt",
+        "sha256": "cd745d9e968d7d9dad109e0567b7edf0993595340d105b1d4e9765223a8e7ecf"
+      },
+      "elapsed_seconds": 0.21402962319552898,
+      "gpu_independent_backward_error": 2.97989268841809e-17,
+      "numpy_independent_backward_error": 2.97989268841809e-17,
+      "tensor": {
+        "contiguous": false,
+        "device": "cpu",
+        "dtype": "torch.float64",
+        "finite": true,
+        "maximum_absolute_value": 0.3289389505990512,
+        "sha256": "11db5fab95bcd9df0f6e46ef943c66b165338351c6a0092fa63f7dbb9f827bb5",
+        "shape": [
+          256,
+          2048
+        ]
+      }
+    },
+    "numpy_c": {
+      "binding": {
+        "bytes": 4195881,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-backend-v1/run-v1/numpy_c-solution.pt",
+        "sha256": "0e40cf4af7c8dfff4c158a7b6e1744e724666714004380a97ddd7c10fa6911d7"
+      },
+      "elapsed_seconds": 0.021004913840442896,
+      "gpu_independent_backward_error": 0.02048933376096994,
+      "numpy_independent_backward_error": 0.020489333760969935,
+      "relative_difference_to_cuda_fp64": 1.0,
+      "relative_difference_to_numpy_f": 0.0,
+      "rhs_c_contiguous": true,
+      "rhs_f_contiguous": false,
+      "tensor": {
+        "contiguous": true,
+        "device": "cpu",
+        "dtype": "torch.float64",
+        "finite": true,
+        "maximum_absolute_value": 7.330600347863827e+17,
+        "sha256": "4f8ae607a52e473ad1575eeb8486c0720319991cd779ebd1467871a42633c8bf",
+        "shape": [
+          256,
+          2048
+        ]
+      }
+    },
+    "numpy_f": {
+      "binding": {
+        "bytes": 4195881,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-backend-v1/run-v1/numpy_f-solution.pt",
+        "sha256": "0e40cf4af7c8dfff4c158a7b6e1744e724666714004380a97ddd7c10fa6911d7"
+      },
+      "elapsed_seconds": 0.06413871888071299,
+      "gpu_independent_backward_error": 0.02048933376096994,
+      "numpy_independent_backward_error": 0.020489333760969935,
+      "rhs_c_contiguous": false,
+      "rhs_f_contiguous": true,
+      "tensor": {
+        "contiguous": true,
+        "device": "cpu",
+        "dtype": "torch.float64",
+        "finite": true,
+        "maximum_absolute_value": 7.330600347863827e+17,
+        "sha256": "4f8ae607a52e473ad1575eeb8486c0720319991cd779ebd1467871a42633c8bf",
+        "shape": [
+          256,
+          2048
+        ]
+      }
+    },
+    "original_cpu_lu": {
+      "gpu_independent_backward_error": 0.03745982484633643,
+      "numpy_independent_backward_error": 0.03745982484633644,
+      "tensor": {
+        "contiguous": false,
+        "device": "cpu",
+        "dtype": "torch.float64",
+        "finite": true,
+        "maximum_absolute_value": 7.20147197995879e+22,
+        "sha256": "38a0759b1b15d4102e47b97b12664fefb2d4241f59d549ea3d3d01df052f82be",
+        "shape": [
+          256,
+          2048
+        ]
+      }
+    },
+    "torch_cpu_1": {
+      "binding": {
+        "bytes": 4195881,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-backend-v1/run-v1/torch_cpu_1-solution.pt",
+        "sha256": "55215285861c3921cf7d092b43911da96fc762c21121fd9fee78662cd93ea34e"
+      },
+      "elapsed_seconds": 0.05476720165461302,
+      "gpu_independent_backward_error": 0.03745982484633643,
+      "numpy_independent_backward_error": 0.03745982484633644,
+      "observed_threads": 1,
+      "requested_threads": 1,
+      "tensor": {
+        "contiguous": false,
+        "device": "cpu",
+        "dtype": "torch.float64",
+        "finite": true,
+        "maximum_absolute_value": 7.20147197995879e+22,
+        "sha256": "38a0759b1b15d4102e47b97b12664fefb2d4241f59d549ea3d3d01df052f82be",
+        "shape": [
+          256,
+          2048
+        ]
+      }
+    },
+    "torch_cpu_8": {
+      "binding": {
+        "bytes": 4195881,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-backend-v1/run-v1/torch_cpu_8-solution.pt",
+        "sha256": "55215285861c3921cf7d092b43911da96fc762c21121fd9fee78662cd93ea34e"
+      },
+      "elapsed_seconds": 0.0688760089688003,
+      "gpu_independent_backward_error": 0.03745982484633643,
+      "numpy_independent_backward_error": 0.03745982484633644,
+      "observed_threads": 8,
+      "requested_threads": 8,
+      "tensor": {
+        "contiguous": false,
+        "device": "cpu",
+        "dtype": "torch.float64",
+        "finite": true,
+        "maximum_absolute_value": 7.20147197995879e+22,
+        "sha256": "38a0759b1b15d4102e47b97b12664fefb2d4241f59d549ea3d3d01df052f82be",
+        "shape": [
+          256,
+          2048
+        ]
+      }
+    }
+  }
+}

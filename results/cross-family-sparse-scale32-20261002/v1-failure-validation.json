@@ -1,0 +1,8 @@
+{
+  "valid_failure_evidence": true,
+  "exit_code": 1,
+  "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 8.01 GiB. GPU 0 has a total capacity of 79.18 GiB of which 6.66 GiB is free. Process 68068 has 39.68 GiB memory in use. Including non-PyTorch memory, this process has 32.82 GiB memory in use. Of the allocated memory 32.08 GiB is allocated by PyTorch, and 74.35 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)')",
+  "failure_sha256": "0bcfdc3a898940cf09a373a40e3f87a69910b2e1ebbdd620cdeb632d9933bb07",
+  "exit_sha256": "7b7bb0f9aaccd8192c63e533ea3e39ea1a764c56a004d5db5f8bab60b6f057a4",
+  "no_final_evaluation": true
+}

@@ -1,0 +1,14 @@
+{
+  "active_device_index": 0,
+  "active_device_name": "NVIDIA H100 80GB HBM3",
+  "cublas_workspace_config": ":4096:8",
+  "cuda_initial_seed": 2026100221,
+  "cuda_visible_devices": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+  "cudnn_tf32_allowed": false,
+  "deterministic_algorithms_enabled": true,
+  "matmul_tf32_allowed": false,
+  "schema": "olmo-granite-source-capacity-runtime-controls/v1",
+  "seed": 2026100221,
+  "torch_initial_seed": 2026100221,
+  "visible_device_count": 1
+}

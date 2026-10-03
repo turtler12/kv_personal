@@ -1,0 +1,10 @@
+{
+  "error": "RuntimeError(\"ValueError('CKA is undefined for zero-variance or nonfinite layers')\")",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/code-v1/audit_driver.py\", line 429, in main\n    run_audit(protocol, edge, output)\n  File \"/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/code-v1/audit_driver.py\", line 393, in run_audit\n    raise RuntimeError(primary[\"error\"])\nRuntimeError: ValueError('CKA is undefined for zero-variance or nonfinite layers')\n",
+  "unix": 1790900291.8584003,
+  "winner_selected": false
+}

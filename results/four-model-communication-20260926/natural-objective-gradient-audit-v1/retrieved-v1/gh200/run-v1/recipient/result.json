@@ -1,0 +1,46 @@
+{
+  "adapters_frozen": true,
+  "models_frozen": true,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "results": {
+    "endpoint": {
+      "candidate_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+        "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+      },
+      "measurements": {
+        "bytes": 2763824,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-objective-gradient-audit-v1/attempt-v1/gh200/run-v1/recipient/endpoint/measurements.jsonl",
+        "sha256": "d507d20a09ce6de22b06c399031997fdf52d59c79932e96f164a45e08c9ab683"
+      },
+      "rows": 32
+    },
+    "parent": {
+      "candidate_manifest_sha256": "6ddd71cb03cbe8e2e80104df11edb28aeca9caac8dda3dca0b9e9bb864de0d4c",
+      "checkpoint": {
+        "bytes": 392225205,
+        "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/inputs/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+        "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137"
+      },
+      "measurements": {
+        "bytes": 2763003,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-objective-gradient-audit-v1/attempt-v1/gh200/run-v1/recipient/parent/measurements.jsonl",
+        "sha256": "06dbc6c41bdc9f7f5b63fdeb25ed0539f0252c75ea6dc19d7cae85e278a0a985"
+      },
+      "rows": 32
+    }
+  },
+  "source_files_after": {
+    "receipt": {
+      "bytes": 10778,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-gradient-audit-v1/attempt-v1/gh200/run-v1/recipient/source-files-after.json",
+      "sha256": "8dafba13af2b2e8ee2dbe95555d57d4445ba8c9a61d6cd942e22ba7a50b90c90"
+    },
+    "rows": 32
+  },
+  "source_files_unchanged": true,
+  "updates": 0
+}

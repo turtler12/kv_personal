@@ -1,0 +1,14 @@
+{
+  "domain": "bf16_load_fp32_execution",
+  "error": null,
+  "peak_own_bytes": 34225520640,
+  "process_ceiling_bytes": 51539607552,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repeat": 2,
+  "route_qualified": false,
+  "samples": 229,
+  "winner_selected": false,
+  "within_process_ceiling": true
+}

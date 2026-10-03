@@ -1,0 +1,72 @@
+{
+  "schema": "coverage-capture-upload-receipt/v1",
+  "unix": 1790741614.1585338,
+  "host": "ubuntu@192.222.58.253",
+  "files": [
+    {
+      "bytes": 11393,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/capture_driver.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/capture_driver.py",
+      "sha256": "ae7aab5a6a193a14417634159189cf7fa05181f6bf155431cc849b760b32e024"
+    },
+    {
+      "bytes": 25229,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/pair_prepare.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/pair_prepare.py",
+      "sha256": "ca0a6d39d20d1d4048d3c3ecea0d5f723cd4a1d0f3de175d35f7010cafc78f8a"
+    },
+    {
+      "bytes": 14490,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/pair_capture.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/pair_capture.py",
+      "sha256": "45ee1e24d56f7b91250d33f5bb4382dcbfcb939fabe2041918d6f1b7723d3238"
+    },
+    {
+      "bytes": 3971,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/launch.py",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/launch.py",
+      "sha256": "8ec130d4ddbb6910afe058f68705bbd04f6b542f975da33ccec3802e1d69ebff"
+    },
+    {
+      "bytes": 4767,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/development-decision-contract-v2.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/inputs-v1/development-decision-contract-v2.json",
+      "sha256": "01ef301c799c1ce9ea4fb712a448e6df274fe03106fea578a3c45670b05d3ba6"
+    },
+    {
+      "bytes": 7697,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/PLAN.md",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/inputs-v1/PLAN.md",
+      "sha256": "d2c761d5893256c4af0de96ca436fcd7301164e2fa62c4990626e1014552c854"
+    },
+    {
+      "bytes": 342366,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/prepared-pairs-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/inputs-v1/prepared-pairs-v1.json",
+      "sha256": "8c42f5f0d63a2138519d19f3c7ff6150dddb26b7594a41e844f8cc296e863239"
+    },
+    {
+      "bytes": 2861,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/selection-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/inputs-v1/selection-v1.json",
+      "sha256": "ae6a7dd267b9f8d663a064f7233e5e484bd3218672b76dbe5c815510a00ddc46"
+    },
+    {
+      "bytes": 11782,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/schedules-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/inputs-v1/schedules-v1.json",
+      "sha256": "a315275f55ab0b9c8ec31c7b72d4605b9b5d49a68a8ed94185d6a0e21e830548"
+    },
+    {
+      "bytes": 6984,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/capture-protocol-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/plan-v1/protocol.json",
+      "sha256": "e1203280380cf70839ddc96677a5b64a300ddead52dca6bc25b404a3b80221c3"
+    }
+  ],
+  "all_local_and_remote_hashes_verified": true,
+  "exclusive_creation": true,
+  "private_derived_tensors": false,
+  "gpu_started": false,
+  "manifest_sha256": "1ae15bc083cbc541456b82700ffaf7032394a7c88127df6daac10e50b43bb7f5"
+}

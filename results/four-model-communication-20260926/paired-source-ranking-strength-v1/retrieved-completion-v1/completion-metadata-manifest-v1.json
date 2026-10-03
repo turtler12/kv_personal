@@ -1,0 +1,109 @@
+{
+  "excluded": [
+    "run-v1/training/endpoint.pt"
+  ],
+  "files": [
+    {
+      "bytes": 286,
+      "path": "run-v1/DONE.json",
+      "sha256": "a83815b661b204885d7541d20e6daa1504d2f869cfd545e52f39d23cbc59008b"
+    },
+    {
+      "bytes": 579,
+      "path": "run-v1/RUN.json",
+      "sha256": "cb80878815f8d1d1d281cfa76be3ee43cf49a6dd3db0c3c05cea59fa184c8421"
+    },
+    {
+      "bytes": 891,
+      "path": "run-v1/diagnostic/cuda-memory.jsonl",
+      "sha256": "32f64996e770697deb2f88b6d3c548e4501c7cd763dcadd584f1224d9f063fa7"
+    },
+    {
+      "bytes": 36966,
+      "path": "run-v1/diagnostic/cuda-runtime-evidence.jsonl",
+      "sha256": "862ee96b533e4afdcc4749bec8e90c4578db09d08895792663284885afd06a50"
+    },
+    {
+      "bytes": 34688,
+      "path": "run-v1/diagnostic/endpoint-diagnostic.jsonl",
+      "sha256": "71488bfd38d9ead9232d634b0c02d366d2100a6492a31266354a3ec6b12e8eb8"
+    },
+    {
+      "bytes": 109006,
+      "path": "run-v1/diagnostic/endpoint-stage-result.json",
+      "sha256": "a9483e7eb3b019c5751db71471901383923d81c13c8b51f59ed20ddd1300255a"
+    },
+    {
+      "bytes": 181836,
+      "path": "run-v1/result.json",
+      "sha256": "ada7d96e1675c53ebd26293f9823f180a63083dab4fe7c97f1715914134d7e43"
+    },
+    {
+      "bytes": 47836,
+      "path": "run-v1/runtime-plan.json",
+      "sha256": "38554cb15a021ecfe2127310e7565e1246481fb0e028bf94833b902f2a27f758"
+    },
+    {
+      "bytes": 47073,
+      "path": "run-v1/training/cuda-memory.jsonl",
+      "sha256": "834136e2295e6eb2744f5d6470ce37b23e82097f3fe811899249d1d994fcff2d"
+    },
+    {
+      "bytes": 39355,
+      "path": "run-v1/training/cuda-runtime-evidence.jsonl",
+      "sha256": "47931cdc029ad8c481232a3e66aa506e00137aea64d5af10099bba95662adc42"
+    },
+    {
+      "bytes": 59753,
+      "path": "run-v1/training/rank4-stage-result.json",
+      "sha256": "f06fb1b9cc3433af10d1f0e67c94a64169d542e5b8a8aa36ba840417e556be37"
+    },
+    {
+      "bytes": 19157,
+      "path": "run-v1/training/train-margins.jsonl",
+      "sha256": "029a29e2d9f96700c48053194170fcf4f33dbf240d7228870d104c223872b3bf"
+    },
+    {
+      "bytes": 58964,
+      "path": "run-v1/training/training-summary.json",
+      "sha256": "602dfefab84b80c6c7a49bd1e23e0acecc804a7c783e1d0203ecefebe24c9385"
+    },
+    {
+      "bytes": 104543,
+      "path": "run-v1/training/training.jsonl",
+      "sha256": "50bcea4a6731223563799fdeec198131245501b124a611f3c5201c6ba14fda65"
+    },
+    {
+      "bytes": 635,
+      "path": "run-v1-release.json",
+      "sha256": "5a643c2ab725868e383a25251caff99b9a74a13257fedfc141692dd654722df1"
+    },
+    {
+      "bytes": 623,
+      "path": "run-v1.dispatch.json",
+      "sha256": "4a5273f2d386390c381add17fc78f70504e7e04bbce89fcb5573fa45cce6049d"
+    },
+    {
+      "bytes": 304,
+      "path": "run-v1.exit.json",
+      "sha256": "655504e4840713fa75b710e62c91ea23f78dfd48db655fca80d16aef9e0941fc"
+    },
+    {
+      "bytes": 578,
+      "path": "run-v1.launch.json",
+      "sha256": "184e03af2f2dcb7c101f842e85d775491d0bb9ae940447586c46899c2a98c1f2"
+    },
+    {
+      "bytes": 670,
+      "path": "run-v1.log",
+      "sha256": "ba9b77839b1514650cea646e5b8a2029507b02b5c567194af9ff20cb9336b27e"
+    },
+    {
+      "bytes": 0,
+      "path": "run-v1.monitor.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "quality_certified": false,
+  "schema": "rank4-completion-metadata/v1"
+}

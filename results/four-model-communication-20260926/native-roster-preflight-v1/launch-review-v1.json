@@ -1,0 +1,171 @@
+{
+  "approved_phases": [
+    "parity",
+    "evaluation_after_passed_parity_barrier"
+  ],
+  "bindings": {
+    "data": {
+      "bytes": 483727,
+      "sha256": "1dfc438449ff4f558d00dd035a44e847e6c130be73a4063b6134fbee1cb76aff"
+    },
+    "main_comparison": {
+      "bytes": 24688,
+      "sha256": "99247665d365a3e2f164232e82f16c45f96677ebcccd3ce5f2b62f1dabfa2595"
+    },
+    "parity_comparison": {
+      "bytes": 27174,
+      "sha256": "8fb6f111fc1f2e61214729f4b2f54228a6aff672e7a090c1c3d084a876ece104"
+    },
+    "plan": {
+      "bytes": 5562,
+      "sha256": "c6380e0fc4c62c422fa2cac94eb31c40d0c5a657c5ad0fceeb74a0e6bafc57fc"
+    },
+    "preceding_request_changes_review": {
+      "bytes": 5761,
+      "sha256": "ecdcbda965010c7cd8c95e530e4296658a69cde98a1e5fedc44df2255f6e01e3"
+    },
+    "prepare_data": {
+      "bytes": 30008,
+      "sha256": "9ac4e760439ebc7691092b0e9373fdd970ff76f916072d9f82ad493c52099def"
+    },
+    "protocol_gh200_v3": {
+      "bytes": 4126,
+      "sha256": "bad81c706cd027072fd55a2ff94955382900fb6a69bc0aeb5d0452a1e203ff49"
+    },
+    "protocol_h100_v3": {
+      "bytes": 4127,
+      "sha256": "67866fa5a0f97915370fff3911b659b094b6e4b5df075dbd0fbf48b9af91d75e"
+    },
+    "roster_driver": {
+      "bytes": 17077,
+      "sha256": "5c14a6d75cb2feea6dcc063b6cc1b5f53144b320584661d71349af1c2a4e6f67"
+    },
+    "roster_launch": {
+      "bytes": 4700,
+      "sha256": "be68bc4623103a27c671c5e2a2331388183e992fcb7183e147ba7b3ba2c2913d"
+    },
+    "roster_manifest": {
+      "bytes": 11981,
+      "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+    },
+    "roster_runtime": {
+      "bytes": 30079,
+      "sha256": "45bcc094e7c3778ebad958af913216964e46b9aafeb036e156fcc2dc017b2a7d"
+    },
+    "tokenizer_gh200_verified": {
+      "bytes": 316757,
+      "sha256": "d121dda3de15776890b00ee1b1dc451711fe8f6fcac21f7c6e345bd734317905"
+    },
+    "tokenizer_h100_verified": {
+      "bytes": 474774,
+      "sha256": "ab535c0b124f5a78ec338dd26fbecd2b793b97d3a536f3fee69d97327be70b01"
+    },
+    "tokenizer_preflight": {
+      "bytes": 16866,
+      "sha256": "2a8ff041c99f4cf34c4c3796e70f619dab8276a3196de75660b744862b21f672"
+    }
+  },
+  "checks": {
+    "assigned_host_model_order_exact": true,
+    "cross_host_parity_lineage_and_parameter_manifest_bound": true,
+    "cross_protocol_shared_scientific_fields_identical": true,
+    "development_only_and_internal_split_retirement_explicit": true,
+    "exclusive_outputs_failure_preservation_and_owned_process_group_cleanup": true,
+    "failed_checks": [],
+    "fixed_priority_and_no_posthoc_row_filtering": true,
+    "frozen_parameters_before_after_and_finite": true,
+    "host_ram_rss_gpu_disk_and_process_guards": true,
+    "main_512_row_postprocessor_frozen_and_reviewed": true,
+    "native_only_no_adapter_source_or_training": true,
+    "parity_gate_full_schema_and_local_evidence_revalidated": true,
+    "primary_eos_and_exact_termination_semantics": true,
+    "protected_services_and_persistent_lock_preserved": true,
+    "protocol_file_bindings_match_local_frozen_bytes": true,
+    "tokenizer_preflight_gh200_pass": true,
+    "tokenizer_preflight_h100_pass": true
+  },
+  "closed_findings": [
+    {
+      "closure": "The frozen comparator now validates the exact Phi identity/revision and artifact manifest, binds both parameter manifests, and requires identical_parameter_manifest and frozen_model_lineage among ten exact checks.",
+      "finding": "Cross-host parity previously did not establish identical frozen Phi lineage and parameter state.",
+      "severity": "HIGH"
+    },
+    {
+      "closure": "The frozen driver now validates exact review protocol order, comparator/data/manifest hashes, all ten checks true, failed_checks empty, all_checks_passed, both hosts, identical model identity and parameter manifest, strict-zero lifecycle, and the local result/measurement hashes. Launcher and driver also require the exact gate SHA on evaluation CLI.",
+      "finding": "Evaluation previously trusted a shallow passed parity receipt.",
+      "severity": "HIGH"
+    },
+    {
+      "closure": "Both protocols now require 64 GiB MemAvailable at admission and enforce a 64 GiB process RSS ceiling throughout resource observations.",
+      "finding": "Host RAM and process RSS were not bounded.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "execution_conditions": {
+    "any_failure_is_preserved_and_no_automatic_duplicate_run": true,
+    "evaluation_requires_new_exact_parity_receipt_sha": true,
+    "exact_protocol_validate_only_on_each_target_must_pass_before_gpu": true,
+    "fresh_host_ram_gpu_memory_disk_process_and_lock_admission_must_pass": true,
+    "main_comparison_must_use_the_bound_local_postprocessor_after_all_512_rows": true,
+    "parity_receipt_must_pass_all_ten_checks_with_no_failed_checks": true,
+    "parity_runs_on_both_hosts_before_evaluation": true
+  },
+  "findings": [],
+  "limitations": [
+    "Both 32-case main splits are selection-exposed development data; the one-use internal split is retired from all future training after measurement.",
+    "Model families run on two different hosts, so the exact Phi cross-host parity barrier checks runtime comparability but cannot eliminate every model-by-hardware interaction.",
+    "Eligibility only permits planning a later bridge study; it does not qualify a communication route."
+  ],
+  "promotion_allowed": false,
+  "protocol_order": [
+    "gh200",
+    "h100"
+  ],
+  "protocol_sha256s": [
+    "bad81c706cd027072fd55a2ff94955382900fb6a69bc0aeb5d0452a1e203ff49",
+    "67866fa5a0f97915370fff3911b659b094b6e4b5df075dbd0fbf48b9af91d75e"
+  ],
+  "quality_certified": false,
+  "reviewed_at_utc": "2026-09-30T22:53:40.922120+00:00",
+  "schema": "native-roster-independent-launch-review/v1",
+  "scope": {
+    "excluded_claims": [
+      "cache communication",
+      "route qualification",
+      "general native competence",
+      "speed",
+      "quality certification",
+      "promotion",
+      "training authorization"
+    ],
+    "execution_readiness": "CPU and protocol readiness for the native-only parity phase and, only after its exact barrier passes, the complete native evaluation phase.",
+    "scientific_scope": "Selection-exposed development screening of frozen native recipients."
+  },
+  "training_authorized": false,
+  "training_performed": false,
+  "validation": {
+    "data_validate_only": {
+      "source": "prior independent review evidence",
+      "status": "PASS"
+    },
+    "pyright": {
+      "errors": 0,
+      "status": "PASS",
+      "warnings": 0
+    },
+    "pytest": {
+      "command_scope": "six focused test modules",
+      "failed": 0,
+      "passed": 52,
+      "seconds": 2.48
+    },
+    "ruff": {
+      "status": "PASS"
+    },
+    "target_tokenizer_preflights": {
+      "gh200": "PASS",
+      "h100": "PASS"
+    }
+  },
+  "verdict": "APPROVE_NATIVE_ROSTER_PREFLIGHT"
+}

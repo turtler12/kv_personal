@@ -1,0 +1,16 @@
+{
+  "rows": 448,
+  "per_bucket": {
+    "128": 64,
+    "256": 64,
+    "512": 64,
+    "1024": 64,
+    "2048": 64,
+    "4096": 64,
+    "8192": 64
+  },
+  "excluded_original_and_swap_identities": 552,
+  "new_identities": 128,
+  "identity_overlap": 0,
+  "hashes_verified": true
+}

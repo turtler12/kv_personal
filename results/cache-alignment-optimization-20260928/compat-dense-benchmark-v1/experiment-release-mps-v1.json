@@ -1,0 +1,50 @@
+{
+  "schema": "compat-dense-experiment-release/v1",
+  "time": 1790639510.768543,
+  "evaluation_valid": true,
+  "independent_review": true,
+  "benchmark_process_exited": true,
+  "exited_pids": [
+    4878,
+    4879,
+    4880
+  ],
+  "compatibility_accepted": true,
+  "bindings": {
+    "independent-review-mps-v1.json": "f4a45b1ff1846fd37a2e378dad4997fbc0b6dfddff2c53e95ead2cf2e7ec9b03",
+    "mps-v1/DONE.json": "e46b2a081ef0a588cae5ec16cc471fdfc98ed8b5a7169adb70e1eccaecd563ed",
+    "mps-v1/score.json": "5e3fe74e57ec02c1e866c2a4849abf7d43212ebe3353b4c6a29defc9c4b715b7",
+    "mps-v1/raw-rows.jsonl": "66da476ec70eefe062b8767656aa7cccae772e26bae5795dfb15389bb66879ba",
+    "mps-v1-exit.json": "2e28ef3c463ca7c860ee0b3d46befc6e808ead7e5405aaf7875d5bd24d3b3686"
+  },
+  "quality_certified": false,
+  "latency_certified": false,
+  "promotion_allowed": false,
+  "training_allowed": false,
+  "network_allowed": false,
+  "scope": "Exact frozen benchmark accepts compatibility and paired latency gates; no long-context or mesh quality qualification. This releases the local GPU lane.",
+  "speed": {
+    "256": {
+      "count": 16,
+      "median_paired_ratio": 0.9227493996532645,
+      "passed": true
+    },
+    "512": {
+      "count": 16,
+      "median_paired_ratio": 0.9423271190342764,
+      "passed": true
+    },
+    "1024": {
+      "count": 16,
+      "median_paired_ratio": 0.7809060671339775,
+      "passed": true
+    }
+  },
+  "preserved_accuracy": {
+    "short_native_correct": "192/192",
+    "short_mapped_correct": "187/192",
+    "length_90_mapped": "16/16",
+    "length_256_512_1024_mapped_each": "11/16",
+    "long_qualified": false
+  }
+}

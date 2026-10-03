@@ -1,0 +1,18 @@
+{
+  "action": "upload",
+  "entrypoint_sha256": "b1be9077ebfef448601b3497ed7b8dc825ea8e73c6fca7c77f567a9c368e3250",
+  "full_payload_preimport_verified": true,
+  "host": "ubuntu@192.222.52.111",
+  "installation": {
+    "bundle_sha256": "c570e47283b68d0b6a6054e5c74b04b3e565f39d4cc9a9f8bd8d95ea49fdaf24",
+    "files": 25
+  },
+  "no_tensors_uploaded": true,
+  "protocol_sha256": "840359f813e8f111d8c2bd90ace0ff95020a281ff26cd26dbbff16babda27f72",
+  "response": {
+    "gpu_started": false,
+    "protocol_sha256": "840359f813e8f111d8c2bd90ace0ff95020a281ff26cd26dbbff16babda27f72",
+    "validated": true
+  },
+  "unix": 1790827373.3414578
+}

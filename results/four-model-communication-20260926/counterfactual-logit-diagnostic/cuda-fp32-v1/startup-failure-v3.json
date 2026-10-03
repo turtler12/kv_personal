@@ -1,0 +1,17 @@
+{
+  "schema": "counterfactual-cuda-startup-failure/v1",
+  "run": "cuda-v3",
+  "exit_code": 1,
+  "source_pid": 243027,
+  "supervisor_pid": 243022,
+  "monitor_pid": 243021,
+  "cause": "Task runtime inherited Jinja2 3.0.3; Transformers requires >=3.1.0 to render chat templates.",
+  "source_captures": 0,
+  "recipient_rows": 0,
+  "recipient_started": false,
+  "scientific_scoring_allowed": false,
+  "quality_certified": false,
+  "evidence_archive_sha256": "b2734beac45adc1e275b1f97c6b84d5312c1f6d5cacf1dd8d13b7e849bc88953",
+  "evidence_inventory_sha256": "90691d2a7bfff47a31979d8a99821224cead383d44c3a5b369de6c5cf0a196a4",
+  "repair": "Installed Jinja2==3.1.6 into task-only runtime; system Jinja2 and unrelated service environment unchanged. Additive environment pin and full CPU prompt rendering preflight precede new reviewed plan."
+}

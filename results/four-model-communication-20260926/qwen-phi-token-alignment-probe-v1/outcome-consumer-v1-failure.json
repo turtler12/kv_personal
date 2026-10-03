@@ -1,0 +1,33 @@
+{
+  "cause": "retrieved local run path was compared to the monitor receipt remote run path",
+  "error": "successful lifecycle closure changed",
+  "error_type": "ValueError",
+  "original_consumer": {
+    "bytes": 23754,
+    "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/evaluate_outcome.py",
+    "sha256": "451ad81653e2a008c62445370a2634bde4d433397f53f727f4b89b7c16240696"
+  },
+  "physical_completion": {
+    "bytes": 2141,
+    "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/physical-completion-v1.json",
+    "sha256": "cba3e65a72c2c1889e9b868927813273eda3c8ee971a4fbcb88e7af75324e141"
+  },
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 5397,
+    "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/protocol-gh200-v1.json",
+    "sha256": "090bf1ccb392a2c66587d903ccfa9863e7ee4cd6141d76512d59f5bd3c536e05"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 7050120,
+    "path": "results/four-model-communication-20260926/qwen-phi-token-alignment-probe-v1/retrieved-v1/gh200/run-v1/result.json",
+    "sha256": "ca9408b72bbb2d0b00c10ec3a5401ef0032b0c5df4b5e2614d07a09a60567487"
+  },
+  "route_qualified": false,
+  "schema": "qwen-phi-token-alignment-outcome-consumer-failure/v1",
+  "scientific_replay_completed_before_failure": true,
+  "stage": "lifecycle-monitor-output-binding",
+  "winner_selected": false
+}

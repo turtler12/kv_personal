@@ -1,0 +1,37 @@
+{
+  "schema": "cross-family-heldout-launch/v1",
+  "supervisor_pid": 57318,
+  "started_unix": 1790666897.739091,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/run.py",
+    "--run",
+    "--protocol",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v2.json",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v1",
+    "--lock-fd",
+    "3"
+  ],
+  "protocol_sha256": "bcf98f8623ad9bea1a0799a159ba39d53b66c3876be5e28077cbad6827330c64",
+  "review_sha256": "3cc3bb5d85bb05bfb5f6de392dc8d160f9520e3f6a70f4542c83fef4484b3fd3",
+  "admission": {
+    "disk_free_bytes": 56947978240,
+    "memory_free_percent": 86,
+    "minimum_disk_free_bytes": 32212254720,
+    "minimum_memory_free_percent": 70
+  },
+  "quality_certified": false,
+  "driver_pid": 57321,
+  "finished_unix": 1790666915.7252321,
+  "exit_code": 1,
+  "driver_exit_code": 1,
+  "launch_record_error": null,
+  "driver_wait_error": null,
+  "process_release": {
+    "owned_driver_returned": true,
+    "conflicts_after": [],
+    "released": false
+  }
+}

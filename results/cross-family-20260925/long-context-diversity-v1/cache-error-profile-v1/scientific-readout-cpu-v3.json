@@ -1,0 +1,104 @@
+{
+  "created_at": "2026-09-29T21:54:43.857940+00:00",
+  "review": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/cache-error-profile-v1/independent-completion-review-cpu-v3.json",
+    "bytes": 9175,
+    "sha256": "51dce276cd87e9f724c1f70e73534ac5177d022777f247f592e7da561ef27326"
+  },
+  "summary": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/cache-error-profile-v1/cpu-v3/evaluation/summary.json",
+    "bytes": 893075,
+    "sha256": "e3ac020b2db782fa3d5da5741a610a809becdc65db28a25870575c77aa7fe65a"
+  },
+  "observations": [
+    {
+      "bucket": 90,
+      "cases": 6,
+      "all": {
+        "K": 0.05156732638726247,
+        "V": 0.07020574322045438,
+        "equal_KV_mean": 0.06088653480385842
+      },
+      "queried_fact": {
+        "K": 0.07867977517133744,
+        "V": 0.10542079576786768,
+        "equal_KV_mean": 0.09205028546960256
+      },
+      "matched_nonfact": {
+        "K": 0.030751311013276328,
+        "V": 0.04305034524742665,
+        "equal_KV_mean": 0.03690082813035149
+      }
+    },
+    {
+      "bucket": 256,
+      "cases": 6,
+      "all": {
+        "K": 1.2015361358817171,
+        "V": 1.2695036795349117,
+        "equal_KV_mean": 1.2355199077083143
+      },
+      "queried_fact": {
+        "K": 0.22951018712496696,
+        "V": 0.2780113310587538,
+        "equal_KV_mean": 0.25376075909186036
+      },
+      "matched_nonfact": {
+        "K": 1.73364963773521,
+        "V": 1.9421396922150607,
+        "equal_KV_mean": 1.8378946649751353
+      }
+    },
+    {
+      "bucket": 512,
+      "cases": 6,
+      "all": {
+        "K": 1.5596699365264033,
+        "V": 1.5365640181955564,
+        "equal_KV_mean": 1.54811697736098
+      },
+      "queried_fact": {
+        "K": 0.22425646229514565,
+        "V": 0.2673255202287284,
+        "equal_KV_mean": 0.24579099126193704
+      },
+      "matched_nonfact": {
+        "K": 1.497780498716277,
+        "V": 1.7144555197596427,
+        "equal_KV_mean": 1.6061180092379599
+      }
+    },
+    {
+      "bucket": 1024,
+      "cases": 6,
+      "all": {
+        "K": 1.7815935041452444,
+        "V": 1.6591967879386897,
+        "equal_KV_mean": 1.720395146041967
+      },
+      "queried_fact": {
+        "K": 0.267367735252198,
+        "V": 0.3038718910942924,
+        "equal_KV_mean": 0.2856198131732452
+      },
+      "matched_nonfact": {
+        "K": 0.9605287823125543,
+        "V": 1.0042205795616903,
+        "equal_KV_mean": 0.9823746809371223
+      }
+    }
+  ],
+  "interpretation": "Long-prefix cache reconstruction errors are distributed beyond queried fact rows in these TRAIN cases; this is descriptive and does not localize the answer-quality deficit.",
+  "next_step": "Execute the already frozen TRAIN-only all-layer native/mapped/fact-hybrid/nonfact-hybrid/native-clone GPU mechanism diagnostic once its original disk admission passes. Do not expand or change its frozen arms based on this profile. Only afterward consider a separately declared layer-band follow-up.",
+  "limitations": [
+    "The evidence is in-sample and limited to 24 selected TRAIN cases. It does not estimate held-out generalization or population uncertainty.",
+    "Reconstruction error in cache coordinates does not by itself establish causal use, answer correctness, transfer benefit, or a routing mechanism.",
+    "The stored source and target caches are BF16, mapper predictions are CPU FP32, and statistics are accumulated in FP64; results describe this frozen numeric pipeline rather than an invariant distance between representations.",
+    "Matched nonfact controls are token-row matched but are not uniformly pure filler; the 90-token cases have filler_count=0 and controls may include record headers or instructions.",
+    "Exact unchunked-versus-chunked empirical compatibility is available for the 19 CPUv1 cases and 4104 rows. The remaining five cases rely on the frozen pointwise mapper contract and reviewed chunk implementation.",
+    "The RSS gate passed by only 19972096 bytes, so a rerun under different allocator or system conditions may fail even though this execution passed.",
+    "This receipt validates durable application artifacts only. OS-level process and lock release are owned by a separate root receipt."
+  ],
+  "quality_certified": false,
+  "route_qualification": false
+}

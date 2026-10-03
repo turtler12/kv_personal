@@ -1,0 +1,50 @@
+{
+  "schema": "supervised-initializer-independent-readiness/v1",
+  "verdict": "APPROVE_ONE_PROSPECTIVE_RECEIVER_COMPARISON",
+  "reviewer": "local_probe_review",
+  "unix": 1790926475.026297,
+  "protocol": {
+    "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/candidate-v3/protocol-gh200-v1.json",
+    "bytes": 16827,
+    "sha256": "0d17f0764b91008a7de37f747dfda7354ec7a82589827f47137fdf9101f453fa"
+  },
+  "archive": {
+    "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/candidate-v3/code-config-data-v1.tar.gz",
+    "bytes": 13496290,
+    "sha256": "c948fa16c444ae1ed7fa0903b670372dcb86079039b858499810b0938b144383"
+  },
+  "manifest": {
+    "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/candidate-v3/upload-manifest-v1.json",
+    "bytes": 13587,
+    "sha256": "aec10ac38fef477ae7868631b054c7b28224b0505ce5c75b737dfce3964fff6a"
+  },
+  "producer": {
+    "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/candidate-v3/upload-v1/pilot_driver.py",
+    "bytes": 64888,
+    "sha256": "597b7d5b97c7c592758c918073afa1aad5b92fe39c20cbbd0b171f752d2b344e"
+  },
+  "comparator": {
+    "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/candidate-v3/upload-v1/compare_receiver.py",
+    "bytes": 64469,
+    "sha256": "5d7b8d654d020c6a6e802630dfdf13fd5a1dabc38cc63f5d636cab164d336ae0"
+  },
+  "operator": {
+    "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/operate_candidate_v3.py",
+    "bytes": 16953,
+    "sha256": "a27ccb091a33fde7b31767f90c63deda56bb7c55d141636b20d1b19e812008f1"
+  },
+  "independent_focused_repair_tests": 17,
+  "reported_broader_tests": 61,
+  "ruff_passed": true,
+  "pyright_errors": 0,
+  "normalization_buffers_crosslinked": 6,
+  "archive_regular_members": 48,
+  "contains_tensors": false,
+  "condition": "Fresh remote CPU validation and original resource/ownership/lock admission before single launch.",
+  "gpu_started": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "qualification_allowed": false,
+  "promotion_allowed": false,
+  "winner_selected": false
+}

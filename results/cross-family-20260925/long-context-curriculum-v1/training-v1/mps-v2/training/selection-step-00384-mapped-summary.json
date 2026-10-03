@@ -1,0 +1,12 @@
+{
+  "mapped": {
+    "correct": 244,
+    "count": 256,
+    "accuracy": 0.953125,
+    "counterfactual_accuracy": 0.00390625,
+    "termination_rate": 1,
+    "mean_gold_first_token_nll": 0.36662183762970857,
+    "median_ttft_ms": 873.4861459815875,
+    "median_total_ms": 935.1018129964359
+  }
+}

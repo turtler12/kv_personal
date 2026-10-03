@@ -1,0 +1,45 @@
+{
+  "capture_count": 128,
+  "case_count": 64,
+  "final_cleanup": {
+    "allocated_after_cublas_clear": 0,
+    "allocated_before_cublas_clear": 0,
+    "event": "final_cleanup",
+    "reserved_after_cleanup": 0,
+    "stage": "source",
+    "strict_zero_required": true,
+    "time": 1790752222.1302478
+  },
+  "internal_manifest_sha256": "096b062c226d4ab830971ccd510f873fe7e41d4df6baeb6b3a9effa706d8c0d1",
+  "manifest": {
+    "bytes": 20645454,
+    "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-v2/source/capture-manifest.json",
+    "sha256": "b57b8015a8959cec37dd7cea3368a7959879172d7974673440c863ca2909ce98"
+  },
+  "precision_controls": {
+    "allocator_limit_bytes": 55834574848,
+    "cudnn_tf32": false,
+    "deterministic": true,
+    "device": "cuda:0",
+    "flash_sdp": false,
+    "float32_matmul_precision": "highest",
+    "fp16_accumulation": false,
+    "fp16_reduced_precision_reduction": false,
+    "gpu_total_bytes": 101468602368,
+    "implementation_sha256": {
+      "cache_utils": "f4e11caf14c75bdefa5e3003b93ef0e8b97fb6103375705ad944b0b344d7da8a",
+      "modeling_phi3": "2b242b7d45a968747f0edbc73a55a2824673d0dc0e073981b11a32cd73f35c0f",
+      "modeling_qwen3": "d96eeea4c000abaa70a7c0277437d0843b5b2d005ab233e0ffcaf860a357f1aa"
+    },
+    "math_sdp": true,
+    "matmul_tf32": false,
+    "memory_efficient_sdp": false,
+    "torch": "2.7.0",
+    "torch_cuda_runtime": "12.8",
+    "transformers": "4.57.3"
+  },
+  "quality_certified": false,
+  "raw_content_bytes": 17570267136,
+  "recipient_model_loaded": false,
+  "training_performed": false
+}

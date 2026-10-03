@@ -1,0 +1,34 @@
+{
+  "schema": "counterfactual-native-parity-launch-review/v1",
+  "recorded_unix": 1790630210.367059,
+  "decision": "approved",
+  "independent_review": true,
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root",
+  "plan_sha256": "5e18d8fc517d51fb9a6c9dafdf30881471350c392d304f9e47668360c8521a5f",
+  "plan_file_sha256": "4d91909b8376cd20bf06073e405465839264f6ed1bf15e5efda0d88f336f1b0f",
+  "reviewed_binding_sha256": {
+    "PLAN.md": "d944885720eba8dbfb199f9bf10bce28a1554f92a93bda7fef5554bbfb820484",
+    "protocol": "169f136aec87046c42b39e4917dcdfe0d2c84e209a2d7f65ae1d88ca9e1d8c18",
+    "protocol_review": "779af620f05d3c431b3e8cdf2d7b88e45acc72da7ea29bfc32710c28e3c71f64",
+    "runner.py": "7e0703234f73a181e43269506398d91e79bf187239e36970f74a16fe2b903bfd",
+    "runtime_cache.py": "f5f4c37ce08ee5cd5e022e8dbc4493052a440b61335978f0e13a78fff96cbe93",
+    "runtime_plan_v2": "35f194e13c3c4ebe0691c8a158a6d26cd0bdb2e811968266a05b631fdd4422bd",
+    "test_runner.py": "be8f8c1854e082f1e45f7632d6c1ae90f7d2b49b65e699c22e46b3b6ffae4bb1",
+    "training_config": "3cb612e7faecce98d11aac1929333584d517a330dad7b62f9b19af944ea77539",
+    "training_manifest": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f"
+  },
+  "model_artifact_files_verified": 10,
+  "validation_seconds": 5.518,
+  "process_check": "No matching active GPU experiment or caffeinate found immediately before launch; only the check command itself.",
+  "disk_available_gib": 79,
+  "lock_identity_verified": {
+    "device": 16777232,
+    "inode": 175999365,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/.mps-benchmark.lock"
+  },
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "network_allowed": false,
+  "scope": "One immutable25-forward Phi native-cache diagnostic; no training, source model, upload, or route certification."
+}

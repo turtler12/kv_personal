@@ -1,0 +1,673 @@
+{
+  "data": {
+    "bytes": 5135355,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/cases-v1.json",
+    "sha256": "06b1077fd2ec87f0562f8eb29c711d74ae91f1f5cd73fc79e1ae312cff32b2f0"
+  },
+  "decision": {
+    "classification": "IMPROVES_OVER_REPETITION_ONLY",
+    "four_way_joint_improvement": {
+      "approximately-256": {
+        "joint_improved_cases": 13,
+        "joint_improved_cases_at_least_10": true
+      },
+      "approximately-512": {
+        "joint_improved_cases": 9,
+        "joint_improved_cases_at_least_10": false
+      }
+    },
+    "one_pass_coverage_supported": false,
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "versus_parent": {
+      "buckets": {
+        "approximately-256": {
+          "cases_beating_all_controls": 16,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.707667838782072,
+              "nll_advantage": 1.9014799147844315
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.1894866153597832,
+              "nll_advantage": 1.3525826781988144
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.5620835274457932,
+              "nll_advantage": 0.5815744921565056
+            }
+          },
+          "joint_improved_cases": 15,
+          "mean_nll_gap_improvement": 0.09197436645627022,
+          "mean_teacher_kl_improvement": 0.08209284022450447,
+          "old_absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_10": true,
+            "joint_improved_cases_at_least_10": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": false,
+            "mean_teacher_kl_improvement_at_least_0_10": false
+          }
+        },
+        "approximately-512": {
+          "cases_beating_all_controls": 16,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.7439174577593803,
+              "nll_advantage": 1.8165995925664902
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.3002984896302223,
+              "nll_advantage": 1.4226948469877243
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.45356735214591026,
+              "nll_advantage": 0.46292880177497864
+            }
+          },
+          "joint_improved_cases": 12,
+          "mean_nll_gap_improvement": 0.0966886579990387,
+          "mean_teacher_kl_improvement": 0.09429097175598145,
+          "old_absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_10": true,
+            "joint_improved_cases_at_least_10": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": false,
+            "mean_teacher_kl_improvement_at_least_0_10": false
+          }
+        }
+      },
+      "promotion_allowed": false,
+      "quality_certified": false,
+      "relative_pilot_criteria_passed": false,
+      "route_qualified": false
+    },
+    "versus_repetition": {
+      "buckets": {
+        "approximately-256": {
+          "cases_beating_all_controls": 16,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.707667838782072,
+              "nll_advantage": 1.9014799147844315
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.1894866153597832,
+              "nll_advantage": 1.3525826781988144
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.5620835274457932,
+              "nll_advantage": 0.5815744921565056
+            }
+          },
+          "joint_improved_cases": 14,
+          "mean_nll_gap_improvement": 0.1308075673878193,
+          "mean_teacher_kl_improvement": 0.12867314368486404,
+          "old_absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_10": true,
+            "joint_improved_cases_at_least_10": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": true,
+            "mean_teacher_kl_improvement_at_least_0_10": true
+          }
+        },
+        "approximately-512": {
+          "cases_beating_all_controls": 16,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.7439174577593803,
+              "nll_advantage": 1.8165995925664902
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.3002984896302223,
+              "nll_advantage": 1.4226948469877243
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.45356735214591026,
+              "nll_advantage": 0.46292880177497864
+            }
+          },
+          "joint_improved_cases": 12,
+          "mean_nll_gap_improvement": 0.08020457625389099,
+          "mean_teacher_kl_improvement": 0.12017946317791939,
+          "old_absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_10": true,
+            "joint_improved_cases_at_least_10": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": false,
+            "mean_teacher_kl_improvement_at_least_0_10": true
+          }
+        }
+      },
+      "promotion_allowed": false,
+      "quality_certified": false,
+      "relative_pilot_criteria_passed": false,
+      "route_qualified": false
+    }
+  },
+  "lifecycle": {
+    "done": {
+      "bytes": 276,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/DONE.json",
+      "sha256": "757fbcdb4067540ea7c0272fc239fa73f35cf050a20cad26cac0b0875a4e429c"
+    },
+    "outer_exit": {
+      "bytes": 304,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1.exit.json",
+      "sha256": "4c5b097b99e2941a582507db42530d14bc6c409cd288255d9b9fd2e6219a7830"
+    },
+    "result": {
+      "bytes": 283,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/result.json",
+      "sha256": "2c5f3365ea7c6310cc5f7e47bd1b2658b2e8cd7b0c030e544651dc1e66ed9b0c"
+    },
+    "work_complete": {
+      "bytes": 286,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/WORK-COMPLETE.json",
+      "sha256": "90d9b1bd02c98ed46ecaf3f66720c75bf341980fad8a8d0b8779df964e683d7d"
+    }
+  },
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 6666,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/protocol-gh200-v1.json",
+    "sha256": "84e293be91a262a9c7e8ce3d32d33052f5f3cff422528ebba238ef8673641c3d"
+  },
+  "quality_certified": false,
+  "recipient_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+  "route_qualified": false,
+  "run": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1",
+  "schema": "natural-coverage-pilot-comparison/v1",
+  "source": {
+    "captures": {
+      "bytes": 3735351,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/source/captures.json",
+      "sha256": "376d9d8b239ff10f4aba957d7d4b249b37e5cd2ff222444bf29edc271166fc08"
+    },
+    "parameter_manifest_sha256": "b8db8912ff4f6c8b14effd2fd5fc50eb1483f580fe10927450acdf281e1a9ce6"
+  },
+  "training": {
+    "after_manifest": {
+      "finite": true,
+      "manifest_sha256": "c2a60b27308971da0a6b86216737e646c1f8d1548945e595457866a847060f4a",
+      "tensor_count": 13,
+      "tensors": [
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "bias",
+          "native_sha256": "d5294d971f5c5208103e1b58bf156212ab84744bf94269dda9ba47611b4d1cc9",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "count": 50331648,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "decoder",
+          "native_sha256": "d3cfe5fd2946c68fd55b896598d2149a154f66bb5eda0d62370304b685b51502",
+          "shape": [
+            32,
+            256,
+            6144
+          ]
+        },
+        {
+          "count": 33554432,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "encoder",
+          "native_sha256": "f02351571ba2e84b4a0443f51e383c53a83f3b7ff7ef21b2ef9ec18e5d4b9289",
+          "shape": [
+            32,
+            4096,
+            256
+          ]
+        },
+        {
+          "count": 8192,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_scale_bias",
+          "native_sha256": "64c5ad05d9c91b3e420806948ea6ec583ec446a44f72623134b8bb4641c290f3",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "count": 65536,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_scale_weight",
+          "native_sha256": "c24a3ec7c29f75aabab5af8bbed732adf41ab2838bc1c99bbd17327bf709afcd",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "count": 8192,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_shift_bias",
+          "native_sha256": "b5ab93cfb5b52bf8b9c10d50fe18cd43afa2006f63294ff45e1ae5e18ae3dad7",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "count": 65536,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_shift_weight",
+          "native_sha256": "747bd20160089c85ef45260dccd41416af105dde90af3b137c3ce7c5d00b8df2",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "count": 524288,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "residual_down",
+          "native_sha256": "a9caadaae2afac4eb02a266e12be1fd2c2057e293cd43da6d2986810b46d9429",
+          "shape": [
+            32,
+            256,
+            64
+          ]
+        },
+        {
+          "count": 12582912,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "residual_up",
+          "native_sha256": "e4398320832ac4e10d5182f53f5df536606cc45f78be3c00a80d371b0291ecdb",
+          "shape": [
+            32,
+            64,
+            6144
+          ]
+        },
+        {
+          "count": 131072,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "x_mean",
+          "native_sha256": "e8258fb96e9993d9d80cfdfc7fba39d458c51a837fffffeae4b8c7ac22921148",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "count": 131072,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "x_scale",
+          "native_sha256": "84003e9892da15a61c9caa24040758ffdc3d6205c9470a7a98387ca46966246d",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "y_mean",
+          "native_sha256": "e5192af0012ba36cb3594a2639cc8736bebee046134eb913ba1db8bf89ff1802",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "y_scale",
+          "native_sha256": "e4af9e76bc4649c10a46504f9836350a87813ebe7a4f7b2877b4338c0ec6a402",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        }
+      ]
+    },
+    "barrier": {
+      "bytes": 363,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/ENDPOINT-FROZEN.json",
+      "sha256": "05bd9de944ebbfe59fa843792496df3f0143f7cd7fc395b676455fe898007426"
+    },
+    "barrier_unix": 1790815605.6789677,
+    "before_manifest": {
+      "finite": true,
+      "manifest_sha256": "6ddd71cb03cbe8e2e80104df11edb28aeca9caac8dda3dca0b9e9bb864de0d4c",
+      "tensor_count": 13,
+      "tensors": [
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "bias",
+          "native_sha256": "51d323bf132e9b55e4d4b78fed17bfda235c53a06d1739fd8f3437c4bbb1e963",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "count": 50331648,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "decoder",
+          "native_sha256": "450abfdaf4a0e9905a0d9d07c5c689253ee92cb9558e16461f7eb961af24259c",
+          "shape": [
+            32,
+            256,
+            6144
+          ]
+        },
+        {
+          "count": 33554432,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "encoder",
+          "native_sha256": "d0098d15605712515b964db67caf505e8eed175ed252aeadbb6539fddc66164b",
+          "shape": [
+            32,
+            4096,
+            256
+          ]
+        },
+        {
+          "count": 8192,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_scale_bias",
+          "native_sha256": "5c75d81e3c943b9713bffba9cf33264abdd1f3d2bd42339e5d762b72fa385aaf",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "count": 65536,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_scale_weight",
+          "native_sha256": "34932de7673d581f992b9a707b87b97f9996f9c3efe6c7bc135a56ef909deac1",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "count": 8192,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_shift_bias",
+          "native_sha256": "f8d80a072c85e4256bf0a7114cd378984e4117bf216161908d71a707b4671748",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "count": 65536,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "film_shift_weight",
+          "native_sha256": "b01414668e6405151afcf49d6d5fbeb4b45065d8f529343f2af9085e610cac6e",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "count": 524288,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "residual_down",
+          "native_sha256": "da62bf37f6e13bb2bf9252749ce311488649b8f2747150f4ff752d16e179fbab",
+          "shape": [
+            32,
+            256,
+            64
+          ]
+        },
+        {
+          "count": 12582912,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "residual_up",
+          "native_sha256": "9d85312d1fcb3264d9d4eb039dc306352b7524e82c4f3eb1b9a4a0a9b8ad5906",
+          "shape": [
+            32,
+            64,
+            6144
+          ]
+        },
+        {
+          "count": 131072,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "x_mean",
+          "native_sha256": "e8258fb96e9993d9d80cfdfc7fba39d458c51a837fffffeae4b8c7ac22921148",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "count": 131072,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "x_scale",
+          "native_sha256": "84003e9892da15a61c9caa24040758ffdc3d6205c9470a7a98387ca46966246d",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "y_mean",
+          "native_sha256": "e5192af0012ba36cb3594a2639cc8736bebee046134eb913ba1db8bf89ff1802",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "count": 196608,
+          "device": "cuda",
+          "dtype": "torch.float32",
+          "finite": true,
+          "name": "y_scale",
+          "native_sha256": "e4af9e76bc4649c10a46504f9836350a87813ebe7a4f7b2877b4338c0ec6a402",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        }
+      ]
+    },
+    "checkpoints": {
+      "0": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00000.pt",
+        "sha256": "af4f7c3eb27300a086d64a5616ef4b52982ea75008f9a121970b5557021e88a2"
+      },
+      "256": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00256.pt",
+        "sha256": "eb4c8a06cb5f9b2af8600b391038079966bfe815050b1c35cb41bbd2eb8099fb"
+      },
+      "512": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00512.pt",
+        "sha256": "2f64d70bbe3990942c641c669ba2761b339ca80fef1f54709b5db4a070c91c1c"
+      }
+    },
+    "summary": {
+      "bytes": 1777,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/training-summary.json",
+      "sha256": "37bf646f4917d41667d754456e253ea6226f1e7eede6c55b50707443efcca9e3"
+    },
+    "updates": {
+      "bytes": 3440051,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/updates.jsonl",
+      "sha256": "bd0154931434d19538904f3078262f1f828d25beac8a629d210a14fde8bcb6d3"
+    }
+  },
+  "validation": {
+    "endpoint": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/adapter-after.json",
+        "sha256": "bf9bfc18983130256b55d6df484449e224af0d486104c5eb8fa512b406c6429f"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/adapter-before.json",
+        "sha256": "bf9bfc18983130256b55d6df484449e224af0d486104c5eb8fa512b406c6429f"
+      },
+      "candidate_manifest_sha256": "c2a60b27308971da0a6b86216737e646c1f8d1548945e595457866a847060f4a",
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 536016,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/measurements.jsonl",
+        "sha256": "aed729e000662e0a0db39573cb19237073adf325ffcd489565aa73515558f0c5"
+      }
+    },
+    "parent": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/adapter-after.json",
+        "sha256": "adb5aa6f2f1dab74c6946944f0c2bb22a291f33b9877372e3ec0ec0729d5321d"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/adapter-before.json",
+        "sha256": "adb5aa6f2f1dab74c6946944f0c2bb22a291f33b9877372e3ec0ec0729d5321d"
+      },
+      "candidate_manifest_sha256": "6ddd71cb03cbe8e2e80104df11edb28aeca9caac8dda3dca0b9e9bb864de0d4c",
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 535965,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/measurements.jsonl",
+        "sha256": "a2c793eff58c7bec1b7db54a8fa9f00ca046ac2fae3f6309db2ee5eae3c0346c"
+      }
+    },
+    "prior_repetition_manifest": {
+      "bytes": 3976,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/adapter-after.json",
+      "sha256": "ac318d41687f937c6da44193a9ae2c13ff560cc5b485eb011727c8c8cda1d87f"
+    },
+    "recipient_result": {
+      "bytes": 1957,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/result.json",
+      "sha256": "b70827d358300968952a716710e55bda535f27a6e1693380944b9b775051c96a"
+    },
+    "repetition": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/repetition/adapter-after.json",
+        "sha256": "2849c10d984fee912eb3b710276b84a976580d6cd83b9ef38cf9f233e368715e"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/repetition/adapter-before.json",
+        "sha256": "2849c10d984fee912eb3b710276b84a976580d6cd83b9ef38cf9f233e368715e"
+      },
+      "candidate_manifest_sha256": "13fe964def4e15a41d512a4062ad03f6559ebba484625d6fd41178bb227566e1",
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/repetition/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 536074,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-coverage-pilot-v1/retrieved-v1/gh200/run-v1/recipient/repetition/measurements.jsonl",
+        "sha256": "7b3c88f9d0083e07b270e38c2f239f7c9ab5493120d0f42390ca9c58eaad84d0"
+      }
+    }
+  }
+}

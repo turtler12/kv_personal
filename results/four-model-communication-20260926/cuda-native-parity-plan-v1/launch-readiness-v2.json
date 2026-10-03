@@ -1,0 +1,116 @@
+{
+  "schema": "cuda-native-parity-launch-readiness/v2",
+  "observed_unix": 1790635330.40689,
+  "reviewer": "/root/alignment_opt_review",
+  "independent_review": true,
+  "decision": "conditionally approved for root to create the launch review after final remote revalidation",
+  "scope": "CPU-only inspection of the frozen CUDA v2 protocol, upload bundle, authorization, launch-review schema and root-reported remote capacity. No GPU use, model load, network contact or upload was performed by this reviewer.",
+  "local_bindings": {
+    "PLAN.md": "234c9304ef144bdf52a35e31aea72e1f693bfe79dfe50389c93560e9d0dfff86",
+    "runner.py": "309bc839e2f70e7fb7d35914d8681303b642943d5a944570016fa2c8e49a8748",
+    "test_runner.py": "92aea23f9e054c0807820ef33f6be202c477110cfbb59997fbc1cdd5b569574b",
+    "protocol_file_sha256": "9aa02dc84f3972f855ed8ed947208c15e0bf52eb9f4969cb27096b5cc7a1366a",
+    "protocol_sha256": "8e724cd112c2a9241d2f9a35b9b99cece4a8957f3b3802ef6e49812834e71b83",
+    "implementation_review_v2_sha256": "31fd2c1856d89f6ca520157570b1dc60398ed2fe5c8c025541d7bce00ec0a88c",
+    "cpu_verification_v2_sha256": "aa71632da4c2a417c75fd79be7b93d8ce818f8fc859e59821170ad15025e911f",
+    "portable_file_closure_v2_sha256": "cd09a0a0ef2b799776fb762827348a14e1d9f4e91fa2962b6e154568a749ac63",
+    "upload_manifest_v2_sha256": "24b90d5a70d2371ba97465bb52fd5f93a00c800c9357fcf74073ba32e037c1d3",
+    "user_upload_authorization_sha256": "b6ae7d414ead12c94cfbe2a4ab91124357e6bedba421bd4345eb63e05bdf27d1"
+  },
+  "authorization": {
+    "record": "../user-upload-authorization-20260928.json",
+    "schema": "four-model-explicit-user-upload-authorization/v1",
+    "approved_hosts": [
+      "ubuntu@192.222.58.253",
+      "ubuntu@192.222.52.111"
+    ],
+    "approved_remote_root": "/home/ubuntu/model-mesh-20260926/",
+    "experiment_code_config_evaluation_upload_authorized": true,
+    "experiment_execution_authorized": true,
+    "preserve_existing_services": true,
+    "quality_certified": false
+  },
+  "bundle_verification": {
+    "archive": "/private/tmp/cuda-native-parity-v2-20260928.tar.gz",
+    "archive_sha256": "6ed321c28712df6b01d86ee758f354e7db470a0a6ca735835a1cd12fcfa21177",
+    "archive_bytes": 90270,
+    "file_count": 14,
+    "all_members_regular_files": true,
+    "no_absolute_parent_or_link_members": true,
+    "all_payload_bytes_and_hashes_match_upload_manifest": true,
+    "required_extraction_directory": "/home/ubuntu/model-mesh-20260926/results/four-model-communication-20260926",
+    "note": "Archive member paths begin with counterfactual-logit-diagnostic/ and cuda-native-parity-plan-v1/. Extract from the stated directory so the recorded payload layout is preserved."
+  },
+  "reviewed_binding_sha256": {
+    "PLAN.md": "234c9304ef144bdf52a35e31aea72e1f693bfe79dfe50389c93560e9d0dfff86",
+    "evidence-derivation-review-v1.json": "acddc37ecb7ad75e8a28388a18cb34d12d9c10131a42fcba81cec3d216d8d549",
+    "model-artifact-manifest.json": "d30778c777f292c81cf096ef052092d857abb806bd4d818e3e5f346fa6206027",
+    "mps-evidence-excerpt.json": "26bd111ee771014cc8bc2ad6004781a4bb4bd7665ace14e7c2d72f5d8ab16e3f",
+    "mps-release.json": "8605abd8ca5229bd2b83753d460434f685bfb96e0b523f4aa1b17907d32be929",
+    "mps-review.json": "4be4cca4f14a0ee2f38fd02695ee009d30e38d8740573c0fbcedd8f4c4c65714",
+    "plan-review-v1.json": "dcbf27f6afe095a19ae116691630400a816ed4ffa15fe8c2a1e2fb6844d9266b",
+    "runner.py": "309bc839e2f70e7fb7d35914d8681303b642943d5a944570016fa2c8e49a8748",
+    "runtime-evidence-v1.md": "7be9ed377ee1697cead6b4019e4e1a749ba88fe9e27d21b9127217ee8c5ece85",
+    "test_runner.py": "92aea23f9e054c0807820ef33f6be202c477110cfbb59997fbc1cdd5b569574b",
+    "tokenization-v1.json": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186"
+  },
+  "root_reported_remote_evidence": {
+    "independently_contacted_by_this_reviewer": false,
+    "gpu_name": "NVIDIA GH200",
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "driver_version": "580.105.08",
+    "free_gpu_mib": 71497,
+    "free_gpu_bytes": 74970038272,
+    "minimum_required_free_gpu_bytes": 68719476736,
+    "protected_service_pid": 25085,
+    "other_compute_processes": [],
+    "free_disk_description": "approximately 4 TB",
+    "minimum_required_disk_bytes": 32212254720,
+    "torch": "2.7.0",
+    "transformers": "4.57.3",
+    "transformers_cache_utils_sha256": "f4e11caf14c75bdefa5e3003b93ef0e8b97fb6103375705ad944b0b344d7da8a",
+    "transformers_modeling_phi3_sha256": "2b242b7d45a968747f0edbc73a55a2824673d0dc0e073981b11a32cd73f35c0f",
+    "model_identity_present": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77"
+  },
+  "proposed_launch_review": {
+    "schema": "cuda-native-parity-launch-review/v2",
+    "decision": "approved",
+    "independent_review": true,
+    "reviewer": "/root/alignment_opt_review",
+    "gpu_launch_authorized": true,
+    "private_code_upload_authorized": true,
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "driver_version": "580.105.08",
+    "protocol_file_sha256": "9aa02dc84f3972f855ed8ed947208c15e0bf52eb9f4969cb27096b5cc7a1366a",
+    "protocol_sha256": "8e724cd112c2a9241d2f9a35b9b99cece4a8957f3b3802ef6e49812834e71b83",
+    "reviewed_binding_sha256": {
+      "PLAN.md": "234c9304ef144bdf52a35e31aea72e1f693bfe79dfe50389c93560e9d0dfff86",
+      "evidence-derivation-review-v1.json": "acddc37ecb7ad75e8a28388a18cb34d12d9c10131a42fcba81cec3d216d8d549",
+      "model-artifact-manifest.json": "d30778c777f292c81cf096ef052092d857abb806bd4d818e3e5f346fa6206027",
+      "mps-evidence-excerpt.json": "26bd111ee771014cc8bc2ad6004781a4bb4bd7665ace14e7c2d72f5d8ab16e3f",
+      "mps-release.json": "8605abd8ca5229bd2b83753d460434f685bfb96e0b523f4aa1b17907d32be929",
+      "mps-review.json": "4be4cca4f14a0ee2f38fd02695ee009d30e38d8740573c0fbcedd8f4c4c65714",
+      "plan-review-v1.json": "dcbf27f6afe095a19ae116691630400a816ed4ffa15fe8c2a1e2fb6844d9266b",
+      "runner.py": "309bc839e2f70e7fb7d35914d8681303b642943d5a944570016fa2c8e49a8748",
+      "runtime-evidence-v1.md": "7be9ed377ee1697cead6b4019e4e1a749ba88fe9e27d21b9127217ee8c5ece85",
+      "test_runner.py": "92aea23f9e054c0807820ef33f6be202c477110cfbb59997fbc1cdd5b569574b",
+      "tokenization-v1.json": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186"
+    }
+  },
+  "prerequisites_before_root_materializes_launch_review": [
+    "Associate the reviewed GPU UUID and driver with one exact approved host; do not reuse the review on the other host unless it exposes the same reviewed identity.",
+    "Record the exact remote Python executable and confirm that direct runner.py invocation imports Torch only after runner environment validation.",
+    "Record the exact remote model-root path and verify all 10 model-artifact files against model-artifact-manifest.json; the runner repeats this validation before model load.",
+    "Rehash the uploaded archive and all 14 extracted files, then run runner.py --validate against the extracted protocol before creating the launch review.",
+    "Ensure the output parent exists and the selected output directory does not exist; preserve any earlier output under a different immutable path.",
+    "Immediately before execution, recheck PID 25085, absence of other compute processes, at least 64 GiB free GPU memory, at least 30 GiB free disk, the reviewed UUID/driver and availability of the persistent lock."
+  ],
+  "readiness_conclusion": {
+    "local_bundle_valid": true,
+    "authorization_valid": true,
+    "launch_review_schema_satisfied_by_proposal": true,
+    "remote_launch_ready_after_listed_rechecks": true,
+    "quality_certified": false,
+    "promotion_allowed": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "conditional-next-experiment-critique/v1",
+  "reviewer": "/root/coverage_next_critic",
+  "verdict": "REJECT_REVISE_BEFORE_EXECUTION",
+  "draft": {
+    "path": "results/four-model-communication-20260926/paired-source-coverage-v1/conditional-next-experiment-notes-v1.md",
+    "sha256": "64ac15fad6d6e4810737968c9c835ada17c8538db7286e0da69fbb6bbc4cc24d",
+    "bytes": 2789
+  },
+  "observed_train_stats": {
+    "updates": 116,
+    "preclip_norm_min": 1.8307361602783203,
+    "preclip_norm_median": 4.719472885131836,
+    "preclip_norm_max": 951.1456298828125,
+    "directions": 58,
+    "positive_margins": 58,
+    "margins_ge1": 0,
+    "median_margin": 0.09617052972316742
+  },
+  "findings": [
+    "Freeze exact stratification, deterministic assignment and disjointness units before capture.",
+    "Positive-only TRAIN margin gate does not test whether the ranking target1 is approached.",
+    "Require paired/category/direction coverage rather than an aggregate gate that can hide complete category failure.",
+    "Require matching-source NLL and endpoint teacher-KL preservation; larger crossed NLL alone can inflate margins.",
+    "Interpret rank4 as changed objective weighting under clipping, not a literal4x effective gradient.",
+    "The32-pair internal validation reserve must be one-use; retire/reclassify after inspection rather than repeatedly tuning to it."
+  ],
+  "smallest_alternative": "Before new corpus capture or DEV access, reuse existing29 captures and exact116-update broad schedule/parent for a rank4 TRAIN-only mechanism arm. Compare margins approaching1 and own-source NLL/KL to the actual rank1 broad endpoint. Baseline endpoint KL requires fresh matched endpoint diagnostics if absent.",
+  "gpu_execution_authorized_by_this_draft": false,
+  "quality_certified": false,
+  "promotion_allowed": false
+}

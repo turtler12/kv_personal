@@ -1,0 +1,35 @@
+{
+  "cases_per_epoch": 2048,
+  "checkpoint": {
+    "bytes": 392225081,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-generalization-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/endpoint-02048.pt",
+    "sha256": "9a8dc4a79d72de9455c1d8a5e59d64c1e7a29d47674a05bbc860a0388a796612"
+  },
+  "continuation_epochs": 1,
+  "cumulative_endpoint_step": 2048,
+  "cumulative_epochs": 1,
+  "endpoint_manifest_sha256": "31ae97fe2055d5bf5bf024cd21fdb8e1c800ca496999c0fc6df16d70ee382b21",
+  "first_loss": 0.6111131310462952,
+  "last_loss": 0.616449236869812,
+  "mapped_forward_calls": 2048,
+  "maximum_pre_clip_grad_norm": 759.4359130859375,
+  "minimum_pre_clip_grad_norm": 0.8905664682388306,
+  "objective": {
+    "ce_coefficient": 0.0,
+    "kl_native_to_mapped_coefficient": 1.0,
+    "label": "pure_kl",
+    "normalized_prefix_cache_mse_coefficient": 0.0,
+    "weight_sweep": false
+  },
+  "optimizer_updates": 2048,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schedule_sha256": "4313ff265b3bf90440100cc709beadfd2eddf9b511347d2d04f852b0bb53b394",
+  "source_mappings": 2048,
+  "starting_cumulative_step": 0,
+  "starting_epoch": 0,
+  "starting_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+  "teacher_forward_calls": 2048,
+  "unique_cases": 2048,
+  "updates": 2048
+}

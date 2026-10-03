@@ -1,0 +1,13 @@
+{
+  "schema": "counterfactual-cuda-exit/v1",
+  "pid": 243818,
+  "monitor_pid": 243817,
+  "started_unix": 1790640789.4271727,
+  "finished_unix": 1790644903.3918192,
+  "returncode": 0,
+  "monitor_error": null,
+  "driver_running_at_monitor_exit": false,
+  "review_sha256": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d",
+  "plan_file_sha256": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda",
+  "quality_certified": false
+}

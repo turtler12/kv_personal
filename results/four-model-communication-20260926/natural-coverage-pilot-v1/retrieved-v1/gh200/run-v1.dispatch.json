@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/code-v1/pilot_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/code-v1/protocol-gh200-v1.json",
+    "--protocol-sha256",
+    "84e293be91a262a9c7e8ce3d32d33052f5f3cff422528ebba238ef8673641c3d"
+  ],
+  "protocol_sha256": "84e293be91a262a9c7e8ce3d32d33052f5f3cff422528ebba238ef8673641c3d",
+  "quality_certified": false,
+  "unix": 1790815156.2539961
+}

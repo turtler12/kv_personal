@@ -1,0 +1,188 @@
+{
+  "bindings": {
+    "completion_archive_sha256": "d62923f397c3546655a7b704518f96683fdccf9ac044a3de2d85859b22a15d8c",
+    "completion_transport": {
+      "bytes": 4501,
+      "sha256": "20ff4ae3b96c32e275085ec4b596cc1d77d9f1edd9d5b6bfedfcb529a2b4450c"
+    },
+    "done": {
+      "bytes": 1279,
+      "sha256": "48d3baf28aa8fdb92a0a3ce9be241577a94d3851df8b25329a54d97e7d9e3ff9"
+    },
+    "exit": {
+      "bytes": 459,
+      "sha256": "1d99057ee5cee9780a563eeb31ffab2f38de30e7157c25c64b71f2c38818c468"
+    },
+    "final_validate": {
+      "bytes": 717,
+      "sha256": "ca1d1f3ea38227d398282c00b7fe30684aa5f579b34e87f573f69ffdfc21ff68"
+    },
+    "memory_journal": {
+      "bytes": 22491,
+      "sha256": "bb4406bd0b861394e0c22eb8db52f1f0b5d536e83079dc45001d5936215cd865"
+    },
+    "result": {
+      "bytes": 910,
+      "sha256": "01e3d134609425d239c340ce76616b885427b0592c343f2a88b6246b42e7e4c6"
+    },
+    "runtime_evidence": {
+      "bytes": 228803,
+      "sha256": "2f843955df2fc58523584f6834580fd0981d54316140d4d711935fd1816d99e6"
+    },
+    "runtime_plan": {
+      "bytes": 48887,
+      "sha256": "dfeba428bfba8d60448b47bac990de4516b2e927fdbc084b80c0f830e58a818a"
+    },
+    "training_coverage": {
+      "bytes": 74199,
+      "sha256": "b506ff892c81626517d25fc4895c2c4b00bc22ccadaa0287545429b5dd129a5a"
+    },
+    "training_rows": {
+      "bytes": 207025,
+      "sha256": "f243b7e3442044a0097d66f1fe193998a6a64f76ce0014879a9b81bfe452d614"
+    }
+  },
+  "checks": {
+    "lineage": {
+      "adapter_dtype": "float32",
+      "best_checkpoint_sha256": "a7c026397af7b2a44359ab28de2527313dda43822168cbd0f04596aa28e76342",
+      "best_checkpoint_usable": false,
+      "changed_state_tensors": 9,
+      "coefficient_basis_dtype": "float16",
+      "coefficient_manifest_sha256": "013cb52b9229bb7dfe7349563dd0b89266dff90a341a9239282c10bb43b15a4c",
+      "coefficient_tensor_count": 195,
+      "endpoint_checkpoint_sha256": "7f6fad2eb2f482a65bb5b7b39848def2bb18e98c2dd2b0ad8dc3cdf8e33b6874",
+      "endpoint_state_manifest_sha256": "06cb83541de96a17acc23cf0e831192e0672920001ac804f6e80258c9e816b6e",
+      "execution_dtype": "float32",
+      "initial_checkpoint_sha256": "d1c82f3b7a1a063a9f9daa7af8c98943dde4616f9c86a568ab471f0a0d96cb48",
+      "initial_state_manifest_sha256": "f43fda6cced4fa622d306e46cee306f90ac2bd9750a9b20d158c6a5a77ae394b",
+      "mse_weight": 0.02,
+      "optimizer": "fresh AdamW from identical step-4608 adapter",
+      "optimizer_resume": false,
+      "selected_step": 0,
+      "state_tensor_count": 13,
+      "warm_start_parent_checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+      "warm_start_step": 4608
+    },
+    "optimization_and_forward_domain": {
+      "cache_connected_tensors": 13952,
+      "cache_total_tensors": 13952,
+      "cached_gradient_calls": 218,
+      "connectivity_count_equals_218_times_64": true,
+      "forward_calls": 496,
+      "gradient_norm_max": 290.0982971191406,
+      "gradient_norm_min": 0.3591618239879608,
+      "gradients_all_finite_and_positive": true,
+      "losses_all_finite": true,
+      "mapped_training_calls": 218,
+      "mapped_training_rows_source_only_prefix_zero": 218,
+      "maximum_cache_tokens": 1297,
+      "teacher_training_calls": 218
+    },
+    "resources_and_cleanup": {
+      "admission_external_processes": [
+        {
+          "pid": 25085,
+          "protected": true,
+          "used_bytes": 26487029760
+        }
+      ],
+      "final_allocated_bytes": 0,
+      "final_reserved_bytes": 0,
+      "memory_events": 69,
+      "minimum_free_gpu_bytes": 49336549376,
+      "peak_allocated_bytes": 21765630464,
+      "peak_own_process_bytes": 25625100288,
+      "peak_reserved_bytes": 24878514176,
+      "strict_zero_required": true,
+      "terminal_driver_running": false,
+      "update_memory_events": 64
+    },
+    "smoke_measurements": {
+      "all_16_mapped_rows_source_only_prefix_zero": true,
+      "all_16_native_rows_generated_native_prefix": true,
+      "case_order_identical": true,
+      "cases_per_measurement": 8,
+      "factual_cases_per_measurement": 4,
+      "measurements": 2,
+      "natural_cases_per_measurement": 4,
+      "saved_summary_replay_exact": true,
+      "step_0": {
+        "factual_total": 4,
+        "mapped_exact": 1,
+        "native_exact": 4,
+        "natural_mean_nll_delta": 0.44636133313179016
+      },
+      "step_64": {
+        "factual_total": 4,
+        "mapped_exact": 0,
+        "native_exact": 4,
+        "natural_mean_nll_delta": 0.5277881920337677
+      }
+    },
+    "terminal_closure": {
+      "done_binds_protocol": true,
+      "done_binds_result_and_memory_journal": true,
+      "duration_seconds": 155.443274,
+      "exit_returncode": 0,
+      "failed_artifacts": 0,
+      "final_validate_gpu_started": false,
+      "final_validate_returncode": 0,
+      "monitor_error": null,
+      "result_binds_runtime_evidence": true,
+      "result_binds_training_rows": true
+    },
+    "training_schedule": {
+      "coverage_cases": 1536,
+      "coverage_other_counts": 0,
+      "coverage_selected_once": 64,
+      "coverage_unselected": 1472,
+      "observed_schedule_sha256": "555b3d4e570c49d51b05b145e26c81d6650fea6b450619c96bbbce3aa41de6c8",
+      "query_counts_by_category": {
+        "comparison": 7,
+        "lookup": 32,
+        "natural": 35,
+        "prose": 56,
+        "relation": 88
+      },
+      "query_objectives": 218,
+      "rows_match_observed_schedule_case_category_query_keys_and_order": true,
+      "schedule_contract_sha256": "9d65800838b61e726de5b722ebe15b6451af12cdcfc439fe0ff53036aebe4da7",
+      "steps_exact_1_through_64": true,
+      "unique_cases": 64,
+      "update_counts_by_category": {
+        "comparison": 7,
+        "lookup": 4,
+        "natural": 35,
+        "prose": 7,
+        "relation": 11
+      },
+      "updates": 64
+    },
+    "transport": {
+      "all_member_bytes_and_sha256_match": true,
+      "archive_bytes": 165888,
+      "manifest_members": 20,
+      "members_present": 20,
+      "remote_retained_checkpoints": 3
+    }
+  },
+  "execution_validated": true,
+  "findings": [],
+  "launch_review_sha256": "f75db4ee24f7c1e9d5335b6292e9b6c756bc81dbde3fc553c3963afe2f569b7d",
+  "limitations": [
+    "The pilot is an execution, memory, gradient-connectivity, and checkpoint-lineage result only.",
+    "The 8-case smoke set contains only 4 factual cases and 4 natural-text cases; endpoint mapped factual exact score was 0/4 while native was 4/4.",
+    "requires_grad and aggregate cache connectivity establish graph attachment, not nonzero contribution from each K/V tensor or a particular adapter parameter.",
+    "The three retained checkpoint bytes were not downloaded or tensor-replayed in this audit; their remote SHA-256 and sizes are bound by the transport receipt.",
+    "Independent host process and lock release are outside this receipt and are being recorded separately."
+  ],
+  "output": "cuda-v2",
+  "promotion_allowed": false,
+  "protocol_sha256": "c113f64831323290d7ea2994130461adbe3d06d0bd7a3315f3c40527b9fa3da0",
+  "quality_certified": false,
+  "schema": "cuda-training-pilot-independent-completion-review/v1",
+  "scientific_ablation": false,
+  "training_benefit_certified": false,
+  "verdict": "PASS_CUDA_PILOT_EXECUTION"
+}

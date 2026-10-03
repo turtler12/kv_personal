@@ -1,0 +1,264 @@
+{
+  "checks": {
+    "admission_snapshot": {
+      "driver_version": "580.105.08",
+      "free_disk_bytes": 4038886420480,
+      "free_gpu_bytes": 74966892544,
+      "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+      "minimum_free_disk_bytes": 32212254720,
+      "minimum_free_gpu_bytes": 68719476736,
+      "other_compute_pids": [],
+      "protected_service_pid": 25085
+    },
+    "authorization": "User explicitly authorized the exact private-derived cache payload upload, staging, preflight and bounded GH200 pilot.",
+    "checkpoint": {
+      "bytes": 392225205,
+      "cpu_load_passed": true,
+      "optimizer_keys": [],
+      "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+      "step": 4608
+    },
+    "local_validation": {
+      "actual_production_thirteen_to_seven_regression_passed": true,
+      "driver_tests_passed": 28,
+      "launcher_tests_passed": 1,
+      "pyright_errors": 0
+    },
+    "lock": {
+      "device": 64769,
+      "inode": 19190451,
+      "nonblocking_acquired": true,
+      "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock",
+      "released": true,
+      "unlinked": false
+    },
+    "protocol_closure": {
+      "artifact_bindings_equal_protocol": true,
+      "bound_code": 8,
+      "bound_core": 13,
+      "candidate_v5_scientific_fields_unchanged": true,
+      "direct_bindings": 10,
+      "driver_validate": true,
+      "fresh_output": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/cuda-v2"
+    },
+    "remote_preflight": {
+      "cuda_initialized": false,
+      "driver_sha256": "19c04f740343e1eaa30659db16bacefc249cdd3219bf17ee923adf854dffcc2d",
+      "exit_code": 0,
+      "future_paths_absent_before_and_after": true,
+      "gpu_experiment_started": false,
+      "imported_module_count": 7,
+      "model_weights_loaded": false,
+      "output_created": false,
+      "protocol_sha256": "c113f64831323290d7ea2994130461adbe3d06d0bd7a3315f3c40527b9fa3da0",
+      "schema": "cuda-training-pilot-remote-preflight/v3",
+      "sized_bindings_revalidated": true,
+      "validated_file_count": 13
+    },
+    "repair": {
+      "frozen_loader_pre_and_post_import_hashes_retained": true,
+      "frozen_runtime_module_names": [
+        "mesh_adapter",
+        "mesh_architectures",
+        "mesh_campaign",
+        "mesh_data",
+        "mesh_manifest",
+        "mesh_mixer",
+        "mesh_rendering"
+      ],
+      "frozen_runtime_modules_imported": 7,
+      "full_sized_records_revalidated": 13,
+      "legacy_view_only_after_full_validation": true,
+      "root_cause": "Sized protocol bindings were passed directly to a frozen loader that accepts only path and sha256.",
+      "scientific_core_changed": false
+    },
+    "runtime": {
+      "cuda_runtime": "12.8",
+      "implementation_hashes_passed": true,
+      "phi3": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "qwen3": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "torch": "2.7.0",
+      "transformers": "4.57.3"
+    }
+  },
+  "code_files": {
+    "PLAN.md": {
+      "bytes": 12426,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v4/PLAN-v5.md",
+      "sha256": "85c713776867ef946d8d6c7941ca52027e1db5b23ed9f71320d70ca10aa810d1"
+    },
+    "launch_remote_v1.py": {
+      "bytes": 3963,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/launch_remote_v4.py",
+      "sha256": "c894e19fe6dc651efcd02062cb54520764283726baf2120e5476009ca6c4ce55"
+    },
+    "pilot_driver.py": {
+      "bytes": 24072,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v4/pilot_driver_v4.py",
+      "sha256": "19c04f740343e1eaa30659db16bacefc249cdd3219bf17ee923adf854dffcc2d"
+    },
+    "pilot_runtime.py": {
+      "bytes": 39978,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/pilot_runtime_v2.py",
+      "sha256": "e50481ddd0702995a0bf83d17c7152ba2c8d89ddd443e1f097a2112c7ac3761d"
+    },
+    "schedule_contract.py": {
+      "bytes": 10629,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/schedule_contract.py",
+      "sha256": "19062688daf1a27107e5f7a99dff73e32beec9854c86333533887b0bfa682278"
+    },
+    "test_pilot_driver.py": {
+      "bytes": 34123,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v4/test_pilot_driver_v4_launch.py",
+      "sha256": "d91e7c2870d0e220ab740ce894b62f11f78d36f1294399d081e8a94390869fcf"
+    },
+    "test_pilot_runtime.py": {
+      "bytes": 22474,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/test_pilot_runtime_v2.py",
+      "sha256": "77db0756eb49e2e0ccd67c0ad881162b80695d594ed466d41a50910568495101"
+    },
+    "test_schedule_contract.py": {
+      "bytes": 5446,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/test_schedule_contract.py",
+      "sha256": "4b7a0cf95b5a3b62aa281c19436e321e2762738ac474d7a273715768a5c66cab"
+    }
+  },
+  "core_files": {
+    "mesh_acceptance.py": {
+      "bytes": 56037,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_acceptance.py",
+      "sha256": "0f128bff7defc5cd4e0b52db9b2eddbe175387d95d7e697a6606dac16275e6ce"
+    },
+    "mesh_adapter.py": {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "mesh_architectures.py": {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_campaign.py": {
+      "bytes": 76514,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_campaign.py",
+      "sha256": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af"
+    },
+    "mesh_data.py": {
+      "bytes": 18997,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_data.py",
+      "sha256": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40"
+    },
+    "mesh_evaluation.py": {
+      "bytes": 29693,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_evaluation.py",
+      "sha256": "831ce64409a2a47cd1adcacc72025216eb9e675238e7017d165b467d97dc8eb9"
+    },
+    "mesh_freeze.py": {
+      "bytes": 22551,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_freeze.py",
+      "sha256": "4d099215da88d0b1689b32f94296ffa72372c8f36abc17e8c624b6339a6268ca"
+    },
+    "mesh_manifest.py": {
+      "bytes": 10020,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_manifest.py",
+      "sha256": "850ba9246b8b1f74895d252e5c065caa18ae151e70f136ce9f221f06dc414783"
+    },
+    "mesh_mixer.py": {
+      "bytes": 6154,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_mixer.py",
+      "sha256": "fe2c963aec87445868244306aaf5b923151c1b3503e31037688d8f212e8911c2"
+    },
+    "mesh_receiver.py": {
+      "bytes": 11728,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_receiver.py",
+      "sha256": "08da34f85989a87edaa3d47b038750d499c91b1fcb60fe53ebc8cdb82b8d97bc"
+    },
+    "mesh_rendering.py": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "mesh_sender.py": {
+      "bytes": 11391,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_sender.py",
+      "sha256": "ba0cd46752db39e7c5f771003af86042022755f03a00a4833cd5ad0b92c96848"
+    },
+    "mesh_transport.py": {
+      "bytes": 25611,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/core-v1/mesh_transport.py",
+      "sha256": "ed15768be2f24d58b00dd162c8187521877b6223e72a5df622eb9b7d097d21e8"
+    }
+  },
+  "evidence": {
+    "code_staging_v4": {
+      "bytes": 1236,
+      "sha256": "57d3848f76543e0292a15e450d9235fde102b41490cb1c77371a987cab7fba6d"
+    },
+    "implementation_review_v2": {
+      "bytes": 5410,
+      "sha256": "2a136345930cb1c90baf8c27b1eb76174b18722c3f1b0e99f05fa604f1c33b98"
+    },
+    "input_staging": {
+      "bytes": 1344,
+      "sha256": "35c57616db3696acb08e373af560b540e85bceb15d6957d672ceabec52ecd216"
+    },
+    "preserved_cuda_v1_startup_failure": {
+      "bytes": 2781,
+      "model_weights_loaded": false,
+      "processes_absent": true,
+      "sha256": "0d1ad2269f9eda46c85dc55acc4f2789b356670c7bd392fa809a4a5f64c9b1d8",
+      "training_updates": 0
+    },
+    "preserved_preflight_v2_failure": {
+      "bytes": 1373,
+      "gpu_experiment_started": false,
+      "sha256": "80c2b5c84f7f5918df347550a67a7535cb91e7621ff481657fc4512a777de02d"
+    },
+    "prior_launch_review_v1": {
+      "bytes": 10447,
+      "sha256": "ac5160a0868fafa0c449a0e2c4427c3ca3744b09349fca6c52892a3e7512f2bc"
+    },
+    "remote_preflight_execution_v3": {
+      "bytes": 896,
+      "sha256": "234793fdc76b8090b3d906462787f8e14d65ec65129f5b907e124ef487032725"
+    },
+    "remote_preflight_source_v3": {
+      "bytes": 13006,
+      "sha256": "50f9e30bbc9ce09bf059cd257cb8eb137be4e862b2bc6bb9580c9f2ea7ec0753"
+    },
+    "remote_preflight_v3": {
+      "bytes": 13517,
+      "sha256": "2f4cee120f39cd92bc2e1cf6bf99d15de44c84a349a93dbfcf9ce778e5ffeb93"
+    },
+    "user_authorization": {
+      "bytes": 1212,
+      "sha256": "49ced70249d6e3e3580b45e08c45819068c56b286ac298ed2eaee0623cc6ce33"
+    }
+  },
+  "gpu_launch_approved": true,
+  "launcher_sha256": "c894e19fe6dc651efcd02062cb54520764283726baf2120e5476009ca6c4ce55",
+  "limitations": [
+    "This review does not certify training quality, route qualification, speed, scientific ablation, or promotion.",
+    "Aggregate requires_grad and connected-tensor counts do not prove nonzero gradients for every tensor or a path through a particular adapter."
+  ],
+  "network_allowed": false,
+  "post_publication_requirements": [
+    "Stage these exact review bytes as plan-v4/launch-review.json and verify their SHA-256.",
+    "Run pilot_driver_v4.py --validate-only with the exact protocol and exact staged review; require protocol hash v7, bound_code 8, bound_core 13, torch_imported false and gpu_started false.",
+    "Immediately before dispatch, require all cuda-v2 lifecycle paths remain absent and allow the driver to reacquire the canonical lock and repeat frozen admission.",
+    "Invoke launch_remote_v4.py with the exact review SHA-256 and protocol SHA-256; preserve dispatch, launch, exit, logs, DONE or FAILED without reusing the output directory."
+  ],
+  "promotion_allowed": false,
+  "protocol_file_bytes": 10312,
+  "protocol_file_sha256": "c113f64831323290d7ea2994130461adbe3d06d0bd7a3315f3c40527b9fa3da0",
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "schema": "cuda-training-pilot-independent-launch-review/v2",
+  "scientific_ablation": false,
+  "scope": "One authorized 64-update/218-query CUDA execution, memory, gradient and checkpoint-loading pilot only.",
+  "training_ablation_allowed": false,
+  "training_allowed": true,
+  "training_execution_authorized": true,
+  "verdict": "OKAY"
+}

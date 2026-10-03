@@ -1,0 +1,20 @@
+{
+  "child_reaped": true,
+  "cublas_workspace_config": ":4096:8",
+  "diagnostic_sha256": "c09044b693842ba42fb42aa198c9b24dd8407244d817dd7bfacc79726568c3df",
+  "finished_unix": 1790976432.9881105,
+  "monitor_pid": 480987,
+  "original_protocol_sha256": "e096e08535e4cad6cc2dd567a079aef29881587399785280fee015e43bd8397d",
+  "pid": 480988,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "returncode": 0,
+  "route_qualified": false,
+  "signals_received": [],
+  "signals_sent": [],
+  "started_unix": 1790976409.7133877,
+  "timed_out": false,
+  "timeout_seconds": 180.0,
+  "winner_selected": false
+}

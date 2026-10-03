@@ -1,0 +1,414 @@
+{
+  "all58hashes_verified": true,
+  "captures": [
+    {
+      "bytes": 121800331,
+      "case_id": "mesh-comparison-16-8b5ea9aeb2ecdec34190d892",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-16-8b5ea9aeb2ecdec34190d892/original.pt",
+      "sha256": "bb18c83b639844976ca07a4a231f2a061e369fd7949697c75829848a75d3d822",
+      "variant": "original"
+    },
+    {
+      "bytes": 121800501,
+      "case_id": "mesh-comparison-16-8b5ea9aeb2ecdec34190d892",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-16-8b5ea9aeb2ecdec34190d892/counterfactual.pt",
+      "sha256": "98769cabbaf776aa6e1fe2c030e07e7049c279946652d69bce96b89e7c7c519a",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 122979979,
+      "case_id": "mesh-comparison-16-9ef0a2fe94f9d69b50343b09",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-16-9ef0a2fe94f9d69b50343b09/original.pt",
+      "sha256": "8c3574ed49d3766fae8a8947d3977da64910be4aae9657f6320a86d5690eba7b",
+      "variant": "original"
+    },
+    {
+      "bytes": 122980149,
+      "case_id": "mesh-comparison-16-9ef0a2fe94f9d69b50343b09",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-16-9ef0a2fe94f9d69b50343b09/counterfactual.pt",
+      "sha256": "cb3d5a5b6492421012ce81ab2a5e62d3f46cacfd54cad7eceeea32d19464fe55",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 123274891,
+      "case_id": "mesh-comparison-16-bfe1ee0edb707ed7544b0fbd",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-16-bfe1ee0edb707ed7544b0fbd/original.pt",
+      "sha256": "ac744140fbb490a27ae3a56b287699b8aee7a5656bacb3cea975a6136fa274bc",
+      "variant": "original"
+    },
+    {
+      "bytes": 123275061,
+      "case_id": "mesh-comparison-16-bfe1ee0edb707ed7544b0fbd",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-16-bfe1ee0edb707ed7544b0fbd/counterfactual.pt",
+      "sha256": "49cc5947d981307fa6a49e4f7611acd728116dc8ee4e0c000437ec75275e07d7",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 239470219,
+      "case_id": "mesh-comparison-32-2cba586ed54406a464bf56c0",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-32-2cba586ed54406a464bf56c0/original.pt",
+      "sha256": "bff3b419042a7946a4b3e848e7d1c6a7a71d953322bd61cf1e3fca586d1a084d",
+      "variant": "original"
+    },
+    {
+      "bytes": 239470389,
+      "case_id": "mesh-comparison-32-2cba586ed54406a464bf56c0",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-32-2cba586ed54406a464bf56c0/counterfactual.pt",
+      "sha256": "ccb6bfdc3a49d9795326c38baa5e9b095cb8a44101bcfbbdcad96479251a8866",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 64292491,
+      "case_id": "mesh-comparison-8-3b18e4adc2b6f9887238ebfd",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-8-3b18e4adc2b6f9887238ebfd/original.pt",
+      "sha256": "9e423fc55e7420b2a456fed5b1a7d255720b278716b95b06f6ad7a1509024661",
+      "variant": "original"
+    },
+    {
+      "bytes": 64292661,
+      "case_id": "mesh-comparison-8-3b18e4adc2b6f9887238ebfd",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-8-3b18e4adc2b6f9887238ebfd/counterfactual.pt",
+      "sha256": "54d156e4fd8d67063a733dde6a06b46131fa81202f64b8f0fe3d9a1bf2f76edd",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 67536523,
+      "case_id": "mesh-comparison-8-598607425ce81e3e22eb6554",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-8-598607425ce81e3e22eb6554/original.pt",
+      "sha256": "fd027b818e6e7fca236b2ecb27484cc6b078c5bcac2662c1507207bc897058f5",
+      "variant": "original"
+    },
+    {
+      "bytes": 67536693,
+      "case_id": "mesh-comparison-8-598607425ce81e3e22eb6554",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-8-598607425ce81e3e22eb6554/counterfactual.pt",
+      "sha256": "cf2806c75621a40715b4a1519f90d74257c2e51b37b0a52086dfc1172ffbf4ef",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 66946699,
+      "case_id": "mesh-comparison-8-93b185f007ac7ef700e023ec",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-8-93b185f007ac7ef700e023ec/original.pt",
+      "sha256": "684ab3188c290b7ec68c23c82c3df35baec527b838a042152ecac0f536799b56",
+      "variant": "original"
+    },
+    {
+      "bytes": 66946869,
+      "case_id": "mesh-comparison-8-93b185f007ac7ef700e023ec",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-comparison-8-93b185f007ac7ef700e023ec/counterfactual.pt",
+      "sha256": "0bbbcf7155fc71e32e0ba5293359efca0aa86d736e8374f8845746b76494ba0c",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 70190731,
+      "case_id": "mesh-lookup-16-d0862dc68259fba4f25083bb",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-lookup-16-d0862dc68259fba4f25083bb/original.pt",
+      "sha256": "fb2cb07768629fd73bf2d49cf95612d4e2835351457973df0864b8b883b0d5ed",
+      "variant": "original"
+    },
+    {
+      "bytes": 70190901,
+      "case_id": "mesh-lookup-16-d0862dc68259fba4f25083bb",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-lookup-16-d0862dc68259fba4f25083bb/counterfactual.pt",
+      "sha256": "f37e0e056e786a790d3317881fdda1e464f206c4493e5ce4920ecb5e7b76275d",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 133596811,
+      "case_id": "mesh-lookup-32-15c17142544ed089ee428679",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-lookup-32-15c17142544ed089ee428679/original.pt",
+      "sha256": "3d870fd3dcc4b2fe6d69ebd5710022942377a948d7a11a93a3c2dc6e71937b01",
+      "variant": "original"
+    },
+    {
+      "bytes": 133596981,
+      "case_id": "mesh-lookup-32-15c17142544ed089ee428679",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-lookup-32-15c17142544ed089ee428679/counterfactual.pt",
+      "sha256": "75f906f56bce545d022ff4ab8684a2f3cc7a1baa489eddaeaed3e9b186996444",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 132712075,
+      "case_id": "mesh-lookup-32-3d5dc80ea9c748d5b0929649",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-lookup-32-3d5dc80ea9c748d5b0929649/original.pt",
+      "sha256": "c687567f50daf7529253b094e59130cecee1ab48fe430bd0d582611dafd3116e",
+      "variant": "original"
+    },
+    {
+      "bytes": 132712245,
+      "case_id": "mesh-lookup-32-3d5dc80ea9c748d5b0929649",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-lookup-32-3d5dc80ea9c748d5b0929649/counterfactual.pt",
+      "sha256": "4c25daf709ede25920197499f0fdeb3b3fe0e0e74c4eb870aae1f53f134f7048",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 132712075,
+      "case_id": "mesh-lookup-32-a269620f9b38d4fba922eca7",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-lookup-32-a269620f9b38d4fba922eca7/original.pt",
+      "sha256": "facd222982952cb5d6546b0c2c3f22dfea5072d0e6391cfbb2a440210d7f6955",
+      "variant": "original"
+    },
+    {
+      "bytes": 132712245,
+      "case_id": "mesh-lookup-32-a269620f9b38d4fba922eca7",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-lookup-32-a269620f9b38d4fba922eca7/counterfactual.pt",
+      "sha256": "a2a04319c30b920db2284c1d9875220fb8c18c0b9170bc228807c974339b3b62",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 101156491,
+      "case_id": "mesh-prose-16-4b8204bfa36ead9589aee93b",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-16-4b8204bfa36ead9589aee93b/original.pt",
+      "sha256": "40ac6830caee30c73334e86f38ce3ddd5246df84115258259e76eafc451be17c",
+      "variant": "original"
+    },
+    {
+      "bytes": 101156661,
+      "case_id": "mesh-prose-16-4b8204bfa36ead9589aee93b",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-16-4b8204bfa36ead9589aee93b/counterfactual.pt",
+      "sha256": "9c8bebe6a71172167b3a10014f15355077d0963e410081b9c5791d60cd4cc214",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 190219915,
+      "case_id": "mesh-prose-32-193f922aee54f5067430367d",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-193f922aee54f5067430367d/original.pt",
+      "sha256": "ae2a9f58a247f156588eff611c3b3bece7c39cafd0068f73c29b239bed657260",
+      "variant": "original"
+    },
+    {
+      "bytes": 190220085,
+      "case_id": "mesh-prose-32-193f922aee54f5067430367d",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-193f922aee54f5067430367d/counterfactual.pt",
+      "sha256": "92117c64359b2fc9693f3c8a5fd62aa8028a199560a57aed36bc257633f71448",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 188745355,
+      "case_id": "mesh-prose-32-62b09c5ac813e771e55e2471",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-62b09c5ac813e771e55e2471/original.pt",
+      "sha256": "999766f0f4dce55b48148d6fe6845e7dbadc49d9684100296e73f0f0d086266f",
+      "variant": "original"
+    },
+    {
+      "bytes": 188745525,
+      "case_id": "mesh-prose-32-62b09c5ac813e771e55e2471",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-62b09c5ac813e771e55e2471/counterfactual.pt",
+      "sha256": "3d3d4bdffe67b90496cec0c9746d77c98ac0df1f5b3d49a4490d7ee6c8ee341c",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 190809739,
+      "case_id": "mesh-prose-32-635d72e5b2dbe7e9ca494d5d",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-635d72e5b2dbe7e9ca494d5d/original.pt",
+      "sha256": "d3a5e56556b3faa6bba8fdef72488419b672667aa034b377e9ce88708f693535",
+      "variant": "original"
+    },
+    {
+      "bytes": 190809909,
+      "case_id": "mesh-prose-32-635d72e5b2dbe7e9ca494d5d",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-635d72e5b2dbe7e9ca494d5d/counterfactual.pt",
+      "sha256": "b555421d0160a825ca421d2e1c471126f05b08ed3554660034e87c43ae9f8659",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 190514827,
+      "case_id": "mesh-prose-32-9cd0df4283e217e95da41c27",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-9cd0df4283e217e95da41c27/original.pt",
+      "sha256": "a9e2e352a95a57f28095b0ea49dc461f67a030a9cc6848a42cce4a30f6dbd347",
+      "variant": "original"
+    },
+    {
+      "bytes": 190514997,
+      "case_id": "mesh-prose-32-9cd0df4283e217e95da41c27",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-9cd0df4283e217e95da41c27/counterfactual.pt",
+      "sha256": "c53a61f07c4debb47db3c31ae249fb2e0f2d94eecfe481686efd57bf1d18847a",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 192579211,
+      "case_id": "mesh-prose-32-e287cbac840eaf6a93f7a4b6",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-e287cbac840eaf6a93f7a4b6/original.pt",
+      "sha256": "051208620a81783d16995072367a22ee6b7f9052edab9497cd0bd896acbae7c6",
+      "variant": "original"
+    },
+    {
+      "bytes": 192579381,
+      "case_id": "mesh-prose-32-e287cbac840eaf6a93f7a4b6",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-32-e287cbac840eaf6a93f7a4b6/counterfactual.pt",
+      "sha256": "805ae1cbf1e9299b0ae38ef9e4e2bd806502433e56d6ca35d0660fa91f34d07c",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 54560395,
+      "case_id": "mesh-prose-8-1d45f959b095a6dda2999c66",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-8-1d45f959b095a6dda2999c66/original.pt",
+      "sha256": "dab358f72759f2fd03d1812ede8311c47aea1252a03cd07138b01b6a2e2309fb",
+      "variant": "original"
+    },
+    {
+      "bytes": 54560565,
+      "case_id": "mesh-prose-8-1d45f959b095a6dda2999c66",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-prose-8-1d45f959b095a6dda2999c66/counterfactual.pt",
+      "sha256": "85bede604bdfcc43667231a06da6c1d4a71adf29ac2263d0e378ffafbb4c061d",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 183436939,
+      "case_id": "mesh-relation-16-6aba0424be5feaadeb3220b1",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-6aba0424be5feaadeb3220b1/original.pt",
+      "sha256": "53fb9f0070c9eb3b613b26ff7b5ac6f4706c851cc51bf457b243789b51530b46",
+      "variant": "original"
+    },
+    {
+      "bytes": 183437109,
+      "case_id": "mesh-relation-16-6aba0424be5feaadeb3220b1",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-6aba0424be5feaadeb3220b1/counterfactual.pt",
+      "sha256": "d87fc39b7ab4a89c88961fd7a2154b2c1924dbf5408124f4860e34633368e1b8",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 180782731,
+      "case_id": "mesh-relation-16-78b16ecd91a4ef93b61a9a71",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-78b16ecd91a4ef93b61a9a71/original.pt",
+      "sha256": "cb292222575e01594f97d1be08a84bf69b6bcb7df5fd3c8500a79c6c9c754dc9",
+      "variant": "original"
+    },
+    {
+      "bytes": 180782901,
+      "case_id": "mesh-relation-16-78b16ecd91a4ef93b61a9a71",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-78b16ecd91a4ef93b61a9a71/counterfactual.pt",
+      "sha256": "1841c52453daf66ccac8370de787c1b3dc037f7458a07f93abe1be6e195eaac4",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 189630091,
+      "case_id": "mesh-relation-16-9cff6f3fbd68ffc8f544ba93",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-9cff6f3fbd68ffc8f544ba93/original.pt",
+      "sha256": "2a98461a0e9dc5670168b3d82ac40125617622ff20c60a4c00a9c66433da17f1",
+      "variant": "original"
+    },
+    {
+      "bytes": 189630261,
+      "case_id": "mesh-relation-16-9cff6f3fbd68ffc8f544ba93",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-9cff6f3fbd68ffc8f544ba93/counterfactual.pt",
+      "sha256": "d0b43a61af3ed5674d6e83994552da7c8739c9358effd1951b20a2f99f174474",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 182552203,
+      "case_id": "mesh-relation-16-9e61fb4abed75000a6b33c6f",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-9e61fb4abed75000a6b33c6f/original.pt",
+      "sha256": "e92997b459ca10cfb9e7c9b6265827a502d87ba3c8a4be4a794313954f5bca0c",
+      "variant": "original"
+    },
+    {
+      "bytes": 182552373,
+      "case_id": "mesh-relation-16-9e61fb4abed75000a6b33c6f",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-9e61fb4abed75000a6b33c6f/counterfactual.pt",
+      "sha256": "10997bbac2912e7dd324e89be52baec7513f91414ca04c991950aa27a12a2aeb",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 181962379,
+      "case_id": "mesh-relation-16-9fb159305bcbb4556ffc541f",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-9fb159305bcbb4556ffc541f/original.pt",
+      "sha256": "264d5139dd037b47f1dd1517c50f67c0b5c6bdee563b3c9ad2b22c3b7639070b",
+      "variant": "original"
+    },
+    {
+      "bytes": 181962549,
+      "case_id": "mesh-relation-16-9fb159305bcbb4556ffc541f",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-9fb159305bcbb4556ffc541f/counterfactual.pt",
+      "sha256": "15c51c46bff52181281b8aa86cae94ca9dba4990ddc25ff8002a7134b9b74f9c",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 185206411,
+      "case_id": "mesh-relation-16-bcf757f76d69199c768032b8",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-bcf757f76d69199c768032b8/original.pt",
+      "sha256": "59ceda6ebc98b880dbae4628d553a5e1d210ef08e8f9ff56cab31a3b9bc55394",
+      "variant": "original"
+    },
+    {
+      "bytes": 185206581,
+      "case_id": "mesh-relation-16-bcf757f76d69199c768032b8",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-16-bcf757f76d69199c768032b8/counterfactual.pt",
+      "sha256": "27b30a3106dcd956d92e8d5b6dffc1d7e1b40246a002d3d82c7e9c176e806f18",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 357435019,
+      "case_id": "mesh-relation-32-0304321988eb938581e379ae",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-32-0304321988eb938581e379ae/original.pt",
+      "sha256": "2108bf894c9e55b714064697a35fcbc27572e4b4fb52f48dd0a69543ad252e5a",
+      "variant": "original"
+    },
+    {
+      "bytes": 357435189,
+      "case_id": "mesh-relation-32-0304321988eb938581e379ae",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-32-0304321988eb938581e379ae/counterfactual.pt",
+      "sha256": "ea72bbea674f1729a0a1bc69c686e9de2b4b1ab9de6500343b1082cad51cc8a0",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 363923083,
+      "case_id": "mesh-relation-32-08de8f83199053148df30a49",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-32-08de8f83199053148df30a49/original.pt",
+      "sha256": "5eda14991d00d7bccbb60846bb4dcdbe58aa2559b04d8669f719858a98bcb91e",
+      "variant": "original"
+    },
+    {
+      "bytes": 363923253,
+      "case_id": "mesh-relation-32-08de8f83199053148df30a49",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-32-08de8f83199053148df30a49/counterfactual.pt",
+      "sha256": "b9087c4172024ff19fc589b64dfa4b94aedb06b2b6871f79d23e2bc1ed5aac7c",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 94668427,
+      "case_id": "mesh-relation-8-08714e5d018331b830828539",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-8-08714e5d018331b830828539/original.pt",
+      "sha256": "61254c46bd58c1b577f91789f0a274d5cf70ec6cc842c803038a1461b8cb9696",
+      "variant": "original"
+    },
+    {
+      "bytes": 94668597,
+      "case_id": "mesh-relation-8-08714e5d018331b830828539",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-8-08714e5d018331b830828539/counterfactual.pt",
+      "sha256": "48e6f399a1551bdef0455af8bdf2baec7d01080e4dc6f184b909175ead93326b",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 94668427,
+      "case_id": "mesh-relation-8-6303fc2538db3ed588d97310",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-8-6303fc2538db3ed588d97310/original.pt",
+      "sha256": "1ba47e5e0fd0aa7453a05194562be3c12363c311d73133a2a599e9cdbc386abe",
+      "variant": "original"
+    },
+    {
+      "bytes": 94668597,
+      "case_id": "mesh-relation-8-6303fc2538db3ed588d97310",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-8-6303fc2538db3ed588d97310/counterfactual.pt",
+      "sha256": "6bc08b089b1ef2e13729da9b6736d1b9f8b4850270260f89208ae70369b84724",
+      "variant": "counterfactual"
+    },
+    {
+      "bytes": 90244747,
+      "case_id": "mesh-relation-8-6db008923ca6661afa39f4ca",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-8-6db008923ca6661afa39f4ca/original.pt",
+      "sha256": "95bff6d937f814fbb54fae409aaf173f91c27ce3342f18da7d2a71b712a2d585",
+      "variant": "original"
+    },
+    {
+      "bytes": 90244917,
+      "case_id": "mesh-relation-8-6db008923ca6661afa39f4ca",
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/captures/mesh-relation-8-6db008923ca6661afa39f4ca/counterfactual.pt",
+      "sha256": "d6c2e9ccf597458604e350167cf14c9a0388e651e5f08dd1485c8da78399a5ec",
+      "variant": "counterfactual"
+    }
+  ],
+  "manifest_sha256": "57d5a1f4540b979e9f71546049b4874ba7962b36ff1e2257ea4114241be25e04",
+  "quality_certified": false,
+  "unix": 1790741785.15463
+}

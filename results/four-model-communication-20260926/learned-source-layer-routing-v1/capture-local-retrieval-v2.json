@@ -1,0 +1,9 @@
+{
+  "schema": "routing-capture-local-retrieval/v2",
+  "files_verified": 146,
+  "file_bytes_verified": 26214883,
+  "archive_sha256": "07916554b50ad5b91c5f21879672f3189149ea4a3470e5fdba1391257eb7d17b",
+  "manifest_sha256": "2537c2577c9331e1f9d7522024ca72f68d9b5b0b97ac84479952cd41fab9349c",
+  "tensor_files": 0,
+  "quality_certified": false
+}

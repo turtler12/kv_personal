@@ -1,0 +1,6 @@
+{
+  "step": 8,
+  "accuracy": 0.4375,
+  "mean_gold_first_token_nll": 4.3043166605508745,
+  "rule": "development exact+EOS, lower first-token NLL, earliest tie"
+}

@@ -1,0 +1,20 @@
+{
+  "admission_passed": true,
+  "calculated_required_bytes": 798837145600,
+  "checkpoint_output_allowance_bytes": 4294967296,
+  "disk_reserve_bytes": 32212254720,
+  "fixed_metadata_allowance_bytes": 67108864,
+  "maximum_single_capture_spool_bytes": 199065600,
+  "minimum_free_bytes": 1099511627776,
+  "new_capture_cases": 6208,
+  "observed_free_bytes": 3556689526784,
+  "projected_source_capture_bytes": 749044629504,
+  "publication_overhead_bytes": 13019119616,
+  "required_free_bytes": 1099511627776,
+  "timing_basis": {
+    "descriptive_only": true,
+    "estimated_seconds": 1465.0,
+    "observed_cases": 6208,
+    "source_stage_timeout_seconds": 4500
+  }
+}

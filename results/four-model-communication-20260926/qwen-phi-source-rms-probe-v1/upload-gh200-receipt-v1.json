@@ -1,0 +1,9 @@
+{
+  "worker": "gh200",
+  "files": 22,
+  "installed_and_hash_verified": true,
+  "archive_sha256": "9d9541518279f2e8770006540d7df6941a9cdfa1684ce8472c745da66adc2262",
+  "manifest_sha256": "ad41df0897f7252399efa50d3421fc092db0328763a9513b12fa4096cc9e903f",
+  "protocol_sha256": "8730882f5a7de096f7652603c12d51c3557c88b4e48fd53485725fe6665285ea",
+  "contains_tensors": false
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "redundant-transport-archive-reclamation/v1",
+  "started_at": "2026-09-29T23:39:29.081568+00:00",
+  "local_archive": "results/four-model-communication-20260926/cuda-training-pilot-v1/inputs-v1.tar",
+  "archive_sha256": "f9e71e350723ce1bc7b6bdc3cbe90798d46fe4687410540fb7d593c354244406",
+  "archive_bytes": 3987968000,
+  "inode": 179079514,
+  "all_99_original_local_payload_files_preserved": true,
+  "exact_remote_archive": {
+    "observed_at": "2026-09-29T23:38:29.745005+00:00",
+    "host": "ubuntu@192.222.58.253",
+    "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/inputs-v1.tar",
+    "bytes": 3987968000,
+    "sha256": "f9e71e350723ce1bc7b6bdc3cbe90798d46fe4687410540fb7d593c354244406",
+    "exact_archive_preserved": true
+  },
+  "readiness_sha256": "0832b9b980eff5bd0440ba6d4476a9327e75c394a2d02afa84475f4360c54d5d",
+  "open_handles": false,
+  "free_before_bytes": 38029729792,
+  "unique_scientific_content_bytes_removed": 0,
+  "scope": "Only local generated transport tar; original captures/checkpoints/manifests and remote exact archive/extracted files remain.",
+  "finished_at": "2026-09-29T23:39:29.651457+00:00",
+  "local_archive_removed": true,
+  "free_after_bytes": 42017923072,
+  "observed_free_increase_bytes": 3988193280,
+  "local_gpu_launch_floor_bytes": 39617495045,
+  "local_gpu_disk_admitted": true,
+  "restore": "Copy the exact remote archive from its recorded host/path, then verify the recorded SHA-256."
+}

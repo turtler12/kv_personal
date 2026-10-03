@@ -1,0 +1,97 @@
+{
+  "base": {
+    "driver": {
+      "bytes": 19183,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v4/cuda_driver.py",
+      "sha256": "5f5ce8e3dcf3a86b4d8e2918a4ef64014866fb10248b95b73589c0a15f13c8e7"
+    },
+    "plan": {
+      "bytes": 47562,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/plan.json",
+      "sha256": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda"
+    },
+    "review": {
+      "bytes": 4907,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/launch-review.json",
+      "sha256": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d"
+    }
+  },
+  "capture_count": 128,
+  "case_count": 64,
+  "code": {
+    "base_capture_driver": {
+      "bytes": 11393,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/capture_driver.py",
+      "sha256": "ae7aab5a6a193a14417634159189cf7fa05181f6bf155431cc849b760b32e024"
+    },
+    "capture_driver": {
+      "bytes": 12113,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v2/capture_driver_v2.py",
+      "sha256": "f6f9623950f75eb1b7315bd28892f0eb620727e104e9a082473e48c8cd9ebec9"
+    },
+    "coverage_capture": {
+      "bytes": 14490,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/pair_capture.py",
+      "sha256": "45ee1e24d56f7b91250d33f5bb4382dcbfcb939fabe2041918d6f1b7723d3238"
+    },
+    "launch": {
+      "bytes": 3971,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/launch.py",
+      "sha256": "8ec130d4ddbb6910afe058f68705bbd04f6b542f975da33ccec3802e1d69ebff"
+    },
+    "routing_capture": {
+      "bytes": 11120,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v1/routing_capture.py",
+      "sha256": "785979c00e301ec8cfc56fe9754a40843b1823aaad69c4631b3ffaaca9d8292a"
+    },
+    "runtime_stages": {
+      "bytes": 27776,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/inputs/counterfactual-logit-diagnostic/runtime_stages.py",
+      "sha256": "c41e8c77697f8d3ce11832097bcd7a58d5fd257e1f84cd09bba5f623359d62fe"
+    }
+  },
+  "inputs": {
+    "audit": {
+      "bytes": 12912,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-inputs-v1/corpus-audit-v4.json",
+      "sha256": "71eba6ced6077d8cd2fd45d646c99a6b275cbf67e88a46a4ceabbea799587e3f"
+    },
+    "capture_plan": {
+      "bytes": 3482,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-inputs-v1/CAPTURE-PLAN.md",
+      "sha256": "06b14afe9521883d4037e7b7c15258d1e44b296fa3e030ebae56f750149335b7"
+    },
+    "corpus": {
+      "bytes": 726116,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-inputs-v1/corpus-v4.json",
+      "sha256": "549174ecaf9f5aaf88595a87b962d5725162d0793efd7bc1a0c4b27f71b097a1"
+    },
+    "corpus_review": {
+      "bytes": 3844,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-inputs-v1/data-capture-independent-review-v1.json",
+      "sha256": "a747e23e90828fbdd405fae46d66a4206ea628e1e0ee41831e08097b03cba053"
+    },
+    "prepared": {
+      "bytes": 969727,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-inputs-v1/prepared-v4.json",
+      "sha256": "2e10d346de1c2278625548dc0b03b18853ed94b07643bb06abc0568ef3c098b6"
+    }
+  },
+  "output": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-v2",
+  "quality_certified": false,
+  "raw_source_bytes": 17570267136,
+  "recipient_model_allowed": false,
+  "schema": "learned-source-layer-routing-capture-protocol/v1",
+  "seed": 2026093001,
+  "storage": {
+    "atomic_checkpoint_allowance_bytes": 411041792,
+    "endpoint_allowance_bytes_each": 411041792,
+    "endpoint_count": 2,
+    "free_disk_reserve_bytes": 32212254720,
+    "metadata_serialization_journal_allowance_bytes": 536870912,
+    "per_case_spool_allowance_bytes": 4294967296,
+    "raw_capture_bytes": 17570267136
+  },
+  "timeout_seconds": 1800,
+  "training_allowed": false
+}

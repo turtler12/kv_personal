@@ -1,0 +1,206 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 5791760,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/code-config-data-v1.tar.gz",
+      "sha256": "0b65e4644537c255c1eddb6461863579e4896d5aa70857d6f6f7a757977b7add"
+    },
+    "cases": {
+      "bytes": 19187443,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/cases-v1.json",
+      "sha256": "225adbd609db7f26a84e768c011f536c72bbf7f91ef3898c09308acdbf097b21"
+    },
+    "comparator": {
+      "bytes": 44201,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/compare_generalization.py",
+      "sha256": "bc8470bc77d712fc70ec6549935eeb6f99045071bf0afea4bf23b2b03d803a85"
+    },
+    "comparator_tests": {
+      "bytes": 15287,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/test_compare_generalization.py",
+      "sha256": "ad1d93fcd957041b9de832335518faa2b1ab8372a6128ed4c51b742c705d528d"
+    },
+    "completion_verifier": {
+      "bytes": 16752,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/verify_remote_completion.py",
+      "sha256": "e0689a638af4fdeefca6ac657bdf11280f41b25ecadc6998f6a608a387f81558"
+    },
+    "completion_verifier_tests": {
+      "bytes": 4573,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/test_verify_remote_completion.py",
+      "sha256": "faf4c30a15fd062e2cc8ee0243ab120bdcded20777e0ac9def4b84224ee65311"
+    },
+    "dispatcher": {
+      "bytes": 8300,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/dispatch_fit.py",
+      "sha256": "4e71e0ef2b91957cac2b327e0c2a0e11e892b1b47af3eadd3dae13fdc02837bd"
+    },
+    "dispatcher_tests": {
+      "bytes": 1316,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/test_dispatch_fit.py",
+      "sha256": "46889c47627c144ba1f9466b67224530e77c8038457b3beb12ba5e0a76fed604"
+    },
+    "driver": {
+      "bytes": 60766,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/pilot_driver.py",
+      "sha256": "d36184f03f9e9d54226e8f2edd4b9cf987a64eb916d210247c7a6890075270f2"
+    },
+    "driver_tests": {
+      "bytes": 12340,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/test_pilot_driver.py",
+      "sha256": "49c0a43be6c5b3e8c59e5eb0f005285b6e1e4cb48f52b2a7d1f2ce8a061b312e"
+    },
+    "observed_cpu_preflight": {
+      "bytes": 1897,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/observed-cpu-preflight-v1.json",
+      "sha256": "a3c62b616d09436e17b54534cf498c95e9b9f90906cabea5b3ce0ba9d8060faf"
+    },
+    "plan": {
+      "bytes": 7454,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/PLAN.md",
+      "sha256": "ad3c5da663c210daa6dc8c291c07eeb8b12ee3c57fd527c2da3beda87bede37c"
+    },
+    "plan_data_readiness": {
+      "bytes": 6838,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/plan-data-readiness-v1.json",
+      "sha256": "980861bff14cc76be85544f3d574fea4e268a7f07012216c66d8b77269001d7f"
+    },
+    "prepare": {
+      "bytes": 18993,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/prepare_data.py",
+      "sha256": "dc75205258feade1dbaa38da88d297ab616c83a7f06cd65d89ac2feae4dc3a8e"
+    },
+    "prepare_tests": {
+      "bytes": 5722,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/test_prepare_data.py",
+      "sha256": "0394d0db6fe6aa89f6664ff5fe67c157b3865d03499af7a611fac8f6d8088b53"
+    },
+    "protocol": {
+      "bytes": 11189,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/protocol-h100-v1.json",
+      "sha256": "8ca4715897d4c876ff36a9c5b58e9b9746324f1d2bfa843b6b80da2cbd42ef2c"
+    },
+    "protocol_builder": {
+      "bytes": 10197,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/build_protocol.py",
+      "sha256": "51e06beae33f12c844730a59683a97c3cdb377de74e6c416e4ca80e210da3577"
+    },
+    "remote_preflight": {
+      "bytes": 3020,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/preflight_remote.py",
+      "sha256": "1a1005000e930e715b1bc4ef5cc08bc6eb0003f6ad05d98c4ab94b0bd5340b53"
+    },
+    "reuse_inventory": {
+      "bytes": 78987,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/reuse-inventory-v1.json",
+      "sha256": "217f1fa055b70df4381d1a84fb33aea23806fa0e981ba53baddff9d892d85249"
+    },
+    "training_core": {
+      "bytes": 19044,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/train_core.py",
+      "sha256": "84a5b573d453cb88536b986673d179832fb0e88d72f466879f86469cb0a15707"
+    },
+    "training_tests": {
+      "bytes": 2323,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/test_train_core.py",
+      "sha256": "bd9fc890fa8046362658a5afc8978b55e2d022bb871beae40e4e260fcd471cc0"
+    },
+    "upload_manifest": {
+      "bytes": 6730,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/upload-manifest-v1.json",
+      "sha256": "10f95e9c3c7987077ffedd4a6bde641bf347b751912117aa199033e5e973efee"
+    },
+    "upload_receipt": {
+      "bytes": 527,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/upload-receipt-v1.json",
+      "sha256": "23fff3dbf746287c3d0f9e43077618015f7022d16df76a78cb7691cc6e231c39"
+    },
+    "verifier_repair_tests": {
+      "bytes": 3419,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/test_verifier_repair_v2.py",
+      "sha256": "81ebfee6594dd428c0a960a734a31e4638eee0b75c1d067a8ea92a3b5a655f98"
+    },
+    "withdrawn_preflight_failure_launch_review": {
+      "bytes": 8780,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-coverage-v1/uploaded-preflight-failure-v1/launch-readiness-v1.json",
+      "sha256": "76a8fffccf1e32d1d4011fd7cc4539388e32076d572e8f1b6255f023a21be1c8"
+    }
+  },
+  "checks": {
+    "actual_remote_validate_only_passed": true,
+    "all_13_non_driver_runtime_modules_imported_from_bound_paths": true,
+    "all_26_remote_payload_hashes_verified_before_import": true,
+    "all_four_failure_markers_rejected": true,
+    "approved_plan_data_receipt_bound": true,
+    "archive_member_hashes_and_bytes_match_manifest": true,
+    "archive_members_exact": 26,
+    "capture_reuse_128_and_new_1984_partition_bound": true,
+    "completion_physical_rehash_timeout_seconds": 7200,
+    "cuda_uninitialized_during_preflight": true,
+    "detached_dispatch_does_not_infer_experiment_completion": true,
+    "detached_duplicate_dispatch_rejected_exclusively": true,
+    "detached_monitor_uses_exact_bounded_12060_second_supervisor": true,
+    "endpoint_freeze_before_dev_evaluation_required": true,
+    "external_replay_reference_reorder_rejected": true,
+    "first_128_original_order_replay_bound": true,
+    "fresh_dev_64_and_three_candidate_192_row_evaluation_bound": true,
+    "fresh_gpu_uuid_and_capacity_admission_passed": true,
+    "fresh_optimizer_and_pure_kl_objective_bound": true,
+    "native_full_cached_parity_required": true,
+    "one_pass_2048_unique_train_schedule_bound": true,
+    "original_lock_identity_free": true,
+    "output_absent": true,
+    "persistent_lock_identity_and_release_required": true,
+    "physical_pre_adapter_zero_shuffle_and_untrained_controls_required": true,
+    "post_update_and_post_case_memory_barriers_required": true,
+    "prior_failed_candidate_preserved_and_isolated": true,
+    "producer_validation_uses_sha_bound_external_narrow_prefix_order": true,
+    "protected_gpu_process_exact_set_required_at_completion": true,
+    "protected_process_is_only_gpu_process": true,
+    "protocol_code_and_evidence_bindings_match_manifest": true,
+    "publication_flags_forced_false": true,
+    "source_capture_storage_projection_and_one_tib_floor_passed": true,
+    "source_storage_fp32_budget_and_one_tib_floor_bound": true,
+    "standalone_payload_validation_uses_declared_exact_reuse_permutation": true,
+    "starting_and_narrow_checkpoint_lineage_bound": true,
+    "strict_zero_cleanup_and_frozen_model_manifests_required": true
+  },
+  "findings": [],
+  "launch_approved": true,
+  "launch_conditions": [
+    "Execution must use protocol SHA-256 8ca4715897d4c876ff36a9c5b58e9b9746324f1d2bfa843b6b80da2cbd42ef2c and archive SHA-256 0b65e4644537c255c1eddb6461863579e4896d5aa70857d6f6f7a757977b7add.",
+    "Immediately before dispatch, the original persistent lock, protected-process-only GPU set, output absence, and resource admission must remain true.",
+    "Execution must use the reviewed hash-bound detached monitor and exact bounded 12,060-second supervisor."
+  ],
+  "limitations": [
+    "This receipt authorizes only the frozen prospective execution. It does not certify an outcome, route, checkpoint, quality level, or deployment.",
+    "The contrast jointly changes article diversity and exposure frequency, so the result cannot isolate diversity alone.",
+    "Remote checkpoint tensor bytes were not read by this reviewer; their path, size, and SHA-256 lineage remain bound by the protocol and accepted evidence."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "8ca4715897d4c876ff36a9c5b58e9b9746324f1d2bfa843b6b80da2cbd42ef2c",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "phi-granite-pure-kl-coverage-launch-readiness/v2",
+  "scope": {
+    "exact_protocol_and_payload_only": true,
+    "quality_or_deployment_certification": false,
+    "remote_action_performed_by_reviewer": false,
+    "scientific_outcome_prejudged": false,
+    "training_and_fixed_evaluation_approved": true
+  },
+  "validation": {
+    "archive_replay": "26 exact regular flat members passed",
+    "observed_remote_preflight": "passed with CUDA uninitialized",
+    "protocol_binding_replay": "passed",
+    "py_compile": "passed",
+    "pyright": "0 errors on the reviewed test surface",
+    "pytest": "61 passed",
+    "remote_validate_only": "passed with gpu_started false",
+    "ruff": "clean"
+  },
+  "verdict": "APPROVE_TRAINING_EXECUTION",
+  "winner_selected": false
+}

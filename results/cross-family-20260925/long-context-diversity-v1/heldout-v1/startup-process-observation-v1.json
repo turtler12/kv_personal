@@ -1,0 +1,27 @@
+{
+  "schema": "cross-family-diversity-heldout-startup-process-observation/v1",
+  "process_query": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "f41886",
+      "wall_time_seconds": 0.000012208,
+      "exit_code": 0,
+      "original_token_count": 371,
+      "output": "  PID  PPID  PGID ELAPSED  %CPU    RSS ARGS\n45497 50224 45497   00:52   0.0   9360 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -u results/cross-family-20260925/long-context-diversity-v1/heldout-v1/launch.py --protocol results/cross-family-20260925/long-context-diversity-v1/heldout-v1/protocol-v2.json --review results/cross-family-20260925/long-context-diversity-v1/heldout-v1/independent-cpu-review-v2.json\n45501 45497 45501   00:52   0.0  43584 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -u /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/run.py --run --protocol /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/protocol-v2.json --output /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1 --lock-fd 3\n45530 45501 45501   00:43  16.6 489920 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -u /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/run.py --child --protocol /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/protocol-v2.json --output /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation --lock-fd 3\n"
+    }
+  },
+  "artifact_query": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "aca382",
+      "wall_time_seconds": 0.000013333,
+      "exit_code": 0,
+      "original_token_count": 517,
+      "output": "runtime.json True\n{\n  \"alignment\": \"overlap\",\n  \"mapper\": {\n    \"device\": \"mps:0\",\n    \"dtype\": \"torch.float32\",\n    \"normalization\": false,\n    \"rank\": 64,\n    \"requires_grad\": false,\n    \"training\": false\n  },\n  \"models\": {\n    \"source\": {\n      \"inventory_sha256\": \"2e87cf1a816edf8d31e2607c77fb0e16374198da91be7d206e57612392a35765\",\n      \"path\": \"/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6\"\n    },\n    \"target\": {\n      \"inventory_sha256\": \"57d8e4e8d6caee51f9ab87625e024bb73201efe0238c770ce7991cb22cacc9ef\",\n      \"path\": \"/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554\"\n    }\n  },\n  \"protocol_canonical_object_sha256\": \"d7c743f7a786d56d70f9f64a6431a2f67b97a18bc140381e04a366fe9b4ca1f6\",\n  \"protocol_file_sha256\": \"caae13fc130bd4eec2a98625e88d360f9d7ab8c2ee90e81e6500bcfc0061c97d\",\n  \"runtime\": {\n    \"python\": \"3.11.4 (v3.11.4:d2340ef257, Jun  6 2023, 19:15:51) [Clang 13.0.0 (clang-1300.0.29.30)]\",\n    \"torch\": \"2.9.1\",\n    \"transformers\": \"4.57.3\"\n  },\n  \"seed\": 20261007,\n  \"selected_checkpoint\": {\n    \"bytes\": 331969187,\n    \"path\": \"results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00256.pt\",\n    \"sha256\": \"fe6b451e518895ca1470c9011b9b14dce70e95c26f78f00ddec089471f1bbaae\"\n  },\n  \"source\": {\n    \"attention\": \"sdpa\",\n    \"device\": \"mps:0\",\n    \"dtype\": \"torch.bfloat16\",\n    \"model_type\": \"llama\",\n    \"requires_grad\": false,\n    \"training\": false\n  },\n  \"target\": {\n    \"attention\": \"eager\",\n    \"device\": \"mps:0\",\n    \"dtype\": \"torch.float16\",\n    \"model_type\": \"qwen3\",\n    \"requires_grad\": false,\n    \"training\": false\n  }\n}\n\nresource-admissions.jsonl True\n{\"committed_journal_bytes\": 1856, \"free_bytes\": 34715238400, \"required_phase_peak_bytes\": 33554432000, \"stage\": \"after-model-load\"}\n{\"committed_journal_bytes\": 1988, \"free_bytes\": 34715234304, \"required_phase_peak_bytes\": 33554432000, \"stage\": \"before-native\"}\n\nnative complete rows 22\n"
+    }
+  },
+  "notes": [
+    "Exactly one local owned heldout process group.",
+    "No remote experiment launched; protected services unchanged in this heartbeat's earlier capacity receipt."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "independent-readiness-review/v1",
+  "reviewer": "local_probe_review",
+  "scope": "read-only original failed run physical closure",
+  "verdict": "APPROVE_READ_ONLY_PHYSICAL_VERIFICATION",
+  "verifier_sha256": "9e6249b1550485545ce883565d50d0bbfa4d00b110f6531421c8abc7f9191bce",
+  "host": "ubuntu@192.222.58.253",
+  "checks": [
+    "exact installed code and original metadata hashes",
+    "64newDEV and2endpoint content hashes",
+    "2048reusedTRAIN stat and original capture binding",
+    "originalexit1/noDEV/noWORK/PIDsabsent/freeoriginallock/protectedservice",
+    "strictzero source/recipient/bothtrainingarms"
+  ],
+  "tests_passed": 3,
+  "ruff_passed": true,
+  "pyright_errors": 0,
+  "recovery_launch_approved": false,
+  "quality_certified": false,
+  "unix": 1790914389.67067
+}

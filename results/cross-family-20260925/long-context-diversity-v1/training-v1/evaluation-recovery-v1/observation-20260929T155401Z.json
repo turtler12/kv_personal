@@ -1,0 +1,113 @@
+{
+  "active_pids": [
+    4826,
+    4829,
+    4867
+  ],
+  "all_recorded_resource_admissions_pass": true,
+  "binding_size_limit_bytes": 67108864,
+  "complete_recovery_scored_measurements": [
+    "measurement-baseline-wrong_source.json",
+    "measurement-reference-no_context.json"
+  ],
+  "complete_unique_scored_rows": 11264,
+  "evidence": {
+    "capacity": {
+      "bytes": 3473,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/capacity-20260929T155401Z.json",
+      "sha256": "0375e1fc57c351eae2fb08a7ec1091f9be55d5bdd6dec6eb55fcbd1490fbc068"
+    },
+    "completed_controls_review": {
+      "bytes": 7420,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/independent-first-two-controls-review-v1.json",
+      "sha256": "feeb4b76c3edeb37fe676c2672ba22dcb76673c7e844abfc71c0154fcf9335ca"
+    },
+    "previous_observation": {
+      "bytes": 4341,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/observation-20260929T153031Z.json",
+      "sha256": "f4bd3c81c918d47194a8d599215e1a27162b929d34675b13db97610106a7b5dc"
+    }
+  },
+  "files": {
+    "baseline-sourcezero-rows.jsonl": {
+      "complete_rows": 970,
+      "prefix_bytes": 611337,
+      "prefix_sha256": "c581c9920b36d04763c5f8193d53fbaebb86dbadfd0de19b1448a2caa20b1ef9",
+      "trailing_partial_bytes": 0
+    },
+    "baseline-wrong_source-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 574510,
+      "prefix_sha256": "8af8d4defb6ad033157a8e1c4059806af6ef56e2c8071e82fda18f0d167d2d93",
+      "trailing_partial_bytes": 0
+    },
+    "memory-events.jsonl": {
+      "complete_rows": 6,
+      "prefix_bytes": 1806,
+      "prefix_sha256": "d956037acc4fb925567884d62ee2cd4e604beed64b6a19a092456d6b21fe1827",
+      "trailing_partial_bytes": 0
+    },
+    "reference-no_context-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 571432,
+      "prefix_sha256": "5b08798b43f659fc8b2d3cfa582a400b108d830425629fb07091b78049725d8b",
+      "trailing_partial_bytes": 0
+    },
+    "resource-admissions.jsonl": {
+      "complete_rows": 5,
+      "prefix_bytes": 700,
+      "prefix_sha256": "8145c165b5ee94ae9fa1dcd5135a49d04365da48ed2239d7060a646fbf778921",
+      "trailing_partial_bytes": 0
+    },
+    "runtime-parity-native-rows.jsonl": {
+      "complete_rows": 8,
+      "prefix_bytes": 4596,
+      "prefix_sha256": "302c7e01f9044f6b777fb7e73c0b84c35dcf67c2ce22bc0c9fa5400d53a3b615",
+      "trailing_partial_bytes": 0
+    },
+    "source-forwards.jsonl": {
+      "complete_rows": 1995,
+      "prefix_bytes": 539252,
+      "prefix_sha256": "eabd1da15048c8615e3deb418789117df87769f542f8768fde25898a88d329d3",
+      "trailing_partial_bytes": 0
+    },
+    "sourcezero-pre-mapper.jsonl": {
+      "complete_rows": 970,
+      "prefix_bytes": 126100,
+      "prefix_sha256": "08b8fb158da6370f1beec8e9fca5116f22b3c862f35f44f970e7d38a4fbf36ac",
+      "trailing_partial_bytes": 0
+    },
+    "target-forwards.jsonl": {
+      "complete_rows": 12027,
+      "prefix_bytes": 3191799,
+      "prefix_sha256": "bfdc444c40f1d9a674ab333980c1c4710d19d060db516438e2f99a57e4b3cf0d",
+      "trailing_partial_bytes": 0
+    }
+  },
+  "final_done": false,
+  "free_disk_bytes_at_observation": 34850750464,
+  "heartbeat": "2026-09-29T15:54:01.524Z",
+  "latest_admission": {
+    "committed_journal_bytes": 5874704,
+    "free_bytes": 36915154944,
+    "measurement": "baseline-sourcezero",
+    "required_phase_peak_bytes": 33554432000
+  },
+  "new_gpu_job_launched": false,
+  "no_failed": true,
+  "observed_unix": 1790697338.490303,
+  "original_nine_measurements_failure_evidence_training_journals_unchanged": true,
+  "parity_diagnostic_rows_excluded_from_scored_total": 8,
+  "partial_accuracy_scored": false,
+  "partial_baseline_sourcezero_rows": 970,
+  "partial_physical_sourcezero_all_zero_and_in_case_order": true,
+  "partial_physical_sourcezero_entries_checked": 970,
+  "phase": "baseline-sourcezero",
+  "planned_unique_scored_rows": 14336,
+  "previous_observation_journal_prefixes_unchanged": true,
+  "quality_certified": false,
+  "route_qualification": false,
+  "runtime_and_selection_unchanged": true,
+  "unique_bound_files_verified": 161,
+  "uploads_attempted": false
+}

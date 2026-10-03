@@ -1,0 +1,138 @@
+{
+  "schema": "independent-raw-numerical-replay/v1",
+  "inputs": {
+    "multisource_baseline": {
+      "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/candidate-v5/retrieved-v1/gh200/run-v1/recipient/evaluation/multisource_baseline/measurements.jsonl",
+      "sha256": "e0726fa00a31be9e306326efd9c1ef2937dba844b5f91d272ec93f21ad8fa703"
+    },
+    "supervised_reduced_rank": {
+      "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/candidate-v5/retrieved-v1/gh200/run-v1/recipient/evaluation/supervised_reduced_rank/measurements.jsonl",
+      "sha256": "1c3d8c76fc0df165086f7da5c1424763c85fb10b380079a7eec82391a65e1f2b"
+    }
+  },
+  "buckets": {
+    "approximately-256": {
+      "n": 32,
+      "baseline_mean_kl": 0.45315362280234694,
+      "treatment_mean_kl": 0.47395090758800507,
+      "mean_kl_gain": -0.02079728478565812,
+      "paired_kl_improvements": 17,
+      "mean_nll_degradation": 0.004150645807385445,
+      "large_nll_degradations": 7,
+      "multisource_baseline": {
+        "means": {
+          "mapped_correct_source": {
+            "kl_native_to_arm": 0.45315362280234694,
+            "nll_delta": 0.35865168273448944
+          },
+          "physical_source_zero": {
+            "kl_native_to_arm": 3.987496793270111,
+            "nll_delta": 3.926499143242836
+          },
+          "shuffled_source": {
+            "kl_native_to_arm": 1.2840266209095716,
+            "nll_delta": 1.1747012678533792
+          },
+          "frozen_untrained_mapper": {
+            "kl_native_to_arm": 2.748527782037854,
+            "nll_delta": 2.6981282010674477
+          }
+        },
+        "cases_beating_all_controls": 32,
+        "native_parity_passes": 32,
+        "controls_worse_in_mean": true,
+        "absolute_kl_le_002": false,
+        "absolute_nll_le_002": false
+      },
+      "supervised_reduced_rank": {
+        "means": {
+          "mapped_correct_source": {
+            "kl_native_to_arm": 0.47395090758800507,
+            "nll_delta": 0.3628023285418749
+          },
+          "physical_source_zero": {
+            "kl_native_to_arm": 1.8473443277180195,
+            "nll_delta": 1.8102228492498398
+          },
+          "shuffled_source": {
+            "kl_native_to_arm": 1.1896263547241688,
+            "nll_delta": 1.0951689537614584
+          },
+          "frozen_untrained_mapper": {
+            "kl_native_to_arm": 2.748527782037854,
+            "nll_delta": 2.6981282010674477
+          }
+        },
+        "cases_beating_all_controls": 31,
+        "native_parity_passes": 32,
+        "controls_worse_in_mean": true,
+        "absolute_kl_le_002": false,
+        "absolute_nll_le_002": false
+      },
+      "relative_gates_passed": false
+    },
+    "approximately-512": {
+      "n": 32,
+      "baseline_mean_kl": 0.5642362274229527,
+      "treatment_mean_kl": 0.5500681130215526,
+      "mean_kl_gain": 0.01416811440140009,
+      "paired_kl_improvements": 19,
+      "mean_nll_degradation": -0.02006472274661064,
+      "large_nll_degradations": 5,
+      "multisource_baseline": {
+        "means": {
+          "mapped_correct_source": {
+            "kl_native_to_arm": 0.5642362274229527,
+            "nll_delta": 0.4849594309926033
+          },
+          "physical_source_zero": {
+            "kl_native_to_arm": 4.177191227674484,
+            "nll_delta": 4.114236809313297
+          },
+          "shuffled_source": {
+            "kl_native_to_arm": 1.4603828117251396,
+            "nll_delta": 1.3918412104249
+          },
+          "frozen_untrained_mapper": {
+            "kl_native_to_arm": 2.790769759565592,
+            "nll_delta": 2.704938519746065
+          }
+        },
+        "cases_beating_all_controls": 32,
+        "native_parity_passes": 32,
+        "controls_worse_in_mean": true,
+        "absolute_kl_le_002": false,
+        "absolute_nll_le_002": false
+      },
+      "supervised_reduced_rank": {
+        "means": {
+          "mapped_correct_source": {
+            "kl_native_to_arm": 0.5500681130215526,
+            "nll_delta": 0.46489470824599266
+          },
+          "physical_source_zero": {
+            "kl_native_to_arm": 2.219056185334921,
+            "nll_delta": 2.19189141318202
+          },
+          "shuffled_source": {
+            "kl_native_to_arm": 1.4579692147672176,
+            "nll_delta": 1.39759923517704
+          },
+          "frozen_untrained_mapper": {
+            "kl_native_to_arm": 2.790769759565592,
+            "nll_delta": 2.704938519746065
+          }
+        },
+        "cases_beating_all_controls": 32,
+        "native_parity_passes": 32,
+        "controls_worse_in_mean": true,
+        "absolute_kl_le_002": false,
+        "absolute_nll_le_002": false
+      },
+      "relative_gates_passed": false
+    }
+  },
+  "scope": "Independent arithmetic only; final acceptance additionally requires frozen/additive comparator and physical closure.",
+  "quality_certified": false,
+  "route_qualified": false
+}

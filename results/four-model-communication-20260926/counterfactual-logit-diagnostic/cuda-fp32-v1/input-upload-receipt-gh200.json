@@ -1,0 +1,11 @@
+{
+  "schema": "counterfactual-cuda-input-upload-receipt/v1",
+  "time": 1790639011.5179374,
+  "archive_sha256": "39e1925638e90526056e441e58925d706f6169e8484802534412416290b28449",
+  "portable_files_verified": 52,
+  "portable_bytes": 408162575,
+  "native_release_sha256": "7117431212511871ca7e73911639527ced2b021e6c3a04ff5f0649fc9cb59ea3",
+  "destination": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1",
+  "quality_certified": false,
+  "gpu_launched": false
+}

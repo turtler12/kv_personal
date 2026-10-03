@@ -1,0 +1,154 @@
+{
+  "bindings": {
+    "data_scorer_review": {
+      "bytes": 25533,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/independent-data-scorer-review-v1.json",
+      "sha256": "f92d2438f5553fa201673d1fba13e89df76f0aadbfe4bbeff7b26e8d799f0fd9"
+    },
+    "failed_attempt_process_release": {
+      "bytes": 964,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/process-release-failed-mps-v1.json",
+      "sha256": "8d8c97b7c7151f63ed310b0f98f126d79183048f4d3c10a6d7b22a67fdcf207f"
+    },
+    "failed_startup_review": {
+      "bytes": 9288,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/failed-startup-review-v1.json",
+      "sha256": "e57d3d7108cb7b87dbad9f2c4fdc76d6e278e3d43b82299cd9427d681d558092"
+    },
+    "predecessor_protocol_v2": {
+      "bytes": 18540,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v2.json",
+      "sha256": "bcf98f8623ad9bea1a0799a159ba39d53b66c3876be5e28077cbad6827330c64"
+    },
+    "prior_cpu_review_v2": {
+      "bytes": 6003,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/independent-cpu-review-v2.json",
+      "sha256": "3cc3bb5d85bb05bfb5f6de392dc8d160f9520e3f6a70f4542c83fef4484b3fd3"
+    },
+    "protocol_v3": {
+      "bytes": 19087,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v3.json",
+      "sha256": "05151c6fa1a750b1ae4d464645109f638346eb4e85b5621f20b5be7151982ce4"
+    },
+    "runner": {
+      "bytes": 32651,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/run.py",
+      "sha256": "c55f74f510b768a4e471d08802f10731931fc21be5f40b9db189888187827234"
+    },
+    "runner_tests": {
+      "bytes": 22668,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/test_run.py",
+      "sha256": "301457b84f3f2189775e491187a58926f24af69df614718e10d4501f0ceb7758"
+    },
+    "supervisor": {
+      "bytes": 6143,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/launch.py",
+      "sha256": "f945fee60a36380be50b069ac6928bb967659c826b31b4350806a937ab126c28"
+    }
+  },
+  "exact_protocol_closure": {
+    "all_owned_failed_attempt_processes_absent": true,
+    "canonical_lock_binding_unchanged": true,
+    "canonical_lock_reacquired_nonblocking_then_closed_after_failed_attempt": true,
+    "change_is_startup_repair_and_fresh_exclusive_output_only": true,
+    "complete_protocol_file_and_model_inventories_verified_by_exact_cli": true,
+    "data_scorer_review_preserved_and_bound": true,
+    "failed_attempt_had_zero_model_outputs": true,
+    "failed_attempt_process_release_preserved_and_bound": true,
+    "failed_protocol_v2_attempt_preserved_and_bound": true,
+    "models_checkpoint_cases_science_gates_arms_and_runtime_settings_unchanged": true,
+    "new_output_absent_and_exclusive_at_review": true,
+    "v2_to_v3_changed_fields": [
+      "output_root",
+      "predecessor_protocol",
+      "preparation_files",
+      "revision_reason",
+      "runner"
+    ]
+  },
+  "execution_checks": {
+    "decode_token_and_cache_growth_required": true,
+    "eight_arms_768_cases_6144_rows_required": true,
+    "frozen_model_versions_checkpoint_before_after_required": true,
+    "no_automatic_retry": true,
+    "owned_child_reaping_and_failure_preservation_required": true,
+    "source_and_target_token_identity_runtime_hooks_required": true,
+    "source_backed_arms_suffix_only_and_exact_source_coverage_required": true,
+    "sourcezero_pre_mapper_and_targetzero_pre_cache_zero_evidence_required": true
+  },
+  "findings": [],
+  "protocol_sha256": "05151c6fa1a750b1ae4d464645109f638346eb4e85b5621f20b5be7151982ce4",
+  "quality_certified": false,
+  "reviewed_at_utc": "2026-09-29T07:31:52.285695+00:00",
+  "reviewed_unix": 1790667112.285695,
+  "reviewer": "independent local_probe_review agent",
+  "route_qualification": false,
+  "schema": "cross-family-heldout-independent-cpu-review/v3",
+  "scope": {
+    "excluded": [
+      "GPU execution",
+      "held-out empirical outcomes",
+      "quality",
+      "latency or speed",
+      "mesh or route qualification"
+    ],
+    "gpu_executed": false,
+    "included": "CPU readiness of exact protocol-v3, startup import root-cause repair, dependency closure, preserved failed attempt and lifecycle",
+    "network_used": false
+  },
+  "serialized_by": "independent local_probe_review agent",
+  "startup_repair": {
+    "fallback_or_bypass_added": false,
+    "new_module_registration_removed_after_failed_execution": true,
+    "preexisting_module_registration_restored_after_failed_execution": true,
+    "real_bound_startup_dependencies_imported_in_cpu_test": true,
+    "root_cause_repaired": "module is registered in sys.modules before exec_module so dataclass class-module lookup resolves",
+    "scientific_execution_path_unchanged_after_successful_import": true
+  },
+  "verdict": "APPROVE_CPU_READINESS",
+  "verification": {
+    "exact_cli_validate_only": {
+      "arms": [
+        "native",
+        "split_native",
+        "mapped",
+        "wrong_source",
+        "wrong_native",
+        "targetzero",
+        "no_context",
+        "sourcezero"
+      ],
+      "cases": 768,
+      "exit_code": 0,
+      "gpu_used": false,
+      "status": "valid"
+    },
+    "pyright": {
+      "errors": 0,
+      "files": 7,
+      "information": 0,
+      "pythonpath": "research/kv-transfer/.venv/bin/python",
+      "warnings": 0
+    },
+    "real_startup_dependency_import_test": {
+      "archived_implementation": true,
+      "curriculum_data": true,
+      "frozen_helper": true,
+      "model_construction": false,
+      "scorer": true
+    },
+    "ruff": {
+      "files": 7,
+      "result": "passed"
+    },
+    "targeted_cpu_tests": {
+      "files": [
+        "test_score_heldout.py",
+        "test_prepare_heldout.py",
+        "test_run.py"
+      ],
+      "passed": 49,
+      "result": "passed"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "verdict": "PASS_FIRST256_TRAINING_EXECUTION",
+  "observed_unix": 1790684383.030903,
+  "protocol": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/protocol-v1.json",
+    "bytes": 40409,
+    "sha256": "7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba"
+  },
+  "checkpoint": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00256.pt",
+    "bytes": 331969187,
+    "sha256": "fe6b451e518895ca1470c9011b9b14dce70e95c26f78f00ddec089471f1bbaae"
+  },
+  "training_order": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/training-order.json",
+    "bytes": 22928,
+    "sha256": "e85aab7d78e319620b19f4ee811f0e228ebf710e120e6e81aa0c1500a9da889b"
+  },
+  "prior_first128_audit": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/root-first128-training-audit-v1.json",
+    "bytes": 3832,
+    "sha256": "4d10844f1258bb9ca223047d4ca97718ef21a4270213338ec332d1fe5586de8c"
+  },
+  "prior_journal_prefixes_unchanged": true,
+  "gradient_journal_prefix": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/gradient-records.jsonl",
+    "rows": 256,
+    "prefix_bytes": 259390,
+    "prefix_sha256": "d3db460dc139c7982465e6a83e28808ca9e99c07c3213d763b077b533eb205f5"
+  },
+  "actual_target_hook_prefix": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/training-target-forwards.jsonl",
+    "rows": 2048,
+    "prefix_bytes": 482464,
+    "prefix_sha256": "a617394876e7087a3738895636a4beb59feeed619e1da3c0f3f866314bab711b"
+  },
+  "updates_audited": 256,
+  "questions_audited": 2048,
+  "actual_target_forwards_audited": 2048,
+  "complete_first_epoch_all256_prefixes_once": true,
+  "training_source_forwards_observed": 0,
+  "independent_tokenizer_replay": true,
+  "expected_teacher_forcing_input": "suffix tokens + gold answer tokens; EOS is the final predicted label",
+  "all_gradients_losses_finite": true,
+  "checkpoint_all_tensors_finite": true,
+  "checkpoint_state_geometry_dtypes_match_v8": true,
+  "checkpoint_seen_cases": 3852,
+  "checkpoint_seen_prefixes": 2688,
+  "checkpoint_provenance_exact_v8_plus_all_train_dev_original_and_wrong_cases": true,
+  "original_v8_hash_unchanged": true,
+  "small_bound_files_rehashed": 134,
+  "small_bound_inventory_sha256": "4013eb3f5994ec34298932ac0dffb072666310a58b802eca6c6b5f394ec19eef",
+  "quality_certified": false,
+  "route_qualification": false,
+  "limitations": [
+    "Completed first256 updates only; later gradients are outside this fixed prefix.",
+    "CPU only; no GPU execution, model instantiation or capture loading.",
+    "Development controls, final selection and fresh heldout remain incomplete."
+  ]
+}

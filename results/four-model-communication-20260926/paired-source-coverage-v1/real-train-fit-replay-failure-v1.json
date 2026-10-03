@@ -1,0 +1,49 @@
+{
+  "helper_sha256": "88495bb41cf5d950624802c80b7c6dd86fe2b8072e420ad0a1fd9889c71ce4a8",
+  "arm": "broad",
+  "error": "ComparisonError",
+  "message": "broad TRAIN lifecycle or cleanup changed",
+  "inputs": {
+    "stage_result": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/train-broad-v1/result.json",
+      "bytes": 58954,
+      "sha256": "41c4af65c9ffc05d255578a5ff0436d9f3509cd783bf8b954b9979c736f4cc04"
+    },
+    "stage_done": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/train-broad-v1/DONE.json",
+      "bytes": 285,
+      "sha256": "e61f50a2accf4f8cc4005781ca0c4dc1689fb460eca6dc4178e58b38d07265ff"
+    },
+    "stage_exit": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/train-broad-v1.exit.json",
+      "bytes": 304,
+      "sha256": "b75dd82a03552042481d8586f74d65fc165b2b4c046f65206f1d7ac145cb929e"
+    },
+    "stage_release": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/train-broad-v1-release.json",
+      "bytes": 630,
+      "sha256": "9c5f98b25fa5a3f43f8ccd8c15bb146b701170197818efae926a0df3f8675d2e"
+    },
+    "training_protocol": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/training-protocol-broad-v1.json",
+      "bytes": 5798,
+      "sha256": "146c9c4c28e04282065d9e12614d3e3d0b389150c01596c9cf4909d7e6102143"
+    },
+    "training_rows": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/train-broad-v1/training.jsonl",
+      "bytes": 91272,
+      "sha256": "2cbb82501c23cadfd16c649552d0ab71fa203411b7e4659dd68b37b84e78fbcf"
+    },
+    "margin_rows": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/retrieved-study-v1/train-broad-v1/train-margins.jsonl",
+      "bytes": 19163,
+      "sha256": "b62a8959739a3eab421e6868ecb4bfce7134fe0d1e96eb831dcfa856145c94ce"
+    },
+    "prepared": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/paired-source-coverage-v1/prepared-pairs-v1.json",
+      "bytes": 342366,
+      "sha256": "8c42f5f0d63a2138519d19f3c7ff6150dddb26b7594a41e844f8cc296e863239"
+    }
+  },
+  "quality_certified": false
+}

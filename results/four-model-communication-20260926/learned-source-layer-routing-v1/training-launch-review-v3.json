@@ -1,0 +1,79 @@
+{
+  "bindings": {
+    "capture_acceptance": {
+      "bytes": 6871,
+      "path": "capture-completion-independent-acceptance-v2.json",
+      "sha256": "b3dff4f22bfe55b1fda8ac8168f920718482159c08466e7ac731564f0ce0e1c5"
+    },
+    "driver": {
+      "bytes": 21213,
+      "path": "routing_driver.py",
+      "sha256": "9225ebd1bf7e8a146ec797f78315d0befaa50f699299a682eb0a947f88659382"
+    },
+    "execution": {
+      "bytes": 28692,
+      "path": "routing_execution.py",
+      "sha256": "2b44f10b42cadd5c6066a3a0e81d3a640a0655f690530f2ebccb81728f3aa115"
+    },
+    "protocol": {
+      "bytes": 8011,
+      "path": "training-protocol-v2.json",
+      "sha256": "e03da982d97f4c39b9dd92814971fe68474b8bfe1729c1304f790d022c6d50f3"
+    },
+    "recipient": {
+      "bytes": 14169,
+      "path": "routing_recipient.py",
+      "sha256": "0f08e873d05b448a53fcf2a369f3804d31b65c7f39cc637026c34f34f123a863"
+    },
+    "runtime_contract_probe": {
+      "bytes": 2987,
+      "path": "runtime_contract_probe.py",
+      "sha256": "f5e56f0e58f352b760599b3fa4b0a4179aa7367088dd57f47f70ac4de8813d8b"
+    }
+  },
+  "checks": {
+    "actual_parameter_inventory_crosschecked": true,
+    "actual_parameter_manifest_schema_validated": true,
+    "bound_code_records_match_local_bytes_and_hashes": true,
+    "cleanup_failure_preserved_separately": true,
+    "input_bindings_unchanged": true,
+    "invented_manifest_field_removed": true,
+    "primary_failure_type_and_trace_preserved": true,
+    "primary_trace_formatted_before_frame_clear": true,
+    "pyright_errors": 0,
+    "python_3_10_add_note_removed": true,
+    "python_3_10_syntax_parse_passed": true,
+    "quality_and_promotion_flags_false": true,
+    "resource_limits_unchanged": true,
+    "root_cause_repaired": true,
+    "ruff_clean": true,
+    "scientific_parameters_unchanged": true,
+    "seed_timeout_and_forward_inventory_unchanged": true,
+    "targeted_tests_passed": 41,
+    "traceback_frames_cleared_before_cuda_cleanup": true,
+    "v1_failure_and_sources_preserved": true
+  },
+  "launch_conditions": [
+    "The exact runtime_contract_probe.py must pass on the target CPython 3.10 environment with CUDA remaining uninitialized.",
+    "The exact protocol-v2 remote validate-only must pass against staged absolute bindings before GPU execution.",
+    "Fresh remote process, lock, GPU-memory, host-memory, and disk admission must pass without weakening the frozen limits.",
+    "The launched protocol and review bytes must match the bindings in this receipt."
+  ],
+  "limitations": [
+    "Local validate-only cannot resolve the intentional remote absolute bindings; target-host probe and validate-only are mandatory launch conditions.",
+    "This review establishes implementation and protocol readiness, not successful GPU completion or scientific benefit."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "e03da982d97f4c39b9dd92814971fe68474b8bfe1729c1304f790d022c6d50f3",
+  "quality_certified": false,
+  "schema": "learned-source-layer-routing-training-launch-review/v2",
+  "scope": {
+    "cpu_runtime_readiness": true,
+    "gpu_execution_observed": false,
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "scientific_outcome_claimed": false,
+    "training_execution_authorized_after_conditions": true
+  },
+  "verdict": "APPROVE_TRAINING_EXECUTION"
+}

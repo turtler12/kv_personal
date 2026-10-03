@@ -1,0 +1,92 @@
+{
+  "fit_diagnostic_only": true,
+  "models_frozen": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "results": {
+    "ce_kl_cache": {
+      "candidate_manifest_sha256": "6075b3a2f31f5beca4955c349649075df5f4851e81c7b6be2065baec93b40528",
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/training/ce_kl_cache/step-00512.pt",
+        "sha256": "25485ad9515700155464839811f25a718a60f547a762756b6396ab2d6a0d115e"
+      },
+      "measurements": {
+        "bytes": 270433,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/evaluation/ce_kl_cache/measurements.jsonl",
+        "sha256": "4e3145eea687fb96b74bd34cfa4606906ed1f3773406537281173b8dedcd3a29"
+      },
+      "rows": 16
+    },
+    "kl_cache": {
+      "candidate_manifest_sha256": "81942afe06b1280283550e976b5c4d9631f1f1554868e3f2a0f3d3702299c03f",
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/training/kl_cache/step-00512.pt",
+        "sha256": "79580765d7e5ac6f91ac0e61ae4faa583bd1701d808398b945ca55835d1c93e8"
+      },
+      "measurements": {
+        "bytes": 270411,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/evaluation/kl_cache/measurements.jsonl",
+        "sha256": "8131609a3a8d19dc0081db54cbdf29c3ec0dbc4abbae0589e2520a01071b31cd"
+      },
+      "rows": 16
+    },
+    "pure_kl": {
+      "candidate_manifest_sha256": "87797bb8d742111c4bac3915d26ae7c7fbddda7b76b5a98c53ba387b421a4f6c",
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/step-00512.pt",
+        "sha256": "8ba4677b8af3c0a65e908819b42093e775ffa713d87996f4742e9c57b9746c90"
+      },
+      "measurements": {
+        "bytes": 270389,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/evaluation/pure_kl/measurements.jsonl",
+        "sha256": "b696d2e77d0325bb91a583dc9dc1db907a0849d86d3e6e00b86a464a51470d10"
+      },
+      "rows": 16
+    },
+    "starting_checkpoint": {
+      "candidate_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+        "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+      },
+      "measurements": {
+        "bytes": 270542,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "eb1a116bdafbe035b5df19c03d442d4692be1cc5880ba84f20fa3b995a50a09e"
+      },
+      "rows": 16
+    }
+  },
+  "route_qualified": false,
+  "source_files_after": {
+    "bytes": 5410,
+    "rows": 16,
+    "sha256": "1dacdf561b6891b54efd91f29378184b724cb2edbf4b2dcbb592c17d6a0b17b7"
+  },
+  "source_files_unchanged": true,
+  "training_endpoints": {
+    "ce_kl_cache": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/training/ce_kl_cache/step-00512.pt",
+      "sha256": "25485ad9515700155464839811f25a718a60f547a762756b6396ab2d6a0d115e"
+    },
+    "kl_cache": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/training/kl_cache/step-00512.pt",
+      "sha256": "79580765d7e5ac6f91ac0e61ae4faa583bd1701d808398b945ca55835d1c93e8"
+    },
+    "pure_kl": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-training-fit-diagnostic-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/step-00512.pt",
+      "sha256": "8ba4677b8af3c0a65e908819b42093e775ffa713d87996f4742e9c57b9746c90"
+    }
+  },
+  "training_only": true,
+  "updates_per_arm": 512,
+  "winner_selected": false
+}

@@ -1,0 +1,141 @@
+{
+  "adapter_used": false,
+  "behavior_counts": {
+    "greedy_disagreement_cases": 0,
+    "nll_delta_within_1e-4_cases": 32,
+    "teacher_argmax_disagreement_cases": 0,
+    "teacher_target_matches": {
+      "bf16_load_fp32_execution": 1266,
+      "historical_fp16_load_fp32_execution": 1266
+    }
+  },
+  "cases": 32,
+  "checkpoint_written": false,
+  "domains": [
+    "historical_fp16_load_fp32_execution",
+    "bf16_load_fp32_execution"
+  ],
+  "execution_domains_separate": true,
+  "nll_classification": "PAIRED_NLL_SHIFT_NOT_RESOLVED_ON_FROZEN_TRAIN_DIAGNOSTIC",
+  "paired_nll": {
+    "by_prefix_bucket": {
+      "approximately-256": {
+        "case_values": [
+          1.5497207641601562e-06,
+          -1.1920928955078125e-07,
+          -4.76837158203125e-07,
+          8.344650268554688e-07,
+          -7.152557373046875e-07,
+          -9.5367431640625e-07,
+          -1.1920928955078125e-07,
+          1.9073486328125e-06,
+          -2.384185791015625e-07,
+          -1.1920928955078125e-07,
+          -1.7881393432617188e-07,
+          0.0,
+          -7.152557373046875e-07,
+          1.1920928955078125e-07,
+          -1.430511474609375e-06,
+          -2.384185791015625e-07
+        ],
+        "cases": 16,
+        "excludes_zero": false,
+        "lower": -4.3958425521850586e-07,
+        "mean": -5.587935447692871e-08,
+        "median": -1.4901161193847656e-07,
+        "samples": 10000,
+        "seed": 2026100119,
+        "upper": 3.6517158150672777e-07
+      },
+      "approximately-512": {
+        "case_values": [
+          0.0,
+          9.5367431640625e-07,
+          3.5762786865234375e-07,
+          0.0,
+          5.960464477539062e-07,
+          3.5762786865234375e-07,
+          -1.0728836059570312e-06,
+          7.152557373046875e-07,
+          -1.1920928955078125e-07,
+          4.76837158203125e-07,
+          -9.5367431640625e-07,
+          -1.430511474609375e-06,
+          -1.430511474609375e-06,
+          -9.5367431640625e-07,
+          -2.384185791015625e-06,
+          -2.384185791015625e-07
+        ],
+        "cases": 16,
+        "excludes_zero": false,
+        "lower": -7.82310962677002e-07,
+        "mean": -3.203749656677246e-07,
+        "median": -5.960464477539063e-08,
+        "samples": 10000,
+        "seed": 2026100120,
+        "upper": 1.1920928955078125e-07
+      }
+    },
+    "case_values": [
+      1.5497207641601562e-06,
+      -1.1920928955078125e-07,
+      -4.76837158203125e-07,
+      8.344650268554688e-07,
+      -7.152557373046875e-07,
+      -9.5367431640625e-07,
+      -1.1920928955078125e-07,
+      1.9073486328125e-06,
+      -2.384185791015625e-07,
+      -1.1920928955078125e-07,
+      -1.7881393432617188e-07,
+      0.0,
+      -7.152557373046875e-07,
+      1.1920928955078125e-07,
+      -1.430511474609375e-06,
+      -2.384185791015625e-07,
+      0.0,
+      9.5367431640625e-07,
+      3.5762786865234375e-07,
+      0.0,
+      5.960464477539062e-07,
+      3.5762786865234375e-07,
+      -1.0728836059570312e-06,
+      7.152557373046875e-07,
+      -1.1920928955078125e-07,
+      4.76837158203125e-07,
+      -9.5367431640625e-07,
+      -1.430511474609375e-06,
+      -1.430511474609375e-06,
+      -9.5367431640625e-07,
+      -2.384185791015625e-06,
+      -2.384185791015625e-07
+    ],
+    "cases": 32,
+    "excludes_zero": false,
+    "lower": -4.973262548446655e-07,
+    "mean": -1.8812716007232666e-07,
+    "median": -1.1920928955078125e-07,
+    "samples": 10000,
+    "seed": 2026100118,
+    "upper": 1.210719347000122e-07
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "f1e075a2484c12eb1dedefd43fcfba8b7ef49d418a4ff3cbaf8d49625b263ddf",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repeats": [
+    {
+      "comparison_sha256": "a8bec158722c5918826150c162f2bc6498df2893563073ab1484377203dda28a",
+      "repeat": 1
+    },
+    {
+      "comparison_sha256": "d854f1b3a92fd12a9dd1400dad6938fcf15211afec4ac154aaa8b717039f150c",
+      "repeat": 2
+    }
+  ],
+  "route_qualified": false,
+  "schema": "granite-native-precision-diagnostic-result/v1",
+  "token_behavior_classification": "NO_NATIVE_TOKEN_BEHAVIOR_CHANGE_OBSERVED_ON_FROZEN_TRAIN_DIAGNOSTIC",
+  "training_performed": false,
+  "winner_selected": false
+}

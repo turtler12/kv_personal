@@ -1,0 +1,54 @@
+{
+  "alignment": "overlap",
+  "mapper": {
+    "device": "mps:0",
+    "dtype": "torch.float32",
+    "normalization": false,
+    "rank": 64,
+    "requires_grad": false,
+    "training": false
+  },
+  "models": {
+    "source": {
+      "inventory_sha256": "2e87cf1a816edf8d31e2607c77fb0e16374198da91be7d206e57612392a35765",
+      "path": "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/snapshots/fe8a4ea1ffedaf415f4da2f062534de366a451e6"
+    },
+    "target": {
+      "inventory_sha256": "57d8e4e8d6caee51f9ab87625e024bb73201efe0238c770ce7991cb22cacc9ef",
+      "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554"
+    }
+  },
+  "protocol_canonical_object_sha256": "d7c743f7a786d56d70f9f64a6431a2f67b97a18bc140381e04a366fe9b4ca1f6",
+  "protocol_file_sha256": "caae13fc130bd4eec2a98625e88d360f9d7ab8c2ee90e81e6500bcfc0061c97d",
+  "recovery_protocol_canonical_object_sha256": "82954d908cbffba3e7e9d8ca369bff56daad7fa152ffe996fcc93a834d0ef860",
+  "recovery_protocol_file_sha256": "4875f9b88e1283ad5a8740d62fc09422e8a208a35adeb161a307d109e306d420",
+  "reselection_performed": false,
+  "runtime": {
+    "python": "3.11.4 (v3.11.4:d2340ef257, Jun  6 2023, 19:15:51) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "torch": "2.9.1",
+    "transformers": "4.57.3"
+  },
+  "seed": 20261007,
+  "selected_checkpoint": {
+    "bytes": 331969187,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00256.pt",
+    "sha256": "fe6b451e518895ca1470c9011b9b14dce70e95c26f78f00ddec089471f1bbaae"
+  },
+  "source": {
+    "attention": "sdpa",
+    "device": "mps:0",
+    "dtype": "torch.bfloat16",
+    "model_type": "llama",
+    "requires_grad": false,
+    "training": false
+  },
+  "target": {
+    "attention": "eager",
+    "device": "mps:0",
+    "dtype": "torch.float16",
+    "model_type": "qwen3",
+    "requires_grad": false,
+    "training": false
+  },
+  "training_performed": false
+}

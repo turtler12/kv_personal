@@ -1,0 +1,172 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "FROZEN-MAPPINGS.json": {
+      "bytes": 2540936,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/FROZEN-MAPPINGS.json",
+      "sha256": "fec2e19722e6b55f08ea1bb46075793204747311d05596df8abe0014cd5a6877"
+    },
+    "PLAN.md": {
+      "bytes": 5292,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/PLAN.md",
+      "sha256": "075f4fb878ffa819541b160358a537dc4e3a6ac00e19257d75d5b4215d017887"
+    },
+    "base_driver.py": {
+      "bytes": 23407,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/base_driver.py",
+      "sha256": "42ff599c79c7681f2809564a922362c32f9e5e96600aa7f7bff42dd0fe641140"
+    },
+    "cases-v1.json": {
+      "bytes": 19387162,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/cases-v1.json",
+      "sha256": "539b24791ec9ebe407a688b18f7726cc543375cdd4ee8ffd60355585f0f8e00b"
+    },
+    "compare_results.py": {
+      "bytes": 61854,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/compare_results.py",
+      "sha256": "21e25427ee129ebece0dbe3e47925fe3b1235d4aadf7dbb29c74b02202bc2960"
+    },
+    "continuation_scoring.py": {
+      "bytes": 10666,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    "cpu_preflight.py": {
+      "bytes": 3798,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/cpu_preflight.py",
+      "sha256": "4b1768511d16f0ed86b93ea1f52f13a5ee813c35761caef70166019067289ac7"
+    },
+    "data-independent-readiness-v1.json": {
+      "bytes": 3831,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/data-independent-readiness-v1.json",
+      "sha256": "e71b5b0e6560f2daa9ccf80e1012190f7be67992285a30b9d7610cc562bc0fe2"
+    },
+    "data-readiness-v1.json": {
+      "bytes": 3162,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/data-readiness-v1.json",
+      "sha256": "c29a92818cb97dcbc91ec22b7860f1642d9b690a514b36b83dbfe1d65c5299f7"
+    },
+    "exclusions-v1.json": {
+      "bytes": 1129610,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/exclusions-v1.json",
+      "sha256": "a579ab2434394472b719b7ec4a4e36d81caf2a2e0984430749645a1104504219"
+    },
+    "fresh_adapter_init.py": {
+      "bytes": 10570,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/fresh_adapter_init.py",
+      "sha256": "82525d1c51630f5b6ff95e676285fa918991559ed4532abc2c870aaff0a27534"
+    },
+    "frozen_measurement_validator.py": {
+      "bytes": 31935,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/frozen_measurement_validator.py",
+      "sha256": "bb550fab1897a202dea593e8a6179830c37aa1d01b4a872761626fb38c0c2a88"
+    },
+    "initializer-cohort-description-v1.json": {
+      "bytes": 1942,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/initializer-cohort-description-v1.json",
+      "sha256": "f96dd7ef2d8168cec6ccdf23bd922735c4aa2ebd9f00665aee935a2a63587869"
+    },
+    "layer-audit-acceptance.json": {
+      "bytes": 4676,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/layer-audit-acceptance.json",
+      "sha256": "73de6da638c1712d379b66441353dc440c512991ebb15a9affdbfb4894ebd15c"
+    },
+    "layer-audit-result.json": {
+      "bytes": 5379435,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/layer-audit-result.json",
+      "sha256": "cde5542838d1c0b7a0482fe459d2519f8830dfabfcc6f1fc4bb4f78ac945e82f"
+    },
+    "mesh_adapter.py": {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "mesh_architectures.py": {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_rendering.py": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "native-domain-reference-v1.json": {
+      "bytes": 66485,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/native-domain-reference-v1.json",
+      "sha256": "c4b6cdbf3f8d6c17ff5ec182afbdf3b67baf6d52d2478127977560befacc7971"
+    },
+    "objective_switch.py": {
+      "bytes": 674,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/objective_switch.py",
+      "sha256": "49f536697651785bd1eb0d2576c483acd7f3350ac0f240b344161e13ee2fb58c"
+    },
+    "pilot_driver.py": {
+      "bytes": 50432,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/pilot_driver.py",
+      "sha256": "507c98e71f29ee4bbd46432a96dc2cfd52140f9e51bb1d97b08c4c8c11dc04d6"
+    },
+    "prepare_data.py": {
+      "bytes": 13219,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/prepare_data.py",
+      "sha256": "f7c4f1834c48661b738a1dcbba265baf0f3ee2eebbe81cdaac301a53ba338dbb"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 10951,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/protocol-gh200-v1.json",
+      "sha256": "703f4a14e62a31b0e869287e8b904e07577230bf06ce1f36af11a356c2598262"
+    },
+    "queue_job.py": {
+      "bytes": 6759,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/queue_job.py",
+      "sha256": "4fa0abd39b172c476da10014e84b462b35192d8c381a355e06ea3fb5baa7bda2"
+    },
+    "resource_guard.py": {
+      "bytes": 17088,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/resource_guard.py",
+      "sha256": "bfc170c98ccaec99f4d82ea94c9a3a351e116af5eb7145ee4a68431665683337"
+    },
+    "roster-manifest-v1.json": {
+      "bytes": 11981,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/roster-manifest-v1.json",
+      "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+    },
+    "roster_runtime.py": {
+      "bytes": 30766,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "selected_layer_training.py": {
+      "bytes": 13261,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/selected_layer_training.py",
+      "sha256": "2360c035906459a8a4b136d449192314666d5a8f1e6f61261a9402ea67f641e8"
+    },
+    "train_core.py": {
+      "bytes": 19042,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/train_core.py",
+      "sha256": "5ada9e9ed4572b8655744e6e355ad74b2806ebc7129631ea638e4a9c6a264e3a"
+    },
+    "training-captures-v1.json": {
+      "bytes": 14040636,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/training-captures-v1.json",
+      "sha256": "69f511e12c7bb3f50fa3f867516bc07eba701873f9df0e598aa19bbcc73604ff"
+    },
+    "transfer_controls.py": {
+      "bytes": 10385,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/transfer_controls.py",
+      "sha256": "b7f2c03b2e81a8120f2b0f1173a34e0c7e579fae7e9b85c6e83732dcc2b421f8"
+    },
+    "transfer_runtime.py": {
+      "bytes": 10847,
+      "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    }
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1",
+  "route_qualified": false,
+  "schema": "selected-layer-upload/v1",
+  "winner_selected": false
+}

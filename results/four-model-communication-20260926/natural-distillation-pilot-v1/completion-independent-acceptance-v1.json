@@ -1,0 +1,188 @@
+{
+  "bindings": {
+    "cases": {
+      "bytes": 1526712,
+      "path": "cases-v1.json",
+      "sha256": "5e52e26f26b68112676fd335ea82e3aee2bff8fd830c972d099f0f8ba701b420"
+    },
+    "comparator": {
+      "bytes": 27217,
+      "path": "compare_pilot.py",
+      "sha256": "834523a944c1cb88cf764aa5631f0656b5aee2af81b52dc88626b8b9439ad373"
+    },
+    "comparison": {
+      "bytes": 9950,
+      "path": "comparison-v1.json",
+      "sha256": "35fcb2a7428cf1d6b2ea51473cf84ffe106e9d87659ef639b438054e4ecada41"
+    },
+    "completion_observations": {
+      "bytes": 1517,
+      "path": "completion-observations-v1.json",
+      "sha256": "895a301f86cd7eae4c7351e124f374100210696c4d3cdb95fe10ad70ec67ae25"
+    },
+    "endpoint_frozen": {
+      "bytes": 367,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/ENDPOINT-FROZEN.json",
+      "sha256": "55cf9c6010ecca9a5ee6c29863f8cb17fc104ed3f372695b4246d13084b04097"
+    },
+    "endpoint_measurements": {
+      "bytes": 536818,
+      "path": "retrieved-v1/gh200/run-v1/recipient/endpoint/measurements.jsonl",
+      "sha256": "4fd30a23a84baa0e93f1b7b642fe2a182ee18370e8ed7aec0c84b8ffef0e14a7"
+    },
+    "launch_review": {
+      "bytes": 6583,
+      "path": "launch-readiness-v1.json",
+      "sha256": "78e0ae15214b20a8ebf42e3ac7c707506ecace7efe17e8888ad21b2742c59bb3"
+    },
+    "parent_measurements": {
+      "bytes": 536772,
+      "path": "retrieved-v1/gh200/run-v1/recipient/parent/measurements.jsonl",
+      "sha256": "508e552782b6b170cb40874c26e932dcf572767ee46184a6f4c17c0716f962bc"
+    },
+    "plan": {
+      "bytes": 7695,
+      "path": "PLAN.md",
+      "sha256": "a6ab6ce580ef931d8480fa60b78689baab79f5c0f1eb62b03f244f4d02e89a5f"
+    },
+    "protocol": {
+      "bytes": 6061,
+      "path": "protocol-gh200-v1.json",
+      "sha256": "94a4776e58902477a9763b40f293762c3a54bf2847751969d88fd1fe8b48542d"
+    },
+    "retrieval_receipt": {
+      "bytes": 6465,
+      "path": "retrieval-gh200-v1.json",
+      "sha256": "3aaa811b8cedf7367d95d6a137b8700307d9544256ef976b02df402f79cb2920"
+    },
+    "source_captures": {
+      "bytes": 1101611,
+      "path": "retrieved-v1/gh200/run-v1/source/captures.json",
+      "sha256": "664017a6b0d2450917f4a4f54cb34bb8c9c36c62266e2b9fca3a6c34d33c693b"
+    },
+    "training_summary": {
+      "bytes": 1360,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/training-summary.json",
+      "sha256": "f7ea060cf6ffd40b453597e79e6dec56743ccbfdc2b77c854c449fd7ce5aaece"
+    },
+    "training_updates": {
+      "bytes": 3442885,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/updates.jsonl",
+      "sha256": "5fe2f4b13ec791e9befffe46fa2e35aa2485c94d2e8d44b0ed4e08f1a0ded83d"
+    }
+  },
+  "checkpoint_attestations": {
+    "0": {
+      "bytes": 392225017,
+      "sha256": "51c7f89810154b58628dd21253496d8d82467c9ab79cacae73abd1edba81dba7"
+    },
+    "256": {
+      "bytes": 392225017,
+      "sha256": "d6d84fea09f35e47ee0886c1f97f456c1c5fd685736550e3259049cffc101df9"
+    },
+    "512": {
+      "bytes": 392225017,
+      "sha256": "63b19995cc09555c3fa471c910f4c7bb7332c207f980974d95263e4d8c2b6046"
+    }
+  },
+  "checks": {
+    "comparison_replay_byte_identical": true,
+    "endpoint_adapter_changed": true,
+    "endpoint_frozen_before_validation": true,
+    "four_exact_epochs_of_128_training_cases": true,
+    "frozen_phi_recipient_unchanged": true,
+    "lifecycle_exit_zero_and_done": true,
+    "metadata_files_rehashed_against_retrieval_receipt": 37,
+    "owned_processes_absent": true,
+    "persistent_lock_free_same_inode": true,
+    "recipient_cleanup_allocated_and_reserved_zero": true,
+    "source_captures_complete": 160,
+    "source_model_unchanged": true,
+    "source_only_and_suffix_only_proofs_validated": true,
+    "training_gradient_tensors_per_update": 64,
+    "training_mapped_forwards": 512,
+    "training_optimizer_updates": 512,
+    "training_source_mappings": 512,
+    "training_teacher_forwards": 512,
+    "training_updates_finite_and_positive_gradient": 512,
+    "validation_cases_per_endpoint": 32,
+    "validation_physical_source_zero_before_adapter": 64
+  },
+  "decision": {
+    "approximately-256": {
+      "cases_beating_all_controls": 16,
+      "endpoint_mean_nll_gap": 0.4760046601295471,
+      "endpoint_mean_teacher_kl": 0.813136626034975,
+      "joint_improved_cases": 3,
+      "mean_nll_gap_improvement": -0.010196119546890259,
+      "mean_teacher_kl_improvement": -0.02862660028040409,
+      "old_absolute_nll_gate_passed": false,
+      "old_absolute_teacher_kl_gate_passed": false,
+      "relative_joint_case_gate_passed": false,
+      "relative_mean_nll_gate_passed": false,
+      "relative_mean_teacher_kl_gate_passed": false,
+      "source_control_gates_passed": true
+    },
+    "approximately-512": {
+      "cases_beating_all_controls": 16,
+      "endpoint_mean_nll_gap": 0.7215862423181534,
+      "endpoint_mean_teacher_kl": 0.8440198097378016,
+      "joint_improved_cases": 3,
+      "mean_nll_gap_improvement": -0.04725421965122223,
+      "mean_teacher_kl_improvement": -0.05693821609020233,
+      "old_absolute_nll_gate_passed": false,
+      "old_absolute_teacher_kl_gate_passed": false,
+      "relative_joint_case_gate_passed": false,
+      "relative_mean_nll_gate_passed": false,
+      "relative_mean_teacher_kl_gate_passed": false,
+      "source_control_gates_passed": true
+    },
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "relative_pilot_criteria_passed": false,
+    "route_qualified": false
+  },
+  "execution_validated": true,
+  "gradient_evidence": {
+    "maximum_pre_clip_grad_norm": 234.9443817138672,
+    "minimum_pre_clip_grad_norm": 3.0859553813934326,
+    "positive_cache_gradient_updates": 512,
+    "positive_pre_clip_gradient_updates": 512
+  },
+  "limitations": [
+    "This receipt validates execution and the saved metadata; it does not certify endpoint quality, promotion, or route qualification.",
+    "Raw validation logits were not retrieved, so NLL and KL were replayed from the bound measurement rows rather than recomputed from logits.",
+    "Checkpoint tensor files were not downloaded; their SHA-256 and byte sizes are remote completion attestations cross-linked by the training summary and completion observations."
+  ],
+  "measurements_validated": true,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "natural-distillation-pilot-completion-independent-acceptance/v1",
+  "validation": {
+    "comparator_cli_replay": "byte-identical",
+    "pyright": {
+      "command_scope": [
+        "compare_pilot.py",
+        "pilot_driver.py",
+        "train_core.py"
+      ],
+      "errors": 0,
+      "python": "research/kv-transfer/.venv/bin/python",
+      "warnings": 0
+    },
+    "ruff": {
+      "files": 3,
+      "passed": true
+    },
+    "targeted_pytest": {
+      "files": [
+        "test_compare_pilot.py",
+        "test_pilot_driver.py",
+        "test_train_core.py"
+      ],
+      "passed": 37
+    }
+  },
+  "verdict": "PASS_EXECUTION_WITH_PREDECLARED_RELATIVE_AND_ABSOLUTE_GATES_FAILED"
+}

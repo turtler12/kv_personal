@@ -1,0 +1,47 @@
+{
+  "schema": "four-model-heartbeat-observation/v1",
+  "heartbeat": "2026-09-29T00:47:27.219Z",
+  "gh200": {
+    "schema": "counterfactual-cuda-operational-observation/v1",
+    "observed_unix": 1790642903.6614792,
+    "host": "192.222.58.253",
+    "records": {},
+    "processes": {
+      "25085": "25085   24954 2744387 Ssl  /home/ubuntu/inference/venv-lingbot/bin/python -u wan_va/wan_va_server.py --config-name libero --port 29056 --save_root /home/ubuntu/inference/outputs/lingbot",
+      "243817": "243817       1    2114 Ss   /home/ubuntu/model-mesh-20260926/runtime/bin/python -u /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/launch_remote_v4.py --monitor --review-sha256 9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d",
+      "243818": "243818  243817    2114 S    /home/ubuntu/model-mesh-20260926/runtime/bin/python -u /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v4/cuda_driver.py --run --plan /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/plan.json --review /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/launch-review.json --output /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4",
+      "243831": null,
+      "244200": "244200  243818    2002 Rl   /home/ubuntu/model-mesh-20260926/runtime/bin/python /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v4/cuda_driver.py --stage recipient --plan /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/plan.json --review /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/launch-review.json --output /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/recipient --lock-fd 3"
+    },
+    "quality_scored": false,
+    "quality_certified": false,
+    "complete_rows": 221,
+    "raw_prefix_bytes": 6966715,
+    "raw_prefix_sha256": "4df33def7751f6d07806bb6f9b8bfb6ce338628b93a0f2dc7625772102d00ed3",
+    "trailing_partial_bytes": 0,
+    "last_modified_unix": 1790642901.2299705,
+    "completed_case_evidence": 18,
+    "gpu": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 55213 MiB, 0 %",
+    "gpu_processes": "25085, 25260 MiB\n244200, 16276 MiB",
+    "hashes": {
+      "plan-v4/plan.json": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda",
+      "plan-v4/launch-review.json": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d",
+      "launch_remote_v4.py": "ee359f730558b647217aa555b58d31121bffe5827cf13d049a61b4924c072ed3"
+    },
+    "additive_bindings_unchanged": true,
+    "recipient_log_tail": "\nLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\nLoading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.44s/it]\nLoading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.05s/it]\nLoading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.11s/it]\n"
+  },
+  "h100": {
+    "observed_unix": 1790642891.82324,
+    "host": "192.222.52.111",
+    "gpu": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %\n",
+    "gpu_processes": "68068, 40636 MiB\n68068, 18472 MiB\n",
+    "protected_service": "68068       1 1751033 Ssl  /home/ubuntu/ultravox-live-venv/bin/python /home/ubuntu/ultravox_campaign/serve_live_comparison.py --port 8000 --local-files-only"
+  },
+  "local": {
+    "observed_unix": 1790642918.7062101,
+    "local_research_processes": []
+  },
+  "quality_scored": false,
+  "quality_certified": false
+}

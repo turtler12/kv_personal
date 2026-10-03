@@ -1,0 +1,26 @@
+{
+  "verdict": "APPROVE_ONE_BOUNDED_SYNTHETIC_SMOKE",
+  "reviewer": "local_probe_review",
+  "unix": 1790926025.5528152,
+  "protocol": {
+    "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/resource-smoke-v1/protocol-gh200-v1.json",
+    "bytes": 1835,
+    "sha256": "44c82f989fd2b5ba86bbc8926de5ec3b1ecfe9d9f2e11ea0420bbe1113a629ee"
+  },
+  "archive": {
+    "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/resource-smoke-v1/code-config-data-v1.tar.gz",
+    "bytes": 8368,
+    "sha256": "58b9453ddcd480d2f2cc90d1d37d9f77c0f1508c22eefb6abcf3a1e9b5cb16da"
+  },
+  "manifest": {
+    "path": "results/four-model-communication-20260926/qwen-phi-supervised-init-receiver-v1/resource-smoke-v1/upload-manifest-v1.json",
+    "bytes": 2258,
+    "sha256": "b39d2fdebe7529872f0c5b7d758bb47188b7d7d966d43a77ec6584c881c549d6"
+  },
+  "combined_tests": 11,
+  "ruff_passed": true,
+  "pyright_errors": 0,
+  "quality_certified": false,
+  "gpu_started": false,
+  "condition": "Fresh >=50GiB, onlyprotected25085, exactfreeEXlock, outputabsent."
+}

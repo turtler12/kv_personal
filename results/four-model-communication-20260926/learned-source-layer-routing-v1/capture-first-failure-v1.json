@@ -1,0 +1,72 @@
+{
+  "unix": 1790751814.9667983,
+  "files": {
+    "capture-remote-preflight-v1.json": {
+      "schema": "routing-capture-remote-preflight/v1",
+      "protocol_sha256": "d08f93c48ea93f36e33c0ddbe01b0167b00d4f368d364bf7b9e4b3a8f4eae3e2",
+      "review_sha256": "21bac19fb659abdc429afb1702e267fb080b13aa85ec062af4791f2454d8e87e",
+      "returncode": 0,
+      "stdout": "{\"protocol_sha256\": \"d08f93c48ea93f36e33c0ddbe01b0167b00d4f368d364bf7b9e4b3a8f4eae3e2\", \"base_validated\": true, \"torch_imported\": false, \"gpu_started\": false}\n",
+      "stderr": "",
+      "gpu_started": false
+    },
+    "capture-upload-receipt-v1.json": {
+      "schema": "routing-capture-upload-receipt/v1",
+      "archive_sha256": "fe49c1b786d554e25870a512671898474d7e8e34fafcdfbeea136bd17199914c",
+      "manifest_sha256": "525764072681fd81641ee5cddf7cd0bf94306da4fcd790078df5d8020ae9a862",
+      "files_verified": 8,
+      "file_bytes_verified": 1742852,
+      "tensor_files": 0,
+      "quality_certified": false
+    },
+    "capture-launch-resource-check-v1.json": {
+      "schema": "routing-capture-launch-resource-check/v1",
+      "unix": 1790751754.0473928,
+      "gpu": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 71495",
+      "compute_apps": "25085, 25260",
+      "task_processes": [],
+      "disk_free_bytes": 4020189646848,
+      "lock_device": 64769,
+      "lock_inode": 19190451,
+      "lock_free": true
+    },
+    "capture-v1.launch.json": {
+      "pid": 262638,
+      "monitor_pid": 262637,
+      "unix": 1790751754.0919733,
+      "command": [
+        "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v1/capture_driver.py",
+        "--protocol",
+        "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-plan-v1/protocol.json",
+        "--review",
+        "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-plan-v1/review.json"
+      ],
+      "protocol_sha256": "d08f93c48ea93f36e33c0ddbe01b0167b00d4f368d364bf7b9e4b3a8f4eae3e2"
+    },
+    "capture-v1.exit.json": {
+      "pid": 262638,
+      "monitor_pid": 262637,
+      "started_unix": 1790751754.0919733,
+      "finished_unix": 1790751766.823667,
+      "returncode": 1,
+      "error": {
+        "type": "CalledProcessError",
+        "message": "Command '['/home/ubuntu/model-mesh-20260926/runtime/bin/python', '-u', '/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v1/capture_driver.py', '--protocol', '/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-plan-v1/protocol.json', '--review', '/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-plan-v1/review.json']' returned non-zero exit status 1."
+      },
+      "driver_running": false,
+      "protocol_sha256": "d08f93c48ea93f36e33c0ddbe01b0167b00d4f368d364bf7b9e4b3a8f4eae3e2",
+      "quality_certified": false
+    },
+    "capture-v1/FAILED.json": {
+      "error": "bound record fields changed",
+      "pid": 262638,
+      "quality_certified": false,
+      "type": "ValueError",
+      "unix": 1790751766.3616304
+    }
+  },
+  "gpu": "25085, 25260\n",
+  "log_tail": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v1/capture_driver.py\", line 238, in <module>\n    main()\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v1/capture_driver.py\", line 223, in main\n    result = capture_run(p, plan, original, device, output)\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v1/capture_driver.py\", line 188, in capture_run\n    raise failure\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v1/capture_driver.py\", line 149, in capture_run\n    stages = load(\"runtime_stages\", check(plan[\"bindings\"][\"runtime_stages.py\"]))\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/capture-code-v1/capture_driver.py\", line 63, in check\n    raise ValueError(\"bound record fields changed\")\nValueError: bound record fields changed\n"
+}

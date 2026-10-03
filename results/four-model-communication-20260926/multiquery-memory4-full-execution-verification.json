@@ -1,0 +1,103 @@
+{
+  "schema": "mesh-multiquery-full-execution-verification/v1",
+  "observed_unix": 1790606281.870209,
+  "execution_passed": true,
+  "execution_complete": true,
+  "quality_certified": false,
+  "checkpoint_promotion_allowed": false,
+  "processes_verified_exited": [
+    24414,
+    24431,
+    24432,
+    24476
+  ],
+  "exit_code": 0,
+  "completed_steps": 6144,
+  "query_objectives_verified": 16896,
+  "phase_events_verified": 46080,
+  "source_only_traces_verified": 16896,
+  "mapped_prefix_tokens_forwarded": 0,
+  "finite_gradient_loss_and_schedule_checks_passed": true,
+  "case_count": 1536,
+  "visits_per_case": 4,
+  "coverage_journal_verified": true,
+  "cleanup_every_update_verified": true,
+  "launch_and_config_provenance_verified": true,
+  "execution_copies_verified": 13,
+  "prelaunch_files_verified": 148,
+  "alignment_gpu_benchmark_bindings_verified": 18,
+  "prior_snapshot_prefixes_unchanged": true,
+  "completed_evaluation_steps": [
+    0,
+    1536,
+    3072,
+    4608,
+    6144
+  ],
+  "selected_step": 4608,
+  "best_checkpoint_matches_selected_step": true,
+  "best_checkpoint_verification": {
+    "method": "SHA256 each zip member after removing filename-dependent archive root; includes metadata/pickle/tensor storage",
+    "member_count": 20,
+    "normalized_members_sha256": "015bba0708ed0f44dab1d08d0ca99c4578f5e36df51f349b2c5117f7c655dcce",
+    "raw_archives_byte_identical": false
+  },
+  "verification_attempt_correction": {
+    "initial_assertion": "Raw best.pt SHA256 equals raw step-04608.pt SHA256",
+    "initial_result": "assertion failed",
+    "cause": "torch.save includes output basename in ZIP member paths; best/ and step-04608/ differ",
+    "evidence": "all normalized ZIP member payload hashes are identical; no checkpoint or training changes"
+  },
+  "eligible_promotion_steps": [],
+  "quality_decision": "all five scheduled development screens fail joint criteria; no route qualified",
+  "next_action": "frozen alignment GPU benchmark; diagnose next translation hypothesis from preserved evidence",
+  "monitor_samples": 3565,
+  "monitor_final_status": {
+    "completed_step": 6144,
+    "expected_module": "router.research.real_kv_transfer.mesh_campaign",
+    "expected_output": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4",
+    "final_process": null,
+    "monitor_wall_seconds": 35650.02052787499,
+    "reason": "pid_gone",
+    "record_type": "status",
+    "run_pid": 24431,
+    "sample_count": 3565,
+    "schema": "mesh-multiquery-memory3-process-monitor/v1",
+    "unix": 1790604837.127458
+  },
+  "sampled_memory_is_not_peak": true,
+  "paging_scope": "system_wide_not_process_exclusive",
+  "reused_verifier": {
+    "path": "results/four-model-communication-20260926/verify-multiquery-memory4-probe-v1.py",
+    "sha256": "705ed29e22372d6ab0e5ebc3b658cade4197a2807c7ded54d55422f9d0238a73",
+    "scope": "AST-extracted strict_trace, training-row validation and phase-journal loops; no probe launch or completion claims; expected full-run schedule rebuilt from frozen training_queries"
+  },
+  "bindings": {
+    "mps-qwen-phi-train-multiquery-v1-memory4/config.json": "3cb612e7faecce98d11aac1929333584d517a330dad7b62f9b19af944ea77539",
+    "mps-qwen-phi-train-multiquery-v1-memory4/DONE.json": "ef04698c9d1c2de8cd6d425d397fa93c82ae10155ee13905667de7febfb9855a",
+    "mps-qwen-phi-train-multiquery-v1-memory4/training-coverage.json": "eb532bf454435e2d550d20acc70d55bd0707b7e74b231fad2ee2fb5aecb14f4a",
+    "mps-qwen-phi-train-multiquery-v1-memory4/selection.json": "0b30f570a075ebc9335d00bf190d877850b3e44507c963f0876ee08a11a3176a",
+    "mps-qwen-phi-train-multiquery-v1-memory4/best.pt": "af78ba77bf333781f6b6b3bd2738184b37dbff1751b722ae2238622cf6857529",
+    "mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+    "multiquery-memory4-train-v1-exit.json": "6d41b16366d57a71fa19c40b8260dc9ed0a4bf4b381c9be7d0a20e2f05df7fb2",
+    "multiquery-memory4-screen-progress-through-step06144.json": "9b1a47d21b5b1f666bb3373c8c021afa435a3488b31c0a47751cf952c489aedb",
+    "multiquery-memory4-train-v1-memory-summary.json": "9b8f163ca49a12f56c000403ea9cfc5e34f9f57754c37de1a80ac902c719a396",
+    "multiquery-memory4-step6144-review.json": "e1cd590fff8d17171e095f42084b348082aa66193a1d264f0cef564252ae963f",
+    "verify-multiquery-memory4-probe-v1.py": "705ed29e22372d6ab0e5ebc3b658cade4197a2807c7ded54d55422f9d0238a73"
+  },
+  "independent_provenance_review": {
+    "reviewer": "/root/sparse_overlap",
+    "prelaunch_files": 148,
+    "execution_copies": 13,
+    "gpu_protocol_bindings": 18,
+    "protocol_sidecar_verified": true,
+    "immutable_step4608_snapshot_and_review_verified": true,
+    "mismatches": 0
+  },
+  "training_sha256": "49374c5b472ad793e5d01b31ac21cfff05db8b9b5a4bf5c3c78df9c7545c2a2c",
+  "training_bytes": 20654805,
+  "log_sha256": "39d884707a33ecf4f6cee72d71eac08a9f531b7fa770e58b53a6592cec2c78a4",
+  "log_bytes": 29179998,
+  "monitor_sha256": "0b3f5d65229f8de33dd096f7e744f162966dcba3b9526eb31bf891aaf4473319",
+  "monitor_bytes": 6966808
+}

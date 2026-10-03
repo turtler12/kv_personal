@@ -1,0 +1,43 @@
+{
+  "files": [
+    {
+      "bytes": 620,
+      "path": "run-v1.launch.json",
+      "sha256": "fcf653c4b89d560938bcc399e03d11db30ee065b7411c25dae873ccb7c1f9c2f"
+    },
+    {
+      "bytes": 774,
+      "path": "run-v1.exit.json",
+      "sha256": "d86408906d2f3a9f5f7ad82140124f79ec6aef165b9cc0ccb838eb92d95f41ce"
+    },
+    {
+      "bytes": 503,
+      "path": "run-v1.log",
+      "sha256": "f2e6ef6c461358f176427a6f155215853d42bad7ec4877fb74e14c77722264b1"
+    },
+    {
+      "bytes": 869,
+      "path": "run-v1/solver-probe-report.json",
+      "sha256": "661082b2893f385ee47e3fc95cee1c1d82a5cea9e82474bd5232c81da4cf2582"
+    }
+  ],
+  "gpu_processes": "68068, 40636 MiB\n68068, 18472 MiB\n",
+  "owned_processes": {
+    "monitor_pid": {
+      "absent": true,
+      "pid": 311170
+    },
+    "pid": {
+      "absent": true,
+      "pid": 311171
+    }
+  },
+  "persistent_lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 30718008,
+    "unlinked": false
+  },
+  "protected_service_present": true,
+  "unix": 1790820442.8453045
+}

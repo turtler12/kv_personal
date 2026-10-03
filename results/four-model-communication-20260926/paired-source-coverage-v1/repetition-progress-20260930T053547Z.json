@@ -1,0 +1,20 @@
+{
+  "schema": "paired-source-coverage-progress/v1",
+  "checked_unix": 1790746547.3318446,
+  "queue_pid": 260066,
+  "current_arm": "repetition",
+  "monitor_pid": 260467,
+  "driver_pid": 260468,
+  "repetition_rows": 117,
+  "expected_rows": 384,
+  "raw_mtime": 1790746545.1457565,
+  "queue_done": false,
+  "queue_failed": false,
+  "repetition_done": false,
+  "repetition_failed": false,
+  "owned_gpu_memory_mib": 16110,
+  "protected_service_pid": 25085,
+  "protected_service_gpu_memory_mib": 25260,
+  "no_new_gpu_job_launched": true,
+  "quality_certified": false
+}

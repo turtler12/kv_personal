@@ -1,0 +1,19 @@
+{
+  "source_files": 40,
+  "archive_sha256": "385ab18fcc7a7b07d340dd4921a87697781b83b70ca71ef764f20ceaed43c47a",
+  "manifest_sha256": "5f0287b972a298dcb82bc8647789f98f834ec07da6a0bec38cc2c5e96fcbfa63",
+  "bindings_sha256": "225e91959d46cd06d604a923d81b8ac4b7004654a3f59084f2124fda3f7518ca",
+  "supervisor_sha256": "87b1d7774b0231a26b30a1f29e95a773698cd201c9c1b12584129ce9bd2c0379",
+  "test_evidence": {
+    "driver_and_pipeline": 35,
+    "independent_validator": 6,
+    "dual_lock_acquire_release": "passed",
+    "ruff": "passed",
+    "pyright_errors": 0
+  },
+  "peer_review_fixes": [
+    "legacy pipeline default restored",
+    "bindings independently pinned",
+    "input hashes rechecked after GPU admission"
+  ]
+}

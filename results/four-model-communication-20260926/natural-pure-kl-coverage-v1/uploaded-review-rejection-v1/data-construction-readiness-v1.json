@@ -1,0 +1,82 @@
+{
+  "bindings": {
+    "PLAN.md": {
+      "bytes": 5680,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/PLAN.md",
+      "sha256": "b7716525ee95d918d297a9887e65211b5e9bb2e4971876518f9efc4a40ebd611"
+    },
+    "cases-v1.json": {
+      "bytes": 75255924,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/cases-v1.json",
+      "sha256": "164b48098a2328c7501e7bb36d81e417f9a54e5cea64bd06e797a24398669b0a"
+    },
+    "prepare_data.py": {
+      "bytes": 18975,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/prepare_data.py",
+      "sha256": "85f6b8542893afbb7c4235b535752da470efd973c2b601e050a3c6524cba11c4"
+    },
+    "reuse-inventory-v1.json": {
+      "bytes": 392043,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/reuse-inventory-v1.json",
+      "sha256": "04bddcedeba3dd14e19ff2961e144758e3b556fa8023e26c61d343b30e4dd956"
+    },
+    "test_prepare_data.py": {
+      "bytes": 3562,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/test_prepare_data.py",
+      "sha256": "4be9e9d9ba8d01f44af3ef8b284850ab75e35ba3b560fbbe02d3b27cca97dccb"
+    }
+  },
+  "feasibility": {
+    "disk_reserve_gib": 30,
+    "observed_seconds_per_update": 0.679117,
+    "observed_training_seconds": 5562.647,
+    "previous_free_disk_bytes": 3556000000000,
+    "projected_new_capture_bytes": 750049883522,
+    "projected_residual_free_bytes_before_ordinary_outputs": 2805950116478,
+    "stage_timeouts_seconds": {
+      "evaluation": 1800,
+      "inner": 15600,
+      "outer": 15660,
+      "source": 4500,
+      "ssh": 15750,
+      "training": 7800
+    }
+  },
+  "independent_approval": false,
+  "inventory": {
+    "capture_required": 6208,
+    "capture_reuse": 2048,
+    "cases": 8256,
+    "fresh_dev": 64,
+    "historical_article_ids_excluded": 6612,
+    "new_training": 6144,
+    "reused_training": 2048,
+    "training": 8192
+  },
+  "model_outcomes_read_for_selection": false,
+  "outcome_blind": true,
+  "payload_sha256": "4d601b0696aa61d1eb6db77fe6fd5336e6e15bd828582b3be550a140955f357c",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "quartile_counts": {
+    "per_bucket": {
+      "fresh_dev_per_stratum": 8,
+      "new_train_per_stratum": 768,
+      "reused_train_per_stratum": 256,
+      "total_train_per_stratum": 1024
+    }
+  },
+  "runtime_seed": 2026100112,
+  "schedule": {
+    "duration_epoch1_replay_rows": 2048,
+    "duration_epoch1_schedule_sha256": "c605516f784dfba1007a3f21a68e77c941aefb714744697f80b48d38e82c57f8",
+    "epochs": 1,
+    "training_schedule_sha256": "b68ba8d7b0a0a0d08ba19c891b771dcbc22e69de459073888241d5f0a4e743e8",
+    "updates": 8192
+  },
+  "schema": "natural-pure-kl-coverage-data-construction/v1",
+  "selection_seed": 2026100114,
+  "verdict": "CONSTRUCTION_COMPLETE_PENDING_INDEPENDENT_REVIEW",
+  "winner_selected": false
+}

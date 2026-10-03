@@ -1,0 +1,32 @@
+{
+  "blocks": 4,
+  "cases_per_block": 128,
+  "checkpoint": {
+    "bytes": 392225017,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/kl_cache_ablation/step-00512.pt",
+    "sha256": "db9b3839ea1d494dee23c7ca31bd08041f86cb058fdb275141543d579b55c524"
+  },
+  "endpoint_manifest_sha256": "dae0e1461910918626e0895051d8db06de75b6e73aef6480b361836d49f7e79d",
+  "epochs": 1,
+  "first_loss": 0.5997812151908875,
+  "last_loss": 0.5340274572372437,
+  "mapped_forward_calls": 512,
+  "maximum_pre_clip_grad_norm": 71.97698211669922,
+  "minimum_pre_clip_grad_norm": 1.3318105936050415,
+  "objective": {
+    "ce_coefficient": 0.0,
+    "kl_native_to_mapped_coefficient": 1.0,
+    "label": "kl_cache_ablation",
+    "normalized_prefix_cache_mse_coefficient": 0.02,
+    "weight_sweep": false
+  },
+  "optimizer_updates": 512,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schedule_sha256": "f9a3a48e1981db219d2d6b8dfe5aab36da7121a166adef178f27a6adcc037311",
+  "source_mappings": 512,
+  "starting_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+  "teacher_forward_calls": 512,
+  "unique_cases": 512,
+  "updates": 512
+}

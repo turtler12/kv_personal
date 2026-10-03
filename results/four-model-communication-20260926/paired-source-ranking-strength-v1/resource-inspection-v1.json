@@ -1,0 +1,27 @@
+{
+  "schema": "rank4-preflight-resource-snapshot/v1",
+  "time": "2026-09-30 06:16:15 UTC",
+  "gh200": {
+    "chunk_id": "845527",
+    "wall_time_seconds": 1.0292735,
+    "exit_code": 1,
+    "original_token_count": 54,
+    "output": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 71495 MiB, 97871 MiB\n25085, 25260 MiB\nFilesystem         1B-blocks         Used     Available Use% Mounted on\n/dev/vda1      4261618229248 241016311808 4020585140224   6% /\n"
+  },
+  "h100": {
+    "chunk_id": "bea87d",
+    "wall_time_seconds": 0.807599208,
+    "exit_code": 1,
+    "original_token_count": 9,
+    "output": "68068, 40636 MiB\n68068, 18472 MiB\n"
+  },
+  "local": {
+    "chunk_id": "0c0e56",
+    "wall_time_seconds": 0.000012583,
+    "exit_code": 0,
+    "original_token_count": 43,
+    "output": "21114 /bin/zsh         /bin/zsh -c ps -axo pid,comm,args | rg 'python|mesh_campaign|benchmark_gpu' | head -25\n21116 rg               rg python|mesh_campaign|benchmark_gpu\n"
+  },
+  "note": "Remote pgrep exit1 means no matching task process. No GPU job started. Protected service processes remain.",
+  "quality_certified": false
+}

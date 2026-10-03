@@ -1,0 +1,77 @@
+{
+  "checkpoint": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt",
+  "state_dict_sha256_fp32": "404a9a86b7bcae02a95b1e04947f7b564869e22616a8d58582bdba7b73eaff41",
+  "step": 512,
+  "tensors": {
+    "bias": {
+      "sha256_fp32": "805fb47ddd5643b6e9b339e6460fac2f0d0b9628cf21317931f8445613bbd062",
+      "shape": [
+        36,
+        1,
+        2048
+      ]
+    },
+    "down": {
+      "sha256_fp32": "1a3a880a951a0a5a5233fe8ea862c0c0fe800f5aeff5f98d2d342f83ac5c8bd5",
+      "shape": [
+        36,
+        1024,
+        64
+      ]
+    },
+    "selected": {
+      "sha256_fp32": "4d791e199aea7089c74aef02d701939f5b0815835d526827e06dc3490d84f912",
+      "shape": [
+        36
+      ]
+    },
+    "up": {
+      "sha256_fp32": "195f2280af4ae22f7f868f5f2f29392553778532e2126eec02aa3987b5b80bdd",
+      "shape": [
+        36,
+        64,
+        2048
+      ]
+    },
+    "weight": {
+      "sha256_fp32": "d1efee129f46931d8e5a77aad504fe9bad1f2bcc43b7a1486f08875742b500c0",
+      "shape": [
+        36,
+        1024,
+        2048
+      ]
+    },
+    "x_mean": {
+      "sha256_fp32": "5a2021ea9995d5224a9f768703822ee5c064ddd1f6e3e6c3d1d7e4246e686ed2",
+      "shape": [
+        36,
+        1,
+        1024
+      ]
+    },
+    "x_scale": {
+      "sha256_fp32": "11071b2d2ca11c79f0e8fa49fcf13401f227d446b3d6d47a7d3392aaaaadbf1b",
+      "shape": [
+        36,
+        1,
+        1024
+      ]
+    },
+    "y_mean": {
+      "sha256_fp32": "b900559242140b9b2fae0b9a4d13eb1e016b641a5bba2f665329daa560ad6352",
+      "shape": [
+        36,
+        1,
+        2048
+      ]
+    },
+    "y_scale": {
+      "sha256_fp32": "63cb11599f52e832c9c064a062bf1617d1e3369e67d11255a43e6ace82a8a038",
+      "shape": [
+        36,
+        1,
+        2048
+      ]
+    }
+  }
+}

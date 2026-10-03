@@ -1,0 +1,67 @@
+{
+  "schema": "cuda-native-parity-runtime-failure/v3",
+  "observed_unix": 1790636247.373108,
+  "exit": {
+    "exit_code": 1,
+    "pid": 241501,
+    "supervisor_pid": 241500,
+    "started_unix": 1790636072.895432,
+    "finished_unix": 1790636096.4303842,
+    "quality_certified": false
+  },
+  "failure": {
+    "error": "CUDA live tensor allocation did not drain to zero",
+    "error_type": "DiagnosticError",
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "schema": "cuda-native-parity-failed/v2"
+  },
+  "saved_logit_files": 8,
+  "stage": "FP16 saved measurements completed; memory drain check failed before FP32",
+  "FP32_started": false,
+  "quality_scored": false,
+  "quality_certified": false,
+  "failure_evidence": {
+    "cuda-v3/FAILED.json": {
+      "bytes": 206,
+      "sha256": "1d0afe141520b5f3f757f223138019d80a516823b0f17e50c5aaa9f9aa6d0c48"
+    },
+    "cuda-v3/RUN.json": {
+      "bytes": 770,
+      "sha256": "d15efb9b51d50a047f7a53b78f4f2af4c5ca2a17dd36d749b222f856e1df81a1"
+    },
+    "cuda-v3/logits/01-fp16-A-original-r1.pt": {
+      "bytes": 386443,
+      "sha256": "b9553bee165d9392ee4336368f95095229154718a023ab304e0b048beaff651b"
+    },
+    "cuda-v3/logits/03-fp16-B-original-r1.pt": {
+      "bytes": 386443,
+      "sha256": "3fd875431b56e613508117b2585696d61bce17f45b75a1f5944f5e373ea51a93"
+    },
+    "cuda-v3/logits/05-fp16-B-counterfactual-r1.pt": {
+      "bytes": 514805,
+      "sha256": "ec3efd63247f6aea90c4402b3f01a4ee54c5401ffbf476fb18da121a70fa1bb9"
+    },
+    "cuda-v3/logits/06-fp16-A-counterfactual-r1.pt": {
+      "bytes": 514805,
+      "sha256": "3f921c11920097a5116520dab73caaa473e3fa080e59e36cfd5d053890e3fb2f"
+    },
+    "cuda-v3/logits/07-fp16-A-counterfactual-r2.pt": {
+      "bytes": 514805,
+      "sha256": "534913673127a6f30dca86f75aed5a8b1647df6085537cc0d732e0f9e429aebc"
+    },
+    "cuda-v3/logits/09-fp16-B-counterfactual-r2.pt": {
+      "bytes": 514805,
+      "sha256": "b8984819259b552e093f8a7df4235f9466a39b3098eefe943fcb177858ce33db"
+    },
+    "cuda-v3/logits/11-fp16-B-original-r2.pt": {
+      "bytes": 386443,
+      "sha256": "b85fb6f2001afe79736f45fb62733aff725917f44720ce43e342fd0b79b74ca7"
+    },
+    "cuda-v3/logits/12-fp16-A-original-r2.pt": {
+      "bytes": 386443,
+      "sha256": "f0fe41bb59d885ba1f618c335b11c0b2e8e8af56fe397863ead5cdf9c08b5257"
+    }
+  },
+  "followup": "Diagnose object lifetime; preserve strict zero-live-allocation guard and all frozen v2 files; new runner-v3/protocol-v3 candidate under independent review."
+}

@@ -1,0 +1,9 @@
+{
+  "error": "parent must be an instance of adapter_class",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/pilot_driver.py\", line 1088, in main\n    run_recipient(protocol, payload, manifest, captures, output, torch, transformers, monitor)\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/pilot_driver.py\", line 996, in run_recipient\n    _cleanup_runtime(base, torch, runtime, root, primary, formatted)\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/pilot_driver.py\", line 900, in _cleanup_runtime\n    raise primary\ntransfer_controls.TransferControlError: parent must be an instance of adapter_class\n",
+  "winner_selected": false
+}

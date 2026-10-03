@@ -1,0 +1,42 @@
+{
+  "schema": "cuda-native-parity-launch-readiness-addendum/v2",
+  "observed_unix": 1790635475.438842,
+  "reviewer": "/root/alignment_opt_review",
+  "independent_review": true,
+  "decision": "approved",
+  "supersedes_only": "launch-readiness-v2.json bundle_verification.required_extraction_directory",
+  "prior_readiness_sha256": "f5b3d0ba9ab92d3a3fdd7a24ae91d8013503b26e5f152cb0815534f02d4ce646",
+  "evidence": {
+    "upload_receipt_gh200_v2_sha256": "2b335532322b4b2fef6390c61577fb550ddbe509be2d5c12329d93bd7896ccc3",
+    "remote_preflight_v2_sha256": "c35ecdaeee1c04ed815921e70b2435a298a278900c6286701a6704c46e11d9b9",
+    "archive_sha256": "6ed321c28712df6b01d86ee758f354e7db470a0a6ca735835a1cd12fcfa21177",
+    "extraction_root": "/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2",
+    "extracted_files": 14,
+    "all_extracted_file_hashes_match": true,
+    "protocol_file_sha256": "9aa02dc84f3972f855ed8ed947208c15e0bf52eb9f4969cb27096b5cc7a1366a",
+    "protocol_sha256": "8e724cd112c2a9241d2f9a35b9b99cece4a8957f3b3802ef6e49812834e71b83",
+    "protocol_bindings_verified": 11,
+    "actual_cli_validation_passed": true,
+    "launch_host": "192.222.58.253",
+    "runtime_python": "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "model_root": "/home/ubuntu/model-mesh-20260926/models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77",
+    "model_files_verified": 10,
+    "model_artifact_bytes": 7644550943,
+    "checkpoint_tensor_count": 195,
+    "checkpoint_dtype": "BF16",
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "driver_version": "580.105.08",
+    "protected_service_pid": 25085,
+    "other_compute_processes": [],
+    "free_gpu_bytes": 74970038272,
+    "free_disk_bytes": 4055396331520
+  },
+  "rationale": [
+    "Protocol bindings are relative to cuda-native-parity-plan-v1 and its sibling counterfactual-logit-diagnostic directory; they do not depend on a results/four-model-communication-20260926 ancestor.",
+    "The isolated extraction root preserves those sibling paths, all 14 payload hashes match, and the actual remote runner --validate resolved all 11 bindings successfully.",
+    "The isolated root is safer for immutable evidence separation and remains within the user-approved remote root."
+  ],
+  "remaining_launch_boundary": "Root must still bind the absent output path and perform the fresh lock, UUID/driver, protected-service, peer-process, GPU-memory and disk checks immediately before execution; the runner repeats admission checks before allocation.",
+  "quality_certified": false,
+  "promotion_allowed": false
+}

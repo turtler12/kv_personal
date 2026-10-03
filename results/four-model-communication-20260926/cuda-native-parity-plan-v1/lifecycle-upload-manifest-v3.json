@@ -1,0 +1,147 @@
+{
+  "authorization": {
+    "approved_destinations": [
+      "ubuntu@192.222.58.253:/home/ubuntu/model-mesh-20260926/",
+      "ubuntu@192.222.52.111:/home/ubuntu/model-mesh-20260926/"
+    ],
+    "independent_review_required_before_upload": true,
+    "remote_action_owner": "/root",
+    "task_code_config_evaluation_upload_authorized_by_user": true
+  },
+  "delta": {
+    "canonical_file_list_sha256": "0c65bb44dd27670a27c9feec58c78d90bcb8bc83e71869a852b2add3abc49ff0",
+    "file_count": 3,
+    "files": [
+      {
+        "bytes": 56978,
+        "path": "cuda-native-parity-plan-v1/runner-v3.py",
+        "role": "lifecycle_delta_v3",
+        "sha256": "3d2a0c7a2bf9feb3681933a382386edb9a7427951b1eda63c7f7a6743e6e22d7"
+      },
+      {
+        "bytes": 15103,
+        "path": "cuda-native-parity-plan-v1/test_runner_v3.py",
+        "role": "lifecycle_delta_v3",
+        "sha256": "39ad39c2cd3e2a15068dc75b141e31bf59754c14d45aab1688634b79eaf64546"
+      },
+      {
+        "bytes": 9005,
+        "path": "cuda-native-parity-plan-v1/protocol-v3.json",
+        "role": "lifecycle_delta_v3",
+        "sha256": "f7b3d5c859d4b33b834f3a0af2e5ecf1827cbb4f50df82864854567b223008e2"
+      }
+    ],
+    "total_bytes": 81086
+  },
+  "existing_v2_base": {
+    "all_current_files_match": true,
+    "archive_sha256": "6ed321c28712df6b01d86ee758f354e7db470a0a6ca735835a1cd12fcfa21177",
+    "upload_manifest_path": "cuda-native-parity-plan-v1/upload-manifest-v2.json",
+    "upload_manifest_sha256": "24b90d5a70d2371ba97465bb52fd5f93a00c800c9357fcf74073ba32e037c1d3",
+    "verified_file_count": 14
+  },
+  "layout": {
+    "archive_required": false,
+    "existing_remote_parent": "research-evidence-v2-6ed321c2",
+    "relative_extraction_root": "results/four-model-communication-20260926",
+    "standalone_destination_directory": "/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2/cuda-native-parity-plan-v1"
+  },
+  "observed_utc": "2026-09-28T23:01:25.909022+00:00",
+  "protocol_v3": {
+    "all_relative_bindings_resolve": true,
+    "binding_count": 11,
+    "closure_from_existing_v2_plus_delta": [
+      {
+        "binding_name": "PLAN.md",
+        "bytes": 10598,
+        "resolved_path": "cuda-native-parity-plan-v1/PLAN.md",
+        "sha256": "234c9304ef144bdf52a35e31aea72e1f693bfe79dfe50389c93560e9d0dfff86",
+        "source": "already_uploaded_v2_base"
+      },
+      {
+        "binding_name": "evidence-derivation-review-v1.json",
+        "bytes": 1289,
+        "resolved_path": "cuda-native-parity-plan-v1/evidence-derivation-review-v1.json",
+        "sha256": "acddc37ecb7ad75e8a28388a18cb34d12d9c10131a42fcba81cec3d216d8d549",
+        "source": "already_uploaded_v2_base"
+      },
+      {
+        "binding_name": "model-artifact-manifest.json",
+        "bytes": 1964,
+        "resolved_path": "cuda-native-parity-plan-v1/model-artifact-manifest.json",
+        "sha256": "d30778c777f292c81cf096ef052092d857abb806bd4d818e3e5f346fa6206027",
+        "source": "already_uploaded_v2_base"
+      },
+      {
+        "binding_name": "mps-evidence-excerpt.json",
+        "bytes": 1194,
+        "resolved_path": "cuda-native-parity-plan-v1/mps-evidence-excerpt.json",
+        "sha256": "26bd111ee771014cc8bc2ad6004781a4bb4bd7665ace14e7c2d72f5d8ab16e3f",
+        "source": "already_uploaded_v2_base"
+      },
+      {
+        "binding_name": "mps-release.json",
+        "bytes": 1940,
+        "resolved_path": "counterfactual-logit-diagnostic/native-parity-probe-v1/experiment-release-mps-v1.json",
+        "sha256": "8605abd8ca5229bd2b83753d460434f685bfb96e0b523f4aa1b17907d32be929",
+        "source": "already_uploaded_v2_base"
+      },
+      {
+        "binding_name": "mps-review.json",
+        "bytes": 4597,
+        "resolved_path": "counterfactual-logit-diagnostic/native-parity-probe-v1/independent-review-mps-v1.json",
+        "sha256": "4be4cca4f14a0ee2f38fd02695ee009d30e38d8740573c0fbcedd8f4c4c65714",
+        "source": "already_uploaded_v2_base"
+      },
+      {
+        "binding_name": "plan-review-v1.json",
+        "bytes": 1602,
+        "resolved_path": "cuda-native-parity-plan-v1/plan-review-v1.json",
+        "sha256": "dcbf27f6afe095a19ae116691630400a816ed4ffa15fe8c2a1e2fb6844d9266b",
+        "source": "already_uploaded_v2_base"
+      },
+      {
+        "binding_name": "runner-v3.py",
+        "bytes": 56978,
+        "resolved_path": "cuda-native-parity-plan-v1/runner-v3.py",
+        "sha256": "3d2a0c7a2bf9feb3681933a382386edb9a7427951b1eda63c7f7a6743e6e22d7",
+        "source": "lifecycle_delta_v3"
+      },
+      {
+        "binding_name": "runtime-evidence-v1.md",
+        "bytes": 2062,
+        "resolved_path": "cuda-native-parity-plan-v1/runtime-evidence-v1.md",
+        "sha256": "7be9ed377ee1697cead6b4019e4e1a749ba88fe9e27d21b9127217ee8c5ece85",
+        "source": "already_uploaded_v2_base"
+      },
+      {
+        "binding_name": "test_runner_v3.py",
+        "bytes": 15103,
+        "resolved_path": "cuda-native-parity-plan-v1/test_runner_v3.py",
+        "sha256": "39ad39c2cd3e2a15068dc75b141e31bf59754c14d45aab1688634b79eaf64546",
+        "source": "lifecycle_delta_v3"
+      },
+      {
+        "binding_name": "tokenization-v1.json",
+        "bytes": 660893,
+        "resolved_path": "counterfactual-logit-diagnostic/tokenization-v1.json",
+        "sha256": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186",
+        "source": "already_uploaded_v2_base"
+      }
+    ],
+    "delta_binding_count": 2,
+    "existing_v2_binding_count": 9,
+    "file_sha256": "f7b3d5c859d4b33b834f3a0af2e5ecf1827cbb4f50df82864854567b223008e2",
+    "internal_sha256": "532926b8e3b29b0b533045687ecab98457aef20df955c78e2d8af6bdbaad44cf"
+  },
+  "schema": "cuda-native-parity-lifecycle-upload-manifest/v3",
+  "security": {
+    "archive_created": false,
+    "gpu_or_model_execution_performed": false,
+    "regular_files_only": true,
+    "remote_contact_performed": false,
+    "symlinks_included": false,
+    "upload_performed": false
+  },
+  "status": "prepared_locally_not_uploaded"
+}

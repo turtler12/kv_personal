@@ -1,0 +1,7 @@
+{
+  "time": 1790746348.9713848,
+  "returncode": 0,
+  "stdout": "{\"archive\": \"/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/broad-evidence-archive-v1\", \"files\": 47}\n",
+  "stderr": "",
+  "uploaded_sha256": "5d78b8d4c6a41d7409d18e44520a88847bb5f961edc7499b2be09db3c8d64e21"
+}

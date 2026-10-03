@@ -1,0 +1,52 @@
+{
+  "complete_controls": [
+    "wrong_source",
+    "wrong_native"
+  ],
+  "complete_measurement_groups_including_reused": 5,
+  "complete_scored_rows_including_reused": 3840,
+  "cpu_metadata": {
+    "bytes": 43266,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/prepared-metadata-v1.json",
+    "sha256": "72d9f5d4314b7a07561910736db3b8af56310ef840f7915b84e055a13e2e7df9"
+  },
+  "cpu_metadata_review": {
+    "bytes": 4048,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/independent-cpu-review-v1.json",
+    "sha256": "c15a72335a587e18807da6bec0f366501adbb1655985d229e57f32cd483bd34e"
+  },
+  "current_arm_partial_rows": 387,
+  "duplicate_job_launched": false,
+  "failures": [],
+  "free_bytes": 34162802688,
+  "full_score_available": false,
+  "heartbeat": "2026-09-29T19:57:32.442Z",
+  "local_gpu_job_active": true,
+  "new_remote_job_launched": false,
+  "note": "Partial targetzero rows are not scored. macOS Python is capitalized; use direct PIDs or case-insensitive process filtering.",
+  "observed_unix": 1790712934.402411,
+  "processes": {
+    "all_present_with_expected_commands": true,
+    "child_pid": 80004,
+    "driver_pid": 79989,
+    "driver_process_group": 79989,
+    "exec_session": 62131,
+    "supervisor_pid": 79986
+  },
+  "qualified_mesh_paths": 0,
+  "quality_certified": false,
+  "required_stage_free_bytes": 33554432000,
+  "schema": "cross-family-heldout-recovery-observation/v1",
+  "stage": "targetzero",
+  "stage_guard_passes": true,
+  "wrong_native_review": {
+    "bytes": 3376,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/independent-wrong-native-review-mps-v2.json",
+    "sha256": "35c1fad15dd6025d26e8cfbb430d599cc394d428efef83aea074a945c3ab89be"
+  },
+  "wrong_source_review": {
+    "bytes": 3291,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/independent-wrong-source-review-mps-v2.json",
+    "sha256": "0dbf47c57237d50d7af2bc4b1eecdd521f1e6b6b058bcc88575f1643f8319c3d"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "archive": {
+    "bytes": 307851,
+    "members": 27,
+    "sha256": "66b00963fd2f16c8beb97893eb28a7ae9073868e4434a67201997f35deba370f"
+  },
+  "bindings": {
+    "comparator_sha256": "8d5a6d9c366f7b58f7209b05ff34b7cb588de111635f2845a3ffa45c22d6ca21",
+    "driver_sha256": "300ebfb814035d0249900082bbd5a26d78dc628aa34fb35c2f2e703945e0ee72",
+    "plan_sha256": "83043586f2835c08748d379a0fdec3b0f1bb37f936f4971256c0030f1bf6319b",
+    "source_completion_acceptance_sha256": "6b5d01bfb77b32402de6e9c6a1aa7eb35f319739409087489cc7b3dcd1e9093d",
+    "starting_checkpoint": {
+      "bytes": 392225017,
+      "sha256": "8ba4677b8af3c0a65e908819b42093e775ffa713d87996f4742e9c57b9746c90"
+    },
+    "train_core_sha256": "3d6ecbf3f3643ea6942646a3779708cb48e9601b3574177e4336e4a6d640a638",
+    "upload_manifest_sha256": "7b2ee8c855b39ce0e73ea85a4bb90a1968913347f44a31a0f5d84454324d6082"
+  },
+  "checks": {
+    "bundle_closure": "PASS: all 27 manifest records match upload-v1 by byte count and SHA-256; the archive contains exactly those 27 regular, non-link members in manifest order with byte-identical payloads; all 16 protocol code bindings replay.",
+    "comparator_contract": "PASS: exact start/final 16-case inventories, checkpoint and native-logit lineage, controls, physical source receipts, frozen recipient/adapters, strict-zero cleanup, progress inventory and result envelopes are fail closed.",
+    "fresh_optimizer_and_schedule": "PASS: fresh AdamW is required with optimizer_state_resumed=false; the exact 16-case order repeats for 96 continuation epochs and 1,536 updates from cumulative step 512 to 2,048; only step 2,048 is saved.",
+    "per_bucket_plateau_repair": "PASS: the rejected 018a draft is preserved; the final comparator derives each case bucket from frozen data, requires eight observations for each of 96 epochs per bucket, and computes distinct final-16 slopes/final-8 improvements. An opposite-trend regression prevents re-averaging.",
+    "physical_lineage": "PASS: the accepted cumulative-512 pure-KL checkpoint, 16 source captures, source completion evidence, model identities, data, objective and code are size/SHA bound and rehashed before and after execution.",
+    "production_path": "PASS: run_training_arm creates recipient/training/pure_kl and passes the shared recipient root to train_arm, which is the single path derivation point; the earlier double-nesting seam is absent.",
+    "root_cause_guard": "PASS: the bucket-analysis defect was repaired in the primary comparator contract with hostile coverage; no fallback suppresses invalid evidence.",
+    "scientific_scope": "PASS: TRAIN-only exposed-cohort fitting diagnostic, pure KL with weight_sweep=false, start/final evaluation only, unchanged <=0.02 per-bucket criterion, descriptive controls and plateau summaries, no winner or downstream selection.",
+    "security_and_lifecycle": "PASS: no credentials or shell execution are introduced; persistent lock, exact GPU/resource contract, stage deadlines, constructor/primary failure evidence and strict cleanup paths remain bound."
+  },
+  "findings": [],
+  "launch_conditions": [
+    "Upload and rehash exactly the bound 27-file archive and protocol; perform the exact CPU validate-only/import preflight before CUDA initialization.",
+    "Freshly verify the bound GH200 GPU UUID and free capacity, protected PID 25085, persistent lock device/inode, host memory and disk admission immediately before launch.",
+    "Use only the exclusive attempt-v1 output; any existing output, hash drift, prerequisite mismatch or admission failure must abort without GPU work.",
+    "Preserve the rejected 018a draft and all source-study evidence; retain partial failure evidence and make no quality inference from an incomplete run."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "cbc1c9b063785fc2d4ffe105ed71f8716731026ba945513fdaf7e8d81b148f1f",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recommendation": "APPROVE",
+  "review_lane": "code-spec-security",
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "natural-training-fit-continuation-launch-readiness/v1",
+  "scope": {
+    "approved": "One execution of the exact bound 1,536-update pure-KL TRAIN continuation and its fixed start/final TRAIN diagnostic.",
+    "fit_diagnostic_only": true,
+    "not_approved": [
+      "quality certification",
+      "route qualification",
+      "promotion",
+      "DEV or held-out claims",
+      "threshold changes",
+      "case substitution",
+      "optimizer-state continuation"
+    ],
+    "training_only": true,
+    "winner_selected": false
+  },
+  "validation": {
+    "archive_members_replayed": 27,
+    "protocol_code_bindings_replayed": 16,
+    "py_compile_passed": true,
+    "pyright": "0 errors reported by author on final immutable bytes; no local LSP/Pyright executable was available",
+    "ruff_passed": true,
+    "tests_passed": 23
+  },
+  "verdict": "APPROVE_TRAINING_EXECUTION"
+}

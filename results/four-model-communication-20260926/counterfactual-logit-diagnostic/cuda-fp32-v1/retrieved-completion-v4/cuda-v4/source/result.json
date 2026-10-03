@@ -1,0 +1,18 @@
+{
+  "case_count": 32,
+  "capture_count": 64,
+  "manifest": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/source/sources/manifest.json",
+  "manifest_sha256": "ed6c266eea8c2ca87a8cf4d71e49c1d248fd71cf69e74044b13ab2f80742ddba",
+  "quality_certified": false,
+  "cuda_stage_boundary": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/source/cuda-stage-boundary.json",
+  "driver": {
+    "stage": "source",
+    "pid": 243831,
+    "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367",
+    "lock": {
+      "fd": 3,
+      "device": 64769,
+      "inode": 19190451
+    }
+  }
+}

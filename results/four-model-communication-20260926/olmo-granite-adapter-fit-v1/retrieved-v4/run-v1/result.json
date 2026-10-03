@@ -1,0 +1,143 @@
+{
+  "admission": {
+    "bytes": 456,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/admission.json",
+    "sha256": "051120e9a1404f725c900d66fba174aa4831683baa158faed2b4b55dde7cdb97"
+  },
+  "captures_frozen": {
+    "bytes": 1110,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/initialization/CAPTURES-FROZEN.json",
+    "sha256": "4091ecc3200ac5d1dc9de89223996fbe5f0944eca46db2d952b031f38f33c4da"
+  },
+  "checkpoint_inventory": {
+    "bytes": 17819,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/checkpoint-inventory.json",
+    "sha256": "66acfc103cc0febb8329f0ecf30aec41f38c5493bcd17cd9421a50a342d426e6"
+  },
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "config_sha256": "6b7f792c2fa902d7f539c67490f8480ae6bfd111e384b91b31a93f6eab260230",
+  "dev_evaluation_performed": false,
+  "endpoints_frozen": {
+    "bytes": 554,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/ENDPOINTS-FROZEN.json",
+    "sha256": "2303e7db12635622fb007b3fdfd2b1d048e1902d8e6f21ce4309e8e830ee050f"
+  },
+  "evaluations": {
+    "end": {
+      "evaluation_seconds": 5.404495934955776,
+      "label": "end",
+      "mapped_kl": [
+        2.616550922393799,
+        0.3043946623802185,
+        0.15061798691749573,
+        0.36015182733535767
+      ],
+      "measurements": {
+        "bytes": 52375,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/evaluation/end-measurements.jsonl",
+        "sha256": "4f925a3a3eb781ae6ee340c5cd34a52985a1d3176538970b985ed17d5cf3a94b"
+      },
+      "rows": 4
+    },
+    "start": {
+      "evaluation_seconds": 5.572626433800906,
+      "label": "start",
+      "mapped_kl": [
+        5.951343536376953,
+        6.315205097198486,
+        5.39294958114624,
+        4.975794792175293
+      ],
+      "measurements": {
+        "bytes": 52360,
+        "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/evaluation/start-measurements.jsonl",
+        "sha256": "9aceb71d610fb5d85f8ad4d9062c12b621a8646eaa07da598f073d286fb1f453"
+      },
+      "rows": 4
+    }
+  },
+  "fit_gate": {
+    "baseline_assessable": true,
+    "classification": "FIT_IMPROVED",
+    "endpoint_to_start_ratio": 0.15160905573350553,
+    "mean_kl_end": 0.8579288497567177,
+    "mean_kl_reduction": 4.8008944019675255,
+    "mean_kl_start": 5.658823251724243,
+    "passed": true,
+    "positive_cases": 4
+  },
+  "initialization": {
+    "bytes": 19928,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/initialization/report.json",
+    "sha256": "23ce6e79721146cd38bf1b2b3adc49ee854ffd170940d0d63d187c33b641c47f"
+  },
+  "model_after": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/model-after.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "model_before": {
+    "bytes": 113135,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/model-before.json",
+    "sha256": "0129e6f9d75761bc2b893310238ce43d06aa8e346608b517a15ade6b7a6ebcb3"
+  },
+  "model_frozen": true,
+  "native_logits": {
+    "bytes": 37756,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/initialization/native-logits.json",
+    "sha256": "ce411f2ff7f4bc23cb1e4a73531151723e6a299b8d268001ea4ec2890fb92d4a"
+  },
+  "optimizer_state_after_first_update": {
+    "bytes": 449,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/optimizer-state-after-first-update.json",
+    "sha256": "236f4cdee678e47f52fb9fe8ded3fd649b7a4e2a08b45d332ed1969412373815"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resources": {
+    "bytes": 47249,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/resources.jsonl",
+    "sha256": "5a47c018e71273b36fbb6b2aefd1c7ce973398b0310086e9678a9d8ae9855bba"
+  },
+  "route_qualified": false,
+  "runtime_controls": {
+    "bytes": 391,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/runtime-controls.json",
+    "sha256": "35a24bca6da0e5273672dbf8ae91acf867532cd0f396b15c166a60ae14a945da"
+  },
+  "schema": "olmo-granite-adapter-fit-result/v1",
+  "source_captures": {
+    "bytes": 1012592,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/captures.json",
+    "sha256": "55cc87c751f163238cf46d37ff99ed7e1f89bf79543a3e8b65f0bb2c42523aaa"
+  },
+  "source_model_loaded_then_cleaned": true,
+  "storage_admission": {
+    "bytes": 565,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/storage-admission.json",
+    "sha256": "2e46b218705f77f8548398797a6e5db75dfb3c8415c5032e7b84c6f585fec322"
+  },
+  "strict_zero": true,
+  "target_captures": {
+    "bytes": 985532,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/initialization/target-captures.json",
+    "sha256": "c1291365ec9c26c298eae020d102576937af09300767576232605a2cb1ad81dc"
+  },
+  "tensor_inventory": {
+    "bytes": 15827,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/tensor-inventory.json",
+    "sha256": "2c795d9faa03377529870f19ac0dd5b6a915c9564eccf3c249a61fc78ef81999"
+  },
+  "training_performed": true,
+  "training_summary": {
+    "bytes": 663,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/training/summary.json",
+    "sha256": "9e7cee1f769a2604b10ef1fc7ef4be748fac003ffce9e6a8563de221c1e59c4e"
+  },
+  "winner_selected": false
+}

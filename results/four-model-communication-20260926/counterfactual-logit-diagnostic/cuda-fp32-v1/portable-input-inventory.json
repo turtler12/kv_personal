@@ -1,0 +1,1813 @@
+{
+  "absolute_path_references": [
+    {
+      "disposition": "unused_model_path_do_not_stage",
+      "json_pointer": "/models/granite/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+      "portable_or_runtime_target": "not loaded by this two-model diagnostic; future validator must limit model checks to qwen3 and phi3 as the frozen driver does",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--ibm-granite--granite-3.3-8b-instruct/snapshots/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b"
+    },
+    {
+      "disposition": "unused_model_path_do_not_stage",
+      "json_pointer": "/models/olmo2/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+      "portable_or_runtime_target": "not loaded by this two-model diagnostic; future validator must limit model checks to qwen3 and phi3 as the frozen driver does",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--allenai--OLMo-2-1124-7B-Instruct/snapshots/470b1fba1ae01581f270116362ee4aa1b97f4c84"
+    },
+    {
+      "disposition": "public_model_snapshot_rebase",
+      "json_pointer": "/models/phi3/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+      "portable_or_runtime_target": "public-model-cache/phi3@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77"
+    },
+    {
+      "disposition": "public_model_snapshot_rebase",
+      "json_pointer": "/models/qwen3/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+      "portable_or_runtime_target": "public-model-cache/qwen3@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/cases/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+      "portable_or_runtime_target": "data-scale-v1/dev-exact.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/dev-exact.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/checkpoint/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/dataset_manifest/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+      "portable_or_runtime_target": "data-scale-v1/manifest.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/manifest.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/tokenization/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/tokenization-v1.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/selection/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/selection-v4.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/tokenization/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/tokenization-v1.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/alignment_gate/completion_marker/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "historical-alignment-gate/FAILED.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/FAILED.json"
+    },
+    {
+      "disposition": "historical_evidence_directory_rebase",
+      "json_pointer": "/alignment_gate/experiment_output",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "directory containing the separately inventoried review and completion marker",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/alignment_gate/review/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "historical-alignment-gate/alignment-release-v1.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/alignment-release-v1.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/PLAN.md/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/PLAN.md",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/PLAN.md"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/RUNTIME_DESIGN.md/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/RUNTIME_DESIGN.md",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/RUNTIME_DESIGN.md"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/checkpoint/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/config/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/manifest/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "candidate-v3-frozen-local.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/protocol/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/protocol-v4.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/runtime_cache.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/runtime_cache.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_cache.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/runtime_driver.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/runtime_driver.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_driver.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/runtime_measure.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/runtime_measure.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_measure.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/runtime_stages.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/runtime_stages.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_stages.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/runtime_validate.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/runtime_validate.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_validate.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/scorer.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/scorer.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/scorer.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/selection/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/selection-v4.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/test_runtime_cache.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/test_runtime_cache.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_cache.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/test_runtime_driver.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/test_runtime_driver.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_driver.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/test_runtime_measure.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/test_runtime_measure.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_measure.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/test_runtime_stages.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/test_runtime_stages.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_stages.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/test_runtime_transformer.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/test_runtime_transformer.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_transformer.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/test_scorer.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/test_scorer.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_scorer.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/test_tokenizer_prepare.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/test_tokenizer_prepare.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_tokenizer_prepare.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/tokenization/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/tokenization-v1.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/tokenizer_prepare.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/tokenizer_prepare.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenizer_prepare.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/checkpoint_path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/config_path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_acceptance.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_acceptance.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_acceptance.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_adapter.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_adapter.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_adapter.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_architectures.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_architectures.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_architectures.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_campaign.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_campaign.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_campaign.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_data.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_data.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_data.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_evaluation.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_evaluation.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_evaluation.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_freeze.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_freeze.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_freeze.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_manifest.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_manifest.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_manifest.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_mixer.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_mixer.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_mixer.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_receiver.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_receiver.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_receiver.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_rendering.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_rendering.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_rendering.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_sender.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_sender.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_sender.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/execution_files/mesh_transport.py/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_transport.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_transport.py"
+    },
+    {
+      "disposition": "runtime_state_replace",
+      "json_pointer": "/lock/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "new CUDA shared lock path and identity, frozen in the future CUDA plan",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/.mps-benchmark.lock"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/manifest_path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "candidate-v3-frozen-local.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/model_configs/phi3/config/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "model-inputs/phi3/config.json",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/62d1ca8d4b3c8ab21ac9a30775e1a224be66ef58"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/model_configs/phi3/generation_config/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "model-inputs/phi3/generation_config.json",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/93dfd6366eab0bbae1613c5deab3a43bc989e5f8"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/model_configs/qwen3/config/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "model-inputs/qwen3/config.json",
+      "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/6988f134db143052042f2bd6e0c897bc6a605189"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/model_configs/qwen3/generation_config/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "model-inputs/qwen3/generation_config.json",
+      "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/432531a002c181a19de338313d2375e9d7494d7e"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/protocol_path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/protocol-v4.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/selection_path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/selection-v4.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/tokenization_path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/tokenization-v1.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/cases/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json",
+      "portable_or_runtime_target": "data-scale-v1/dev-exact.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/dev-exact.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/checkpoint/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/dataset_manifest/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json",
+      "portable_or_runtime_target": "data-scale-v1/manifest.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/manifest.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/tokenization/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/tokenization-v1.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/cases/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection.json",
+      "portable_or_runtime_target": "data-scale-v1/dev-exact.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/dev-exact.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/checkpoint/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/dataset_manifest/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection.json",
+      "portable_or_runtime_target": "data-scale-v1/manifest.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/manifest.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/memory4_config/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/render_case/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_rendering.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/mesh_rendering.py"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/selection/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/selection.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/selection_cases/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "data-scale-v1/dev-exact.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/dev-exact.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/selection_checkpoint/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/selection_dataset_manifest/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "data-scale-v1/manifest.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/manifest.json"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/source_config_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/qwen3/config.json",
+      "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/6988f134db143052042f2bd6e0c897bc6a605189"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/source_generation_config_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/qwen3/generation_config.json",
+      "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/432531a002c181a19de338313d2375e9d7494d7e"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/source_tokenizer_config_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/qwen3/tokenizer_config.json",
+      "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/51c1be0d9192e7f6e6596de71d0f07d58fbc32ac"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/source_tokenizer_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/qwen3/tokenizer.json",
+      "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/target_added_tokens_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/phi3/added_tokens.json",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/178968dec606c790aa335e9142f6afec37288470"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/target_config_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/phi3/config.json",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/62d1ca8d4b3c8ab21ac9a30775e1a224be66ef58"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/target_generation_config_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/phi3/generation_config.json",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/93dfd6366eab0bbae1613c5deab3a43bc989e5f8"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/target_special_tokens_map_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/phi3/special_tokens_map.json",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/badfd2a349071a6b3ae2681838e51695781f60e1"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/target_tokenizer_config_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/phi3/tokenizer_config.json",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/7280c871b0d18a2a03000fb8d638983793aa33e1"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/target_tokenizer_json/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/phi3/tokenizer.json",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/e213d846868b09aefa5225e6026d91b41e19e7ff"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/target_tokenizer_model/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "model-inputs/phi3/tokenizer.model",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/bindings/tokenizer_prepare/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "portable_or_runtime_target": "counterfactual-logit-diagnostic/tokenizer_prepare.py",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenizer_prepare.py"
+    },
+    {
+      "disposition": "historical_training_argument_do_not_resolve",
+      "json_pointer": "/arguments/cases",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "not consumed by the diagnostic runtime; retain the immutable string as training provenance while the new CUDA plan supplies its own input/output paths",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-capture-qwen3-train-scale-v1/cases.json"
+    },
+    {
+      "disposition": "historical_training_argument_do_not_resolve",
+      "json_pointer": "/arguments/checkpoint",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "not consumed by the diagnostic runtime; retain the immutable string as training provenance while the new CUDA plan supplies its own input/output paths",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-v2/best.pt"
+    },
+    {
+      "disposition": "historical_training_argument_do_not_resolve",
+      "json_pointer": "/arguments/dev_source_capture",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "not consumed by the diagnostic runtime; retain the immutable string as training provenance while the new CUDA plan supplies its own input/output paths",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-capture-qwen3-dev-scale-v1"
+    },
+    {
+      "disposition": "portable_file_rebase",
+      "json_pointer": "/arguments/manifest",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "candidate-v3-frozen-local.json",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json"
+    },
+    {
+      "disposition": "historical_training_argument_do_not_resolve",
+      "json_pointer": "/arguments/output",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "not consumed by the diagnostic runtime; retain the immutable string as training provenance while the new CUDA plan supplies its own input/output paths",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4"
+    },
+    {
+      "disposition": "historical_training_argument_do_not_resolve",
+      "json_pointer": "/arguments/source_capture",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "not consumed by the diagnostic runtime; retain the immutable string as training provenance while the new CUDA plan supplies its own input/output paths",
+      "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-capture-qwen3-train-scale-v1"
+    },
+    {
+      "disposition": "unused_model_path_do_not_stage",
+      "json_pointer": "/models/granite/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "not loaded by this two-model diagnostic; future validator must limit model checks to qwen3 and phi3 as the frozen driver does",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--ibm-granite--granite-3.3-8b-instruct/snapshots/51dd4bc2ade4059a6bd87649d68aa11e4fb2529b"
+    },
+    {
+      "disposition": "unused_model_path_do_not_stage",
+      "json_pointer": "/models/olmo2/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "not loaded by this two-model diagnostic; future validator must limit model checks to qwen3 and phi3 as the frozen driver does",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--allenai--OLMo-2-1124-7B-Instruct/snapshots/470b1fba1ae01581f270116362ee4aa1b97f4c84"
+    },
+    {
+      "disposition": "public_model_snapshot_rebase",
+      "json_pointer": "/models/phi3/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "public-model-cache/phi3@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77"
+    },
+    {
+      "disposition": "public_model_snapshot_rebase",
+      "json_pointer": "/models/qwen3/path",
+      "owner": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "portable_or_runtime_target": "public-model-cache/qwen3@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554"
+    }
+  ],
+  "archive_created": false,
+  "basis": {
+    "config": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "sha256": "3cb612e7faecce98d11aac1929333584d517a330dad7b62f9b19af944ea77539"
+    },
+    "manifest": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+      "sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f"
+    },
+    "migration_notes": {
+      "bytes": 8046,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/cuda-native-parity-plan-v1/migration-notes-cuda.md",
+      "role": "planning reference only; not an experiment runtime input",
+      "sha256": "0d6a82709c4a5e09ed7eacd0f87aeb70555cb6b0670dc094863492ddae9db27d"
+    },
+    "protocol": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+      "sha256": "69c67ce2d97ee8a98f6c84275de187d116fb39e9659a924692481ec046084c46"
+    },
+    "runtime_plan": {
+      "bytes": 12929,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+      "sha256": "35f194e13c3c4ebe0691c8a158a6d26cd0bdb2e811968266a05b631fdd4422bd"
+    },
+    "tokenization": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "sha256": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186"
+    }
+  },
+  "exclusions": [
+    {
+      "item": "generated source-content caches and recipient case spool",
+      "reason": "run outputs generated after source prefill; not launch inputs"
+    },
+    {
+      "item": "prior MPS raw rows, scores, and model outputs",
+      "reason": "historical results are not inputs to the CUDA rerun"
+    },
+    {
+      "item": "Qwen/Phi public model weight upload",
+      "reason": "public model dependencies are separately manifest-pinned and already staged; future preflight must verify them locally"
+    },
+    {
+      "item": "Granite and OLMo model artifacts",
+      "reason": "not loaded by the Qwen-source/Phi-recipient diagnostic; the frozen validator compares only qwen3 and phi3 model records"
+    }
+  ],
+  "inventory_sha256": "22fd6f9416f505d7af6749eeec2177f6fc2fe0c2f6b01d1655f3f8807167e1c3",
+  "network_allowed": false,
+  "portable_files": [
+    {
+      "bytes": 11951,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "candidate-v3-frozen-local.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+          "role": "runtime_plan.binding.manifest"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.manifest"
+      ],
+      "sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json"
+    },
+    {
+      "bytes": 8159,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/PLAN.md",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/PLAN.md",
+          "role": "runtime_plan.binding.PLAN.md"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.PLAN.md"
+      ],
+      "sha256": "f0a34a0799fac6abc4e56c4bef224a76949dfb4c3d3956fb2accff31fdf57352",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/PLAN.md"
+    },
+    {
+      "bytes": 11570,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/RUNTIME_DESIGN.md",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/RUNTIME_DESIGN.md",
+          "role": "runtime_plan.binding.RUNTIME_DESIGN.md"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.RUNTIME_DESIGN.md"
+      ],
+      "sha256": "57a704b5344dd6ab635cc92ea6c062e7c98b11e81ae4decc112ce167c5300f08",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/RUNTIME_DESIGN.md"
+    },
+    {
+      "bytes": 57595,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/protocol-v4.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+          "role": "runtime_plan.binding.protocol"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.protocol"
+      ],
+      "sha256": "69c67ce2d97ee8a98f6c84275de187d116fb39e9659a924692481ec046084c46",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json"
+    },
+    {
+      "bytes": 12929,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/runtime-plan-v2.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+          "role": "runtime_plan.completed_384_row_plan"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.completed_384_row_plan"
+      ],
+      "sha256": "35f194e13c3c4ebe0691c8a158a6d26cd0bdb2e811968266a05b631fdd4422bd",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json"
+    },
+    {
+      "bytes": 29779,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/runtime_cache.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_cache.py",
+          "role": "runtime_plan.binding.runtime_cache.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.runtime_cache.py"
+      ],
+      "sha256": "f5f4c37ce08ee5cd5e022e8dbc4493052a440b61335978f0e13a78fff96cbe93",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_cache.py"
+    },
+    {
+      "bytes": 37641,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/runtime_driver.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_driver.py",
+          "role": "runtime_plan.binding.runtime_driver.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.runtime_driver.py"
+      ],
+      "sha256": "c003a38f3c8cd0e258dbbffc38a00a87056fae6d2cdf0d8a46266b3494c1a6d2",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_driver.py"
+    },
+    {
+      "bytes": 20550,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/runtime_measure.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_measure.py",
+          "role": "runtime_plan.binding.runtime_measure.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.runtime_measure.py"
+      ],
+      "sha256": "5a27cb0795794b8580d1738723aa474d914f3eed41781ec4dde78d8455dad68c",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_measure.py"
+    },
+    {
+      "bytes": 27776,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/runtime_stages.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_stages.py",
+          "role": "runtime_plan.binding.runtime_stages.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.runtime_stages.py"
+      ],
+      "sha256": "c41e8c77697f8d3ce11832097bcd7a58d5fd257e1f84cd09bba5f623359d62fe",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_stages.py"
+    },
+    {
+      "bytes": 15841,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/runtime_validate.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_validate.py",
+          "role": "runtime_plan.binding.runtime_validate.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.runtime_validate.py"
+      ],
+      "sha256": "e7331ef6bf4b103943a2f48100b2ec4a9b2b2aea38f74526e3f9d3339a83d4be",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_validate.py"
+    },
+    {
+      "bytes": 63294,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/scorer.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/scorer.py",
+          "role": "runtime_plan.binding.scorer.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.scorer.py"
+      ],
+      "sha256": "2ac24109b3ded04e7f31d5da57fe17e978e965191b4261170f84cf0e9596fff8",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/scorer.py"
+    },
+    {
+      "bytes": 95343,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/selection-v4.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json",
+          "role": "runtime_plan.binding.selection"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.selection"
+      ],
+      "sha256": "bce5942249b645df2be16672cba1a23b1374996bc315b6263e083f8123043443",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json"
+    },
+    {
+      "bytes": 95113,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/selection.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection.json",
+          "role": "tokenization.selection"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.selection"
+      ],
+      "sha256": "9f82a12859cd38583b84f3c96d91680908d16cffd1b62569e1d75377b07e52b9",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection.json"
+    },
+    {
+      "bytes": 14304,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/test_runtime_cache.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_cache.py",
+          "role": "runtime_plan.binding.test_runtime_cache.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.test_runtime_cache.py"
+      ],
+      "sha256": "9a4dc66b60cf020e0444b4be2da1264dcf37ede0a4d4387e04d7ca1c08770713",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_cache.py"
+    },
+    {
+      "bytes": 21619,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/test_runtime_driver.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_driver.py",
+          "role": "runtime_plan.binding.test_runtime_driver.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.test_runtime_driver.py"
+      ],
+      "sha256": "463ce07a941b4fe99654bfe3cfcc83cb2c87812654973492ccf203891ddc809b",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_driver.py"
+    },
+    {
+      "bytes": 18165,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/test_runtime_measure.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_measure.py",
+          "role": "runtime_plan.binding.test_runtime_measure.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.test_runtime_measure.py"
+      ],
+      "sha256": "ef389073ba20230c02c6ddec8c4972a69329b7b39051e6edf917d75e2bf074d6",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_measure.py"
+    },
+    {
+      "bytes": 16829,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/test_runtime_stages.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_stages.py",
+          "role": "runtime_plan.binding.test_runtime_stages.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.test_runtime_stages.py"
+      ],
+      "sha256": "4a8bc56dfbe13fc3b78587f632d692dbc353f97049233cd425f66fb084e0d883",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_stages.py"
+    },
+    {
+      "bytes": 8457,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/test_runtime_transformer.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_transformer.py",
+          "role": "runtime_plan.binding.test_runtime_transformer.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.test_runtime_transformer.py"
+      ],
+      "sha256": "ac57e68959cf8ccd708ea881cd15cd081059f9318a14c0a255c2a5ab8d27aa47",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_transformer.py"
+    },
+    {
+      "bytes": 32647,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/test_scorer.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_scorer.py",
+          "role": "runtime_plan.binding.test_scorer.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.test_scorer.py"
+      ],
+      "sha256": "85e67fc538e914567180a9867b48fffd14a799ed50b5196f81775d35b848dab6",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_scorer.py"
+    },
+    {
+      "bytes": 1877,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/test_tokenizer_prepare.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_tokenizer_prepare.py",
+          "role": "runtime_plan.binding.test_tokenizer_prepare.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.test_tokenizer_prepare.py"
+      ],
+      "sha256": "6249c9852cc67a8f7b28baff44316f8281a6830f121881b218e7c67968ba6605",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_tokenizer_prepare.py"
+    },
+    {
+      "bytes": 660893,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/tokenization-v1.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+          "role": "runtime_plan.binding.tokenization"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.tokenization"
+      ],
+      "sha256": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json"
+    },
+    {
+      "bytes": 17688,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "counterfactual-logit-diagnostic/tokenizer_prepare.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenizer_prepare.py",
+          "role": "runtime_plan.binding.tokenizer_prepare.py"
+        },
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenizer_prepare.py",
+          "role": "tokenization.tokenizer_prepare"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.tokenizer_prepare.py",
+        "tokenization.tokenizer_prepare"
+      ],
+      "sha256": "4d77093a389d3a66cbc103d74d8f6f8dfde082baf25501915ce9ad5bd462b10b",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenizer_prepare.py"
+    },
+    {
+      "bytes": 527699,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "data-scale-v1/dev-exact.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/dev-exact.json",
+          "role": "tokenization.selection_cases"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.selection_cases"
+      ],
+      "sha256": "e973dbe1783b53783c852efefacd54a0b67cf599d32471538088d7831d351c2d",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/dev-exact.json"
+    },
+    {
+      "bytes": 935,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "data-scale-v1/manifest.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/manifest.json",
+          "role": "tokenization.selection_dataset_manifest"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.selection_dataset_manifest"
+      ],
+      "sha256": "2511eea3a7ac9e6294c1a09b70204be9fc40d0567e8a6a72dcdcca2a20c18977",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/data-scale-v1/manifest.json"
+    },
+    {
+      "bytes": 113,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "historical-alignment-gate/FAILED.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/FAILED.json",
+          "role": "runtime_plan.alignment_gate.completion_marker"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.alignment_gate.completion_marker"
+      ],
+      "sha256": "954773fb7a6d6c70e60a2826da95d5de635ae1f128f67a514aff813869fd57dd",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/FAILED.json"
+    },
+    {
+      "bytes": 728,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "historical-alignment-gate/alignment-release-v1.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/alignment-release-v1.json",
+          "role": "runtime_plan.alignment_gate.review"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.alignment_gate.review"
+      ],
+      "sha256": "0645b94cc12d6f91def9056021d0e20c437e43476004af7cce0e8c22bac85a9a",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/alignment-release-v1.json"
+    },
+    {
+      "bytes": 306,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/phi3/added_tokens.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/178968dec606c790aa335e9142f6afec37288470",
+          "role": "tokenization.target_added_tokens_json"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.target_added_tokens_json"
+      ],
+      "sha256": "f8e5a880c6c563a126d9efacb654e105fc4b66f21e5a540f04436e9487a955fb",
+      "source_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/178968dec606c790aa335e9142f6afec37288470"
+    },
+    {
+      "bytes": 3451,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/phi3/config.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/62d1ca8d4b3c8ab21ac9a30775e1a224be66ef58",
+          "role": "runtime_plan.model_config.phi3.config"
+        },
+        {
+          "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/62d1ca8d4b3c8ab21ac9a30775e1a224be66ef58",
+          "role": "tokenization.target_config_json"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.model_config.phi3.config",
+        "tokenization.target_config_json"
+      ],
+      "sha256": "224de4f6a15b9d2a89695ec04b7f7ab2dd93a008a506979925e5a88cb5804974",
+      "source_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/62d1ca8d4b3c8ab21ac9a30775e1a224be66ef58"
+    },
+    {
+      "bytes": 195,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/phi3/generation_config.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/93dfd6366eab0bbae1613c5deab3a43bc989e5f8",
+          "role": "runtime_plan.model_config.phi3.generation_config"
+        },
+        {
+          "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/93dfd6366eab0bbae1613c5deab3a43bc989e5f8",
+          "role": "tokenization.target_generation_config_json"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.model_config.phi3.generation_config",
+        "tokenization.target_generation_config_json"
+      ],
+      "sha256": "71ff75d883319b53e16cbb8c7b61363a5138e3d342fc79dd96c2b1cb208d8ff8",
+      "source_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/93dfd6366eab0bbae1613c5deab3a43bc989e5f8"
+    },
+    {
+      "bytes": 665,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/phi3/special_tokens_map.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/badfd2a349071a6b3ae2681838e51695781f60e1",
+          "role": "tokenization.target_special_tokens_map_json"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.target_special_tokens_map_json"
+      ],
+      "sha256": "4e87d5e13d218af26da10a072490ebc08ccadddaef10ab0ec52b33204a49e918",
+      "source_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/badfd2a349071a6b3ae2681838e51695781f60e1"
+    },
+    {
+      "bytes": 1844408,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/phi3/tokenizer.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/e213d846868b09aefa5225e6026d91b41e19e7ff",
+          "role": "tokenization.target_tokenizer_json"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.target_tokenizer_json"
+      ],
+      "sha256": "9e2ae3d66819f163cdcfedba5078f3a3af8118c2712491ed60912f77886bda6f",
+      "source_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/e213d846868b09aefa5225e6026d91b41e19e7ff"
+    },
+    {
+      "bytes": 499723,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/phi3/tokenizer.model",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+          "role": "tokenization.target_tokenizer_model"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.target_tokenizer_model"
+      ],
+      "sha256": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+      "source_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+    },
+    {
+      "bytes": 3984,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/phi3/tokenizer_config.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/7280c871b0d18a2a03000fb8d638983793aa33e1",
+          "role": "tokenization.target_tokenizer_config_json"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.target_tokenizer_config_json"
+      ],
+      "sha256": "92a6e3f894075fda19f47d8755c6ce65b2a974716307d13ae5d79196011ebb44",
+      "source_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/7280c871b0d18a2a03000fb8d638983793aa33e1"
+    },
+    {
+      "bytes": 727,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/qwen3/config.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/6988f134db143052042f2bd6e0c897bc6a605189",
+          "role": "runtime_plan.model_config.qwen3.config"
+        },
+        {
+          "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/6988f134db143052042f2bd6e0c897bc6a605189",
+          "role": "tokenization.source_config_json"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.model_config.qwen3.config",
+        "tokenization.source_config_json"
+      ],
+      "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+      "source_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/6988f134db143052042f2bd6e0c897bc6a605189"
+    },
+    {
+      "bytes": 238,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/qwen3/generation_config.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/432531a002c181a19de338313d2375e9d7494d7e",
+          "role": "runtime_plan.model_config.qwen3.generation_config"
+        },
+        {
+          "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/432531a002c181a19de338313d2375e9d7494d7e",
+          "role": "tokenization.source_generation_config_json"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.model_config.qwen3.generation_config",
+        "tokenization.source_generation_config_json"
+      ],
+      "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48",
+      "source_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/432531a002c181a19de338313d2375e9d7494d7e"
+    },
+    {
+      "bytes": 11422654,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/qwen3/tokenizer.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "role": "tokenization.source_tokenizer_json"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.source_tokenizer_json"
+      ],
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "source_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    {
+      "bytes": 9377,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "model-inputs/qwen3/tokenizer_config.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/51c1be0d9192e7f6e6596de71d0f07d58fbc32ac",
+          "role": "tokenization.source_tokenizer_config_json"
+        }
+      ],
+      "semantic_roles": [
+        "tokenization.source_tokenizer_config_json"
+      ],
+      "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3",
+      "source_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/51c1be0d9192e7f6e6596de71d0f07d58fbc32ac"
+    },
+    {
+      "bytes": 14592,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+          "role": "runtime_plan.binding.config"
+        },
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+          "role": "tokenization.memory4_config"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.config",
+        "tokenization.memory4_config"
+      ],
+      "sha256": "3cb612e7faecce98d11aac1929333584d517a330dad7b62f9b19af944ea77539",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json"
+    },
+    {
+      "bytes": 56037,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_acceptance.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_acceptance.py",
+          "role": "runtime_plan.execution_source.mesh_acceptance.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_acceptance.py"
+      ],
+      "sha256": "0f128bff7defc5cd4e0b52db9b2eddbe175387d95d7e697a6606dac16275e6ce",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_acceptance.py"
+    },
+    {
+      "bytes": 13518,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_adapter.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_adapter.py",
+          "role": "runtime_plan.execution_source.mesh_adapter.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_adapter.py"
+      ],
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_adapter.py"
+    },
+    {
+      "bytes": 10357,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_architectures.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_architectures.py",
+          "role": "runtime_plan.execution_source.mesh_architectures.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_architectures.py"
+      ],
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_architectures.py"
+    },
+    {
+      "bytes": 76514,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_campaign.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_campaign.py",
+          "role": "runtime_plan.execution_source.mesh_campaign.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_campaign.py"
+      ],
+      "sha256": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_campaign.py"
+    },
+    {
+      "bytes": 18997,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_data.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_data.py",
+          "role": "runtime_plan.execution_source.mesh_data.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_data.py"
+      ],
+      "sha256": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_data.py"
+    },
+    {
+      "bytes": 29693,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_evaluation.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_evaluation.py",
+          "role": "runtime_plan.execution_source.mesh_evaluation.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_evaluation.py"
+      ],
+      "sha256": "831ce64409a2a47cd1adcacc72025216eb9e675238e7017d165b467d97dc8eb9",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_evaluation.py"
+    },
+    {
+      "bytes": 22551,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_freeze.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_freeze.py",
+          "role": "runtime_plan.execution_source.mesh_freeze.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_freeze.py"
+      ],
+      "sha256": "4d099215da88d0b1689b32f94296ffa72372c8f36abc17e8c624b6339a6268ca",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_freeze.py"
+    },
+    {
+      "bytes": 10020,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_manifest.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_manifest.py",
+          "role": "runtime_plan.execution_source.mesh_manifest.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_manifest.py"
+      ],
+      "sha256": "850ba9246b8b1f74895d252e5c065caa18ae151e70f136ce9f221f06dc414783",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_manifest.py"
+    },
+    {
+      "bytes": 6154,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_mixer.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_mixer.py",
+          "role": "runtime_plan.execution_source.mesh_mixer.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_mixer.py"
+      ],
+      "sha256": "fe2c963aec87445868244306aaf5b923151c1b3503e31037688d8f212e8911c2",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_mixer.py"
+    },
+    {
+      "bytes": 11728,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_receiver.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_receiver.py",
+          "role": "runtime_plan.execution_source.mesh_receiver.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_receiver.py"
+      ],
+      "sha256": "08da34f85989a87edaa3d47b038750d499c91b1fcb60fe53ebc8cdb82b8d97bc",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_receiver.py"
+    },
+    {
+      "bytes": 34984,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_rendering.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_rendering.py",
+          "role": "runtime_plan.execution_source.mesh_rendering.py"
+        },
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/research/router/research/real_kv_transfer/mesh_rendering.py",
+          "role": "tokenization.render_case"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_rendering.py",
+        "tokenization.render_case"
+      ],
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_rendering.py"
+    },
+    {
+      "bytes": 11391,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_sender.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_sender.py",
+          "role": "runtime_plan.execution_source.mesh_sender.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_sender.py"
+      ],
+      "sha256": "ba0cd46752db39e7c5f771003af86042022755f03a00a4833cd5ad0b92c96848",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_sender.py"
+    },
+    {
+      "bytes": 25611,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_transport.py",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_transport.py",
+          "role": "runtime_plan.execution_source.mesh_transport.py"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.execution_source.mesh_transport.py"
+      ],
+      "sha256": "ed15768be2f24d58b00dd162c8187521877b6223e72a5df622eb9b7d097d21e8",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_transport.py"
+    },
+    {
+      "bytes": 392225205,
+      "path_rebase": "resolve recorded absolute path through this inventory portable_path; verify size and SHA-256 before use",
+      "portable_path": "mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "recorded_path_aliases": [
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+          "role": "runtime_plan.binding.checkpoint"
+        },
+        {
+          "recorded_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+          "role": "tokenization.selection_checkpoint"
+        }
+      ],
+      "semantic_roles": [
+        "runtime_plan.binding.checkpoint",
+        "tokenization.selection_checkpoint"
+      ],
+      "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+      "source_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt"
+    }
+  ],
+  "promotion_allowed": false,
+  "public_model_dependencies": [
+    {
+      "alias": "qwen3",
+      "disposition": "public model dependency; must be locally present and hash-verified by the future reviewed CUDA preflight, not included in this private portable payload",
+      "files": [
+        {
+          "bytes": 727,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json",
+          "path": "config.json",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/6988f134db143052042f2bd6e0c897bc6a605189",
+          "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+        },
+        {
+          "bytes": 238,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/generation_config.json",
+          "path": "generation_config.json",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/432531a002c181a19de338313d2375e9d7494d7e",
+          "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48"
+        },
+        {
+          "bytes": 1671839,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/merges.txt",
+          "path": "merges.txt",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+        },
+        {
+          "bytes": 3957900840,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model-00001-of-00003.safetensors",
+          "path": "model-00001-of-00003.safetensors",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6",
+          "sha256": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6"
+        },
+        {
+          "bytes": 3987450520,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model-00002-of-00003.safetensors",
+          "path": "model-00002-of-00003.safetensors",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1",
+          "sha256": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1"
+        },
+        {
+          "bytes": 99630640,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model-00003-of-00003.safetensors",
+          "path": "model-00003-of-00003.safetensors",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d",
+          "sha256": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d"
+        },
+        {
+          "bytes": 32819,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/model.safetensors.index.json",
+          "path": "model.safetensors.index.json",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/4747b0297d3109f14db49886972e3369c9a00b2a",
+          "sha256": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c"
+        },
+        {
+          "bytes": 11422654,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer.json",
+          "path": "tokenizer.json",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+        },
+        {
+          "bytes": 9377,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer_config.json",
+          "path": "tokenizer_config.json",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/51c1be0d9192e7f6e6596de71d0f07d58fbc32ac",
+          "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3"
+        },
+        {
+          "bytes": 2776833,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/vocab.json",
+          "path": "vocab.json",
+          "resolved_local_path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/4783fe10ac3adce15ac8f358ef5462739852c569",
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        }
+      ],
+      "identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+      "manifest_sha256": "52d0a66a307d90bb89140cf33f967debafade77164c925e0b3bf69ddc8f9d553",
+      "repo": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "total_bytes": 8060896487
+    },
+    {
+      "alias": "phi3",
+      "disposition": "public model dependency; must be locally present and hash-verified by the future reviewed CUDA preflight, not included in this private portable payload",
+      "files": [
+        {
+          "bytes": 306,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/added_tokens.json",
+          "path": "added_tokens.json",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/178968dec606c790aa335e9142f6afec37288470",
+          "sha256": "f8e5a880c6c563a126d9efacb654e105fc4b66f21e5a540f04436e9487a955fb"
+        },
+        {
+          "bytes": 3451,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/config.json",
+          "path": "config.json",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/62d1ca8d4b3c8ab21ac9a30775e1a224be66ef58",
+          "sha256": "224de4f6a15b9d2a89695ec04b7f7ab2dd93a008a506979925e5a88cb5804974"
+        },
+        {
+          "bytes": 195,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/generation_config.json",
+          "path": "generation_config.json",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/93dfd6366eab0bbae1613c5deab3a43bc989e5f8",
+          "sha256": "71ff75d883319b53e16cbb8c7b61363a5138e3d342fc79dd96c2b1cb208d8ff8"
+        },
+        {
+          "bytes": 4972489328,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/model-00001-of-00002.safetensors",
+          "path": "model-00001-of-00002.safetensors",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/c5214cdb995ed3dd716add8d9efbfe016b76bb2f1c4c1e6c1c6a95497d7a8837",
+          "sha256": "c5214cdb995ed3dd716add8d9efbfe016b76bb2f1c4c1e6c1c6a95497d7a8837"
+        },
+        {
+          "bytes": 2669692552,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/model-00002-of-00002.safetensors",
+          "path": "model-00002-of-00002.safetensors",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/41246eed2b75b66526339c5d32d6f7acdefe0bd24180f97c74303f4656877344",
+          "sha256": "41246eed2b75b66526339c5d32d6f7acdefe0bd24180f97c74303f4656877344"
+        },
+        {
+          "bytes": 16331,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/model.safetensors.index.json",
+          "path": "model.safetensors.index.json",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/9d8ea7b588c536f06b274d405d1c3281cb722602",
+          "sha256": "6eec78ee2a442445d9d342a7cd9a763da40a49bd91d8611b7db5e9a29c90a428"
+        },
+        {
+          "bytes": 665,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/special_tokens_map.json",
+          "path": "special_tokens_map.json",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/badfd2a349071a6b3ae2681838e51695781f60e1",
+          "sha256": "4e87d5e13d218af26da10a072490ebc08ccadddaef10ab0ec52b33204a49e918"
+        },
+        {
+          "bytes": 1844408,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/tokenizer.json",
+          "path": "tokenizer.json",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/e213d846868b09aefa5225e6026d91b41e19e7ff",
+          "sha256": "9e2ae3d66819f163cdcfedba5078f3a3af8118c2712491ed60912f77886bda6f"
+        },
+        {
+          "bytes": 499723,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/tokenizer.model",
+          "path": "tokenizer.model",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+          "sha256": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+        },
+        {
+          "bytes": 3984,
+          "hash_source": "frozen config artifact_manifest; large public weight files were not rehashed by this bounded inventory task",
+          "local_present": true,
+          "local_snapshot_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/snapshots/2fe192450127e6a83f7441aef6e3ca586c338b77/tokenizer_config.json",
+          "path": "tokenizer_config.json",
+          "resolved_local_path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/7280c871b0d18a2a03000fb8d638983793aa33e1",
+          "sha256": "92a6e3f894075fda19f47d8755c6ce65b2a974716307d13ae5d79196011ebb44"
+        }
+      ],
+      "identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "manifest_sha256": "87855ca9e38e9ceb2dc675505d4b4f2cdef80f6972b4e8e64e10f4211f8d0e89",
+      "repo": "microsoft/Phi-3.5-mini-instruct",
+      "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+      "total_bytes": 7644550943
+    }
+  ],
+  "quality_certified": false,
+  "rebase_contract": {
+    "alignment_gate": "historical gate review and terminal marker are portable evidence files; the directory path is rebased without changing their bytes",
+    "frozen_documents_immutable": true,
+    "lock": "the MPS lock path/device/inode is runtime state and must be replaced by a new CUDA shared-lock binding, not copied",
+    "method": "future CUDA plan/driver resolves each recorded absolute source path through portable_files.recorded_path_aliases or an explicitly frozen runtime/public-model mapping; it must not rewrite the frozen protocol, tokenization, config, manifest, selection, or completed runtime plan",
+    "model_paths": "Qwen and Phi snapshot roots rebase to exact local public-cache revisions; Granite and OLMo paths are inert for this two-model diagnostic and need not be staged"
+  },
+  "remote_upload_performed": false,
+  "schema": "counterfactual-logit-cuda-portable-input-inventory/v1",
+  "summary": {
+    "absolute_path_reference_count": 94,
+    "all_portable_files_present_and_stream_hash_verified": true,
+    "all_public_model_files_reported_present": true,
+    "checkpoint_bytes": 392225205,
+    "portable_file_count": 52,
+    "portable_total_bytes": 408162575,
+    "public_model_count": 2,
+    "public_model_file_count": 20,
+    "public_model_total_bytes": 15705447430
+  }
+}

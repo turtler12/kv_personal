@@ -1,0 +1,16 @@
+{
+  "unix": 1790753891.6039553,
+  "protocol_sha256": "1ea4ff95bece1988befe00b76fd4b83d80a3aba88432a96806f4fc8025819939",
+  "gpu": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 71495, 25273, 0",
+  "compute": "25085, 25260",
+  "conflicting_task_processes": [],
+  "disk_free_bytes": 4002588327936,
+  "host_memory": {
+    "MemTotal": 564442824704,
+    "MemAvailable": 483019718656
+  },
+  "lock_device": 64769,
+  "lock_inode": 19190451,
+  "lock_free": true,
+  "quality_certified": false
+}

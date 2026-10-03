@@ -1,0 +1,1038 @@
+{
+  "all_hashes_match": true,
+  "all_regular_files": true,
+  "all_sizes_match": true,
+  "evidence_unix": 1790770598.5020459,
+  "host_scope": "remote_execution_host",
+  "protocol_sha256": "1ea4ff95bece1988befe00b76fd4b83d80a3aba88432a96806f4fc8025819939",
+  "quality_certified": false,
+  "records": {
+    "routing-one-use-internal-validation-comparison-16-14ddc307c1bad9f80aa31876:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/075.pt",
+      "regular_file": true,
+      "sha256": "7303b64deebaff7cfcba6345b57f9d38850bda6b01d57389df6982afef8e9bda",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-16-14ddc307c1bad9f80aa31876:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/074.pt",
+      "regular_file": true,
+      "sha256": "aa94c853bfdbb91510964d8b3910ef1c6ad6a528bc03f98e8d24d45b16ca23c1",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-16-a5d03948040bf1482410e126:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/073.pt",
+      "regular_file": true,
+      "sha256": "3db41c7c2437482879b7f415e07ae0ba22063e76b4b51283e20af99459d8cd0a",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-16-a5d03948040bf1482410e126:original:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/072.pt",
+      "regular_file": true,
+      "sha256": "5099d348402f7808df811dc0b7955770d8369a7f5a00eac9f344e0127bed1af1",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-16-c3d18109de90fb63af1ff1c2:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/071.pt",
+      "regular_file": true,
+      "sha256": "b1d58bc95bfb39529e3f8f72778296419408cf1fba5b99382396864610d10ba1",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-16-c3d18109de90fb63af1ff1c2:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/070.pt",
+      "regular_file": true,
+      "sha256": "0f544e621ee1e12509e15a6913d1f8bf515e925a5d6058db93f8425864146538",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-32-58b59e9ae8e1b7f29d526028:counterfactual:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/077.pt",
+      "regular_file": true,
+      "sha256": "4f1c6eb8d17b1dec0637abc3bbdefd0cc27c86829b017d8731f1e346f7e962f8",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-32-58b59e9ae8e1b7f29d526028:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/076.pt",
+      "regular_file": true,
+      "sha256": "18a3f0a8b22c737c3986a4cb68593b7cd061aa9bdfef4b27b26b60ad9806b949",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-32-c4017ea77cd6a6e513598781:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/079.pt",
+      "regular_file": true,
+      "sha256": "2e41803314554d60ea13943c4070002ee640ef8a41d5be81218b8671dc43898d",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-32-c4017ea77cd6a6e513598781:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/078.pt",
+      "regular_file": true,
+      "sha256": "47634dbb35bff891ca1c4da07d784b2864c909e36e81666e4a553b9f98e43f00",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-8-0ef7278b7336982083ce412b:counterfactual:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/065.pt",
+      "regular_file": true,
+      "sha256": "50278b772d07ed90bac76ed696d2c71c03f9a1cb51f7a54e93ac577b97e3b50a",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-8-0ef7278b7336982083ce412b:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/064.pt",
+      "regular_file": true,
+      "sha256": "eebcd31a6213290110f715903c9fc94059358e6839049a8da095448e82e2dfe8",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-8-4118877aee83a21df71b7ea0:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/069.pt",
+      "regular_file": true,
+      "sha256": "c529ac2ead383559f9818b3fbefc53b242bd7714102db2b1acca09bb5897bf93",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-8-4118877aee83a21df71b7ea0:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/068.pt",
+      "regular_file": true,
+      "sha256": "bdd9bd6f540bc984d1e9c7a150f3cb992f231fa9b9cf389236c600b08be4fe0f",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-8-86be095dc49578b454581d62:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/067.pt",
+      "regular_file": true,
+      "sha256": "5c28073925ea7fd1d7ebd9cedd7cb14994c2efe6069eeac9e2d8fc1df5aa7a20",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-comparison-8-86be095dc49578b454581d62:original:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/066.pt",
+      "regular_file": true,
+      "sha256": "02ab3068d11a49e9f9ed7d10dabf976ea682d7e5925182001ba5331464a1afac",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-16-0e9ce4e59d8af87436fc64b3:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/089.pt",
+      "regular_file": true,
+      "sha256": "598b46f41f9b4f2d5050f9496cd1a8dc558404ba6ca187c9b1e85d1419b6cf16",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-16-0e9ce4e59d8af87436fc64b3:original:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/088.pt",
+      "regular_file": true,
+      "sha256": "0d18b6bf6ebcb30af11cabd35b29217a48aeaa9d09a421b8fe43c39b9c8c6960",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-16-628923daa4dcb9fac8081c54:counterfactual:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/087.pt",
+      "regular_file": true,
+      "sha256": "50d03e7d86d3e4afabc837b409b6cf74d4fca209f46f5c1f1c4d74898ab3b561",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-16-628923daa4dcb9fac8081c54:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/086.pt",
+      "regular_file": true,
+      "sha256": "07f0e0fa0493cfb8cc355a8db38390d555f0c60a53905fc9c8f29b390044cdc2",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-16-9ac3e892796c2bd477a57e67:counterfactual:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/091.pt",
+      "regular_file": true,
+      "sha256": "2a51e4240b40a9ea74bc3d22a9bb7e249d214719f0fc30c5292af821acd687c2",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-16-9ac3e892796c2bd477a57e67:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/090.pt",
+      "regular_file": true,
+      "sha256": "f00817adc00af0213df73300809f5a1d8d4e1ffde6b60e42af87b2668295161f",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-32-43401d65788961f63baed077:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/093.pt",
+      "regular_file": true,
+      "sha256": "66b3713a5ba492bd2d253478d3e62015bd7345f990c171a6728acce044b64696",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-32-43401d65788961f63baed077:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/092.pt",
+      "regular_file": true,
+      "sha256": "9bec5729b72646702218f69b18b23d3881787602fc29fd8d964885bd53169f88",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-32-6277df1679f767184bc851d5:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/095.pt",
+      "regular_file": true,
+      "sha256": "3eaf4728d6d3b3f31d352a7e41ea920bb80b5b6b470431c77ae6bf3384fe59c3",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-32-6277df1679f767184bc851d5:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/094.pt",
+      "regular_file": true,
+      "sha256": "72a4ed3e58e7580a2aa911f5ce299b57c1e61439bdfa85b0beab877e6efdd058",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-8-710b0a67574caa5db8b3556d:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/083.pt",
+      "regular_file": true,
+      "sha256": "0fd7951a431b7e253ec30fe0f8705969b7f1de69c7181522ac914863d1c3ae32",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-8-710b0a67574caa5db8b3556d:original:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/082.pt",
+      "regular_file": true,
+      "sha256": "bd1dcf9224ea541cfd3b65363973a6be7def52418fd263e8021a6dddbdfe649e",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-8-8bb006c18d85d1d7ff97c963:counterfactual:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/081.pt",
+      "regular_file": true,
+      "sha256": "f18a30ad28765b0365004c04945e9dad41fc963c13fdda4f4ab5063887792b55",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-8-8bb006c18d85d1d7ff97c963:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/080.pt",
+      "regular_file": true,
+      "sha256": "004642d20a4a276b0153603676811d200cb9c3910eb5b735c205fb546be5cf80",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-8-e794ea9cb72f1beab72c20ed:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/085.pt",
+      "regular_file": true,
+      "sha256": "3ea834588fd449d79750e848fb1bc02a5abf43598bc984ca231dc26f2e3ee9ae",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-lookup-8-e794ea9cb72f1beab72c20ed:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/084.pt",
+      "regular_file": true,
+      "sha256": "722ee7b22f6aca55d3ff0324984e294787d1fe212ebc874049420d8cff9812c8",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-16-26c9146585dd4fb908710f87:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/107.pt",
+      "regular_file": true,
+      "sha256": "80658fbf1900d363cd921ad84eaf970e32ddf256cb9b801caf2e6df60185d93f",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-16-26c9146585dd4fb908710f87:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/106.pt",
+      "regular_file": true,
+      "sha256": "14d19910dc1c03ccc8081284a92c4169a6c2bd05344e98bff2434971ad4254eb",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-16-445539b3dcd8f42b667e094f:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/103.pt",
+      "regular_file": true,
+      "sha256": "70a0a962bd61aa6e4bd40c5e153de75f8d8d90bd591b16b2d09dc98fd4d37a43",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-16-445539b3dcd8f42b667e094f:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/102.pt",
+      "regular_file": true,
+      "sha256": "f734cfd3313c5d6796669bb53aed2f04f66d6c9b0a41526e0b032925bad5c68c",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-16-d9efb6bf74bf39094afd824b:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/105.pt",
+      "regular_file": true,
+      "sha256": "2e5e0437caa87410d3b6d0faff7be0915b26a973c1f47bea5641e4ec9449d41d",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-16-d9efb6bf74bf39094afd824b:original:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/104.pt",
+      "regular_file": true,
+      "sha256": "2f5e20e731b86209e5fbc75b88d2153fdbe1cae822c691098cc3a4b6a31f8069",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-32-bdbf077f1f1d666ef601bf1b:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/109.pt",
+      "regular_file": true,
+      "sha256": "efce6834a56bab7c228cbb5a5d59ad7dd46cd8f708ff78cb9f31c3fcee787b1b",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-32-bdbf077f1f1d666ef601bf1b:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/108.pt",
+      "regular_file": true,
+      "sha256": "fa63ed5dc65be2c12333fae36af9a930b581545d88a82f2b208cfcbdf9e8f2e3",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-32-e6b2e0b2578701f9cc0c8849:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/111.pt",
+      "regular_file": true,
+      "sha256": "5f2bc5a1ebb2f270c68713c3000a3f85f046bf7ffdaeda05d67e29cd24c13b0c",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-32-e6b2e0b2578701f9cc0c8849:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/110.pt",
+      "regular_file": true,
+      "sha256": "0775bb0325547601842bd272780f0b22c863af1f87f3947a109a31fc0461adb6",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-8-652a104e2764ff49c071d74d:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/099.pt",
+      "regular_file": true,
+      "sha256": "b269e6e10686f9a386a5dfed77ca40eb2a743a04adf5a796c357348da912dbae",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-8-652a104e2764ff49c071d74d:original:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/098.pt",
+      "regular_file": true,
+      "sha256": "86cda50b2ddc164923b7a232ffcf3aa56ec17db61926d36548d3118633c0dbb7",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-8-b837a0d7a0b42e2f63865dc5:counterfactual:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/097.pt",
+      "regular_file": true,
+      "sha256": "ffc55f3ed9316033862ae82b8e98839f8a7feabfb7450c097d291754b3af92cd",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-8-b837a0d7a0b42e2f63865dc5:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/096.pt",
+      "regular_file": true,
+      "sha256": "756ca768e06f5ad20260d4d2a9f343351e2c5e669e51012b19b4b4ef59221c12",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-8-c3b8bbba2b76f45254bd185f:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/101.pt",
+      "regular_file": true,
+      "sha256": "f558cb913a5defbcb10ff8548ad42661aa7689da054ff155cc4b0f3c6d82915f",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-prose-8-c3b8bbba2b76f45254bd185f:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/100.pt",
+      "regular_file": true,
+      "sha256": "e766ee30cf226dfcf5c6b8c6ccf6baca31e47dba5de328eb3e6acb35a4e448dd",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-16-79f0b61b6d3f08db2e94f858:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/123.pt",
+      "regular_file": true,
+      "sha256": "018f8e12342382c0b0195d6e3e8b588b7f5b67d025a854b7aafd88180e10bd52",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-16-79f0b61b6d3f08db2e94f858:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/122.pt",
+      "regular_file": true,
+      "sha256": "fb3b57f9b109cc3d5fede533d88a5ff2ce0675e6f6e988b7d02b7f47d315860c",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-16-91a9fc7756434e93bc4e93f4:counterfactual:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/119.pt",
+      "regular_file": true,
+      "sha256": "675086c6f9fc2fc5d89c5a2b46c92d848ec21c5aac584cc2363a1b2d5b3ef96a",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-16-91a9fc7756434e93bc4e93f4:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/118.pt",
+      "regular_file": true,
+      "sha256": "1e1b6e7d2dac84c9fe87dff00394311e75690168ee8a36959723304e2ebeba96",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-16-cf838c251cd3efaaa68afc0c:counterfactual:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/121.pt",
+      "regular_file": true,
+      "sha256": "ec2ccea317a8d3440d02bf0ca02ff233e7741c41324e26f4c745aab7bc4bbb4b",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-16-cf838c251cd3efaaa68afc0c:original:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/120.pt",
+      "regular_file": true,
+      "sha256": "d54fc364def8cfb8eaf6831103fcc7616a91735e996fd19c303d0772926ecf30",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-32-2e9638e8cad433b7e17930c2:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/125.pt",
+      "regular_file": true,
+      "sha256": "8794fc86639a95032327f707711e0221eca6116015783aec14c276af2af5526e",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-32-2e9638e8cad433b7e17930c2:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/124.pt",
+      "regular_file": true,
+      "sha256": "70bbccdbb392db846602d1d5a7f9e12523eddf4500c3da264708083107d2beba",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-32-865732f2c1a1b8a694fd82cc:counterfactual:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/127.pt",
+      "regular_file": true,
+      "sha256": "f9c155db907ec8465c20cbda951d8f69f8897d25668b164bbe3039aea66b2d5d",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-32-865732f2c1a1b8a694fd82cc:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/126.pt",
+      "regular_file": true,
+      "sha256": "eeaa9d03cb1471503c8bdc578e046a0fddd30ed6f3222ea6a539234a9b7e3683",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-8-0818e1be1894a0295f14d6d3:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/113.pt",
+      "regular_file": true,
+      "sha256": "99c65c067669c29bad33ff6856723685992cc33f8b49363ca2ae43d2c7458828",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-8-0818e1be1894a0295f14d6d3:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/112.pt",
+      "regular_file": true,
+      "sha256": "8935d2174ce7445bb4f0bc61efdd68953525b2cb9dc36c37f00f3560cd889aec",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-8-0a4037de2a42609264531db5:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/117.pt",
+      "regular_file": true,
+      "sha256": "bf3e77538b6d285947fb44818567cba5aef7de7d32dee54848af35df4f738dda",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-8-0a4037de2a42609264531db5:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/116.pt",
+      "regular_file": true,
+      "sha256": "8a59f8e2c90f8aef746306fa899cec37c69fea6ee4d394cc283ced054b1a94c1",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-8-2e73692d3218f7dadda409d5:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/115.pt",
+      "regular_file": true,
+      "sha256": "6cb7f00d6b5ce7dc9da8015dc9cd80f910397257e24937689cb6857987afaa0e",
+      "size_match": true
+    },
+    "routing-one-use-internal-validation-relation-8-2e73692d3218f7dadda409d5:original:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/114.pt",
+      "regular_file": true,
+      "sha256": "bdb271681bcf605c39d59c7cf74a22d1cb95eb8fe1ccf3db2bdb2403d36a0b54",
+      "size_match": true
+    },
+    "routing-optimization-comparison-16-6496a4f2c99cad9af5572e63:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/007.pt",
+      "regular_file": true,
+      "sha256": "5f526d4f6bb42202b66197e576fcc5bb3bcaf964b6773e67171dc70b0f071e5f",
+      "size_match": true
+    },
+    "routing-optimization-comparison-16-6496a4f2c99cad9af5572e63:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/006.pt",
+      "regular_file": true,
+      "sha256": "a19f5eb1a061ad96dbe4009ed5273c6d5d8dddaa4b250d950c3234f090074a78",
+      "size_match": true
+    },
+    "routing-optimization-comparison-16-aa652df23df1411a521b54b9:counterfactual:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/009.pt",
+      "regular_file": true,
+      "sha256": "aa2cb34ccc9ec8f57b2d1cb787e569accfd88f0dd7d76ebd037c35d2454daea9",
+      "size_match": true
+    },
+    "routing-optimization-comparison-16-aa652df23df1411a521b54b9:original:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/008.pt",
+      "regular_file": true,
+      "sha256": "5adb153df8b138c3f6ca1ce7330f02f93a78f9273dd3b6229e584c3903307135",
+      "size_match": true
+    },
+    "routing-optimization-comparison-16-d554e9b236861b4898c3c4b3:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/011.pt",
+      "regular_file": true,
+      "sha256": "371c3933c557cbdda0d439f6d558b004b36eb3cef6e1e49b22f49c470ac0321f",
+      "size_match": true
+    },
+    "routing-optimization-comparison-16-d554e9b236861b4898c3c4b3:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/010.pt",
+      "regular_file": true,
+      "sha256": "273111a7bf1317d1de42218bc0eecb1f5a8e7b02de456d4d8dc2f921cbff2a28",
+      "size_match": true
+    },
+    "routing-optimization-comparison-32-44106547b534db0c8b4154a6:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/015.pt",
+      "regular_file": true,
+      "sha256": "8358a85966790bc5cf89a61e61439527860e1d4a1bbdbb970509f5ac60e6aac9",
+      "size_match": true
+    },
+    "routing-optimization-comparison-32-44106547b534db0c8b4154a6:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/014.pt",
+      "regular_file": true,
+      "sha256": "c61cc2e1e72b5cf32084f2ea0a053e7e7ae11454ce87cffc260a917cbaa3ce91",
+      "size_match": true
+    },
+    "routing-optimization-comparison-32-b326a6384c356cf851c8fd17:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/013.pt",
+      "regular_file": true,
+      "sha256": "1ccfde94eae59343b5b3daa8789dbc26ba51f059c78a62e2be669509f3d663c0",
+      "size_match": true
+    },
+    "routing-optimization-comparison-32-b326a6384c356cf851c8fd17:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/012.pt",
+      "regular_file": true,
+      "sha256": "dfe4268918db8aa4242bcbe123b91c7b298881aa28a7e6c6d2c70df20beec4ee",
+      "size_match": true
+    },
+    "routing-optimization-comparison-8-7f678702f12c06728de7aa5b:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/005.pt",
+      "regular_file": true,
+      "sha256": "a8b4820bfb884a2374d8afdf141727888036bee369a0840c304bfefc07c6451d",
+      "size_match": true
+    },
+    "routing-optimization-comparison-8-7f678702f12c06728de7aa5b:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/004.pt",
+      "regular_file": true,
+      "sha256": "c7ff006644cad67867c3d600b0fb5f8cb84279a2a9e4812fc7b0fae9a9c6f98e",
+      "size_match": true
+    },
+    "routing-optimization-comparison-8-c96ccd79cf6624324da03e98:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/003.pt",
+      "regular_file": true,
+      "sha256": "1067448b1ec19d55612620ed70f1ee103f5e99bc588b56941ba522ea47ea608a",
+      "size_match": true
+    },
+    "routing-optimization-comparison-8-c96ccd79cf6624324da03e98:original:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/002.pt",
+      "regular_file": true,
+      "sha256": "99eeb5d9b7530ed3a65dd08f0a25d1733c263f8a8878bc026b496231b28eda73",
+      "size_match": true
+    },
+    "routing-optimization-comparison-8-e732d130fe59dba4fc846bd2:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/001.pt",
+      "regular_file": true,
+      "sha256": "d75988c1301581d8da23293427ca466884b937ba677706511f7efd825877f398",
+      "size_match": true
+    },
+    "routing-optimization-comparison-8-e732d130fe59dba4fc846bd2:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/000.pt",
+      "regular_file": true,
+      "sha256": "e9efa34909389f76795f48cb31e34b5e1d6def530c96b0fe4aed7b721048e1bb",
+      "size_match": true
+    },
+    "routing-optimization-lookup-16-a13452b839e8ee346bf88e03:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/025.pt",
+      "regular_file": true,
+      "sha256": "633995ff53c0a9ca651574594947eec87fc185310995769c61fde215dfc9dc2f",
+      "size_match": true
+    },
+    "routing-optimization-lookup-16-a13452b839e8ee346bf88e03:original:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/024.pt",
+      "regular_file": true,
+      "sha256": "6ca8933368275f05bd116c7b94506c708b644beee12a96a82de3a2ccd728e596",
+      "size_match": true
+    },
+    "routing-optimization-lookup-16-bf23df2a32cc89fb9a99872f:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/027.pt",
+      "regular_file": true,
+      "sha256": "f6b0c861f283c673b108a852d37d2ce9e692fa9b44a350903fed682eb0fa8178",
+      "size_match": true
+    },
+    "routing-optimization-lookup-16-bf23df2a32cc89fb9a99872f:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/026.pt",
+      "regular_file": true,
+      "sha256": "cf315a9e10c3ad4b0fd6341d01637838728bddd7d539790c953b083d753e9498",
+      "size_match": true
+    },
+    "routing-optimization-lookup-16-f5dbb964963333dd8083d2b8:counterfactual:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/023.pt",
+      "regular_file": true,
+      "sha256": "a9d00b349a674d98211a9c4d743d5aab5d0dec7e1214920dd6cf1b0b83918fab",
+      "size_match": true
+    },
+    "routing-optimization-lookup-16-f5dbb964963333dd8083d2b8:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/022.pt",
+      "regular_file": true,
+      "sha256": "c331682d952c28938343a8a5caedc97a4dc720284f1845125a48dd1a10eda848",
+      "size_match": true
+    },
+    "routing-optimization-lookup-32-17be37fec124c1803f33487b:counterfactual:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/029.pt",
+      "regular_file": true,
+      "sha256": "36a3c0c366ceed05155b18095f4828a24edea56bf444591a8a35ab7fbfd8ff6e",
+      "size_match": true
+    },
+    "routing-optimization-lookup-32-17be37fec124c1803f33487b:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/028.pt",
+      "regular_file": true,
+      "sha256": "473a856cebd7f8910e89f1aa19c6502b2235443422f8285ffc53fa2dc31f020a",
+      "size_match": true
+    },
+    "routing-optimization-lookup-32-658c1cfc27d72af7301e52df:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/031.pt",
+      "regular_file": true,
+      "sha256": "bc491d33b080ab3c6e14a70c9bf55fa014f052e6aca1c8c836e0b892460b0421",
+      "size_match": true
+    },
+    "routing-optimization-lookup-32-658c1cfc27d72af7301e52df:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/030.pt",
+      "regular_file": true,
+      "sha256": "acb39247d9eec66b7b7012adbcfd70c1140a7c3f625c145fd8d3bfd140e2da8b",
+      "size_match": true
+    },
+    "routing-optimization-lookup-8-29d899dfb921a42ed91dca06:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/017.pt",
+      "regular_file": true,
+      "sha256": "b3af50c80585c7a65f81764241293d3e35a928df2c78aa2bcec15dff03464415",
+      "size_match": true
+    },
+    "routing-optimization-lookup-8-29d899dfb921a42ed91dca06:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/016.pt",
+      "regular_file": true,
+      "sha256": "8982178f7c15d1bebdbbd622f26950716827a1d6319d4081f5d9472906b0f0ce",
+      "size_match": true
+    },
+    "routing-optimization-lookup-8-2b9340f4a130bf367be56d50:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/021.pt",
+      "regular_file": true,
+      "sha256": "4047a5bf8c6d3a77c39a1dda7a15e2ada2ac884f4367aa7cb354aeda31e2358c",
+      "size_match": true
+    },
+    "routing-optimization-lookup-8-2b9340f4a130bf367be56d50:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/020.pt",
+      "regular_file": true,
+      "sha256": "2cea71ac9f4f061d875858d3847b78f830eb9c81848df5f70e2fe860c692afb8",
+      "size_match": true
+    },
+    "routing-optimization-lookup-8-e69330506924050bee1b15cf:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/019.pt",
+      "regular_file": true,
+      "sha256": "ab465c1def7248d3699f1bf6dde262d37a3a81f67d4718c0ebf5ed9180cb77af",
+      "size_match": true
+    },
+    "routing-optimization-lookup-8-e69330506924050bee1b15cf:original:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/018.pt",
+      "regular_file": true,
+      "sha256": "7a340b133ad8fa945617d3d34c91f710cc0aa118cd9cb6632e32b039916d4967",
+      "size_match": true
+    },
+    "routing-optimization-prose-16-28cdaf501e6e1dae033f4dd3:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/039.pt",
+      "regular_file": true,
+      "sha256": "3e786a29c8281540521f3c8a8ade22eb6d9421b0064b15d4db107dec66ef0eaf",
+      "size_match": true
+    },
+    "routing-optimization-prose-16-28cdaf501e6e1dae033f4dd3:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/038.pt",
+      "regular_file": true,
+      "sha256": "c4763c209632dbd7e2ebd41cf38d72870fa350697c8825b3fbb2249f1310d169",
+      "size_match": true
+    },
+    "routing-optimization-prose-16-32c87ad94f5fed3dfd840f71:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/043.pt",
+      "regular_file": true,
+      "sha256": "1e9d59bdb96ec7b40732f8e8a2fb14fb57cbeed79d5ac529c4c62da7149e984e",
+      "size_match": true
+    },
+    "routing-optimization-prose-16-32c87ad94f5fed3dfd840f71:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/042.pt",
+      "regular_file": true,
+      "sha256": "2fa5d9e81f3175eaefcfaefb27257c287c8476685652f13b3c95d4a52c121968",
+      "size_match": true
+    },
+    "routing-optimization-prose-16-fec59243a2c7b4d518c63018:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/041.pt",
+      "regular_file": true,
+      "sha256": "64536a499563805975fb960351f57a397917e1c09e1fab948c765f07cd390929",
+      "size_match": true
+    },
+    "routing-optimization-prose-16-fec59243a2c7b4d518c63018:original:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/040.pt",
+      "regular_file": true,
+      "sha256": "bf6e6c681838e1e66fa7193b17e62c6ef2082bbbf33c0b11d686b454bd799ee1",
+      "size_match": true
+    },
+    "routing-optimization-prose-32-285c8f05041e73d5737c9ea5:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/047.pt",
+      "regular_file": true,
+      "sha256": "3544ac2290b21144342d7849af891b00071b4fbde21d0e9337c73d077234365e",
+      "size_match": true
+    },
+    "routing-optimization-prose-32-285c8f05041e73d5737c9ea5:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/046.pt",
+      "regular_file": true,
+      "sha256": "e660154e3eb20b969c1372bb3a9ace808c3e30d991210dc5f971ac6aa890547a",
+      "size_match": true
+    },
+    "routing-optimization-prose-32-89f1f838d009c7012a7d8c97:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/045.pt",
+      "regular_file": true,
+      "sha256": "79c37155fcbf16fad745010998ef3dd7decc12e48a891c4a9978db81acc4611c",
+      "size_match": true
+    },
+    "routing-optimization-prose-32-89f1f838d009c7012a7d8c97:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/044.pt",
+      "regular_file": true,
+      "sha256": "ff3b0cb25732b20b492c2b911b51ccd5f9c03f5bcd7d2dba4cb846bff97f631d",
+      "size_match": true
+    },
+    "routing-optimization-prose-8-3fc8482a238dd4ecb9ddcc0d:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/037.pt",
+      "regular_file": true,
+      "sha256": "d895717258fa3355eaeffcb716e23d1eb88085068007ac5f153ee6d06750f91c",
+      "size_match": true
+    },
+    "routing-optimization-prose-8-3fc8482a238dd4ecb9ddcc0d:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/036.pt",
+      "regular_file": true,
+      "sha256": "429b553aa1efba15fb46c001b9e348ebcad6c6702ffd161fb5b88baa4c61ad9f",
+      "size_match": true
+    },
+    "routing-optimization-prose-8-6021c1d8fd836476593a4ac8:counterfactual:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/035.pt",
+      "regular_file": true,
+      "sha256": "f2385ff7da1b6902fa1820d16fd1269c2243e53dacdb1a7a20d82b30387c5c91",
+      "size_match": true
+    },
+    "routing-optimization-prose-8-6021c1d8fd836476593a4ac8:original:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/034.pt",
+      "regular_file": true,
+      "sha256": "a9b06c5425c2ef89aacac2fd96a62506b5c2c70362d057d961f6bffe72ce2ce9",
+      "size_match": true
+    },
+    "routing-optimization-prose-8-8a2bc49c400fba49a4e6fbac:counterfactual:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/033.pt",
+      "regular_file": true,
+      "sha256": "ff28f45179aa52bc7b14be821a447b9231e1a1a4088294534e2536620186e0d4",
+      "size_match": true
+    },
+    "routing-optimization-prose-8-8a2bc49c400fba49a4e6fbac:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/032.pt",
+      "regular_file": true,
+      "sha256": "b558fb071486b716b81919eef8b15cb11e3f7704a38844a31e1a442341f23f50",
+      "size_match": true
+    },
+    "routing-optimization-relation-16-43b440c39c0c64d39047997d:counterfactual:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/055.pt",
+      "regular_file": true,
+      "sha256": "48a462791b60bf74cdcff9914ff8baf6fe22b0b1e1113c6e6077d4a96d6195bd",
+      "size_match": true
+    },
+    "routing-optimization-relation-16-43b440c39c0c64d39047997d:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/054.pt",
+      "regular_file": true,
+      "sha256": "bd22f0535a6bdf4803e37ac8dec8211c2c99b15b3f060c9136bc7f66cbcc106a",
+      "size_match": true
+    },
+    "routing-optimization-relation-16-9f97026b8c312e2629d980b3:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/059.pt",
+      "regular_file": true,
+      "sha256": "64e124855325163f4c4d5af88727884790e7b9c0bf06d5c896b6216fdc0358b8",
+      "size_match": true
+    },
+    "routing-optimization-relation-16-9f97026b8c312e2629d980b3:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/058.pt",
+      "regular_file": true,
+      "sha256": "c80e35704ede1bcc8bdec40254d8eaf2c779b8cbf65c2076056e4715d82cd127",
+      "size_match": true
+    },
+    "routing-optimization-relation-16-f32052506b4a48650c184bb5:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/057.pt",
+      "regular_file": true,
+      "sha256": "9cfc24332c0ab452c9a6163873108f98b8d3fcbac1454f3fc8ad5705ff389791",
+      "size_match": true
+    },
+    "routing-optimization-relation-16-f32052506b4a48650c184bb5:original:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/056.pt",
+      "regular_file": true,
+      "sha256": "7ad0339c77061a39bcca93542dba3bf8af7a6712663c7e4c9f7ffc3188726049",
+      "size_match": true
+    },
+    "routing-optimization-relation-32-390fa689a4ca157780a18acf:counterfactual:teacher": {
+      "bytes": 514601,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/061.pt",
+      "regular_file": true,
+      "sha256": "fdd319345b830da018d4e5fdd0e832e5f88227c0654da8515d9f8f4ef3a64d5a",
+      "size_match": true
+    },
+    "routing-optimization-relation-32-390fa689a4ca157780a18acf:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/060.pt",
+      "regular_file": true,
+      "sha256": "f5c20d5a5fa698b0837674d6af67384aa564966efa2367cac502e577e6f710ed",
+      "size_match": true
+    },
+    "routing-optimization-relation-32-c4ef57875e31d92a8b2b4762:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/063.pt",
+      "regular_file": true,
+      "sha256": "ac8090a0998fde3faf194a325f2fcf456f5a541256cbccee4c84639f0411050e",
+      "size_match": true
+    },
+    "routing-optimization-relation-32-c4ef57875e31d92a8b2b4762:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/062.pt",
+      "regular_file": true,
+      "sha256": "2947f520825386257cc5ce7f55fa4b520ba64ee3da1f84fcf32816139ba70a44",
+      "size_match": true
+    },
+    "routing-optimization-relation-8-5282ff79a5904c2cdba55261:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/049.pt",
+      "regular_file": true,
+      "sha256": "13af5ee3b4cf5ab3de56cacddcfdd8c1d09fe7d86d9a343c2c9e47037244b583",
+      "size_match": true
+    },
+    "routing-optimization-relation-8-5282ff79a5904c2cdba55261:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/048.pt",
+      "regular_file": true,
+      "sha256": "899f599e8afdc290a661a88d4d777dc5776d0ce81c30c029f895a1e1e302570a",
+      "size_match": true
+    },
+    "routing-optimization-relation-8-760f9697d4e7f1602a6af1c7:counterfactual:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/053.pt",
+      "regular_file": true,
+      "sha256": "51aafda86cbde373dc2a47ccd5b94aae4ac9309e42c6c5149a2323bca146eb03",
+      "size_match": true
+    },
+    "routing-optimization-relation-8-760f9697d4e7f1602a6af1c7:original:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/052.pt",
+      "regular_file": true,
+      "sha256": "ccb04e139179f0c6535153b082aca83eec1be74cefb90d892938a5200cf9bbfc",
+      "size_match": true
+    },
+    "routing-optimization-relation-8-f1fefd1a3fe046164e6a20e9:counterfactual:teacher": {
+      "bytes": 386345,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/051.pt",
+      "regular_file": true,
+      "sha256": "1e6bef55903eeb41b6ffe751f517c4a94fa2e13d5e83c7eed36c5a8ddf7479e3",
+      "size_match": true
+    },
+    "routing-optimization-relation-8-f1fefd1a3fe046164e6a20e9:original:teacher": {
+      "bytes": 258089,
+      "hash_match": true,
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/diagnostic/teacher-references/050.pt",
+      "regular_file": true,
+      "sha256": "e57f6b7651e1251fe0a7aea0bc14668118afd8b82f51a12a1f1a0f4282d786d9",
+      "size_match": true
+    }
+  },
+  "references": 128,
+  "schema": "learned-source-layer-routing-teacher-reference-verification/v1",
+  "teacher_index_sha256": "04a0903201b904275babebee23d3a95d43042b706ab3336ae9052971aa3fe535"
+}

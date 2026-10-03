@@ -1,0 +1,115 @@
+{
+  "schema": "paired-source-independent-final-evaluation-review/v1",
+  "reviewer": "/root/local_probe_review",
+  "verdict": "PASS_COMPLETED_SENSITIVITY_AND_QUEUE_EXECUTION",
+  "archive": {
+    "sha256": "71248efd1a05551c53a7301cf78828753d2f6ebd856f411aeec90acd4db7c691",
+    "bytes": 15892480
+  },
+  "inventory": {
+    "sha256": "ee84989ebcf02641a7cacb7914fb6553602f2bc90f64e455a4d60f3e85007159",
+    "files": 52,
+    "all_hashes_and_sizes_verified": true
+  },
+  "sensitivity": {
+    "protocol_sha256": "9b6b479887176f6755067df1e3f22a519eb25523b2b4ff633fc11368135ffc39",
+    "evaluation_plan_file_sha256": "10c2990fbf33cbef76674ffb5359bca4192138ab75284131942237973e2d8daf",
+    "plan_sha256": "c158839ab2f98db3e0f9545c445a90f1253087db55e2987b1a11c6c5f03b5e9d",
+    "raw_rows_sha256": "0d7cce5e539c35e0f493622da2f9aee3870d11c4c508b5dc957543781a71af4b",
+    "score_sha256": "9d1e1659bfaddd3ad3903d69b79f42d7c7543411353bf0f3a579269691f11f73",
+    "result_sha256": "5c20e8926e4fdae4ed6557a70ef45ab2bbb93edca801e3e292a104eecb8814ea",
+    "done_sha256": "048c35c8544d4a9577d7d98f4dc04f4b9eee8f71b156e28c47656a275aa66a49",
+    "exit_sha256": "ea7db48dd45b202c8b455561c70e97ad2d4de5868e16f2c8600edbbca4541722",
+    "release_sha256": "5f15793eeb5e2dfcaaa30b0d5e48bfbf44522575a3d4e15a043b3574c7be46bb",
+    "rows": 384,
+    "runtime_validations": 384,
+    "cases": 32,
+    "case_evidence": 32,
+    "saved_score_equals_frozen_replay": true,
+    "checkpoint_sha256": "80bf44fec3cfea86e3c597e116dfd2c0d94570f3e5aaf81eec5de8effd1e1f1d",
+    "state_manifest_sha256": "9943ae419a35d0bb3d6beeefe446fead52a504e14dad13cc348f47e598f8cc3f",
+    "endpoint_stage_result_sha256": "bebe2a1b97f2ebd91424fa9f18148ad36593031c6f62fb2ea41acef4a34931d6",
+    "adapter_immutable": true,
+    "strict_zero_cleanup": true,
+    "elapsed_seconds": 2793.224776506424,
+    "returncode": 0,
+    "failed_absent": true,
+    "native_full_parity_failures": 0,
+    "native_exact_eos": {
+      "original": 31,
+      "counterfactual": 31
+    },
+    "source_zero_exact_eos": {
+      "original": 0,
+      "counterfactual": 0
+    },
+    "mapped_exact_eos": {
+      "original": 6,
+      "counterfactual": 4
+    },
+    "native_valid": 30,
+    "median_R": -0.000024319617836516437
+  },
+  "queue": {
+    "done_sha256": "eecdf38e14bedb84d931bf3922b99748b8ab4ecc7ff110e8444f57be76fdcc3d",
+    "global_release_sha256": "10d7f7342a253048a7b1082279baa98e333677b7b8b5e11cfc4c26089a83a548",
+    "all_three_complete": true,
+    "all_owned_processes_absent": true,
+    "gpu_lane_released": true,
+    "persistent_lock_device": 64769,
+    "persistent_lock_inode": 19190451,
+    "protected_service_preserved": true
+  },
+  "decision_replay": {
+    "advance_larger_development": false,
+    "passed": {
+      "all_frozen_integrity_and_parity_gates": true,
+      "original_correct_to_wrong": true,
+      "source_zero_exact_eos_per_variant": true,
+      "sensitivity_train_fit_positive_28_of_32": true
+    },
+    "failed": [
+      "sensitivity_both_variants_exact_eos_pairs",
+      "pair_gain_over_control",
+      "exact_eos_gain_over_control",
+      "sensitivity_positive_R_count",
+      "median_sensitivity_R",
+      "positive_delta_R_count",
+      "median_delta_R"
+    ],
+    "pair_exact_eos": {
+      "control": 0,
+      "sensitivity": 0,
+      "gain": 0
+    },
+    "answer_exact_eos": {
+      "control": 12,
+      "sensitivity": 10,
+      "gain": -2
+    },
+    "original_correct_to_wrong": 0,
+    "sensitivity_source_zero": {
+      "original": 0,
+      "counterfactual": 0
+    },
+    "sensitivity_R": {
+      "positive_count": 14,
+      "median": -0.000024319617836516437
+    },
+    "delta_R": {
+      "positive_count": 17,
+      "median": 0.00006260856958710991
+    },
+    "train_positive_margins": {
+      "control": 32,
+      "sensitivity": 32
+    }
+  },
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "limitations": [
+    "Exploratory reused DEV data only.",
+    "No route or checkpoint promotion certification.",
+    "Official comparator publication awaits the scoped legacy plan-binding repair; metrics above use the approved frozen scorer plus compare_arms._decision/_train_fit after independent row/runtime replay."
+  ]
+}

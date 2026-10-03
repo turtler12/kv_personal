@@ -1,0 +1,68 @@
+{
+  "arm": "sensitivity",
+  "code_files": {
+    "capture_driver": {
+      "bytes": 7920,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/capture_driver.py",
+      "sha256": "92b2fbfdaa1b500a77f8c0d903c1306ed676c62d474b6e25815a4cb2878ae696"
+    },
+    "launch": {
+      "bytes": 3970,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/training-code-v1/launch_study.py",
+      "sha256": "a6e4bfcde2fda8684c4177ad794ee1f9eebc536a9c7e0dc66469f3512177f5b8"
+    },
+    "pair_capture": {
+      "bytes": 13488,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/pair_capture.py",
+      "sha256": "8b0c7c36a7cb22176955c875794ce90cd952fa403fa4441669a339f24de0cc3d"
+    },
+    "pair_prepare": {
+      "bytes": 18414,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/code-v1/pair_prepare.py",
+      "sha256": "837c9a655dfd9e65b21550c365861953400c67f86748e8431f07433f2d3026df"
+    },
+    "pair_train": {
+      "bytes": 13102,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/training-code-v1/pair_train.py",
+      "sha256": "bc7d1a2911b07a884336adcc0055a5bbbc24b8e6cfa380365ac9c511c2528ec7"
+    },
+    "pair_training_stage": {
+      "bytes": 28902,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/training-code-v1/pair_training_stage.py",
+      "sha256": "9561af9eaa40b2d78741789f7a1e2b4dfc85c0a4047bcb4dd9fe83939d24eb4a"
+    },
+    "pilot_runtime": {
+      "bytes": 39978,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/pilot_runtime_v2.py",
+      "sha256": "e50481ddd0702995a0bf83d17c7152ba2c8d89ddd443e1f097a2112c7ac3761d"
+    },
+    "study_driver": {
+      "bytes": 7720,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/training-code-v1/study_driver.py",
+      "sha256": "d62bdafcc69afefd1f4b84605c5fe735eacca9edbf8ce2702d16a5a964d57df8"
+    }
+  },
+  "independent_checks": {
+    "endpoint_state_reload": true,
+    "exact_matched_objective_and_calls": true,
+    "frozen_target_and_exact_parent": true,
+    "pyright_errors": 0,
+    "resource_lock_and_owned_timeout": true,
+    "ruff_passed": true,
+    "source_only_and_16384_connected_cache_flags": true,
+    "tests_passed": 15
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "442bd31884d6d75ce82a27c1f44a16b61e68176a2a0bb1619f28abbaf6b60eba",
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "root_checks": {
+    "all7_upload_hashes_verified": true,
+    "full_cpu_tests_passed": 31,
+    "remote_torch_imported": false,
+    "remote_validate_only_exit_code": 0
+  },
+  "schema": "paired-source-training-review/v1",
+  "scope": "Execution readiness only; no outcome/evaluation/quality/promotion/benefit certification.",
+  "verdict": "APPROVE_TRAINING_EXECUTION"
+}

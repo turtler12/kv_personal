@@ -1,0 +1,74 @@
+{
+  "cache_payload_present": false,
+  "checker_sha256": "bd8b38d73496bc7cbf2f7043971cecc8d0e3d6647c74418e23fe46e6033ec910",
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/remote_gradient_smoke_v1.py",
+    "--runtime",
+    "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/pilot_runtime_v2.py",
+    "--output",
+    "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/remote-gradient-smoke-v1.json"
+  ],
+  "exit_code": 0,
+  "finished_unix": 1790721098.2778623,
+  "gpu_job_started": false,
+  "quality_certified": false,
+  "result": {
+    "conditions": {
+      "detach_rejections": [
+        {
+          "component": "K",
+          "layer": 0
+        },
+        {
+          "component": "V",
+          "layer": 0
+        },
+        {
+          "component": "K",
+          "layer": 1
+        },
+        {
+          "component": "V",
+          "layer": 1
+        },
+        {
+          "component": "K",
+          "layer": 2
+        },
+        {
+          "component": "V",
+          "layer": 2
+        }
+      ],
+      "detached_inference_allowed": true,
+      "fully_connected_layers": 3,
+      "fully_connected_tensors": 6,
+      "old_any_connected_blind_spot_rejected": true,
+      "synthetic_adapter_backward": true
+    },
+    "cuda_initialized": false,
+    "cuda_visible_devices": "",
+    "execution_only": true,
+    "limits": [
+      "requires_grad proves tensor-level autograd connectivity flags, not nonzero gradients in the real pilot",
+      "a detached leaf with requires_grad reset can pass without reaching a particular adapter parameter",
+      "the synthetic backward covers only this CPU fixture and does not execute model weights or CUDA"
+    ],
+    "quality_certified": false,
+    "runtime": {
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/pilot_runtime_v2.py",
+      "schema": "cuda-training-pilot-runtime/v2",
+      "sha256": "e50481ddd0702995a0bf83d17c7152ba2c8d89ddd443e1f097a2112c7ac3761d"
+    },
+    "schema": "cuda-training-pilot-gradient-smoke/v1",
+    "torch_version": "2.7.0",
+    "training_performed": false
+  },
+  "result_bytes": 1438,
+  "result_sha256": "eff4688f3ada35b2cd7bc19cd029fa25ab9e10c94ac30a5aa114cfb82fabce1b",
+  "schema": "cuda-training-pilot-remote-gradient-smoke-execution/v1",
+  "started_unix": 1790721097.23094,
+  "stderr": "",
+  "stdout": ""
+}

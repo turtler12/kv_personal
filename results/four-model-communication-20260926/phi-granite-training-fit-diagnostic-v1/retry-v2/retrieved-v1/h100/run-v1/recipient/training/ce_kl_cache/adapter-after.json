@@ -1,0 +1,176 @@
+{
+  "finite": true,
+  "manifest_sha256": "c5ad7253008ada835b590843c616dc95bbd7a5557301bf8e76d6399a98252b8f",
+  "tensor_count": 13,
+  "tensors": [
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "bias",
+      "native_sha256": "9718a7b8b2b6ca8b1822ba37ebe8c6bd5762e38e0e5078898dc7b88792981471",
+      "shape": [
+        40,
+        1,
+        2048
+      ]
+    },
+    {
+      "count": 20971520,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "decoder",
+      "native_sha256": "7c725fe832a70b9e42a9727950c68056ee172f5d1af7d06e63a38f109d1339b0",
+      "shape": [
+        40,
+        256,
+        2048
+      ]
+    },
+    {
+      "count": 125829120,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "encoder",
+      "native_sha256": "71d7fc6491ece6773569d47a8379b6f79573ebb3f66b6fbd5eb4c3d93c475a73",
+      "shape": [
+        40,
+        12288,
+        256
+      ]
+    },
+    {
+      "count": 10240,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_bias",
+      "native_sha256": "9476610b58c72a45ff511a2a87d75d87fd405676c40b06c9ccda70382289eee5",
+      "shape": [
+        40,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_weight",
+      "native_sha256": "2baed7d2aeb754c3a4d23ceec6497193d22e595606d0b81873689fc0152ad0c9",
+      "shape": [
+        40,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 10240,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_bias",
+      "native_sha256": "0222e2c4c35bb96a7f33e494cbee41ac6d7794252aa5fd375bae81be0f92ec7c",
+      "shape": [
+        40,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_weight",
+      "native_sha256": "dce7d606c7d3d4028ee92e956a3514acedbb68bcfbfa08676fdf0ed5d909e081",
+      "shape": [
+        40,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 655360,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_down",
+      "native_sha256": "a3c5a87dfcdb2774aaebb84a8fa76e2b10b57cff48d333ecb53698464eac7881",
+      "shape": [
+        40,
+        256,
+        64
+      ]
+    },
+    {
+      "count": 5242880,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_up",
+      "native_sha256": "fb75d63e378c37c24250f99d168bd2139b809b2679724a46dd962680b048e151",
+      "shape": [
+        40,
+        64,
+        2048
+      ]
+    },
+    {
+      "count": 491520,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_mean",
+      "native_sha256": "5c8d70901fd0d648b66107f454914083d65b514a958439edcbdf0f6e1750f128",
+      "shape": [
+        40,
+        1,
+        12288
+      ]
+    },
+    {
+      "count": 491520,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_scale",
+      "native_sha256": "b82c437b12b37c5d67e8c8548e6bf8c6a984d57fd0df96ded0ae267f4240ecf9",
+      "shape": [
+        40,
+        1,
+        12288
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_mean",
+      "native_sha256": "744df11da903be72252f410645e02872df42eeb16aab4bab8e1d372723d41a8d",
+      "shape": [
+        40,
+        1,
+        2048
+      ]
+    },
+    {
+      "count": 81920,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_scale",
+      "native_sha256": "a6f5ef898f7543141a002492acc8d77e74589fb477b2a999fae3e0d8de121241",
+      "shape": [
+        40,
+        1,
+        2048
+      ]
+    }
+  ]
+}

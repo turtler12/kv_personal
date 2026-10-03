@@ -1,0 +1,15 @@
+{
+  "fit_diagnostic_only": true,
+  "fresh_optimizer_restart_per_arm": true,
+  "optimizer_state_inherited": false,
+  "pid": 337253,
+  "promotion_allowed": false,
+  "protocol_sha256": "1668e46d06ba36c2222eace73719704526675ed5f149423d2e13b48bfd64e217",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result_sha256": "dd577317253cfd95ca6c5f49286033f26785a75f2373fadf9c324d0ab1c082a3",
+  "route_qualified": false,
+  "training_only": true,
+  "unix": 1790847593.9295142,
+  "winner_selected": false
+}

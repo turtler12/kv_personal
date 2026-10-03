@@ -1,0 +1,48 @@
+{
+  "archive": {
+    "bytes": 170393,
+    "member_count": 26,
+    "sha256": "df588355854855136d1a10fc3bafae78c3e5d2b9b3585aa165dc283d819b7024"
+  },
+  "bindings": {
+    "base_driver_sha256": "27a82d3f05d421976521956e91b6f6f34f258eea778bc0dc3acdca953df66463",
+    "comparator_sha256": "28fa526f9d26ecc6d451d5de218ad8812c3c3f728a7faaaafe26a95522d43044",
+    "driver_sha256": "3d0b47792761f2b3a49ced2aa9c3661562dab64ae20d90e21fc3751076ec4cd6",
+    "manifest_sha256": "5160f6528b357cafb37255792e9f4d985b764b9ec8a4d3480b013b8cc5b3e020",
+    "objective_switch_sha256": "6fe7c2fbe36da0a3213b1441568715d1e1e894a6caf910891fa0384b7c989da1",
+    "train_core_sha256": "e5832926c37a3cf71b8b3fa3d41aa8fc21bb534828a6a1303b12fc243a572791"
+  },
+  "checks": {
+    "archive_manifest_and_protocol_code_closure_exact": true,
+    "checkpoint_step_128_lineage_loader_exact": true,
+    "conditional_fit_interpretation_and_thresholds_unchanged": true,
+    "endpoint_freeze_precedes_evaluation": true,
+    "fresh_optimizer_and_rng_reset_per_arm": true,
+    "original_parity_failure_recorded_without_aborting": true,
+    "partial_runtime_load_cleanup_path_covered": true,
+    "physical_zero_shuffled_source_and_untrained_controls_retained": true,
+    "producer_to_comparator_failed_parity_regression_passed": true,
+    "quality_route_and_promotion_flags_false": true,
+    "shared_granite_recipient_path_correct": true,
+    "source_only_and_suffix_only_proofs_retained": true,
+    "strict_cleanup_resource_and_lifecycle_contracts_retained": true
+  },
+  "findings": [],
+  "predecessor_rejection": {
+    "bytes": 1893,
+    "sha256": "3e93c038bf9dc10a838848f231499bb21155599b50724ff61f1bcb3a7326de1c"
+  },
+  "protocol_sha256": "3e3680b043a02f7a9ebcc5185efdc47f12f6997fe97382f54685cd68dd3820ce",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "review_evidence": {
+    "archive_members_replayed": 26,
+    "author_reported_pyright_errors": 0,
+    "local_py_compile_passed": true,
+    "local_pytest_passed": 48,
+    "local_ruff_passed": true
+  },
+  "scope": "Prospective H100 TRAIN-only Phi-to-Granite fitting diagnostic execution readiness. This receipt does not certify fit, quality, route qualification, generalization, endpoint selection, or promotion. Launch remains conditional on exact remote hash verification, CPU validate-only, fresh lock/process/capacity admission, and unchanged protected service.",
+  "schema": "phi-granite-training-fit-launch-readiness/v1",
+  "verdict": "APPROVE_TRAINING_EXECUTION"
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "compat-dense-benchmark-exit/v1",
+  "pid": 4879,
+  "launcher_pid": 4878,
+  "power_assertion_pid": 4880,
+  "returncode": 0,
+  "finished_unix": 1790639241.61221,
+  "launch_sha256": "3c181fcfcb797e9142fd0848e7560896fa30421ca087e984bdb574ee399e9acf",
+  "protocol_file_sha256": "9469e7f8dfba8b3777693239886391a3d0ce9a92842acb44c3133bbdf423848f"
+}

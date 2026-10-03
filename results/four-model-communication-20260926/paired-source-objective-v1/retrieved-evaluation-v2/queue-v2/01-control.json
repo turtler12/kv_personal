@@ -1,0 +1,15 @@
+{
+  "arm": "control",
+  "checkpoint_sha256": "c55fa3a11fda5e71943f5a1f1958bf192ea98d460ae76ff11b955cd5f3a38ddf",
+  "completed_unix": 1790736746.1690025,
+  "index": 1,
+  "launched_unix": 1790733946.2991965,
+  "physical_rows": 384,
+  "pid": 256706,
+  "protocol_sha256": "194738c30465b6531d072d4d310aaae10195b29cea9976629263e8ef702d54ff",
+  "raw_rows_sha256": "4fff827b584b1fee3c60b3a2ff2046d7016d0e21db2780b43fd25d659f90f072",
+  "result_sha256": "527ec525929c8d07ba0a5c0046f00851c5b9cfc31bf2b1cae96a210b86af157a",
+  "runtime_validations": 384,
+  "score_sha256": "1979adb5c9d916c10fe5083b89d0d0b54bfffa8811d2a0cd324cdab94914df43",
+  "strict_zero_cleanup": true
+}

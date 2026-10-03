@@ -1,0 +1,289 @@
+{
+  "bindings": {
+    "completion_archive": {
+      "bytes": 243107,
+      "sha256": "8afaeee73f1bdfb83d1c2d243ad5f22d9cff7220d30927bf07b8e23781ee67c3"
+    },
+    "completion_manifest": {
+      "bytes": 4167,
+      "sha256": "9e93e228cdfe1a0aeca757e8484fd781c39e74b42cd1409fe101039ecf0d651f"
+    },
+    "decision_contract": {
+      "bytes": 2327,
+      "sha256": "9e6b288b864c46c8e5a78636d1c292ef03bbe1921decbdb87d20ade1cd009a11"
+    },
+    "diagnostic_rows": {
+      "bytes": 259155,
+      "sha256": "884d1e84507f488bbcf991f5a69927faa2b6b0fc785b2d37756876e0b31c910e"
+    },
+    "diagnostic_summary": {
+      "bytes": 14591,
+      "sha256": "cedfd67d05e3e0b03a534c8c075b840cd1ee150fbb3d2cc252a00b61345d21ed"
+    },
+    "done": {
+      "bytes": 286,
+      "sha256": "c76d7139b81b35984b201c0574f035b5128561e5b917a88561bc33c2e6acaa16"
+    },
+    "endpoint_verification": {
+      "bytes": 830,
+      "sha256": "03053e179bf6cdf0e4c03e4867f2309b5a72957ac48b0df664ebe87d9a22f73c"
+    },
+    "execution_result": {
+      "bytes": 121219,
+      "sha256": "47209006019b2fd548d7053c2a7c61385c96ab95634d162117b825b10909b49b"
+    },
+    "exit": {
+      "bytes": 302,
+      "sha256": "3fc25999bd41dd76ad78f9a3f934f7634a8f2f99d0208fdc2ecb5dabd9d22a4e"
+    },
+    "fixed_stage": {
+      "bytes": 22508,
+      "sha256": "00cc5cf446522d06a7d0677d602c7d3838ddf8fee26163e6f3407a37c96c2ec0"
+    },
+    "fixed_training_rows": {
+      "bytes": 137797,
+      "sha256": "6c2709c9bb67e8ca47d3291f03a4ca8df7498ee562ab1a135c278f07f59c9816"
+    },
+    "frozen_comparator": {
+      "bytes": 31065,
+      "sha256": "e3ab0f5d23dc86a67323e8d25d5d6f86f96e87bd29b5613b2492129641398e23"
+    },
+    "frozen_publisher": {
+      "bytes": 36871,
+      "sha256": "39f6de32b5c96fd2da9880332a8aed41aca48a8d0c55e7271f820cf8163fd769"
+    },
+    "launch_review": {
+      "bytes": 3547,
+      "sha256": "f84d55c1b6c9b9dbe4f555db9cbdf813963d8a7221b2f8b6247ae3f0ec9988a5"
+    },
+    "mapped_forward_journal": {
+      "bytes": 1535986,
+      "sha256": "99ef17fc3e3775c1460bbe485c33567865dc2180301e0dcfdc96fe4be2c842ef"
+    },
+    "plan": {
+      "bytes": 11800,
+      "sha256": "8983b993f0693c8f301c87653f0b28bbda229b7b5e8811dac21ab2d1a260f9e7"
+    },
+    "protocol": {
+      "bytes": 8011,
+      "sha256": "1ea4ff95bece1988befe00b76fd4b83d80a3aba88432a96806f4fc8025819939"
+    },
+    "published_comparison": {
+      "bytes": 49223,
+      "sha256": "7ef485fffb5806ff72454ad4031e5fbce9ae68c2528b2ec35b8460c9ced95897"
+    },
+    "release": {
+      "bytes": 620,
+      "sha256": "1a544ba03a7d66bce6e8f40b71389d6fdc8b9d00fcf171f647097267149b262c"
+    },
+    "result": {
+      "bytes": 121485,
+      "sha256": "12ea82104e6b0ccb20661212a257815d9c72e5bfc0e437b576a22482f82cddf2"
+    },
+    "routed_stage": {
+      "bytes": 24176,
+      "sha256": "31aa006f3a246df8323b272850b886c8c78c4ff786b650b08e89130d5a4b792d"
+    },
+    "routed_training_rows": {
+      "bytes": 145828,
+      "sha256": "9804a9d75b60136022bfd0b714a094d3ddb9c25ba5e646ffc7a4363ddf31b2eb"
+    },
+    "runtime_plan": {
+      "bytes": 48182,
+      "sha256": "b751aabb84f40de2152b7b47f4d16a061565aece1bd3f600b453c6a8ee488e44"
+    },
+    "teacher_index": {
+      "bytes": 55182,
+      "sha256": "04a0903201b904275babebee23d3a95d43042b706ab3336ae9052971aa3fe535"
+    },
+    "teacher_verification": {
+      "bytes": 53666,
+      "sha256": "cd428e014f06c4931662ffc9db176d9f25ddb9d02a6dbd226326f1f99aa730e5"
+    }
+  },
+  "checks": {
+    "artifact_inventory": "PASS: the manifest declares exactly 23 regular metadata files totaling 2582203 bytes; all extracted files and all tar members independently match declared paths, byte counts, and SHA-256 values; there are no extra, missing, non-regular, absolute, or parent-traversal members",
+    "endpoint_and_teacher_lineage": "PASS: fixed and routed endpoint records bind step128, the exact broad-parent checkpoint, source/target identities, serialized bytes, and remote SHA-256; 128 teacher references bind the exact teacher index and remote regular-file/size/SHA verification. Physical endpoint and teacher tensor bytes were not downloaded for this audit",
+    "frozen_comparator_replay": "PASS: independent invocation of the frozen publisher and comparator over the exact protocol-v3 completion evidence reproduced mechanism-comparison-v1.json byte-for-byte with SHA-256 7ef485fffb5806ff72454ad4031e5fbce9ae68c2528b2ec35b8460c9ced95897",
+    "lifecycle": "PASS: protocol, RUN, DONE, result, launch, dispatch, exit, and release crosslink; driver263711 and monitor263710 exited, returncode0, result hash exact, remote owned processes are recorded absent, strict cleanup is zero, and the persistent lock device64769/inode19190451 is recorded free without replacement",
+    "recipient_and_endpoint_immutability": "PASS: recipient195-tensor manifest013cb52b... is recorded unchanged; source tensors are verified immutable per forward; parent, fixed, and routed endpoint manifests are fixed before diagnostics and crosslinked to exact endpoint identities",
+    "resources_and_cleanup": "PASS: final allocated and reserved bytes are both0, strict-zero cleanup is required, all recorded admissions passed, and runtime duration1016.8489662 seconds remains within the3600-second protocol timeout",
+    "routing_and_gradient_audit": "PASS: fixed router gradients are exactly zero and route coefficients unchanged; routed router gradients are finite and positive on128/128 updates (minimum route gradient norm2.647536039352417),563 coefficients changed, and maximum absolute route change is0.1497156023979187",
+    "schedule_and_forward_accounting": "PASS: each arm has128 ordered updates over four exact32-case epochs; total256 optimizer updates,1024 mapped training forwards,512 row-level teacher forwards plus bound initial/diagnostic teacher work; aggregate audit is exactly2832 recipient forwards and65536/65536 connected K/V gradient flags",
+    "scientific_gate_replay": "PASS: frozen criteria replay is valid and preserves the declared scientific failure: native reference, margin, preservation, and conjunctive groups fail; routing-exercise group passes; no DEV, heldout, promotion, or quality claim is enabled",
+    "source_only_and_physical_zero": "PASS: mapped-forward journal has2192 rows with cache present, including384 sourcezero rows; diagnostic has384 rows (128 each parent/fixed/routed), every row records physical source zero before adapter, all physical-zero exact+EOS outcomes are false, and aggregate audit records0 native recipient evaluation calls"
+  },
+  "execution": {
+    "cache_connected_tensors": 65536,
+    "cache_total_tensors": 65536,
+    "diagnostic_rows": 384,
+    "duration_seconds": 1016.8489661216736,
+    "fixed_training_rows": 128,
+    "mapped_forward_journal_rows": 2192,
+    "physical_source_zero_rows": 384,
+    "recipient_forwards": 2832,
+    "routed_training_rows": 128,
+    "runtime_success": true,
+    "strict_zero_cleanup": true,
+    "updates_per_arm": 128
+  },
+  "execution_validated": true,
+  "findings": [],
+  "issues_by_severity": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "LOW": 0,
+    "MEDIUM": 0
+  },
+  "limitations": [
+    "The endpoint checkpoint and teacher-reference tensor bytes remain remote. This review binds their remote regular-file, byte-count, and SHA-256 verification receipts and the mandatory endpoint reload evidence; it does not independently deserialize or rehash those tensors locally.",
+    "Remote PID absence and lock availability are consumed from the bound host-scoped release receipt; this reviewer did not query the remote host.",
+    "The published comparison predates this acceptance and therefore retains execution_independent_acceptance_pending=true. This additive receipt closes that evidence requirement without altering the immutable comparison artifact.",
+    "This is execution, evidence-integrity, and frozen-comparator validation only. The scientific classification is insufficient-native-reference; this does not certify quality, promotion, DEV or heldout evaluation, causal mechanism, route qualification, or generalization."
+  ],
+  "measurements_validated": true,
+  "observed_at": "2026-09-30T21:09:59.118445+00:00",
+  "promotion_allowed": false,
+  "protocol_sha256": "1ea4ff95bece1988befe00b76fd4b83d80a3aba88432a96806f4fc8025819939",
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "schema": "learned-source-layer-routing-independent-completion-review/v1",
+  "scientific_result": {
+    "classification": "insufficient-native-reference",
+    "criteria": {
+      "all_conjunctive": false,
+      "all_margin": false,
+      "all_native_reference": false,
+      "all_preservation": false,
+      "all_routing_exercise": true,
+      "margin": {
+        "category_median_margin_delta": false,
+        "margin_at_least_one_gain": false,
+        "median_margin_delta": false,
+        "positive_directions": false,
+        "positive_directions_by_category": false,
+        "positive_directions_by_variant": false,
+        "positive_pairs": false,
+        "positive_pairs_by_category": false,
+        "routed_margin_at_least_one": false,
+        "routed_margin_at_least_one_by_category": false,
+        "routed_margin_at_least_one_by_variant": false,
+        "routed_median_margin": false,
+        "variant_median_margin_delta": true
+      },
+      "native_reference": {
+        "by_category": false,
+        "by_variant": false,
+        "overall": false
+      },
+      "preservation": {
+        "fixed_own_exact_eos_not_below_parent": true,
+        "fixed_vs_parent_own_nll_category_medians": false,
+        "fixed_vs_parent_own_nll_large_degradation_count": false,
+        "fixed_vs_parent_own_nll_overall_median": false,
+        "fixed_vs_parent_own_nll_variant_medians": false,
+        "fixed_vs_parent_teacher_kl_category_medians": false,
+        "fixed_vs_parent_teacher_kl_large_degradation_count": false,
+        "fixed_vs_parent_teacher_kl_overall_median": false,
+        "fixed_vs_parent_teacher_kl_variant_medians": false,
+        "routed_own_exact_eos_not_below_parent": true,
+        "routed_vs_fixed_own_nll_category_medians": true,
+        "routed_vs_fixed_own_nll_large_degradation_count": true,
+        "routed_vs_fixed_own_nll_overall_median": true,
+        "routed_vs_fixed_own_nll_variant_medians": true,
+        "routed_vs_fixed_teacher_kl_category_medians": true,
+        "routed_vs_fixed_teacher_kl_large_degradation_count": true,
+        "routed_vs_fixed_teacher_kl_overall_median": true,
+        "routed_vs_fixed_teacher_kl_variant_medians": true,
+        "routed_vs_parent_own_nll_category_medians": true,
+        "routed_vs_parent_own_nll_large_degradation_count": false,
+        "routed_vs_parent_own_nll_overall_median": true,
+        "routed_vs_parent_own_nll_variant_medians": true,
+        "routed_vs_parent_teacher_kl_category_medians": false,
+        "routed_vs_parent_teacher_kl_large_degradation_count": false,
+        "routed_vs_parent_teacher_kl_overall_median": true,
+        "routed_vs_parent_teacher_kl_variant_medians": true
+      },
+      "routing_exercise": {
+        "fixed_route_unchanged": true,
+        "optimization_median_margin_delta_positive": true,
+        "routed_gradients_positive": true,
+        "routed_route_moved": true
+      }
+    },
+    "dev_evaluation_allowed": false,
+    "fresh_generalization_study_planning_supported": false,
+    "heldout_evaluation_allowed": false,
+    "margin_at_least_one_gain": 0,
+    "native_exact_eos": {
+      "by_category": {
+        "comparison": 5,
+        "lookup": 16,
+        "prose": 16,
+        "relation": 16
+      },
+      "by_variant": {
+        "counterfactual": 27,
+        "original": 26
+      },
+      "overall": 53
+    },
+    "own_exact_eos_by_role": {
+      "fixed": 9,
+      "parent": 9,
+      "routed": 14
+    },
+    "physical_source_zero": {
+      "fixed": {
+        "exact_eos_count": 0,
+        "nll": {
+          "count": 64,
+          "max": 5.966766357421875,
+          "median": 2.961420774459839,
+          "min": 1.4094195365905762
+        }
+      },
+      "parent": {
+        "exact_eos_count": 0,
+        "nll": {
+          "count": 64,
+          "max": 4.728538513183594,
+          "median": 2.439747452735901,
+          "min": 1.1204174757003784
+        }
+      },
+      "routed": {
+        "exact_eos_count": 0,
+        "nll": {
+          "count": 64,
+          "max": 5.941782474517822,
+          "median": 2.589869976043701,
+          "min": 1.1206814050674438
+        }
+      }
+    },
+    "positive_pair_count": 12,
+    "positive_pair_count_by_category": {
+      "comparison": 4,
+      "lookup": 5,
+      "prose": 1,
+      "relation": 2
+    },
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "route_audits": {
+      "fixed": {
+        "changed_coefficients": 0,
+        "exercised": false,
+        "maximum_abs_change": 0.0
+      },
+      "routed": {
+        "changed_coefficients": 563,
+        "exercised": true,
+        "maximum_abs_change": 0.1497156023979187
+      }
+    },
+    "valid": true
+  },
+  "verdict": "PASS_EXECUTION_AND_FROZEN_COMPARATOR_REPLAY"
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "cuda-native-parity-completion-summary/v1",
+  "observed_unix": 1790636791.432333,
+  "run": "cuda-v4",
+  "raw_result_sha256": "1563459ad9e25738a0922d89cb17fdd5c91c5926def6e41aca6696b5de77cb88",
+  "exit_record_sha256": "3ec798aab84e605f48840975f2fea2111f8655fc776ff480966c5c483630ee28",
+  "DONE_sha256": "b2eece8c5ecd100d4842023144b393122ec12f9322675cb3e5638293ac2d0094",
+  "exit_code": 0,
+  "elapsed_seconds": 42.92624378204346,
+  "forward_calls": 24,
+  "layer_traces": 768,
+  "saved_logit_files": 16,
+  "saved_vocabulary_vectors": 56,
+  "metrics": {
+    "fp16": {
+      "full_logits_max_abs": 0.5625,
+      "token_logp_max_abs": 0.20875167846679688,
+      "preference_D_max_abs": 0.03193473257351798,
+      "repeat_full_logits_bitwise_equal": true
+    },
+    "fp32": {
+      "full_logits_max_abs": 0.000560760498046875,
+      "token_logp_max_abs": 0.000400543212890625,
+      "preference_D_max_abs": 3.4765029946370873e-05,
+      "repeat_full_logits_bitwise_equal": true
+    }
+  },
+  "cleanup": [
+    {
+      "allocated_after_cublas_workspace_clear_and_empty_cache": 0,
+      "allocated_before_cublas_workspace_clear": 33554432,
+      "context_floor_process_bytes": 708837376,
+      "dtype": "fp16",
+      "free_bytes": 74252812288,
+      "reserved_after_cleanup": 0,
+      "schema": "cuda-native-parity-cleanup/v3"
+    },
+    {
+      "allocated_after_cublas_workspace_clear_and_empty_cache": 0,
+      "allocated_before_cublas_workspace_clear": 33554432,
+      "context_floor_process_bytes": 708837376,
+      "dtype": "fp32",
+      "free_bytes": 74252812288,
+      "reserved_after_cleanup": 0,
+      "schema": "cuda-native-parity-cleanup/v3"
+    }
+  ],
+  "independent_review_pending": false,
+  "scope": "One post-selected case; native full versus live cached continuation, with FP32 execution of same FP16-valued coefficients. Not cache translation, speed, or route quality certification.",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "independent_review_valid": true,
+  "independent_review": "independent-review-cuda-v4.json",
+  "independent_review_sha256": "b07a646b84991747ca243ef39a4d2e9d4adb5016e1489956c0d956325b25f013",
+  "prefix_computation_limit": "A/B prefix K/V already differ: max0.2001953125 FP16 and0.0003304481506347656 FP32. Cannot localize solely to continuation after identical caches."
+}

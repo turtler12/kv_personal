@@ -1,0 +1,11 @@
+{
+  "schema": "counterfactual-logit-stage-exit/v1",
+  "stage": "source",
+  "pid": 243027,
+  "started_unix": 1790640345.3684552,
+  "finished_unix": 1790640388.5768733,
+  "exit_code": 1,
+  "log_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v3/stage-source.log",
+  "output_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v3/source",
+  "plan_sha256": "43fe799c23cb842493db1ece6e7583287ade4a97bd4dfaf77031e159c7154341"
+}

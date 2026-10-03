@@ -1,0 +1,130 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 4354597,
+      "path": "code-config-data-v1.tar.gz",
+      "sha256": "d190d7f8e9e939e7bf425f87a034c5fda73c4c760205b98a5ef2d2b6eea4018b"
+    },
+    "bundle_builder": {
+      "bytes": 3236,
+      "path": "build_bundle.py",
+      "sha256": "2566ae6e2439b9df505b25e4b53ec1fea461f27132ab4196336fb8f76b25f431"
+    },
+    "cpu_preflight": {
+      "bytes": 475,
+      "path": "preflight-h100-v1.json",
+      "sha256": "77e09d0d7ee48751379b6b025ca57d95fc7e3b7c1a2ac83cb457958f7a3082b0"
+    },
+    "driver": {
+      "bytes": 45227,
+      "path": "precision_driver.py",
+      "sha256": "192b4703886126a245f371880ead6acf59e56779ccb3386f6798e2dc371d3f79"
+    },
+    "local_operator": {
+      "bytes": 15630,
+      "path": "operate.py",
+      "sha256": "6ebd9c6a1205bea4b68a3c08f8cc74c3d1f849e710e655d8bbbd8686132aa8b9"
+    },
+    "metrics": {
+      "bytes": 7233,
+      "path": "precision_metrics.py",
+      "sha256": "6c6c263ee449eba6034656d046d88b76699162c2ff8ad9acde40cf65ca53d0e6"
+    },
+    "plan": {
+      "bytes": 9866,
+      "path": "PLAN.md",
+      "sha256": "ccc38071a68efe2664a9c501e6bbf5b94a0054a1540fa9018352d728883ae08f"
+    },
+    "protocol": {
+      "bytes": 6339,
+      "path": "protocol-h100-v1.json",
+      "sha256": "f1e075a2484c12eb1dedefd43fcfba8b7ef49d418a4ff3cbaf8d49625b263ddf"
+    },
+    "pyright": {
+      "bytes": 37,
+      "path": "pyright-before-launch.txt",
+      "sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332"
+    },
+    "queue_supervisor": {
+      "bytes": 4143,
+      "path": "queue_job.py",
+      "sha256": "017aa8bc401eec3c531b5a66b0018331826433a2f0ec4969b2dd3ec26dd18ed3"
+    },
+    "resource_preflight": {
+      "bytes": 386,
+      "path": "resource-preflight-h100-v1.json",
+      "sha256": "c6fbed84c0d850b4acdeedb48dcf37e9b4ad9d1240d9e16de90104be9fa0758a"
+    },
+    "ruff": {
+      "bytes": 19,
+      "path": "ruff-before-launch.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "tests": {
+      "bytes": 99,
+      "path": "tests-before-launch.txt",
+      "sha256": "51e45a3868db751be9f6040b77ae9ce34e71d5c4ca3f5be7645b67fdc771eb3d"
+    },
+    "upload_manifest": {
+      "bytes": 3222,
+      "path": "upload-manifest-v1.json",
+      "sha256": "0a312b53f5a03576271580130800f85f2d47debf0aa09441535337ad565b285a"
+    },
+    "upload_receipt": {
+      "bytes": 482,
+      "path": "upload-h100-receipt-v1.json",
+      "sha256": "8b8b9542e0ac2a3062a45d71ca931b29bda4f268387305ff609bc1f6016c206e"
+    }
+  },
+  "checks": {
+    "all_publication_and_quality_flags_false": true,
+    "bf16_roundtrip_and_nonzero_implicated_layers_enforced": true,
+    "bundle_exact_and_contains_no_tensors": true,
+    "checkpoint_load_dtype_is_only_intended_model_numeric_difference": true,
+    "counterbalanced_four_load_schedule_enforced": true,
+    "exact_32_case_and_quartile_inventory_enforced": true,
+    "exclusive_output_persistent_lock_and_protected_service_enforced": true,
+    "fp16_and_bf16_loads_both_execute_fp32": true,
+    "fresh_target_capacity_lock_and_output_admission_passed": true,
+    "historical_manifest_and_zero_layer_inventory_enforced": true,
+    "live_owned_process_and_allocator_bounds_enforced": true,
+    "monitor_failure_preserves_primary_and_strict_cleanup": true,
+    "prospective_plan_and_train_only_scope_match": true,
+    "target_cpu_import_closure_validated_without_cuda_initialization": true,
+    "teacher_forced_and_greedy_native_trace_contracts_enforced": true,
+    "tests_16_pass_ruff_clean_pyright_zero": true,
+    "within_domain_repeat_identity_enforced": true
+  },
+  "conditions": [
+    "Execute only the exact protocol, archive, manifest, and installed files bound above.",
+    "The launch must use the reviewed queue supervisor and retain the observed protected-process, persistent-lock, output-absence, and capacity conditions.",
+    "Any artifact or target-state change requires a new preflight and independent review."
+  ],
+  "findings": [],
+  "launch_approved": true,
+  "limitations": [
+    "This diagnoses whole-model checkpoint load precision in the fixed Granite runtime; it does not isolate the six underflowed Q/K layers as the sole causal mechanism.",
+    "The cohort is previously exposed TRAIN data, so the result is descriptive and cannot certify native quality, generalization, route qualification, or deployment preference.",
+    "The process ceiling is enforced by sampled owned-process telemetry; the separate allocator limit is the hard Torch allocation bound."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256": "f1e075a2484c12eb1dedefd43fcfba8b7ef49d418a4ff3cbaf8d49625b263ddf",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "review_scope": {
+    "adapter_used": false,
+    "cases": 32,
+    "checkpoint_written": false,
+    "domains": [
+      "historical_fp16_load_fp32_execution",
+      "bf16_load_fp32_execution"
+    ],
+    "repeats": 2,
+    "training_performed": false,
+    "worker": "h100"
+  },
+  "route_qualified": false,
+  "schema": "granite-native-precision-diagnostic-launch-readiness/v1",
+  "verdict": "APPROVE_NATIVE_PRECISION_DIAGNOSTIC_EXECUTION",
+  "winner_selected": false
+}

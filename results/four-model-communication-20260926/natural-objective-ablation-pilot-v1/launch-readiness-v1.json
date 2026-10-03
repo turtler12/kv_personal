@@ -1,0 +1,80 @@
+{
+  "bindings": {
+    "comparator": {
+      "bytes": 37638,
+      "sha256": "54ec95a3abc2985e85863baa9c274730ccc92f7c960bd351649f0277979a0ca0"
+    },
+    "comparator_test": {
+      "bytes": 11500,
+      "sha256": "944eabd923996603aebd3011b1d30e606842f71206cadb6b26c67481e2af8bc3"
+    },
+    "data": {
+      "bytes": 75972820,
+      "sha256": "f7a744de252e87a65faac3ef5b0cd6a22d3aa633b687eaf322e4b93d877aebc2"
+    },
+    "driver": {
+      "bytes": 31575,
+      "sha256": "3cfb872b6e1a897854755013f30700ca3f968858929e522909b13d608c3447ce"
+    },
+    "gradient_audit_acceptance": {
+      "bytes": 8861,
+      "sha256": "518be893ff696f32448dd898dc18db81de442a6855354ef5dc821daf75f7a31e"
+    },
+    "gradient_audit_comparison": {
+      "bytes": 6440,
+      "sha256": "8774739b924c09d9529f8d80931b0a3e26031f7af75371080cc731e55f402477"
+    },
+    "plan": {
+      "bytes": 6683,
+      "sha256": "4dc98de0462f95efaf0e5789ba7c9e2bd7d3053ed09b3751b6fe4f7a8f3812da"
+    },
+    "protocol": {
+      "bytes": 8585,
+      "sha256": "42825802ad9bf54b7319ec4c20f4f7f478a624997f15ecabbf2201e669760a48"
+    },
+    "training_core": {
+      "bytes": 18427,
+      "sha256": "5a9d131aee88f51c1c36efc780b8b50b497eb19843e9dcf528702d0bb84913aa"
+    },
+    "upload_manifest": {
+      "bytes": 5082,
+      "sha256": "8cefe0b33f73fced44213f3f91bbfc5bad8ea54cb80c56ca64855d6b56a4cd44"
+    }
+  },
+  "checks": {
+    "absolute_quality_diagnostics_remain_separate": true,
+    "all_21_upload_manifest_files_match_frozen_upload_payload": true,
+    "both_training_arms_reset_from_exact_same_starting_checkpoint": true,
+    "combined_endpoint_freeze_precedes_all_dev_evaluation": true,
+    "comparator_replays_exact_three_candidate_64_case_inventory": true,
+    "comparator_requires_all_six_relative_criteria_in_both_buckets": true,
+    "default_mapper_control_is_frozen_nonaliased_and_endpoint_free": true,
+    "endpoint_payload_binds_arm_objective_dimensions_data_seed_source_target_and_start": true,
+    "frozen_model_and_adapter_manifests_and_strict_cleanup_are_required": true,
+    "native_reference_identity_is_checked_across_all_candidates": true,
+    "physical_zero_shuffled_source_and_untrained_controls_are_replayed": true,
+    "source_capture_identity_and_post_training_hash_inventory_are_required": true,
+    "suffix_only_and_nested_target_token_proofs_are_replayed": true,
+    "training_is_exactly_512_unique_cases_once_per_arm": true,
+    "training_loss_optimizer_gradient_cache_and_source_freeze_contracts_are_replayed": true
+  },
+  "conditions_before_launch": [
+    "Stage and hash-verify the exact 21-file upload payload represented by upload-manifest-v1.json.",
+    "Run the exact protocol's CPU validate-only entrypoint on the target Python/runtime without importing torch or initializing CUDA.",
+    "Recheck the bound starting checkpoint, public model/tokenizer inventory, persistent lock identity, protected service, host memory, disk reserve, free VRAM, process ceiling, and absence of conflicting task jobs immediately before launch.",
+    "Launch only the fresh protocol output root and preserve every FAILED or partial artifact; do not retry using the frozen DEV cases."
+  ],
+  "findings": [],
+  "promotion_allowed": false,
+  "protocol_sha256": "42825802ad9bf54b7319ec4c20f4f7f478a624997f15ecabbf2201e669760a48",
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "natural-objective-ablation-independent-launch-readiness/v1",
+  "scope": "CPU and artifact-closure review of the prospective two-arm TRAIN execution and frozen DEV comparator. This does not certify runtime completion, scientific support, absolute quality, route qualification, or promotion.",
+  "validation": {
+    "pyright": "0 errors, 0 warnings, 0 informations",
+    "pytest": "51 passed",
+    "ruff": "All checks passed"
+  },
+  "verdict": "APPROVE_TRAINING_EXECUTION"
+}

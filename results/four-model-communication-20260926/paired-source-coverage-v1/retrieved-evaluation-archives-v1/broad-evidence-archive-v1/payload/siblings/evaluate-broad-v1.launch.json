@@ -1,0 +1,15 @@
+{
+  "pid": 260068,
+  "monitor_pid": 260067,
+  "unix": 1790742873.5967407,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-code-v1/evaluation_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad.json",
+    "--review",
+    "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad-review.json"
+  ],
+  "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52"
+}

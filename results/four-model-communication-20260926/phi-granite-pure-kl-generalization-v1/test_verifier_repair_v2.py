@@ -1,0 +1,80 @@
+import ast
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+
+HERE = Path(__file__).resolve().parent
+EVIDENCE = (
+    HERE.parent
+    / "phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v2"
+    / "retrieved-v1/h100/run-v1/endpoint"
+)
+
+
+def _module():
+    spec = importlib.util.spec_from_file_location(
+        "h100_verifier_repair_v2", HERE / "verify_remote_completion_repair_v2.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _actual_evaluation_check():
+    module = _module()
+    source = module._remote_code(  # noqa: SLF001
+        {"output_root": "/unused", "code": {"driver": {"path": "/c/driver.py"}}},
+        ["python"],
+    )
+    tree = ast.parse(source)
+    array = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "array"
+    )
+    assertion = next(
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assert)
+        and "adapter-before.json" in ast.unparse(node.test)
+    )
+    executable = ast.fix_missing_locations(ast.Module(body=[array, assertion], type_ignores=[]))
+
+    def run(evaluation: Path) -> None:
+        exec(
+            compile(executable, "<actual-remote-evaluation-check>", "exec"),
+            {"evaluation": evaluation, "json": json},
+        )
+
+    return run
+
+
+def test_actual_remote_ast_accepts_real_two_manifest_h100_evidence():
+    before = json.loads((EVIDENCE / "adapter-before.json").read_text())
+    after = json.loads((EVIDENCE / "adapter-after.json").read_text())
+    assert isinstance(before, list) and len(before) == 2
+    assert all(isinstance(row, dict) and row.get("finite") is True for row in before)
+    assert before == after
+    _actual_evaluation_check()(EVIDENCE)
+
+
+def test_actual_remote_ast_rejects_nonlist(tmp_path: Path):
+    value = {"finite": True}
+    (tmp_path / "adapter-before.json").write_text(json.dumps(value))
+    (tmp_path / "adapter-after.json").write_text(json.dumps(value))
+    with pytest.raises(AssertionError):
+        _actual_evaluation_check()(tmp_path)
+
+
+def test_actual_remote_ast_rejects_mutated_after(tmp_path: Path):
+    before = json.loads((EVIDENCE / "adapter-before.json").read_text())
+    after = json.loads(json.dumps(before))
+    after[1]["finite"] = False
+    (tmp_path / "adapter-before.json").write_text(json.dumps(before))
+    (tmp_path / "adapter-after.json").write_text(json.dumps(after))
+    with pytest.raises(AssertionError):
+        _actual_evaluation_check()(tmp_path)

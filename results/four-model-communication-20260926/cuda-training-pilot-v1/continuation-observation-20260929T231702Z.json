@@ -1,0 +1,25 @@
+{
+  "schema": "four-model-continuation-observation/v1",
+  "heartbeat": "2026-09-29T23:17:02.993Z",
+  "observed_at": "2026-09-29T23:17:35.162996+00:00",
+  "local": {
+    "observed_at": "2026-09-29T23:17:35.162996+00:00",
+    "free_disk_bytes": 38094802944,
+    "launch_floor_bytes": 39617495045,
+    "mps_lock_inode": 175999365,
+    "mps_lock_available": true,
+    "python_processes": [
+      "  984     1 11-01:25:57 /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python /Users/medha/.jcode/phone-web/server.py --host 0.0.0.0 --port 7644"
+    ]
+  },
+  "local_disk_shortfall_bytes": 1522692101,
+  "gh200_output": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 71494 MiB, 0 %\n25085, /home/ubuntu/inference/venv-lingbot/bin/python, 25260 MiB\n/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/inputs-v1.tar absent\n/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/plan-v2/launch-review.json absent\n/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/cuda-v1/DONE absent\n/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/cuda-v1/FAILED absent\n",
+  "h100_output": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %\n68068, /home/ubuntu/ultravox-live-venv/bin/python, 40636 MiB\n68068, /home/ubuntu/ultravox-live-venv/bin/python, 18472 MiB\n",
+  "new_experiment_started": false,
+  "private_tensor_upload_performed": false,
+  "explicit_cache_payload_approval_received": false,
+  "new_quality_evidence": false,
+  "qualified_paths": 0,
+  "required_paths": 48,
+  "decision": "Unchanged blockers. No completed tests or storage audits repeated; pending payload authorization and local disk launch floor remain in force."
+}

@@ -1,0 +1,836 @@
+{
+  "adapter_after": {
+    "manifest_sha256": "6da4335ecfc87cb64178efe3da1dda6567ea341fc304aad391873f1ba08a0cb5",
+    "tensor_count": 15,
+    "tensors": [
+      {
+        "canonical_fp32_sha256": "211adff310e2cb98d0ad37ca6b1cc5dd7ed220d0d8085dda874d39c7babe75aa",
+        "count": 196608,
+        "name": "base.bias",
+        "shape": [
+          32,
+          1,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "9d47cda7074537b99546428f037966de7f1fef3aa498cf226b39a6e5a3e0fbaa",
+        "count": 50331648,
+        "name": "base.decoder",
+        "shape": [
+          32,
+          256,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "86168a2272bcf84c85cf3d569c996d4885591c6fe394b8c9c2fc9bd722452e70",
+        "count": 33554432,
+        "name": "base.encoder",
+        "shape": [
+          32,
+          4096,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "1cb4f7a9b0dd4748cdf71720d6017df94ef70a1ca3cd3053333e230a721b60e4",
+        "count": 8192,
+        "name": "base.film_scale_bias",
+        "shape": [
+          32,
+          1,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "0115b3913ce64f6a629d5aa042b9c1b3d9159cb83ec0382b45fed1cf996918ef",
+        "count": 65536,
+        "name": "base.film_scale_weight",
+        "shape": [
+          32,
+          8,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "21b3d91bb390615a2082baad0b92ed43c05dfcdabc8ec1902c501f898a1c3873",
+        "count": 8192,
+        "name": "base.film_shift_bias",
+        "shape": [
+          32,
+          1,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "5bce57a64977468fd67100096eccdbcb7236a79a30b25779b5fd376b680b72d1",
+        "count": 65536,
+        "name": "base.film_shift_weight",
+        "shape": [
+          32,
+          8,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "52a56c82841249723a313064cd0806c189dce0df35894b48297e0c5b32d94b80",
+        "count": 524288,
+        "name": "base.residual_down",
+        "shape": [
+          32,
+          256,
+          64
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "5341d0553a6850a10d325370724cc252506db3b073c499ab5cc5cc3c00c43311",
+        "count": 12582912,
+        "name": "base.residual_up",
+        "shape": [
+          32,
+          64,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "5b545fb408b7f0f426f2bfcac644fcbce8d8105bbddb9079602ff5862665f795",
+        "count": 131072,
+        "name": "base.x_mean",
+        "shape": [
+          32,
+          1,
+          4096
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "80a060c92b8d3a70267b83a0dbfeaf3a814c92ec2984d790dfb9f1278d2edae0",
+        "count": 131072,
+        "name": "base.x_scale",
+        "shape": [
+          32,
+          1,
+          4096
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "c448b8df1424f474bc7c00577ba16cc9fe7bd7f693bcbe30421584cc60f744fc",
+        "count": 196608,
+        "name": "base.y_mean",
+        "shape": [
+          32,
+          1,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "d4f37a7e8211486e24f51528512c121bb626e0066ace27ed04bd52f0c0e09d49",
+        "count": 196608,
+        "name": "base.y_scale",
+        "shape": [
+          32,
+          1,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "6e7cd027061a89c19c738c347119829c096910ba4118a459518ec5829e2aa0ab",
+        "count": 1152,
+        "name": "router.initial_routes",
+        "shape": [
+          32,
+          36
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "6e7cd027061a89c19c738c347119829c096910ba4118a459518ec5829e2aa0ab",
+        "count": 1152,
+        "name": "router.route_weights",
+        "shape": [
+          32,
+          36
+        ]
+      }
+    ]
+  },
+  "adapter_before": {
+    "manifest_sha256": "b9dbc216209df3bdee627e0ba864d6df4f17f92e4aed2d5aecd0da7588a0e312",
+    "tensor_count": 15,
+    "tensors": [
+      {
+        "canonical_fp32_sha256": "786523f7d9c74d6848c7f6eea0728be3f4c8b17d0150b5ca7554bcc151a730f6",
+        "count": 196608,
+        "name": "base.bias",
+        "shape": [
+          32,
+          1,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "862e9270c148ad06811e39ce9331f711db764c849be51735055234d98c3d0938",
+        "count": 50331648,
+        "name": "base.decoder",
+        "shape": [
+          32,
+          256,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "1f27ed8d45c1fe01369b9f0b87588ad4de60723ed74133b2ace2950a6eb556c9",
+        "count": 33554432,
+        "name": "base.encoder",
+        "shape": [
+          32,
+          4096,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "9868f4bb2c4beb559a3f5c2dc3903a1cd512d9b8d14c5c79adce7cef8587faa9",
+        "count": 8192,
+        "name": "base.film_scale_bias",
+        "shape": [
+          32,
+          1,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "e09e36cf1fa48f952997b382f770d8494389e561dd59eca52c2b1db9f56536ef",
+        "count": 65536,
+        "name": "base.film_scale_weight",
+        "shape": [
+          32,
+          8,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "6f16ae817b4f5cbde76143606583c7d7f5e69bf83153989bb325f21c247adb9b",
+        "count": 8192,
+        "name": "base.film_shift_bias",
+        "shape": [
+          32,
+          1,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "e00b4f1569fb71da45e7e018cfbef7b992d98263de1b9dd5cb6ed2ab483cb4ac",
+        "count": 65536,
+        "name": "base.film_shift_weight",
+        "shape": [
+          32,
+          8,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "ed3565a6feaab9097671d244fd93495e35ce4469b73e40c9dbe5449d6981a6f0",
+        "count": 524288,
+        "name": "base.residual_down",
+        "shape": [
+          32,
+          256,
+          64
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "8af41dd5d99ca2060ba8ab2fee64dc6ed94f5b026fcc251dc02226d9a9c29d8b",
+        "count": 12582912,
+        "name": "base.residual_up",
+        "shape": [
+          32,
+          64,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "5b545fb408b7f0f426f2bfcac644fcbce8d8105bbddb9079602ff5862665f795",
+        "count": 131072,
+        "name": "base.x_mean",
+        "shape": [
+          32,
+          1,
+          4096
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "80a060c92b8d3a70267b83a0dbfeaf3a814c92ec2984d790dfb9f1278d2edae0",
+        "count": 131072,
+        "name": "base.x_scale",
+        "shape": [
+          32,
+          1,
+          4096
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "c448b8df1424f474bc7c00577ba16cc9fe7bd7f693bcbe30421584cc60f744fc",
+        "count": 196608,
+        "name": "base.y_mean",
+        "shape": [
+          32,
+          1,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "d4f37a7e8211486e24f51528512c121bb626e0066ace27ed04bd52f0c0e09d49",
+        "count": 196608,
+        "name": "base.y_scale",
+        "shape": [
+          32,
+          1,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "6e7cd027061a89c19c738c347119829c096910ba4118a459518ec5829e2aa0ab",
+        "count": 1152,
+        "name": "router.initial_routes",
+        "shape": [
+          32,
+          36
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "6e7cd027061a89c19c738c347119829c096910ba4118a459518ec5829e2aa0ab",
+        "count": 1152,
+        "name": "router.route_weights",
+        "shape": [
+          32,
+          36
+        ]
+      }
+    ]
+  },
+  "arm": "fixed",
+  "checkpoint": {
+    "arm": "fixed",
+    "bytes": 391986544,
+    "parent_checkpoint_sha256": "cf1cd7b4a3ebfb0ef3f2399da613c5def0272d68d6ae47e7e9ad73b6d330063b",
+    "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3/fixed/endpoint.pt",
+    "schema": "learned-source-layer-routing-endpoint/v1",
+    "sha256": "0273a5a5f07a7906e1d387f545d0dec846fecebb4d11d46c78479b8666423acd",
+    "source_identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+    "step": 128,
+    "target_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77"
+  },
+  "fresh_optimizer": true,
+  "initial_replay": {
+    "cache_exact": true,
+    "directions": 8,
+    "rows": [
+      {
+        "cache_exact": true,
+        "candidate_own_nll": 0.5285937190055847,
+        "direction_id": "routing-optimization-comparison-8-e732d130fe59dba4fc846bd2:original",
+        "parent_replay_deferred_until_postfreeze_diagnostic": true
+      },
+      {
+        "cache_exact": true,
+        "candidate_own_nll": 0.4229840934276581,
+        "direction_id": "routing-optimization-comparison-8-e732d130fe59dba4fc846bd2:counterfactual",
+        "parent_replay_deferred_until_postfreeze_diagnostic": true
+      },
+      {
+        "cache_exact": true,
+        "candidate_own_nll": 0.5373353362083435,
+        "direction_id": "routing-optimization-lookup-8-29d899dfb921a42ed91dca06:original",
+        "parent_replay_deferred_until_postfreeze_diagnostic": true
+      },
+      {
+        "cache_exact": true,
+        "candidate_own_nll": 0.5659334063529968,
+        "direction_id": "routing-optimization-lookup-8-29d899dfb921a42ed91dca06:counterfactual",
+        "parent_replay_deferred_until_postfreeze_diagnostic": true
+      },
+      {
+        "cache_exact": true,
+        "candidate_own_nll": 0.4645947217941284,
+        "direction_id": "routing-optimization-prose-8-8a2bc49c400fba49a4e6fbac:original",
+        "parent_replay_deferred_until_postfreeze_diagnostic": true
+      },
+      {
+        "cache_exact": true,
+        "candidate_own_nll": 0.869529128074646,
+        "direction_id": "routing-optimization-prose-8-8a2bc49c400fba49a4e6fbac:counterfactual",
+        "parent_replay_deferred_until_postfreeze_diagnostic": true
+      },
+      {
+        "cache_exact": true,
+        "candidate_own_nll": 0.5247508883476257,
+        "direction_id": "routing-optimization-relation-8-5282ff79a5904c2cdba55261:original",
+        "parent_replay_deferred_until_postfreeze_diagnostic": true
+      },
+      {
+        "cache_exact": true,
+        "candidate_own_nll": 0.6254070997238159,
+        "direction_id": "routing-optimization-relation-8-5282ff79a5904c2cdba55261:counterfactual",
+        "parent_replay_deferred_until_postfreeze_diagnostic": true
+      }
+    ]
+  },
+  "mapped_forwards": 512,
+  "optimizer": {
+    "base_lr": 3e-05,
+    "base_weight_decay": 0.01,
+    "eps": 1e-06,
+    "foreach": false,
+    "name": "AdamW",
+    "parameter_groups": [
+      {
+        "lr": 3e-05,
+        "name": "base_adapter",
+        "parameter_count": 97337344,
+        "weight_decay": 0.01
+      }
+    ],
+    "router_lr": null,
+    "router_weight_decay": null
+  },
+  "parent_parameter_manifest": {
+    "manifest_sha256": "aac3f5e340360b5b49ec9d710e783d8d582dca254ccbe45482b8a7ebc092faca",
+    "tensor_count": 13,
+    "tensors": [
+      {
+        "canonical_fp32_sha256": "786523f7d9c74d6848c7f6eea0728be3f4c8b17d0150b5ca7554bcc151a730f6",
+        "count": 196608,
+        "name": "bias",
+        "shape": [
+          32,
+          1,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "862e9270c148ad06811e39ce9331f711db764c849be51735055234d98c3d0938",
+        "count": 50331648,
+        "name": "decoder",
+        "shape": [
+          32,
+          256,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "1f27ed8d45c1fe01369b9f0b87588ad4de60723ed74133b2ace2950a6eb556c9",
+        "count": 33554432,
+        "name": "encoder",
+        "shape": [
+          32,
+          4096,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "9868f4bb2c4beb559a3f5c2dc3903a1cd512d9b8d14c5c79adce7cef8587faa9",
+        "count": 8192,
+        "name": "film_scale_bias",
+        "shape": [
+          32,
+          1,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "e09e36cf1fa48f952997b382f770d8494389e561dd59eca52c2b1db9f56536ef",
+        "count": 65536,
+        "name": "film_scale_weight",
+        "shape": [
+          32,
+          8,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "6f16ae817b4f5cbde76143606583c7d7f5e69bf83153989bb325f21c247adb9b",
+        "count": 8192,
+        "name": "film_shift_bias",
+        "shape": [
+          32,
+          1,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "e00b4f1569fb71da45e7e018cfbef7b992d98263de1b9dd5cb6ed2ab483cb4ac",
+        "count": 65536,
+        "name": "film_shift_weight",
+        "shape": [
+          32,
+          8,
+          256
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "ed3565a6feaab9097671d244fd93495e35ce4469b73e40c9dbe5449d6981a6f0",
+        "count": 524288,
+        "name": "residual_down",
+        "shape": [
+          32,
+          256,
+          64
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "8af41dd5d99ca2060ba8ab2fee64dc6ed94f5b026fcc251dc02226d9a9c29d8b",
+        "count": 12582912,
+        "name": "residual_up",
+        "shape": [
+          32,
+          64,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "5b545fb408b7f0f426f2bfcac644fcbce8d8105bbddb9079602ff5862665f795",
+        "count": 131072,
+        "name": "x_mean",
+        "shape": [
+          32,
+          1,
+          4096
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "80a060c92b8d3a70267b83a0dbfeaf3a814c92ec2984d790dfb9f1278d2edae0",
+        "count": 131072,
+        "name": "x_scale",
+        "shape": [
+          32,
+          1,
+          4096
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "c448b8df1424f474bc7c00577ba16cc9fe7bd7f693bcbe30421584cc60f744fc",
+        "count": 196608,
+        "name": "y_mean",
+        "shape": [
+          32,
+          1,
+          6144
+        ]
+      },
+      {
+        "canonical_fp32_sha256": "d4f37a7e8211486e24f51528512c121bb626e0066ace27ed04bd52f0c0e09d49",
+        "count": 196608,
+        "name": "y_scale",
+        "shape": [
+          32,
+          1,
+          6144
+        ]
+      }
+    ]
+  },
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "route_audit": {
+    "changed_coefficients": 0,
+    "columns": 36,
+    "layers": [
+      {
+        "argmax_source_layer": 0,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 0,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 0
+      },
+      {
+        "argmax_source_layer": 1,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 1,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 1
+      },
+      {
+        "argmax_source_layer": 2,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 2,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 2
+      },
+      {
+        "argmax_source_layer": 3,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 3,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 3
+      },
+      {
+        "argmax_source_layer": 5,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 5,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 4
+      },
+      {
+        "argmax_source_layer": 6,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 6,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 5
+      },
+      {
+        "argmax_source_layer": 7,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 7,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 6
+      },
+      {
+        "argmax_source_layer": 8,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 8,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 7
+      },
+      {
+        "argmax_source_layer": 9,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 9,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 8
+      },
+      {
+        "argmax_source_layer": 10,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 10,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 9
+      },
+      {
+        "argmax_source_layer": 11,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 11,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 10
+      },
+      {
+        "argmax_source_layer": 12,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 12,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 11
+      },
+      {
+        "argmax_source_layer": 14,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 14,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 12
+      },
+      {
+        "argmax_source_layer": 15,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 15,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 13
+      },
+      {
+        "argmax_source_layer": 16,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 16,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 14
+      },
+      {
+        "argmax_source_layer": 17,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 17,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 15
+      },
+      {
+        "argmax_source_layer": 18,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 18,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 16
+      },
+      {
+        "argmax_source_layer": 19,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 19,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 17
+      },
+      {
+        "argmax_source_layer": 20,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 20,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 18
+      },
+      {
+        "argmax_source_layer": 21,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 21,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 19
+      },
+      {
+        "argmax_source_layer": 23,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 23,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 20
+      },
+      {
+        "argmax_source_layer": 24,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 24,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 21
+      },
+      {
+        "argmax_source_layer": 25,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 25,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 22
+      },
+      {
+        "argmax_source_layer": 26,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 26,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 23
+      },
+      {
+        "argmax_source_layer": 27,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 27,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 24
+      },
+      {
+        "argmax_source_layer": 28,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 28,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 25
+      },
+      {
+        "argmax_source_layer": 29,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 29,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 26
+      },
+      {
+        "argmax_source_layer": 30,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 30,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 27
+      },
+      {
+        "argmax_source_layer": 32,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 32,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 28
+      },
+      {
+        "argmax_source_layer": 33,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 33,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 29
+      },
+      {
+        "argmax_source_layer": 34,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 34,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 30
+      },
+      {
+        "argmax_source_layer": 35,
+        "entropy_nats": -0.0,
+        "initial_source_layer": 35,
+        "l1_change": 0.0,
+        "nonzero_source_layers": 1,
+        "selected_source_mass": 1.0,
+        "target_layer": 31
+      }
+    ],
+    "maximum": 1.0,
+    "maximum_abs_change": 0.0,
+    "maximum_row_sum_error": 0.0,
+    "minimum": 0.0,
+    "parameters": 1152,
+    "rows": 32
+  },
+  "schema": "learned-source-layer-routing-training-stage-result/v1",
+  "teacher_forwards": 256,
+  "updates": 128
+}

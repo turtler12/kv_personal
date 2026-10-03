@@ -1,0 +1,33 @@
+{
+  "observed_at": "2026-09-29T22:25:10.608752+00:00",
+  "reviewer": "/root/length_curriculum_data",
+  "scope": "Read-only task-specific binary/archive compression samples, exact-byte duplicates and abandoned scratch; no mutation/upload",
+  "candidate_archive": {
+    "path": "results/four-model-communication-20260926/cuda-training-pilot-v1/inputs-v1.tar",
+    "bytes": 3987968000,
+    "allocated_bytes": 3987968000,
+    "sha256": "f9e71e350723ce1bc7b6bdc3cbe90798d46fe4687410540fb7d593c354244406",
+    "inode": 179079514,
+    "nlink": 1,
+    "flags": 0
+  },
+  "zlib_level1_samples": {
+    "chunks": 32,
+    "input_bytes": 134217728,
+    "compressed_bytes": 121752808,
+    "ratio": 0.907129,
+    "estimated_reclaim_bytes": 370366142,
+    "full_compression_performed": false
+  },
+  "tar_inventory": {
+    "regular_members": 100,
+    "tensor_members": 73,
+    "tensor_bytes": 3912760440,
+    "other_member_bytes": 75016765,
+    "padding_bytes": 190795
+  },
+  "duplicate_candidate_reclaim_bytes": 1314816,
+  "abandoned_scratch_bytes_found": 0,
+  "mutation_performed": false,
+  "decision": "No meaningful safe capacity recovery. Estimated archive compression and tiny duplicates are insufficient for the roughly1.5GB shortfall. Do not repeat this same audit."
+}

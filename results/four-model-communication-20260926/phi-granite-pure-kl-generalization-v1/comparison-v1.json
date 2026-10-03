@@ -1,0 +1,182 @@
+{
+  "comparator": {
+    "bytes": 38693,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/compare_generalization.py",
+    "sha256": "2368fad04eec4de225d8e7f45b6f043fc8e8ccafab12dccddb5dde85d12b1386"
+  },
+  "decision": {
+    "absolute_references_descriptive_only": true,
+    "buckets": {
+      "approximately-256": {
+        "absolute_endpoint_references": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        },
+        "all_gates_passed": true,
+        "candidates": {
+          "pure_kl_endpoint": {
+            "mean_mapped_native_kl": 0.9613636769354343,
+            "mean_mapped_nll_delta": 0.4885158874094486,
+            "native_parity_passes": 32
+          },
+          "starting_checkpoint": {
+            "mean_mapped_native_kl": 1.135905735194683,
+            "mean_mapped_nll_delta": 0.6197392344474792,
+            "native_parity_passes": 32
+          }
+        },
+        "cases_beating_all_controls": 32,
+        "gates": {
+          "beats_all_source_controls": true,
+          "large_nll_degradations": true,
+          "mean_kl_gain": true,
+          "mean_nll_preservation": true,
+          "native_parity": true,
+          "paired_kl_improvements": true
+        },
+        "large_nll_degradations": 1,
+        "mean_kl_gain": 0.17454205825924873,
+        "mean_nll_degradation": -0.13122334703803062,
+        "paired_kl_improvements": 31
+      },
+      "approximately-512": {
+        "absolute_endpoint_references": {
+          "mean_kl_at_most_0_02": false,
+          "mean_nll_delta_at_most_0_02": false
+        },
+        "all_gates_passed": true,
+        "candidates": {
+          "pure_kl_endpoint": {
+            "mean_mapped_native_kl": 0.9861782528460026,
+            "mean_mapped_nll_delta": 0.6004565116018057,
+            "native_parity_passes": 32
+          },
+          "starting_checkpoint": {
+            "mean_mapped_native_kl": 1.1994845103472471,
+            "mean_mapped_nll_delta": 0.7724656518548727,
+            "native_parity_passes": 32
+          }
+        },
+        "cases_beating_all_controls": 32,
+        "gates": {
+          "beats_all_source_controls": true,
+          "large_nll_degradations": true,
+          "mean_kl_gain": true,
+          "mean_nll_preservation": true,
+          "native_parity": true,
+          "paired_kl_improvements": true
+        },
+        "large_nll_degradations": 0,
+        "mean_kl_gain": 0.21330625750124454,
+        "mean_nll_degradation": -0.17200914025306702,
+        "paired_kl_improvements": 31
+      }
+    },
+    "classification": "PHI_GRANITE_PURE_KL_GENERALIZATION_SUPPORTED",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "relative_gates": {
+      "large_nll_degradation_threshold": 0.1,
+      "maximum_large_nll_degradations": 8,
+      "maximum_mean_nll_degradation": 0.05,
+      "minimum_cases_beating_all_controls": 20,
+      "minimum_mean_kl_gain": 0.1,
+      "minimum_paired_kl_improvements": 20,
+      "required_native_parity_passes": 32
+    },
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "evaluation": {
+    "pure_kl_endpoint": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/pure_kl_endpoint/adapter-after.json",
+        "sha256": "3db75079cc0b594a24b94a8e509ca1c729d3ef1124abf1761c8351a4a36a4106"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/pure_kl_endpoint/adapter-before.json",
+        "sha256": "3db75079cc0b594a24b94a8e509ca1c729d3ef1124abf1761c8351a4a36a4106"
+      },
+      "candidate_manifest_sha256": "2ca855b28c327f7497b1997122d7f4bd759e37e4f7e09f35062caeea6cca5dd7",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/pure_kl_endpoint/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 1074067,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/pure_kl_endpoint/measurements.jsonl",
+        "sha256": "d97e5912ae92fddfe1850396f1155c10a1603c669264008a40606ec999df889f"
+      },
+      "memory_observations": {
+        "bytes": 26167,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/pure_kl_endpoint/memory-observations.jsonl",
+        "sha256": "47955a6a3799781773fb6508bfdeda817bc33472df132d97ca9fea7e986da854"
+      }
+    },
+    "starting_checkpoint": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/adapter-after.json",
+        "sha256": "8b846146d4f3020ffbf26e1059f704f0db9bb2ed7f22ce6464c1c7b85724c147"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/adapter-before.json",
+        "sha256": "8b846146d4f3020ffbf26e1059f704f0db9bb2ed7f22ce6464c1c7b85724c147"
+      },
+      "candidate_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 1074281,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "398e69a6da084db2611f38e0f9c25829c143c52506970048e585368193aacf2c"
+      },
+      "memory_observations": {
+        "bytes": 26359,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/memory-observations.jsonl",
+        "sha256": "eba9e1e01dac6956dc16d3071d6bbc4d807abfa0090f2f5d0eae887e0d5a1e5d"
+      }
+    }
+  },
+  "execution_independent_acceptance_pending": true,
+  "generalization_only": true,
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 9116,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/protocol-h100-v1.json",
+    "sha256": "91aa2fd3f4b7ac94970529022e1dd375c2b6cb9db0904130ec343c20a54507c9"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "run": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1",
+  "schema": "phi-granite-pure-kl-generalization-comparison/v1",
+  "training": {
+    "after_manifest_sha256": "2ca855b28c327f7497b1997122d7f4bd759e37e4f7e09f35062caeea6cca5dd7",
+    "before_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+    "mean_training_kl_by_bucket": {
+      "approximately-256": 0.2772172329823661,
+      "approximately-512": 0.29634784370136913
+    },
+    "summary": {
+      "bytes": 1303,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/training/pure_kl/training-summary.json",
+      "sha256": "3909a4b0f9f5cfa009530c4f9d38061313b25828b81c13c2e6d54400d34ba04c"
+    },
+    "updates": {
+      "bytes": 14210503,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-pure-kl-generalization-v1/retrieved-v1/h100/run-v1/recipient/training/pure_kl/updates.jsonl",
+      "sha256": "b72f7f17950a64b1bcdf2a1c6c2aad521dc1c4597e7934e9f25d21ec8e303f06"
+    }
+  },
+  "training_only": false,
+  "winner_selected": false
+}

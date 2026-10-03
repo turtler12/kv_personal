@@ -1,0 +1,38 @@
+{
+  "schema": "long-context-training-root-cpu-verification/v1",
+  "observed_unix": 1790654701.844404,
+  "protocol_sha256": "b9791007a573ce23048a1da2a2527b517302befbbf940f23dc2755cdfa0bef09",
+  "tests_passed": 34,
+  "test_warning": "Existing toy-test requires_grad tensor-to-float warning; no failures",
+  "ruff": "passed",
+  "pyright_errors": 0,
+  "cli_validate_only": {
+    "gpu_used": false,
+    "stages": 2,
+    "updates": 512,
+    "valid": true
+  },
+  "local_research_gpu_processes": [],
+  "local_memory_free_percent": 88,
+  "local_disk_available_gib": 62,
+  "remote_read_only": {
+    "192.222.58.253": {
+      "only_gpu_process": 25085,
+      "gpu_free_mib": 71494,
+      "utilization_percent": 0
+    },
+    "192.222.52.111": {
+      "only_gpu_process": 68068,
+      "gpu_free_mib": [
+        40435,
+        62599
+      ],
+      "utilization_percent": [
+        0,
+        0
+      ]
+    }
+  },
+  "quality_certified": false,
+  "remote_cache_upload_pending": true
+}

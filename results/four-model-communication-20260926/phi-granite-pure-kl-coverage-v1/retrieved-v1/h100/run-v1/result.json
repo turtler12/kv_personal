@@ -1,0 +1,23 @@
+{
+  "dev_captures": 64,
+  "dev_cases_per_candidate": 64,
+  "evaluation_candidates": 3,
+  "evaluation_rows": 192,
+  "generalization_only": true,
+  "inherited_updates": 128,
+  "lineage_total_updates": 2176,
+  "promotion_allowed": false,
+  "protocol_sha256": "8ca4715897d4c876ff36a9c5b58e9b9746324f1d2bfa843b6b80da2cbd42ef2c",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "phi-granite-pure-kl-coverage-result/v1",
+  "source_captures_new": 1984,
+  "source_captures_total": 2112,
+  "training_arms": 1,
+  "training_captures_new": 1920,
+  "training_captures_reused": 128,
+  "training_only": false,
+  "updates_per_arm": 2048,
+  "winner_selected": false
+}

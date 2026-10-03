@@ -1,0 +1,1967 @@
+{
+  "builder": {
+    "bytes": 4710,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/build_metadata.py",
+    "sha256": "c802c6d5958eaecbbbc1a3f24366fc079ef79e90fede4f34edb5c0fc975b800e"
+  },
+  "case_ids_sha256": "b319475aba0c9d6bf2423c6c73d41fda0b244f724f1b5f03867cccb4025ead6f",
+  "cases": [
+    {
+      "answer": "purple",
+      "base_facts_sha256": "3a48746d967ab2ad35f16087065f059b46fda69970c14e12714ae6c20fab5d70",
+      "base_id": "train-20261005-054",
+      "bucket": 90,
+      "capture_index": 216,
+      "capture_path": "shards/00216.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        287,
+        310
+      ],
+      "filler_count": 0,
+      "id": "train-20261005-054-t0090",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        79,
+        81,
+        82,
+        83,
+        84,
+        85
+      ],
+      "nonfact_control_rows": [
+        79,
+        81,
+        82,
+        83,
+        84,
+        85
+      ],
+      "nonfact_control_runs": [
+        [
+          79,
+          80
+        ],
+        [
+          81,
+          86
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        84,
+        118,
+        128,
+        130,
+        136,
+        145
+      ],
+      "placement": "before",
+      "placement_effective": false,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "purple",
+        "index": 6,
+        "name": "iris"
+      },
+      "queried_rows": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "queried_runs": [
+        [
+          66,
+          72
+        ]
+      ],
+      "query_record_index": 6,
+      "row_count": 6,
+      "target_prefix_tokens": 91,
+      "wrong_facts_sha256": "4f0032d17e2c6b04aa67ce570adec422a1a092d49881a12a873561842b62d0eb"
+    },
+    {
+      "answer": "orange",
+      "base_facts_sha256": "5dca1c345f9ee14a9ff8bf6a764036f309e2d6c1a6f4ef313630613150927a7b",
+      "base_id": "train-20261005-060",
+      "bucket": 90,
+      "capture_index": 240,
+      "capture_path": "shards/00240.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        238,
+        262
+      ],
+      "filler_count": 0,
+      "id": "train-20261005-060-t0090",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        81,
+        27,
+        26,
+        83,
+        25,
+        84,
+        85
+      ],
+      "nonfact_control_rows": [
+        25,
+        26,
+        27,
+        81,
+        83,
+        84,
+        85
+      ],
+      "nonfact_control_runs": [
+        [
+          25,
+          28
+        ],
+        [
+          81,
+          82
+        ],
+        [
+          83,
+          86
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        185,
+        208,
+        218,
+        219,
+        229,
+        229,
+        231
+      ],
+      "placement": "before",
+      "placement_effective": false,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "orange",
+        "index": 4,
+        "name": "birch"
+      },
+      "queried_rows": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ],
+      "queried_runs": [
+        [
+          54,
+          61
+        ]
+      ],
+      "query_record_index": 4,
+      "row_count": 7,
+      "target_prefix_tokens": 93,
+      "wrong_facts_sha256": "f977e542a70df4c3557cadcd0bd62ab5109b44dba14902a8709c3304b1cffb72"
+    },
+    {
+      "answer": "white",
+      "base_facts_sha256": "ac4ef839e1c9d259ff6095b8774843c65b8d7354007dbc17e8ba0e5aeb7e685d",
+      "base_id": "train-20261005-037",
+      "bucket": 90,
+      "capture_index": 148,
+      "capture_path": "shards/00148.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        269,
+        292
+      ],
+      "filler_count": 0,
+      "id": "train-20261005-037-t0090",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        81,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88
+      ],
+      "nonfact_control_rows": [
+        81,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88
+      ],
+      "nonfact_control_runs": [
+        [
+          81,
+          82
+        ],
+        [
+          83,
+          89
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        136,
+        170,
+        180,
+        182,
+        188,
+        197,
+        207
+      ],
+      "placement": "after",
+      "placement_effective": false,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "white",
+        "index": 5,
+        "name": "tulip"
+      },
+      "queried_rows": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66
+      ],
+      "queried_runs": [
+        [
+          60,
+          67
+        ]
+      ],
+      "query_record_index": 5,
+      "row_count": 7,
+      "target_prefix_tokens": 93,
+      "wrong_facts_sha256": "26bd16f841546e2e0fb5d67940e57704344966b5a122b1aea94b2a58b522c529"
+    },
+    {
+      "answer": "white",
+      "base_facts_sha256": "1a87ee1e14445ff9116998159f901ebb88740c628752b1eab4aa4081163a1378",
+      "base_id": "train-20261005-034",
+      "bucket": 90,
+      "capture_index": 136,
+      "capture_path": "shards/00136.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        195,
+        216
+      ],
+      "filler_count": 0,
+      "id": "train-20261005-034-t0090",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        27,
+        26,
+        25,
+        24,
+        23,
+        21
+      ],
+      "nonfact_control_rows": [
+        21,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "nonfact_control_runs": [
+        [
+          21,
+          22
+        ],
+        [
+          23,
+          28
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        119,
+        129,
+        140,
+        144,
+        149,
+        178
+      ],
+      "placement": "after",
+      "placement_effective": false,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "white",
+        "index": 2,
+        "name": "ash"
+      },
+      "queried_rows": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ],
+      "queried_runs": [
+        [
+          40,
+          46
+        ]
+      ],
+      "query_record_index": 2,
+      "row_count": 6,
+      "target_prefix_tokens": 91,
+      "wrong_facts_sha256": "6d7ba7964ebb8ed987aed1e07db50e55246e4e97078432e7580c953c524dfe4a"
+    },
+    {
+      "answer": "green",
+      "base_facts_sha256": "558f725d225bc5854cf44c218cb78ec7dc4574e42671dd9488e9c9afebe01b9c",
+      "base_id": "train-20261005-017",
+      "bucket": 90,
+      "capture_index": 68,
+      "capture_path": "shards/00068.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        169,
+        192
+      ],
+      "filler_count": 0,
+      "id": "train-20261005-017-t0090",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        27,
+        26,
+        25,
+        24,
+        23,
+        21,
+        19
+      ],
+      "nonfact_control_rows": [
+        19,
+        21,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "nonfact_control_runs": [
+        [
+          19,
+          20
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          23,
+          28
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        69,
+        79,
+        90,
+        94,
+        99,
+        128,
+        150
+      ],
+      "placement": "between",
+      "placement_effective": false,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "green",
+        "index": 1,
+        "name": "tulip"
+      },
+      "queried_rows": [
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40
+      ],
+      "queried_runs": [
+        [
+          34,
+          41
+        ]
+      ],
+      "query_record_index": 1,
+      "row_count": 7,
+      "target_prefix_tokens": 91,
+      "wrong_facts_sha256": "50763d9e8a03cefc4c0f914b59edfcbd0a2dfdd3112477ea5ba12be75ae6a70d"
+    },
+    {
+      "answer": "orange",
+      "base_facts_sha256": "225c5747d31ceb3c37bf6c2718bf56523551f9043668a88ea79ab07113a4054e",
+      "base_id": "train-20261005-062",
+      "bucket": 90,
+      "capture_index": 248,
+      "capture_path": "shards/00248.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        285,
+        309
+      ],
+      "filler_count": 0,
+      "id": "train-20261005-062-t0090",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        82,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89
+      ],
+      "nonfact_control_rows": [
+        82,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89
+      ],
+      "nonfact_control_runs": [
+        [
+          82,
+          83
+        ],
+        [
+          84,
+          90
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        93,
+        127,
+        137,
+        139,
+        145,
+        154,
+        164
+      ],
+      "placement": "between",
+      "placement_effective": false,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "orange",
+        "index": 6,
+        "name": "raven"
+      },
+      "queried_rows": [
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73
+      ],
+      "queried_runs": [
+        [
+          67,
+          74
+        ]
+      ],
+      "query_record_index": 6,
+      "row_count": 7,
+      "target_prefix_tokens": 94,
+      "wrong_facts_sha256": "4f8b8a3cdbab86b950952074c2d5fa76d921dbe32023bd22f14c8b0d3fbc3757"
+    },
+    {
+      "answer": "white",
+      "base_facts_sha256": "474cf66855d93ebf75097ac7439895813169a362b0cfd4dc196852174181bcd1",
+      "base_id": "train-20261005-032",
+      "bucket": 256,
+      "capture_index": 129,
+      "capture_path": "shards/00129.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        1267,
+        1289
+      ],
+      "filler_count": 20,
+      "id": "train-20261005-032-t0256",
+      "nonfact_control_contiguous": true,
+      "nonfact_control_rank_order": [
+        187,
+        186,
+        185,
+        184,
+        183,
+        182
+      ],
+      "nonfact_control_rows": [
+        182,
+        183,
+        184,
+        185,
+        186,
+        187
+      ],
+      "nonfact_control_runs": [
+        [
+          182,
+          188
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        24,
+        32,
+        47,
+        64,
+        81,
+        97
+      ],
+      "placement": "before",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "white",
+        "index": 0,
+        "name": "rose"
+      },
+      "queried_rows": [
+        188,
+        189,
+        190,
+        191,
+        192,
+        193
+      ],
+      "queried_runs": [
+        [
+          188,
+          194
+        ]
+      ],
+      "query_record_index": 0,
+      "row_count": 6,
+      "target_prefix_tokens": 253,
+      "wrong_facts_sha256": "d56255ebbb312cc3945c44171d041b531e3c2a538215e23bc645ba486be9a7ad"
+    },
+    {
+      "answer": "purple",
+      "base_facts_sha256": "c64550e8af0fe5381cb22e2888420cc49c612df59993a3c3555759443781ba22",
+      "base_id": "train-20261005-050",
+      "bucket": 256,
+      "capture_index": 201,
+      "capture_path": "shards/00201.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        1373,
+        1397
+      ],
+      "filler_count": 21,
+      "id": "train-20261005-050-t0256",
+      "nonfact_control_contiguous": true,
+      "nonfact_control_rank_order": [
+        195,
+        194,
+        193,
+        192,
+        191,
+        190
+      ],
+      "nonfact_control_rows": [
+        190,
+        191,
+        192,
+        193,
+        194,
+        195
+      ],
+      "nonfact_control_runs": [
+        [
+          190,
+          196
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        126,
+        134,
+        149,
+        166,
+        183,
+        199
+      ],
+      "placement": "before",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "purple",
+        "index": 2,
+        "name": "cedar"
+      },
+      "queried_rows": [
+        209,
+        210,
+        211,
+        212,
+        213,
+        214
+      ],
+      "queried_runs": [
+        [
+          209,
+          215
+        ]
+      ],
+      "query_record_index": 2,
+      "row_count": 6,
+      "target_prefix_tokens": 259,
+      "wrong_facts_sha256": "4906546202c2d01d236066dbca7e5d2efbf8f42dd616cf8c6aa767a53cb8a417"
+    },
+    {
+      "answer": "yellow",
+      "base_facts_sha256": "3d0d13ce38d5e0c28951e0470cfb3e5ecfe1b5a3658be0c238537fe04f454005",
+      "base_id": "train-20261005-030",
+      "bucket": 256,
+      "capture_index": 121,
+      "capture_path": "shards/00121.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        290,
+        313
+      ],
+      "filler_count": 20,
+      "id": "train-20261005-030-t0256",
+      "nonfact_control_contiguous": true,
+      "nonfact_control_rank_order": [
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "nonfact_control_rows": [
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "nonfact_control_runs": [
+        [
+          79,
+          85
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        80,
+        95,
+        110,
+        126,
+        143,
+        160
+      ],
+      "placement": "after",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "yellow",
+        "index": 6,
+        "name": "fern"
+      },
+      "queried_rows": [
+        67,
+        68,
+        69,
+        70,
+        71,
+        72
+      ],
+      "queried_runs": [
+        [
+          67,
+          73
+        ]
+      ],
+      "query_record_index": 6,
+      "row_count": 6,
+      "target_prefix_tokens": 252,
+      "wrong_facts_sha256": "7604933afd90ea2e901d2088641f8a15d8c1738b2c2a1d555f957917ffe5ebc4"
+    },
+    {
+      "answer": "green",
+      "base_facts_sha256": "ea8767b9f6625154856974cba5268ab0fa054712eb9197431c2fec6302cbd5b6",
+      "base_id": "train-20261005-021",
+      "bucket": 256,
+      "capture_index": 85,
+      "capture_path": "shards/00085.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        265,
+        288
+      ],
+      "filler_count": 20,
+      "id": "train-20261005-021-t0256",
+      "nonfact_control_contiguous": true,
+      "nonfact_control_rank_order": [
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85
+      ],
+      "nonfact_control_rows": [
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85
+      ],
+      "nonfact_control_runs": [
+        [
+          79,
+          86
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        130,
+        145,
+        160,
+        176,
+        193,
+        210,
+        225
+      ],
+      "placement": "after",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "green",
+        "index": 5,
+        "name": "finch"
+      },
+      "queried_rows": [
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64
+      ],
+      "queried_runs": [
+        [
+          58,
+          65
+        ]
+      ],
+      "query_record_index": 5,
+      "row_count": 7,
+      "target_prefix_tokens": 252,
+      "wrong_facts_sha256": "513ab59d6c459ca97cbc0020c55412163e01b65d7146c0e7a304dc96d9378688"
+    },
+    {
+      "answer": "black",
+      "base_facts_sha256": "cb48fc51b5fedf056956101b823f5be5585ac0ab732cd23100cca91b69b61df7",
+      "base_id": "train-20261005-043",
+      "bucket": 256,
+      "capture_index": 173,
+      "capture_path": "shards/00173.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        719,
+        742
+      ],
+      "filler_count": 20,
+      "id": "train-20261005-043-t0256",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        118,
+        126,
+        117,
+        127,
+        116,
+        128,
+        115
+      ],
+      "nonfact_control_rows": [
+        115,
+        116,
+        117,
+        118,
+        126,
+        127,
+        128
+      ],
+      "nonfact_control_runs": [
+        [
+          115,
+          119
+        ],
+        [
+          126,
+          129
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        25,
+        32,
+        33,
+        47,
+        48,
+        62,
+        65
+      ],
+      "placement": "between",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "black",
+        "index": 3,
+        "name": "birch"
+      },
+      "queried_rows": [
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125
+      ],
+      "queried_runs": [
+        [
+          119,
+          126
+        ]
+      ],
+      "query_record_index": 3,
+      "row_count": 7,
+      "target_prefix_tokens": 252,
+      "wrong_facts_sha256": "8e8c7eb3ef9a44807ffc9c4f367f634605d8ec5ee3aef47a671a272e373672cc"
+    },
+    {
+      "answer": "orange",
+      "base_facts_sha256": "ea76fe8399cb86f9dc097b70d03c348c9ff7d13671cc9e399cbe900315835595",
+      "base_id": "train-20261005-058",
+      "bucket": 256,
+      "capture_index": 233,
+      "capture_path": "shards/00233.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        529,
+        551
+      ],
+      "filler_count": 21,
+      "id": "train-20261005-058-t0256",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        87,
+        94,
+        86,
+        95,
+        85,
+        96
+      ],
+      "nonfact_control_rows": [
+        85,
+        86,
+        87,
+        94,
+        95,
+        96
+      ],
+      "nonfact_control_runs": [
+        [
+          85,
+          88
+        ],
+        [
+          94,
+          97
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        24,
+        31,
+        32,
+        46,
+        47,
+        61
+      ],
+      "placement": "between",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "orange",
+        "index": 2,
+        "name": "elm"
+      },
+      "queried_rows": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93
+      ],
+      "queried_runs": [
+        [
+          88,
+          94
+        ]
+      ],
+      "query_record_index": 2,
+      "row_count": 6,
+      "target_prefix_tokens": 259,
+      "wrong_facts_sha256": "3824e2b2a3173bdaea1158b751a91ae4c15dc7475214620d565ae5cf638b0a60"
+    },
+    {
+      "answer": "green",
+      "base_facts_sha256": "cc0c1a2cdd52b8036afda1c3c0a5e5f893c89ce23f7e474591b3a06a910481c2",
+      "base_id": "train-20261005-019",
+      "bucket": 512,
+      "capture_index": 78,
+      "capture_path": "shards/00078.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        3183,
+        3205
+      ],
+      "filler_count": 53,
+      "id": "train-20261005-019-t0512",
+      "nonfact_control_contiguous": true,
+      "nonfact_control_rank_order": [
+        451,
+        450,
+        449,
+        448,
+        447,
+        446
+      ],
+      "nonfact_control_rows": [
+        446,
+        447,
+        448,
+        449,
+        450,
+        451
+      ],
+      "nonfact_control_runs": [
+        [
+          446,
+          452
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        160,
+        168,
+        183,
+        200,
+        217,
+        233
+      ],
+      "placement": "before",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "green",
+        "index": 3,
+        "name": "pine"
+      },
+      "queried_rows": [
+        470,
+        471,
+        472,
+        473,
+        474,
+        475
+      ],
+      "queried_runs": [
+        [
+          470,
+          476
+        ]
+      ],
+      "query_record_index": 3,
+      "row_count": 6,
+      "target_prefix_tokens": 514,
+      "wrong_facts_sha256": "8dcd7d3b31557ec37de8a18fad5b67db629442f494f46f8c259e6f9fb5b4cb1d"
+    },
+    {
+      "answer": "purple",
+      "base_facts_sha256": "91a147a8942248cab97e153b29f5c518e5c86d2ccb9c5181f870fb8f02aca9cb",
+      "base_id": "train-20261005-055",
+      "bucket": 512,
+      "capture_index": 222,
+      "capture_path": "shards/00222.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        3277,
+        3299
+      ],
+      "filler_count": 53,
+      "id": "train-20261005-055-t0512",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        502,
+        504,
+        505,
+        506,
+        507,
+        508
+      ],
+      "nonfact_control_rows": [
+        502,
+        504,
+        505,
+        506,
+        507,
+        508
+      ],
+      "nonfact_control_runs": [
+        [
+          502,
+          503
+        ],
+        [
+          504,
+          509
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        43,
+        77,
+        87,
+        89,
+        95,
+        104
+      ],
+      "placement": "before",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "purple",
+        "index": 7,
+        "name": "owl"
+      },
+      "queried_rows": [
+        495,
+        496,
+        497,
+        498,
+        499,
+        500
+      ],
+      "queried_runs": [
+        [
+          495,
+          501
+        ]
+      ],
+      "query_record_index": 7,
+      "row_count": 6,
+      "target_prefix_tokens": 514,
+      "wrong_facts_sha256": "c99fab20e5bf86d6c7c10be478e108c625c1c0fd57ee0cc571f251a23809841a"
+    },
+    {
+      "answer": "black",
+      "base_facts_sha256": "62c80264203e364711dfc098f88678943f49cc5c13e4adcebc85b4b111c7b345",
+      "base_id": "train-20261005-047",
+      "bucket": 512,
+      "capture_index": 190,
+      "capture_path": "shards/00190.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        313,
+        335
+      ],
+      "filler_count": 52,
+      "id": "train-20261005-047-t0512",
+      "nonfact_control_contiguous": true,
+      "nonfact_control_rank_order": [
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "nonfact_control_rows": [
+        79,
+        80,
+        81,
+        82,
+        83,
+        84
+      ],
+      "nonfact_control_runs": [
+        [
+          79,
+          85
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        31,
+        46,
+        61,
+        77,
+        94,
+        111
+      ],
+      "placement": "after",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "black",
+        "index": 7,
+        "name": "hawk"
+      },
+      "queried_rows": [
+        73,
+        74,
+        75,
+        76,
+        77,
+        78
+      ],
+      "queried_runs": [
+        [
+          73,
+          79
+        ]
+      ],
+      "query_record_index": 7,
+      "row_count": 6,
+      "target_prefix_tokens": 508,
+      "wrong_facts_sha256": "62ac2a46a4eeebb6567952c06de9294f5870de9f305217648677c97523e3794d"
+    },
+    {
+      "answer": "red",
+      "base_facts_sha256": "7cd4785fcf03957edcc9a70161a598c8c996c10eec0cfcc6e8e71ef359514bf1",
+      "base_id": "train-20261005-005",
+      "bucket": 512,
+      "capture_index": 22,
+      "capture_path": "shards/00022.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        262,
+        281
+      ],
+      "filler_count": 52,
+      "id": "train-20261005-005-t0512",
+      "nonfact_control_contiguous": true,
+      "nonfact_control_rank_order": [
+        81,
+        82,
+        83,
+        84,
+        85,
+        86
+      ],
+      "nonfact_control_rows": [
+        81,
+        82,
+        83,
+        84,
+        85,
+        86
+      ],
+      "nonfact_control_runs": [
+        [
+          81,
+          87
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        122,
+        137,
+        152,
+        168,
+        185,
+        202
+      ],
+      "placement": "after",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "red",
+        "index": 5,
+        "name": "elm"
+      },
+      "queried_rows": [
+        61,
+        62,
+        63,
+        64,
+        65,
+        66
+      ],
+      "queried_runs": [
+        [
+          61,
+          67
+        ]
+      ],
+      "query_record_index": 5,
+      "row_count": 6,
+      "target_prefix_tokens": 510,
+      "wrong_facts_sha256": "a92d08af6cb56c5711736d9184a67790992ae5f8dae2a7731ea2480fbff66348"
+    },
+    {
+      "answer": "yellow",
+      "base_facts_sha256": "2e76b2361ec751957232aa9377833cce040404aa952438cf305787184bb9c90b",
+      "base_id": "train-20261005-027",
+      "bucket": 512,
+      "capture_index": 110,
+      "capture_path": "shards/00110.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        1560,
+        1584
+      ],
+      "filler_count": 52,
+      "id": "train-20261005-027-t0512",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        237,
+        245,
+        236,
+        246,
+        235,
+        247,
+        234
+      ],
+      "nonfact_control_rows": [
+        234,
+        235,
+        236,
+        237,
+        245,
+        246,
+        247
+      ],
+      "nonfact_control_runs": [
+        [
+          234,
+          238
+        ],
+        [
+          245,
+          248
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        26,
+        33,
+        34,
+        48,
+        49,
+        63,
+        66
+      ],
+      "placement": "between",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "yellow",
+        "index": 3,
+        "name": "tulip"
+      },
+      "queried_rows": [
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244
+      ],
+      "queried_runs": [
+        [
+          238,
+          245
+        ]
+      ],
+      "query_record_index": 3,
+      "row_count": 7,
+      "target_prefix_tokens": 508,
+      "wrong_facts_sha256": "8ddc88b00437fd17056551b73b41022dbd7e1352a0a331a413f80222cdf9fd27"
+    },
+    {
+      "answer": "blue",
+      "base_facts_sha256": "76d89d17440a5919dc680317719e3af5771f926b3dea8e8eabd726c377a3af7f",
+      "base_id": "train-20261005-009",
+      "bucket": 512,
+      "capture_index": 38,
+      "capture_path": "shards/00038.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        620,
+        641
+      ],
+      "filler_count": 52,
+      "id": "train-20261005-009-t0512",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        98,
+        106,
+        97,
+        107,
+        96,
+        108,
+        95
+      ],
+      "nonfact_control_rows": [
+        95,
+        96,
+        97,
+        98,
+        106,
+        107,
+        108
+      ],
+      "nonfact_control_runs": [
+        [
+          95,
+          99
+        ],
+        [
+          106,
+          109
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        23,
+        30,
+        31,
+        45,
+        46,
+        60,
+        63
+      ],
+      "placement": "between",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "blue",
+        "index": 1,
+        "name": "lily"
+      },
+      "queried_rows": [
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "queried_runs": [
+        [
+          99,
+          106
+        ]
+      ],
+      "query_record_index": 1,
+      "row_count": 7,
+      "target_prefix_tokens": 508,
+      "wrong_facts_sha256": "74118856a5408c6bc2917bf0f0785b76724048e79322558e2e24583912429508"
+    },
+    {
+      "answer": "blue",
+      "base_facts_sha256": "a4c9bba3c5cd0aab4b6f4b23cdbb934fb5627213f0ff513a84534c3072ddeb33",
+      "base_id": "train-20261005-015",
+      "bucket": 1024,
+      "capture_index": 63,
+      "capture_path": "shards/00063.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        6864,
+        6885
+      ],
+      "filler_count": 117,
+      "id": "train-20261005-015-t1024",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        1015,
+        1017,
+        1018,
+        1019,
+        1020,
+        1021
+      ],
+      "nonfact_control_rows": [
+        1015,
+        1017,
+        1018,
+        1019,
+        1020,
+        1021
+      ],
+      "nonfact_control_runs": [
+        [
+          1015,
+          1016
+        ],
+        [
+          1017,
+          1022
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        42,
+        76,
+        86,
+        88,
+        94,
+        103
+      ],
+      "placement": "before",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "blue",
+        "index": 7,
+        "name": "dove"
+      },
+      "queried_rows": [
+        1008,
+        1009,
+        1010,
+        1011,
+        1012,
+        1013
+      ],
+      "queried_runs": [
+        [
+          1008,
+          1014
+        ]
+      ],
+      "query_record_index": 7,
+      "row_count": 6,
+      "target_prefix_tokens": 1027,
+      "wrong_facts_sha256": "d5d263a51cb380fc9e3f792b140043b4a08a9b9078d659b272a69a1b2d793620"
+    },
+    {
+      "answer": "red",
+      "base_facts_sha256": "966b570569230344d911bfa64177c2b4b8548a03dc69823ee7bfabcc8d910ac7",
+      "base_id": "train-20261005-000",
+      "bucket": 1024,
+      "capture_index": 3,
+      "capture_path": "shards/00003.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        6699,
+        6719
+      ],
+      "filler_count": 117,
+      "id": "train-20261005-000-t1024",
+      "nonfact_control_contiguous": true,
+      "nonfact_control_rank_order": [
+        963,
+        962,
+        961,
+        960,
+        959,
+        958
+      ],
+      "nonfact_control_rows": [
+        958,
+        959,
+        960,
+        961,
+        962,
+        963
+      ],
+      "nonfact_control_runs": [
+        [
+          958,
+          964
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        22,
+        30,
+        45,
+        62,
+        79,
+        95
+      ],
+      "placement": "before",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "red",
+        "index": 0,
+        "name": "rose"
+      },
+      "queried_rows": [
+        964,
+        965,
+        966,
+        967,
+        968,
+        969
+      ],
+      "queried_runs": [
+        [
+          964,
+          970
+        ]
+      ],
+      "query_record_index": 0,
+      "row_count": 6,
+      "target_prefix_tokens": 1027,
+      "wrong_facts_sha256": "7f6f4e5bf2666dde36042aad8f7a8d9ac734486693348111b1e6e97a2a1af4e8"
+    },
+    {
+      "answer": "red",
+      "base_facts_sha256": "157cf1257471b88f54cb8f2e0b0eee791c1aff08525bbaa715ed35b2f2cbe655",
+      "base_id": "train-20261005-004",
+      "bucket": 1024,
+      "capture_index": 19,
+      "capture_path": "shards/00019.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        241,
+        262
+      ],
+      "filler_count": 116,
+      "id": "train-20261005-004-t1024",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        80,
+        81,
+        82,
+        27,
+        26,
+        83
+      ],
+      "nonfact_control_rows": [
+        26,
+        27,
+        80,
+        81,
+        82,
+        83
+      ],
+      "nonfact_control_runs": [
+        [
+          26,
+          28
+        ],
+        [
+          80,
+          84
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        176,
+        191,
+        206,
+        211,
+        221,
+        222
+      ],
+      "placement": "after",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "red",
+        "index": 4,
+        "name": "eagle"
+      },
+      "queried_rows": [
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ],
+      "queried_runs": [
+        [
+          55,
+          61
+        ]
+      ],
+      "query_record_index": 4,
+      "row_count": 6,
+      "target_prefix_tokens": 1021,
+      "wrong_facts_sha256": "5b1dc53292412dc7c64aa0f0e901ab89b200e0ba17de0be6249c79f717497d86"
+    },
+    {
+      "answer": "yellow",
+      "base_facts_sha256": "7ec99aac9fd310edb4f99defc1ef792d2f43ae776e7eba0c6992568cde7fee43",
+      "base_id": "train-20261005-025",
+      "bucket": 1024,
+      "capture_index": 103,
+      "capture_path": "shards/00103.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        172,
+        195
+      ],
+      "filler_count": 116,
+      "id": "train-20261005-025-t1024",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        27,
+        26,
+        25,
+        24,
+        23,
+        21,
+        19
+      ],
+      "nonfact_control_rows": [
+        19,
+        21,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "nonfact_control_runs": [
+        [
+          19,
+          20
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          23,
+          28
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        75,
+        85,
+        96,
+        100,
+        105,
+        134,
+        156
+      ],
+      "placement": "after",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "yellow",
+        "index": 1,
+        "name": "swan"
+      },
+      "queried_rows": [
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "queried_runs": [
+        [
+          35,
+          42
+        ]
+      ],
+      "query_record_index": 1,
+      "row_count": 7,
+      "target_prefix_tokens": 1020,
+      "wrong_facts_sha256": "3a0d757160a21b2df907e223aa1a92964d3e16ca8cd3491db41954197cb5adbd"
+    },
+    {
+      "answer": "blue",
+      "base_facts_sha256": "3221588299fe89b1907cd80a1dba3be21334d88b1ea8403dc5c4b2d7881f18d5",
+      "base_id": "train-20261005-008",
+      "bucket": 1024,
+      "capture_index": 35,
+      "capture_path": "shards/00035.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        147,
+        169
+      ],
+      "filler_count": 116,
+      "id": "train-20261005-008-t1024",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        27,
+        35,
+        26,
+        25,
+        36,
+        24,
+        23
+      ],
+      "nonfact_control_rows": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        35,
+        36
+      ],
+      "nonfact_control_runs": [
+        [
+          23,
+          28
+        ],
+        [
+          35,
+          37
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        24,
+        31,
+        34,
+        45,
+        46,
+        49,
+        54
+      ],
+      "placement": "between",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "blue",
+        "index": 0,
+        "name": "birch"
+      },
+      "queried_rows": [
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "queried_runs": [
+        [
+          28,
+          35
+        ]
+      ],
+      "query_record_index": 0,
+      "row_count": 7,
+      "target_prefix_tokens": 1021,
+      "wrong_facts_sha256": "80d87dccb4ed1f55a3f364723a7614c66f3fe092d3b3b4d350cf001dad07a449"
+    },
+    {
+      "answer": "black",
+      "base_facts_sha256": "91e99d293eefa38cd6ec7e1f8575a0ce9b8dd6cb7e61fbf2799d3595b9f26983",
+      "base_id": "train-20261005-044",
+      "bucket": 1024,
+      "capture_index": 179,
+      "capture_path": "shards/00179.pt.zlib",
+      "control_can_include_headers_and_instructions": true,
+      "control_kind": "matched-nonfact-token-rows",
+      "fact_char_span": [
+        4051,
+        4072
+      ],
+      "filler_count": 116,
+      "id": "train-20261005-044-t1024",
+      "nonfact_control_contiguous": false,
+      "nonfact_control_rank_order": [
+        597,
+        604,
+        596,
+        605,
+        595,
+        606
+      ],
+      "nonfact_control_rows": [
+        595,
+        596,
+        597,
+        604,
+        605,
+        606
+      ],
+      "nonfact_control_runs": [
+        [
+          595,
+          598
+        ],
+        [
+          604,
+          607
+        ]
+      ],
+      "nonfact_control_twice_center_distances": [
+        23,
+        30,
+        31,
+        45,
+        46,
+        60
+      ],
+      "placement": "between",
+      "placement_effective": true,
+      "queried_contiguous": true,
+      "queried_fact": {
+        "color": "black",
+        "index": 4,
+        "name": "elm"
+      },
+      "queried_rows": [
+        598,
+        599,
+        600,
+        601,
+        602,
+        603
+      ],
+      "queried_runs": [
+        [
+          598,
+          604
+        ]
+      ],
+      "query_record_index": 4,
+      "row_count": 6,
+      "target_prefix_tokens": 1021,
+      "wrong_facts_sha256": "f30a85d5c79b64c810f62cee2e76880ceae1d5472beae86d85d5cd906a4f8860"
+    }
+  ],
+  "excluded_target_special_token_ids": [
+    151643,
+    151644,
+    151645,
+    151646,
+    151647,
+    151648,
+    151649,
+    151650,
+    151651,
+    151652,
+    151653,
+    151654,
+    151655,
+    151656
+  ],
+  "gpu_execution_performed": false,
+  "helper": {
+    "bytes": 16528,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/prepare.py",
+    "sha256": "6677d005c1b92f1d5934ed0d459bfe91433e370be1d453d172f91fef9e72625b"
+  },
+  "input_bindings": {
+    "capture_manifest": {
+      "bytes": 252715,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/capture-mps-v1/capture/capture-manifest.json",
+      "sha256": "057480920e2a0c5d83172c5974b9920be5165167e569c15366c7aa50acf9689c"
+    },
+    "data_manifest": {
+      "bytes": 172586,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/data-v1/manifest.json",
+      "sha256": "6d7613c896e72b45fdf982dadcdece9839b67953969baf8281fb9be7c44c624e"
+    },
+    "train_cases": {
+      "bytes": 2367425,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/data-v1/train-cases.json",
+      "sha256": "cd6149c1ae5e7a49d255a60edb81f431de88b1523686ccf3ab6f819304c9fe7c"
+    }
+  },
+  "model_or_cache_tensors_loaded": false,
+  "outcome_filtering_performed": false,
+  "preferred_donor": "live-native-post-RoPE-target-cache",
+  "preparation_plan": {
+    "bytes": 6651,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/PLAN.md",
+    "sha256": "33085983d5adfc9b560daf3562fd6e93053f5b5b4ed165ddcbbfeecf80cb0d2b"
+  },
+  "quality_certified": false,
+  "schema": "cross-family-mechanism-diagnostic-preparation/v1",
+  "tokenizer": {
+    "add_special_tokens": false,
+    "files": [
+      {
+        "bytes": 727,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/config.json",
+        "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+      },
+      {
+        "bytes": 1671839,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/merges.txt",
+        "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+      },
+      {
+        "bytes": 11422654,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer.json",
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      {
+        "bytes": 9377,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/tokenizer_config.json",
+        "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3"
+      },
+      {
+        "bytes": 2776833,
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554/vocab.json",
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    ],
+    "local_files_only": true,
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "return_offsets_mapping": true,
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+  },
+  "training_performed": false,
+  "versions": {
+    "tokenizers": "0.22.2",
+    "torch": "2.9.1",
+    "transformers": "4.57.3"
+  }
+}

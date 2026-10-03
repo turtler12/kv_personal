@@ -1,0 +1,7 @@
+{
+  "time": 1790922721.3110218,
+  "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+  "rows": 24,
+  "memory_rotation_passed": true,
+  "serial_behavior_exact": true
+}

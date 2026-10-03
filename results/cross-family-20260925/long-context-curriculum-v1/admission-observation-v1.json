@@ -1,0 +1,8 @@
+{
+  "schema": "long-context-local-admission-observation/v1",
+  "observed_unix": 1790652886.522804,
+  "conflicting_research_processes": [],
+  "memory_pressure": "The system has 34359738368 (2097152 pages with a page size of 16384).\nSystem-wide memory free percentage: 81%\n",
+  "disk_free_bytes": 71658635264,
+  "physical_ram_bytes": 34359738368
+}

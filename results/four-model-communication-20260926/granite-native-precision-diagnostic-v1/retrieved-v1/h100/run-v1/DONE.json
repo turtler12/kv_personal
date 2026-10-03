@@ -1,0 +1,10 @@
+{
+  "promotion_allowed": false,
+  "protocol_sha256": "f1e075a2484c12eb1dedefd43fcfba8b7ef49d418a4ff3cbaf8d49625b263ddf",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result_sha256": "1fc78eb85f93833dfe729194b56a010ad149521a499c96d9d637d7c5912a3c65",
+  "route_qualified": false,
+  "unix": 1790903957.084686,
+  "winner_selected": false
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "counterfactual-source-handoff-review/v1",
+  "observed_unix": 1790614659.86588,
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root from independent read-only verification",
+  "independent_review": true,
+  "passed": true,
+  "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+  "source_pid": 67504,
+  "source_process_verified_exited": true,
+  "source_exit_code": 0,
+  "source_DONE_file_sha256": "4210c030dc1a38aaf00ed613f196d4e022926c38367d36fa25e798391122d49d",
+  "source_result_file_sha256": "75e1428fce82247f854dff298d2b854ec019b512f331121c4341129f2ee65ddf",
+  "source_result_canonical_sha256": "dd823f04af2e213e92b1f93e7075fa798e38422d6775f76b572517d31e8b12ab",
+  "source_manifest_sha256": "f118f77e2c9e68168bbeca05c9d1bd849cd6f04cd1790e262404b6d206564802",
+  "case_count": 32,
+  "capture_count": 64,
+  "tensor_bytes": 7626424320,
+  "FP32_source_shape": "[36, prefix_tokens, 2048]",
+  "checks": [
+    "All64 capture file hashes and serialized sizes match manifest and sidecars",
+    "Exact64 source Qwen prefix-only forwards: source PID, one call per capture, no cache input, exact IDs/hash/count/purpose",
+    "All capture records bind plan, frozen tokenization geometry, source identity and artifact hash",
+    "All32 norm blocks have ordered36layers, recomputable aggregate and original/counterfactual file/content/geometry/derivation links",
+    "Source result and exit record validate before recipient launch"
+  ],
+  "recipient_pid_observed": 68213,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "limits": "Execution/transport provenance only; no partial diagnostic scoring or model quality inference."
+}

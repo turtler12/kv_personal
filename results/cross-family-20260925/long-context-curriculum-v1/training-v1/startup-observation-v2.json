@@ -1,0 +1,28 @@
+{
+  "schema": "long-context-training-operational-observation/v2",
+  "observed_unix": 1790659097.002252,
+  "supervisor_pid": 18792,
+  "driver_pid": 18795,
+  "capture_verification_pid": 18804,
+  "training_pid": 18827,
+  "capture_stage_exit_code": 0,
+  "capture_reuse_receipt_sha256": "0233a906e542ddfbe0368a8d1fa27cd3a86853824520ca73a9f2e6b231117e72",
+  "stage": "baseline mapped evaluation",
+  "memory_events_count": 2,
+  "last_memory_event": {
+    "arm": "mapped",
+    "case_id": null,
+    "current_allocated_bytes": 10576588288,
+    "driver_allocated_bytes": 11861884928,
+    "event": "baseline:before-evaluation:after-cleanup",
+    "memory_fraction": 0.75,
+    "microbatch": null,
+    "observed_unix": 1790659074.773043,
+    "recommended_max_bytes": 26800603136,
+    "sample_not_hardware_peak": true,
+    "stage": "selection-baseline",
+    "step": 0
+  },
+  "failed_file_present": false,
+  "quality_certified": false
+}

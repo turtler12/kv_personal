@@ -1,0 +1,23 @@
+{
+  "unix": 1790924620.312787,
+  "exact_members": 15,
+  "byte_identical_members": 13,
+  "changed_members": [
+    "protocol-gh200-v1.json",
+    "queue_job.py"
+  ],
+  "protocol_delta": "isolatedpaths and queue binding only",
+  "archive": {
+    "bytes": 4387583,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/code-config-data-v1.tar.gz",
+    "sha256": "14d64bb2ff222ee245ab2fc53d820ec96b46c2c22f9ce2a12b184604beda84e1"
+  },
+  "protocol": {
+    "bytes": 4965,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/qwen-phi-latent-bottleneck-probe-v1/cublas-retry-v1/protocol-gh200-v1.json",
+    "sha256": "cd168980f3c80f7acc93cd48d8aa808807fc4a2e615a779c3f34cf6edbefde5d"
+  },
+  "all_member_bytes_sha256_match": true,
+  "tensor_members": 0,
+  "quality_certified": false
+}

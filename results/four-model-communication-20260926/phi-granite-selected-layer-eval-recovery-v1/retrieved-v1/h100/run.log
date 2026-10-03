@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/recovery_driver.py", line 830, in <module>
+    raise SystemExit(main())
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/recovery_driver.py", line 818, in main
+    fail(output / "FAILED.json", error, formatted)
+  File "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/recovery_driver.py", line 740, in fail
+    raise primary
+roster_runtime.RosterRuntimeError: frozen model specification changed

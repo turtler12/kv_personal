@@ -1,0 +1,34 @@
+{
+  "models_frozen": true,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "results": {
+    "endpoint": {
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-distillation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00512.pt",
+        "sha256": "63b19995cc09555c3fa471c910f4c7bb7332c207f980974d95263e4d8c2b6046"
+      },
+      "measurements": {
+        "bytes": 536818,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-distillation-pilot-v1/attempt-v1/gh200/run-v1/recipient/endpoint/measurements.jsonl",
+        "sha256": "4fd30a23a84baa0e93f1b7b642fe2a182ee18370e8ed7aec0c84b8ffef0e14a7"
+      },
+      "rows": 32
+    },
+    "parent": {
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-distillation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00000.pt",
+        "sha256": "51c7f89810154b58628dd21253496d8d82467c9ab79cacae73abd1edba81dba7"
+      },
+      "measurements": {
+        "bytes": 536772,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-distillation-pilot-v1/attempt-v1/gh200/run-v1/recipient/parent/measurements.jsonl",
+        "sha256": "508e552782b6b170cb40874c26e932dcf572767ee46184a6f4c17c0716f962bc"
+      },
+      "rows": 32
+    }
+  },
+  "source_files_unchanged": true
+}

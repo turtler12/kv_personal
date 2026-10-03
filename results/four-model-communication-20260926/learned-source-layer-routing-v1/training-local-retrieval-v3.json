@@ -1,0 +1,12 @@
+{
+  "verified_files": 23,
+  "metadata_bytes": 2582203,
+  "tensor_files": 0,
+  "archive": {
+    "bytes": 243107,
+    "path": "training-completion-evidence-v3.tar.gz",
+    "sha256": "8afaeee73f1bdfb83d1c2d243ad5f22d9cff7220d30927bf07b8e23781ee67c3"
+  },
+  "manifest_sha256": "9e93e228cdfe1a0aeca757e8484fd781c39e74b42cd1409fe101039ecf0d651f",
+  "all_hashes_verified": true
+}

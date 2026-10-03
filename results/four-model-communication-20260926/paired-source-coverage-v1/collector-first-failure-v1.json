@@ -1,0 +1,9 @@
+{
+  "unix": 1790742275.2605388,
+  "returncode": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/collect_training_evidence.py\", line 111, in <module>\n    collect(parser.parse_args().arm)\n  File \"/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/collect_training_evidence.py\", line 40, in collect\n    or done['pid'] != exited['pid'] or done['arm'] != arm\nKeyError: 'arm'\n",
+  "stdout": "",
+  "collector_sha256": "30866fe38a519b882e879a60663459797652565bf5ff6ac0cfa69cd096c9ab6f",
+  "cause": "Collector expected arm in training DONE, whose frozen schema links arm through result/protocol instead. No release/archive was written; GPU experiment completed successfully.",
+  "gpu_rerun_required": false
+}

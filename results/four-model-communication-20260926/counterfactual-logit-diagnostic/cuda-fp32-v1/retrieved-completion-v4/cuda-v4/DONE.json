@@ -1,0 +1,31 @@
+{
+  "schema": "counterfactual-logit-run-complete/v1",
+  "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "stages": {
+    "source": {
+      "schema": "counterfactual-logit-stage-exit/v1",
+      "stage": "source",
+      "pid": 243831,
+      "started_unix": 1790640798.9412565,
+      "finished_unix": 1790640901.9131255,
+      "exit_code": 0,
+      "log_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/stage-source.log",
+      "output_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/source",
+      "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367"
+    },
+    "recipient": {
+      "schema": "counterfactual-logit-stage-exit/v1",
+      "stage": "recipient",
+      "pid": 244200,
+      "started_unix": 1790640901.9229124,
+      "finished_unix": 1790644903.3792238,
+      "exit_code": 0,
+      "log_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/stage-recipient.log",
+      "output_path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/recipient",
+      "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367"
+    }
+  },
+  "finished_unix": 1790644903.3825333
+}

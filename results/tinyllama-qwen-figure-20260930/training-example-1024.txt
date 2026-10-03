@@ -1,0 +1,149 @@
+Actual training record: train-20261005-000-t1024
+Nominal Qwen prefix tokens: 1024
+Actual Qwen prefix tokens: 1027
+Actual TinyLlama prefix tokens: 1543
+Source: /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/data-v1/train-cases.json
+
+EXACT PREFIX (including chat-template markers)
+
+<|im_start|>system
+Use the supplied box records. Answer each question with only the color, no explanation.<|im_end|>
+<|im_start|>user
+Box records:
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+Neutral archive filler sentence without relevant facts.
+The rose box is red.
+The robin box is red.
+The lily box is black.
+The tulip box is blue.
+The elm box is white.
+The oak box is black.
+The owl box is white.
+The eagle box is yellow.<|im_end|>
+<|im_start|>assistant
+I will use these records.<|im_end|>
+
+EXACT QUESTION SUFFIX
+
+<|im_start|>user
+What color is the rose box?<|im_end|>
+<|im_start|>assistant
+
+GOLD ANSWER (followed by EOS during training)
+
+red

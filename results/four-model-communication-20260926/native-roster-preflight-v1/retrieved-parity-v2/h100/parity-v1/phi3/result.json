@@ -1,0 +1,44 @@
+{
+  "adapter_loaded": false,
+  "alias": "phi3",
+  "attention": "eager",
+  "cases": 4,
+  "checkpoint_load_dtype": "float16",
+  "directions": 8,
+  "execution_dtype": "float32",
+  "final_cleanup": {
+    "allocated_bytes": 0,
+    "reserved_bytes": 0,
+    "strict_zero": true
+  },
+  "forward_count": 35,
+  "measurements": {
+    "bytes": 35467,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/h100/parity-v1/phi3/measurements.jsonl",
+    "sha256": "b9614de8bddb5da73c9a363650e5718d9c47ccd190fa945364ff549b89c2631a"
+  },
+  "model_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+  "parameter_after": {
+    "bytes": 60675,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/h100/parity-v1/phi3/parameter-after.json",
+    "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+  },
+  "parameter_before": {
+    "bytes": 60675,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/h100/parity-v1/phi3/parameter-before.json",
+    "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+  },
+  "parameter_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+  "phase": "parity",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "recipient_unchanged": true,
+  "render_preflight": {
+    "bytes": 5069,
+    "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/h100/parity-v1/phi3/render-preflight.json",
+    "sha256": "51241507252b5cdb322dee37e395cdd6330f8bed44ccc11ab5543774cf396a01"
+  },
+  "schema": "four-model-native-roster-model-result/v1",
+  "source_model_loaded": false,
+  "training_performed": false
+}

@@ -1,0 +1,84 @@
+{
+  "archive": {
+    "bytes": 4352387,
+    "members": 12,
+    "path": "code-config-data-v1.tar.gz",
+    "sha256": "6057d06048d03d2f6e361503787c174ff7b93b6c2d8016cd661e2ffbab20ad32"
+  },
+  "bindings": {
+    "PLAN.md": "c5a21b884e2518f5daa7a346dd556e6a75569c0bdf33351597f29846c1c08423",
+    "audit_driver.py": "a5cc2c91e573dd3ed13e1dbd543acf04715e3e0b41884e59eebc377204d48707",
+    "cases-v1.json": "25418e12fe9db85542dee547f19d6cdc8f5b75ce8e1797821db2af8d3c68fa6d",
+    "continuation_scoring.py": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb",
+    "layer_metrics.py": "cb722e7945957ab73bf26b48b44aa2de0063ad05d6491f9ceea3c82aa1f66293",
+    "mesh_architectures.py": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6",
+    "mesh_rendering.py": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded",
+    "protocol-gh200-v1.json": "58a51459454a2ef33ba1420a3969e916b5f436d3c569da3eba14b2510f80d5ca",
+    "protocol-h100-v1.json": "fb1941d7cf0a568088e87e87f3a5281bdf2e79dfee831080dc308fec46cbd402",
+    "queue_job.py": "2c83308a8256b3257fba7a3700c00fe1006b0b8ed8ddf6fbcffc07b4445bfacc",
+    "roster_runtime.py": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b",
+    "transfer_runtime.py": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+  },
+  "checks": {
+    "article_disjoint_nested_splits": true,
+    "combined_source_kv_matches_current_adapter_feature_input": true,
+    "descriptive_cka_has_fixed_null_and_no_quality_gate": true,
+    "failure_evidence_preserves_primary_and_cleanup_errors": true,
+    "finite_and_immutable_target_manifest_required_before_and_after": true,
+    "fit_selection_mapping_frozen_before_outer_validation": true,
+    "frozen_source_capture_hash_geometry_and_source_only_proof_checked": true,
+    "full_sample_tensors_retained_remotely_for_replay": true,
+    "kernel_ridge_refit_uses_fit_plus_selection_only": true,
+    "monotone_mapping_has_no_forced_endpoints": true,
+    "no_adapter_optimizer_or_training": true,
+    "outer_validation_is_exposed_train_and_not_route_generalization": true,
+    "protocol_and_archive_exact_closure": true,
+    "quality_and_promotion_flags_false": true,
+    "separate_target_k_and_v_scores": true,
+    "signal_and_timeout_paths_target_only_owned_process_group": true,
+    "strict_zero_cleanup_required": true
+  },
+  "conditions": [
+    "Each host must hash-verify the exact archive, manifest, protocol, code, and cases before import.",
+    "Each exact protocol must pass remote CPU validate-only with CUDA uninitialized.",
+    "Immediately before each launch, the original lock identity must be free, the protected service must be present, no foreign GPU process may exist, and free GPU and disk must satisfy the protocol.",
+    "Each edge must run only under its bound host, GPU UUID, protected PID, lock identity, and output path."
+  ],
+  "evidence": {
+    "cases_validate_payload": "PASS",
+    "pyright": {
+      "evidence_path": "pyright-before-launch.txt",
+      "evidence_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+      "result": "0 errors, 0 warnings, 0 informations"
+    },
+    "pytest": {
+      "evidence_path": "tests-before-launch.txt",
+      "evidence_sha256": "5b6d23f369d02f082c28f96e37c834b98916c50f27d0c7e105e80c57d972c355",
+      "result": "31 passed"
+    },
+    "ruff": {
+      "evidence_path": "ruff-before-launch.txt",
+      "evidence_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "result": "All checks passed"
+    }
+  },
+  "issues": [],
+  "launch_approved": true,
+  "promotion_allowed": false,
+  "protocol_sha256s": {
+    "gh200": "58a51459454a2ef33ba1420a3969e916b5f436d3c569da3eba14b2510f80d5ca",
+    "h100": "fb1941d7cf0a568088e87e87f3a5281bdf2e79dfee831080dc308fec46cbd402"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "layer-correspondence-audit-independent-review/v1",
+  "scope": "Prospective native-cache representation diagnostic on previously exposed TRAIN articles only. Approval does not certify output quality, route qualification, mapping optimality, or production adoption.",
+  "upload_manifest": {
+    "bytes": 3119,
+    "path": "upload-manifest-v1.json",
+    "sha256": "ec268f2eee6ba81f174b52ba7309551b0f08e710379f357db01887d6f983bf1b"
+  },
+  "verdict": "APPROVE_LAYER_CORRESPONDENCE_AUDIT_EXECUTION",
+  "winner_selected": false
+}

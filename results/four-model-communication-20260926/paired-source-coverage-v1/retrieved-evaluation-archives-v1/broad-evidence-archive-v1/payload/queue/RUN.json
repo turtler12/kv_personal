@@ -1,0 +1,12 @@
+{
+  "arms": [
+    "broad",
+    "repetition"
+  ],
+  "config_sha256": "aafc40b2af96559c1d702ce701654732b512b92854b7e8a6715247dd825c7a27",
+  "pid": 260066,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "paired-source-coverage-evaluation-queue-run/v1",
+  "started_unix": 1790742873.5740938
+}

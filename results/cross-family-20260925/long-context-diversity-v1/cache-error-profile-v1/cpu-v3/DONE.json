@@ -1,0 +1,9 @@
+{
+  "cases": 24,
+  "compatibility_passed": true,
+  "frozen_state_sha256": "c43bd0ec4612ffdbda8497fab8853793441037a2567f591f3faabc89a4a82904",
+  "gpu_execution": false,
+  "quality_certified": false,
+  "route_qualification": false,
+  "rows": 5184
+}

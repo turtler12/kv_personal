@@ -1,0 +1,11 @@
+{
+  "test": "exact test_cuda_transformer._probe with DIAGNOSTIC path relocated",
+  "elapsed_seconds": 2.65460467338562,
+  "torch": "2.7.0",
+  "transformers": "4.57.3",
+  "compiled_cuda": "12.8",
+  "cuda_initialized": false,
+  "stdout": "{\"artifact_dtype\": \"torch.float32\", \"cache_ids\": 3, \"maximum_split_full_logp_abs\": 0.0, \"prefix_sha256\": \"96512eabf2f10317660f3e46d1ebeefc507407c2aa673bd3f9ad261feaa18647\", \"validated_row\": true}\n",
+  "passed": true,
+  "quality_certified": false
+}

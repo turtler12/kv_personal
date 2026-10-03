@@ -1,0 +1,10 @@
+{
+  "error": "parent must be an instance of adapter_class",
+  "error_type": "TransferControlError",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/pilot_driver.py\", line 982, in run_recipient\n    results = {\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/pilot_driver.py\", line 983, in <dictcomp>\n    label: evaluate(\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/pilot_driver.py\", line 801, in evaluate\n    untrained, metadata = controls.build_untrained_control(adapter, adapter_class, torch)\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/transfer_controls.py\", line 150, in build_untrained_control\n    raise TransferControlError(\"parent must be an instance of adapter_class\")\ntransfer_controls.TransferControlError: parent must be an instance of adapter_class\n",
+  "winner_selected": false
+}

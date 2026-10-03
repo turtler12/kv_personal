@@ -1,0 +1,23 @@
+{
+  "schema": "kv-hybrid-remote-cpu-preflight/v1",
+  "time": 1790647096.1712656,
+  "protocol_file_sha256": "e8e722ed6aa89c480ce3558d7757e003b87ff5803cc632621cf8c33bd37c3ecf",
+  "files_validated": 18,
+  "base_context_full_model_environment_validation": true,
+  "historical_baselines_checked": 48,
+  "torch_imported_before_configure": false,
+  "torch_version": "2.7.0",
+  "cuda_initialized": false,
+  "code_compile_passed": true,
+  "case_ids": [
+    "mesh-comparison-16-1582b8bf9dcaed3873df4c40",
+    "mesh-comparison-16-202d38cae3300b616fd2df50",
+    "mesh-lookup-16-11d1a0a1fa38bebfabc1f237",
+    "mesh-lookup-16-1f3f86d9e6df10d6f32336b3",
+    "mesh-prose-16-18bac10982e311d6c1a3880e",
+    "mesh-prose-16-2f7fe12238646f90534f7ce2",
+    "mesh-relation-16-0bef5bb40e9ecaf8876441fc",
+    "mesh-relation-16-0e6aed6ca284140697d893fb"
+  ],
+  "quality_certified": false
+}

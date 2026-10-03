@@ -1,0 +1,37 @@
+{
+  "baseline": {
+    "mapped": "selection-step-00000-mapped",
+    "native": "reference-native",
+    "no_context": "reference-no_context",
+    "sourcezero": "baseline-sourcezero",
+    "split_native": "reference-split_native",
+    "targetzero": "reference-targetzero",
+    "wrong_native": "reference-wrong_native",
+    "wrong_source": "baseline-wrong_source"
+  },
+  "selected": {
+    "mapped": "selection-step-00256-mapped",
+    "native": "reference-native",
+    "no_context": "reference-no_context",
+    "sourcezero": "selected-sourcezero",
+    "split_native": "reference-split_native",
+    "targetzero": "reference-targetzero",
+    "wrong_native": "reference-wrong_native",
+    "wrong_source": "selected-wrong_source"
+  },
+  "selection_mapped_steps": [
+    0,
+    128,
+    256,
+    384,
+    512
+  ],
+  "shared_reference_arms": [
+    "native",
+    "split_native",
+    "wrong_native",
+    "targetzero",
+    "no_context"
+  ],
+  "unique_measured_rows": 14336
+}

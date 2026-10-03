@@ -1,0 +1,13 @@
+{
+  "fit_diagnostic_only": true,
+  "pid": 344923,
+  "promotion_allowed": false,
+  "protocol_sha256": "40cef36c0080add402322f7075204a7e1d0c2f6468be87cca8c240140137774a",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result_sha256": "360535ee69362c37014dc9c71c5928dc92c758f6f23c9c7beb4824b8785f8cf9",
+  "route_qualified": false,
+  "training_only": true,
+  "unix": 1790853035.314706,
+  "winner_selected": false
+}

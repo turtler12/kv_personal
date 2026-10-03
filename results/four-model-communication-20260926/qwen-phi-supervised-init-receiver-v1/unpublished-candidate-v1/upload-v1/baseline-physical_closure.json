@@ -1,0 +1,674 @@
+{
+  "frozen_evidence": {
+    "endpoints": {
+      "multisource": {
+        "bytes": 444817706,
+        "device": 64769,
+        "inode": 28023417,
+        "mtime_ns": 1790922553818732750,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/recipient/training/multisource/endpoint-02048.pt",
+        "rehashed": true,
+        "sha256": "24cf1dcaae711e80de9e7e2485c03ab7521b8e18ca67f93d6ddcaae3cbd22bd5"
+      },
+      "primary_monotone": {
+        "bytes": 391977081,
+        "device": 64769,
+        "inode": 28022947,
+        "mtime_ns": 1790913725692241350,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/attempt-v1/gh200/run-v1/recipient/training/primary_monotone/endpoint-02048.pt",
+        "rehashed": true,
+        "sha256": "37159f2362d905f733c29b2ddd175a69b9189b034e9636238f5ef5926cc7d270"
+      }
+    },
+    "evaluation": {
+      "multisource": {
+        "adapter_after": {
+          "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/recipient/evaluation/multisource/adapter-after.json",
+          "sha256": "ee8ddb28c91ece56a90f459ee99ebe234cfc45badbcc981ceeeebdf57a79cfbf"
+        },
+        "adapter_before": {
+          "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/recipient/evaluation/multisource/adapter-before.json",
+          "sha256": "ee8ddb28c91ece56a90f459ee99ebe234cfc45badbcc981ceeeebdf57a79cfbf"
+        },
+        "control": {
+          "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/recipient/evaluation/multisource/default-weight-control.json",
+          "sha256": "590935c1a9c756b364c8a482c4d0274c41d358c09ab13cba7564b07d2f067aef"
+        },
+        "measurements": {
+          "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/recipient/evaluation/multisource/measurements.jsonl",
+          "sha256": "0dcf0c2433b4358687b07e34d49b4cb8fb265fb28d8b891d944da9717a09718f"
+        }
+      },
+      "primary_monotone": {
+        "adapter_after": {
+          "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/recipient/evaluation/primary_monotone/adapter-after.json",
+          "sha256": "835c41d84b937cd7d65d51109cd8d134b689615ac5856bf49e424c7ece42923c"
+        },
+        "adapter_before": {
+          "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/recipient/evaluation/primary_monotone/adapter-before.json",
+          "sha256": "835c41d84b937cd7d65d51109cd8d134b689615ac5856bf49e424c7ece42923c"
+        },
+        "control": {
+          "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/recipient/evaluation/primary_monotone/default-weight-control.json",
+          "sha256": "63e503c5af08afb8b2e7922c978dff58153f95ef12a850e3199fe171d2a29b8f"
+        },
+        "measurements": {
+          "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/recipient/evaluation/primary_monotone/measurements.jsonl",
+          "sha256": "1dcefdcfc26e72e9df854dfb841549703a9783483e5456850d75e1da81e40a68"
+        }
+      }
+    }
+  },
+  "gpu_owners_observed": [
+    {
+      "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+      "pid": 25085,
+      "process_name": "/home/ubuntu/inference/venv-lingbot/bin/python",
+      "used_gpu_memory_mib": 25260
+    }
+  ],
+  "installed_files_verified": 46,
+  "lock_released": true,
+  "original_verifier_sha256": "875f97865ca1df202049cdf89689e838d415094c46e4da404e791ce629d1b918",
+  "promotion_allowed": false,
+  "protected_pid": 25085,
+  "protected_pid_present": true,
+  "protocol_sha256": "98df90e88c43feb41322560bba31739d753fbf202ea21e28da9fbb1eace83d98",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recipient_cleanup_strict_zero": true,
+  "route_qualified": false,
+  "schema": "qwen-phi-multisource-receiver-initialization-retry-physical-completion/v3",
+  "source_cleanup_strict_zero": true,
+  "source_closure": {
+    "entries": 2112,
+    "training_rehashed": 0,
+    "training_statted": 2048,
+    "validation": [
+      {
+        "bytes": 66952169,
+        "device": 64769,
+        "inode": 28023340,
+        "mtime_ns": 1790920937911811181,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/00.pt",
+        "rehashed": true,
+        "sha256": "b3a48076832a0848274899477b90bda415cda8db0dab293fdd250d8422914458"
+      },
+      {
+        "bytes": 75800233,
+        "device": 64769,
+        "inode": 28023341,
+        "mtime_ns": 1790920938102813096,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/01.pt",
+        "rehashed": true,
+        "sha256": "b7666515b19e737065f5111e0f01b940c1768a4ba00c6a102d2aa3cc98ebe845"
+      },
+      {
+        "bytes": 70491433,
+        "device": 64769,
+        "inode": 28023342,
+        "mtime_ns": 1790920938287814952,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/02.pt",
+        "rehashed": true,
+        "sha256": "c2baaa88c3d4bf8ad618718be0de27df353f0212a1ea81dd5ded4449f82d8e41"
+      },
+      {
+        "bytes": 76390121,
+        "device": 64769,
+        "inode": 28023343,
+        "mtime_ns": 1790920938464816727,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/03.pt",
+        "rehashed": true,
+        "sha256": "424404cd1744e6772ec5a64e5b1b7a18627db601748a17e65f55577a16a9ad5f"
+      },
+      {
+        "bytes": 75800233,
+        "device": 64769,
+        "inode": 28023344,
+        "mtime_ns": 1790920938649818582,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/04.pt",
+        "rehashed": true,
+        "sha256": "47efb97d644f1894d24fa5912deeb80dd1ff0335b11252202a1ba46cb5974d1c"
+      },
+      {
+        "bytes": 76095209,
+        "device": 64769,
+        "inode": 28023345,
+        "mtime_ns": 1790920938839820488,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/05.pt",
+        "rehashed": true,
+        "sha256": "98f25c99fca6cff5d457edb48ffb8ba266a1a36fad3b42426e63757f16bd6b92"
+      },
+      {
+        "bytes": 65477481,
+        "device": 64769,
+        "inode": 28023346,
+        "mtime_ns": 1790920939028822383,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/06.pt",
+        "rehashed": true,
+        "sha256": "116fe903958afc9e12dab00e81564e2f0cf47845d998512c3ff78d7dec436cec"
+      },
+      {
+        "bytes": 72850857,
+        "device": 64769,
+        "inode": 28023347,
+        "mtime_ns": 1790920939205824158,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/07.pt",
+        "rehashed": true,
+        "sha256": "cf9d9695f1c995c5374c9a64b485455ee93708831d90c58535eb9d0ec061c4d5"
+      },
+      {
+        "bytes": 74030633,
+        "device": 64769,
+        "inode": 28023348,
+        "mtime_ns": 1790920939381825923,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/08.pt",
+        "rehashed": true,
+        "sha256": "ffa9440b6c33ccd9509072667b048a147a85939eb0a3176ae703745107eddc75"
+      },
+      {
+        "bytes": 80814185,
+        "device": 64769,
+        "inode": 28023349,
+        "mtime_ns": 1790920939576827879,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/09.pt",
+        "rehashed": true,
+        "sha256": "c5e85a623660e28c5584d3047dc730a22a2d3a74c85aba846ebe67d57108205b"
+      },
+      {
+        "bytes": 76980009,
+        "device": 64769,
+        "inode": 28023350,
+        "mtime_ns": 1790920939763829754,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/10.pt",
+        "rehashed": true,
+        "sha256": "fa1bce0042804e2ea916d2192f92b2b7da907bfbbf8c6d7ed865bb1edd2c0d37"
+      },
+      {
+        "bytes": 77864873,
+        "device": 64769,
+        "inode": 28023351,
+        "mtime_ns": 1790920939947831600,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/11.pt",
+        "rehashed": true,
+        "sha256": "ab37f82aa1294e14fddff093595adae78e50a8f8bc68314b39fa472691f907a9"
+      },
+      {
+        "bytes": 76095209,
+        "device": 64769,
+        "inode": 28023352,
+        "mtime_ns": 1790920940125833385,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/12.pt",
+        "rehashed": true,
+        "sha256": "697646aca342e345af15cbe59fc2d601dd61247e80b40aa1522775bc4c0b41e7"
+      },
+      {
+        "bytes": 79929321,
+        "device": 64769,
+        "inode": 28023353,
+        "mtime_ns": 1790920940309835230,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/13.pt",
+        "rehashed": true,
+        "sha256": "ead0fa559b9189b5b1b09dbab6aeb77a7313f9ca53a71ceac405c736cf652ace"
+      },
+      {
+        "bytes": 69901545,
+        "device": 64769,
+        "inode": 28023354,
+        "mtime_ns": 1790920940488837025,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/14.pt",
+        "rehashed": true,
+        "sha256": "136c8d40d4f771837c4078b5c0b4f35acb825c56342a71193a54042e3156d604"
+      },
+      {
+        "bytes": 77569833,
+        "device": 64769,
+        "inode": 28023355,
+        "mtime_ns": 1790920940664838791,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/15.pt",
+        "rehashed": true,
+        "sha256": "cae8079edb79a61983fdccce477989eccc50134c4a1ccae6b9523918e0ba5c13"
+      },
+      {
+        "bytes": 82288873,
+        "device": 64769,
+        "inode": 28023356,
+        "mtime_ns": 1790920940861840766,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/16.pt",
+        "rehashed": true,
+        "sha256": "54d0ea81e67ea9c070ae29c7f03cde75204a714547f5dbc7c559d88f98f678fa"
+      },
+      {
+        "bytes": 85828073,
+        "device": 64769,
+        "inode": 28023357,
+        "mtime_ns": 1790920941070842862,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/17.pt",
+        "rehashed": true,
+        "sha256": "a021d1fb66a7c023f8edb51a1857096b0f966d552fdfffc700d385b3aa7d979a"
+      },
+      {
+        "bytes": 81993897,
+        "device": 64769,
+        "inode": 28023358,
+        "mtime_ns": 1790920941271844878,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/18.pt",
+        "rehashed": true,
+        "sha256": "610c640e1e828a39b53b6b50639dcc1d550d9617320c8ff6c6f8f7795b26581f"
+      },
+      {
+        "bytes": 84353449,
+        "device": 64769,
+        "inode": 28023359,
+        "mtime_ns": 1790920941471846884,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/19.pt",
+        "rehashed": true,
+        "sha256": "48eef3f8ab80fa7e84a63dc1b62888436f11403e3446b78229c7eabea44ceebd"
+      },
+      {
+        "bytes": 80224233,
+        "device": 64769,
+        "inode": 28023360,
+        "mtime_ns": 1790920941659848769,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/20.pt",
+        "rehashed": true,
+        "sha256": "5a5a954193fdc2a984b2c4c4a17ae484bf9bce73b02cdae9677b43d8dd4e774e"
+      },
+      {
+        "bytes": 82878697,
+        "device": 64769,
+        "inode": 28023361,
+        "mtime_ns": 1790920941859850775,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/21.pt",
+        "rehashed": true,
+        "sha256": "190c39087d892bf1691743c688df19cb76b23c28dd90dc513219459cbcf33879"
+      },
+      {
+        "bytes": 74620521,
+        "device": 64769,
+        "inode": 28023362,
+        "mtime_ns": 1790920942056852751,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/22.pt",
+        "rehashed": true,
+        "sha256": "196f109026504c47d561b0bc00758faca708c568ac5453c411df3073312d17eb"
+      },
+      {
+        "bytes": 85533161,
+        "device": 64769,
+        "inode": 28023363,
+        "mtime_ns": 1790920942253854726,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/23.pt",
+        "rehashed": true,
+        "sha256": "b8c8d75466810c0efcfc0187c1bede7d38aa85f702b13d11796113388638ad8b"
+      },
+      {
+        "bytes": 84943337,
+        "device": 64769,
+        "inode": 28023364,
+        "mtime_ns": 1790920942455856752,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/24.pt",
+        "rehashed": true,
+        "sha256": "466671fcd72dae580101697732f3152d34bd0709d09e2758e78c97e8a2aca3b2"
+      },
+      {
+        "bytes": 88187561,
+        "device": 64769,
+        "inode": 28023365,
+        "mtime_ns": 1790920942657858778,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/25.pt",
+        "rehashed": true,
+        "sha256": "28bb8aac821df9296498b44f64adfbf3a359955c8aeffa00fd326f5301520a55"
+      },
+      {
+        "bytes": 91137001,
+        "device": 64769,
+        "inode": 28023366,
+        "mtime_ns": 1790920942864860854,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/26.pt",
+        "rehashed": true,
+        "sha256": "81ca0f6f1226c0186953025b1c752832817f6a21a91f08da63c5f518f0665502"
+      },
+      {
+        "bytes": 76390121,
+        "device": 64769,
+        "inode": 28023367,
+        "mtime_ns": 1790920943059862810,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/27.pt",
+        "rehashed": true,
+        "sha256": "94570540f4fca6797b8704db3973da7e338870deb699157e42cdaecb879ecb60"
+      },
+      {
+        "bytes": 87597801,
+        "device": 64769,
+        "inode": 28023368,
+        "mtime_ns": 1790920943261864836,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/28.pt",
+        "rehashed": true,
+        "sha256": "3d365ef75d05d6aac959f49569f7c549cb6d65e1e4cddef8de5a0bd0c2a2a49b"
+      },
+      {
+        "bytes": 85533161,
+        "device": 64769,
+        "inode": 28023369,
+        "mtime_ns": 1790920943457866801,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/29.pt",
+        "rehashed": true,
+        "sha256": "ef4bc5cd23be575ac0feb97f98cea253e5222f7f167e7663c89a1f1c45b48fab"
+      },
+      {
+        "bytes": 83173673,
+        "device": 64769,
+        "inode": 28023370,
+        "mtime_ns": 1790920943656868797,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/30.pt",
+        "rehashed": true,
+        "sha256": "ded6e955262476e29dde4a94aeeff268247aa7fc87db837dbd9eaa3e82781962"
+      },
+      {
+        "bytes": 84353385,
+        "device": 64769,
+        "inode": 28023371,
+        "mtime_ns": 1790920943848870722,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/31.pt",
+        "rehashed": true,
+        "sha256": "f5df72d484d307c506f7d0acb966a494bd252cba0a4166509790e1c814f908e9"
+      },
+      {
+        "bytes": 151894249,
+        "device": 64769,
+        "inode": 28023372,
+        "mtime_ns": 1790920944087873119,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/32.pt",
+        "rehashed": true,
+        "sha256": "b682d9f43404db00c69d0952840d85e1ade8b4ea5facf2dbf99392476be3af81"
+      },
+      {
+        "bytes": 145995497,
+        "device": 64769,
+        "inode": 28023373,
+        "mtime_ns": 1790920944354875797,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/33.pt",
+        "rehashed": true,
+        "sha256": "8c3451148f499918a53e9d2913384b9fd2e56bde60a1bbf8970b06e5f54eb63d"
+      },
+      {
+        "bytes": 149829673,
+        "device": 64769,
+        "inode": 28023374,
+        "mtime_ns": 1790920944615878415,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/34.pt",
+        "rehashed": true,
+        "sha256": "0c1e94568549e58e3a3c34dbc4bb49127e631c45fe6eb984e203dfdb57f83e20"
+      },
+      {
+        "bytes": 147470185,
+        "device": 64769,
+        "inode": 28023375,
+        "mtime_ns": 1790920944877881042,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/35.pt",
+        "rehashed": true,
+        "sha256": "8814e9dca286e1326e013a479de4f92808a3a32f56f0cc9a151d3e77076b40b8"
+      },
+      {
+        "bytes": 143046057,
+        "device": 64769,
+        "inode": 28023376,
+        "mtime_ns": 1790920945136883640,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/36.pt",
+        "rehashed": true,
+        "sha256": "81073d76658c985e1856e27cc1a9299c82faf32cf43170005c29b5302bfdf319"
+      },
+      {
+        "bytes": 133608105,
+        "device": 64769,
+        "inode": 28023377,
+        "mtime_ns": 1790920945391886197,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/37.pt",
+        "rehashed": true,
+        "sha256": "935c1876ffe9d7be4b3ea54394bd6d8444007be476f2f62a7ac564456f533225"
+      },
+      {
+        "bytes": 158087913,
+        "device": 64769,
+        "inode": 28023378,
+        "mtime_ns": 1790920945656888855,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/38.pt",
+        "rehashed": true,
+        "sha256": "11edc162dc91a9b43ec20f4bb0208adc86b80512b1d787dcbe4ab9b5b69417a7"
+      },
+      {
+        "bytes": 140686633,
+        "device": 64769,
+        "inode": 28023379,
+        "mtime_ns": 1790920945912891422,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/39.pt",
+        "rehashed": true,
+        "sha256": "86f2d0e8c75cc925aaca4880d483149eac8464e883329949337028be08354311"
+      },
+      {
+        "bytes": 163396713,
+        "device": 64769,
+        "inode": 28023380,
+        "mtime_ns": 1790920946179894100,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/40.pt",
+        "rehashed": true,
+        "sha256": "caa7d32e1e6bf2697c456dda315698660b93fce5074796d97c78a3a0d3a1d6f5"
+      },
+      {
+        "bytes": 156613225,
+        "device": 64769,
+        "inode": 28023381,
+        "mtime_ns": 1790920946448896798,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/41.pt",
+        "rehashed": true,
+        "sha256": "9f89f59c1c44d829af979b43e269897da4249cc250e64082ba8ada0923bd5d3f"
+      },
+      {
+        "bytes": 163691817,
+        "device": 64769,
+        "inode": 28023382,
+        "mtime_ns": 1790920946722899546,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/42.pt",
+        "rehashed": true,
+        "sha256": "8cf0649ef2a9ae1f92aebbc6a03b0ae5ec0e91176d44147d67251a2efdcc1d19"
+      },
+      {
+        "bytes": 153074025,
+        "device": 64769,
+        "inode": 28023383,
+        "mtime_ns": 1790920946995902283,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/43.pt",
+        "rehashed": true,
+        "sha256": "1144f41646fabea6064e113bcfd053cb333bd6ae6fce2bb550376f37cfefa44d"
+      },
+      {
+        "bytes": 159267689,
+        "device": 64769,
+        "inode": 28023384,
+        "mtime_ns": 1790920947264904981,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/44.pt",
+        "rehashed": true,
+        "sha256": "359f10d36c7a0ff48eff150ef283a4b1b1289792f68d5c1bde194237cc8a37a1"
+      },
+      {
+        "bytes": 162511977,
+        "device": 64769,
+        "inode": 28023385,
+        "mtime_ns": 1790920947535907699,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/45.pt",
+        "rehashed": true,
+        "sha256": "b72da297c7f03091fac94cdabfd0b29f1db723718feb5d842f396ae4388c68d8"
+      },
+      {
+        "bytes": 168115817,
+        "device": 64769,
+        "inode": 28023386,
+        "mtime_ns": 1790920947811910467,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/46.pt",
+        "rehashed": true,
+        "sha256": "3ad06e7ff07371dd02ad91a33b8e4901a974c71c0aeb8ef7708c436b1d8f1432"
+      },
+      {
+        "bytes": 155138601,
+        "device": 64769,
+        "inode": 28023387,
+        "mtime_ns": 1790920948082913185,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/47.pt",
+        "rehashed": true,
+        "sha256": "68ae3cc149a13dc81d71111fe8c3e09ee78020c402524d4ca207ac41e3b29e79"
+      },
+      {
+        "bytes": 162512041,
+        "device": 64769,
+        "inode": 28023388,
+        "mtime_ns": 1790920948347915843,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/48.pt",
+        "rehashed": true,
+        "sha256": "3363b30dc317b01a2b09b60ea86032fa24c8589074cd481fadccf4faf59bf8ed"
+      },
+      {
+        "bytes": 162511977,
+        "device": 64769,
+        "inode": 28023389,
+        "mtime_ns": 1790920948610918480,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/49.pt",
+        "rehashed": true,
+        "sha256": "230b14d22afdcb908cd2fa7d8cf7cf180e125f1114df12e652276c173baf1e81"
+      },
+      {
+        "bytes": 158972777,
+        "device": 64769,
+        "inode": 28023390,
+        "mtime_ns": 1790920948881921198,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/50.pt",
+        "rehashed": true,
+        "sha256": "f2b9eb712bca161286ccf87a9331ed2baf3b1516d6b4df1023f4273bc130ff25"
+      },
+      {
+        "bytes": 167230953,
+        "device": 64769,
+        "inode": 28023391,
+        "mtime_ns": 1790920949155923946,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/51.pt",
+        "rehashed": true,
+        "sha256": "2e59553324737be8cc84ab7f3189961c49c2bbeb21fcd2995a59c6fb0af66cf3"
+      },
+      {
+        "bytes": 163396777,
+        "device": 64769,
+        "inode": 28023392,
+        "mtime_ns": 1790920949425926654,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/52.pt",
+        "rehashed": true,
+        "sha256": "1e94204a7cc02b073416dc7d9664c03d1f0a65c172c066a3b312ff05e250c2cc"
+      },
+      {
+        "bytes": 165461353,
+        "device": 64769,
+        "inode": 28023393,
+        "mtime_ns": 1790920949698929392,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/53.pt",
+        "rehashed": true,
+        "sha256": "bff3fb973a33fecbc9efcfc49edf38177b4c1dac75a66fd6e8646e20d69bea88"
+      },
+      {
+        "bytes": 169000617,
+        "device": 64769,
+        "inode": 28023394,
+        "mtime_ns": 1790920949970932119,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/54.pt",
+        "rehashed": true,
+        "sha256": "7b38753232552485b7b12ba245cf9ca305618d1a9d4109ba9a09f7942bee940d"
+      },
+      {
+        "bytes": 162806953,
+        "device": 64769,
+        "inode": 28023395,
+        "mtime_ns": 1790920950251934938,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/55.pt",
+        "rehashed": true,
+        "sha256": "d16c25e096b6eb39061880a443495001eff5e0c282fd1005a7144013438cb15c"
+      },
+      {
+        "bytes": 174014505,
+        "device": 64769,
+        "inode": 28023396,
+        "mtime_ns": 1790920950536937796,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/56.pt",
+        "rehashed": true,
+        "sha256": "03871644973250ef9e0ad880afcf694c8a4b44cbc478e230cab38eaed72c2697"
+      },
+      {
+        "bytes": 170475305,
+        "device": 64769,
+        "inode": 28023397,
+        "mtime_ns": 1790920950818940624,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/57.pt",
+        "rehashed": true,
+        "sha256": "bc28c70c93cb80463365e52fd83ff1fed036d92287c945415a323dbbef3a6064"
+      },
+      {
+        "bytes": 166641065,
+        "device": 64769,
+        "inode": 28023398,
+        "mtime_ns": 1790920951097943422,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/58.pt",
+        "rehashed": true,
+        "sha256": "08a7e3976ef3c9e4d7a73813af99485d424e7d79154d0014c3bebc496c8f8c7c"
+      },
+      {
+        "bytes": 166641129,
+        "device": 64769,
+        "inode": 28023399,
+        "mtime_ns": 1790920951366946120,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/59.pt",
+        "rehashed": true,
+        "sha256": "df720a4a28b4f53a9948ddb22cfc8e8fbcf497b75b9ae18c56d9f2ee5bd38207"
+      },
+      {
+        "bytes": 177553833,
+        "device": 64769,
+        "inode": 28023400,
+        "mtime_ns": 1790920951649948958,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/60.pt",
+        "rehashed": true,
+        "sha256": "7308c9adceb0323c2a6dcbeac6e8c99b0dc8e2abc20c1fc8a97e957834a06e92"
+      },
+      {
+        "bytes": 167525929,
+        "device": 64769,
+        "inode": 28023401,
+        "mtime_ns": 1790920951935951826,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/61.pt",
+        "rehashed": true,
+        "sha256": "46c25f2da93b69e125ce56547b5554f8ee7ba2a0596e5dd0d271b2916dcf3189"
+      },
+      {
+        "bytes": 168705641,
+        "device": 64769,
+        "inode": 28023402,
+        "mtime_ns": 1790920952206954544,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/62.pt",
+        "rehashed": true,
+        "sha256": "ea96cc1110c1c88f6098eeb905e35a3d8c4cc124e075e0d31acfeffc391055bb"
+      },
+      {
+        "bytes": 175784233,
+        "device": 64769,
+        "inode": 28023403,
+        "mtime_ns": 1790920952487957362,
+        "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1-initialization-retry-v1/attempt-v1/gh200/run-v1/source/63.pt",
+        "rehashed": true,
+        "sha256": "9737cccff2a05e21f350142e9561b727a90afa26bf8b8a3a553209bc8bdb9f22"
+      }
+    ],
+    "validation_rehashed": 64
+  },
+  "task_pids_absent": true,
+  "training_cleanup_strict_zero": true,
+  "unix": 1790923574.0704718,
+  "v2_verifier_sha256": "e84d89bcd25bb865a3d31b011ee706c455859e96652769518c9be6f8abbd86e9",
+  "verdict": "PASS_PHYSICAL_AND_LIFECYCLE_CLOSURE",
+  "verifier_sha256": "4e2ab989d598b05bb357464ff80702deaa9bedbe1936047929549d74e3339ef9",
+  "winner_selected": false
+}

@@ -1,0 +1,5 @@
+{
+  "time": 1790904559.4371054,
+  "error": "AssertionError('native/split-native preflight mismatch')",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/cross-family-scale-20261001/src-v3/research/router/research/real_kv_transfer/cross_family_scale.py\", line 239, in main\n    raise AssertionError('native/split-native preflight mismatch')\nAssertionError: native/split-native preflight mismatch\n"
+}

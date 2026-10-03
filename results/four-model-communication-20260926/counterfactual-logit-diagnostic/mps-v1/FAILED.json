@@ -1,0 +1,7 @@
+{
+  "error": "source stage exited 1; see /Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/mps-v1/stage-source.log",
+  "error_type": "DriverError",
+  "failed_unix": 1790613865.448788,
+  "plan_sha256": "988241aed2bcd1e88d4d90a2dc85799d9cbd609a518f550b78971451217e3e71",
+  "schema": "counterfactual-logit-run-failed/v1"
+}

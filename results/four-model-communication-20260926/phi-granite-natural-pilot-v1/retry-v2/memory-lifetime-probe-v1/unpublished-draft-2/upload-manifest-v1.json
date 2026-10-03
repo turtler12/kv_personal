@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "bytes": 2596,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/memory-lifetime-probe-v1/code-v1/PLAN.md",
+      "sha256": "8b6987b221c0cc152c7829fa96e2e82e833d8918261fdcec244175391ed36e66"
+    },
+    {
+      "bytes": 3957,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/memory-lifetime-probe-v1/code-v1/memory-protocol-v1.json",
+      "sha256": "aa893c0f3e521889e0561c812c094b648f31a32d58b157874b234a5ecda130db"
+    },
+    {
+      "bytes": 24571,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/memory-lifetime-probe-v1/code-v1/memory_probe.py",
+      "sha256": "bdcae96852bbe457073021b16069294cd460f9ea2344447c3f7b892b8783acba"
+    }
+  ],
+  "physical_step0_uploaded": false,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "phi-granite-memory-lifetime-probe-bundle/v1",
+  "source_tensors_uploaded": false
+}

@@ -1,0 +1,76 @@
+{
+  "checkpoints": {
+    "0": {
+      "bytes": 616454265,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/recipient/training/step-00000.pt",
+      "sha256": "cf15c7d6d4f0ecae448a57efa9c999efadd5fb9fa1f86b3cf22374728776bc24"
+    },
+    "128": {
+      "bytes": 616454265,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/recipient/training/step-00128.pt",
+      "sha256": "ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff"
+    }
+  },
+  "cohort_exposed": true,
+  "endpoint_evaluation_rows": 0,
+  "endpoint_frozen": {
+    "checkpoint": {
+      "bytes": 616454265,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3/h100/run-v1/recipient/training/step-00128.pt",
+      "sha256": "ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff"
+    },
+    "quality_certified": false,
+    "unix": 1790835547.041415,
+    "validation_outcomes_observed": false
+  },
+  "evaluation_started": true,
+  "exit": {
+    "driver_running": false,
+    "error": {
+      "message": "Command '['/home/ubuntu/model-mesh-20260926/runtime/bin/python', '-u', '/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py', '--protocol', '/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/protocol-h100-v3.json', '--protocol-sha256', '947255dac3ad5fbb9eed0d5b20a54a962b4a4143b247da20143535ade9a02817']' returned non-zero exit status 1.",
+      "type": "CalledProcessError"
+    },
+    "finished_unix": 1790835588.5447578,
+    "monitor_pid": 325520,
+    "pid": 325521,
+    "protocol_sha256": "947255dac3ad5fbb9eed0d5b20a54a962b4a4143b247da20143535ade9a02817",
+    "quality_certified": false,
+    "returncode": 1,
+    "started_unix": 1790834934.1068716
+  },
+  "failure": {
+    "error": "native process exceeded its memory ceiling",
+    "quality_certified": false,
+    "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1320, in main\n    recipient(\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1132, in recipient\n    results = {\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1133, in <dictcomp>\n    label: evaluate(\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1082, in evaluate\n    monitor({\"stage\": label, \"completed\": index + 1, \"total\": 32})\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1291, in monitor\n    \"resources\": guard.resources(protocol, admission=False),\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/resource_guard.py\", line 186, in resources\n    raise ValueError('native process exceeded its memory ceiling')\nValueError: native process exceeded its memory ceiling\n",
+    "unix": 1790835587.594832
+  },
+  "gpu_processes": "68068, 40636 MiB\n68068, 18472 MiB\n",
+  "owned_processes": {
+    "monitor_pid": {
+      "absent": true,
+      "pid": 325520
+    },
+    "pid": {
+      "absent": true,
+      "pid": 325521
+    }
+  },
+  "parent_evaluation_rows": 21,
+  "persistent_lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 30718008,
+    "unlinked": false
+  },
+  "protected_service_present_on_gpu": true,
+  "quality_certified": false,
+  "recipient_final_weight_manifest_available": false,
+  "strict_zero_cleanup_verified": [
+    "source/cleanup.json",
+    "initialization_scratch/cleanup.json",
+    "recipient/cleanup.json"
+  ],
+  "training_complete": true,
+  "unix": 1790835781.1718416,
+  "updates_preserved": 128
+}

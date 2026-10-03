@@ -1,0 +1,131 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 19378,
+      "sha256": "a8de9f3fc9459d65ae4a3294e6877d068e7133013a07ffa49beb4c7c66bac30b"
+    },
+    "collector": {
+      "bytes": 28416,
+      "sha256": "2eab369a816e117e492c61b32466364fcc8c2f1d58e02ef3fdd7056775c71ddd"
+    },
+    "config": {
+      "bytes": 6152,
+      "sha256": "190e8735e67ef646be9bf0ae44b827128cd732ec59dfadbb08e66a5f3b7499c1"
+    },
+    "driver": {
+      "bytes": 39256,
+      "sha256": "d4df215676941573c825332381579acd5695ae3a048a9df938c0ddbc860174a5"
+    },
+    "exit": {
+      "bytes": 540,
+      "sha256": "2551ad4280426fc097eb8c1082663b9beabc499c9f14a47c050a1d051b01ffc8"
+    },
+    "independent_readiness": {
+      "bytes": 587,
+      "sha256": "5204a7ae042f30842991c099ba9513e42e45410b9f94eb77c20aecde69f65941"
+    },
+    "launcher": {
+      "bytes": 12800,
+      "sha256": "45461948f7bd0a15d40912bf0c4ddc10357d4f67f088a8bce895425f868a19df"
+    },
+    "measurements": {
+      "bytes": 109714,
+      "sha256": "369bdf2740f0efcec3aeb04fdd3043141fedece5a094b1ec8a2ed44a42600efa"
+    },
+    "model_after": {
+      "bytes": 110165,
+      "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+    },
+    "model_before": {
+      "bytes": 110165,
+      "sha256": "1b976bb25216adf03c93a98f3597f20bb05090d57415b43b242272b12d393773"
+    },
+    "physical_closure": {
+      "bytes": 6447,
+      "sha256": "560f4d800e1af3f68c95783fc47f0ddae0758de835fe734add618989c448d55a"
+    },
+    "plan": {
+      "bytes": 8440,
+      "sha256": "032d84cffed1c0110d98c76fdfd4d35dc449c8082a9855fae3034837c618da0b"
+    },
+    "projections": {
+      "bytes": 646,
+      "sha256": "017fd432e9f9bdab4346aa06a138cd2612326120032285f6e884abb03b85e5e9"
+    },
+    "prospective_plan_approval": {
+      "bytes": 2948,
+      "sha256": "b9fbe94411cc144d013c0f43f41f9f595a6555783938800b43bfcfaa1e4fdf6a"
+    },
+    "result": {
+      "bytes": 2540,
+      "sha256": "b2dd7a2c8c44372cd87baa4ef20dc32f52c402133a6085e9bb4e641d70135240"
+    },
+    "upload_manifest": {
+      "bytes": 1443,
+      "sha256": "a28f4ac4085e805faa03ebc230162971a1c8805da4592d2a3995915782de0c90"
+    },
+    "work_complete": {
+      "bytes": 750,
+      "sha256": "347541269363e2fb42e9a9f2aa6c819bd0a18500c00f16d5eee5bed95477222a"
+    }
+  },
+  "checks": {
+    "all_case_gates_passed": true,
+    "cache_geometry_exact": true,
+    "cached_continuation_gates_replayed": true,
+    "execution_domain_fp32_cuda_finite": true,
+    "four_boundary_train_cases_exact": true,
+    "metadata_collected_once": true,
+    "model_manifest_before_after_identical": true,
+    "original_lock_released": true,
+    "owned_pids_absent": true,
+    "protected_service_preserved": true,
+    "repeat_prefix_and_full_exact": true,
+    "resource_caps_passed": true,
+    "roundtrip_gates_replayed": true,
+    "runtime_projection_passed": true,
+    "storage_projection_passed": true,
+    "strict_zero_cleanup": true,
+    "tensor_files_rehashed": 0
+  },
+  "execution_valid": true,
+  "feasible_for_route_planning": true,
+  "full_route_execution_authorized": false,
+  "interpretation": [
+    "The fixed OLMo2 source cache capture, roundtrip, repeat, continuation, resource, storage, runtime, and lifecycle gates passed in the declared FP16-checkpoint-load to FP32-CUDA-execution domain.",
+    "This acceptance permits prospective planning only. It does not establish OLMo2-to-Granite communication quality, authorize the full route experiment, reuse DEV outcomes, or qualify, promote, or select a route."
+  ],
+  "observations": {
+    "cached_argmax_matches_per_arm": 64,
+    "case_prefix_tokens": [
+      199,
+      315,
+      402,
+      639
+    ],
+    "conservative_all_prefix_storage_bytes": 2494517005517,
+    "geometry": {
+      "head_dim": 128,
+      "kv_heads": 32,
+      "layers": 32
+    },
+    "maximum_absolute_nll_delta": 1.9073486328125e-06,
+    "maximum_key_absolute_error_to_reference_rms": 4.34847750417455e-06,
+    "maximum_key_nrmse": 6.391044805432966e-08,
+    "maximum_kl_native_to_cached_arm": 1.4755109134512168e-08,
+    "measured_bytes_per_token": 1048576,
+    "observed_free_disk_bytes": 4415175516160,
+    "peak_allocated_bytes": 33642560512,
+    "peak_reserved_bytes": 34099691520,
+    "projected_capture_only_runtime_seconds": 2852.7260450037993,
+    "projected_storage_bytes": 958488326964
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-source-capacity-independent-acceptance/v1",
+  "scientific_classification": "FEASIBLE_FOR_ROUTE_PLANNING",
+  "verdict": "PASS_EXECUTION_VALID_SOURCE_CAPACITY_FEASIBILITY",
+  "winner_selected": false
+}

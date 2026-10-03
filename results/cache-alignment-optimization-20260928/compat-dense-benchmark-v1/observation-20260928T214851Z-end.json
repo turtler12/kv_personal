@@ -1,0 +1,30 @@
+{
+  "schema": "compat-dense-running-observation/v2",
+  "observed_unix": 1790633607.3571572,
+  "processes_verified_active": [
+    4878,
+    4879,
+    4880
+  ],
+  "sole_local_GPU_model_job": true,
+  "complete_rows": 2395,
+  "expected_rows": 10240,
+  "raw_prefix_bytes": 5132986,
+  "raw_prefix_sha256": "30962b4e19497d1841dfe7f5e09f35d0c795590971ba7eeed02bd25455295003",
+  "previous_prefix_unchanged": true,
+  "protocol_bindings_verified": 87,
+  "source_only_rows_checked": 1195,
+  "source_only_prefix_forwarding_violations": 0,
+  "absolute_zero_controls_checked": {
+    "sourcezero": 300,
+    "targetzero": 300
+  },
+  "absolute_zero_violations": 0,
+  "DONE": false,
+  "FAILED": false,
+  "exit_exists": false,
+  "partial_quality_scoring": false,
+  "partial_latency_scoring": false,
+  "quality_certified": false,
+  "promotion_allowed": false
+}

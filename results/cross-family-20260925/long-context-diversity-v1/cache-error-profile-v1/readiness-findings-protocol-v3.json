@@ -1,0 +1,14 @@
+{
+  "after": "Integrationtests2pass,Ruffpass,Pyright0; prior62testsunchanged.",
+  "findings": [
+    "Integration test wrongly required version counter0; a copied normal tensor can begin withcounter1. Correct invariant iscounterreadableandunchanged.",
+    "Toy mapper buffer type annotation absent; Pyright reported Tensor|Module ambiguity. Added explicitTensorannotation."
+  ],
+  "gpu_or_cpu_experiment_launched_with_rejected_protocol": false,
+  "rejected_protocol": "protocol-v3.json",
+  "rejected_protocol_sha256": "a905b7b9bff73fe2237802826b5cb5664bb3d00def117eed9d970c87bedc06ee",
+  "repair": "Only regression test assertions/typeannotation changed. Published additive protocol-v4.json; originalcandidatepreserved. run-v3.py implementation unchanged bytestrepair.",
+  "schema": "cpu-cache-profile-readiness-findings/v1",
+  "protocol_v4_publication_note": "Freeze wrote validprotocol-v4.json, then its finalprint(bind(relative_path)) raisedValueError forrelative_to(absoluteROOT). No contentwritefailed; actualvalidate-onlypasses andfullSHAisrecorded. Futurecommandsuseabsolutepaths. This freeze-only formatting bug is outside run/child path.",
+  "replacement_protocol_sha256": "17bf87877010d7547603ca7fa94ce85b3b3fb8266b6e3e7641e1fcb4bf5b91dd"
+}

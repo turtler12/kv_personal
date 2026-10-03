@@ -1,0 +1,133 @@
+{
+  "bindings": {
+    "artifact_verification": {
+      "bytes": 54805,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-artifact-verification-v2.json",
+      "sha256": "b45ccf6402a366ab66c26d2717704206c0d5f54568ab52b751f6f80bcee7f4c2"
+    },
+    "capture_manifest": {
+      "bytes": 20645454,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-v2/source/capture-manifest.json",
+      "sha256": "b57b8015a8959cec37dd7cea3368a7959879172d7974673440c863ca2909ce98"
+    },
+    "collection_receipt": {
+      "bytes": 434,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/capture-collection-receipt-v2.json",
+      "sha256": "ab0e4758b44a27c9cf7215b6a36087b39937aea30d94eec2051c4390b3cad517"
+    },
+    "dispatch": {
+      "bytes": 642,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-v2.dispatch.json",
+      "sha256": "684c5f7049fdaef27f715f2cfa5364d4990ae65dccf10712b1ebc7abd2a1f241"
+    },
+    "done": {
+      "bytes": 256,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-v2/DONE.json",
+      "sha256": "3a47872a37bf343211d1c603754200d66a2de0e360c18fb38663ea34992a2cc3"
+    },
+    "evidence_manifest": {
+      "bytes": 34524,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-evidence-manifest-v2.json",
+      "sha256": "2537c2577c9331e1f9d7522024ca72f68d9b5b0b97ac84479952cd41fab9349c"
+    },
+    "exit": {
+      "bytes": 304,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-v2.exit.json",
+      "sha256": "8b170b2ed2903550c451567038eed21fbde9cb91bc78136b6862579cf1436726"
+    },
+    "launch": {
+      "bytes": 597,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-v2.launch.json",
+      "sha256": "140336209f4b494f470b0e261a44341d653b58cea296e9ed250e6552ea3d61ab"
+    },
+    "launch_resource_check": {
+      "bytes": 959,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-launch-resource-check-v2.json",
+      "sha256": "353335c3d52501689e874ae7e58735dc8cb59496138bb29fc64560e5ce1129f2"
+    },
+    "launch_review": {
+      "bytes": 2883,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-plan-v2/review.json",
+      "sha256": "b0f89bfe3ce433eb544ee14ed57375d6a4badcc1bb53047d9a2c7830ba34738f"
+    },
+    "local_retrieval": {
+      "bytes": 341,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/capture-local-retrieval-v2.json",
+      "sha256": "7e1797d5777190e464b1823daba9051188f6653062aec03d7977cb0a4a420550"
+    },
+    "prepared": {
+      "bytes": 969727,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/prepared-v4.json",
+      "sha256": "2e10d346de1c2278625548dc0b03b18853ed94b07643bb06abc0568ef3c098b6"
+    },
+    "protocol": {
+      "bytes": 4200,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/capture-protocol-v2.json",
+      "sha256": "bface144e8f5c94aeef5e9fae61685fb0a04d3f30f9c2fd909a6a8dd2d36a855"
+    },
+    "release": {
+      "bytes": 604,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-release-v2.json",
+      "sha256": "93127b2a8ff71c02b137e1dffb8b1f8f75b7ea9f96b7617be21ff5f9081973fa"
+    },
+    "remote_preflight": {
+      "bytes": 336,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-remote-preflight-v2.json",
+      "sha256": "3e724644b3fa3a044145d9d050cf76d1f07d065230f72c800f521eb2417743ad"
+    },
+    "result": {
+      "bytes": 1587,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-v2/result.json",
+      "sha256": "673f94bfa9e885c29c99c32d939dc5c2c248d73a3904e8f19d484ba04e05d7b9"
+    },
+    "retrieved_protocol": {
+      "bytes": 4200,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/retrieved-capture-v2/capture-plan-v2/protocol.json",
+      "sha256": "bface144e8f5c94aeef5e9fae61685fb0a04d3f30f9c2fd909a6a8dd2d36a855"
+    }
+  },
+  "checks": {
+    "answer_selection_used": false,
+    "artifact_sidecars_locally_matched": 128,
+    "captures": 128,
+    "captures_per_split_category_cell": 16,
+    "cases": 64,
+    "counterfactual_captures": 64,
+    "exit_returncode": 0,
+    "geometry_crosslinks_replayed": 128,
+    "gpu_lane_released": true,
+    "launch_lock_identity": {
+      "device": 64769,
+      "inode": 19190451
+    },
+    "launch_review_approved_capture_only": true,
+    "local_tensor_files": 0,
+    "lock_free_after_release": true,
+    "manifest_internal_hash_replayed": true,
+    "monitor_pid_absent": true,
+    "original_captures": 64,
+    "preflight_gpu_started": false,
+    "prepared_v4_exact": true,
+    "protocol_exact": true,
+    "raw_content_bytes": 17570267136,
+    "recipient_model_loaded": false,
+    "remote_physical_tensor_hashes_attested": 128,
+    "source_forward_domain_events": 128,
+    "source_only_prefill_traces": 128,
+    "source_pid_absent": true,
+    "split_category_cells": 8,
+    "strict_zero_cleanup": true,
+    "training_performed": false
+  },
+  "limitations": [
+    "The retrieved archive contains metadata only; tensor bytes were not locally rehashed or loaded.",
+    "All 128 physical tensor file SHA-256 and byte checks are accepted from the separately bound remote artifact-verification receipt.",
+    "This receipt approves capture execution evidence only; it does not certify training, recipient execution, quality, promotion, or scientific outcomes."
+  ],
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "recipient_execution_certified": false,
+  "schema": "learned-source-layer-routing-capture-completion-acceptance/v2",
+  "training_certified": false,
+  "verdict": "PASS_CAPTURE_EXECUTION"
+}

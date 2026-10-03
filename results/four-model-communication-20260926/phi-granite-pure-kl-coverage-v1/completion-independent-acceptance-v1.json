@@ -1,0 +1,173 @@
+{
+  "bindings": {
+    "comparator": {
+      "bytes": 44201,
+      "path": "compare_generalization.py",
+      "sha256": "bc8470bc77d712fc70ec6549935eeb6f99045071bf0afea4bf23b2b03d803a85"
+    },
+    "comparison": {
+      "bytes": 17710,
+      "path": "comparison-v1.json",
+      "sha256": "56153559ecbc241dc3a90aa9a858e0411611199d3e438cfe0cf95e2a314d75f7"
+    },
+    "endpoint_freeze": {
+      "path": "retrieved-v1/h100/run-v1/recipient/ENDPOINT-FROZEN.json",
+      "sha256": "d356f85cc03a0db2ca42430464947c1f15e32633da2923ba0daf5198bd6f6799"
+    },
+    "physical_completion": {
+      "bytes": 2827,
+      "path": "completion-observations-v1.json",
+      "sha256": "1d19d4789be4010debaf486c8cdc77d7cc2614c608e499185e085f3495314ea5"
+    },
+    "protocol": {
+      "bytes": 11189,
+      "path": "protocol-h100-v1.json",
+      "sha256": "8ca4715897d4c876ff36a9c5b58e9b9746324f1d2bfa843b6b80da2cbd42ef2c"
+    },
+    "recipient_result": {
+      "path": "retrieved-v1/h100/run-v1/recipient/result.json",
+      "sha256": "f9c19e9386578f244f7cc66d078556168e0ed27bd526d943b6105884875ab91e"
+    },
+    "result": {
+      "path": "retrieved-v1/h100/run-v1/result.json",
+      "sha256": "3d239d2e08bb77f1e060a3345770c713a508c1dfc94e7a39e259616b11c2fc64"
+    },
+    "retrieval": {
+      "path": "retrieval-h100-v1.json",
+      "sha256": "aada8c993b8793250a6986eebe8168949e6d5ae6743d80f120e0d9d56fcc3947"
+    },
+    "training_rows": {
+      "bytes": 14236294,
+      "path": "retrieved-v1/h100/run-v1/recipient/training/pure_kl/updates.jsonl",
+      "sha256": "c2ce82a98b43004df30e26dff0af458e4ddd969e637c1031fbce405b5035ec3a"
+    },
+    "work_complete": {
+      "path": "retrieved-v1/h100/run-v1/WORK-COMPLETE.json",
+      "sha256": "76990e8e73c933c890708a50edae5d7f945747cfe93b9b28c26391dc6bf36f9f2c4bdf5"
+    }
+  },
+  "checks": {
+    "comparator_replay_byte_identical": true,
+    "evaluation": {
+      "all_optimizer_updates_exact_int_zero": true,
+      "all_promotion_allowed_false": true,
+      "all_quality_certified_false": true,
+      "candidates": [
+        "starting_checkpoint",
+        "narrow_endpoint",
+        "coverage_endpoint"
+      ],
+      "endpoint_frozen_before_evaluation": true,
+      "native_parity_passes_per_candidate_per_bucket": 32,
+      "physical_pre_adapter_zero_proofs_pass": true,
+      "rows_per_bucket_per_candidate": 32,
+      "rows_per_candidate": 64,
+      "shuffled_and_frozen_untrained_controls_pass": true,
+      "source_only_cached_suffix_proofs_pass": true,
+      "total_rows": 192
+    },
+    "physical_lifecycle": {
+      "coverage_checkpoint_sha256": "27f61e76e5a50c343942687b2663e8a312c1938439fd3eb13477da85b537d8ff",
+      "exit_returncode": 0,
+      "narrow_checkpoint_sha256": "6644ea7f7cf1a90202f0bfe04abe77c3fc64762af453fd6e9ad0701261785020",
+      "owned_driver_absent": true,
+      "owned_monitor_absent": true,
+      "persistent_lock_free": true,
+      "persistent_lock_inode": 30718008,
+      "protected_service_present_only": true,
+      "starting_checkpoint_sha256": "ead60c765403e222f2695e2f6c81401aecbc1c6243e94b996e0bcd228ce26fff",
+      "strict_zero_recipient": true,
+      "strict_zero_source": true,
+      "strict_zero_training": true,
+      "timed_out": false
+    },
+    "retrieval_inventory_all_hashes_and_sizes_verified": true,
+    "retrieval_inventory_files": 49,
+    "source_inventory": {
+      "new_train_and_dev": 1984,
+      "reused_train": 128,
+      "source_files_unchanged": true,
+      "total": 2112
+    },
+    "training": {
+      "cumulative_steps": [
+        129,
+        2176
+      ],
+      "endpoint_sha256": "27f61e76e5a50c343942687b2663e8a312c1938439fd3eb13477da85b537d8ff",
+      "first_128_replay_maximum_abs_kl_delta": 0.0,
+      "fresh_optimizer": true,
+      "mapped_forward_calls": 2048,
+      "new_study_steps": [
+        1,
+        2048
+      ],
+      "objective": "pure_kl",
+      "positive_connected_cache_gradient_every_update": true,
+      "recipient_frozen": true,
+      "rows": 2048,
+      "source_frozen": true,
+      "teacher_forward_calls": 2048,
+      "unique_cases": 2048,
+      "weight_sweep": false
+    }
+  },
+  "independent_metrics": {
+    "absolute_native_reference_gates_at_0_02_all_failed": true,
+    "classification": "PHI_GRANITE_COVERAGE_GENERALIZATION_SUPPORTED",
+    "primary_coverage_vs_narrow": {
+      "approximately-256": {
+        "all_relative_gates_passed": true,
+        "cases_beating_all_controls": 32,
+        "large_nll_degradations": 0,
+        "mean_kl_gain": 0.17516037449240685,
+        "mean_nll_degradation": -0.17083926126360893,
+        "paired_kl_improvements": 31
+      },
+      "approximately-512": {
+        "all_relative_gates_passed": true,
+        "cases_beating_all_controls": 32,
+        "large_nll_degradations": 3,
+        "mean_kl_gain": 0.11900745797902346,
+        "mean_nll_degradation": -0.11363310366868973,
+        "paired_kl_improvements": 23
+      }
+    },
+    "secondary_coverage_vs_start": {
+      "approximately-256": {
+        "all_relative_gates_passed": true,
+        "cases_beating_all_controls": 32,
+        "large_nll_degradations": 0,
+        "mean_kl_gain": 0.35465378779917955,
+        "mean_nll_degradation": -0.3120296820998192,
+        "paired_kl_improvements": 32
+      },
+      "approximately-512": {
+        "all_relative_gates_passed": true,
+        "cases_beating_all_controls": 32,
+        "large_nll_degradations": 2,
+        "mean_kl_gain": 0.3088005343452096,
+        "mean_nll_degradation": -0.24720342829823494,
+        "paired_kl_improvements": 31
+      }
+    }
+  },
+  "protocol_sha256": "8ca4715897d4c876ff36a9c5b58e9b9746324f1d2bfa843b6b80da2cbd42ef2c",
+  "schema": "phi-granite-pure-kl-coverage-independent-acceptance/v1",
+  "scope": {
+    "execution_valid": true,
+    "limitations": [
+      "The supported classification is relative to the frozen narrow repeated schedule on the fixed fresh DEV cohort.",
+      "Training diversity and exposure frequency co-vary, so this experiment does not isolate a unique causal mechanism.",
+      "All absolute native-reference NLL and KL gates fail; the result does not establish native-quality preservation.",
+      "The result does not select, qualify, or promote an endpoint or route."
+    ],
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "relative_coverage_result_valid": true,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "verdict": "PASS_EXECUTION_VALID_RELATIVE_COVERAGE_RESULT"
+}

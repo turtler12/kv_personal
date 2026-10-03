@@ -1,0 +1,53 @@
+{
+  "observed_unix": 1790613941.238841,
+  "pid": 12227,
+  "power_assertion_pid": 12228,
+  "launcher_pid": 12224,
+  "process_verified_exited": true,
+  "completed_rows": 10240,
+  "expected_rows": 10240,
+  "raw_prefix_bytes": 8417591,
+  "raw_prefix_sha256": "21db9626b13a34cfc3e3cd99c8e6ae9eafbafcf13512801b53591f3e9b866918",
+  "prior_byte_prefix_unchanged": true,
+  "startup_byte_prefix_unchanged": true,
+  "bindings_verified": 18,
+  "DONE": false,
+  "FAILED": true,
+  "exit_code": 1,
+  "benchmark_passed": false,
+  "independent_audit_valid": true,
+  "audit_errors": [],
+  "numeric_failures": 216,
+  "first_logit_max_abs": 0.25,
+  "maximum_KL": 0.005667325109243393,
+  "speed": {
+    "256": {
+      "count": 16,
+      "median_paired_ratio": 0.9656421439290997,
+      "expected_count": 16,
+      "passed": false
+    },
+    "512": {
+      "count": 16,
+      "median_paired_ratio": 1.0117889151993251,
+      "expected_count": 16,
+      "passed": false
+    },
+    "1024": {
+      "count": 16,
+      "median_paired_ratio": 0.8331570841054232,
+      "expected_count": 16,
+      "passed": true
+    }
+  },
+  "generated_output_parity_passed": true,
+  "historic_comparisons_passed": 1728,
+  "suffix_only_trace_checks_passed": true,
+  "review": "results/cache-alignment-optimization-20260928/benchmark-independent-review-v1.json",
+  "review_sha256": "05bcbe4d7a96a6909a222f76000ecb80158cd4325455d0f89913541c6c0ce44e",
+  "release": "results/cache-alignment-optimization-20260928/alignment-release-v1.json",
+  "release_sha256": "0645b94cc12d6f91def9056021d0e20c437e43476004af7cce0e8c22bac85a9a",
+  "quality_certified": false,
+  "long_context_qualified": false,
+  "defaults_changed": false
+}

@@ -1,0 +1,585 @@
+{
+  "schema": "cross-family-heldout-frozen-bindings-observation/v1",
+  "observed_unix": 1790703874.129506,
+  "protocol_sha256": "caae13fc130bd4eec2a98625e88d360f9d7ab8c2ee90e81e6500bcfc0061c97d",
+  "unique_file_count": 143,
+  "files": {
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/data-v2/manifest.json": {
+      "bytes": 154525,
+      "sha256": "b927175776ea96dbcc16f38a3f8c16441f515b10b0f930ecd6886151da6268f7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/data-v2/heldout-cases.json": {
+      "bytes": 7074209,
+      "sha256": "c69ea2bd80862c59db7a1925439d358331a6eb60d01718185990a8397b1dc1ba"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/curriculum_data.py": {
+      "bytes": 18821,
+      "sha256": "21744aa62f1151d09769387cbcd60911cf7e31fa01f05ae804b2d438a40d41f4"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/prepare_heldout.py": {
+      "bytes": 28058,
+      "sha256": "b5dcda20a831dc253065f7f570b7c2b9093692406face5fd51a38efdb95b2ef5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/independent-data-review-v1.json": {
+      "bytes": 5266,
+      "sha256": "ceda84bd2b2f77861fdc4dc5e4e38a2ee6a690b47a3d428c051649d57ab2b60b"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/length-sweep-v1/run.py": {
+      "bytes": 31338,
+      "sha256": "21bc76dd7299fb21d759c3f902c0adeb9459ff192bc971adf5b1b261d7c5a89b"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/execution-source.py": {
+      "bytes": 42194,
+      "sha256": "1349c9239181f8c5f4dd40df1370268f6f1a7659094d8e9b893f2b0ab191ae73"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/execution-alignment.py": {
+      "bytes": 9372,
+      "sha256": "bad4875b73f36da606e8fc2e037740bf1d9e918fe1b7d1cd016649cfa7bc900e"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/execution-training.py": {
+      "bytes": 5047,
+      "sha256": "1930673d7430f5f818bdf00a8a88591aa31265b2373e0bb9907e8e36a9c6ed29"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/execution-transport.py": {
+      "bytes": 9264,
+      "sha256": "c21001fccb4a1e3c2839d6bb1d3bbf31fe1ce334a7bd5dcbebd6950b944eba20"
+    },
+    "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/blobs/4ea05f1bc289d48ba9b92eea2f58ad8acd3dce5d": {
+      "bytes": 608,
+      "sha256": "486bedda3a6988332e60d9638a09ca4b260d34ebcf1b19e22cf3b140b63d8fe9"
+    },
+    "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/blobs/f1ffbab317a5c0582b8ee6756a3cdfeb0cf684bc": {
+      "bytes": 566,
+      "sha256": "637daaebe7aa8af0e678f9e79ec33fa29f8635090d45ec813f0e7474320d7351"
+    },
+    "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/blobs/768e95e5b4dada726d7631277a4a87ecbb236f70": {
+      "bytes": 124,
+      "sha256": "18046d04f5bd8b4998095ecabdd17a1bf0053d9acdccead4a05be4a3575f3c5c"
+    },
+    "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/blobs/492d4b2966a1763442d426d880dbc29f94906e4c": {
+      "bytes": 551,
+      "sha256": "82d96d7a9e6ced037f12394b7ea6a5b02e6ca87e0d11edaa8d60d9be857ce7db"
+    },
+    "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/blobs/a6e931b92caff4c79c5c56282f1e89569a0ae558": {
+      "bytes": 1842767,
+      "sha256": "bcd04f0eadf90287bd26e1a183ac487d8a141b09b06aecb7725bbdd343640f2e"
+    },
+    "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/blobs/9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347": {
+      "bytes": 499723,
+      "sha256": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+    },
+    "/private/tmp/cross-family-kv-models/models--TinyLlama--TinyLlama-1.1B-Chat-v1.0/blobs/fa96b85858f4053b0142a18e2b09dbe94e3fae46": {
+      "bytes": 1289,
+      "sha256": "7b41ba7d0eb91e77914ca3dafde559ea3e19878769b7e68409e89bed5222e77a"
+    },
+    "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/6988f134db143052042f2bd6e0c897bc6a605189": {
+      "bytes": 727,
+      "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+    },
+    "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/432531a002c181a19de338313d2375e9d7494d7e": {
+      "bytes": 238,
+      "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48"
+    },
+    "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0": {
+      "bytes": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/4747b0297d3109f14db49886972e3369c9a00b2a": {
+      "bytes": 32819,
+      "sha256": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c"
+    },
+    "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4": {
+      "bytes": 11422654,
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/51c1be0d9192e7f6e6596de71d0f07d58fbc32ac": {
+      "bytes": 9377,
+      "sha256": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3"
+    },
+    "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/4783fe10ac3adce15ac8f358ef5462739852c569": {
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory_probe.py": {
+      "bytes": 28982,
+      "sha256": "93ee29255108d652d8a5f9f6d8703c83c14efa1446940cb43130d4c1a3f8b6cd"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/PLAN.md": {
+      "bytes": 4848,
+      "sha256": "7c2367b8955e933f7bb0207b24d13736e367dc66055d3efb6cdd139a3bac0ed4"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/build_protocol.py": {
+      "bytes": 6224,
+      "sha256": "49feb8f6fded104727aab9a5490e93c1c2cb617d97b13b1cd92d1845ca6d7026"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/test_run.py": {
+      "bytes": 37094,
+      "sha256": "f0a827897a106023761d0b44e8763fd9db7499f3f1a3f8cc31f60307730e793c"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/test_prepare_heldout.py": {
+      "bytes": 14019,
+      "sha256": "2de790a8b9bbd788b135247f75addd72f0c40cb6b72283760c7711ac96506bfc"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/data-v1/UNAPPROVED.json": {
+      "bytes": 250,
+      "sha256": "52b368b95707cccbf4fa543fc2af25ec367d0bcc0cc87839fd6cf622588a4115"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/test_score_heldout.py": {
+      "bytes": 6630,
+      "sha256": "abd86df2dd683008c478bdf4177c54044ed0ec131fe89c4ee0a1217ce3b40095"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v3.json": {
+      "bytes": 19087,
+      "sha256": "05151c6fa1a750b1ae4d464645109f638346eb4e85b5621f20b5be7151982ce4"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/prepare.py": {
+      "bytes": 18416,
+      "sha256": "cfaa0f9005b999c163a3e64bfe3b9e04d768161e3c9703b22ac657af87d526b6"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/protocol-v1.json": {
+      "bytes": 40409,
+      "sha256": "7ce4dfe5d5517a0fa932f784b96434e7d8b2908cbd0871c2d88a8d93355028ba"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/run.py": {
+      "bytes": 55480,
+      "sha256": "fdbe3b66a2625f2dccd744463f1bbe031a9cff0ce039c3b4cf3a2850e8f294ed"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/score_development.py": {
+      "bytes": 27009,
+      "sha256": "340a4cdd7835e017f36c825f221e2ada7ec3e78eb1a574741c5c5355acd121d1"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/root-selection-review-v1.json": {
+      "bytes": 6778,
+      "sha256": "9202bf3625fc30e650c7f8a548f58c825ddeb84911eb6fa778fb73324296f17b"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/independent-training-completion-review-v1.json": {
+      "bytes": 5931,
+      "sha256": "fd4df5169516d11a933d3767f16a3e2ac0206c1151d8a98ea56d8aa97e8b4cb4"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/FAILED.json": {
+      "bytes": 414,
+      "sha256": "61c0aab645ae7beeacd9e96c75273b27bbb3ecad66cd84f584989a5c2ae60094"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/FAILED.json": {
+      "bytes": 2172,
+      "sha256": "dce2a115ccd5180640b2d7f87618bf7df445e2f324e6e4c794e3d69d91c85be3"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/measurement-sources.json": {
+      "bytes": 5996,
+      "sha256": "b1d933434d2812814462c9e578b9cccbadbcec052c3548bf81f517ebfcedca85"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/measurement-reuse.json": {
+      "bytes": 958,
+      "sha256": "15d757c91a90117a5afa509b4f054cc5e358449bf8fbfa2ed5031f402bacd57f"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/run.py": {
+      "bytes": 33789,
+      "sha256": "309cef1a8f4fb88e95f28dbbaf335e0f8ef5312b7176ac02da3d3a410e8d17e9"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/launch.py": {
+      "bytes": 9105,
+      "sha256": "8d0884ad801bf5c1a4f3ff80bf45e83b15cc27ca6db66a697aa5282a2563281b"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/protocol-v1.json": {
+      "bytes": 21700,
+      "sha256": "ec417899a1bb9ca48c9894777113503b30c23debac4897cf1484d9566b5c82e0"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/independent-cpu-findings-v1.json": {
+      "bytes": 2827,
+      "sha256": "99e4cdec1fe522a98e6958b4ec316fda269a6fe57648cbffd7c0de7f694df938"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/DONE.json": {
+      "bytes": 460,
+      "sha256": "98eaf8aefe41c20befdbfe46ce258ed86bd50e6107860a693cc0bf4bf4efb5f5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/exit.json": {
+      "bytes": 41,
+      "sha256": "207758b92d750cd239fa998ed7572c5f404f8747fadb0a4b74a12295983015c6"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/independent-completion-review-v1.json": {
+      "bytes": 6662,
+      "sha256": "4f5a29623c0d9351308e33994acae03fa770bc71d8a42a4e22b4e4b411682bdf"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/DONE.json": {
+      "bytes": 460,
+      "sha256": "98eaf8aefe41c20befdbfe46ce258ed86bd50e6107860a693cc0bf4bf4efb5f5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/exit.json": {
+      "bytes": 41,
+      "sha256": "207758b92d750cd239fa998ed7572c5f404f8747fadb0a4b74a12295983015c6"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/completed-process-release-v1.json": {
+      "bytes": 1232,
+      "sha256": "6b40926f3dbaf6ecb1658eee7a310c5cb8c4b6065ca2acba9b9e5806bfaac726"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/protocol-v2.json": {
+      "bytes": 47159,
+      "sha256": "e469384d8d8298f125955dcb3cf4e1dd8e8311194e8ff05ff02a27557a6c1949"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/development-score.json": {
+      "bytes": 19696,
+      "sha256": "25d06e19d8fad8c3ceca0d9578797bb5a371746f6ffc62b308e09bba98b66a62"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1-supervisor-exit.json": {
+      "bytes": 1408,
+      "sha256": "2502fedadc14e10b27ff496bed487b180e27cd913e1ff0dcbee3c07bb6db883a"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/run.py": {
+      "bytes": 50762,
+      "sha256": "7f475719059112ef844bda94bbefaafc7aabdbfa32bacefaf81c6f22764aadd2"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/score_heldout.py": {
+      "bytes": 10403,
+      "sha256": "3b78bc020ddfc108c93e127e2efb1f58440ec3aff7ecbad52b0191ad432b25b2"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/selection-frozen.json": {
+      "bytes": 432,
+      "sha256": "550ce3135e8ba7802c32f1de5a75ba3684d89af81e4144f865bb0e6fcb200158"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/launch.py": {
+      "bytes": 9853,
+      "sha256": "58cbc75fecb4dc02c69e5021b524d64b44ee16b9cdf5e6853d5e7610b67160a0"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/frozen-heldout-v2.json": {
+      "bytes": 2071,
+      "sha256": "e3dde91f21f1665847d7ea965e5b3d3ea27e8291ceabb77d31ed173949ff5ef7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/frozen-heldout-v3.json": {
+      "bytes": 3687,
+      "sha256": "67b3a195dc423c339500a88f8829d1b094470f12e39a1ddb91c4ad364dbf1537"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/heldout-v2-cases-before-evaluation.json": {
+      "bytes": 124083,
+      "sha256": "132df8064699d420dbe4c94871bc6eeaa71e05ecdadd2ecb3bdf4d96b920cfe2"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/heldout-v2-exclusions-before-evaluation.json": {
+      "bytes": 985,
+      "sha256": "e7a3a67e2e4cd4e89d48b4d0cb498af917bff615fa264d559ed5ebce49d89f18"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/heldout-v3-cases-before-evaluation.json": {
+      "bytes": 248275,
+      "sha256": "4f12652cd1ab0c627b9e68bdc6482d3c93cc6b79face0e202fe0847569ffe4b0"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/heldout-v3-exclusions-before-evaluation.json": {
+      "bytes": 1153,
+      "sha256": "f80d5c99e1aa36ff5baddf2ccbde1a9f3a94da3c982ee5a3c2e89c9f57bec7e5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/length-sweep-v1/protocol.json": {
+      "bytes": 541842,
+      "sha256": "989aa5cc7f45990b31fb851e477b690eab3904d9bfa43560f02901075391cf4f"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/length-sweep-v1/token-audit.json": {
+      "bytes": 19263,
+      "sha256": "399cdaf3ad03548c1e934690e434e1b881cf2a52ab507b9514f2a75e12543d7d"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/data-v1/dev-cases.json": {
+      "bytes": 264210,
+      "sha256": "ab3d1ac0388cd97835038944ab1d8b6a3d4f3563be6c7873d19227de29c981b2"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/data-v1/train-cases.json": {
+      "bytes": 1058452,
+      "sha256": "49cf5ec35f79a02689a7a5fcb1b42ce134489fcf1f2a0dd7b8524eb373395f59"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/data-v2/dev-cases.json": {
+      "bytes": 264210,
+      "sha256": "ab3d1ac0388cd97835038944ab1d8b6a3d4f3563be6c7873d19227de29c981b2"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/data-v2/train-cases.json": {
+      "bytes": 1058452,
+      "sha256": "49cf5ec35f79a02689a7a5fcb1b42ce134489fcf1f2a0dd7b8524eb373395f59"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/cpu-verification-protocol-v1.json": {
+      "bytes": 770,
+      "sha256": "94ab9dfb4ee063aca72cf5e0a386f05fbd92e28538b93854a58c8a3fca16b857"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/cpu-verification-protocol-v2.json": {
+      "bytes": 736,
+      "sha256": "483cb26f5b47c296000e2c8694142dc14b4b47761074ce613bd79a22eb4d64c8"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/cpu-verification-protocol-v3.json": {
+      "bytes": 674,
+      "sha256": "5337e3b4baed69463851559f9f88f39eed93e38215302eedf8779dbe17a1e6b8"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/data-v1/heldout-cases.json": {
+      "bytes": 6376353,
+      "sha256": "a6d26a17e4bee7b335229be23182632215fcffd329a74bde875941c6fded8fd4"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/data-v2/heldout-cases.json": {
+      "bytes": 7072929,
+      "sha256": "6a300608aece3303f47537bc7501d0f17d78548708341616cc3bda9bf4974d8c"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v2/evaluation/heldout-score.json": {
+      "bytes": 143715,
+      "sha256": "dd1d51264ba24a5d009b028ca7093466988b222f1f12736ce6f03709b7152089"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v1.json": {
+      "bytes": 17779,
+      "sha256": "094bee6aade5193c055c5c54f49b76f08d1a970b10ad9149f3021bbb40c81de2"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v2.json": {
+      "bytes": 18540,
+      "sha256": "bcf98f8623ad9bea1a0799a159ba39d53b66c3876be5e28077cbad6827330c64"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/protocol-v1.json": {
+      "bytes": 2915,
+      "sha256": "6ad8714da528c73ea137b42818333e9f1eb88e2b4f2c95b77712e47ed320cd7f"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/microbatch-probe-v1/protocol-v2.json": {
+      "bytes": 2915,
+      "sha256": "2e170d91fa0646879e2d2584589aad85a813705ca161da52c2502645406f524a"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/protocol-v1.json": {
+      "bytes": 13812,
+      "sha256": "30283b37785c35aa927fb1c6502158b065d899fe6a29e9f4ebdef4693eca78ca"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/protocol-v2.json": {
+      "bytes": 13812,
+      "sha256": "ad06d63aa1c0bc987662fda8e42836578fd56a6f3faf10e9c0c462befc355b63"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/expanded-dev-audit-v2.json": {
+      "bytes": 18212,
+      "sha256": "b8d1cea7f5c292d5079d7609c7ce9e7a0a15c20b3d2a3b44bf87d39ea52c71fa"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/expanded-dev-v1.json": {
+      "bytes": 2147055,
+      "sha256": "4aa1ac663d00960bf43dd0ec2c49b156ded8db5f814971bc03af502d3316a248"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/expanded-dev-v2.json": {
+      "bytes": 2147055,
+      "sha256": "ad8d5e5e253fd55fd66cfb1bb0688c8aa15007c8ac0f0e4b72e514badf2ac321"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/protocol-v1.json": {
+      "bytes": 17572,
+      "sha256": "b9791007a573ce23048a1da2a2527b517302befbbf940f23dc2755cdfa0bef09"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/protocol-v2.json": {
+      "bytes": 20710,
+      "sha256": "f454df01b929e678092d184636f81c53e76856b233be83f6b50266a9e735ca88"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/protocol-v3.json": {
+      "bytes": 20710,
+      "sha256": "b49e874fd5bc082741d7a5b4949ff0f125cab079e949d4e993a30c36d59e6177"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/protocol-v4.json": {
+      "bytes": 20710,
+      "sha256": "8c734e2a88b96a4b90d37882586c9d7bf79b969999a96a743c3b53baa3bf25d1"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/capture-protocol-v1.json": {
+      "bytes": 104953,
+      "sha256": "866829408e339d3eb9321b0fce8bf10dd0a0d6f69a2be31d7e1ed79b7bd4de0a"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/capture-protocol-v2.json": {
+      "bytes": 104953,
+      "sha256": "cfb3ba60d6f9020c76f257c268448b4b66068ef69c00ea956ce080d84c8b69b5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/data-v1/dev-cases.json": {
+      "bytes": 9564663,
+      "sha256": "e1bdc3350fc0ca57b3befc2abb90b713525fb7189d295b80f42c0828587e25e8"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/data-v1/train-cases.json": {
+      "bytes": 2367425,
+      "sha256": "cd6149c1ae5e7a49d255a60edb81f431de88b1523686ccf3ab6f819304c9fe7c"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/protocol-v2-builder-report-failure.json": {
+      "bytes": 639,
+      "sha256": "837be22ea49a9a51c6d656567962d7cad0d0dcb255429f459669e3e50bf3c854"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/protocol-v1.json": {
+      "bytes": 46896,
+      "sha256": "2eb7715af7484dedb1d8dc25d9d4b883ba15a72d72dd64b590a6ba3f62a0b249"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/rejected-provenance-v1/protocol-v1.json": {
+      "bytes": 46896,
+      "sha256": "2eb7715af7484dedb1d8dc25d9d4b883ba15a72d72dd64b590a6ba3f62a0b249"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-baseline-v1/dev-cases.json": {
+      "bytes": 4948,
+      "sha256": "ea99cd8153108b2d7ecb7abc0afaf22b9beb2a9f912f6cef6ba96e2eced6e8cb"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-capture-1024-v1/dev-cases.json": {
+      "bytes": 62043,
+      "sha256": "4fe415a348af6b518a18776c0c56e0ae71fafaeaac707d14737f617fd9422496"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-capture-1024-v1/train-cases.json": {
+      "bytes": 1324562,
+      "sha256": "857266db8f3004ce24d472c72988764f5c23bbd54f9f3274b03c4546c26650b5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-fp16-batch-smoke/dev-cases.json": {
+      "bytes": 2579,
+      "sha256": "da148d05e3796ad8bd510d311515cbe906e6e69112e6bebcf0f58e4b05e70442"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-fp16-batch-smoke/train-cases.json": {
+      "bytes": 1324562,
+      "sha256": "857266db8f3004ce24d472c72988764f5c23bbd54f9f3274b03c4546c26650b5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v1/dev-cases.json": {
+      "bytes": 20678,
+      "sha256": "1897d649d1a68634b10f682c16a381eccda76145672ac14aae55b9589585cc5e"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v1/frozen-protocol.json": {
+      "bytes": 1091,
+      "sha256": "27c16d1692583d494af365884f4c61ddd54c22579259695b44b82b7e7a0c613e"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v1/heldout-summary.json": {
+      "bytes": 1623,
+      "sha256": "5e643735cd00ceec1d774f4ae2bc50ae2528ce3ad8fc05af44edaff107c6b7ca"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v1/test-cases.json": {
+      "bytes": 61988,
+      "sha256": "60c182e26590ddd416e3d68521e44bae29783c59ac94087926df72225f5189cb"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v1/warmup-cases.json": {
+      "bytes": 5166,
+      "sha256": "c51c33dfc78b2c3a09069c112ea478a6b30ac930fa2dc917436d390b0c370a23"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v2/dev-cases.json": {
+      "bytes": 62103,
+      "sha256": "692f1e00542abd622ef130359dd0c3b6e98ae1ec3688710759aef1611ddca960"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v2/frozen-protocol.json": {
+      "bytes": 2071,
+      "sha256": "e3dde91f21f1665847d7ea965e5b3d3ea27e8291ceabb77d31ed173949ff5ef7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v2/heldout-summary.json": {
+      "bytes": 1590,
+      "sha256": "de0bd6cf3b58e83eda0460f086c4bbd6819b035e89ee813ffc15fcd9c6cb185b"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v2/test-cases.json": {
+      "bytes": 124083,
+      "sha256": "132df8064699d420dbe4c94871bc6eeaa71e05ecdadd2ecb3bdf4d96b920cfe2"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v2/warmup-cases.json": {
+      "bytes": 5171,
+      "sha256": "699ee6dca74e117e95f181112fb42c66f90b85efc3c5470efe9c8c23513086c7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/dev-cases.json": {
+      "bytes": 165454,
+      "sha256": "24976378c8d414ed40b340d39faaa27876b6fc0956d577948ed60bf507942eb3"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/frozen-protocol.json": {
+      "bytes": 3687,
+      "sha256": "67b3a195dc423c339500a88f8829d1b094470f12e39a1ddb91c4ad364dbf1537"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/heldout-summary.json": {
+      "bytes": 2007,
+      "sha256": "c3eed2cfa4b64493e1f0de1f52503b7c1584a334c150406a92d372ba2daa55e2"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/test-cases.json": {
+      "bytes": 248275,
+      "sha256": "4f12652cd1ab0c627b9e68bdc6482d3c93cc6b79face0e202fe0847569ffe4b0"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-heldout-v3/warmup-cases.json": {
+      "bytes": 5201,
+      "sha256": "fa017415d3865c7551d581ab3c49b7e5f7e0b9481bb7076dc52a6333471f6a95"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-length-sweep-v1/frozen-protocol.json": {
+      "bytes": 541842,
+      "sha256": "989aa5cc7f45990b31fb851e477b690eab3904d9bfa43560f02901075391cf4f"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-length-sweep-v1/token-audit.json": {
+      "bytes": 19263,
+      "sha256": "399cdaf3ad03548c1e934690e434e1b881cf2a52ab507b9514f2a75e12543d7d"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-normalized-dev-v1/dev-cases.json": {
+      "bytes": 15500,
+      "sha256": "d092fe49360ae8070d282ce5db99aa8ca86c01598f08c047178664cfb12ff2c7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-right-edge-v1/dev-cases.json": {
+      "bytes": 15500,
+      "sha256": "d092fe49360ae8070d282ce5db99aa8ca86c01598f08c047178664cfb12ff2c7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-right-edge-v1/train-cases.json": {
+      "bytes": 165466,
+      "sha256": "31982070ce0c528559096bebf02a3fe928563ede0af32b46b3a08a9c2b6ff983"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v1/dev-cases.json": {
+      "bytes": 15500,
+      "sha256": "d092fe49360ae8070d282ce5db99aa8ca86c01598f08c047178664cfb12ff2c7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v1/train-cases.json": {
+      "bytes": 165466,
+      "sha256": "31982070ce0c528559096bebf02a3fe928563ede0af32b46b3a08a9c2b6ff983"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v2/dev-cases.json": {
+      "bytes": 15500,
+      "sha256": "d092fe49360ae8070d282ce5db99aa8ca86c01598f08c047178664cfb12ff2c7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v2/train-cases.json": {
+      "bytes": 165466,
+      "sha256": "31982070ce0c528559096bebf02a3fe928563ede0af32b46b3a08a9c2b6ff983"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v3-eager/dev-cases.json": {
+      "bytes": 15500,
+      "sha256": "d092fe49360ae8070d282ce5db99aa8ca86c01598f08c047178664cfb12ff2c7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v3-eager/train-cases.json": {
+      "bytes": 165466,
+      "sha256": "31982070ce0c528559096bebf02a3fe928563ede0af32b46b3a08a9c2b6ff983"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v4-fp32/dev-cases.json": {
+      "bytes": 15500,
+      "sha256": "d092fe49360ae8070d282ce5db99aa8ca86c01598f08c047178664cfb12ff2c7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v4-fp32/train-cases.json": {
+      "bytes": 165466,
+      "sha256": "31982070ce0c528559096bebf02a3fe928563ede0af32b46b3a08a9c2b6ff983"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v5-query-augmentation/dev-cases.json": {
+      "bytes": 15500,
+      "sha256": "d092fe49360ae8070d282ce5db99aa8ca86c01598f08c047178664cfb12ff2c7"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v5-query-augmentation/train-cases.json": {
+      "bytes": 165466,
+      "sha256": "31982070ce0c528559096bebf02a3fe928563ede0af32b46b3a08a9c2b6ff983"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v6-all-queries/dev-cases.json": {
+      "bytes": 62043,
+      "sha256": "4fe415a348af6b518a18776c0c56e0ae71fafaeaac707d14737f617fd9422496"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v6-all-queries/train-cases.json": {
+      "bytes": 1324562,
+      "sha256": "857266db8f3004ce24d472c72988764f5c23bbd54f9f3274b03c4546c26650b5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v7-fp16-all-queries/dev-cases.json": {
+      "bytes": 62043,
+      "sha256": "4fe415a348af6b518a18776c0c56e0ae71fafaeaac707d14737f617fd9422496"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v7-fp16-all-queries/train-cases.json": {
+      "bytes": 1324562,
+      "sha256": "857266db8f3004ce24d472c72988764f5c23bbd54f9f3274b03c4546c26650b5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/dev-cases.json": {
+      "bytes": 165340,
+      "sha256": "28b6d0e42c42e1e6ec3a6402b54e264433066766905e84a9a93f088975315b7f"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/train-cases.json": {
+      "bytes": 1324562,
+      "sha256": "857266db8f3004ce24d472c72988764f5c23bbd54f9f3274b03c4546c26650b5"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-transport-v1/dev-cases.json": {
+      "bytes": 62043,
+      "sha256": "4fe415a348af6b518a18776c0c56e0ae71fafaeaac707d14737f617fd9422496"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/planned-heldout-v2.json": {
+      "bytes": 1600,
+      "sha256": "f70cb9f4825dae8fa245eaf14462825a942ae1315d85296d3f942ad7ac086cae"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/planned-heldout-v3.json": {
+      "bytes": 1694,
+      "sha256": "5e5205a98a9cab0dc0cf8715d5d4a2379914da4c81830baef09ac8590b0852aa"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/step-00256.pt": {
+      "bytes": 331969187,
+      "sha256": "fe6b451e518895ca1470c9011b9b14dce70e95c26f78f00ddec089471f1bbaae"
+    },
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation/runtime.json": {
+      "bytes": 1729,
+      "sha256": "a586e34fdd3e0a0cdbf31afb890e740d969caa44c6e18add91da4d5aaad22648"
+    }
+  },
+  "previous_observation_raw_prefix_unchanged": true,
+  "no_failed": true,
+  "quality_certified": false,
+  "full_model_weights_rehashed": false,
+  "note": "All small protocol and manifest bindings plus selected checkpoint and runtime; complete model weights were checked at startup and are not reread during active GPU execution."
+}

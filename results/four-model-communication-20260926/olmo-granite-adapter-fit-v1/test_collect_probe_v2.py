@@ -1,0 +1,404 @@
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+import torch
+
+
+HERE = Path(__file__).resolve().parent
+SPEC = importlib.util.spec_from_file_location("adapter_fit_collect_v2", HERE / "collect_probe_v2.py")
+assert SPEC and SPEC.loader
+collector = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(collector)
+
+
+def test_fit_gate_replays_all_frozen_classifications() -> None:
+    improved = collector.replay_fit_gate([1.0, 1.0, 1.0, 1.0], [0.8, 0.8, 0.8, 1.1])
+    assert improved["classification"] == "FIT_IMPROVED"
+    assert improved["positive_cases"] == 3
+    floor = collector.replay_fit_gate([1e-8] * 4, [5e-8] * 4)
+    assert floor["classification"] == "FIT_AT_NUMERICAL_FLOOR"
+    assert floor["baseline_assessable"] is False
+    unsupported = collector.replay_fit_gate([1.0] * 4, [0.95] * 4)
+    assert unsupported["classification"] == "FIT_NOT_DEMONSTRATED"
+    assert unsupported["passed"] is False
+
+
+def test_fit_gate_retains_tiny_negative_roundoff_but_rejects_material_negative() -> None:
+    result = collector.replay_fit_gate([-1e-6] * 4, [0.0] * 4)
+    assert result["classification"] == "FIT_NOT_DEMONSTRATED"
+    assert result["passed"] is False
+    with pytest.raises(ValueError, match="KL evidence"):
+        collector.replay_fit_gate([-2e-5] * 4, [0.0] * 4)
+
+
+def _inventory() -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    records: list[dict[str, Any]] = []
+    observed: dict[str, dict[str, Any]] = {}
+    specifications = (
+        ("source_capture", "case_id", 20),
+        ("target_capture", "case_id", 16),
+        ("native_logits", "case_id", 4),
+        ("adapter_checkpoint", "label", 3),
+    )
+    index = 0
+    for kind, identity, count in specifications:
+        for offset in range(count):
+            path = f"/remote/{index:02d}.pt"
+            binding = {"path": path, "bytes": index + 1, "sha256": f"{index:064x}"}
+            records.append({"kind": kind, identity: f"{kind}-{offset}", "file": binding})
+            observed[path] = binding
+            index += 1
+    inventory = {
+        "schema": "olmo-granite-adapter-fit-tensor-inventory/v1",
+        "records": records,
+        "files": 43,
+        "bytes": sum(row["file"]["bytes"] for row in records),
+        "content_hashes_computed_once_at_finalization": True,
+        **collector.FLAGS,
+    }
+    return inventory, observed
+
+
+def test_tensor_inventory_closes_each_new_tensor_once() -> None:
+    inventory, observed = _inventory()
+    collector.validate_tensor_inventory(inventory, observed)
+    duplicate = json.loads(json.dumps(inventory))
+    duplicate["records"][1]["file"] = duplicate["records"][0]["file"]
+    with pytest.raises(ValueError, match="inventory"):
+        collector.validate_tensor_inventory(duplicate, observed)
+    changed = dict(observed)
+    first = inventory["records"][0]["file"]["path"]
+    changed[first] = {**changed[first], "sha256": "f" * 64}
+    with pytest.raises(ValueError, match="physical tensor"):
+        collector.validate_tensor_inventory(inventory, changed)
+
+
+def test_capture_index_uses_explicit_identity_order_not_serialized_key_order() -> None:
+    ordered = ["case-z", "case-a"]
+    expected = ["/remote/source/00.pt", "/remote/source/01.pt"]
+    records = {
+        "case-a": {"file": {"path": expected[1], "bytes": 2, "sha256": "b" * 64}},
+        "case-z": {"file": {"path": expected[0], "bytes": 1, "sha256": "a" * 64}},
+    }
+    serialized = json.loads(json.dumps(records, sort_keys=True))
+    assert list(serialized) == ["case-a", "case-z"]
+    collector.validate_capture_index(serialized, ordered, expected)
+    serialized["case-z"]["file"]["path"] = expected[1]
+    with pytest.raises(ValueError, match="path binding"):
+        collector.validate_capture_index(serialized, ordered, expected)
+
+
+def test_actual_capture_diagnostic_confirms_sorted_keys_are_not_selection_order() -> None:
+    diagnostic = json.loads((HERE / "capture-metadata-order-diagnostic-v1.json").read_text())
+    selection = json.loads((HERE / "selection-v1.json").read_text())
+    specifications = (
+        ("source/captures.json", selection["ordered_union_ids"], "source", ""),
+        ("initialization/target-captures.json", selection["initialization_ids"], "initialization", "target-"),
+        ("initialization/native-logits.json", selection["fit_ids"], "initialization", "native-logits-"),
+    )
+    for name, ordered, directory, prefix in specifications:
+        observed_keys = diagnostic[name]["top_keys"]
+        assert observed_keys == sorted(ordered)
+        assert observed_keys != ordered
+        paths = [f"/remote/run-v1/{directory}/{prefix}{index:02d}.pt" for index in range(len(ordered))]
+        records = {
+            case_id: {
+                "file": {"path": path, "bytes": index + 1, "sha256": f"{index:064x}"}
+            }
+            for index, (case_id, path) in enumerate(zip(ordered, paths, strict=True))
+        }
+        sorted_records = {case_id: records[case_id] for case_id in observed_keys}
+        collector.validate_capture_index(sorted_records, ordered, paths)
+
+
+def test_parameter_manifest_replays_body_digest_and_tensor_inventory() -> None:
+    tensors = [
+        {
+            "name": "decoder.0",
+            "shape": [2, 3],
+            "count": 6,
+            "dtype": "torch.float32",
+            "device": "cuda",
+            "native_sha256": "a" * 64,
+            "finite": True,
+        }
+    ]
+    body = {"tensor_count": 1, "finite": True, "tensors": tensors}
+    manifest = {**body, "manifest_sha256": collector._canonical(body)}
+    collector.validate_parameter_manifest(manifest)
+    changed = json.loads(json.dumps(manifest))
+    changed["tensors"][0]["native_sha256"] = "b" * 64
+    with pytest.raises(ValueError, match="digest"):
+        collector.validate_parameter_manifest(changed)
+    duplicate = json.loads(json.dumps(manifest))
+    duplicate["tensors"].append(dict(duplicate["tensors"][0]))
+    duplicate["tensor_count"] = 2
+    duplicate["manifest_sha256"] = collector._canonical(
+        {key: duplicate[key] for key in ("tensor_count", "finite", "tensors")}
+    )
+    with pytest.raises(ValueError, match="inventory"):
+        collector.validate_parameter_manifest(duplicate)
+
+
+def test_remote_checker_declares_plan_and_physical_closure_invariants() -> None:
+    script = collector.REMOTE_CHECK
+    for required in (
+        "len(updates)!=64",
+        "set(row['arms'])!=arm_names",
+        "new_tensor_files_rehashed':43",
+        "content_hashes_computed_once_at_finalization",
+        "wrong-source resampling proof changed",
+        "FIT_AT_NUMERICAL_FLOOR",
+        "FIT_NOT_DEMONSTRATED",
+        "original_lock_released",
+    ):
+        assert required in script
+    assert script.index("prehash-metadata-validated") > script.index("set(files)!=expected_metadata")
+    assert script.index("value=bind(path); observed") > script.index("prehash-metadata-validated")
+
+
+def test_actual_scoring_and_execution_outputs_cross_consumer_boundary() -> None:
+    scoring_path = (
+        HERE.parent
+        / "phi-granite-selected-layer-comparison-v1/admission-retry-v1/upload-v1/continuation_scoring.py"
+    )
+    spec = importlib.util.spec_from_file_location("fit_boundary_scoring", scoring_path)
+    assert spec and spec.loader
+    scoring = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(scoring)
+    fit_ids = ["short-a", "short-b", "long-a", "long-b"]
+    cases: dict[str, dict[str, Any]] = {}
+    captures: dict[str, dict[str, Any]] = {}
+    rows: list[dict[str, Any]] = []
+    for index, case_id in enumerate(fit_ids):
+        prefix = [10 + index, 20 + index]
+        continuation = [30 + index] + [40 + index] * 64
+        targets = continuation[1:]
+        bucket = "short" if index < 2 else "long"
+        cases[case_id] = {
+            "prefix_bucket": bucket,
+            "render_checks": {
+                "granite": {
+                    "prefix_ids": {"count": 2, "sha256": collector._canonical(prefix)},
+                    "target_ids": {"count": 64, "sha256": collector._canonical(targets)},
+                }
+            },
+        }
+        captures[case_id] = {"shape": [32, 3 + index, 8192]}
+    for index, case_id in enumerate(fit_ids):
+        prefix = [10 + index, 20 + index]
+        continuation = [30 + index] + [40 + index] * 64
+        targets = continuation[1:]
+        bucket = "short" if index < 2 else "long"
+        native_logits = torch.zeros((1, 64, 64), dtype=torch.float32)
+        arm_logits = native_logits.clone()
+        metrics = scoring.score_logits(native_logits, arm_logits, targets, torch)
+
+        def trace(purpose: str) -> list[dict[str, Any]]:
+            return [
+                {
+                    "model_id": "granite",
+                    "purpose": purpose,
+                    "input_tokens": 64,
+                    "input_ids_sha256": collector._canonical([continuation[:-1]]),
+                    "cache_present": True,
+                    "cache_seq_length": 2,
+                    "prefix_tokens_forwarded": 0,
+                    "used_native_prefix": False,
+                    "generated_native_prefix": False,
+                }
+            ]
+
+        def cached_arm(name: str, source_id: str, proof: dict[str, Any]) -> dict[str, Any]:
+            observed = trace(name)
+            suffix = scoring.validate_execution(
+                observed,
+                2,
+                continuation,
+                execution_kind="cached_suffix",
+                model_id="granite",
+                purpose=name,
+            )
+            return {
+                "metrics": dict(metrics),
+                "source_case_id": source_id,
+                "control_proof": proof,
+                "suffix_trace": observed,
+                "suffix_proof": suffix,
+            }
+
+        prefix_trace = [
+            {
+                "model_id": "granite",
+                "purpose": "native_prefix",
+                "input_tokens": 2,
+                "input_ids_sha256": collector._canonical([prefix]),
+                "cache_present": False,
+                "cache_seq_length": 0,
+                "prefix_tokens_forwarded": 2,
+                "used_native_prefix": True,
+                "generated_native_prefix": True,
+            }
+        ]
+        native = cached_arm("native_cached", case_id, {})
+        native.pop("source_case_id")
+        native.pop("control_proof")
+        native["parity"] = {"kl": 0.0, "nll_delta": 0.0, "argmax_matches": 64, "passed": True}
+        native["prefix_trace"] = prefix_trace
+        native["prefix_proof"] = scoring.validate_prefill(
+            prefix_trace, prefix, model_id="granite", purpose="native_prefix"
+        )
+        wrong_id = fit_ids[index ^ 1]
+        arms = {
+            "native_cached": native,
+            "mapped_correct_source": cached_arm(
+                "mapped_correct_source",
+                case_id,
+                {"control": "correct_source", "source_case_id": case_id, "recipient_case_id": case_id},
+            ),
+            "seeded_untrained": cached_arm(
+                "seeded_untrained",
+                case_id,
+                {"control": "correct_source", "source_case_id": case_id, "recipient_case_id": case_id},
+            ),
+            "physical_source_zero": cached_arm(
+                "physical_source_zero",
+                case_id,
+                {
+                    "control": "physical_pre_adapter_source_zero",
+                    "source_case_id": case_id,
+                    "recipient_case_id": case_id,
+                    "shape": captures[case_id]["shape"],
+                    "nonzero_values": 0,
+                    "applied_before_adapter": True,
+                    "input_mutated": False,
+                },
+            ),
+            "within_bucket_wrong_source": cached_arm(
+                "within_bucket_wrong_source",
+                wrong_id,
+                {
+                    "control": "mismatched_shuffled_source",
+                    "source_case_id": wrong_id,
+                    "wrong_source_case_id": wrong_id,
+                    "recipient_case_id": case_id,
+                    "alignment_geometry_case_id": case_id,
+                    "source_shape": captures[wrong_id]["shape"],
+                    "result_shape": captures[case_id]["shape"],
+                },
+            ),
+        }
+        rows.append(
+            {
+                "case_id": case_id,
+                "article_sha256": f"{index:064x}",
+                "prefix_bucket": bucket,
+                "arms": arms,
+                **collector.FLAGS,
+            }
+        )
+    values = collector.validate_evaluation_rows(
+        rows,
+        fit_ids,
+        cases,
+        captures,
+        {"kl_maximum": 1e-5, "nll_delta_maximum": 1e-4, "argmax_matches": 64},
+    )
+    assert values == [0.0] * 4
+    rows[0]["arms"]["mapped_correct_source"]["suffix_trace"][0]["purpose"] = "native-full"
+    with pytest.raises(ValueError, match="suffix trace"):
+        collector.validate_evaluation_rows(
+            rows,
+            fit_ids,
+            cases,
+            captures,
+            {"kl_maximum": 1e-5, "nll_delta_maximum": 1e-4, "argmax_matches": 64},
+        )
+
+
+def test_main_preserves_metadata_bytes_and_never_transports_tensors(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(collector, "ROOT", tmp_path)
+    (tmp_path / "upload-manifest-v1.json").write_text(
+        json.dumps(
+            {
+                "files": {
+                    "fit_probe.py": {
+                        "path": "/remote/fit_probe.py",
+                        "bytes": 1,
+                        "sha256": "a" * 64,
+                    }
+                }
+            }
+        )
+    )
+    content = "line1\r\nline2\n"
+    data = content.encode("utf8")
+    binding = {
+        "path": "/remote/attempt-v1/run.log",
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+    closure = {
+        "schema": "olmo-granite-adapter-fit-physical-closure/v1",
+        "verdict": "PASS_ADAPTER_FIT_PHYSICAL_CLOSURE",
+        "files": {"run.log": binding},
+    }
+    response = SimpleNamespace(
+        stdout=json.dumps({"files": {"run.log": content}, "closure": closure})
+    )
+
+    class Remote:
+        def _remote_python(self, *_args: Any, **_kwargs: Any) -> Any:
+            return response
+
+    monkeypatch.setattr(
+        collector.operate,
+        "transport",
+        lambda: SimpleNamespace(_remote_python=Remote()._remote_python),
+    )
+    monkeypatch.setattr(collector.operate, "REMOTE", Path("/remote"))
+    collector.main()
+    assert (tmp_path / "retrieved-v2/run.log").read_bytes() == data
+    receipt = json.loads((tmp_path / "physical-closure-v2.json").read_text())
+    assert receipt["verdict"] == "PASS_ADAPTER_FIT_PHYSICAL_CLOSURE"
+    assert "collector_sha256" in receipt
+
+
+def test_main_captures_bounded_remote_stderr_without_command_echo(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(collector, "ROOT", tmp_path)
+    (tmp_path / "upload-manifest-v1.json").write_text(json.dumps({"files": {}}))
+
+    class RemoteError(RuntimeError):
+        returncode = 1
+        stdout = ""
+        stderr = "prefix-" + "x" * 70000 + "-capture order changed"
+
+    class Remote:
+        def _remote_python(self, *_args: Any, **_kwargs: Any) -> Any:
+            raise RemoteError("command with very large embedded checker")
+
+    monkeypatch.setattr(
+        collector.operate,
+        "transport",
+        lambda: SimpleNamespace(_remote_python=Remote()._remote_python),
+    )
+    monkeypatch.setattr(collector.operate, "REMOTE", Path("/remote"))
+    with pytest.raises(RuntimeError, match="collector-v2-error.json"):
+        collector.main()
+    receipt = json.loads((tmp_path / "collector-v2-error.json").read_text())
+    assert receipt["error_type"] == "RemoteError"
+    assert receipt["returncode"] == 1
+    assert len(receipt["stderr_tail"]) == 65536
+    assert receipt["stderr_tail"].endswith("capture order changed")
+    assert "command with very large" not in json.dumps(receipt)

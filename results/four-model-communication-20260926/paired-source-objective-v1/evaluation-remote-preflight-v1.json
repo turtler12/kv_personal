@@ -1,0 +1,20 @@
+[
+  {
+    "arm": "parent",
+    "exit_code": 0,
+    "stdout": "{\"protocol_sha256\": \"027bdaac07fe0e58dd77c399201651ec8b4ccbdb3ba78030116f70df86f13014\", \"arm\": \"parent\", \"torch_imported\": false, \"gpu_started\": false}\n",
+    "stderr": ""
+  },
+  {
+    "arm": "control",
+    "exit_code": 0,
+    "stdout": "{\"protocol_sha256\": \"2bdf6c77407f8739d69641b6c45d210e47c763f1927c7c24f543e189c7c8cffa\", \"arm\": \"control\", \"torch_imported\": false, \"gpu_started\": false}\n",
+    "stderr": ""
+  },
+  {
+    "arm": "sensitivity",
+    "exit_code": 0,
+    "stdout": "{\"protocol_sha256\": \"6659793f2f0df0bdac967161cd3e26459898ba8e1949b15bfe19d68f4ab72acc\", \"arm\": \"sensitivity\", \"torch_imported\": false, \"gpu_started\": false}\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "schema": "counterfactual-runtime-review-history/v1",
+  "review_scope": "CPU implementation before GPU launch",
+  "initial_decision": "rejected",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "findings": [
+    "A native cache could be relabeled as mapped because artifact origin was not bound. Required immutable origin/case/variant/model/geometry/derivation and substitution-negative tests.",
+    "Norm blocks lacked actual input/case/domain binding and production widths. Required tensor/file hashes and crosslinks to source, mapped, zero, and checkpoint evidence.",
+    "Spool limits applied per tensor rather than aggregate case. Required actual serialized tensor/sidecar committed-byte accounting and over-cap rejection.",
+    "Observed prefix hashes, cache lengths, and runtime identity were not independently validated above the frozen scorer. Added a runtime-only validator.",
+    "Stage output layouts and source-result/exit structures disagreed. Required a verified source result and confirmed source process exit before Phi loads.",
+    "Driver plan validation omitted nested bindings, environment/model configuration, canonical import provenance and alignment gate bytes. Required exact inventories and all nested checks.",
+    "Relative source manifest paths broke handoff. Source manifests now use absolute paths.",
+    "Supervisor exception cleanup explicitly unlocked the inherited lock while a child could remain alive. Required parent descriptor close without explicit unlock, with a live-child regression test."
+  ],
+  "withdrawn_finding": "Native cache memory was initially reported as undercounted. FP32 content bytes are twice FP16 K/V bytes, so the existing precheck was conservative. An avoidable intermediate CPU copy was still removed.",
+  "final_verification": "See runtime-cpu-verification-v1.json after completed checks; this history is not launch readiness."
+}

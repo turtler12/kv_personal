@@ -1,0 +1,18 @@
+{
+  "arm": "repetition",
+  "checkpoint_sha256": "695d4399a4a62ee332a423eaf4f87b54024814c737bb7157be652177fa02b846",
+  "gpu_lane_released": true,
+  "gpu_processes": "25085, 25260 MiB\n",
+  "lock_device": 64769,
+  "lock_inode": 19190451,
+  "monitor_pid": 259068,
+  "owned_processes_absent": true,
+  "pid": 259069,
+  "promotion_allowed": false,
+  "protocol_sha256": "b802a186a9503935d97f59c461282e5b23dbb5a4ceadaf76d28f08c7ad32d9a1",
+  "quality_certified": false,
+  "result_sha256": "6de45f91525e5ce89368be14ce44d0fd52144207356cbe24a683221deedad1ba",
+  "strict_zero_cleanup": true,
+  "training_pid": 259069,
+  "unix": 1790742582.7377
+}

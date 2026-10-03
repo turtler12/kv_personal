@@ -1,0 +1,5 @@
+{
+  "never_uploaded": true,
+  "gpu_started": false,
+  "reason": "Writer finalized source after initial local bundle; preserve draft and regenerate exact closure before staging."
+}

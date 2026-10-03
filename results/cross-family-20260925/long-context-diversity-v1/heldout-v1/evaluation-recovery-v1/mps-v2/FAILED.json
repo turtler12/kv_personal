@@ -1,0 +1,4 @@
+{
+  "error": "RuntimeError('recovery child lacks durable completion: 1')",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/run-v3.py\", line 691, in orchestrate\n    raise RuntimeError(f\"recovery child lacks durable completion: {code}\")\nRuntimeError: recovery child lacks durable completion: 1\n"
+}

@@ -1,0 +1,54 @@
+{
+  "admission": {
+    "bytes": 361,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-token-alignment-probe-v1/attempt-v1/gh200/run-v1/admission.json",
+    "sha256": "b8b59982dd57d196dd4017e26a7dd8b09e63688b9f2d3fcacb3e60740f66f2e7"
+  },
+  "alignment_choices": {
+    "bytes": 124591,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-token-alignment-probe-v1/attempt-v1/gh200/run-v1/alignment-choices.json",
+    "sha256": "4e9e299fcf94a073b1630b220e0c98f0ee6cb3bcf0179fe5670915dda727226a"
+  },
+  "historical_tensor_files_rehashed": 0,
+  "input_files_statted": 256,
+  "input_identities": {
+    "bytes": 207053,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-token-alignment-probe-v1/attempt-v1/gh200/run-v1/input-identities.json",
+    "sha256": "8b4887b039f4e154acefb8aee546b78f8fbcb8a333a1f790919cedbb0b09944d"
+  },
+  "installed": {
+    "files": 16,
+    "manifest_sha256": "a71350e52f9c18043706e283b14ea6b4ff5111c6903acd8c9c6364be38063472",
+    "verified": true
+  },
+  "original_lock_released": true,
+  "promotion_allowed": false,
+  "protected_pid_present": 25085,
+  "protocol_sha256": "090bf1ccb392a2c66587d903ccfa9863e7ee4cd6141d76512d59f5bd3c536e05",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 7050120,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-token-alignment-probe-v1/attempt-v1/gh200/run-v1/result.json",
+    "sha256": "ca9408b72bbb2d0b00c10ec3a5401ef0032b0c5df4b5e2614d07a09a60567487"
+  },
+  "route_qualified": false,
+  "schema": "qwen-phi-token-alignment-physical-completion/v1",
+  "selected_gpu_pids_observed": [
+    25085
+  ],
+  "strict_zero_cleanup": true,
+  "task_pids_absent": [
+    478188,
+    478189
+  ],
+  "unix": 1790963894.7427979,
+  "verdict": "PASS_PHYSICAL_AND_LIFECYCLE_CLOSURE",
+  "verifier_sha256": "11218551268c638e20beb19565a6bd3b64dfa0507c3e1d1e3110bb97421b6f70",
+  "winner_selected": false,
+  "work": {
+    "bytes": 795,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-token-alignment-probe-v1/attempt-v1/gh200/run-v1/WORK-COMPLETE.json",
+    "sha256": "dd323fb55b70e009e0bb314abcd20d56718f7162218182b7d0083e99c84a94d8"
+  }
+}

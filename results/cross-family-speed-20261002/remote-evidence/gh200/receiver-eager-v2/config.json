@@ -1,0 +1,24 @@
+{
+  "arguments": {
+    "attention": "sdpa",
+    "cases": "/home/ubuntu/cross-family-speed-20261002/receiver-cases.json",
+    "count": 4,
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "mode": "eager",
+    "output": "/home/ubuntu/cross-family-speed-20261002/receiver-eager-v2",
+    "profile": true,
+    "repeats": 5,
+    "skip_revision_path_check": false,
+    "target": "/home/ubuntu/cross-family-speed-20261002/models/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+    "target_revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+    "warmups": 2
+  },
+  "cuda": "12.8",
+  "hostname": "192-222-58-253",
+  "model_layers": 40,
+  "platform": "Linux-6.8.0-1046-nvidia-64k-aarch64-with-glibc2.35",
+  "process_isolation": "Run eager and compile modes in distinct invocations/output directories.",
+  "schema_version": "cross-family-receiver-speed/v1",
+  "torch": "2.7.0"
+}

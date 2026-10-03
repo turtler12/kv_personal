@@ -1,0 +1,101 @@
+{
+  "bindings": {
+    "cases": {
+      "bytes": 303733,
+      "sha256": "4ee43b165486c1f163fb3a3a5709789b355b5695bf38accde301ebce8ae461eb"
+    },
+    "continuation_scoring": {
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    "controls": {
+      "sha256": "b7f2c03b2e81a8120f2b0f1173a34e0c7e579fae7e9b85c6e83732dcc2b421f8"
+    },
+    "driver": {
+      "bytes": 23423,
+      "sha256": "15670b2b0fcaea775964612745833c868ee34c8a8f7a22b2fecfdf58fa56a004"
+    },
+    "launch": {
+      "bytes": 8667,
+      "sha256": "0fd83d269cd725be96990d7995199f86ce513a6f89702c6de89f95d3fdcdb323"
+    },
+    "launch_remote_checked": {
+      "sha256": "f989e5663394d4f3fa73e9cab523d9c9505597f301946c806327921510919853"
+    },
+    "plan": {
+      "bytes": 5789,
+      "sha256": "6ee392ebfbd1222782769867bb5440e59bce431a2c42d241789cd5a6d2a77b26"
+    },
+    "protocols": {
+      "gh200": {
+        "bytes": 5386,
+        "sha256": "437a028d6df133cfe20908fa44c44402963e9b74b6e0e02844cbca96defda505"
+      },
+      "h100": {
+        "bytes": 5412,
+        "sha256": "d6a571aa41eaf8763d167431e11cfc38dcb06e0c97e22714cb16034be99cf87a"
+      }
+    },
+    "remote_entrypoints": {
+      "gh200_sha256": "d48fc47660fd91ddc0f1aaee3cf65632a2bcd33074d1ef4caf77529d944d6bec",
+      "h100_sha256": "0443a39990350874112669ff939ad2970b6de3e4b08852b95a6bc75b021e3b8f"
+    },
+    "runtime": {
+      "bytes": 10847,
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    },
+    "upload_manifest": {
+      "bytes": 3910,
+      "sha256": "7078faeac868a2cb4e282aade347f4225b28b4fdace5ecf6b4e709ade555950e"
+    }
+  },
+  "checks": {
+    "all_17_staged_payload_files_hash_verified_before_task_import": true,
+    "checkpoint_exact_sha_bytes_step_dimensions_and_lineage_enforced": true,
+    "code_dependency_inventory_and_sibling_paths_closed": true,
+    "continuation_is_exactly_64_labels_and_uses_no_output_cache": true,
+    "end_of_run_small_input_and_checkpoint_rehash_enforced": true,
+    "frozen_adapter_and_recipient_state_checked_before_and_after": true,
+    "monitor_signal_and_timeout_cleanup_owns_only_driver_process_group": true,
+    "physical_source_zero_is_applied_before_adapter": true,
+    "source_capture_geometry_dtype_finiteness_and_source_only_trace_checked": true,
+    "source_capture_publication_preserves_30_gib_disk_reserve": true,
+    "suffix_only_cache_arms_bind_exact_input_ids_cache_length_and_receiver": true,
+    "wrong_source_is_a_bound_within_bucket_derangement_and_is_labeled_corrupted_alignment": true
+  },
+  "launch_condition": {
+    "description": "The stdlib-only checked entrypoint must verify the exact 17-file upload manifest before execv of the reviewed launcher.",
+    "gh200_receipt": {
+      "full_payload_preimport_verified": true,
+      "sha256": "6baca3b120e8f8549188861448f3ab3a06fe684fc7145797f92080aafbd9e8e0"
+    },
+    "h100_receipt": {
+      "full_payload_preimport_verified": true,
+      "sha256": "16940cea0ca6787ff00787702719923dc9b3d18fce679e8570ef238bf2b0d0c2"
+    },
+    "satisfied": true
+  },
+  "limitations": [
+    "This review establishes implementation and launch-boundary readiness only; it does not validate GPU completion or measured outcomes.",
+    "The 32-document WikiText DEV cohort is a development diagnostic and cannot qualify or promote a route.",
+    "Granite and OLMo native NLL are descriptive within their own tokenizers and are not cross-model KL comparisons.",
+    "The mismatched-source arm uses donor token-axis interpolation with the correct-source alignment geometry and is only a corrupted-source control.",
+    "The fresh default-weight mapper shares the frozen parent's selected-layer and normalization buffers; it is not an original-initial-checkpoint replay."
+  ],
+  "promotion_allowed": false,
+  "protocol_sha256s": [
+    "437a028d6df133cfe20908fa44c44402963e9b74b6e0e02844cbca96defda505",
+    "d6a571aa41eaf8763d167431e11cfc38dcb06e0c97e22714cb16034be99cf87a"
+  ],
+  "quality_certified": false,
+  "schema": "native-relative-transfer-independent-launch-review/v1",
+  "scope": "CPU implementation and exact launch-boundary readiness for the frozen two-host natural-continuation diagnostic",
+  "training_authorized": false,
+  "validation": {
+    "core_pyright": "0 errors, 0 warnings, 0 informations",
+    "core_ruff": "passed",
+    "focused_pytest": "50 passed",
+    "remote_entrypoint_compile": "passed",
+    "review_method": "read-only source, protocol, data, checkpoint-metadata, hostile-test, static, and launch-entrypoint review"
+  },
+  "verdict": "APPROVE_DIAGNOSTIC_EXECUTION_READINESS"
+}

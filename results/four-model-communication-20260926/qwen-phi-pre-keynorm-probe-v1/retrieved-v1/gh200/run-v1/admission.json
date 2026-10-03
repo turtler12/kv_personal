@@ -1,0 +1,17 @@
+{
+  "free_bytes": 55267295232,
+  "host_available_bytes": 482936815616,
+  "owners": [
+    {
+      "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+      "memory_mib": 25260,
+      "pid": 25085
+    }
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "qwen-phi-pre-keynorm-admission/v1",
+  "winner_selected": false
+}

@@ -1,0 +1,47 @@
+{
+  "blocks": 16,
+  "cases_per_block": 128,
+  "checkpoints": {
+    "0": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00000.pt",
+      "sha256": "d3807532b2826fb076213d14df670ced6696f10c9350a4acec2116ae8c19b0ea"
+    },
+    "1024": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-01024.pt",
+      "sha256": "c5b2b1ed0cc64ae75397a82329effc10a49fdb4088e068257b5d650bd6da5e6c"
+    },
+    "2048": {
+      "bytes": 392225017,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+      "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+    }
+  },
+  "endpoint_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+  "epochs": 1,
+  "first_block_parity": {
+    "atol": 1e-05,
+    "maximum_absolute_delta": 0.0,
+    "passed": true,
+    "reference": {
+      "bytes": 3440051,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/updates.jsonl",
+      "sha256": "bd0154931434d19538904f3078262f1f828d25beac8a629d210a14fde8bcb6d3"
+    },
+    "rows": 512
+  },
+  "first_loss": 2.712165594100952,
+  "last_loss": 3.358642101287842,
+  "mapped_forward_calls": 2048,
+  "maximum_pre_clip_grad_norm": 804.6412353515625,
+  "minimum_pre_clip_grad_norm": 3.419114351272583,
+  "optimizer_updates": 2048,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "sole_evaluation_step": 2048,
+  "source_mappings": 2048,
+  "teacher_forward_calls": 2048,
+  "unique_cases": 2048,
+  "updates": 2048
+}

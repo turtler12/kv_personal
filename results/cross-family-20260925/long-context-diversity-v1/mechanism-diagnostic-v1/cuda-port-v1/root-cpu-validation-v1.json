@@ -1,0 +1,80 @@
+{
+  "schema": "cross-family-mechanism-cuda-root-cpu-validation/v1",
+  "observed_at": "2026-09-30T00:13:32.853790+00:00",
+  "tests_passed": 37,
+  "pytest_seconds": 1.31,
+  "test_files": [
+    "test_runner.py",
+    "test_coordinator.py",
+    "test_input_staging_v1.py",
+    "test_upload_inputs_v1.py"
+  ],
+  "ruff": "passed",
+  "pyright_errors": 0,
+  "pyright_warnings": 0,
+  "files": {
+    "coordinator.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/coordinator.py",
+      "bytes": 32591,
+      "sha256": "fc41b80825d66a537df196cac6a36fd0e0b0498b029fbe4d5013ca2fbd27d435"
+    },
+    "runner.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/runner.py",
+      "bytes": 6353,
+      "sha256": "dd790196de4e98659b528b975425a8450c5e4f5563288a4b6b2a5108d3ba715c"
+    },
+    "upload-inputs-v1.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/upload-inputs-v1.py",
+      "bytes": 13935,
+      "sha256": "2450ab0a0db749d30c1a3b175d95d3c0d7fcbcc065089cf888fbc7e3dac2940c"
+    },
+    "device.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/device.py",
+      "bytes": 10612,
+      "sha256": "38fd56448b7052e42af620d5842dad97f38711ba2ccca8e4cab593b252db96de"
+    },
+    "test_coordinator.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/test_coordinator.py",
+      "bytes": 18327,
+      "sha256": "b0c94d94f1275d7672581e6a6f17c5b485bc8fafedad45d1774097fed0701300"
+    },
+    "test_input_staging_v1.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/test_input_staging_v1.py",
+      "bytes": 7317,
+      "sha256": "f7d854bbaccf4b67d13238dd4817ca6ca9caf5eafc8f0d979a2ea7e07a53e770"
+    },
+    "test_upload_inputs_v1.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/test_upload_inputs_v1.py",
+      "bytes": 6365,
+      "sha256": "99f3e425737e89e38a043da6a6a99cd00dd1a015bb759b843e33aeffdd13cc9c"
+    },
+    "launch.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/launch.py",
+      "bytes": 11620,
+      "sha256": "6e100d68736ceece85d05ec86e11c7e225f1e3b7833bb380579bc5082927fdb7"
+    },
+    "test_runner.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/test_runner.py",
+      "bytes": 11999,
+      "sha256": "560c865bd958df60f1d3190b24ece6832bfccc2b560685d586edc2f1a4c12a6a"
+    },
+    "input-staging-v1.py": {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/input-staging-v1.py",
+      "bytes": 11404,
+      "sha256": "f6f605fc5cc6c044aee1a0109bd105164c11d8a10e0ebaebba99d690822940f6"
+    }
+  },
+  "plan": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/PLAN.md",
+    "bytes": 14872,
+    "sha256": "b029117120a4ebaf488ca9258cd4d8594dc1e23d9f494da63bbefcfb0166df35"
+  },
+  "independent_review": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/cuda-port-v1/independent-implementation-review-v1.json",
+    "bytes": 2154,
+    "sha256": "b22c4caf34da9d1add207357fd2220201875406ee6a5cf2cf83f70f4425a6955"
+  },
+  "gpu_started": false,
+  "upload_started": false,
+  "quality_certified": false
+}

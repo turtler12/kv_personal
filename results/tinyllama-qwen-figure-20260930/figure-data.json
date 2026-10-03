@@ -1,0 +1,235 @@
+{
+  "models": {
+    "source": "TinyLlama-1.1B-Chat-v1.0",
+    "target": "Qwen3-4B-Instruct-2507"
+  },
+  "task": "Eight-record synthetic color recall; exact answer with EOS termination",
+  "recorded_period": "2026-09-25 through 2026-09-29",
+  "panels": {
+    "A": {
+      "kind": "development-selected checkpoints; same 12 cases",
+      "mapped": [
+        {
+          "correct": 6,
+          "n": 12
+        },
+        {
+          "correct": 9,
+          "n": 12
+        },
+        {
+          "correct": 11,
+          "n": 12
+        }
+      ]
+    },
+    "B": {
+      "kind": "successive fresh short-context held-out sets",
+      "mapped": [
+        {
+          "correct": 36,
+          "n": 48,
+          "wilson95_pct": [
+            61.215627190492036,
+            85.07936632620209
+          ]
+        },
+        {
+          "correct": 91,
+          "n": 96,
+          "wilson95_pct": [
+            88.38152196850737,
+            97.75503995257586
+          ]
+        },
+        {
+          "correct": 187,
+          "n": 192,
+          "wilson95_pct": [
+            94.04967518070468,
+            98.88263909838426
+          ]
+        }
+      ],
+      "native": [
+        {
+          "correct": 48,
+          "n": 48
+        },
+        {
+          "correct": 96,
+          "n": 96
+        },
+        {
+          "correct": 192,
+          "n": 192
+        }
+      ]
+    },
+    "C": {
+      "kind": "frozen short-context v8 checkpoint; 16 documents repeated across lengths",
+      "tokens": [
+        90,
+        256,
+        512,
+        1024
+      ],
+      "mapped": [
+        {
+          "correct": 16,
+          "n": 16,
+          "wilson95_pct": [
+            80.63923194655635,
+            100
+          ]
+        },
+        {
+          "correct": 11,
+          "n": 16,
+          "wilson95_pct": [
+            44.40435583474066,
+            85.83535614521796
+          ]
+        },
+        {
+          "correct": 11,
+          "n": 16,
+          "wilson95_pct": [
+            44.40435583474066,
+            85.83535614521796
+          ]
+        },
+        {
+          "correct": 11,
+          "n": 16,
+          "wilson95_pct": [
+            44.40435583474066,
+            85.83535614521796
+          ]
+        }
+      ],
+      "native": [
+        {
+          "correct": 16,
+          "n": 16
+        },
+        {
+          "correct": 16,
+          "n": 16
+        },
+        {
+          "correct": 16,
+          "n": 16
+        },
+        {
+          "correct": 16,
+          "n": 16
+        }
+      ]
+    },
+    "D": {
+      "kind": "diversity-trained step-256 checkpoint; 192 fresh documents repeated across lengths",
+      "tokens": [
+        90,
+        256,
+        512,
+        1024
+      ],
+      "mapped": [
+        {
+          "correct": 192,
+          "n": 192,
+          "wilson95_pct": [
+            98.0384853933246,
+            100
+          ]
+        },
+        {
+          "correct": 184,
+          "n": 192,
+          "wilson95_pct": [
+            91.99480120522678,
+            97.87381040532078
+          ]
+        },
+        {
+          "correct": 173,
+          "n": 192,
+          "wilson95_pct": [
+            85.06207684360072,
+            93.57295831562837
+          ]
+        },
+        {
+          "correct": 178,
+          "n": 192,
+          "wilson95_pct": [
+            88.13408114839218,
+            95.60712512507259
+          ]
+        }
+      ],
+      "native": [
+        {
+          "correct": 191,
+          "n": 192
+        },
+        {
+          "correct": 192,
+          "n": 192
+        },
+        {
+          "correct": 190,
+          "n": 192
+        },
+        {
+          "correct": 191,
+          "n": 192
+        }
+      ]
+    }
+  },
+  "uncertainty": "Pointwise 95% Wilson binomial intervals for transferred accuracy in B-D only. Not selection-adjusted, simultaneous, or confidence intervals for native-minus-mapped differences.",
+  "limits": [
+    "No general-language quality claim.",
+    "A contains selected development results, not independent test estimates.",
+    "B uses a different fresh held-out set per attempt; C and D also use different documents and sample sizes.",
+    "Length variants of one document are correlated; do not pool them as independent documents.",
+    "D measurements were independently validated despite a final resource-guard runtime failure; long-context quality gates failed at 512 and 1024 tokens.",
+    "Potential error sources (layer matching, bottleneck rank, alignment, loss) have not been individually quantified by these plots."
+  ],
+  "sources": [
+    {
+      "path": "results/cross-family-20260925/mps-train-v4-fp32/dev-ridge-summary.json",
+      "sha256": "d264d427958a7e0edc1f3a2d54129f2adba2e1495497ec2cafaefba5297e0361"
+    },
+    {
+      "path": "results/cross-family-20260925/mps-train-v4-fp32/dev-step-00050-summary.json",
+      "sha256": "b69f1d129a4b8b4afa0fb51527f657a40f8708c75236fca0d1c191fa05d86dd5"
+    },
+    {
+      "path": "results/cross-family-20260925/mps-train-v5-query-augmentation/dev-step-00200-summary.json",
+      "sha256": "324cf45794974a33357144bd9fbf3d1cba60c239987fd38bbe607ace5a07acfa"
+    },
+    {
+      "path": "results/cross-family-20260925/mps-heldout-v1/heldout-summary.json",
+      "sha256": "5e643735cd00ceec1d774f4ae2bc50ae2528ce3ad8fc05af44edaff107c6b7ca"
+    },
+    {
+      "path": "results/cross-family-20260925/mps-heldout-v2/heldout-summary.json",
+      "sha256": "de0bd6cf3b58e83eda0460f086c4bbd6819b035e89ee813ffc15fcd9c6cb185b"
+    },
+    {
+      "path": "results/cross-family-20260925/mps-heldout-v3/heldout-summary.json",
+      "sha256": "c3eed2cfa4b64493e1f0de1f52503b7c1584a334c150406a92d372ba2daa55e2"
+    },
+    {
+      "path": "results/cross-family-20260925/mps-length-sweep-v1/summary.json",
+      "sha256": "9e153b27420b5a37412124f641b89c9a6bcb6b5763be9938edd2e02125a02a74"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/heldout-score.json",
+      "sha256": "5c9a1bb4d4ca9248af48c6db39b4ac3c9cda8c22acf6dd0fc25f0e22288b3ba1"
+    }
+  ]
+}

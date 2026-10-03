@@ -1,0 +1,54 @@
+{
+  "archive_members": 24,
+  "archive_sha256": "cbb1f36b5353333065cd0d063fdaf0140e1158b2bf216697c5ca9816e3227244",
+  "checks": {
+    "compact_inspection_is_read_only": true,
+    "endpoint_freeze_precedes_128_evaluation_rows": true,
+    "exact_local_and_remote_payload_hashes_before_import": true,
+    "inner_outer_and_ssh_deadlines_ordered": true,
+    "owned_process_group_cleanup_on_interrupt_timeout_or_error": true,
+    "physical_checkpoint_inventory_start_and_endpoint_02048": true,
+    "physical_source_inventory_reused_2048_new_dev_64": true,
+    "source_receipts_before_2048_after_2112": true,
+    "strict_zero_and_frozen_manifest_checks": true,
+    "tensor_free_collection_preserves_failed_partial_runs": true,
+    "terminal_result_work_exit_pid_lock_and_protected_service_closure": true,
+    "validate_only_requires_cuda_uninitialized": true
+  },
+  "operators": {
+    "collect_results.py": {
+      "bytes": 2999,
+      "path": "collect_results.py",
+      "sha256": "2842adf3677213285bba881d5338326f03b40714b311c1957b65af3be3d4e8e1"
+    },
+    "dispatch_fit.py": {
+      "bytes": 7151,
+      "path": "dispatch_fit.py",
+      "sha256": "236a270d8f58f46a13c13e1bdd62edb40d9bc4205fc742943067c4a86b576676"
+    },
+    "inspect_remote.py": {
+      "bytes": 2134,
+      "path": "inspect_remote.py",
+      "sha256": "f9bf6d29f6aa088841a3bf2b069d1b6d6c3e576471ac2d77913c576b440e56bb"
+    },
+    "preflight_remote.py": {
+      "bytes": 2806,
+      "path": "preflight_remote.py",
+      "sha256": "f24ca3a12eaaad389d82bc8edcc128e1951f8e7337d5719a90cd77283bafe946"
+    },
+    "verify_remote_completion.py": {
+      "bytes": 13373,
+      "path": "verify_remote_completion.py",
+      "sha256": "6d6a7b30437a2e5bef9411aaa44ba2b5429ef147926901d0963d79e5bb35fb67"
+    }
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "64e6c59401e22d5fd7563a5eb7771d5da90cdcef258c8240cc23db63aef556a8",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "review_scope": "operator_lifecycle_and_artifact_closure_only",
+  "schema": "natural-pure-kl-generalization-operator-review/v1",
+  "scientific_independent_acceptance": false,
+  "upload_manifest_sha256": "c993662fc18974870815f2cbe90a5682c1081a0adfb8d9727c88687d01fc67f2",
+  "verdict": "APPROVE_OPERATOR_READINESS"
+}

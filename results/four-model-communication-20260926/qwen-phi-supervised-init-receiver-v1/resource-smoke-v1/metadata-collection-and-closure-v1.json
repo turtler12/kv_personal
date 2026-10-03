@@ -1,0 +1,76 @@
+{
+  "unix": 1790926081.2359676,
+  "files": {
+    "root-launch.json": {
+      "bytes": 451,
+      "sha256": "a0701b80207a3ebfc751616ad3a3d175813073ac53649d22fc54c8025045a948"
+    },
+    "supervisor.log": {
+      "bytes": 223,
+      "sha256": "a3f09ff246d39be2edae48deef50cdfc7791adfd30218ebe0df62019cf6813c4"
+    },
+    "attempt-v1/gh200/dispatch.json": {
+      "bytes": 311,
+      "sha256": "131e5305dd650ce95414277b77acc374bafc5755dd9e204a7e51493ffa463616"
+    },
+    "attempt-v1/gh200/exit.json": {
+      "bytes": 393,
+      "sha256": "9563fd6013435a46d713ada9b2862083c351951ce62daf6bb1e35a4df2e37986"
+    },
+    "attempt-v1/gh200/launch.json": {
+      "bytes": 247,
+      "sha256": "7acab78ce9f463ddc9c09e397cc7f8352800a02104688b7d1418165e8fca489b"
+    },
+    "attempt-v1/gh200/resource-observations.jsonl": {
+      "bytes": 2182,
+      "sha256": "55887a46935ce4dc380c7a4395fe1fefa0807b37901e764bf0d9d287292d6164"
+    },
+    "attempt-v1/gh200/run-v1/RUN.json": {
+      "bytes": 317,
+      "sha256": "517f5b8c2180c1263482dbdd3992237f1eabd069812cf08f112dc4e5e7dd693e"
+    },
+    "attempt-v1/gh200/run-v1/WORK-COMPLETE.json": {
+      "bytes": 836,
+      "sha256": "f146c37297fd02202aa075c8afe01e774b5d867282be3c68b6ef1d207f1f9548"
+    },
+    "attempt-v1/gh200/run-v1/admission.json": {
+      "bytes": 321,
+      "sha256": "8e80c8656a68e5055d08bde680c0d3f6993b13a425422b4c0cde870ff2bdac97"
+    },
+    "attempt-v1/gh200/run-v1/cleanup.json": {
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "attempt-v1/gh200/run-v1/result.json": {
+      "bytes": 8853,
+      "sha256": "e10cf144a05e0c8697f29d6fd83d44c86d51beafadb18978014f6e10574ba2c0"
+    },
+    "attempt-v1/gh200/run.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "physical": {
+    "pids_absent": [
+      465175,
+      465174
+    ],
+    "lock_free": true,
+    "lock_identity": [
+      64769,
+      19190451
+    ],
+    "owners": [
+      [
+        "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+        "25085",
+        "25260"
+      ]
+    ],
+    "protected_present": true,
+    "strict_zero": true,
+    "installed_code_files_verified": 4,
+    "quality_certified": false,
+    "route_qualified": false
+  }
+}

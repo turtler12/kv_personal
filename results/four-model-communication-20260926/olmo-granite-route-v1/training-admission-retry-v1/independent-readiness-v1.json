@@ -1,0 +1,15 @@
+{
+  "approved": true,
+  "archive_sha256": "f56b1e00afa981acbab501204e77d3428dad9872d167ea4afc4aa7326afcbf30",
+  "config_sha256": "ef04831ace906c11afde85d05db67a4b8974e2e581f8b94b48bbc442b8647656",
+  "driver_sha256": "0e27bfc692015f54df436bfde020de71c2471889c1b4e69fb90f099ba203692d",
+  "launcher_sha256": "ee441d3cc67806d64ca5c959d3e81fa58fa87203f08529fdf378e0bfb2c79945",
+  "manifest_sha256": "f8b4d9b58f4ada7f3210294b14a50d56d997a310f9a9d472194713ec1fb93753",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-training-independent-readiness/v1",
+  "verdict": "APPROVE_FIXED_TRAINING_RUN",
+  "winner_selected": false
+}

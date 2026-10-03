@@ -1,0 +1,38 @@
+{
+  "absent_outputs": [
+    "rows.jsonl",
+    "captures.jsonl",
+    "compatibility.json",
+    "summary.json",
+    "DONE.json",
+    "final-resources.json"
+  ],
+  "error": "RuntimeError('Inference tensors do not track version counter.')",
+  "failure": {
+    "bytes": 981,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/cache-error-profile-v1/cpu-v2/evaluation/FAILED.json",
+    "sha256": "57ea2b905bfd6def110810bb78c9ac2d6a443dc9dd6550f47c45539851e38900"
+  },
+  "gpu_execution": false,
+  "mapper_calls_completed": 0,
+  "metric_rows": 0,
+  "parent_failure": {
+    "bytes": 362,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/cache-error-profile-v1/cpu-v2/FAILED.json",
+    "sha256": "9dbf0cd8a437c811c1dafacb6a0139df04a513ca31ca0a68fe8b4a59e560f80f"
+  },
+  "protocol": {
+    "bytes": 9509,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/cache-error-profile-v1/protocol-v2.json",
+    "sha256": "6c778e7dcf2686e486ef5aa57c3aedc73ecee171e1c4cefa02d6d431788f5938"
+  },
+  "quality_certified": false,
+  "repair": "Create CPUFP32 source copy inside torch.inference_mode(False), preserving actual source version-counter mutation guard and unchanged mapper under outer inference mode.",
+  "review_basis": "Independent read-only evidence audit and small Torch reproduction of old conversion failure and repaired normal tensor; no real checkpoint/capture inference run.",
+  "reviewed_at": "2026-09-29T21:46:18.044903+00:00",
+  "reviewer": "/root/local_probe_review",
+  "runtime_success": false,
+  "schema": "cpu-cache-profile-zero-row-failure-review/v1",
+  "scratch_empty": true,
+  "verdict": "APPROVE_INFERENCE_SOURCE_COPY_REPAIR"
+}

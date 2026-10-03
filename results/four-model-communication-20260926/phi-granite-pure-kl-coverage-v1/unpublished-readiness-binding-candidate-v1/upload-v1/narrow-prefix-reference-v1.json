@@ -1,0 +1,1165 @@
+{
+  "absolute_kl_tolerance": 1e-05,
+  "descriptive_only": true,
+  "does_not_select_or_gate_candidates": true,
+  "prior_acceptance_sha256": "48d23ee64a26ac84ea9f36843aff1c71ab7e619df791309bf4e67b79406e6a56",
+  "rows": [
+    {
+      "case_id": "wikitext-train-2873381208227f198f7b3ff8",
+      "continuation_step": 1,
+      "cumulative_step": 129,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8215628862380981,
+      "loss": 0.8215628862380981,
+      "pre_clip_grad_norm": 9.758753776550293
+    },
+    {
+      "case_id": "wikitext-train-4dacfc5ab5cd8beff4c3c120",
+      "continuation_step": 2,
+      "cumulative_step": 130,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.0175909996032715,
+      "loss": 1.0175909996032715,
+      "pre_clip_grad_norm": 12.717049598693848
+    },
+    {
+      "case_id": "wikitext-train-45a762006584631a456a5c08",
+      "continuation_step": 3,
+      "cumulative_step": 131,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.5093033313751221,
+      "loss": 0.5093033313751221,
+      "pre_clip_grad_norm": 10.080289840698242
+    },
+    {
+      "case_id": "wikitext-train-9651026ce29ff86c43605b02",
+      "continuation_step": 4,
+      "cumulative_step": 132,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8477489948272705,
+      "loss": 0.8477489948272705,
+      "pre_clip_grad_norm": 13.81030559539795
+    },
+    {
+      "case_id": "wikitext-train-3a23da8cd2547c2c14d3322f",
+      "continuation_step": 5,
+      "cumulative_step": 133,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.6124019622802734,
+      "loss": 1.6124019622802734,
+      "pre_clip_grad_norm": 22.21727180480957
+    },
+    {
+      "case_id": "wikitext-train-bc4143e3f1d84746f34d53e4",
+      "continuation_step": 6,
+      "cumulative_step": 134,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9681481122970581,
+      "loss": 0.9681481122970581,
+      "pre_clip_grad_norm": 18.086631774902344
+    },
+    {
+      "case_id": "wikitext-train-f17769b6561edd6205a8e87b",
+      "continuation_step": 7,
+      "cumulative_step": 135,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7759376764297485,
+      "loss": 0.7759376764297485,
+      "pre_clip_grad_norm": 9.615354537963867
+    },
+    {
+      "case_id": "wikitext-train-1ebe93fcbf94ee1f499fc212",
+      "continuation_step": 8,
+      "cumulative_step": 136,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.3357694149017334,
+      "loss": 1.3357694149017334,
+      "pre_clip_grad_norm": 16.922473907470703
+    },
+    {
+      "case_id": "wikitext-train-606a77d538643e9990e4ece7",
+      "continuation_step": 9,
+      "cumulative_step": 137,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.258336067199707,
+      "loss": 1.258336067199707,
+      "pre_clip_grad_norm": 16.28545570373535
+    },
+    {
+      "case_id": "wikitext-train-887120bb825ed5e5e77995e0",
+      "continuation_step": 10,
+      "cumulative_step": 138,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8754392862319946,
+      "loss": 0.8754392862319946,
+      "pre_clip_grad_norm": 13.334731101989746
+    },
+    {
+      "case_id": "wikitext-train-253f7c173ce3208a959f22fc",
+      "continuation_step": 11,
+      "cumulative_step": 139,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.2412018775939941,
+      "loss": 1.2412018775939941,
+      "pre_clip_grad_norm": 18.475378036499023
+    },
+    {
+      "case_id": "wikitext-train-b915d1bedddadc36f45a4d32",
+      "continuation_step": 12,
+      "cumulative_step": 140,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.3258678913116455,
+      "loss": 1.3258678913116455,
+      "pre_clip_grad_norm": 16.605209350585938
+    },
+    {
+      "case_id": "wikitext-train-599db0c799083dea6c8ab255",
+      "continuation_step": 13,
+      "cumulative_step": 141,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.0209531784057617,
+      "loss": 1.0209531784057617,
+      "pre_clip_grad_norm": 16.536226272583008
+    },
+    {
+      "case_id": "wikitext-train-2a32d18e9ded9bfa65b356f5",
+      "continuation_step": 14,
+      "cumulative_step": 142,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7588920593261719,
+      "loss": 0.7588920593261719,
+      "pre_clip_grad_norm": 15.307904243469238
+    },
+    {
+      "case_id": "wikitext-train-b55f55aebd4571bd14ef458d",
+      "continuation_step": 15,
+      "cumulative_step": 143,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.2375024557113647,
+      "loss": 1.2375024557113647,
+      "pre_clip_grad_norm": 22.93627166748047
+    },
+    {
+      "case_id": "wikitext-train-4a640d77091b49b9184d97f7",
+      "continuation_step": 16,
+      "cumulative_step": 144,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.0537793636322021,
+      "loss": 1.0537793636322021,
+      "pre_clip_grad_norm": 15.178766250610352
+    },
+    {
+      "case_id": "wikitext-train-6e165d50556c38d4766985e6",
+      "continuation_step": 17,
+      "cumulative_step": 145,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.3002126216888428,
+      "loss": 1.3002126216888428,
+      "pre_clip_grad_norm": 17.22985076904297
+    },
+    {
+      "case_id": "wikitext-train-b3095decba124f812bd228b7",
+      "continuation_step": 18,
+      "cumulative_step": 146,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9527834057807922,
+      "loss": 0.9527834057807922,
+      "pre_clip_grad_norm": 29.42649269104004
+    },
+    {
+      "case_id": "wikitext-train-7625159258ea9148e9f3a6b2",
+      "continuation_step": 19,
+      "cumulative_step": 147,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.536201000213623,
+      "loss": 1.536201000213623,
+      "pre_clip_grad_norm": 33.62472152709961
+    },
+    {
+      "case_id": "wikitext-train-3ed85bba72303e3c8c6206f2",
+      "continuation_step": 20,
+      "cumulative_step": 148,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8730005621910095,
+      "loss": 0.8730005621910095,
+      "pre_clip_grad_norm": 10.664856910705566
+    },
+    {
+      "case_id": "wikitext-train-ce253601f8979a96acd25d43",
+      "continuation_step": 21,
+      "cumulative_step": 149,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.5223398208618164,
+      "loss": 1.5223398208618164,
+      "pre_clip_grad_norm": 17.2213191986084
+    },
+    {
+      "case_id": "wikitext-train-92b146b24260900e225153ce",
+      "continuation_step": 22,
+      "cumulative_step": 150,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.228903889656067,
+      "loss": 1.228903889656067,
+      "pre_clip_grad_norm": 24.00419807434082
+    },
+    {
+      "case_id": "wikitext-train-916635b7d8edba69545d8978",
+      "continuation_step": 23,
+      "cumulative_step": 151,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.6718742847442627,
+      "loss": 1.6718742847442627,
+      "pre_clip_grad_norm": 34.159366607666016
+    },
+    {
+      "case_id": "wikitext-train-cdb24ad113181d5168ef0c72",
+      "continuation_step": 24,
+      "cumulative_step": 152,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8773470520973206,
+      "loss": 0.8773470520973206,
+      "pre_clip_grad_norm": 184.28497314453125
+    },
+    {
+      "case_id": "wikitext-train-68932ce514b4c6e022afd5a8",
+      "continuation_step": 25,
+      "cumulative_step": 153,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.908461332321167,
+      "loss": 0.908461332321167,
+      "pre_clip_grad_norm": 34.515811920166016
+    },
+    {
+      "case_id": "wikitext-train-f7a02f57ba1720fc7c824e42",
+      "continuation_step": 26,
+      "cumulative_step": 154,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9717459082603455,
+      "loss": 0.9717459082603455,
+      "pre_clip_grad_norm": 87.8899917602539
+    },
+    {
+      "case_id": "wikitext-train-8975b9f03c3d5c3fd2cfc1c1",
+      "continuation_step": 27,
+      "cumulative_step": 155,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.646643340587616,
+      "loss": 0.646643340587616,
+      "pre_clip_grad_norm": 9.277240753173828
+    },
+    {
+      "case_id": "wikitext-train-9235cced4b03040982fdca4c",
+      "continuation_step": 28,
+      "cumulative_step": 156,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.8650599718093872,
+      "loss": 1.8650599718093872,
+      "pre_clip_grad_norm": 113.15279388427734
+    },
+    {
+      "case_id": "wikitext-train-1038defd00c110824982a2a3",
+      "continuation_step": 29,
+      "cumulative_step": 157,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8316113948822021,
+      "loss": 0.8316113948822021,
+      "pre_clip_grad_norm": 14.127933502197266
+    },
+    {
+      "case_id": "wikitext-train-bd12b2c0f8b23d2eef92e248",
+      "continuation_step": 30,
+      "cumulative_step": 158,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9533559679985046,
+      "loss": 0.9533559679985046,
+      "pre_clip_grad_norm": 13.651315689086914
+    },
+    {
+      "case_id": "wikitext-train-74d8e503edf032023bbb3260",
+      "continuation_step": 31,
+      "cumulative_step": 159,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.2374998331069946,
+      "loss": 1.2374998331069946,
+      "pre_clip_grad_norm": 206.4856414794922
+    },
+    {
+      "case_id": "wikitext-train-1bd861a05099778d5fbfaf2b",
+      "continuation_step": 32,
+      "cumulative_step": 160,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7551686763763428,
+      "loss": 0.7551686763763428,
+      "pre_clip_grad_norm": 216.75469970703125
+    },
+    {
+      "case_id": "wikitext-train-fc2106d5c423799cc0b03238",
+      "continuation_step": 33,
+      "cumulative_step": 161,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.0624358654022217,
+      "loss": 1.0624358654022217,
+      "pre_clip_grad_norm": 12.271563529968262
+    },
+    {
+      "case_id": "wikitext-train-44b6ecc6187b845d1b4d05f0",
+      "continuation_step": 34,
+      "cumulative_step": 162,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8062426447868347,
+      "loss": 0.8062426447868347,
+      "pre_clip_grad_norm": 9.19329833984375
+    },
+    {
+      "case_id": "wikitext-train-21205296123793479023a773",
+      "continuation_step": 35,
+      "cumulative_step": 163,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.112760066986084,
+      "loss": 1.112760066986084,
+      "pre_clip_grad_norm": 16.00888442993164
+    },
+    {
+      "case_id": "wikitext-train-1903479c27442da2e6655328",
+      "continuation_step": 36,
+      "cumulative_step": 164,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7578258514404297,
+      "loss": 0.7578258514404297,
+      "pre_clip_grad_norm": 8.472455024719238
+    },
+    {
+      "case_id": "wikitext-train-7340c6e3f68fb4a273a57fcf",
+      "continuation_step": 37,
+      "cumulative_step": 165,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7855583429336548,
+      "loss": 0.7855583429336548,
+      "pre_clip_grad_norm": 8.69762897491455
+    },
+    {
+      "case_id": "wikitext-train-9acc567af64f6a0bf553edd7",
+      "continuation_step": 38,
+      "cumulative_step": 166,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6536240577697754,
+      "loss": 0.6536240577697754,
+      "pre_clip_grad_norm": 10.76026439666748
+    },
+    {
+      "case_id": "wikitext-train-b2c5f9261a0c3fa937900cb2",
+      "continuation_step": 39,
+      "cumulative_step": 167,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.3334689140319824,
+      "loss": 1.3334689140319824,
+      "pre_clip_grad_norm": 13.063989639282227
+    },
+    {
+      "case_id": "wikitext-train-081d1cd163295f817e177f5c",
+      "continuation_step": 40,
+      "cumulative_step": 168,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6807790994644165,
+      "loss": 0.6807790994644165,
+      "pre_clip_grad_norm": 8.85190486907959
+    },
+    {
+      "case_id": "wikitext-train-f13a12b3e9cb50864a3b1d0d",
+      "continuation_step": 41,
+      "cumulative_step": 169,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8837389945983887,
+      "loss": 0.8837389945983887,
+      "pre_clip_grad_norm": 12.527294158935547
+    },
+    {
+      "case_id": "wikitext-train-fb964a35db151a2d10e0db73",
+      "continuation_step": 42,
+      "cumulative_step": 170,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.49959224462509155,
+      "loss": 0.49959224462509155,
+      "pre_clip_grad_norm": 8.126795768737793
+    },
+    {
+      "case_id": "wikitext-train-8c97ca8d0f6acef7e837a7df",
+      "continuation_step": 43,
+      "cumulative_step": 171,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8580265045166016,
+      "loss": 0.8580265045166016,
+      "pre_clip_grad_norm": 13.016958236694336
+    },
+    {
+      "case_id": "wikitext-train-9f03478053ba7624eb11053c",
+      "continuation_step": 44,
+      "cumulative_step": 172,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.0855863094329834,
+      "loss": 1.0855863094329834,
+      "pre_clip_grad_norm": 17.61745262145996
+    },
+    {
+      "case_id": "wikitext-train-a7adb4fd4554dcae54d34e68",
+      "continuation_step": 45,
+      "cumulative_step": 173,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6786508560180664,
+      "loss": 0.6786508560180664,
+      "pre_clip_grad_norm": 7.9908447265625
+    },
+    {
+      "case_id": "wikitext-train-97b751b7f76f179b1618436f",
+      "continuation_step": 46,
+      "cumulative_step": 174,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7434170246124268,
+      "loss": 0.7434170246124268,
+      "pre_clip_grad_norm": 9.422249794006348
+    },
+    {
+      "case_id": "wikitext-train-ba7945d13cd5699625628477",
+      "continuation_step": 47,
+      "cumulative_step": 175,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.4688565731048584,
+      "loss": 0.4688565731048584,
+      "pre_clip_grad_norm": 7.816168308258057
+    },
+    {
+      "case_id": "wikitext-train-6fe1430eaa2282ad11219148",
+      "continuation_step": 48,
+      "cumulative_step": 176,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6649045348167419,
+      "loss": 0.6649045348167419,
+      "pre_clip_grad_norm": 12.919894218444824
+    },
+    {
+      "case_id": "wikitext-train-267d4461b21a1311cc2bb9ce",
+      "continuation_step": 49,
+      "cumulative_step": 177,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6908619999885559,
+      "loss": 0.6908619999885559,
+      "pre_clip_grad_norm": 13.76318645477295
+    },
+    {
+      "case_id": "wikitext-train-a17dd562ad38141f3e705f95",
+      "continuation_step": 50,
+      "cumulative_step": 178,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.5293757915496826,
+      "loss": 0.5293757915496826,
+      "pre_clip_grad_norm": 7.1326985359191895
+    },
+    {
+      "case_id": "wikitext-train-891e05d2ad554b6a52bd270d",
+      "continuation_step": 51,
+      "cumulative_step": 179,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8422054648399353,
+      "loss": 0.8422054648399353,
+      "pre_clip_grad_norm": 11.8485107421875
+    },
+    {
+      "case_id": "wikitext-train-6a974838ba5959b4ad444c69",
+      "continuation_step": 52,
+      "cumulative_step": 180,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7477455139160156,
+      "loss": 0.7477455139160156,
+      "pre_clip_grad_norm": 10.918607711791992
+    },
+    {
+      "case_id": "wikitext-train-dd635a7fdfb74b1d24d12648",
+      "continuation_step": 53,
+      "cumulative_step": 181,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.364387035369873,
+      "loss": 1.364387035369873,
+      "pre_clip_grad_norm": 20.118709564208984
+    },
+    {
+      "case_id": "wikitext-train-489aa6dd9152f4f1bcf38237",
+      "continuation_step": 54,
+      "cumulative_step": 182,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6688257455825806,
+      "loss": 0.6688257455825806,
+      "pre_clip_grad_norm": 7.1384735107421875
+    },
+    {
+      "case_id": "wikitext-train-6161f74baeb433645d2cd057",
+      "continuation_step": 55,
+      "cumulative_step": 183,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7132389545440674,
+      "loss": 0.7132389545440674,
+      "pre_clip_grad_norm": 9.699997901916504
+    },
+    {
+      "case_id": "wikitext-train-d282d3cfb1146bba191af78a",
+      "continuation_step": 56,
+      "cumulative_step": 184,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.479337215423584,
+      "loss": 0.479337215423584,
+      "pre_clip_grad_norm": 7.832311630249023
+    },
+    {
+      "case_id": "wikitext-train-b0c9921bb6671f394b5c1346",
+      "continuation_step": 57,
+      "cumulative_step": 185,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.597510814666748,
+      "loss": 0.597510814666748,
+      "pre_clip_grad_norm": 6.8662943840026855
+    },
+    {
+      "case_id": "wikitext-train-ef0ff7d15636711f023539b2",
+      "continuation_step": 58,
+      "cumulative_step": 186,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.1692225933074951,
+      "loss": 1.1692225933074951,
+      "pre_clip_grad_norm": 20.027244567871094
+    },
+    {
+      "case_id": "wikitext-train-594f7db5406ff6516d240808",
+      "continuation_step": 59,
+      "cumulative_step": 187,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7930455207824707,
+      "loss": 0.7930455207824707,
+      "pre_clip_grad_norm": 12.682232856750488
+    },
+    {
+      "case_id": "wikitext-train-c55b973559235729f753c043",
+      "continuation_step": 60,
+      "cumulative_step": 188,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.2713232040405273,
+      "loss": 1.2713232040405273,
+      "pre_clip_grad_norm": 11.44313907623291
+    },
+    {
+      "case_id": "wikitext-train-9fbe8f32c5ee036f35bd8756",
+      "continuation_step": 61,
+      "cumulative_step": 189,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9752098321914673,
+      "loss": 0.9752098321914673,
+      "pre_clip_grad_norm": 8.342329978942871
+    },
+    {
+      "case_id": "wikitext-train-89a9bdbb455bf1e210d867a5",
+      "continuation_step": 62,
+      "cumulative_step": 190,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7863060235977173,
+      "loss": 0.7863060235977173,
+      "pre_clip_grad_norm": 9.133596420288086
+    },
+    {
+      "case_id": "wikitext-train-df8e08e6f90e57afa88c1c56",
+      "continuation_step": 63,
+      "cumulative_step": 191,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.1398725509643555,
+      "loss": 1.1398725509643555,
+      "pre_clip_grad_norm": 17.726303100585938
+    },
+    {
+      "case_id": "wikitext-train-9aedaa32f1a3fb25c97f461c",
+      "continuation_step": 64,
+      "cumulative_step": 192,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7564464807510376,
+      "loss": 0.7564464807510376,
+      "pre_clip_grad_norm": 10.59846019744873
+    },
+    {
+      "case_id": "wikitext-train-efdaa331bf1786df95af4f52",
+      "continuation_step": 65,
+      "cumulative_step": 193,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6133157014846802,
+      "loss": 0.6133157014846802,
+      "pre_clip_grad_norm": 7.5954108238220215
+    },
+    {
+      "case_id": "wikitext-train-829eedc755a750b33ca8713e",
+      "continuation_step": 66,
+      "cumulative_step": 194,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9715241193771362,
+      "loss": 0.9715241193771362,
+      "pre_clip_grad_norm": 11.845151901245117
+    },
+    {
+      "case_id": "wikitext-train-f6747666183a9abd0c2ba4a3",
+      "continuation_step": 67,
+      "cumulative_step": 195,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8300968408584595,
+      "loss": 0.8300968408584595,
+      "pre_clip_grad_norm": 12.871500015258789
+    },
+    {
+      "case_id": "wikitext-train-4210a73e821591bd76d7c11e",
+      "continuation_step": 68,
+      "cumulative_step": 196,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6105141639709473,
+      "loss": 0.6105141639709473,
+      "pre_clip_grad_norm": 8.991924285888672
+    },
+    {
+      "case_id": "wikitext-train-24c7d5624b0308410d8ce5d1",
+      "continuation_step": 69,
+      "cumulative_step": 197,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.1600782871246338,
+      "loss": 1.1600782871246338,
+      "pre_clip_grad_norm": 11.867334365844727
+    },
+    {
+      "case_id": "wikitext-train-a5f9684ff432e38380d9aaec",
+      "continuation_step": 70,
+      "cumulative_step": 198,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.4869590401649475,
+      "loss": 0.4869590401649475,
+      "pre_clip_grad_norm": 8.831992149353027
+    },
+    {
+      "case_id": "wikitext-train-7a0b0439f89adaf906bc90db",
+      "continuation_step": 71,
+      "cumulative_step": 199,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.841555655002594,
+      "loss": 0.841555655002594,
+      "pre_clip_grad_norm": 11.08597469329834
+    },
+    {
+      "case_id": "wikitext-train-16451d8d281100414fe73ce2",
+      "continuation_step": 72,
+      "cumulative_step": 200,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7070811986923218,
+      "loss": 0.7070811986923218,
+      "pre_clip_grad_norm": 9.521849632263184
+    },
+    {
+      "case_id": "wikitext-train-168ffb96ff7e4afce7178612",
+      "continuation_step": 73,
+      "cumulative_step": 201,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9235938787460327,
+      "loss": 0.9235938787460327,
+      "pre_clip_grad_norm": 13.434137344360352
+    },
+    {
+      "case_id": "wikitext-train-c187d0e82dd41a1335ab3a1b",
+      "continuation_step": 74,
+      "cumulative_step": 202,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.581833004951477,
+      "loss": 0.581833004951477,
+      "pre_clip_grad_norm": 8.159917831420898
+    },
+    {
+      "case_id": "wikitext-train-b2d8bf71dc257f996e77aa06",
+      "continuation_step": 75,
+      "cumulative_step": 203,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.3827416896820068,
+      "loss": 1.3827416896820068,
+      "pre_clip_grad_norm": 16.523164749145508
+    },
+    {
+      "case_id": "wikitext-train-da75617d11e435902bed265f",
+      "continuation_step": 76,
+      "cumulative_step": 204,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9128958582878113,
+      "loss": 0.9128958582878113,
+      "pre_clip_grad_norm": 18.178314208984375
+    },
+    {
+      "case_id": "wikitext-train-47620758e7ee82ebd3d5b378",
+      "continuation_step": 77,
+      "cumulative_step": 205,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.2223013639450073,
+      "loss": 1.2223013639450073,
+      "pre_clip_grad_norm": 15.372364044189453
+    },
+    {
+      "case_id": "wikitext-train-dd1ce02456c5445bf77422cf",
+      "continuation_step": 78,
+      "cumulative_step": 206,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.0272730588912964,
+      "loss": 1.0272730588912964,
+      "pre_clip_grad_norm": 24.9486083984375
+    },
+    {
+      "case_id": "wikitext-train-85ee7d27010158d7c9a1b113",
+      "continuation_step": 79,
+      "cumulative_step": 207,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.5568638443946838,
+      "loss": 0.5568638443946838,
+      "pre_clip_grad_norm": 12.26613998413086
+    },
+    {
+      "case_id": "wikitext-train-be97543ca16b601ea6946f7f",
+      "continuation_step": 80,
+      "cumulative_step": 208,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7991846799850464,
+      "loss": 0.7991846799850464,
+      "pre_clip_grad_norm": 11.809464454650879
+    },
+    {
+      "case_id": "wikitext-train-ef3c114c26193570ecf6b6ad",
+      "continuation_step": 81,
+      "cumulative_step": 209,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6651052236557007,
+      "loss": 0.6651052236557007,
+      "pre_clip_grad_norm": 10.818856239318848
+    },
+    {
+      "case_id": "wikitext-train-fe75cf86ee38aec22627d0b6",
+      "continuation_step": 82,
+      "cumulative_step": 210,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8376350402832031,
+      "loss": 0.8376350402832031,
+      "pre_clip_grad_norm": 10.263429641723633
+    },
+    {
+      "case_id": "wikitext-train-46e5e0f85687cdf4c069bc49",
+      "continuation_step": 83,
+      "cumulative_step": 211,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7859417200088501,
+      "loss": 0.7859417200088501,
+      "pre_clip_grad_norm": 11.00211238861084
+    },
+    {
+      "case_id": "wikitext-train-10aac64386cff73e1e89b58c",
+      "continuation_step": 84,
+      "cumulative_step": 212,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7175511717796326,
+      "loss": 0.7175511717796326,
+      "pre_clip_grad_norm": 9.485696792602539
+    },
+    {
+      "case_id": "wikitext-train-5abe4e5c4876f94bd6b0d59a",
+      "continuation_step": 85,
+      "cumulative_step": 213,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.6901271343231201,
+      "loss": 1.6901271343231201,
+      "pre_clip_grad_norm": 17.351255416870117
+    },
+    {
+      "case_id": "wikitext-train-d04c89bc7c7d7e80f693c415",
+      "continuation_step": 86,
+      "cumulative_step": 214,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7231632471084595,
+      "loss": 0.7231632471084595,
+      "pre_clip_grad_norm": 9.248395919799805
+    },
+    {
+      "case_id": "wikitext-train-2e50cf0ed4d1da8e4dd63a3a",
+      "continuation_step": 87,
+      "cumulative_step": 215,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8745737075805664,
+      "loss": 0.8745737075805664,
+      "pre_clip_grad_norm": 8.956801414489746
+    },
+    {
+      "case_id": "wikitext-train-2d08fc0303e9a8d17fb7e27c",
+      "continuation_step": 88,
+      "cumulative_step": 216,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.5492496490478516,
+      "loss": 0.5492496490478516,
+      "pre_clip_grad_norm": 11.308204650878906
+    },
+    {
+      "case_id": "wikitext-train-5502d14081b1454f67157e53",
+      "continuation_step": 89,
+      "cumulative_step": 217,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.172919511795044,
+      "loss": 1.172919511795044,
+      "pre_clip_grad_norm": 9.959178924560547
+    },
+    {
+      "case_id": "wikitext-train-a9c40963ea1c25d762d27f44",
+      "continuation_step": 90,
+      "cumulative_step": 218,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8814588785171509,
+      "loss": 0.8814588785171509,
+      "pre_clip_grad_norm": 11.420523643493652
+    },
+    {
+      "case_id": "wikitext-train-e551ef4aed207f4f69387cca",
+      "continuation_step": 91,
+      "cumulative_step": 219,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7610676288604736,
+      "loss": 0.7610676288604736,
+      "pre_clip_grad_norm": 11.479321479797363
+    },
+    {
+      "case_id": "wikitext-train-fd84f8856870ad0cd21e9f55",
+      "continuation_step": 92,
+      "cumulative_step": 220,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.933531641960144,
+      "loss": 0.933531641960144,
+      "pre_clip_grad_norm": 8.660248756408691
+    },
+    {
+      "case_id": "wikitext-train-d8c45342876ae18c0f5d535f",
+      "continuation_step": 93,
+      "cumulative_step": 221,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.049365758895874,
+      "loss": 1.049365758895874,
+      "pre_clip_grad_norm": 13.338409423828125
+    },
+    {
+      "case_id": "wikitext-train-3d732dc4d3b7116893c5b410",
+      "continuation_step": 94,
+      "cumulative_step": 222,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.1043907403945923,
+      "loss": 1.1043907403945923,
+      "pre_clip_grad_norm": 12.913191795349121
+    },
+    {
+      "case_id": "wikitext-train-7d7ba084f872ed8d01b3b13b",
+      "continuation_step": 95,
+      "cumulative_step": 223,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.42357268929481506,
+      "loss": 0.42357268929481506,
+      "pre_clip_grad_norm": 5.571011066436768
+    },
+    {
+      "case_id": "wikitext-train-fede7c2a56a0131ae485f765",
+      "continuation_step": 96,
+      "cumulative_step": 224,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.1432442665100098,
+      "loss": 1.1432442665100098,
+      "pre_clip_grad_norm": 11.227577209472656
+    },
+    {
+      "case_id": "wikitext-train-55435d78b34e5662a6541a92",
+      "continuation_step": 97,
+      "cumulative_step": 225,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.2608214616775513,
+      "loss": 1.2608214616775513,
+      "pre_clip_grad_norm": 14.771594047546387
+    },
+    {
+      "case_id": "wikitext-train-be47c2500839145617cb912b",
+      "continuation_step": 98,
+      "cumulative_step": 226,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8878515958786011,
+      "loss": 0.8878515958786011,
+      "pre_clip_grad_norm": 12.284820556640625
+    },
+    {
+      "case_id": "wikitext-train-89c353d1d74700e60128c69e",
+      "continuation_step": 99,
+      "cumulative_step": 227,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.1211023330688477,
+      "loss": 1.1211023330688477,
+      "pre_clip_grad_norm": 19.350627899169922
+    },
+    {
+      "case_id": "wikitext-train-e06e3c86da4580727ecc7821",
+      "continuation_step": 100,
+      "cumulative_step": 228,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.0389500856399536,
+      "loss": 1.0389500856399536,
+      "pre_clip_grad_norm": 12.574494361877441
+    },
+    {
+      "case_id": "wikitext-train-faf151bce533f4bc5630088d",
+      "continuation_step": 101,
+      "cumulative_step": 229,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7229485511779785,
+      "loss": 0.7229485511779785,
+      "pre_clip_grad_norm": 11.057209014892578
+    },
+    {
+      "case_id": "wikitext-train-d429103952498292dd722943",
+      "continuation_step": 102,
+      "cumulative_step": 230,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.5513975024223328,
+      "loss": 0.5513975024223328,
+      "pre_clip_grad_norm": 7.455141544342041
+    },
+    {
+      "case_id": "wikitext-train-bf189363537c0f0a853e4458",
+      "continuation_step": 103,
+      "cumulative_step": 231,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.48485684394836426,
+      "loss": 0.48485684394836426,
+      "pre_clip_grad_norm": 7.127639293670654
+    },
+    {
+      "case_id": "wikitext-train-8f1465ba13b1b607e87c0f74",
+      "continuation_step": 104,
+      "cumulative_step": 232,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.3545704483985901,
+      "loss": 0.3545704483985901,
+      "pre_clip_grad_norm": 7.792755603790283
+    },
+    {
+      "case_id": "wikitext-train-84d9b02073eb9548b3547f09",
+      "continuation_step": 105,
+      "cumulative_step": 233,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8778285980224609,
+      "loss": 0.8778285980224609,
+      "pre_clip_grad_norm": 12.283472061157227
+    },
+    {
+      "case_id": "wikitext-train-81781553241d8b14713d2b7d",
+      "continuation_step": 106,
+      "cumulative_step": 234,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6047946214675903,
+      "loss": 0.6047946214675903,
+      "pre_clip_grad_norm": 11.616025924682617
+    },
+    {
+      "case_id": "wikitext-train-78d0f7e4f9d694972eacc31f",
+      "continuation_step": 107,
+      "cumulative_step": 235,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.0503634214401245,
+      "loss": 1.0503634214401245,
+      "pre_clip_grad_norm": 20.848337173461914
+    },
+    {
+      "case_id": "wikitext-train-9f3b5013c0302f4665ebbab7",
+      "continuation_step": 108,
+      "cumulative_step": 236,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8048951625823975,
+      "loss": 0.8048951625823975,
+      "pre_clip_grad_norm": 10.012885093688965
+    },
+    {
+      "case_id": "wikitext-train-3f965dcb9f2605ac5abd1e97",
+      "continuation_step": 109,
+      "cumulative_step": 237,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9833871722221375,
+      "loss": 0.9833871722221375,
+      "pre_clip_grad_norm": 9.53333854675293
+    },
+    {
+      "case_id": "wikitext-train-d089926a136d0fa2612d373f",
+      "continuation_step": 110,
+      "cumulative_step": 238,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.5814298391342163,
+      "loss": 0.5814298391342163,
+      "pre_clip_grad_norm": 7.9082512855529785
+    },
+    {
+      "case_id": "wikitext-train-59d1e14653d02f3ca2f30bd6",
+      "continuation_step": 111,
+      "cumulative_step": 239,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9831233024597168,
+      "loss": 0.9831233024597168,
+      "pre_clip_grad_norm": 10.395072937011719
+    },
+    {
+      "case_id": "wikitext-train-904ede3bc55fea564f521232",
+      "continuation_step": 112,
+      "cumulative_step": 240,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9970799684524536,
+      "loss": 0.9970799684524536,
+      "pre_clip_grad_norm": 15.962386131286621
+    },
+    {
+      "case_id": "wikitext-train-2d2f7aa0df6063cfc188239e",
+      "continuation_step": 113,
+      "cumulative_step": 241,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6807965040206909,
+      "loss": 0.6807965040206909,
+      "pre_clip_grad_norm": 10.76392936706543
+    },
+    {
+      "case_id": "wikitext-train-a1f258db83e631bb6f73325c",
+      "continuation_step": 114,
+      "cumulative_step": 242,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9939345121383667,
+      "loss": 0.9939345121383667,
+      "pre_clip_grad_norm": 14.567152976989746
+    },
+    {
+      "case_id": "wikitext-train-3db740c7cd2b7b3aa63c2992",
+      "continuation_step": 115,
+      "cumulative_step": 243,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.5147672295570374,
+      "loss": 0.5147672295570374,
+      "pre_clip_grad_norm": 8.073099136352539
+    },
+    {
+      "case_id": "wikitext-train-3284abcdcefd7a85c33e520c",
+      "continuation_step": 116,
+      "cumulative_step": 244,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6429701447486877,
+      "loss": 0.6429701447486877,
+      "pre_clip_grad_norm": 10.557596206665039
+    },
+    {
+      "case_id": "wikitext-train-7e054017684bbdd73a26fa87",
+      "continuation_step": 117,
+      "cumulative_step": 245,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7958806753158569,
+      "loss": 0.7958806753158569,
+      "pre_clip_grad_norm": 12.159897804260254
+    },
+    {
+      "case_id": "wikitext-train-280a5e8b9b38758f033983fc",
+      "continuation_step": 118,
+      "cumulative_step": 246,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8482352495193481,
+      "loss": 0.8482352495193481,
+      "pre_clip_grad_norm": 15.956421852111816
+    },
+    {
+      "case_id": "wikitext-train-12ff58dc0fc321ec19a432d6",
+      "continuation_step": 119,
+      "cumulative_step": 247,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6941472291946411,
+      "loss": 0.6941472291946411,
+      "pre_clip_grad_norm": 10.304113388061523
+    },
+    {
+      "case_id": "wikitext-train-3d83badd05ae3bb5a3b2ea30",
+      "continuation_step": 120,
+      "cumulative_step": 248,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.0756783485412598,
+      "loss": 1.0756783485412598,
+      "pre_clip_grad_norm": 20.86418342590332
+    },
+    {
+      "case_id": "wikitext-train-dc09dc991b082dd7b8b0552a",
+      "continuation_step": 121,
+      "cumulative_step": 249,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.9305845499038696,
+      "loss": 0.9305845499038696,
+      "pre_clip_grad_norm": 9.509187698364258
+    },
+    {
+      "case_id": "wikitext-train-268b1a57527f81e766a10f4a",
+      "continuation_step": 122,
+      "cumulative_step": 250,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.37835046648979187,
+      "loss": 0.37835046648979187,
+      "pre_clip_grad_norm": 7.966768741607666
+    },
+    {
+      "case_id": "wikitext-train-b7b2ef8e84563ce6d3052d88",
+      "continuation_step": 123,
+      "cumulative_step": 251,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8635773658752441,
+      "loss": 0.8635773658752441,
+      "pre_clip_grad_norm": 14.458580017089844
+    },
+    {
+      "case_id": "wikitext-train-dc0acf2a74fa9e8b133a1c1b",
+      "continuation_step": 124,
+      "cumulative_step": 252,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.8685441017150879,
+      "loss": 0.8685441017150879,
+      "pre_clip_grad_norm": 17.31995964050293
+    },
+    {
+      "case_id": "wikitext-train-7f322913dc4a4faf86c2c19e",
+      "continuation_step": 125,
+      "cumulative_step": 253,
+      "epoch": 1,
+      "kl_native_to_mapped": 1.4181792736053467,
+      "loss": 1.4181792736053467,
+      "pre_clip_grad_norm": 16.33355712890625
+    },
+    {
+      "case_id": "wikitext-train-b4b77cfe14b9361875eaeba1",
+      "continuation_step": 126,
+      "cumulative_step": 254,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.6151268482208252,
+      "loss": 0.6151268482208252,
+      "pre_clip_grad_norm": 12.238269805908203
+    },
+    {
+      "case_id": "wikitext-train-0afef1218facabbd636ba1ed",
+      "continuation_step": 127,
+      "cumulative_step": 255,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.7317110896110535,
+      "loss": 0.7317110896110535,
+      "pre_clip_grad_norm": 14.998910903930664
+    },
+    {
+      "case_id": "wikitext-train-1b74fae20037487fe67be832",
+      "continuation_step": 128,
+      "cumulative_step": 256,
+      "epoch": 1,
+      "kl_native_to_mapped": 0.46653833985328674,
+      "loss": 0.46653833985328674,
+      "pre_clip_grad_norm": 8.829761505126953
+    }
+  ],
+  "schema": "phi-granite-pure-kl-coverage-narrow-prefix-reference/v1",
+  "source": {
+    "bytes": 14210503,
+    "sha256": "b72f7f17950a64b1bcdf2a1c6c2aad521dc1c4597e7934e9f25d21ec8e303f06"
+  }
+}

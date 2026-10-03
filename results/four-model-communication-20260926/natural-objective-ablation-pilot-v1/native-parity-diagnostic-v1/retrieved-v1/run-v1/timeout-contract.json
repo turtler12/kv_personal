@@ -1,0 +1,6 @@
+{
+  "mechanism": "SIGALRM/ITIMER_REAL",
+  "outer_monitor_required": true,
+  "seconds": 600,
+  "stage": "exact_native_repeat_probe"
+}

@@ -1,0 +1,49 @@
+{
+  "archive_members_verified": 32,
+  "bindings": {
+    "PLAN.md": {
+      "bytes": 10511,
+      "sha256": "d21cc5d053d534b20be50ada01c9051d6ee54984954500489565e45b503aba13"
+    },
+    "code-config-data-v1.tar.gz": {
+      "bytes": 5346973,
+      "sha256": "12fde332afd3b214115e083eaa5f56566f1e4ddd5b0569bf842e09262a21893b"
+    },
+    "evaluate_outcome.py": {
+      "bytes": 39012,
+      "sha256": "7b95658428f9ccb9e2bddf5403eba58ba2cf19dcf7af48408ebedef08ca77add"
+    },
+    "multi_source_probe.py": {
+      "bytes": 42023,
+      "sha256": "5336c767eab06502f01bfa294e533351d0e4983d75cfe0860c6f125774d67d85"
+    },
+    "pre_keynorm_features.py": {
+      "bytes": 15253,
+      "sha256": "c35e31b30e1016d05a76891753ad2ab66e289a5f5d3138b4ceb1d0e9a0d46d0b"
+    },
+    "protocol-gh200-v1.json": {
+      "bytes": 10292,
+      "sha256": "444da19d024ca3e44302f8977d70baadbbc9e1d0307d3edeabf55e6b00476dec"
+    },
+    "upload-manifest-v1.json": {
+      "bytes": 8952,
+      "sha256": "c2cef5feec823d95ece28d9e435e4948df531090cd14219e99ec0b4ec41229b6"
+    },
+    "verify_completion.py": {
+      "bytes": 25163,
+      "sha256": "c5484b8d78ba50bcf6f702fd926eeaeaf6f2f0c257df3405c2a8f6b22775ea30"
+    }
+  },
+  "cpu_parity_descriptive_only": true,
+  "feature_and_d_bit_identical_regression_passed": true,
+  "native_cuda_parity_mandatory": true,
+  "parent_failure_preserved": true,
+  "pyright_errors": 0,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "ruff": "PASS",
+  "schema": "qwen-pre-keynorm-cuda-reference-readiness/v1",
+  "tests_passed": 56,
+  "verdict": "APPROVE"
+}

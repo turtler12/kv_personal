@@ -1,0 +1,99 @@
+{
+  "artifact_sha256": {
+    "config.json": "aaf8f3cb371cfe30eb812a071077ca5b3f54bac03cf235757a753e685409214f",
+    "development/profile/group8_tf32/summary.json": "060a8740a04f0b2714c1ccfd6e1f6a8f69285b82ab84756aea53e8f273e202bc",
+    "development/profile/group8_tf32/trace.json": "252a93ddd66feddd54692091c1e1db18d96dc008a091dd427bc3617790e4d328",
+    "development/rows.jsonl": "37ba074979849c03472a87aeba62af43aca3958100e5f5bcf1723091e7b7de6d",
+    "development/summary.json": "211a6b99dec58161ce3e0083b20d9ba16606f11c13773bc48011a5156f1e65a7",
+    "selection.json": "c36a5aa5f2a1817b2488728f8c2debfbe691f42af1ab57431b8124a2dc4d7aae"
+  },
+  "candidate_reversible_fix": "Queue source group i+1 before dispatching target group i (one-group lookahead), and batch each group prediction into one explicit target-buffer nonblocking copy on the transfer stream. Re-profile with record_shapes disabled and verify the copy stream plus nonzero interval intersection before making an overlap claim.",
+  "created_unix": 1790921789.127486,
+  "diagnosis": {
+    "copy_caveat": "40 per-layer P2P copies appear on GPU0 stream 7 rather than the named GPU1 transfer stream, fragmenting transfer/cache construction and potentially adding source-stream ordering constraints.",
+    "explicit_sync_caveat": "14 cudaStreamSynchronize calls are nested under aten::to; the five repeated group-boundary long-int[8] conversions cost only about 0.23-0.27 ms each and do not explain 11-13 ms alternating model blocks. Three cudaDeviceSynchronize calls occur after the profiled forward boundary.",
+    "launch_starvation_evidence": "For four middle groups, the first next-source cudaLaunchKernel occurs only 22-29 us after the preceding receiver block finishes; the receiver final kernel was itself launched only 97-101 us before completion. The host never built a useful next-source queue during receiver dispatch.",
+    "observed": "GPU0 source blocks and GPU1 receiver blocks alternate; no activity intervals overlap in the profiled run.",
+    "primary_hypothesis": "Single host thread dispatches an entire receiver group before it queues the next source group, so GPU1 finishes while GPU0 has no future work queued. record_shapes profiler overhead can amplify this launch starvation.",
+    "profile_metadata_caveat": "profile summary does not record case id, bucket, or token length, so the intended longest-case choice is not independently auditable from the artifact.",
+    "semantic_caveat": "original_serial is FP32 mapper while selected grouped path is TF32; exact dev tokens/EOS do not imply logit identity (reported max abs difference 0.4375)."
+  },
+  "rows": {
+    "all_correct": true,
+    "all_finite_logits": true,
+    "all_serial_token_eos_exact": true,
+    "buckets": [
+      128,
+      256,
+      512,
+      1024
+    ],
+    "case_count": 64,
+    "count": 1344,
+    "methods": [
+      "group2_fp32",
+      "group2_tf32",
+      "group8_fp32",
+      "group8_tf32",
+      "manual_sync",
+      "native",
+      "original_serial"
+    ],
+    "repeats": [
+      0,
+      1,
+      2
+    ],
+    "rows_per_method": {
+      "group2_fp32": 192,
+      "group2_tf32": 192,
+      "group8_fp32": 192,
+      "group8_tf32": 192,
+      "manual_sync": 192,
+      "native": 192,
+      "original_serial": 192
+    }
+  },
+  "schema_version": "cross-family-pipeline-development-independent-validation/v1",
+  "scope": "completed development artifacts only; final artifacts deliberately excluded",
+  "selected_paired": {
+    "tf32_vs_fp32_group8_median_first_forward_delta_ms": -0.5759659688919783,
+    "vs_native_median_first_forward_delta_ms": 43.98038680665195,
+    "vs_original_serial_median_first_forward_delta_ms": 7.758886786177754
+  },
+  "selection": {
+    "fastest_eligible_reconstructed": "group8_tf32",
+    "selected": "group8_tf32"
+  },
+  "trace_interval_audit": {
+    "cross_device_interval_intersection_us": 0.0,
+    "cuda_device_synchronize_count": 3,
+    "cuda_stream_synchronize_count": 14,
+    "gpu_active_us": {
+      "0": 46822.531883239746,
+      "1": 21367.8754196167
+    },
+    "gpu_event_counts": {
+      "0": 2052,
+      "1": 2996
+    },
+    "included_categories": [
+      "gpu_memcpy",
+      "gpu_memset",
+      "kernel"
+    ],
+    "p2p_copy_count_gpu0": 40,
+    "receiver_block_end_to_next_source_launch_us": [
+      28.818,
+      26.187,
+      27.175,
+      22.409
+    ],
+    "receiver_last_kernel_launch_lead_us": [
+      97.049,
+      96.679,
+      97.165,
+      100.645
+    ]
+  }
+}

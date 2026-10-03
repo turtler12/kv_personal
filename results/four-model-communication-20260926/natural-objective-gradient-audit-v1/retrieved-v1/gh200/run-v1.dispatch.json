@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/natural-objective-gradient-audit-v1/code-v1/audit_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/natural-objective-gradient-audit-v1/code-v1/protocol-gh200-v1.json",
+    "--protocol-sha256",
+    "60a39c887ac70c86ad6b7bd15333ee9dedb8ad301b9a7f7e868b7f0d0adbfc7c"
+  ],
+  "protocol_sha256": "60a39c887ac70c86ad6b7bd15333ee9dedb8ad301b9a7f7e868b7f0d0adbfc7c",
+  "quality_certified": false,
+  "unix": 1790820365.5620806
+}

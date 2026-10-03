@@ -1,0 +1,142 @@
+{
+  "schema": "long-context-curriculum-storage-feasibility/v1",
+  "observed_at_utc": "2026-09-29T08:43:32Z",
+  "preparation_only": true,
+  "training_or_capture_authorized": false,
+  "gpu_used": false,
+  "network_used": false,
+  "source_files_modified": false,
+  "proposal": {
+    "training_fact_identities": 64,
+    "length_variants_per_identity": 4,
+    "capture_prefixes": 256,
+    "optimizer_updates": 512,
+    "complete_checkpoints_budgeted": 5,
+    "checkpoint_source": "reset from frozen v8 with fresh optimizer state"
+  },
+  "filesystem_snapshot": {
+    "path": "/Users/medha/Desktop/yc/kv_cache",
+    "filesystem": "/dev/disk3s5",
+    "free_bytes_statvfs": 53742882816,
+    "free_gib": 50.05195999145508,
+    "required_reserve_bytes": 32212254720,
+    "required_reserve_gib": 30.0,
+    "bytes_available_above_reserve": 21530628096,
+    "gib_available_above_reserve": 20.051959991455078,
+    "snapshot_is_volatile": true
+  },
+  "concurrent_heldout": {
+    "user_reported_active_pids": [59037, 59040, 59052],
+    "durable_run_pid": 59040,
+    "durable_evaluation_pid": 59052,
+    "process_table_read_available": false,
+    "process_table_note": "Sandbox denied ps; RUN.json records independently match the reported driver and evaluation PIDs.",
+    "observed_output": "heldout-v1/mps-v2",
+    "observed_logical_bytes_at_snapshot": 5994431,
+    "completed_arm_records_seen": ["native", "split_native", "mapped", "wrong_source"],
+    "bounded_concurrency_headroom_bytes": 1073741824,
+    "bounded_concurrency_headroom_gib": 1.0,
+    "headroom_note": "One GiB is deliberately much larger than the few-megabyte heldout output observed mid-run, and also covers ordinary filesystem drift. It is not available for the proposal."
+  },
+  "prior_exact_measurements": {
+    "capture": {
+      "path": "training-v1/mps-v1/capture",
+      "prefixes": 128,
+      "raw_bf16_tensor_bytes": 10226237440,
+      "serialized_shard_bytes": 10226461312,
+      "serialization_overhead_bytes": 223872,
+      "manifest_and_other_capture_bytes": 89699,
+      "all_capture_logical_bytes": 10226551011,
+      "all_capture_allocated_bytes": 10227023872,
+      "source_dtype": "torch.bfloat16",
+      "target_dtype": "torch.bfloat16",
+      "per_bucket_serialized_bytes": {
+        "90": 500148896,
+        "256": 1385425568,
+        "512": 2777934496,
+        "1024": 5562952352
+      },
+      "per_bucket_observed_shard_byte_ranges": {
+        "90": [15130325, 15980245],
+        "256": [42837717, 44027605],
+        "512": [86353621, 87543509],
+        "1024": [173385429, 174575317]
+      },
+      "per_bucket_target_token_ranges": {
+        "90": [89, 94],
+        "256": [252, 259],
+        "512": [508, 515],
+        "1024": [1020, 1027]
+      }
+    },
+    "training": {
+      "path": "training-v1/mps-v2/training",
+      "checkpoint_count": 4,
+      "bytes_per_checkpoint": 331760758,
+      "checkpoint_logical_bytes": 1327043032,
+      "noncheckpoint_logical_bytes": 14940695,
+      "all_training_logical_bytes": 1341983727,
+      "training_directory_allocated_bytes": 1342189568,
+      "notable_noncheckpoint_bytes": {
+        "memory_events_jsonl": 6312912,
+        "target_forward_audit_json": 2315148,
+        "target_forward_events_jsonl": 1883997,
+        "gradient_records_jsonl": 519731,
+        "source_forward_audit_json": 313283,
+        "source_forward_events_jsonl": 248512
+      }
+    }
+  },
+  "prospective_budget": {
+    "calibration_method": "Use 64 shards per bucket and the prior observed minimum/maximum serialized shard size in that bucket. This is an empirical range, not an exact prospective size because the proposed tokenized cases do not yet exist.",
+    "capture_serialized_shard_bytes_range": [20333253888, 20616107264],
+    "capture_manifest_and_container_allowance_bytes": 179398,
+    "capture_total_bytes_range": [20333433286, 20616286662],
+    "five_checkpoint_bytes_exact_if_format_unchanged": 1658803790,
+    "journals_rows_protocol_and_metadata_bytes_range": [14940695, 150000000],
+    "journal_upper_bound_basis": "The lower value is the exact prior noncheckpoint total. The upper value is over ten times that total to cover four-times-larger development evaluations, two six-arm control sets, richer token/cache journals, and protocol/data receipts while training updates remain fixed.",
+    "total_new_artifact_bytes_range": [22007177771, 22425090452],
+    "total_new_artifact_gib_range": [20.495781461708248, 20.884992975741625],
+    "minimum_free_bytes_with_30gib_reserve_no_concurrency_headroom": [54219432491, 54637345172],
+    "minimum_free_gib_with_30gib_reserve_no_concurrency_headroom": [50.49578146170825, 50.884992975741625],
+    "minimum_free_bytes_with_reserve_and_1gib_concurrency_headroom": [55293174315, 55711086996],
+    "minimum_free_gib_with_reserve_and_1gib_concurrency_headroom": [51.49578146170825, 51.884992975741625],
+    "current_deficit_bytes_without_concurrency_headroom": [476549675, 894462356],
+    "current_deficit_gib_without_concurrency_headroom": [0.44382147025316954, 0.8330329842865467],
+    "current_deficit_bytes_with_1gib_concurrency_headroom": [1550291499, 1968204180],
+    "current_deficit_gib_with_1gib_concurrency_headroom": [1.4438214702531695, 1.8330329842865467]
+  },
+  "assessment": {
+    "fits_now_while_preserving_30gib_reserve": false,
+    "fits_now_with_one_gib_concurrency_headroom": false,
+    "meets_proposed_55gib_precapture_minimum": false,
+    "current_free_shortfall_from_55gib_gib": 4.948040008544922,
+    "reason": "Even the calibrated low artifact estimate exceeds the bytes currently available above the immutable 30 GiB reserve. The active heldout output and normal filesystem drift widen the deficit. Starting capture now would therefore rely on reserve erosion or optimistic unmeasured savings.",
+    "exact_prospective_size_known": false,
+    "quality_or_training_conclusion": false
+  },
+  "bounded_non_destructive_alternatives": [
+    {
+      "name": "wait_for_local_free_space",
+      "condition": "Do not begin capture until the same filesystem reports at least 55 GiB free immediately before capture under the canonical lock.",
+      "effect": "Preserves all evidence, the five-checkpoint plan, and the 30 GiB reserve with several GiB beyond the calibrated estimate."
+    },
+    {
+      "name": "exact_token_geometry_preflight_after_frozen_data_preparation",
+      "condition": "After a separately reviewed CPU-only dataset is frozen, compute every source/target capture shape from its actual token counts before any GPU work. Require free bytes >= 30 GiB reserve + exact serialized capture projection + five checkpoint bytes + a frozen journal allowance + concurrency headroom.",
+      "effect": "Replaces the empirical min/max capture range with exact geometry, but does not make the current snapshot pass."
+    },
+    {
+      "name": "reviewed_local_volume_with_sufficient_space",
+      "condition": "Use another already-authorized local filesystem only if its bindings, free-space reserve, atomic durability, and canonical-lock lifecycle are frozen and independently reviewed before generation or capture.",
+      "effect": "Avoids deleting or compressing current evidence. This audit did not identify or authorize such a volume."
+    }
+  ],
+  "forbidden_shortcuts": [
+    "delete, overwrite, compress, or deduplicate existing evidence",
+    "lower the 30 GiB reserve",
+    "silently reduce identities, lengths, checkpoints, controls, or journals",
+    "depend on APFS cloning or sparse checkpoint deltas without measured durable allocation",
+    "regenerate tensors remotely or upload private captures"
+  ]
+}

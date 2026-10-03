@@ -1,0 +1,150 @@
+{
+  "archive_sha256": "7bb5b1fb9e9c3c2dd848d111d14d2f43b53c5766eb90de924cb9cf886b29a851",
+  "bindings": {
+    "completion_observations": {
+      "bytes": 2462,
+      "sha256": "0ece1f9711f4165d8b990da6843c28b8b220a79c7c40ada05b23cf72a4d6a84c"
+    },
+    "completion_verifier_repair": {
+      "sha256": "52adf1cbc1f14469da39c4c6dcefaf82f89dc7b9aa9b0399d67720768b91db9a"
+    },
+    "endpoint_checkpoint": {
+      "bytes": 392225081,
+      "sha256": "9a8dc4a79d72de9455c1d8a5e59d64c1e7a29d47674a05bbc860a0388a796612"
+    },
+    "endpoint_frozen": {
+      "bytes": 769,
+      "sha256": "c9721bd3e987b59f2ec0c841c19286109478900ed9f4553e51f233285cb72e51"
+    },
+    "endpoint_measurements": {
+      "bytes": 1079026,
+      "sha256": "b4dc6e2a0933311db056efc3341127623ab7410f1ef958543c97cf56a3b4a6fb"
+    },
+    "frozen_comparator": {
+      "bytes": 31249,
+      "sha256": "bdd2ee9b1404f010cb20b0bd5dca9b849ecd61afaaf9b2998393fc78745aa00c"
+    },
+    "frozen_comparison": {
+      "bytes": 7982,
+      "sha256": "ca42f48c10c1f317442df818479cc723073f1daa4d6ff137bf14e8c2522ba369"
+    },
+    "original_verifier_failure": {
+      "sha256": "9446baac8ae8c09a70faa900319873eaeb41b494de8f14f9b4d444c5fb080cc0"
+    },
+    "publication_repair": {
+      "bytes": 2316,
+      "sha256": "805d5275d0e1fb75619e040e2c30b646f66efcb8c932345cde4ccde376557203"
+    },
+    "recipient_result": {
+      "bytes": 2317,
+      "sha256": "8c4f920e0cb595702e5a0e097cd1b627f39e90162729af24f855e167da67f7d6"
+    },
+    "repaired_comparison": {
+      "sha256": "fbb592aeaef81eccf8439cfb903e78300fd9232c1811ed87338c41972fb3b076"
+    },
+    "result": {
+      "bytes": 551,
+      "sha256": "f47ee7d4c31381130787fa44920e8d29754244483f7ea6c3b87a13cc3382adc4"
+    },
+    "retrieval_receipt": {
+      "bytes": 7163,
+      "sha256": "878663acedb579c03af945890efb27bdb9ab5e9f853e3ffbb456b76187b29830"
+    },
+    "run_receipt": {
+      "bytes": 1139,
+      "sha256": "b6ba3b5c1c211c86163f7c670498642998102e83f3462a7938dba0c772cede11"
+    },
+    "starting_checkpoint": {
+      "bytes": 392225017,
+      "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+    },
+    "starting_measurements": {
+      "bytes": 1079201,
+      "sha256": "cfc862330e38685a4c5d58440145032468a309c26f21949d6cd56ca06907d04b"
+    },
+    "training_summary": {
+      "bytes": 1332,
+      "sha256": "75990dbbe49f4d5669545f0846ae875235fc4f7df8e7d2a0e68d80aa51abc299"
+    },
+    "training_updates": {
+      "bytes": 14197210,
+      "sha256": "b6a22b4e0228e457812086b5544f16690d11eca49b8a7104caea82e7bbd3d60b"
+    },
+    "work_complete": {
+      "bytes": 433,
+      "sha256": "3c30b82198cd1f24978269c45f1e14c1d84112d032cf15eda5095bc42169fcce"
+    }
+  },
+  "checks": {
+    "control_and_parity": "PASS: both buckets have 32/32 cases beating all three controls at the endpoint and 32/32 native parity passes for both candidates.",
+    "evaluation_inventory": "PASS: 64 fixed fresh DEV cases for each of the starting and endpoint candidates, 128 rows total in exact order.",
+    "evaluation_lineage": "PASS: all 128 raw rows have exact integer optimizer_updates=0, checkpoint identity, promotion_allowed=false, and quality_certified=false.",
+    "frozen_scientific_replay": "PASS: the exact frozen comparator reproduced comparison-v1 byte-for-byte.",
+    "frozen_state": "PASS: source and recipient base manifests are unchanged, evaluation adapter before/after manifests match, endpoint state differs from the start, and the endpoint was frozen before evaluation.",
+    "physical_closure": "PASS: remote verification rehashed all 2,112 source captures and both checkpoints, confirmed strict-zero cleanup, absent owned PIDs, the original free lock inode, and protected service PID 25085.",
+    "physical_zero": "PASS: all 128 physical-zero controls are applied before the adapter with float32 zeros_like, zero nonzero values, and no source mutation.",
+    "publication_repair": "PASS: the additive repair binds and replays the original comparator and comparison, changes no metric or gate, and publishes qualification_allowed=false and winner_selected=false.",
+    "retrieval": "PASS: all 39 retrieved metadata files match their recorded bytes and SHA-256 values.",
+    "source_only": "PASS: all 512 mapped and control executions are cached-suffix-only with no native-prefix forwarding.",
+    "terminal_scope": "PASS: result, WORK-COMPLETE, recipient result, repaired comparison, and this acceptance keep qualification, winner selection, quality, route, and promotion false.",
+    "training": "PASS: 2,048 unique TRAIN updates, pure-KL objective, exactly one optimizer update per row, frozen source and recipient, fresh optimizer, finite positive gradients, and endpoint freeze before DEV.",
+    "verifier_repair": "PASS: the first verifier failure is preserved; additive v2 only corrects the evaluation adapter-manifest parser from dict to an exact two-row finite list and retains all physical gates."
+  },
+  "execution_validated": true,
+  "metrics": {
+    "approximately-256": {
+      "endpoint_cases_beating_all_controls": 32,
+      "endpoint_mean_kl": 0.5911278137937188,
+      "endpoint_mean_nll_delta": 0.42511479929089546,
+      "large_nll_degradations": 6,
+      "mean_kl_gain": 0.05408355500549078,
+      "mean_nll_degradation": 0.021787472069263458,
+      "native_parity_passes_per_candidate": 32,
+      "paired_kl_improvements": 27,
+      "starting_mean_kl": 0.6452113687992096,
+      "starting_mean_nll_delta": 0.403327327221632
+    },
+    "approximately-512": {
+      "endpoint_cases_beating_all_controls": 32,
+      "endpoint_mean_kl": 0.6441464498639107,
+      "endpoint_mean_nll_delta": 0.49589672312140465,
+      "large_nll_degradations": 3,
+      "mean_kl_gain": 0.017045458778738976,
+      "mean_nll_degradation": 0.004537317901849747,
+      "native_parity_passes_per_candidate": 32,
+      "paired_kl_improvements": 21,
+      "starting_mean_kl": 0.6611919086426497,
+      "starting_mean_nll_delta": 0.4913594052195549
+    }
+  },
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 9315,
+    "sha256": "729ed6757ebba800e5c857896d81751f8191e0f3d05da64fad4e06eb3291e11b"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "/root/local_probe_review",
+  "route_qualified": false,
+  "schema": "natural-pure-kl-generalization-independent-acceptance/v1",
+  "scientific_result": {
+    "absolute_reference_passed": false,
+    "classification": "PURE_KL_GENERALIZATION_NOT_SUPPORTED",
+    "negative_result_preserved": true,
+    "reason": "The paired-KL and NLL/control/parity gates pass, but the prospective mean KL-gain threshold of 0.10 fails in both buckets."
+  },
+  "scientific_result_validated": true,
+  "scope": {
+    "not_validated": [
+      "recipient quality",
+      "route qualification",
+      "checkpoint selection",
+      "promotion",
+      "structural impossibility",
+      "performance on any cohort outside the frozen 64-case DEV set"
+    ],
+    "validated": "the exact completed GH200 execution and its negative held-out generalization result"
+  },
+  "verdict": "PASS_EXECUTION_VALID_NEGATIVE_SCIENTIFIC_RESULT",
+  "winner_selected": false
+}

@@ -1,0 +1,72 @@
+{
+  "collected_unix": 1790924528.189923,
+  "files": [
+    {
+      "bytes": 271,
+      "relative": "dispatch.json",
+      "sha256": "bd56856cc544bdeaaed93d989c7865d8ce2308c520b8ebe8b46a2fd76a2f46f8"
+    },
+    {
+      "bytes": 283,
+      "relative": "exit.json",
+      "sha256": "8c32c2fd7a72ee0eabf2cc3aa51492f9cc93a820d4daeaa6eed893eb97f79889"
+    },
+    {
+      "bytes": 232,
+      "relative": "launch.json",
+      "sha256": "ac993be1bc11213e3adb1e91e4cd25c7226d7a4d376290576d4a0e85f4e9daf4"
+    },
+    {
+      "bytes": 315,
+      "relative": "monitor-launch.json",
+      "sha256": "64fdb7dde020e18db674c22dbc447f1375fca5d4baee7352395764b751b54ca2"
+    },
+    {
+      "bytes": 0,
+      "relative": "monitor.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2612,
+      "relative": "run-v1/FAILED.json",
+      "sha256": "ff898483b28ca2edd5296bb5223d2def9654fdd4858bc55f00ecb8f62ee30dfc"
+    },
+    {
+      "bytes": 316,
+      "relative": "run-v1/RUN.json",
+      "sha256": "5a61e32f9ed9e18c89dee59e9cab32750e64622f54211bba9cf34213923190e7"
+    },
+    {
+      "bytes": 360,
+      "relative": "run-v1/admission.json",
+      "sha256": "d0ab720e87f21b7a3683e639eb8f22a552b8a81aaee0e514f5c2c247bb6907de"
+    },
+    {
+      "bytes": 72,
+      "relative": "run-v1/cleanup.json",
+      "sha256": "54f94b760767b7e6e79bc44b64e0553b608ee394c0399cade8f3b35397c9f611"
+    },
+    {
+      "bytes": 1896,
+      "relative": "run.log",
+      "sha256": "c916f1f4c42e5360287212164350393037632d4f8dcdf7032b800ea75781ea7e"
+    }
+  ],
+  "lifecycle": {
+    "lock": {
+      "available": true,
+      "device": 64769,
+      "inode": 19190451
+    },
+    "owners": "GPU-6921986c-762e-7cca-b03f-abc354e13109, 25085, 25260\n",
+    "pids_absent": {
+      "464077": true,
+      "464078": true
+    }
+  },
+  "quality_certified": false,
+  "remote_root": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1/attempt-v1/gh200",
+  "route_qualified": false,
+  "tensor_files_transferred": false,
+  "unix": 1790924528.1449301
+}

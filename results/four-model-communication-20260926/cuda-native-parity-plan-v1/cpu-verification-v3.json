@@ -1,0 +1,33 @@
+{
+  "schema": "cuda-native-parity-cpu-verification/v3",
+  "scope": "Frozen lifecycle v3 candidate; CPU-only verification, no GPU/model weights/network/upload",
+  "bindings": {
+    "runner-v3.py": "3d2a0c7a2bf9feb3681933a382386edb9a7427951b1eda63c7f7a6743e6e22d7",
+    "test_runner_v3.py": "39ad39c2cd3e2a15068dc75b141e31bf59754c14d45aab1688634b79eaf64546",
+    "protocol-v3.json": "f7b3d5c859d4b33b834f3a0af2e5ecf1827cbb4f50df82864854567b223008e2"
+  },
+  "protocol_internal_sha256": "532926b8e3b29b0b533045687ecab98457aef20df955c78e2d8af6bdbaad44cf",
+  "checks": {
+    "pytest": {
+      "command": "OMP_NUM_THREADS=1 research/kv-transfer/.venv/bin/python -m pytest -q results/four-model-communication-20260926/cuda-native-parity-plan-v1/test_runner_v3.py",
+      "result": "22 passed in 3.80s"
+    },
+    "ruff": {
+      "command": "research/kv-transfer/.venv/bin/ruff check results/four-model-communication-20260926/cuda-native-parity-plan-v1/runner-v3.py results/four-model-communication-20260926/cuda-native-parity-plan-v1/test_runner_v3.py",
+      "result": "All checks passed!"
+    },
+    "pyright": {
+      "command": "research/kv-transfer/.venv/bin/pyright results/four-model-communication-20260926/cuda-native-parity-plan-v1/runner-v3.py results/four-model-communication-20260926/cuda-native-parity-plan-v1/test_runner_v3.py",
+      "result": "0 errors, 0 warnings, 0 informations"
+    },
+    "protocol_validation": {
+      "command": "research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/cuda-native-parity-plan-v1/runner-v3.py --validate --protocol results/four-model-communication-20260926/cuda-native-parity-plan-v1/protocol-v3.json",
+      "result": "exit 0"
+    }
+  },
+  "rerun_for_record": false,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "gpu_used": false,
+  "network_used": false
+}

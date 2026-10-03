@@ -1,0 +1,48 @@
+{
+  "qualified": false,
+  "scope": "development screen",
+  "categories": {
+    "comparison": {
+      "count": 1,
+      "native_accuracy": 1.0,
+      "mapped_accuracy": 1.0,
+      "native_regressions": 0
+    },
+    "lookup": {
+      "count": 1,
+      "native_accuracy": 1.0,
+      "mapped_accuracy": 0.0,
+      "native_regressions": 1
+    },
+    "prose": {
+      "count": 1,
+      "native_accuracy": 1.0,
+      "mapped_accuracy": 0.0,
+      "native_regressions": 1
+    },
+    "relation": {
+      "count": 1,
+      "native_accuracy": 1.0,
+      "mapped_accuracy": 0.0,
+      "native_regressions": 1
+    }
+  },
+  "mapped_correct": 1,
+  "native_correct": 4,
+  "native_regressions": 3,
+  "natural_documents": 4,
+  "mean_nll_delta": 0.44636133313179016,
+  "pilot_subset_only": true,
+  "pilot_development_case_ids": [
+    "mesh-comparison-16-1582b8bf9dcaed3873df4c40",
+    "mesh-lookup-16-11d1a0a1fa38bebfabc1f237",
+    "mesh-prose-16-18bac10982e311d6c1a3880e",
+    "mesh-relation-16-0bef5bb40e9ecaf8876441fc",
+    "wikitext-dev-00ad668b46c3a584e486f0a5",
+    "wikitext-dev-01339488cb31c5aa02abea47",
+    "wikitext-dev-01850c6c7583ef2bdc80b505",
+    "wikitext-dev-02f77baafd35b679353f10b8"
+  ],
+  "quality_certified": false,
+  "promotion_allowed": false
+}

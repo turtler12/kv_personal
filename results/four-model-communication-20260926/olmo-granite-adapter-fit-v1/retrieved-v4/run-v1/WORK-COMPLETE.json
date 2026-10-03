@@ -1,0 +1,18 @@
+{
+  "completed_unix": 1790982823.8816307,
+  "config_sha256": "6b7f792c2fa902d7f539c67490f8480ae6bfd111e384b91b31a93f6eab260230",
+  "flags": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "pid": 427921,
+  "result": {
+    "bytes": 6042,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/result.json",
+    "sha256": "742f29ace76d02323d485bfb57c40d51518e6cfcba22781852150d3d7e2e1976"
+  },
+  "schema": "olmo-granite-adapter-fit-work-complete/v1"
+}

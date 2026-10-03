@@ -1,0 +1,45 @@
+{
+  "cli_validate_only": {
+    "exit_code": 0,
+    "stdout": {
+      "gpu_execution_performed": false,
+      "validated": true
+    }
+  },
+  "disk_shortfall_bytes": 3730018309,
+  "gpu_run_launched": false,
+  "independent_review": {
+    "bytes": 6317,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/independent-mechanism-cpu-review-v1.json",
+    "sha256": "e9d2b61b68c2b02b39fbe77b3cf5c0ac73c95db02b9c2b039cb3805b2f4c7544"
+  },
+  "launch_min_free_bytes": 39617495045,
+  "observed_free_bytes": 35887476736,
+  "protocol": {
+    "bytes": 15845,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/protocol-v1.json",
+    "sha256": "8baf0e82b1d2bce9e1d49dcfe1ec13aa5427a3acfa9bea0999e3cf38a6017dd8"
+  },
+  "pyright": {
+    "errors": 0,
+    "informations": 0,
+    "warnings": 0
+  },
+  "quality_certified": false,
+  "resource_admission_passed": false,
+  "route_qualification": false,
+  "ruff": "All checks passed",
+  "schema": "mechanism-root-cpu-validation/v1",
+  "source_model_loaded": false,
+  "target_model_loaded": false,
+  "tests": {
+    "coordinator": 20,
+    "prepare": 31,
+    "result": "70 passed in2.94s",
+    "runner": 7,
+    "score": 12,
+    "total": 70
+  },
+  "training_performed": false,
+  "validated_at": "2026-09-29T21:04:13.296191+00:00"
+}

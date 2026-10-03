@@ -1,0 +1,16 @@
+{
+  "error": null,
+  "maximum_host_rss_bytes": 1215692800,
+  "maximum_process_bytes": 4857004032,
+  "pid": 465175,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "resource_observations": 8,
+  "returncode": 0,
+  "route_qualified": false,
+  "signals_received": [],
+  "timed_out": false,
+  "unix": 1790926035.0057938,
+  "winner_selected": false
+}

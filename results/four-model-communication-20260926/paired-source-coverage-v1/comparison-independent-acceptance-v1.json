@@ -1,0 +1,220 @@
+{
+  "bindings": {
+    "comparator": {
+      "bytes": 36471,
+      "sha256": "3afffdca26d69b319b34896ed429500454693048876cfe752f4ab72b962730c5"
+    },
+    "decision_contract": {
+      "bytes": 4767,
+      "sha256": "01ef301c799c1ce9ea4fb712a448e6df274fe03106fea578a3c45670b05d3ba6"
+    },
+    "evaluation_queue_release": {
+      "bytes": 992,
+      "sha256": "b757b82daa952b48f536f3af8020bf8b83dd42b4ce546954dd68cc4a7befb6e8"
+    },
+    "plan": {
+      "bytes": 7697,
+      "sha256": "d2c761d5893256c4af0de96ca436fcd7301164e2fa62c4990626e1014552c854"
+    },
+    "queue_done": {
+      "bytes": 2225,
+      "sha256": "ce379a114f448d65828f92333175da4bc8ef613272a2dd09e26e02305dea3897"
+    },
+    "repetition_complete_retrieval": {
+      "bytes": 4238,
+      "sha256": "c57000618210f385e01f84c470dd864ca170a879457a75a489cc796c0f1ce2bf"
+    },
+    "run_comparison": {
+      "bytes": 11017,
+      "sha256": "15d936055ef6234906132d41b700ec93436c48deb6f6aac56d7f5c282175fdd3"
+    },
+    "saved_comparison": {
+      "bytes": 18865,
+      "sha256": "26f177d742d744e46f1ca600a0a8cb224f93b621ae939fac1d3905d7de7bfa9c"
+    },
+    "saved_local_input_bindings_checked": 43,
+    "saved_local_input_bindings_valid": true
+  },
+  "criteria": {
+    "all_frozen_integrity_and_parity_gates": {
+      "passed": true
+    },
+    "broad_all_positive_51_of_58": {
+      "actual": 58,
+      "passed": true,
+      "threshold_min": 51
+    },
+    "broad_both_variants_exact_eos_pairs": {
+      "actual": 2,
+      "passed": false,
+      "threshold_min": 16
+    },
+    "broad_new_positive_23_of_26": {
+      "actual": 26,
+      "passed": true,
+      "threshold_min": 23
+    },
+    "broad_original_positive_28_of_32": {
+      "actual": 32,
+      "passed": true,
+      "threshold_min": 28
+    },
+    "broad_positive_R_count": {
+      "actual": 18,
+      "passed": false,
+      "threshold_min": 24
+    },
+    "exact_eos_gain_over_repetition": {
+      "actual": 7,
+      "passed": false,
+      "threshold_min": 8
+    },
+    "median_broad_R": {
+      "actual": 0.000168386313636477,
+      "passed": false,
+      "threshold_min": 0.05
+    },
+    "median_delta_R": {
+      "actual": -0.0014346374717810022,
+      "passed": false,
+      "threshold_min": 0.05
+    },
+    "original_correct_to_wrong": {
+      "actual": 0,
+      "passed": true,
+      "threshold_max": 2
+    },
+    "pair_gain_over_repetition": {
+      "actual": 2,
+      "passed": false,
+      "threshold_min": 8
+    },
+    "positive_delta_R_count": {
+      "actual": 14,
+      "passed": false,
+      "threshold_min": 24
+    },
+    "repetition_original_positive_28_of_32": {
+      "actual": 30,
+      "passed": true,
+      "threshold_min": 28
+    },
+    "source_zero_exact_eos_per_variant": {
+      "actual": {
+        "counterfactual": 0,
+        "original": 0
+      },
+      "passed": true,
+      "threshold_max_each": 2
+    }
+  },
+  "failed_criteria": [
+    "broad_both_variants_exact_eos_pairs",
+    "pair_gain_over_repetition",
+    "exact_eos_gain_over_repetition",
+    "broad_positive_R_count",
+    "median_broad_R",
+    "positive_delta_R_count",
+    "median_delta_R"
+  ],
+  "independent_metrics": {
+    "answer_exact_eos": {
+      "broad": 11,
+      "gain": 7,
+      "repetition": 4
+    },
+    "broad_R": {
+      "median": 0.000168386313636477,
+      "positive_count": 18
+    },
+    "delta_R": {
+      "median": -0.0014346374717810022,
+      "positive_count": 14
+    },
+    "pair_exact_eos": {
+      "broad": 2,
+      "gain": 2,
+      "repetition": 0
+    },
+    "train_fit": {
+      "broad": {
+        "all_positive": 58,
+        "all_satisfied_gte_one": 0,
+        "directions": 58,
+        "new_positive": 26,
+        "original_positive": 32
+      },
+      "repetition": {
+        "all_positive": 47,
+        "all_satisfied_gte_one": 7,
+        "directions": 58,
+        "new_positive": 17,
+        "original_positive": 30
+      }
+    }
+  },
+  "lifecycle": {
+    "advance_larger_development": false,
+    "arms": {
+      "broad": {
+        "adapter_frozen": true,
+        "done_result_binding_valid": true,
+        "exit_clean": true,
+        "gpu_lane_released": true,
+        "physical_rows": 384,
+        "runtime_validations": 384,
+        "strict_zero_cleanup": true
+      },
+      "repetition": {
+        "adapter_frozen": true,
+        "done_result_binding_valid": true,
+        "exit_clean": true,
+        "gpu_lane_released": true,
+        "physical_rows": 384,
+        "runtime_validations": 384,
+        "strict_zero_cleanup": true
+      }
+    },
+    "exploratory_only": true,
+    "heldout_evaluation_allowed": false,
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "queue": {
+      "completed_arms": 2,
+      "global_gpu_lane_released": true,
+      "owned_pids_absent": 5,
+      "persistent_lock_preserved": true,
+      "queue_done_hash_matches_release_and_retrieval": true,
+      "retrieval_bytes_verified": 15764001,
+      "retrieval_files_verified": 47,
+      "strict_cleanup_all": true
+    }
+  },
+  "replay": {
+    "frozen_build_inputs_and_compare_arms_core_equal_saved_comparison": true,
+    "official_comparison_republished": false,
+    "saved_publisher_bindings_match_current_frozen_files": true
+  },
+  "runtime_controls": {
+    "cache_evidence_immutable": true,
+    "cache_evidence_records": 1536,
+    "native_full_parity": {
+      "all_valid": true,
+      "case_reports": 64,
+      "max_preference_D_delta": 0.00008527437845806674,
+      "max_token_logp_abs": 0.0004000663757324219
+    },
+    "physical_pre_adapter_source_zero": {
+      "all_exact_zero": true,
+      "rows": 128
+    },
+    "raw_rows": 768,
+    "source_only_receiver": {
+      "all_traces_valid": true,
+      "rows": 256
+    }
+  },
+  "schema": "paired-source-coverage-independent-acceptance/v1",
+  "successor_implication": "Broad fit succeeded, but transfer failed the prospective DEV criteria. The current data coverage remains inadequate. Do not advance larger development, run heldout evaluation, promote either checkpoint, quality-certify a route, or attribute a coverage benefit. Any successor must be a separately defined and preregistered experiment.",
+  "verdict": "ACCEPT_COMPLETE_FAILED_COMPARISON"
+}

@@ -1,0 +1,4 @@
+{"committed_journal_bytes": 1856, "free_bytes": 34715238400, "required_phase_peak_bytes": 33554432000, "stage": "after-model-load"}
+{"committed_journal_bytes": 1988, "free_bytes": 34715234304, "required_phase_peak_bytes": 33554432000, "stage": "before-native"}
+{"committed_journal_bytes": 1222001, "free_bytes": 34709430272, "required_phase_peak_bytes": 33554432000, "stage": "before-split_native"}
+{"committed_journal_bytes": 2617590, "free_bytes": 34723631104, "required_phase_peak_bytes": 33554432000, "stage": "before-mapped"}

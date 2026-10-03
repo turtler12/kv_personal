@@ -1,0 +1,1542 @@
+{
+  "source": "results/cross-family-20260925/mps-length-sweep-v1/length-sweep-rows.jsonl",
+  "source_sha256": "a99f8ad4a95b96a9e2716c5b3a673b2920bfe4ccb7656a737faa6e5ab48cb56a",
+  "statistic": "Arithmetic mean of 16 cases per arm and length; components add to mean outer wall time.",
+  "scope": "Earlier frozen v8 checkpoint, sequential dense alignment, local MPS, synchronized stages; time through first logits.",
+  "limitations": [
+    "These are not component timings for the later optimized 25.6% savings benchmark.",
+    "These are not component timings for the retrained orange quality curve.",
+    "Loading and generation after first logits are excluded; both models are resident.",
+    "Same 16 underlying fact/question cases repeated at four lengths with neutral filler.",
+    "Native Qwen timing fuses prefix and question; no isolated native prefix-only timer exists in this run."
+  ],
+  "component_definitions": {
+    "qwen_native": "native_full_first_forward_ms",
+    "tiny_prefill": "source_prefill_ms",
+    "translation": "mapping_target_cache_ms: learned mapper and target RoPE/cache construction",
+    "qwen_question": "recipient_first_forward_ms: suffix-only first forward",
+    "overhead": "tokenize_alignment_ms + inverse_rope_pool_ms + outer wall time minus all instrumented stages"
+  },
+  "buckets": {
+    "90": {
+      "native": {
+        "n": 16,
+        "mean_components_ms": {
+          "qwen_native": 278.4554557511001,
+          "tiny_prefill": 0.0,
+          "translation": 0.0,
+          "qwen_question": 0.0,
+          "overhead": 1.4682839391753078
+        },
+        "mean_total_ms": 279.9237396902754,
+        "cases": [
+          {
+            "case_id": "test-90-00",
+            "components_ms": {
+              "qwen_native": 291.30074998829514,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.6424580244347453
+            },
+            "total_ms": 292.9432080127299
+          },
+          {
+            "case_id": "test-90-01",
+            "components_ms": {
+              "qwen_native": 263.8901669997722,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.32733304053545
+            },
+            "total_ms": 265.21750004030764
+          },
+          {
+            "case_id": "test-90-02",
+            "components_ms": {
+              "qwen_native": 271.3778750039637,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.9346249755471945
+            },
+            "total_ms": 273.3124999795109
+          },
+          {
+            "case_id": "test-90-03",
+            "components_ms": {
+              "qwen_native": 320.738332986366,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.621500006876886
+            },
+            "total_ms": 322.3598329932429
+          },
+          {
+            "case_id": "test-90-04",
+            "components_ms": {
+              "qwen_native": 247.92666698340327,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.3549160212278366
+            },
+            "total_ms": 249.2815830046311
+          },
+          {
+            "case_id": "test-90-05",
+            "components_ms": {
+              "qwen_native": 240.10845803422853,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.202666957397014
+            },
+            "total_ms": 241.31112499162555
+          },
+          {
+            "case_id": "test-90-06",
+            "components_ms": {
+              "qwen_native": 231.84308304917067,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 0.8810009458102286
+            },
+            "total_ms": 232.7240839949809
+          },
+          {
+            "case_id": "test-90-07",
+            "components_ms": {
+              "qwen_native": 307.29283299297094,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.3132920139469206
+            },
+            "total_ms": 308.60612500691786
+          },
+          {
+            "case_id": "test-90-08",
+            "components_ms": {
+              "qwen_native": 362.67729196697474,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.5221670037135482
+            },
+            "total_ms": 364.1994589706883
+          },
+          {
+            "case_id": "test-90-09",
+            "components_ms": {
+              "qwen_native": 256.64991594385356,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.6377510619349778
+            },
+            "total_ms": 258.28766700578853
+          },
+          {
+            "case_id": "test-90-10",
+            "components_ms": {
+              "qwen_native": 279.6034589991905,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.4856660165823996
+            },
+            "total_ms": 282.0891250157729
+          },
+          {
+            "case_id": "test-90-11",
+            "components_ms": {
+              "qwen_native": 273.9474580157548,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.3748339843004942
+            },
+            "total_ms": 275.3222920000553
+          },
+          {
+            "case_id": "test-90-12",
+            "components_ms": {
+              "qwen_native": 304.5276670018211,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.2108749942854047
+            },
+            "total_ms": 305.7385419961065
+          },
+          {
+            "case_id": "test-90-13",
+            "components_ms": {
+              "qwen_native": 268.9587080385536,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.4299169997684658
+            },
+            "total_ms": 270.38862503832206
+          },
+          {
+            "case_id": "test-90-14",
+            "components_ms": {
+              "qwen_native": 241.32833402836695,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.2897909618914127
+            },
+            "total_ms": 242.61812499025837
+          },
+          {
+            "case_id": "test-90-15",
+            "components_ms": {
+              "qwen_native": 293.11629198491573,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 1.2637500185519457
+            },
+            "total_ms": 294.3800420034677
+          }
+        ]
+      },
+      "mapped": {
+        "n": 16,
+        "mean_components_ms": {
+          "qwen_native": 0.0,
+          "tiny_prefill": 158.8689895652351,
+          "translation": 29.413395808660425,
+          "qwen_question": 107.41024731396465,
+          "overhead": 22.68852887209505
+        },
+        "mean_total_ms": 318.3811615599552,
+        "cases": [
+          {
+            "case_id": "test-90-00",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 150.70970804663375,
+              "translation": 108.1498329876922,
+              "qwen_question": 130.68754103733227,
+              "overhead": 22.049792925827205
+            },
+            "total_ms": 411.59687499748543
+          },
+          {
+            "case_id": "test-90-01",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 173.30691596725956,
+              "translation": 18.108499993104488,
+              "qwen_question": 123.45683301100507,
+              "overhead": 19.586710026487708
+            },
+            "total_ms": 334.4589589978568
+          },
+          {
+            "case_id": "test-90-02",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 169.12191599840298,
+              "translation": 25.42074996745214,
+              "qwen_question": 148.95900001283735,
+              "overhead": 31.903376046102494
+            },
+            "total_ms": 375.40504202479497
+          },
+          {
+            "case_id": "test-90-03",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 159.4017919851467,
+              "translation": 16.23712503351271,
+              "qwen_question": 98.16983295604587,
+              "overhead": 17.681917059235275
+            },
+            "total_ms": 291.49066703394055
+          },
+          {
+            "case_id": "test-90-04",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 172.54075000528246,
+              "translation": 48.302542010787874,
+              "qwen_question": 92.78495801845565,
+              "overhead": 30.962374934460968
+            },
+            "total_ms": 344.59062496898696
+          },
+          {
+            "case_id": "test-90-05",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 201.1984590208158,
+              "translation": 20.496916025877,
+              "qwen_question": 111.53612495400012,
+              "overhead": 20.110791025217623
+            },
+            "total_ms": 353.3422910259105
+          },
+          {
+            "case_id": "test-90-06",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 121.57625000691041,
+              "translation": 35.552916990127414,
+              "qwen_question": 95.59083305066451,
+              "overhead": 18.69758393149823
+            },
+            "total_ms": 271.4175839792006
+          },
+          {
+            "case_id": "test-90-07",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 137.1038329671137,
+              "translation": 14.616833999752998,
+              "qwen_question": 81.23733301181346,
+              "overhead": 16.196125012356788
+            },
+            "total_ms": 249.15412499103695
+          },
+          {
+            "case_id": "test-90-08",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 155.9540830203332,
+              "translation": 18.36841698968783,
+              "qwen_question": 117.30920901754871,
+              "overhead": 16.822165984194726
+            },
+            "total_ms": 308.45387501176447
+          },
+          {
+            "case_id": "test-90-09",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 128.5463329986669,
+              "translation": 13.928749947808683,
+              "qwen_question": 90.70008399430662,
+              "overhead": 20.280250057112426
+            },
+            "total_ms": 253.45541699789464
+          },
+          {
+            "case_id": "test-90-10",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 140.4648749739863,
+              "translation": 18.488625006284565,
+              "qwen_question": 117.81604203861207,
+              "overhead": 28.368499944917858
+            },
+            "total_ms": 305.1380419638008
+          },
+          {
+            "case_id": "test-90-11",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 124.18000004254282,
+              "translation": 14.210332999937236,
+              "qwen_question": 80.69283299846575,
+              "overhead": 17.126250953879207
+            },
+            "total_ms": 236.209416994825
+          },
+          {
+            "case_id": "test-90-12",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 168.92854199977592,
+              "translation": 18.113707948941737,
+              "qwen_question": 104.06429198337719,
+              "overhead": 19.67295806389302
+            },
+            "total_ms": 310.77949999598786
+          },
+          {
+            "case_id": "test-90-13",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 187.19737499486655,
+              "translation": 20.1712500420399,
+              "qwen_question": 108.21749997558072,
+              "overhead": 29.033583006821573
+            },
+            "total_ms": 344.61970801930875
+          },
+          {
+            "case_id": "test-90-14",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 209.28979199379683,
+              "translation": 64.29804099025205,
+              "qwen_question": 115.5438749701716,
+              "overhead": 30.011292023118585
+            },
+            "total_ms": 419.14299997733906
+          },
+          {
+            "case_id": "test-90-15",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 142.38320902222767,
+              "translation": 16.149792005307972,
+              "qwen_question": 101.79766599321738,
+              "overhead": 24.51279095839709
+            },
+            "total_ms": 284.8434579791501
+          }
+        ]
+      }
+    },
+    "256": {
+      "native": {
+        "n": 16,
+        "mean_components_ms": {
+          "qwen_native": 643.4791302490339,
+          "tiny_prefill": 0.0,
+          "translation": 0.0,
+          "qwen_question": 0.0,
+          "overhead": 2.4434999395452905
+        },
+        "mean_total_ms": 645.9226301885792,
+        "cases": [
+          {
+            "case_id": "test-256-00",
+            "components_ms": {
+              "qwen_native": 679.2202920187265,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.1637079771608114
+            },
+            "total_ms": 681.3839999958873
+          },
+          {
+            "case_id": "test-256-01",
+            "components_ms": {
+              "qwen_native": 672.4355419864878,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.5562079972587526
+            },
+            "total_ms": 674.9917499837466
+          },
+          {
+            "case_id": "test-256-02",
+            "components_ms": {
+              "qwen_native": 702.6523330132477,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.304958994500339
+            },
+            "total_ms": 704.957292007748
+          },
+          {
+            "case_id": "test-256-03",
+            "components_ms": {
+              "qwen_native": 581.9117500213906,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.2234999923966825
+            },
+            "total_ms": 584.1352500137873
+          },
+          {
+            "case_id": "test-256-04",
+            "components_ms": {
+              "qwen_native": 618.9294169889763,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.958666009362787
+            },
+            "total_ms": 621.8880829983391
+          },
+          {
+            "case_id": "test-256-05",
+            "components_ms": {
+              "qwen_native": 711.9870000169612,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.28208297630772
+            },
+            "total_ms": 714.269082993269
+          },
+          {
+            "case_id": "test-256-06",
+            "components_ms": {
+              "qwen_native": 602.7034579892643,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.792542043607682
+            },
+            "total_ms": 605.496000032872
+          },
+          {
+            "case_id": "test-256-07",
+            "components_ms": {
+              "qwen_native": 625.0819170381874,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 4.691207956057042
+            },
+            "total_ms": 629.7731249942444
+          },
+          {
+            "case_id": "test-256-08",
+            "components_ms": {
+              "qwen_native": 587.3373749782331,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.156374976038933
+            },
+            "total_ms": 589.4937499542721
+          },
+          {
+            "case_id": "test-256-09",
+            "components_ms": {
+              "qwen_native": 762.7057079807855,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.245417039375752
+            },
+            "total_ms": 764.9511250201613
+          },
+          {
+            "case_id": "test-256-10",
+            "components_ms": {
+              "qwen_native": 654.5114580076188,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.074000018183142
+            },
+            "total_ms": 656.5854580258019
+          },
+          {
+            "case_id": "test-256-11",
+            "components_ms": {
+              "qwen_native": 598.1637089862488,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.225583011750132
+            },
+            "total_ms": 600.389291997999
+          },
+          {
+            "case_id": "test-256-12",
+            "components_ms": {
+              "qwen_native": 617.6669169799425,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.066125045530498
+            },
+            "total_ms": 619.733042025473
+          },
+          {
+            "case_id": "test-256-13",
+            "components_ms": {
+              "qwen_native": 672.1109169884585,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.2141659865155816
+            },
+            "total_ms": 674.3250829749741
+          },
+          {
+            "case_id": "test-256-14",
+            "components_ms": {
+              "qwen_native": 590.148916002363,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.063708961941302
+            },
+            "total_ms": 592.2126249643043
+          },
+          {
+            "case_id": "test-256-15",
+            "components_ms": {
+              "qwen_native": 618.0993749876507,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 2.077750046737492
+            },
+            "total_ms": 620.1771250343882
+          }
+        ]
+      },
+      "mapped": {
+        "n": 16,
+        "mean_components_ms": {
+          "qwen_native": 0.0,
+          "tiny_prefill": 314.5831274377997,
+          "translation": 42.07691907140543,
+          "qwen_question": 126.46765868339571,
+          "overhead": 64.39069069165271
+        },
+        "mean_total_ms": 547.5183958842536,
+        "cases": [
+          {
+            "case_id": "test-256-00",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 350.7267499808222,
+              "translation": 49.03950000880286,
+              "qwen_question": 122.96379101462662,
+              "overhead": 58.10399999609217
+            },
+            "total_ms": 580.8340410003439
+          },
+          {
+            "case_id": "test-256-01",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 327.8184580267407,
+              "translation": 43.002166028600186,
+              "qwen_question": 118.64370800321922,
+              "overhead": 64.27687697578222
+            },
+            "total_ms": 553.7412090343423
+          },
+          {
+            "case_id": "test-256-02",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 301.28820799291134,
+              "translation": 42.297542036976665,
+              "qwen_question": 103.59612497268245,
+              "overhead": 69.71245800377801
+            },
+            "total_ms": 516.8943330063485
+          },
+          {
+            "case_id": "test-256-03",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 349.07529200427234,
+              "translation": 42.76745795505121,
+              "qwen_question": 105.35633296240121,
+              "overhead": 67.35970912268385
+            },
+            "total_ms": 564.5587920444086
+          },
+          {
+            "case_id": "test-256-04",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 271.20916603598744,
+              "translation": 39.29487499408424,
+              "qwen_question": 136.09074999112636,
+              "overhead": 58.3431669510901
+            },
+            "total_ms": 504.93795797228813
+          },
+          {
+            "case_id": "test-256-05",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 282.30833302950487,
+              "translation": 42.92866605101153,
+              "qwen_question": 117.12537496350706,
+              "overhead": 60.06029300624505
+            },
+            "total_ms": 502.4226670502685
+          },
+          {
+            "case_id": "test-256-06",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 299.94270799215883,
+              "translation": 64.85541601432487,
+              "qwen_question": 286.77191701717675,
+              "overhead": 92.56949997507036
+            },
+            "total_ms": 744.1395409987308
+          },
+          {
+            "case_id": "test-256-07",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 333.5975829977542,
+              "translation": 46.69666598783806,
+              "qwen_question": 242.64725000830367,
+              "overhead": 63.80900100339204
+            },
+            "total_ms": 686.750499997288
+          },
+          {
+            "case_id": "test-256-08",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 339.040125021711,
+              "translation": 36.66250000242144,
+              "qwen_question": 96.44354198826477,
+              "overhead": 57.264957984443754
+            },
+            "total_ms": 529.411124996841
+          },
+          {
+            "case_id": "test-256-09",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 310.42174994945526,
+              "translation": 34.550291020423174,
+              "qwen_question": 74.08954098355025,
+              "overhead": 57.28487705346197
+            },
+            "total_ms": 476.34645900689065
+          },
+          {
+            "case_id": "test-256-10",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 292.0966249657795,
+              "translation": 36.703583027701825,
+              "qwen_question": 92.1610829536803,
+              "overhead": 60.14350010082126
+            },
+            "total_ms": 481.10479104798287
+          },
+          {
+            "case_id": "test-256-11",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 344.929333019536,
+              "translation": 37.83608402591199,
+              "qwen_question": 91.13004099344835,
+              "overhead": 57.84450098872185
+            },
+            "total_ms": 531.7399590276182
+          },
+          {
+            "case_id": "test-256-12",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 347.0847909920849,
+              "translation": 43.044666992500424,
+              "qwen_question": 117.75775003479794,
+              "overhead": 58.618374925572425
+            },
+            "total_ms": 566.5055829449557
+          },
+          {
+            "case_id": "test-256-13",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 333.5651669767685,
+              "translation": 40.09124997537583,
+              "qwen_question": 113.60516701824963,
+              "overhead": 90.50812502391636
+            },
+            "total_ms": 577.7697089943103
+          },
+          {
+            "case_id": "test-256-14",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 275.0115420203656,
+              "translation": 36.194041022099555,
+              "qwen_question": 99.18175003258511,
+              "overhead": 59.59633394377306
+            },
+            "total_ms": 469.9836670188233
+          },
+          {
+            "case_id": "test-256-15",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 275.2142079989426,
+              "translation": 37.265999999362975,
+              "qwen_question": 105.9184159967117,
+              "overhead": 54.755376011598855
+            },
+            "total_ms": 473.1540000066161
+          }
+        ]
+      }
+    },
+    "512": {
+      "native": {
+        "n": 16,
+        "mean_components_ms": {
+          "qwen_native": 1168.3072605628695,
+          "tiny_prefill": 0.0,
+          "translation": 0.0,
+          "qwen_question": 0.0,
+          "overhead": 4.201111740258057
+        },
+        "mean_total_ms": 1172.5083723031275,
+        "cases": [
+          {
+            "case_id": "test-512-00",
+            "components_ms": {
+              "qwen_native": 1173.6253750277683,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 4.291749966796488
+            },
+            "total_ms": 1177.9171249945648
+          },
+          {
+            "case_id": "test-512-01",
+            "components_ms": {
+              "qwen_native": 1185.4104170342907,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.6459159455262125
+            },
+            "total_ms": 1189.056332979817
+          },
+          {
+            "case_id": "test-512-02",
+            "components_ms": {
+              "qwen_native": 1192.8902909858152,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 4.226959019433707
+            },
+            "total_ms": 1197.117250005249
+          },
+          {
+            "case_id": "test-512-03",
+            "components_ms": {
+              "qwen_native": 1199.7631659614854,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 4.1607090388424695
+            },
+            "total_ms": 1203.9238750003278
+          },
+          {
+            "case_id": "test-512-04",
+            "components_ms": {
+              "qwen_native": 1176.5108340186998,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.587581973988563
+            },
+            "total_ms": 1180.0984159926884
+          },
+          {
+            "case_id": "test-512-05",
+            "components_ms": {
+              "qwen_native": 1144.2815419868566,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.5850420244969428
+            },
+            "total_ms": 1147.8665840113536
+          },
+          {
+            "case_id": "test-512-06",
+            "components_ms": {
+              "qwen_native": 1164.8730839951895,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 5.9280829736962914
+            },
+            "total_ms": 1170.8011669688858
+          },
+          {
+            "case_id": "test-512-07",
+            "components_ms": {
+              "qwen_native": 1228.8653749856167,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.6366659915074706
+            },
+            "total_ms": 1232.5020409771241
+          },
+          {
+            "case_id": "test-512-08",
+            "components_ms": {
+              "qwen_native": 1167.1238749986514,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.6092500085942447
+            },
+            "total_ms": 1170.7331250072457
+          },
+          {
+            "case_id": "test-512-09",
+            "components_ms": {
+              "qwen_native": 1162.255292001646,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.5076659987680614
+            },
+            "total_ms": 1165.762958000414
+          },
+          {
+            "case_id": "test-512-10",
+            "components_ms": {
+              "qwen_native": 1165.7913330127485,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.870207932777703
+            },
+            "total_ms": 1169.6615409455262
+          },
+          {
+            "case_id": "test-512-11",
+            "components_ms": {
+              "qwen_native": 1210.257583996281,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 4.831375030335039
+            },
+            "total_ms": 1215.088959026616
+          },
+          {
+            "case_id": "test-512-12",
+            "components_ms": {
+              "qwen_native": 1159.3279170338064,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.7086669472046196
+            },
+            "total_ms": 1163.036583981011
+          },
+          {
+            "case_id": "test-512-13",
+            "components_ms": {
+              "qwen_native": 1145.3220000257716,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 7.520415936596692
+            },
+            "total_ms": 1152.8424159623682
+          },
+          {
+            "case_id": "test-512-14",
+            "components_ms": {
+              "qwen_native": 1097.5231669726782,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.599291027057916
+            },
+            "total_ms": 1101.122457999736
+          },
+          {
+            "case_id": "test-512-15",
+            "components_ms": {
+              "qwen_native": 1119.0949169686064,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 3.5082080285064876
+            },
+            "total_ms": 1122.603124997113
+          }
+        ]
+      },
+      "mapped": {
+        "n": 16,
+        "mean_components_ms": {
+          "qwen_native": 0.0,
+          "tiny_prefill": 597.5109739338222,
+          "translation": 66.481327990914,
+          "qwen_question": 115.16455727178254,
+          "overhead": 202.82072667760076
+        },
+        "mean_total_ms": 981.9775858741195,
+        "cases": [
+          {
+            "case_id": "test-512-00",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 546.7490410082974,
+              "translation": 58.61470801755786,
+              "qwen_question": 234.17712503578514,
+              "overhead": 212.6540839090012
+            },
+            "total_ms": 1052.1949579706416
+          },
+          {
+            "case_id": "test-512-01",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 628.0704580130987,
+              "translation": 65.21308299852535,
+              "qwen_question": 112.69079201156273,
+              "overhead": 200.44579199748114
+            },
+            "total_ms": 1006.4201250206679
+          },
+          {
+            "case_id": "test-512-02",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 570.8593750023283,
+              "translation": 64.10554196918383,
+              "qwen_question": 174.4291249779053,
+              "overhead": 213.14662403892726
+            },
+            "total_ms": 1022.5406659883447
+          },
+          {
+            "case_id": "test-512-03",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 623.8649169681594,
+              "translation": 62.564541993197054,
+              "qwen_question": 110.54400005377829,
+              "overhead": 201.23520703054965
+            },
+            "total_ms": 998.2086660456844
+          },
+          {
+            "case_id": "test-512-04",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 616.1846669856459,
+              "translation": 75.81770804245025,
+              "qwen_question": 123.61687503289431,
+              "overhead": 197.57624994963408
+            },
+            "total_ms": 1013.1955000106245
+          },
+          {
+            "case_id": "test-512-05",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 628.8109580054879,
+              "translation": 64.58325003040954,
+              "qwen_question": 102.95162501279265,
+              "overhead": 200.36983396857977
+            },
+            "total_ms": 996.7156670172699
+          },
+          {
+            "case_id": "test-512-06",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 568.6936249840073,
+              "translation": 66.59474998014048,
+              "qwen_question": 110.89629103662446,
+              "overhead": 194.92241699481383
+            },
+            "total_ms": 941.1070829955861
+          },
+          {
+            "case_id": "test-512-07",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 590.8708340139128,
+              "translation": 71.80429098661989,
+              "qwen_question": 91.66645799996331,
+              "overhead": 200.29691699892282
+            },
+            "total_ms": 954.6384999994189
+          },
+          {
+            "case_id": "test-512-08",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 628.2144580036402,
+              "translation": 70.44516695896164,
+              "qwen_question": 101.76008404232562,
+              "overhead": 213.22870795847848
+            },
+            "total_ms": 1013.6484169634059
+          },
+          {
+            "case_id": "test-512-09",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 612.698916986119,
+              "translation": 70.62845799373463,
+              "qwen_question": 88.86908402200788,
+              "overhead": 204.35141603229567
+            },
+            "total_ms": 976.5478750341572
+          },
+          {
+            "case_id": "test-512-10",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 596.3064999668859,
+              "translation": 67.82004097476602,
+              "qwen_question": 114.89812500076368,
+              "overhead": 206.47491700947285
+            },
+            "total_ms": 985.4995829518884
+          },
+          {
+            "case_id": "test-512-11",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 661.556750012096,
+              "translation": 73.97416600724682,
+              "qwen_question": 104.57708302419633,
+              "overhead": 201.2539169518277
+            },
+            "total_ms": 1041.3619159953669
+          },
+          {
+            "case_id": "test-512-12",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 637.1876670164056,
+              "translation": 63.470458961091936,
+              "qwen_question": 94.8955420171842,
+              "overhead": 206.25824900344014
+            },
+            "total_ms": 1001.8119169981219
+          },
+          {
+            "case_id": "test-512-13",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 581.9584999699146,
+              "translation": 62.318457989022136,
+              "qwen_question": 95.13845801120624,
+              "overhead": 201.41275104833767
+            },
+            "total_ms": 940.8281670184806
+          },
+          {
+            "case_id": "test-512-14",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 520.3518749913201,
+              "translation": 64.54324995866045,
+              "qwen_question": 87.40283304359764,
+              "overhead": 196.17916696006432
+            },
+            "total_ms": 868.4771249536425
+          },
+          {
+            "case_id": "test-512-15",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 547.7970410138369,
+              "translation": 61.20337499305606,
+              "qwen_question": 94.11941602593288,
+              "overhead": 195.32537698978558
+            },
+            "total_ms": 898.4452090226114
+          }
+        ]
+      }
+    },
+    "1024": {
+      "native": {
+        "n": 16,
+        "mean_components_ms": {
+          "qwen_native": 2512.3336172000563,
+          "tiny_prefill": 0.0,
+          "translation": 0.0,
+          "qwen_question": 0.0,
+          "overhead": 7.35411724599544
+        },
+        "mean_total_ms": 2519.6877344460518,
+        "cases": [
+          {
+            "case_id": "test-1024-00",
+            "components_ms": {
+              "qwen_native": 2400.9143749717623,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 5.6621660478413105
+            },
+            "total_ms": 2406.5765410196036
+          },
+          {
+            "case_id": "test-1024-01",
+            "components_ms": {
+              "qwen_native": 2316.388708015438,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.361708976328373
+            },
+            "total_ms": 2322.7504169917665
+          },
+          {
+            "case_id": "test-1024-02",
+            "components_ms": {
+              "qwen_native": 2266.8772500474006,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.292832957115024
+            },
+            "total_ms": 2273.1700830045156
+          },
+          {
+            "case_id": "test-1024-03",
+            "components_ms": {
+              "qwen_native": 2481.2571660149843,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 5.956250999588519
+            },
+            "total_ms": 2487.2134170145728
+          },
+          {
+            "case_id": "test-1024-04",
+            "components_ms": {
+              "qwen_native": 2603.4215000108816,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.394958996679634
+            },
+            "total_ms": 2609.816459007561
+          },
+          {
+            "case_id": "test-1024-05",
+            "components_ms": {
+              "qwen_native": 2526.72254195204,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 11.554333032108843
+            },
+            "total_ms": 2538.276874984149
+          },
+          {
+            "case_id": "test-1024-06",
+            "components_ms": {
+              "qwen_native": 2487.5503750517964,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.078833946958184
+            },
+            "total_ms": 2493.6292089987546
+          },
+          {
+            "case_id": "test-1024-07",
+            "components_ms": {
+              "qwen_native": 3020.105000003241,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.542582996189594
+            },
+            "total_ms": 3026.6475829994306
+          },
+          {
+            "case_id": "test-1024-08",
+            "components_ms": {
+              "qwen_native": 2487.2077500331216,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 7.262750004883856
+            },
+            "total_ms": 2494.4705000380054
+          },
+          {
+            "case_id": "test-1024-09",
+            "components_ms": {
+              "qwen_native": 2790.4460840509273,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 13.88549996772781
+            },
+            "total_ms": 2804.331584018655
+          },
+          {
+            "case_id": "test-1024-10",
+            "components_ms": {
+              "qwen_native": 2519.31866601808,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.5423339838162065
+            },
+            "total_ms": 2525.861000001896
+          },
+          {
+            "case_id": "test-1024-11",
+            "components_ms": {
+              "qwen_native": 2498.3681670273654,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.30216597346589
+            },
+            "total_ms": 2504.6703330008313
+          },
+          {
+            "case_id": "test-1024-12",
+            "components_ms": {
+              "qwen_native": 2474.391083000228,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.832749990280718
+            },
+            "total_ms": 2481.2238329905085
+          },
+          {
+            "case_id": "test-1024-13",
+            "components_ms": {
+              "qwen_native": 2311.385541979689,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.8533330340869725
+            },
+            "total_ms": 2318.238875013776
+          },
+          {
+            "case_id": "test-1024-14",
+            "components_ms": {
+              "qwen_native": 2535.1580000133254,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 8.670957991853356
+            },
+            "total_ms": 2543.8289580051787
+          },
+          {
+            "case_id": "test-1024-15",
+            "components_ms": {
+              "qwen_native": 2477.8256670106202,
+              "tiny_prefill": 0.0,
+              "translation": 0.0,
+              "qwen_question": 0.0,
+              "overhead": 6.472417037002742
+            },
+            "total_ms": 2484.298084047623
+          }
+        ]
+      },
+      "mapped": {
+        "n": 16,
+        "mean_components_ms": {
+          "qwen_native": 0.0,
+          "tiny_prefill": 1208.862549301557,
+          "translation": 164.67849493346876,
+          "qwen_question": 159.38136725162622,
+          "overhead": 793.8303880764579
+        },
+        "mean_total_ms": 2326.75279956311,
+        "cases": [
+          {
+            "case_id": "test-1024-00",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1034.0292080072686,
+              "translation": 154.78270896710455,
+              "qwen_question": 163.80783304339275,
+              "overhead": 774.9811669345945
+            },
+            "total_ms": 2127.6009169523604
+          },
+          {
+            "case_id": "test-1024-01",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1198.9496250171214,
+              "translation": 146.54558297479525,
+              "qwen_question": 169.0397079801187,
+              "overhead": 791.6088339989074
+            },
+            "total_ms": 2306.1437499709427
+          },
+          {
+            "case_id": "test-1024-02",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1230.0971660297364,
+              "translation": 167.18091699294746,
+              "qwen_question": 145.21741698263213,
+              "overhead": 784.7221660194919
+            },
+            "total_ms": 2327.217666024808
+          },
+          {
+            "case_id": "test-1024-03",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1187.8409579512663,
+              "translation": 168.65524998866022,
+              "qwen_question": 167.73674997966737,
+              "overhead": 778.3190830377862
+            },
+            "total_ms": 2302.55204095738
+          },
+          {
+            "case_id": "test-1024-04",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1168.997708009556,
+              "translation": 155.28716699918732,
+              "qwen_question": 157.91087498655543,
+              "overhead": 801.50737502845
+            },
+            "total_ms": 2283.7031250237487
+          },
+          {
+            "case_id": "test-1024-05",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1202.3648749454878,
+              "translation": 166.10324999783188,
+              "qwen_question": 155.18391696969047,
+              "overhead": 777.4658750859089
+            },
+            "total_ms": 2301.117916998919
+          },
+          {
+            "case_id": "test-1024-06",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1155.669957981445,
+              "translation": 157.2932910057716,
+              "qwen_question": 157.75991702685133,
+              "overhead": 800.5645839730278
+            },
+            "total_ms": 2271.2877499870956
+          },
+          {
+            "case_id": "test-1024-07",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1177.5556659558788,
+              "translation": 168.93637500470504,
+              "qwen_question": 148.5775419860147,
+              "overhead": 796.970792056527
+            },
+            "total_ms": 2292.0403750031255
+          },
+          {
+            "case_id": "test-1024-08",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1391.5692919981666,
+              "translation": 232.60995803866535,
+              "qwen_question": 172.65258298721164,
+              "overhead": 797.3195840022527
+            },
+            "total_ms": 2594.1514170262963
+          },
+          {
+            "case_id": "test-1024-09",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1208.8409590069205,
+              "translation": 161.32720903260633,
+              "qwen_question": 151.4449170208536,
+              "overhead": 791.0975819686428
+            },
+            "total_ms": 2312.710667029023
+          },
+          {
+            "case_id": "test-1024-10",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1194.3358330172487,
+              "translation": 161.28854197449982,
+              "qwen_question": 180.9110000031069,
+              "overhead": 801.3822920038365
+            },
+            "total_ms": 2337.917666998692
+          },
+          {
+            "case_id": "test-1024-11",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1230.4042499745265,
+              "translation": 161.92666697315872,
+              "qwen_question": 160.90316703775898,
+              "overhead": 797.0884160022251
+            },
+            "total_ms": 2350.3224999876693
+          },
+          {
+            "case_id": "test-1024-12",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1250.0254159676842,
+              "translation": 152.11770799942315,
+              "qwen_question": 158.76091696554795,
+              "overhead": 789.4852920435369
+            },
+            "total_ms": 2350.3893329761922
+          },
+          {
+            "case_id": "test-1024-13",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1271.5737089747563,
+              "translation": 175.63679197337478,
+              "qwen_question": 163.6618750053458,
+              "overhead": 816.0193330841139
+            },
+            "total_ms": 2426.8917090375908
+          },
+          {
+            "case_id": "test-1024-14",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1220.3734579961747,
+              "translation": 151.082459022291,
+              "qwen_question": 138.67654104251415,
+              "overhead": 804.4247089419514
+            },
+            "total_ms": 2314.5571670029312
+          },
+          {
+            "case_id": "test-1024-15",
+            "components_ms": {
+              "qwen_native": 0.0,
+              "tiny_prefill": 1219.1727079916745,
+              "translation": 154.0820419904776,
+              "qwen_question": 157.8569170087576,
+              "overhead": 798.3291250420734
+            },
+            "total_ms": 2329.440792032983
+          }
+        ]
+      }
+    }
+  }
+}

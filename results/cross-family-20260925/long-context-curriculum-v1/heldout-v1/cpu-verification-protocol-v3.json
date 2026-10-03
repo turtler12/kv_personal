@@ -1,0 +1,25 @@
+{
+  "schema": "heldout-cpu-verification/v3",
+  "observed_at": "2026-09-29T07:31:39.363024+00:00",
+  "protocol_sha256": "05151c6fa1a750b1ae4d464645109f638346eb4e85b5621f20b5be7151982ce4",
+  "tests": {
+    "passed": 49,
+    "duration_seconds": 5.5,
+    "files": [
+      "test_run.py",
+      "test_prepare_heldout.py",
+      "test_score_heldout.py"
+    ],
+    "includes_real_cpu_startup_imports": true
+  },
+  "ruff": "passed",
+  "pyright": {
+    "errors": 0,
+    "warnings": 0,
+    "pythonpath": "research/kv-transfer/.venv/bin/python"
+  },
+  "gpu_started_under_v3": false,
+  "quality_certified": false,
+  "route_qualification": false,
+  "v2_startup_failure_preserved": true
+}

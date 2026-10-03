@@ -1,0 +1,32 @@
+{
+  "done": {
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "result_sha256": "cde5542838d1c0b7a0482fe459d2519f8830dfabfcc6f1fc4bb4f78ac945e82f",
+    "route_qualified": false,
+    "unix": 1790907922.14332,
+    "winner_selected": false
+  },
+  "exit": {
+    "pid": 428207,
+    "returncode": 0,
+    "signals_received": [],
+    "timed_out": false,
+    "unix": 1790907923.1449096
+  },
+  "failed": null,
+  "gpu_processes": "25085, 25260\n",
+  "latest_progress": {
+    "stage": "outer_layer_probe_refit",
+    "unix": 1790907893.2398975
+  },
+  "launch": {
+    "monitor_pid": 428206,
+    "pid": 428207,
+    "started_unix": 1790907757.1050937
+  },
+  "output": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/attempt-v2/gh200/run-v1",
+  "progress_rows": 131,
+  "unix": 1790908349.3621836
+}

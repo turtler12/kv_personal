@@ -1,0 +1,72 @@
+{
+  "schema": "mesh-interim-development-review/v1",
+  "step": 1536,
+  "reviewer": "/root/alignment_opt_review",
+  "quality_certified": false,
+  "run_complete": false,
+  "decision": "continue predeclared schedule; interim checkpoint fails joint screen; no promotion",
+  "raw_inventory_verified": {
+    "identical_case_ids": 384,
+    "exact_categories": {
+      "comparison": 32,
+      "lookup": 32,
+      "prose": 32,
+      "relation": 32
+    },
+    "natural": 256
+  },
+  "native_evidence_unchanged": {
+    "exact_cases": 128,
+    "natural_nll_cases": 256
+  },
+  "source_only_mapped_forwards_verified": 640,
+  "prefix_tokens_forwarded": 0,
+  "evaluation": {
+    "step": 1536,
+    "quality_certified": false,
+    "mapped_correct": 12,
+    "native_correct": 122,
+    "native_regressions": 112,
+    "mean_nll_delta": 0.5821135600563139,
+    "natural_documents_improved": 251,
+    "conditions": {
+      "native_regressions": false,
+      "natural_mean_nll": true,
+      "natural_documents_improved": true
+    },
+    "joint_development_screen_passed": false,
+    "exact_mapped_response_histogram": {
+      "peach": 128
+    },
+    "mapped_forward_calls": 640,
+    "mapped_prefix_tokens_forwarded": 0,
+    "checkpoint_sha256": "da6a3300e98e6143be2ae5f89491a3e1893c76fc5748fcad5e88177797b51bef",
+    "rows_sha256": "584047fa1883614fcf4aa3b1f6e875734a55dc9ad8ca6e94de76068523469584"
+  },
+  "thresholds": {
+    "native_regressions_maximum": 55,
+    "mean_nll_delta_maximum": 0.8801385301863774,
+    "natural_documents_improved_minimum": 192
+  },
+  "exact_native_regressions_by_category": {
+    "comparison": 25,
+    "lookup": 29,
+    "prose": 29,
+    "relation": 29
+  },
+  "exact_correctness_transitions": {
+    "wrong_to_wrong": 105,
+    "wrong_to_right": 12,
+    "right_to_wrong": 11,
+    "right_to_right": 0
+  },
+  "interpretation": "Natural-document likelihood improves, but exact responses collapse to peach for every case. The +1 correct count reflects changed label coincidences; native-correct overlap falls from11to10. This is an interim development outcome, not route qualification or a final full-run failure.",
+  "file_sha256": {
+    "mps-qwen-phi-train-multiquery-v1-memory4/dev-step-00000.jsonl": "c4e687b98f152a22a865f245efb5128f74efa8d9b12d2f17d9f4fcf632974c0e",
+    "mps-qwen-phi-train-multiquery-v1-memory4/dev-step-01536.jsonl": "584047fa1883614fcf4aa3b1f6e875734a55dc9ad8ca6e94de76068523469584",
+    "mps-qwen-phi-train-multiquery-v1-memory4/dev-step-01536-summary.json": "f8480c73b5095da20ff0f9a850754fcd6968f76d1b12e5e7b0c893d7a40c1d56",
+    "mps-qwen-phi-train-multiquery-v1-memory4/step-01536.pt": "da6a3300e98e6143be2ae5f89491a3e1893c76fc5748fcad5e88177797b51bef",
+    "multiquery-memory4-screen-progress.json": "bc4d25966c7eae48d739acb434c123b26a9f7e8a0db8848755aaa6e689fb0eb2",
+    "score-multiquery-memory4-run.py": "21967bfe3089bcfb926df01f9149d125a7ea3e6ea2ae89b3ad3cc7336a05eabb"
+  }
+}

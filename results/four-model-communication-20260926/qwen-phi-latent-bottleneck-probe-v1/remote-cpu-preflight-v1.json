@@ -1,0 +1,16 @@
+{
+  "unix": 1790924312.70986,
+  "valid": true,
+  "modules_imported": [
+    "mesh_rendering",
+    "mesh_adapter",
+    "multisource_adapter",
+    "probe_math",
+    "feature_extraction",
+    "multi_source_probe",
+    "queue_job"
+  ],
+  "torch_version": "2.7.0",
+  "python": "3.10.12",
+  "cuda_initialized": false
+}

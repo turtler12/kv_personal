@@ -1,0 +1,34 @@
+[
+  {
+    "case_id": "train-202610110-0000-t128",
+    "questions": 8
+  },
+  {
+    "case_id": "train-202610110-0000-t1024",
+    "questions": 8
+  },
+  {
+    "case_id": "train-202610110-0001-t128",
+    "questions": 8
+  },
+  {
+    "case_id": "train-202610110-0001-t1024",
+    "questions": 8
+  },
+  {
+    "case_id": "train-202610110-0002-t128",
+    "questions": 8
+  },
+  {
+    "case_id": "train-202610110-0002-t1024",
+    "questions": 8
+  },
+  {
+    "case_id": "train-202610110-0003-t128",
+    "questions": 8
+  },
+  {
+    "case_id": "train-202610110-0003-t1024",
+    "questions": 8
+  }
+]

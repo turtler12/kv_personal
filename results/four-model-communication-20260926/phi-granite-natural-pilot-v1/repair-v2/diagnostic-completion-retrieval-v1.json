@@ -1,0 +1,43 @@
+{
+  "files": [
+    {
+      "bytes": 600,
+      "path": "diagnostic-v1.launch.json",
+      "sha256": "e53d5f07cd9e8a8f7032972b1a2b727072652ff139738d9bde8b7fa92699714a"
+    },
+    {
+      "bytes": 754,
+      "path": "diagnostic-v1.exit.json",
+      "sha256": "4b2313ac6e0104a1dc99a84b4c5bf6ccf7122b6e0f7a95182d2a8e886318a2a3"
+    },
+    {
+      "bytes": 503,
+      "path": "diagnostic-v1.log",
+      "sha256": "304a0e14ae8d0ecbe1001ffe3c4968717ba968ab40ffea419fe5fb217e95645e"
+    },
+    {
+      "bytes": 291359,
+      "path": "diagnostic-v1/diagnostic-report.json",
+      "sha256": "d15a7f0bf752f7851515b1d5af667fc385127994e5b1f9dc54b85bdbb344cf23"
+    }
+  ],
+  "gpu_processes": "68068, 40636 MiB\n68068, 18472 MiB\n",
+  "owned_processes": {
+    "monitor_pid": {
+      "absent": true,
+      "pid": 310477
+    },
+    "pid": {
+      "absent": true,
+      "pid": 310478
+    }
+  },
+  "persistent_lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 30718008,
+    "unlinked": false
+  },
+  "protected_service_present": true,
+  "unix": 1790819686.9615896
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "long-context-microbatch-process-release/v1",
+  "observed_unix": 1790653726.8848362,
+  "tracked_pids": [
+    3893,
+    3895,
+    3905
+  ],
+  "still_running": {},
+  "all_owned_processes_exited": true,
+  "run_exit": 0,
+  "quality_certified": false,
+  "memory_samples_not_peaks": true
+}

@@ -1,0 +1,35 @@
+{
+  "unix": 1790752715.2634356,
+  "files": {
+    "newrun-v1.exit.json": {
+      "pid": 263061,
+      "monitor_pid": 263060,
+      "started_unix": 1790752568.3420537,
+      "finished_unix": 1790752652.7727697,
+      "returncode": 1,
+      "error": {
+        "type": "CalledProcessError",
+        "message": "Command '['/home/ubuntu/model-mesh-20260926/runtime/bin/python', '-u', '/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_driver.py', '--protocol', '/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-plan-v1/protocol.json', '--review', '/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-launch-review-v1.json']' returned non-zero exit status 1."
+      },
+      "driver_running": false,
+      "protocol_sha256": "46459eaedd607dd90fbb32ca79f1a358d6498d22b89fcbbda5fd06f40c0a94a9",
+      "quality_certified": false
+    },
+    "newrun-v1/FAILED.json": {
+      "error": "'RoutingRecipientError' object has no attribute 'add_note'",
+      "pid": 263061,
+      "promotion_allowed": false,
+      "protocol_sha256": "46459eaedd607dd90fbb32ca79f1a358d6498d22b89fcbbda5fd06f40c0a94a9",
+      "quality_certified": false,
+      "type": "AttributeError",
+      "unix": 1790752652.272558
+    }
+  },
+  "counts": {
+    "fixed/training.jsonl": 0,
+    "routed/training.jsonl": 0,
+    "diagnostic/diagnostic.jsonl": 0
+  },
+  "gpu": "25085, 25260\n",
+  "log_tail": "\nLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\nLoading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  3.22it/s]\nLoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.44it/s]\nLoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.20it/s]\nTraceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_driver.py\", line 435, in main\n    observed_cleanup = device.cleanup(\n  File \"/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v4/cuda_device.py\", line 654, in cleanup\n    raise CudaRuntimeError(f\"CUDA allocation remained after final cleanup: allocated={after} reserved={reserved}\")\ncuda_device.CudaRuntimeError: CUDA allocation remained after final cleanup: allocated=15284843008 reserved=15286140928\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_driver.py\", line 476, in <module>\n    main()\n  File \"/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_driver.py\", line 447, in main\n    primary.add_note(\nAttributeError: 'RoutingRecipientError' object has no attribute 'add_note'\n"
+}

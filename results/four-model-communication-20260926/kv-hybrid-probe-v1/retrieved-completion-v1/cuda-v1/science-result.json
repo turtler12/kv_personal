@@ -1,0 +1,73 @@
+{
+  "baseline_replay_preference_d_max_abs": 0.0,
+  "baseline_replay_teacher_logp_max_abs": 0.0,
+  "baseline_rows": 48,
+  "case_evidence_files": [
+    {
+      "bytes": 34898,
+      "case_id": "mesh-comparison-16-1582b8bf9dcaed3873df4c40",
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1/case-evidence/mesh-comparison-16-1582b8bf9dcaed3873df4c40.json",
+      "sha256": "3ffaae2b95b7c86fa9f034ad9399d9881e653dfd9e5d939b27d6e519bfa20702"
+    },
+    {
+      "bytes": 34898,
+      "case_id": "mesh-comparison-16-202d38cae3300b616fd2df50",
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1/case-evidence/mesh-comparison-16-202d38cae3300b616fd2df50.json",
+      "sha256": "26e1033e249eaeb9f8453b43df06f93251a3d8ef64a2445fc13ab6cfaf3bec32"
+    },
+    {
+      "bytes": 34845,
+      "case_id": "mesh-lookup-16-11d1a0a1fa38bebfabc1f237",
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1/case-evidence/mesh-lookup-16-11d1a0a1fa38bebfabc1f237.json",
+      "sha256": "5bf5d4f0a6cb603ab3d14789cebcba224476ac9fff15fd780fd3acbf27b75db1"
+    },
+    {
+      "bytes": 34845,
+      "case_id": "mesh-lookup-16-1f3f86d9e6df10d6f32336b3",
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1/case-evidence/mesh-lookup-16-1f3f86d9e6df10d6f32336b3.json",
+      "sha256": "ab9cb346b6a51ecd5ca7f5fe67e3b1e601c57ef7c768e956fe8c71bc4ca61dc2"
+    },
+    {
+      "bytes": 34833,
+      "case_id": "mesh-prose-16-18bac10982e311d6c1a3880e",
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1/case-evidence/mesh-prose-16-18bac10982e311d6c1a3880e.json",
+      "sha256": "5c3bb3c8d9a22c951b692cf392b9f97f924c0dd70ac68787ffa0bcf7be0bc0c1"
+    },
+    {
+      "bytes": 34833,
+      "case_id": "mesh-prose-16-2f7fe12238646f90534f7ce2",
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1/case-evidence/mesh-prose-16-2f7fe12238646f90534f7ce2.json",
+      "sha256": "9e5334a42546d2bf7a06536baaa608be45081b136c324ddebdf239351aade029"
+    },
+    {
+      "bytes": 34872,
+      "case_id": "mesh-relation-16-0bef5bb40e9ecaf8876441fc",
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1/case-evidence/mesh-relation-16-0bef5bb40e9ecaf8876441fc.json",
+      "sha256": "150ca1fd0ae67a2f8058581ce3588c568bd00c10e031acbdb9a0de7db6ac40af"
+    },
+    {
+      "bytes": 34872,
+      "case_id": "mesh-relation-16-0e6aed6ca284140697d893fb",
+      "path": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1/case-evidence/mesh-relation-16-0e6aed6ca284140697d893fb.json",
+      "sha256": "50cc4fb58643ff25e2af45b928c9b2ece0866756f7e0cedbff1ca8c653b7eb47"
+    }
+  ],
+  "case_ids": [
+    "mesh-comparison-16-1582b8bf9dcaed3873df4c40",
+    "mesh-comparison-16-202d38cae3300b616fd2df50",
+    "mesh-lookup-16-11d1a0a1fa38bebfabc1f237",
+    "mesh-lookup-16-1f3f86d9e6df10d6f32336b3",
+    "mesh-prose-16-18bac10982e311d6c1a3880e",
+    "mesh-prose-16-2f7fe12238646f90534f7ce2",
+    "mesh-relation-16-0bef5bb40e9ecaf8876441fc",
+    "mesh-relation-16-0e6aed6ca284140697d893fb"
+  ],
+  "oracle_rows": 32,
+  "physical_rows": 80,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "raw_rows": "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/cuda-v1/raw-rows.jsonl",
+  "raw_rows_sha256": "6624e57a280a92cdd47008cb468e5fc1bfa095cc17e5aa8a1ce72dbbec39bd88",
+  "schema": "kv-hybrid-science-result/v1",
+  "training_allowed": false
+}

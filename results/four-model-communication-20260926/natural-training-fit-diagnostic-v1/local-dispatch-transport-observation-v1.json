@@ -1,0 +1,18 @@
+{
+  "observed_unix": 1790844566.369611,
+  "root_exec_session": 50735,
+  "local_dispatch_exit_code": 1,
+  "ssh_subprocess_returncode": 255,
+  "ssh_error_detail_retained": false,
+  "remote_driver_pid": 307444,
+  "remote_monitor_pid": 307443,
+  "remote_exit_returncode": 0,
+  "remote_finished_unix": 1790838469.1024191,
+  "remote_timeout": false,
+  "remote_monitor_error": null,
+  "completed_training_updates": 1536,
+  "completed_evaluation_rows": 64,
+  "gpu_job_rerun": false,
+  "interpretation": "Local SSH wrapper did not produce its run receipt. The remote completed-run artifacts require independent collection and closure validation; this is not a scientific execution failure.",
+  "quality_certified": false
+}

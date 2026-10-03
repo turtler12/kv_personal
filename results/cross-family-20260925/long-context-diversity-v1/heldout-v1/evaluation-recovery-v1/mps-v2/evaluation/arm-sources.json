@@ -1,0 +1,124 @@
+{
+  "arms": [
+    {
+      "arm": "native",
+      "done": {
+        "bytes": 57,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation/native-DONE.json",
+        "sha256": "266037d86fcbae39de18fd35e8813a95a369b35337e1756f6440f89cda5d5f97"
+      },
+      "raw": {
+        "bytes": 442855,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation/raw-native-rows.jsonl",
+        "sha256": "e30f329ea1400a4b4a85df8b76e8e8b8099877bc29cdfcb001bf1c620eb2f24e"
+      },
+      "source": "original"
+    },
+    {
+      "arm": "split_native",
+      "done": {
+        "bytes": 63,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation/split_native-DONE.json",
+        "sha256": "7aab08a98abf2d6bbf7d8e38ba7f61baa43283826b30bea6cb105ce3c51a3f32"
+      },
+      "raw": {
+        "bytes": 435464,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation/raw-split_native-rows.jsonl",
+        "sha256": "15fc8444c8c82d63c1783ce842e341576981d73e7a8e9fc9062fb5b05636ed01"
+      },
+      "source": "original"
+    },
+    {
+      "arm": "mapped",
+      "done": {
+        "bytes": 57,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation/mapped-DONE.json",
+        "sha256": "e3cc903b017628bd636cbfc0461fc79aff442c7c321847f41d18f95dbb7d1d05"
+      },
+      "raw": {
+        "bytes": 429022,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation/raw-mapped-rows.jsonl",
+        "sha256": "5b50d0d9d40f84eb5357631cff62dd7d35c6a06fed7e2804980366e9bad09839"
+      },
+      "source": "original"
+    },
+    {
+      "arm": "wrong_source",
+      "raw": {
+        "bytes": 431199,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/raw-wrong_source-rows.jsonl",
+        "sha256": "b679522eb36c8675903c287e1eaaeaf34474eb4cbe5fc7a8673691b8c343db1d"
+      },
+      "source": "recovery"
+    },
+    {
+      "arm": "wrong_native",
+      "raw": {
+        "bytes": 430809,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/raw-wrong_native-rows.jsonl",
+        "sha256": "728d54cb7d0d6a6b806558a830db7a763317bda3fd05468aa6d68764eed766a7"
+      },
+      "source": "recovery"
+    },
+    {
+      "arm": "targetzero",
+      "raw": {
+        "bytes": 491920,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/raw-targetzero-rows.jsonl",
+        "sha256": "1f6136dce91e2d06d9a1470324566a5553d301cfdadc3a0dbbdafb5fd683eeff"
+      },
+      "source": "recovery"
+    },
+    {
+      "arm": "no_context",
+      "raw": {
+        "bytes": 429179,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/raw-no_context-rows.jsonl",
+        "sha256": "cbd9d00a30f2ff121e901d1bb0aaa18ef4f41f41448eb6a8827738901871c42a"
+      },
+      "source": "recovery"
+    },
+    {
+      "arm": "sourcezero",
+      "raw": {
+        "bytes": 482211,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/raw-sourcezero-rows.jsonl",
+        "sha256": "01f54f6ed7849fda655079dda981ccf0d5612c342ab44be6a5aa0e25d833dbee"
+      },
+      "source": "recovery"
+    }
+  ],
+  "new_scored_rows": 3840,
+  "original_combined_rows": {
+    "bytes": 1274625,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1/evaluation/combined-rows.jsonl",
+    "sha256": "f333a4b4e495f3616238ba00a447e9b33813c52a702ca7b0ad6ba3f2be3a3a03"
+  },
+  "parity": {
+    "mapped": {
+      "binding": {
+        "bytes": 4433,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/parity-mapped-rows.jsonl",
+        "sha256": "3e449eb71187cc081dcfa5aa4874b2cc3e74971147598cc63b19e4debe086c57"
+      },
+      "rows": 8
+    },
+    "native": {
+      "binding": {
+        "bytes": 4574,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/parity-native-rows.jsonl",
+        "sha256": "777f4e2450bfdce2b4dac9f6f2ca56530cdd2a7c920116fca1babb12b60c43fb"
+      },
+      "rows": 8
+    }
+  },
+  "parity_rows": 16,
+  "recovery_new_combined_rows": {
+    "bytes": 2221222,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/new-combined-rows.jsonl",
+    "sha256": "f4cb7b803ab1182b502b30061a46ff5dd94be26e01945cceeacec26ab023dab0"
+  },
+  "reused_scored_rows": 2304,
+  "schema": "cross-family-diversity-heldout-recovery-sources/v1",
+  "total_scored_rows": 6144
+}

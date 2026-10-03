@@ -1,0 +1,182 @@
+{
+  "absolute_diagnostic_gates_per_bucket": {
+    "maximum_nll_gap": 0.02,
+    "maximum_teacher_kl": 0.02
+  },
+  "case_count": 2112,
+  "checkpoint": {
+    "bytes": 392225205,
+    "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/inputs/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+    "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137"
+  },
+  "checkpoint_steps": [
+    0,
+    1024,
+    2048
+  ],
+  "code": {
+    "base_driver": {
+      "bytes": 23461,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/base_driver.py",
+      "sha256": "fbfb0d53805a91db90fc2ec505b809ae3dd3677b9ca9871d37c24581ff86e41b"
+    },
+    "controls": {
+      "bytes": 10385,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/transfer_controls.py",
+      "sha256": "b7f2c03b2e81a8120f2b0f1173a34e0c7e579fae7e9b85c6e83732dcc2b421f8"
+    },
+    "driver": {
+      "bytes": 21491,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/pilot_driver.py",
+      "sha256": "e2f410730326d005f06e118374d5730242edb312f81fc96762224e438d064256"
+    },
+    "launch": {
+      "bytes": 11982,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/transfer_launch.py",
+      "sha256": "f68a2b74ae673884f7ef9f20274aa8d6f7348bb47972481e91f2d29ec14cbf3e"
+    },
+    "mesh_adapter": {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "mesh_architectures": {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_rendering": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "prepare": {
+      "bytes": 25488,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/prepare_data.py",
+      "sha256": "be2d8a0f4d9fa70e0c18f310393b9e184cf762497914b30e495734ceaed25baf"
+    },
+    "resource_guard": {
+      "bytes": 17088,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/resource_guard.py",
+      "sha256": "bfc170c98ccaec99f4d82ea94c9a3a351e116af5eb7145ee4a68431665683337"
+    },
+    "roster_runtime": {
+      "bytes": 30766,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "runtime": {
+      "bytes": 10847,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    },
+    "scoring": {
+      "bytes": 10666,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    "training": {
+      "bytes": 18102,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/train_core.py",
+      "sha256": "043e46e5bedbe956681e2a216a7827fac30973058a58620b6fd7783a1df8c887"
+    }
+  },
+  "comparison_baselines": [
+    "parent",
+    "reference"
+  ],
+  "cuda": {
+    "allocator_limit_bytes": 47244640256,
+    "device": "cuda:0",
+    "disk_reserve_bytes": 32212254720,
+    "gpu_uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+    "minimum_free_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_ceiling_bytes": 51539607552,
+    "process_rss_ceiling_bytes": 68719476736,
+    "protected_pid": 25085
+  },
+  "data": {
+    "bytes": 20019182,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/cases-v1.json",
+    "sha256": "7ebc77796ef7769d5d9703480155c30ca313b244ad8899cd3f31eb2c3aa438bd"
+  },
+  "first_block_parity": {
+    "atol": 1e-05,
+    "rows": 512
+  },
+  "first_block_reference": {
+    "bytes": 3440051,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/updates.jsonl",
+    "sha256": "bd0154931434d19538904f3078262f1f828d25beac8a629d210a14fde8bcb6d3"
+  },
+  "lock": {
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "manifest": {
+    "bytes": 11981,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/roster-manifest-v1.json",
+    "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+  },
+  "objective": {
+    "ce": 1.0,
+    "kl_native_to_mapped": 1.0,
+    "normalized_prefix_cache_mse": 0.02
+  },
+  "optimizer": {
+    "clip_norm": 1.0,
+    "eps": 1e-06,
+    "foreach": false,
+    "lr": 1e-05,
+    "name": "AdamW",
+    "weight_decay": 0.01
+  },
+  "output_root": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200",
+  "parity": {
+    "exact_argmax": true,
+    "kl_tolerance": 1e-05,
+    "nll_tolerance": 0.0001
+  },
+  "plan": {
+    "bytes": 6454,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/code-v1/PLAN.md",
+    "sha256": "e04fc2aa7a31fe136c19155e02b233df96e8813d7e2e1c869390a9aaa0b782c2"
+  },
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "reference_checkpoint": {
+    "bytes": 392225017,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00512.pt",
+    "sha256": "2f64d70bbe3990942c641c669ba2761b339ca80fef1f54709b5db4a070c91c1c"
+  },
+  "runtime_versions": {
+    "MarkupSafe": "2.0.1",
+    "jinja2": "3.1.6",
+    "tokenizers": "0.22.2",
+    "torch": "2.7.0",
+    "transformers": "4.57.3"
+  },
+  "schema": "natural-scale-pilot-protocol/v1",
+  "scored_tokens": 64,
+  "seed": 2026100101,
+  "sole_evaluation_step": 2048,
+  "stage_timeout_seconds": {
+    "recipient": 2400,
+    "source": 1200
+  },
+  "timeout_seconds": 3600,
+  "train_cases": 2048,
+  "training_authorized": true,
+  "updates": 2048,
+  "validation_cases": 64,
+  "validation_gates_per_bucket": {
+    "minimum_cases_beating_all_controls": 20,
+    "minimum_joint_improved_cases": 20,
+    "minimum_mean_nll_gap_improvement": 0.1,
+    "minimum_mean_teacher_kl_improvement": 0.1,
+    "source_control_mean_nll_and_kl_strict_advantage": true
+  },
+  "worker_id": "gh200"
+}

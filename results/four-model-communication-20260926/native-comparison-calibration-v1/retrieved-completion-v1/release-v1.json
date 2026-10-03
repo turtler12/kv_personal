@@ -1,0 +1,16 @@
+{
+  "schema": "native-calibration-release/v1",
+  "observed_unix": 1790804517.2584703,
+  "host_scope": "remote_execution_host",
+  "owned_pids_absent": [
+    266050,
+    266049
+  ],
+  "lock_device": 64769,
+  "lock_inode": 19190451,
+  "lock_free": true,
+  "strict_allocated_zero": true,
+  "strict_reserved_zero": true,
+  "result_sha256": "a416af8941fd5832a8a3a940c60025e16975462b1f6e06eedc79585fed632f52",
+  "quality_certified": false
+}

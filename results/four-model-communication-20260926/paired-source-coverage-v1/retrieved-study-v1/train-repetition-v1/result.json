@@ -1,0 +1,2239 @@
+{
+  "adapter": {
+    "changed_tensors": 9,
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "finite": true,
+    "state_manifest": {
+      "manifest_sha256": "5cf210e92f4adb39cfe5cdcb13122aff21035d65fddf267cec1f7dde0962ba88",
+      "tensor_count": 13,
+      "tensors": [
+        {
+          "canonical_fp32_sha256": "deeea236676e80826173621427139f88b49528f0b516ddcd4968a39414e74307",
+          "count": 196608,
+          "name": "bias",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "935d9fae8f737757c8b3b2fab051824a9fdb95252b87d2346b3982d1e7943e7e",
+          "count": 50331648,
+          "name": "decoder",
+          "shape": [
+            32,
+            256,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "2c5990a79876caea7a1ae28bf19bf2c454acdc66b79086dcc0817e07b06acf85",
+          "count": 33554432,
+          "name": "encoder",
+          "shape": [
+            32,
+            4096,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "4109d77b91c3ace3c04c5caea8ed792bad392bd6cd19c83ed056b99825a876ff",
+          "count": 8192,
+          "name": "film_scale_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "ce732112ff84672aaa978e3e94aae4983ba938db9966e5f39e2c782abcc109ae",
+          "count": 65536,
+          "name": "film_scale_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "351d4d74d141dc88fafeb771ca5bfab6b4e5c8e2cfee0350ad86ee9a42448d88",
+          "count": 8192,
+          "name": "film_shift_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "886b1fc0bb888c689d8793ed8961ac7e9d8ab1589413e037b3f720edfe3bf6a1",
+          "count": 65536,
+          "name": "film_shift_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "fca2ba380f3caeb4fb96b19524e161376640976a2d61bb5aae40d665c97d6d86",
+          "count": 524288,
+          "name": "residual_down",
+          "shape": [
+            32,
+            256,
+            64
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "33cd491ca4c07da82cf1e61ca30b6e179eb565169536ab0c9594685125fa088e",
+          "count": 12582912,
+          "name": "residual_up",
+          "shape": [
+            32,
+            64,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "5b545fb408b7f0f426f2bfcac644fcbce8d8105bbddb9079602ff5862665f795",
+          "count": 131072,
+          "name": "x_mean",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "80a060c92b8d3a70267b83a0dbfeaf3a814c92ec2984d790dfb9f1278d2edae0",
+          "count": 131072,
+          "name": "x_scale",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "c448b8df1424f474bc7c00577ba16cc9fe7bd7f693bcbe30421584cc60f744fc",
+          "count": 196608,
+          "name": "y_mean",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "d4f37a7e8211486e24f51528512c121bb626e0066ace27ed04bd52f0c0e09d49",
+          "count": 196608,
+          "name": "y_scale",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        }
+      ]
+    }
+  },
+  "adapter_changed_tensors": 9,
+  "adapter_unchanged_by_margin_evaluation": true,
+  "arm": "repetition",
+  "capture_manifest_sha256": "1625319e4353e2f9f3cbd2ccc239e92c694606cfacc003d305d4854efc63c801",
+  "case_count": 29,
+  "checkpoint": {
+    "bytes": 392226317,
+    "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/train-repetition-v1/endpoint.pt",
+    "sha256": "695d4399a4a62ee332a423eaf4f87b54024814c737bb7157be652177fa02b846",
+    "source_identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+    "state_manifest": {
+      "manifest_sha256": "5cf210e92f4adb39cfe5cdcb13122aff21035d65fddf267cec1f7dde0962ba88",
+      "tensor_count": 13,
+      "tensors": [
+        {
+          "canonical_fp32_sha256": "deeea236676e80826173621427139f88b49528f0b516ddcd4968a39414e74307",
+          "count": 196608,
+          "name": "bias",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "935d9fae8f737757c8b3b2fab051824a9fdb95252b87d2346b3982d1e7943e7e",
+          "count": 50331648,
+          "name": "decoder",
+          "shape": [
+            32,
+            256,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "2c5990a79876caea7a1ae28bf19bf2c454acdc66b79086dcc0817e07b06acf85",
+          "count": 33554432,
+          "name": "encoder",
+          "shape": [
+            32,
+            4096,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "4109d77b91c3ace3c04c5caea8ed792bad392bd6cd19c83ed056b99825a876ff",
+          "count": 8192,
+          "name": "film_scale_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "ce732112ff84672aaa978e3e94aae4983ba938db9966e5f39e2c782abcc109ae",
+          "count": 65536,
+          "name": "film_scale_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "351d4d74d141dc88fafeb771ca5bfab6b4e5c8e2cfee0350ad86ee9a42448d88",
+          "count": 8192,
+          "name": "film_shift_bias",
+          "shape": [
+            32,
+            1,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "886b1fc0bb888c689d8793ed8961ac7e9d8ab1589413e037b3f720edfe3bf6a1",
+          "count": 65536,
+          "name": "film_shift_weight",
+          "shape": [
+            32,
+            8,
+            256
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "fca2ba380f3caeb4fb96b19524e161376640976a2d61bb5aae40d665c97d6d86",
+          "count": 524288,
+          "name": "residual_down",
+          "shape": [
+            32,
+            256,
+            64
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "33cd491ca4c07da82cf1e61ca30b6e179eb565169536ab0c9594685125fa088e",
+          "count": 12582912,
+          "name": "residual_up",
+          "shape": [
+            32,
+            64,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "5b545fb408b7f0f426f2bfcac644fcbce8d8105bbddb9079602ff5862665f795",
+          "count": 131072,
+          "name": "x_mean",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "80a060c92b8d3a70267b83a0dbfeaf3a814c92ec2984d790dfb9f1278d2edae0",
+          "count": 131072,
+          "name": "x_scale",
+          "shape": [
+            32,
+            1,
+            4096
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "c448b8df1424f474bc7c00577ba16cc9fe7bd7f693bcbe30421584cc60f744fc",
+          "count": 196608,
+          "name": "y_mean",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        },
+        {
+          "canonical_fp32_sha256": "d4f37a7e8211486e24f51528512c121bb626e0066ace27ed04bd52f0c0e09d49",
+          "count": 196608,
+          "name": "y_scale",
+          "shape": [
+            32,
+            1,
+            6144
+          ]
+        }
+      ]
+    },
+    "step": 116,
+    "target_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77"
+  },
+  "epochs": 4,
+  "final_cleanup": {
+    "allocated_after_cublas_clear": 0,
+    "allocated_before_cublas_clear": 67108864,
+    "event": "final_cleanup",
+    "reserved_after_cleanup": 0,
+    "stage": "training",
+    "strict_zero_required": true,
+    "time": 1790742552.430537
+  },
+  "forward_audit": {
+    "cache_connected_tensors": 29696,
+    "cache_total_tensors": 29696,
+    "cached_evaluation_calls": 116,
+    "cached_gradient_calls": 464,
+    "forward_calls": 812,
+    "mapped_evaluation_calls": 116,
+    "mapped_training_calls": 464,
+    "maximum_cache_tokens": 1297,
+    "native_evaluation_calls": 0,
+    "samples": [
+      {
+        "cache_connected_tensors": 0,
+        "cache_gradient_connectivity": [],
+        "cache_length": 0,
+        "cache_present": false,
+        "cache_requires_grad": false,
+        "cache_total_tensors": 0,
+        "grad_enabled": false,
+        "input_tokens": 474,
+        "logits_requires_grad": false,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "training_supervision"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 441,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00001:original:own"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 441,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00001:original:crossed"
+      },
+      {
+        "cache_connected_tensors": 0,
+        "cache_gradient_connectivity": [],
+        "cache_length": 0,
+        "cache_present": false,
+        "cache_requires_grad": false,
+        "cache_total_tensors": 0,
+        "grad_enabled": false,
+        "input_tokens": 474,
+        "logits_requires_grad": false,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "training_supervision"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 441,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00001:counterfactual:own"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 441,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00001:counterfactual:crossed"
+      },
+      {
+        "cache_connected_tensors": 0,
+        "cache_gradient_connectivity": [],
+        "cache_length": 0,
+        "cache_present": false,
+        "cache_requires_grad": false,
+        "cache_total_tensors": 0,
+        "grad_enabled": false,
+        "input_tokens": 477,
+        "logits_requires_grad": false,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "training_supervision"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 444,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00002:original:own"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 444,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00002:original:crossed"
+      },
+      {
+        "cache_connected_tensors": 0,
+        "cache_gradient_connectivity": [],
+        "cache_length": 0,
+        "cache_present": false,
+        "cache_requires_grad": false,
+        "cache_total_tensors": 0,
+        "grad_enabled": false,
+        "input_tokens": 477,
+        "logits_requires_grad": false,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "training_supervision"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 444,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00002:counterfactual:own"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 444,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00002:counterfactual:crossed"
+      },
+      {
+        "cache_connected_tensors": 0,
+        "cache_gradient_connectivity": [],
+        "cache_length": 0,
+        "cache_present": false,
+        "cache_requires_grad": false,
+        "cache_total_tensors": 0,
+        "grad_enabled": false,
+        "input_tokens": 478,
+        "logits_requires_grad": false,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "training_supervision"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 445,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00003:original:own"
+      },
+      {
+        "cache_connected_tensors": 64,
+        "cache_gradient_connectivity": [
+          {
+            "key_requires_grad": true,
+            "layer": 0,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 1,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 2,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 3,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 4,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 5,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 6,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 7,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 8,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 9,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 10,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 11,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 12,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 13,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 14,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 15,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 16,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 17,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 18,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 19,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 20,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 21,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 22,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 23,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 24,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 25,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 26,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 27,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 28,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 29,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 30,
+            "value_requires_grad": true
+          },
+          {
+            "key_requires_grad": true,
+            "layer": 31,
+            "value_requires_grad": true
+          }
+        ],
+        "cache_length": 445,
+        "cache_present": true,
+        "cache_requires_grad": true,
+        "cache_total_tensors": 64,
+        "grad_enabled": true,
+        "input_tokens": 33,
+        "logits_requires_grad": true,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "step-00003:original:crossed"
+      },
+      {
+        "cache_connected_tensors": 0,
+        "cache_gradient_connectivity": [],
+        "cache_length": 0,
+        "cache_present": false,
+        "cache_requires_grad": false,
+        "cache_total_tensors": 0,
+        "grad_enabled": false,
+        "input_tokens": 478,
+        "logits_requires_grad": false,
+        "logits_shape": [
+          1,
+          3,
+          32064
+        ],
+        "purpose": "training_supervision"
+      }
+    ],
+    "teacher_training_calls": 232,
+    "uncached_calls": 232
+  },
+  "gradients_finite_nonzero": true,
+  "mapped_margin_forwards": 116,
+  "mapped_training_forwards": 464,
+  "optimizer_resumed": false,
+  "parent_checkpoint": {
+    "bytes": 392225205,
+    "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/inputs/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+    "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137"
+  },
+  "parent_checkpoint_sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+  "plan_sha256": "9d20c9295fc7307cfaa3d950f75de16dd14cbc1dce462cba4a26a333dc52f843",
+  "prepared_sha256": "711d67979d0b2caa03734cf9927234fc5fd40b03f8540b9dccb214c7c9a754fc",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "paired-source-coverage-training-stage-result/v1",
+  "source_identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+  "target_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77",
+  "target_parameters_unchanged": true,
+  "teacher_training_forwards": 232,
+  "train_fit_validity": {
+    "all_positive_51_of_58": null,
+    "new_subset_positive_23_of_26": null,
+    "original_subset_positive_28_of_32": true
+  },
+  "train_margins": {
+    "directions": 58,
+    "fully_satisfied_margins": 7,
+    "new_subset_directions": 26,
+    "new_subset_fully_satisfied_margins": 1,
+    "new_subset_positive_margins": 17,
+    "original_subset_directions": 32,
+    "original_subset_fully_satisfied_margins": 6,
+    "original_subset_positive_margins": 30,
+    "positive_margins": 47,
+    "untrained_case_count": 13
+  },
+  "training_protocol_sha256": "b802a186a9503935d97f59c461282e5b23dbb5a4ceadaf76d28f08c7ad32d9a1",
+  "training_rows": 116,
+  "updates": 116
+}

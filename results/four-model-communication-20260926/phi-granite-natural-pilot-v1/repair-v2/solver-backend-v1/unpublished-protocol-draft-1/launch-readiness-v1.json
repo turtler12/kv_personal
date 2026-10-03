@@ -1,0 +1,21 @@
+{
+  "verdict": "APPROVE_BOUNDED_EXACT_INPUT_BACKEND_PROBE",
+  "reviewer": "root independent of rank4 author",
+  "unix": 1790825295.756592,
+  "protocol_sha256": "a0563961ba86dafe654a5ffc59fa87bc97cb9d46e4700747b7e927cd06efd9fa",
+  "code_sha256": "c630ae0de8b79185a274bc45c9e5f8255779bb933607cadc98a3ae2d6f708712",
+  "tests_passed": 8,
+  "ruff": "pass",
+  "pyright_errors": 0,
+  "checks": [
+    "Persisted originalSPDmatrix/RHS/source solution SHA-bound; no unalignedreconstruction used",
+    "CPUtorch1/8threads andNumPyC/F andCUDAFP64 results",
+    "NumPy andCUDA independently rescore residuals",
+    "Input tensors remainremote, onlycode/configupload",
+    "Originalpersistentflock+resourceguard protectedservice/caps",
+    "Supervisor120s processlimit andlocalSSH200s timeout/keepalive",
+    "StrictzeroCUDAcleanup and lifecyclecollector"
+  ],
+  "quality_certified": false,
+  "promotion_allowed": false
+}

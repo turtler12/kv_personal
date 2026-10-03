@@ -1,0 +1,55 @@
+{"unix": 1790899196.0086665, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899226.03883, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899256.0696507, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899286.0999532, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899316.1302521, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899346.160584, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899376.1909049, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899406.2211893, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899436.2515252, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899466.2818494, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899496.312158, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899526.3427203, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899556.3730423, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899586.403344, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899616.433644, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899646.463945, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899676.494222, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899706.524534, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899736.5548217, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899766.5850954, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899796.6154172, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899826.6457295, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899856.6760461, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899886.706316, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899916.7366228, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899946.7669215, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790899976.797224, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790900006.82752, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790900036.857842, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790900066.8881533, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790900096.918454, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790900126.948764, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790900156.9790564, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790900187.0093951, "stage": "waiting_for_existing_experiment"}
+{"unix": 1790900219.5041852, "stage": "loading_native_recipient"}
+2026-10-02 00:17:26.480122: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-10-02 00:17:26.493005: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:467] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1790900246.507475  382094 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1790900246.511963  382094 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+W0000 00:00:1790900246.524922  382094 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1790900246.524946  382094 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1790900246.524949  382094 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1790900246.524951  382094 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+2026-10-02 00:17:26.528757: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX512F AVX512_VNNI AVX512_BF16 AVX512_FP16 AVX_VNNI, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.55it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.58it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  1.59it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  2.22it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  1.93it/s]
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/code-v1/audit_driver.py", line 443, in <module>
+    main()
+  File "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/code-v1/audit_driver.py", line 429, in main
+    run_audit(protocol, edge, output)
+  File "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/code-v1/audit_driver.py", line 393, in run_audit
+    raise RuntimeError(primary["error"])
+RuntimeError: ValueError('CKA is undefined for zero-variance or nonfinite layers')

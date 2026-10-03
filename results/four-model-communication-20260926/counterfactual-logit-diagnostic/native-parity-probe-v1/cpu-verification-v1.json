@@ -1,0 +1,35 @@
+{
+  "schema": "native-parity-cpu-verification/v1",
+  "recorded_unix": 1790630133.391503,
+  "pytest_passed": 12,
+  "pytest_seconds": 3.5,
+  "ruff": "passed",
+  "pyright": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "source_hashes_identical_before_and_after_checks": true,
+  "bindings": {
+    "runner.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/runner.py",
+      "sha256": "7e0703234f73a181e43269506398d91e79bf187239e36970f74a16fe2b903bfd"
+    },
+    "test_runner.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/test_runner.py",
+      "sha256": "be8f8c1854e082f1e45f7632d6c1ae90f7d2b49b65e699c22e46b3b6ffae4bb1"
+    },
+    "PLAN.md": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/PLAN.md",
+      "sha256": "d944885720eba8dbfb199f9bf10bce28a1554f92a93bda7fef5554bbfb820484"
+    },
+    "protocol-proposal-v2.json": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/protocol-proposal-v2.json",
+      "sha256": "169f136aec87046c42b39e4917dcdfe0d2c84e209a2d7f65ae1d88ca9e1d8c18"
+    }
+  },
+  "gpu_or_pretrained_model_used": false,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "supersedes_pre_review_evidence": true,
+  "clarification": "The parent pre-review-v1 record used an author-reported runner hash after its CPU check; it did not bracket source hashes. This verification explicitly checked hashes before and after all checks and is the authoritative final CPU result."
+}

@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "case_count": 256,
+  "base_factsets": 64,
+  "excluded_identities": 680,
+  "fresh_identities": 128,
+  "sha256": "80ce0f6860030c9c8550485086e466bcbf264e264c16aad3237309fb86ccd7b1",
+  "lengths": [
+    1024,
+    2048,
+    4096,
+    8192
+  ]
+}

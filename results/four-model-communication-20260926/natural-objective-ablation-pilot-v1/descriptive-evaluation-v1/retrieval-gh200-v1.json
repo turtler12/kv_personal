@@ -1,0 +1,120 @@
+{
+  "worker": "gh200",
+  "host": "192.222.58.253",
+  "retrieved": true,
+  "unix": 1790835298.970735,
+  "archive_sha256": "2ffa96110be320a3d6e7c96b1fd0de41a48f1181c88d86fd4be568ce005f8828",
+  "files": [
+    {
+      "path": "run-v1/RUN.json",
+      "bytes": 596,
+      "sha256": "faf82ee9e528dd44cec1519713f780e374382ec45f5165de7fe07e9871df6759"
+    },
+    {
+      "path": "run-v1/WORK-COMPLETE.json",
+      "bytes": 510,
+      "sha256": "5d3f34176d34e7e434b7ecae2871b54ae67cb0301c4f282a42fac349782027a8"
+    },
+    {
+      "path": "run-v1/cleanup.json",
+      "bytes": 73,
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "path": "run-v1/evaluation/kl_cache_ablation/adapter-after.json",
+      "bytes": 8661,
+      "sha256": "b90e42b43c16aef19a1766f34f94e68b56f84c8138849a7cb53673354305fa97"
+    },
+    {
+      "path": "run-v1/evaluation/kl_cache_ablation/adapter-before.json",
+      "bytes": 8661,
+      "sha256": "b90e42b43c16aef19a1766f34f94e68b56f84c8138849a7cb53673354305fa97"
+    },
+    {
+      "path": "run-v1/evaluation/kl_cache_ablation/default-weight-control.json",
+      "bytes": 1143,
+      "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+    },
+    {
+      "path": "run-v1/evaluation/kl_cache_ablation/measurements.jsonl",
+      "bytes": 1087606,
+      "sha256": "51d73460b6816cdbe36fe8d97be8d46875d522518de0a7c308841630a83608c0"
+    },
+    {
+      "path": "run-v1/evaluation/starting_checkpoint/adapter-after.json",
+      "bytes": 8661,
+      "sha256": "21c4141c83f4df93810be4512f3ba3c57894f93b7d5528c123472006cb753cb9"
+    },
+    {
+      "path": "run-v1/evaluation/starting_checkpoint/adapter-before.json",
+      "bytes": 8661,
+      "sha256": "21c4141c83f4df93810be4512f3ba3c57894f93b7d5528c123472006cb753cb9"
+    },
+    {
+      "path": "run-v1/evaluation/starting_checkpoint/default-weight-control.json",
+      "bytes": 1143,
+      "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+    },
+    {
+      "path": "run-v1/evaluation/starting_checkpoint/measurements.jsonl",
+      "bytes": 1087720,
+      "sha256": "1d935fdbb6b2a42fee9cd2893b5f6c4fa03784b888227b4ff5a6f4049ffcb392"
+    },
+    {
+      "path": "run-v1/evaluation/unchanged_objective/adapter-after.json",
+      "bytes": 8661,
+      "sha256": "7ab93bbf91c4b5ffa9cc2d9c53e5826ab6d08c62fcbaa12917b1a830d6033424"
+    },
+    {
+      "path": "run-v1/evaluation/unchanged_objective/adapter-before.json",
+      "bytes": 8661,
+      "sha256": "7ab93bbf91c4b5ffa9cc2d9c53e5826ab6d08c62fcbaa12917b1a830d6033424"
+    },
+    {
+      "path": "run-v1/evaluation/unchanged_objective/default-weight-control.json",
+      "bytes": 1143,
+      "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+    },
+    {
+      "path": "run-v1/evaluation/unchanged_objective/measurements.jsonl",
+      "bytes": 1087725,
+      "sha256": "8a32c9ee3efc44e993e171a633c453b9177f7d89f5bd6ff8ecf9a8f768659982"
+    },
+    {
+      "path": "run-v1/model-after.json",
+      "bytes": 60675,
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    {
+      "path": "run-v1/model-before.json",
+      "bytes": 60675,
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    {
+      "path": "run-v1/resource-observations.jsonl",
+      "bytes": 104461,
+      "sha256": "6d7bc22ba62cbbbc838ec991baf5c29d1af637b07ddbfb2e3eed34d563ca4860"
+    },
+    {
+      "path": "run-v1/result.json",
+      "bytes": 3784,
+      "sha256": "5ab9ba4a77868a68ff58f8a549b036dd6cbc6fa7325c46f409dc41e0593b5108"
+    },
+    {
+      "path": "run-v1.exit.json",
+      "bytes": 797,
+      "sha256": "1a197020547158509fec64daa178f2e098840a6075f314542565f1555dbed6ea"
+    },
+    {
+      "path": "run-v1.launch.json",
+      "bytes": 643,
+      "sha256": "76166a61ab3cc3245be8e7ddbdc428873ec24f397dbe32c1b35ad07afc4b2d90"
+    },
+    {
+      "path": "run-v1.log",
+      "bytes": 335,
+      "sha256": "e49b17a7b7319f826c598c751bcfbe3462959210bccd9f68d83d6ec83feb8fcc"
+    }
+  ],
+  "tensor_files_included": false
+}

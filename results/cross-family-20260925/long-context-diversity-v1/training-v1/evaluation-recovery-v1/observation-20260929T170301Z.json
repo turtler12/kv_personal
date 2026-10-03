@@ -1,0 +1,29 @@
+{
+  "schema": "cross-family-recovery-completion-observation/v1",
+  "observed_unix": 1790701691.9150999,
+  "heartbeat": "2026-09-29T17:03:01.768Z",
+  "independent_completion_review": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/independent-completion-review-v1.json",
+    "bytes": 6662,
+    "sha256": "4f5a29623c0d9351308e33994acae03fa770bc71d8a42a4e22b4e4b411682bdf"
+  },
+  "process_release": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/completed-process-release-v1.json",
+    "bytes": 1232,
+    "sha256": "6b40926f3dbaf6ecb1658eee7a310c5cb8c4b6065ca2acba9b9e5806bfaac726"
+  },
+  "capacity": {
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/capacity-20260929T170301Z.json",
+    "bytes": 2148,
+    "sha256": "f575ef69f54e815693c002939a35962553ed52fb9fb11db22c3f85b928bc405f"
+  },
+  "complete_unique_scored_rows": 14336,
+  "parity_diagnostic_rows": 8,
+  "development_gates_passed": true,
+  "quality_certified": false,
+  "route_qualification": false,
+  "checkpoint_step": 256,
+  "training_performed_in_recovery": false,
+  "original_failure_preserved": true,
+  "next": "Prepare separately frozen seed20261007 fresh heldout after independent CPU/data review."
+}

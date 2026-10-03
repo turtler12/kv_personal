@@ -1,0 +1,33 @@
+{
+  "cases_per_epoch": 16,
+  "checkpoint": {
+    "bytes": 616454201,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/pure_kl/step-00512.pt",
+    "sha256": "d3a9de9ea448a0fea4e43c36c589ddce1d5a07ef0bb5a92a8fef684376a6b17d"
+  },
+  "endpoint_manifest_sha256": "a76813d705799f2dfc4aa84e3260733d5337b725e0211a4012f1c8f75a5fc53a",
+  "epochs": 32,
+  "first_loss": 1.7951244115829468,
+  "fresh_optimizer_restart": true,
+  "last_loss": 0.06152714043855667,
+  "mapped_forward_calls": 512,
+  "maximum_pre_clip_grad_norm": 148.99107360839844,
+  "minimum_pre_clip_grad_norm": 0.9414858818054199,
+  "objective": {
+    "ce_coefficient": 0.0,
+    "kl_native_to_mapped_coefficient": 1.0,
+    "label": "pure_kl",
+    "normalized_prefix_cache_mse_coefficient": 0.0,
+    "weight_sweep": false
+  },
+  "optimizer_state_inherited": false,
+  "optimizer_updates": 512,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schedule_sha256": "e4221b48307fabd5cb25ab9a3de2d5e1187440ba70d94514833bab8f504f2069",
+  "source_mappings": 512,
+  "starting_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+  "teacher_forward_calls": 512,
+  "unique_cases": 16,
+  "updates": 512
+}

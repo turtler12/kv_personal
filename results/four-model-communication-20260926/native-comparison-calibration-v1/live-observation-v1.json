@@ -1,0 +1,13 @@
+{
+  "observed_unix": 1790803275.8799284,
+  "pid": 266050,
+  "monitor_pid": 266049,
+  "pid_alive": true,
+  "monitor_alive": true,
+  "rows": 36,
+  "render_preflight_exists": true,
+  "exit": null,
+  "FAILED": null,
+  "DONE": null,
+  "log_tail": "\nLoading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]\nLoading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  3.21it/s]\nLoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.46it/s]\nLoading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.21it/s]\n"
+}

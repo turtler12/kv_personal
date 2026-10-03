@@ -1,0 +1,95 @@
+{
+  "schema": "heldout-progress-observation/v1",
+  "heartbeat": "2026-09-29T09:07:59.940Z",
+  "observed_at": "2026-09-29T09:22:12.250140+00:00",
+  "owned_pids_verified_active": [
+    59037,
+    59040,
+    59052
+  ],
+  "process_evidence": {
+    "exit_code": 0,
+    "stdout": "59037 50224 01:49:56   0.0   7760 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -u results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/launch.py --protocol results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v3.json --review results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/independent-cpu-review-v3.json\n59040 59037 01:49:56   0.0  13472 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -u /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/run.py --run --protocol /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v3.json --output /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v2 --lock-fd 3\n59052 59040 01:49:48  69.1 604144 /Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -u /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/run.py --child --protocol /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v3.json --output /Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v2/evaluation --lock-fd 3\n",
+    "stderr": ""
+  },
+  "frozen_bindings_verified": {
+    "runner": "c55f74f510b768a4e471d08802f10731931fc21be5f40b9db189888187827234",
+    "supervisor": "f945fee60a36380be50b069ac6928bb967659c826b31b4350806a937ab126c28",
+    "scorer": "3b78bc020ddfc108c93e127e2efb1f58440ec3aff7ecbad52b0191ad432b25b2",
+    "cases": "6a300608aece3303f47537bc7501d0f17d78548708341616cc3bda9bf4974d8c",
+    "case_manifest": "3e9d6ca73b1aef88c50b3f7566598cd42911a5218695cdce3ed0f38bf0a2e4e6",
+    "selection": "0871a24504241b30445a5e3ca833680d42fca5d0988944382942f5a93c2d6f7c"
+  },
+  "protocol_sha256": "05151c6fa1a750b1ae4d464645109f638346eb4e85b5621f20b5be7151982ce4",
+  "rows": {
+    "combined-rows.jsonl": {
+      "complete_rows": 5376,
+      "prefix_bytes": 3021222,
+      "prefix_sha256": "45298151b57b87623db6f38ff80415f20d1d81bd2d4e75b8317e01ac1f64830d",
+      "trailing_partial_bytes": 0
+    },
+    "raw-mapped-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 429197,
+      "prefix_sha256": "c545113b3125c4e5ea3d9741b8a5601867b427ce46c860a8d28a6c1635506ccd",
+      "trailing_partial_bytes": 0
+    },
+    "raw-native-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 442995,
+      "prefix_sha256": "7dfc789d2997b976e7cef20eee72558614a17e363c26152d2d7a9f8d20cfcfe7",
+      "trailing_partial_bytes": 0
+    },
+    "raw-no_context-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 429496,
+      "prefix_sha256": "08d54dd5ca40bca55ed3520446e1dde62c9ccc661c97e44a74fe6b116340c9aa",
+      "trailing_partial_bytes": 0
+    },
+    "raw-sourcezero-rows.jsonl": {
+      "complete_rows": 442,
+      "prefix_bytes": 278934,
+      "prefix_sha256": "ffd322f71ae96a96cca07c8e581ae79383e17cc9823f8d13bf9560ec05929e03",
+      "trailing_partial_bytes": 0
+    },
+    "raw-split_native-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 435592,
+      "prefix_sha256": "8d702007cbd5c914e02a7398c9ecd931fee0884d3661a34dcb8ff70a458964e7",
+      "trailing_partial_bytes": 0
+    },
+    "raw-targetzero-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 490948,
+      "prefix_sha256": "660b01292fb6105a23d0768d40d121e485d4b5613d4897ef9aa0f5fb917b28da",
+      "trailing_partial_bytes": 0
+    },
+    "raw-wrong_native-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 431192,
+      "prefix_sha256": "b594990f6c20f020eb6c283cbc1e647db1da96f2b86b04093bc5e54ad4b3e2e8",
+      "trailing_partial_bytes": 0
+    },
+    "raw-wrong_source-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 429328,
+      "prefix_sha256": "1a11d40c0242a3d5afa27f6d3ab2a792d3eabbc696e26561e2660179aed8264e",
+      "trailing_partial_bytes": 0
+    }
+  },
+  "arm_done": [
+    "mapped-DONE.json",
+    "native-DONE.json",
+    "no_context-DONE.json",
+    "split_native-DONE.json",
+    "targetzero-DONE.json",
+    "wrong_native-DONE.json",
+    "wrong_source-DONE.json"
+  ],
+  "final_done": false,
+  "no_FAILED": true,
+  "new_gpu_job_launched": false,
+  "quality_certified": false,
+  "route_qualification": false,
+  "full_controls_pending": true
+}

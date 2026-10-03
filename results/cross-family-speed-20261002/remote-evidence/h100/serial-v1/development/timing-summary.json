@@ -1,0 +1,123 @@
+{
+  "batched_cache_fp32": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 70.06109156645834,
+    "median_native_ms": 34.915521275252104,
+    "median_percent_saved": -96.4427339256783,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/batched_cache_fp32.jsonl",
+    "variant": "batched_cache_fp32",
+    "warmup_pairs_excluded": 1
+  },
+  "bf16_folded_mapper": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 65.75718894600868,
+    "median_native_ms": 34.2191259842366,
+    "median_percent_saved": -93.86860654315534,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/bf16_folded_mapper.jsonl",
+    "variant": "bf16_folded_mapper",
+    "warmup_pairs_excluded": 1
+  },
+  "compile_optimized_tf32": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 64.31841687299311,
+    "median_native_ms": 34.288330702111125,
+    "median_percent_saved": -88.08388536053457,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/compile_optimized_tf32.jsonl",
+    "variant": "compile_optimized_tf32",
+    "warmup_pairs_excluded": 1
+  },
+  "optimized_bf16": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 63.563967356458306,
+    "median_native_ms": 34.418020164594054,
+    "median_percent_saved": -85.48893613883357,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/optimized_bf16.jsonl",
+    "variant": "optimized_bf16",
+    "warmup_pairs_excluded": 1
+  },
+  "optimized_sparse_tf32": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 64.8352459538728,
+    "median_native_ms": 34.79273850098252,
+    "median_percent_saved": -86.60997051762453,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/optimized_sparse_tf32.jsonl",
+    "variant": "optimized_sparse_tf32",
+    "warmup_pairs_excluded": 1
+  },
+  "optimized_tf32": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 65.23580546490848,
+    "median_native_ms": 34.468330442905426,
+    "median_percent_saved": -102.61033967636848,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/optimized_tf32.jsonl",
+    "variant": "optimized_tf32",
+    "warmup_pairs_excluded": 1
+  },
+  "original": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 72.51811190508306,
+    "median_native_ms": 38.2597588468343,
+    "median_percent_saved": -93.69390953987084,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/original.jsonl",
+    "variant": "original",
+    "warmup_pairs_excluded": 1
+  },
+  "overlap_fp32": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 69.89241437986493,
+    "median_native_ms": 34.36237666755915,
+    "median_percent_saved": -112.58024363709086,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/overlap_fp32.jsonl",
+    "variant": "overlap_fp32",
+    "warmup_pairs_excluded": 1
+  },
+  "reference_fp32": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 69.62189893238246,
+    "median_native_ms": 34.65081099420786,
+    "median_percent_saved": -110.7457116186308,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/reference_fp32.jsonl",
+    "variant": "reference_fp32",
+    "warmup_pairs_excluded": 1
+  },
+  "sparse_alignment_fp32": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 69.25636692903936,
+    "median_native_ms": 34.05559598468244,
+    "median_percent_saved": -102.96867958995131,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/sparse_alignment_fp32.jsonl",
+    "variant": "sparse_alignment_fp32",
+    "warmup_pairs_excluded": 1
+  },
+  "tf32_mapper": {
+    "case_count": 64,
+    "checkpoint_sha256": "e1d56d4d36e15c9e5b1d7c11dbda4606bc6610747048e00274b04cfad132e0c5",
+    "median_mapped_ms": 65.67117385566235,
+    "median_native_ms": 34.40808015875518,
+    "median_percent_saved": -94.00163463541723,
+    "repeats": 3,
+    "rows_path": "/home/ubuntu/cross-family-speed-20261002/serial-v1/development/timing/tf32_mapper.jsonl",
+    "variant": "tf32_mapper",
+    "warmup_pairs_excluded": 1
+  }
+}

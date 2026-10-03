@@ -1,0 +1,14 @@
+{
+  "unix": 1790741945.6691382,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/study_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-plan-v1/broad.json",
+    "--review",
+    "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-plan-v1/broad-review.json"
+  ],
+  "protocol_sha256": "146c9c4c28e04282065d9e12614d3e3d0b389150c01596c9cf4909d7e6102143",
+  "review_sha256": "df7aeb7234b12ea7e66df5b882b856d36731cbdb21301fe037ceb43fa4f9accc"
+}

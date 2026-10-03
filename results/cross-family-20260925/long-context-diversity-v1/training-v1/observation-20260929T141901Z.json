@@ -1,0 +1,181 @@
+{
+  "active_pids": [
+    24201,
+    24204,
+    24232
+  ],
+  "all_recorded_resource_admissions_pass": true,
+  "complete_measurement_files": [
+    "measurement-reference-native.json",
+    "measurement-reference-split_native.json",
+    "measurement-reference-wrong_native.json",
+    "measurement-selection-step-00000-mapped.json",
+    "measurement-selection-step-00128-mapped.json",
+    "measurement-selection-step-00256-mapped.json",
+    "measurement-selection-step-00384-mapped.json",
+    "measurement-selection-step-00512-mapped.json"
+  ],
+  "complete_unique_measurement_rows": 8192,
+  "evidence": {
+    "capacity": {
+      "bytes": 3274,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/capacity-20260929T141901Z.json",
+      "sha256": "fc7dc0cbdf690ae6df53472daa1ce761bf1bbcadbbb3ea86bf2a2832205b1b47"
+    },
+    "frozen_bindings": {
+      "bytes": 584,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/frozen-bindings-20260929T141901Z.json",
+      "sha256": "0a854d727709e335b1f3e3a9322471d8ad0f257a25537c4bc6b64f845bcea813"
+    },
+    "wrong_native_review": {
+      "bytes": 2979,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/independent-wrong-native-review-v1.json",
+      "sha256": "85ff57a9ccea1eda74b4dfa60acea1859abfe302fd77aea80bf7bfb3ae8f398c"
+    }
+  },
+  "files": {
+    "gradient-records.jsonl": {
+      "complete_rows": 512,
+      "prefix_bytes": 519351,
+      "prefix_sha256": "2674ccb747b37b093169ed7d610a3f7146d3dbb2b7036e8965ca7d4730bb963b",
+      "trailing_partial_bytes": 0
+    },
+    "memory-events.jsonl": {
+      "complete_rows": 17426,
+      "prefix_bytes": 5577096,
+      "prefix_sha256": "9928f250585626d15e46b21437c59066f1717ceed70417d4270d8e9e9888a2da",
+      "trailing_partial_bytes": 0
+    },
+    "reference-native-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 589593,
+      "prefix_sha256": "130cdc6cf64a29bfda997a69f71f7a7e876f818a5494b6e0bfc4f85281b03929",
+      "trailing_partial_bytes": 0
+    },
+    "reference-split_native-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 579587,
+      "prefix_sha256": "968ffdc0a35ef2d5547209f23b735cd5a929860426e67fd6e26fd83cd3b5d0f1",
+      "trailing_partial_bytes": 0
+    },
+    "reference-targetzero-rows.jsonl": {
+      "complete_rows": 622,
+      "prefix_bytes": 396798,
+      "prefix_sha256": "51812e81faf9ba5f4ae4abed62d5134b540ffc51fc46fcb2f1efb49a6d42d85b",
+      "trailing_partial_bytes": 0
+    },
+    "reference-wrong_native-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 573693,
+      "prefix_sha256": "e77db5a6613f5d900386158efc2b54bc8826fce0a04d8c6d321fa8c286abd773",
+      "trailing_partial_bytes": 0
+    },
+    "resource-admissions.jsonl": {
+      "complete_rows": 526,
+      "prefix_bytes": 76591,
+      "prefix_sha256": "f8f5be32cd471598546c60135576ad7becd3e580100edaaf2a9bcf3f26151b57",
+      "trailing_partial_bytes": 0
+    },
+    "selection-step-00000-mapped-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 571982,
+      "prefix_sha256": "57fb3e2cd0efd4963b86661bdd892a788ac6014094480519882dcf309928ecce",
+      "trailing_partial_bytes": 0
+    },
+    "selection-step-00128-mapped-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 570727,
+      "prefix_sha256": "3fb743cb461b34cda49bc27787d7ffe2e204754731e8cbf4742622f8167a65e7",
+      "trailing_partial_bytes": 0
+    },
+    "selection-step-00256-mapped-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 571128,
+      "prefix_sha256": "03beeac8cce2d70a5c55c5f37e160d2c16b0da8b4ad8b906453efbc5d310e0c1",
+      "trailing_partial_bytes": 0
+    },
+    "selection-step-00384-mapped-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 571256,
+      "prefix_sha256": "17cba7df61e0967e822ea1b1072ff2d57bbe0f0259002544d1ad5731a7fa8c14",
+      "trailing_partial_bytes": 0
+    },
+    "selection-step-00512-mapped-rows.jsonl": {
+      "complete_rows": 1024,
+      "prefix_bytes": 571002,
+      "prefix_sha256": "e481d59833e955093ad80c239e5feae3198145113b472c8fda66cd8282baecab",
+      "trailing_partial_bytes": 0
+    },
+    "source-forwards.jsonl": {
+      "complete_rows": 5743,
+      "prefix_bytes": 1561659,
+      "prefix_sha256": "db70a9ad65eaae1d38ac14844b41b7aa4d9fc1b638416f6bf217f37f5984f7ba",
+      "trailing_partial_bytes": 0
+    },
+    "target-forwards.jsonl": {
+      "complete_rows": 22504,
+      "prefix_bytes": 6021458,
+      "prefix_sha256": "ee26cee9f58b8c9cdee76bd8aa66b955ab960e0dabb3147ea9c1791bb54509d2",
+      "trailing_partial_bytes": 0
+    },
+    "targetzero-pre-cache.jsonl": {
+      "complete_rows": 623,
+      "prefix_bytes": 82236,
+      "prefix_sha256": "ad7c3acafdf0021eeb6134ad06d06dda7b3533798041dae0fc2037a661c9df03",
+      "trailing_partial_bytes": 0
+    },
+    "training-target-forwards.jsonl": {
+      "complete_rows": 4096,
+      "prefix_bytes": 965792,
+      "prefix_sha256": "10e951efeed8c090d5d6f3e144448b0ebba694b3c9fbcdcfe264dd76d77226f5",
+      "trailing_partial_bytes": 0
+    }
+  },
+  "final_done": false,
+  "heartbeat": "2026-09-29T14:19:01.093Z",
+  "latest_admission": {
+    "checkpoints_remaining": 0,
+    "free_bytes": 34804793344,
+    "journal_bytes": 31565474,
+    "label": "reference-targetzero",
+    "required_bytes": 33729007621
+  },
+  "limits": [
+    "Wrong-native is a reference counterfactual validity gate, not transfer-quality certification.",
+    "Target-zero and later controls remain incomplete; no final development score or new heldout result."
+  ],
+  "memory_sample_count": 17426,
+  "memory_samples_not_hardware_peak": true,
+  "new_gpu_job_launched": false,
+  "no_failed": true,
+  "observed_max_current_allocated_bytes": 13889950976,
+  "observed_max_driver_allocated_bytes": 17238638592,
+  "observed_unix": 1790691994.4426901,
+  "partial_accuracy_scored": false,
+  "partial_physical_targetzero_actual_values_all_zero": true,
+  "partial_physical_targetzero_case_order_and_measurement_labels_valid": true,
+  "partial_physical_targetzero_journal": {
+    "complete_rows": 623,
+    "prefix_bytes": 82236,
+    "prefix_sha256": "ad7c3acafdf0021eeb6134ad06d06dda7b3533798041dae0fc2037a661c9df03",
+    "trailing_partial_bytes": 0
+  },
+  "partial_targetzero_rows": 622,
+  "phase": "reference-targetzero",
+  "planned_unique_measurement_rows": 14336,
+  "process_observation_scope": "Active at the linked capacity receipt; file snapshots taken subsequently.",
+  "quality_certified": false,
+  "route_qualification": false,
+  "selected_step": 256,
+  "selection": {
+    "bytes": 432,
+    "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/selection-frozen.json",
+    "sha256": "550ce3135e8ba7802c32f1de5a75ba3684d89af81e4144f865bb0e6fcb200158"
+  },
+  "selection_unchanged": true,
+  "training_complete": true,
+  "uploads_attempted": false,
+  "wrong_native_gate_pass": true,
+  "wrong_native_original_exact_eos": 0,
+  "wrong_native_swapped_exact_eos": 1024
+}

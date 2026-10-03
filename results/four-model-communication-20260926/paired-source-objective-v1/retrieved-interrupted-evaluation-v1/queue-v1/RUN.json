@@ -1,0 +1,13 @@
+{
+  "arms": [
+    "parent",
+    "control",
+    "sensitivity"
+  ],
+  "config_sha256": "3027cb8dfccb7cad390c61cf9d32727a6916d8d92f1fa434df381584e388c6c4",
+  "pid": 255205,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "paired-source-evaluation-queue-run/v1",
+  "started_unix": 1790730788.4103065
+}

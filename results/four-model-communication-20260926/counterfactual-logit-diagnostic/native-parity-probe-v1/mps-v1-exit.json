@@ -1,0 +1,10 @@
+{
+  "schema": "counterfactual-native-parity-exit/v1",
+  "pid": 3155,
+  "launcher_pid": 3154,
+  "power_assertion_pid": 3156,
+  "returncode": 0,
+  "finished_unix": 1790630306.0797398,
+  "launch_sha256": "0f3b6ed3e2631bd3c66324f2b722cc0f23399ba2eea86d1d5c5ac362efe356c1",
+  "plan_sha256": "5e18d8fc517d51fb9a6c9dafdf30881471350c392d304f9e47668360c8521a5f"
+}

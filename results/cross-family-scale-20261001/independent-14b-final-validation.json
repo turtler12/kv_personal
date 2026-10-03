@@ -1,0 +1,46 @@
+{
+  "checked_at": 1790906624.859445,
+  "total_rows": 6144,
+  "buckets": {
+    "128": {
+      "mapped_correct": 184,
+      "n": 192,
+      "native_correct": 192,
+      "median_native_ms": 29.5975380577147,
+      "median_mapped_ms": 63.72106936760247,
+      "median_percent_saved": -115.25771312324345
+    },
+    "256": {
+      "mapped_correct": 183,
+      "n": 192,
+      "native_correct": 192,
+      "median_native_ms": 29.520920012146235,
+      "median_mapped_ms": 65.69555355235934,
+      "median_percent_saved": -122.50616128825627
+    },
+    "512": {
+      "mapped_correct": 179,
+      "n": 192,
+      "native_correct": 192,
+      "median_native_ms": 38.496432127431035,
+      "median_mapped_ms": 73.52410722523928,
+      "median_percent_saved": -90.97629632971532
+    },
+    "1024": {
+      "mapped_correct": 180,
+      "n": 192,
+      "native_correct": 192,
+      "median_native_ms": 66.15958898328245,
+      "median_mapped_ms": 102.06679836846888,
+      "median_percent_saved": -54.28254704972866
+    }
+  },
+  "validation_errors": [],
+  "shared_gpu_timing": true,
+  "quality_passed": false,
+  "failed_gates": [
+    "mapped_native_gap",
+    "bucket_1024_mapped_native_gap",
+    "bucket_512_mapped_native_gap"
+  ]
+}

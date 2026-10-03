@@ -1,0 +1,23 @@
+{
+  "checked_at": 1790908375.745294,
+  "updates": 384,
+  "stage": "training",
+  "losses_and_gradients_finite": true,
+  "base_models_frozen": true,
+  "split_identity_disjoint": true,
+  "split_variant_counts": {
+    "train": 256,
+    "dev": 64,
+    "test": 768,
+    "warmup": 16
+  },
+  "native_preflight": "16/16 with exact native/split agreement",
+  "selection_so_far": {
+    "step": 256,
+    "accuracy": 0.94921875,
+    "mean_gold_first_token_nll": 0.36755355035136006,
+    "rule": "development exact+EOS, lower first-token NLL, earliest tie"
+  },
+  "done": false,
+  "failed": false
+}

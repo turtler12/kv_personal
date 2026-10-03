@@ -1,0 +1,15 @@
+{
+  "source_sha256": "b5dedb46a2f6345169af41e8ffc680a38cf914ddd43fa1ebfd917b03efe16dc2",
+  "remote_verified": {
+    "files": 12,
+    "manifest_sha256": "ec268f2eee6ba81f174b52ba7309551b0f08e710379f357db01887d6f983bf1b",
+    "verified": true
+  },
+  "remote_output": {
+    "output": "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2/source-diagnostic-v1/source-first-diagnostic.json",
+    "sha256": "740fe0821562888cb7a9ddc25c10cdf6b0fe8a3d488275a5bbf8cbd2e7980f16"
+  },
+  "local_sha256": "740fe0821562888cb7a9ddc25c10cdf6b0fe8a3d488275a5bbf8cbd2e7980f16",
+  "cuda_visible_devices": "",
+  "timeout_seconds": 120
+}

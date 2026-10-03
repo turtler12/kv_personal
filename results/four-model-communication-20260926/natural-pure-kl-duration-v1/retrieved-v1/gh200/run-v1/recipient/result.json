@@ -1,0 +1,56 @@
+{
+  "evaluation_rows": 128,
+  "generalization_only": true,
+  "models_frozen": true,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "results": {
+    "duration_endpoint": {
+      "candidate_manifest_sha256": "4ed78f0e02a89eb88ace45819777652b4dca86320b56bb1048a5208d798f7e96",
+      "checkpoint": {
+        "bytes": 392225209,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-duration-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/endpoint-08192.pt",
+        "sha256": "59f56641b851e654d4cbf627401fab6848f244fc8cc9eaa7fe176138c280ac3b"
+      },
+      "measurements": {
+        "bytes": 1083202,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-duration-v1/attempt-v1/gh200/run-v1/recipient/evaluation/duration_endpoint/measurements.jsonl",
+        "sha256": "4639998a19b4b3d10f662a734209ef9ed94933f3f084a3e4a74c7b1c2a2d11c1"
+      },
+      "rows": 64
+    },
+    "starting_checkpoint": {
+      "candidate_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+        "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+      },
+      "measurements": {
+        "bytes": 1083325,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-duration-v1/attempt-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "dc8650e7eced88abc84ff3f369dba42a06f4406f4beff17998fed20771294611"
+      },
+      "rows": 64
+    }
+  },
+  "route_qualified": false,
+  "source_files_after": {
+    "bytes": 682142,
+    "rows": 2112,
+    "sha256": "efab7a1a16436943142f89cd3d0a914bee0ee287f2fc63064fec929bf73edefe"
+  },
+  "source_files_unchanged": true,
+  "training_endpoints": {
+    "pure_kl": {
+      "bytes": 392225209,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-duration-v1/attempt-v1/gh200/run-v1/recipient/training/pure_kl/endpoint-08192.pt",
+      "sha256": "59f56641b851e654d4cbf627401fab6848f244fc8cc9eaa7fe176138c280ac3b"
+    }
+  },
+  "training_epochs": 4,
+  "training_only": false,
+  "updates_per_arm": 8192,
+  "winner_selected": false
+}

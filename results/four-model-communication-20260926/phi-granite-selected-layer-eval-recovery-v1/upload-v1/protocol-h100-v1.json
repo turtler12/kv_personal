@@ -1,0 +1,275 @@
+{
+  "capture_authorized": false,
+  "capture_performed": false,
+  "case_count": 2112,
+  "code": {
+    "base_driver": {
+      "bytes": 13073,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/base_driver.py",
+      "sha256": "27a82d3f05d421976521956e91b6f6f34f258eea778bc0dc3acdca953df66463"
+    },
+    "controls": {
+      "bytes": 10385,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/transfer_controls.py",
+      "sha256": "b7f2c03b2e81a8120f2b0f1173a34e0c7e579fae7e9b85c6e83732dcc2b421f8"
+    },
+    "driver": {
+      "bytes": 30235,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/recovery_driver.py",
+      "sha256": "1e89f5286c23a6a708f81b740b90747c9333a092c3c6238c48854994fdcac78d"
+    },
+    "frozen_driver": {
+      "bytes": 51211,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/frozen_pilot_driver.py",
+      "sha256": "e14511473ba67fb6a3d1237334035d7f574a5075a3b01262246509f96e024c45"
+    },
+    "mesh_adapter": {
+      "bytes": 13518,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "mesh_architectures": {
+      "bytes": 10357,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_rendering": {
+      "bytes": 34984,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "resource_guard": {
+      "bytes": 17088,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/resource_guard.py",
+      "sha256": "87ecf028e85006b4462868a558b6a65fbaa4a7280e6fc6dd019c236afb8d2079"
+    },
+    "roster_runtime": {
+      "bytes": 30766,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/roster_runtime.py",
+      "sha256": "37f493adfbc76700ff21bf97f85d616b02f108a6782869cb0923b7a18ff1f96b"
+    },
+    "runtime": {
+      "bytes": 10847,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/transfer_runtime.py",
+      "sha256": "050f4420748e76afcf77503c95a4bab7731e8293df906ca79d1149295754072e"
+    },
+    "scoring": {
+      "bytes": 10666,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/continuation_scoring.py",
+      "sha256": "f3de16243bf61fec81465c0919f27c0eabbe0eba0c705a4c0f1c4671533936cb"
+    },
+    "selected_layer_training": {
+      "bytes": 18736,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/selected_layer_training.py",
+      "sha256": "25d0f2922e3f987dfebd0da4f1c73602bc782d7d6dcf26b42ccb6f72d6dee866"
+    }
+  },
+  "cohort_exposed": true,
+  "cuda": {
+    "allocator_limit_bytes": 47244640256,
+    "device": "cuda:0",
+    "disk_reserve_bytes": 32212254720,
+    "gpu_uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
+    "minimum_free_bytes": 53687091200,
+    "minimum_host_available_bytes": 68719476736,
+    "process_ceiling_bytes": 46170898432,
+    "process_rss_ceiling_bytes": 68719476736,
+    "protected_pid": 68068
+  },
+  "data": {
+    "bytes": 19098485,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/cases-v1.json",
+    "sha256": "4a7dec2fd5f1fc533b451fc86745c763a4c7f456cd18c6407edafe3f4c66d54b"
+  },
+  "decision_authorized": false,
+  "decision_certified": false,
+  "evaluation_candidates": [
+    "normalized_depth",
+    "primary_monotone"
+  ],
+  "evaluation_labels": [
+    "normalized_depth",
+    "primary_monotone"
+  ],
+  "evaluation_rows": 128,
+  "frozen_postprocessor": {
+    "bytes": 54426,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/frozen_compare_results.py",
+    "sha256": "0df723e6eb511ae72eee8973600fef386f8a2b26576c359a7db8f5239ec563de"
+  },
+  "initialization_authorized": false,
+  "initialization_performed": false,
+  "lock": {
+    "device": 64769,
+    "inode": 30718008,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock"
+  },
+  "manifest": {
+    "bytes": 11981,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/roster-manifest-v1.json",
+    "sha256": "a7c43d9e492ab035dc117283650b34b4b742a9a843de06c2d1f3418b7d7006a3"
+  },
+  "native_domain_reference": {
+    "bytes": 122339,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/native-domain-reference-v1.json",
+    "sha256": "f08c5ba3922b192b87e9fc062fb766e6a819b21facd931e7ca91c15ec8286e17"
+  },
+  "original_execution": {
+    "archive": {
+      "bytes": 10888009,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-config-data-v1.tar.gz",
+      "sha256": "64254a8f9a629ff50d70a6963097516e41cd89dee5bbde6f856f7126cf838280"
+    },
+    "captures": {
+      "bytes": 484830,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/source/captures.json",
+      "sha256": "02337714cfd6f8c28bd04bbda39bb8c3d5b52f42896a6bf95aa3985a361ebf0e"
+    },
+    "driver": {
+      "bytes": 51211,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/pilot_driver.py",
+      "sha256": "e14511473ba67fb6a3d1237334035d7f574a5075a3b01262246509f96e024c45"
+    },
+    "endpoints": {
+      "normalized_depth": {
+        "checkpoint": {
+          "bytes": 616454329,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/recipient/training/normalized_depth/endpoint-02048.pt",
+          "sha256": "7c74278b657f5c2658138199919fdc78332ac0d2c3d848f46b031602e2970dc0"
+        },
+        "metadata": {
+          "bytes": 2016,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/recipient/training/normalized_depth/endpoint-02048.json",
+          "sha256": "606ed97e7c993f7b8a9f77247b62056eb647e92fa1e0afd94dc87ac1182c74dd"
+        }
+      },
+      "primary_monotone": {
+        "checkpoint": {
+          "bytes": 616454329,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/recipient/training/primary_monotone/endpoint-02048.pt",
+          "sha256": "ef5beceebf789e6e2fcb9b25ebf2b6191c1da9c986342610c2422ce084b630fd"
+        },
+        "metadata": {
+          "bytes": 2021,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/recipient/training/primary_monotone/endpoint-02048.json",
+          "sha256": "905da63c8771c4579240a396366841c803db930bd628d828d7129478682e9494"
+        }
+      }
+    },
+    "endpoints_frozen": {
+      "bytes": 82548,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/recipient/ENDPOINTS-FROZEN.json",
+      "sha256": "f796ec91850945f7c87879971d3d8186d5b3b0c3ab336597b57347c376eac545"
+    },
+    "exit": {
+      "bytes": 283,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/exit.json",
+      "sha256": "c57ca7af455958fa42205074f4566515908d76b47555060827ba2003a9551630"
+    },
+    "failed": {
+      "bytes": 1002,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/FAILED.json",
+      "sha256": "55e9d894b4acd958494fb36b3415a71344c1b09ff35dd7ce79b902b36a521449"
+    },
+    "manifest": {
+      "bytes": 10254,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/upload-manifest-v1.json",
+      "sha256": "6ed187ddb104bd95e64e9647a325efe7322b9e7bac3cafd197bee1bbe714a9d0"
+    },
+    "physical_closure": {
+      "bytes": 793306,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/original-physical-closure-v1.json",
+      "sha256": "4be79a02884363c0fc5491b661415e67bed37073a639ee2c98362ae5490dbe6d"
+    },
+    "protocol": {
+      "bytes": 11821,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "897c966857d85f10e0a8ac278258f700593d177dc953f3e81134fb577ee4b432"
+    },
+    "protocol_sha256": "897c966857d85f10e0a8ac278258f700593d177dc953f3e81134fb577ee4b432",
+    "recipient_cleanup": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/recipient/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "run": {
+      "bytes": 744,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/RUN.json",
+      "sha256": "2376b5aa94924aafb2c396828dcea137662add72a041347ab37a65be8a3f7240"
+    },
+    "source_cleanup": {
+      "bytes": 73,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1/h100/run-v1/source/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    "status": "FAILED_AFTER_TRAINING_BEFORE_DEV"
+  },
+  "original_execution_failed": true,
+  "original_protocol": {
+    "bytes": 11821,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/protocol-h100-v1.json",
+    "sha256": "897c966857d85f10e0a8ac278258f700593d177dc953f3e81134fb577ee4b432"
+  },
+  "original_protocol_sha256": "897c966857d85f10e0a8ac278258f700593d177dc953f3e81134fb577ee4b432",
+  "original_run_status": "FAILED_AFTER_TRAINING_BEFORE_DEV",
+  "original_success_synthesized": false,
+  "output_root": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/attempt-v1/h100",
+  "parity": {
+    "exact_argmax": true,
+    "kl_tolerance": 1e-05,
+    "nll_tolerance": 0.0001
+  },
+  "physical_closure": {
+    "bytes": 793306,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/original-physical-closure-v1.json",
+    "sha256": "4be79a02884363c0fc5491b661415e67bed37073a639ee2c98362ae5490dbe6d"
+  },
+  "plan": {
+    "bytes": 2449,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/PLAN.md",
+    "sha256": "e10f8839f770c0fd87085a910f06695421e8916575c2053b9cf47863a7eb7950"
+  },
+  "post_case_lifetime_barrier": {
+    "every_cases": 1,
+    "memory_evidence": true,
+    "sequence": [
+      "gc.collect",
+      "cuda.synchronize",
+      "cuda.empty_cache",
+      "cuda.synchronize"
+    ]
+  },
+  "postprocessor": {
+    "bytes": 34629,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/compare_recovery.py",
+    "sha256": "f8db40b6f841f2c201b5332569f506160fa863a7e0512ce324e01cfad66de3e1"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "runtime_versions": {
+    "MarkupSafe": "2.0.1",
+    "jinja2": "3.1.6",
+    "tokenizers": "0.22.2",
+    "torch": "2.7.0",
+    "transformers": "4.57.3"
+  },
+  "schema": "phi-granite-selected-layer-eval-recovery-protocol/v1",
+  "scored_tokens": 64,
+  "seed": 2026100111,
+  "source_alias": "phi3",
+  "source_training_reused": true,
+  "target_alias": "granite",
+  "timeout_seconds": 1800,
+  "training_authorized": false,
+  "training_capture_index": {
+    "bytes": 15389237,
+    "path": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1/training-captures-v1.json",
+    "sha256": "6214ba739dc91a77622d485c6607f81ca400d4ce727a3964ee81ed082660f752"
+  },
+  "training_performed": false,
+  "validation_cases": 64,
+  "winner_selected": false,
+  "worker_id": "h100"
+}

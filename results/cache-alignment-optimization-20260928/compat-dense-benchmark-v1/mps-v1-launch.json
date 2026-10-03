@@ -1,0 +1,31 @@
+{
+  "schema": "compat-dense-benchmark-launch/v1",
+  "started_unix": 1790630681.438813,
+  "pid": 4879,
+  "launcher_pid": 4878,
+  "power_assertion_pid": 4880,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/runner.py",
+    "--run",
+    "--protocol",
+    "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/protocol-v3.json",
+    "--review",
+    "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/launch-review-v3.json",
+    "--native-parity-release",
+    "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/native-parity-probe-v1/experiment-release-mps-v1.json",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/mps-v1"
+  ],
+  "protocol_file_sha256": "9469e7f8dfba8b3777693239886391a3d0ce9a92842acb44c3133bbdf423848f",
+  "protocol_sha256": "c7fc915a15078ddeb51a62011c80146e317038b78e3b55c134f67bffc705d6d7",
+  "review_sha256": "e3b1d8d0968d999550b6a70506c373ed70a91f7f6f20071ed19a0e242a4d2cb1",
+  "native_release_sha256": "8605abd8ca5229bd2b83753d460434f685bfb96e0b523f4aa1b17907d32be929",
+  "output": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/mps-v1",
+  "log": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/mps-v1.log",
+  "quality_certified": false,
+  "latency_certified": false,
+  "promotion_allowed": false,
+  "network_allowed": false
+}

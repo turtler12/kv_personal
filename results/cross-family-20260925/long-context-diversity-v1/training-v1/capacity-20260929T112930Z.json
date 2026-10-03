@@ -1,0 +1,24 @@
+{
+  "heartbeat": "2026-09-29T11:29:30.527Z",
+  "gh200": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "90cc0f",
+      "wall_time_seconds": 0.979463584,
+      "exit_code": 1,
+      "original_token_count": 87,
+      "output": "0, GPU-6921986c-762e-7cca-b03f-abc354e13109, 71494 MiB, 0 %\n25085, /home/ubuntu/inference/venv-lingbot/bin/python, 25260 MiB\n    PID    PPID     ELAPSED COMMAND\n  25085   24954 32-05:01:15 /home/ubuntu/inference/venv-lingbot/bin/python -u wan_va/wan_va_server.py --config-name libero --port 29056 --save_root /home/ubuntu/inference/outputs/lingbot\n"
+    }
+  },
+  "h100": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "60d814",
+      "wall_time_seconds": 0.717972125,
+      "exit_code": 1,
+      "original_token_count": 109,
+      "output": "0, GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB, 0 %\n1, GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB, 0 %\n68068, /home/ubuntu/ultravox-live-venv/bin/python, 40636 MiB\n68068, /home/ubuntu/ultravox-live-venv/bin/python, 18472 MiB\n    PID    PPID     ELAPSED COMMAND\n  68068       1 20-17:05:33 /home/ubuntu/ultravox-live-venv/bin/python /home/ubuntu/ultravox_campaign/serve_live_comparison.py --port 8000 --local-files-only\n"
+    }
+  },
+  "note": "Read-only GPU/process inspection. Final exit1 is no matching task process. Protected services unchanged; no upload or remote launch."
+}

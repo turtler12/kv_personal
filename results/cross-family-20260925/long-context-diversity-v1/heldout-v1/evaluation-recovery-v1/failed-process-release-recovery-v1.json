@@ -1,0 +1,17 @@
+{
+  "unix": 1790710211.1091561,
+  "failed_exec_session": 1661,
+  "exec_exit_code": 1,
+  "owned_supervisor_pid": 77739,
+  "owned_driver_pid": 77742,
+  "owned_process_group": 77742,
+  "owned_process_matches": [],
+  "physical_release_verified": true,
+  "canonical_lock": {
+    "device": 16777232,
+    "inode": 175999365,
+    "acquired_and_released_without_unlink": true
+  },
+  "new_job_launched": false,
+  "startup_failure_review_sha256": "e426e4df9b127f291a3429fb6e0b9abbd16bf8f716ad0e80906db256687cfcb9"
+}

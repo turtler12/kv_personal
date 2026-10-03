@@ -1,0 +1,215 @@
+{
+  "finite": true,
+  "manifest_sha256": "5d77652982865cfb53f995bfdf08886153771cc09d5661bcc8da90707a367e2c",
+  "tensor_count": 16,
+  "tensors": [
+    {
+      "count": 196608,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "bias",
+      "native_sha256": "6270678e3ced7de774261f57315b0060cc4e647bdeb7c31a9fca4bebe0e4ce4c",
+      "shape": [
+        32,
+        1,
+        6144
+      ]
+    },
+    {
+      "count": 13107200,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "companion_encoder",
+      "native_sha256": "d38b9e28e235c66b2c5dba3f8d8b2b367e83f1a64f25597d9fb3588c01e65c48",
+      "shape": [
+        25,
+        2048,
+        256
+      ]
+    },
+    {
+      "count": 51200,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "companion_mean",
+      "native_sha256": "2dbf9c435816727501d2b8a0636a2ef589552033522a63dff8a205bc2d4b016b",
+      "shape": [
+        25,
+        1,
+        2048
+      ]
+    },
+    {
+      "count": 51200,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "companion_scale",
+      "native_sha256": "727247295931a22a7f22f5b63bbadc2244728096b8850e3c2dee896a4290cb7a",
+      "shape": [
+        25,
+        1,
+        2048
+      ]
+    },
+    {
+      "count": 50331648,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "decoder",
+      "native_sha256": "2173da5330a3c377e84a1077f6b457acc6df321a88fee32a165b674a9fe6fbea",
+      "shape": [
+        32,
+        256,
+        6144
+      ]
+    },
+    {
+      "count": 33554432,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "encoder",
+      "native_sha256": "a6dc94c9cddb6ad08add592328efa9719f900eadfee1bf6a683a67f6ccd8048d",
+      "shape": [
+        32,
+        4096,
+        256
+      ]
+    },
+    {
+      "count": 8192,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_bias",
+      "native_sha256": "909e1b342d8c21bb9221656517ed9c535f69555f1a79e0313be7f75265e66dfd",
+      "shape": [
+        32,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 65536,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_scale_weight",
+      "native_sha256": "b34d96eec6c031a3cd50e70fbb5083b08307333b89b60af18a9bf568a4281ed7",
+      "shape": [
+        32,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 8192,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_bias",
+      "native_sha256": "253b86bf204686f8934355aa6e9d830098680cf1e7c02265c979d272474b8a58",
+      "shape": [
+        32,
+        1,
+        256
+      ]
+    },
+    {
+      "count": 65536,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "film_shift_weight",
+      "native_sha256": "1f1246ec80ccbc7651aeb50410085c0375e0f2fd5f90b620f2d17d8328550f2d",
+      "shape": [
+        32,
+        8,
+        256
+      ]
+    },
+    {
+      "count": 524288,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_down",
+      "native_sha256": "023ecb79c134128e99e93b7a3257a74d4f256fdddae038c3cd06894fb9db28ec",
+      "shape": [
+        32,
+        256,
+        64
+      ]
+    },
+    {
+      "count": 12582912,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "residual_up",
+      "native_sha256": "1020ec97c1083c3db7b2a8c827d8b5f0e5e55674f34c195497e29bc98a0d478e",
+      "shape": [
+        32,
+        64,
+        6144
+      ]
+    },
+    {
+      "count": 131072,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_mean",
+      "native_sha256": "7f14772adbc14dc4a9bbd0a2722aa4cd455b7f358c73a1688721bec021a4825d",
+      "shape": [
+        32,
+        1,
+        4096
+      ]
+    },
+    {
+      "count": 131072,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "x_scale",
+      "native_sha256": "7b01166fa9727b759a3c1f075835f7145823824be7d05e7484896437606df750",
+      "shape": [
+        32,
+        1,
+        4096
+      ]
+    },
+    {
+      "count": 196608,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_mean",
+      "native_sha256": "1fd581c365a9baf8415f15efdb927842a0dc4b98a2988b7518e94f0edf1f11bc",
+      "shape": [
+        32,
+        1,
+        6144
+      ]
+    },
+    {
+      "count": 196608,
+      "device": "cuda",
+      "dtype": "torch.float32",
+      "finite": true,
+      "name": "y_scale",
+      "native_sha256": "6e836696fbe82291771b2bf6332fab5061840f46cb02cd4cd6c90a50af4397a2",
+      "shape": [
+        32,
+        1,
+        6144
+      ]
+    }
+  ]
+}

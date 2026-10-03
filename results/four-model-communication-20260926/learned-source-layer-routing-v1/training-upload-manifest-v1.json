@@ -1,0 +1,88 @@
+{
+  "archive": {
+    "bytes": 36043,
+    "sha256": "5fdfba4c4e5313e681a1461ba737d250a0d1cde887f6e4cc1693379d6a0a7ab4"
+  },
+  "files": [
+    {
+      "bytes": 28600,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/routing_execution.py",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_execution.py",
+      "relative": "training-code-v1/routing_execution.py",
+      "sha256": "36b6d1065997d4e1934685796ad62544fbdb3c63eb1dc89da5a46f0d1203c430"
+    },
+    {
+      "bytes": 12305,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/routing_recipient.py",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_recipient.py",
+      "relative": "training-code-v1/routing_recipient.py",
+      "sha256": "355f37adb99d70ff216e0938afb8fdacc897b4caf4d7bc51c9180c20e694e919"
+    },
+    {
+      "bytes": 24082,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/routing_stage.py",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_stage.py",
+      "relative": "training-code-v1/routing_stage.py",
+      "sha256": "22c2c94fd130b26bb02bef21453862f5846ca6b76149b0a2e4503d8d0ba43b05"
+    },
+    {
+      "bytes": 4973,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/routing_adapter.py",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_adapter.py",
+      "relative": "training-code-v1/routing_adapter.py",
+      "sha256": "21224a284732addddf74f3a6b7b56b312fed411270608416c4a851f82681b356"
+    },
+    {
+      "bytes": 11307,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/routing_train.py",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_train.py",
+      "relative": "training-code-v1/routing_train.py",
+      "sha256": "0ee5ece609a35a7a129f3a702746ca84e5a82bc3c3a1a9d30844b456123fafd7"
+    },
+    {
+      "bytes": 10588,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/routing_diagnostic.py",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_diagnostic.py",
+      "relative": "training-code-v1/routing_diagnostic.py",
+      "sha256": "3055420518957a4359fd3c64e6fec1160cba3e95c769b9e003cb41fe037419d7"
+    },
+    {
+      "bytes": 6762,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/routing.py",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing.py",
+      "relative": "training-code-v1/routing.py",
+      "sha256": "43947305020c61e65d50a2d1d435d37732c88a93283f12c21c458df5f235f909"
+    },
+    {
+      "bytes": 20283,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/routing_driver.py",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-code-v1/routing_driver.py",
+      "relative": "training-code-v1/routing_driver.py",
+      "sha256": "2612211f20ff3de897a11bd6db5ca3854e8e6b6b9cfa05cc2ee35a0da88eb110"
+    },
+    {
+      "bytes": 11800,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/PLAN.md",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-inputs-v1/PLAN.md",
+      "relative": "training-inputs-v1/PLAN.md",
+      "sha256": "8983b993f0693c8f301c87653f0b28bbda229b7b5e8811dac21ab2d1a260f9e7"
+    },
+    {
+      "bytes": 2327,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/decision-contract-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-inputs-v1/decision-contract-v1.json",
+      "relative": "training-inputs-v1/decision-contract-v1.json",
+      "sha256": "9e6b288b864c46c8e5a78636d1c292ef03bbe1921decbdb87d20ade1cd009a11"
+    },
+    {
+      "bytes": 8011,
+      "local": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/learned-source-layer-routing-v1/training-protocol-v1.json",
+      "path": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/training-plan-v1/protocol.json",
+      "relative": "training-plan-v1/protocol.json",
+      "sha256": "46459eaedd607dd90fbb32ca79f1a358d6498d22b89fcbbda5fd06f40c0a94a9"
+    }
+  ],
+  "recipient_execution_not_started": true,
+  "schema": "routing-training-upload/v1",
+  "tensor_files": 0
+}

@@ -1,0 +1,840 @@
+{
+  "timing": {
+    "original": {
+      "90": {
+        "n": 16,
+        "median_saved_pct": 0.3270866804875039,
+        "bootstrap95_pct": [
+          -14.557537751439597,
+          12.18019741417109
+        ],
+        "median_native_ms": 262.55964601296,
+        "median_mapped_ms": 251.32512548589148,
+        "pairs": [
+          {
+            "case_id": "test-90-00",
+            "mapped_ms": 244.7362919920124,
+            "native_ms": 251.63462501950562
+          },
+          {
+            "case_id": "test-90-01",
+            "mapped_ms": 249.90466696908697,
+            "native_ms": 277.5201250333339
+          },
+          {
+            "case_id": "test-90-02",
+            "mapped_ms": 254.85887500690296,
+            "native_ms": 222.47237502597272
+          },
+          {
+            "case_id": "test-90-03",
+            "mapped_ms": 274.3934589670971,
+            "native_ms": 234.3229159596376
+          },
+          {
+            "case_id": "test-90-04",
+            "mapped_ms": 381.5150000154972,
+            "native_ms": 240.89262500638142
+          },
+          {
+            "case_id": "test-90-05",
+            "mapped_ms": 243.5803339467384,
+            "native_ms": 244.01345802471042
+          },
+          {
+            "case_id": "test-90-06",
+            "mapped_ms": 252.74558400269598,
+            "native_ms": 253.95612500142306
+          },
+          {
+            "case_id": "test-90-07",
+            "mapped_ms": 260.995541990269,
+            "native_ms": 212.9605840309523
+          },
+          {
+            "case_id": "test-90-08",
+            "mapped_ms": 942.5761669990607,
+            "native_ms": 346.9617500086315
+          },
+          {
+            "case_id": "test-90-09",
+            "mapped_ms": 222.60720800841227,
+            "native_ms": 280.7279590051621
+          },
+          {
+            "case_id": "test-90-10",
+            "mapped_ms": 257.16325000394136,
+            "native_ms": 250.95095799770206
+          },
+          {
+            "case_id": "test-90-11",
+            "mapped_ms": 238.5632079676725,
+            "native_ms": 350.0247910269536
+          },
+          {
+            "case_id": "test-90-12",
+            "mapped_ms": 246.9282090314664,
+            "native_ms": 306.58637499436736
+          },
+          {
+            "case_id": "test-90-13",
+            "mapped_ms": 323.8654999877326,
+            "native_ms": 290.722707984969
+          },
+          {
+            "case_id": "test-90-14",
+            "mapped_ms": 246.18112499592826,
+            "native_ms": 345.3633339959197
+          },
+          {
+            "case_id": "test-90-15",
+            "mapped_ms": 238.13495796639472,
+            "native_ms": 271.16316702449694
+          }
+        ]
+      },
+      "256": {
+        "n": 16,
+        "median_saved_pct": 26.087250182003288,
+        "bootstrap95_pct": [
+          22.385185413994314,
+          28.47496005733693
+        ],
+        "median_native_ms": 590.035250002984,
+        "median_mapped_ms": 443.58916650526226,
+        "pairs": [
+          {
+            "case_id": "test-256-00",
+            "mapped_ms": 722.0787080004811,
+            "native_ms": 632.3392090271227
+          },
+          {
+            "case_id": "test-256-01",
+            "mapped_ms": 438.3283330244012,
+            "native_ms": 600.0917919445783
+          },
+          {
+            "case_id": "test-256-02",
+            "mapped_ms": 445.62820898136124,
+            "native_ms": 553.9354590000585
+          },
+          {
+            "case_id": "test-256-03",
+            "mapped_ms": 455.7132080080919,
+            "native_ms": 609.3892910284922
+          },
+          {
+            "case_id": "test-256-04",
+            "mapped_ms": 403.6767079960555,
+            "native_ms": 602.740292029921
+          },
+          {
+            "case_id": "test-256-05",
+            "mapped_ms": 442.73995800176635,
+            "native_ms": 576.3580420170911
+          },
+          {
+            "case_id": "test-256-06",
+            "mapped_ms": 392.2228750307113,
+            "native_ms": 548.3714169822633
+          },
+          {
+            "case_id": "test-256-07",
+            "mapped_ms": 446.1160840000957,
+            "native_ms": 590.5740419984795
+          },
+          {
+            "case_id": "test-256-08",
+            "mapped_ms": 444.43837500875816,
+            "native_ms": 551.5922500053421
+          },
+          {
+            "case_id": "test-256-09",
+            "mapped_ms": 405.3392080240883,
+            "native_ms": 535.1315829902887
+          },
+          {
+            "case_id": "test-256-10",
+            "mapped_ms": 427.4698339868337,
+            "native_ms": 589.4964580074884
+          },
+          {
+            "case_id": "test-256-11",
+            "mapped_ms": 419.3325000233017,
+            "native_ms": 589.1885840101168
+          },
+          {
+            "case_id": "test-256-12",
+            "mapped_ms": 447.083292005118,
+            "native_ms": 521.3284579804167
+          },
+          {
+            "case_id": "test-256-13",
+            "mapped_ms": 591.0745000001043,
+            "native_ms": 888.4241250343621
+          },
+          {
+            "case_id": "test-256-14",
+            "mapped_ms": 441.0225420142524,
+            "native_ms": 655.796792008914
+          },
+          {
+            "case_id": "test-256-15",
+            "mapped_ms": 570.0450420263223,
+            "native_ms": 795.3911250224337
+          }
+        ]
+      },
+      "512": {
+        "n": 16,
+        "median_saved_pct": 21.0155879492607,
+        "bootstrap95_pct": [
+          18.470914404758283,
+          24.760549111972054
+        ],
+        "median_native_ms": 1139.3925625015981,
+        "median_mapped_ms": 895.2846460160799,
+        "pairs": [
+          {
+            "case_id": "test-512-00",
+            "mapped_ms": 797.6854169974104,
+            "native_ms": 1084.534666966647
+          },
+          {
+            "case_id": "test-512-01",
+            "mapped_ms": 963.0214589997195,
+            "native_ms": 1339.0654160175472
+          },
+          {
+            "case_id": "test-512-02",
+            "mapped_ms": 817.4788330215961,
+            "native_ms": 1016.0900419577956
+          },
+          {
+            "case_id": "test-512-03",
+            "mapped_ms": 849.7239159769379,
+            "native_ms": 1077.5283750263043
+          },
+          {
+            "case_id": "test-512-04",
+            "mapped_ms": 827.956292021554,
+            "native_ms": 1272.1690419712104
+          },
+          {
+            "case_id": "test-512-05",
+            "mapped_ms": 1127.507583994884,
+            "native_ms": 1251.617499976419
+          },
+          {
+            "case_id": "test-512-06",
+            "mapped_ms": 836.8358339648694,
+            "native_ms": 1138.3417500182986
+          },
+          {
+            "case_id": "test-512-07",
+            "mapped_ms": 862.9864160320722,
+            "native_ms": 1143.464166962076
+          },
+          {
+            "case_id": "test-512-08",
+            "mapped_ms": 886.2209580256604,
+            "native_ms": 1054.6732500079088
+          },
+          {
+            "case_id": "test-512-09",
+            "mapped_ms": 1076.8383329850622,
+            "native_ms": 1348.6632920103148
+          },
+          {
+            "case_id": "test-512-10",
+            "mapped_ms": 967.3800829914398,
+            "native_ms": 1134.9140420206822
+          },
+          {
+            "case_id": "test-512-11",
+            "mapped_ms": 858.0633330275305,
+            "native_ms": 1140.4433749848977
+          },
+          {
+            "case_id": "test-512-12",
+            "mapped_ms": 941.7644169880077,
+            "native_ms": 1131.7473329836503
+          },
+          {
+            "case_id": "test-512-13",
+            "mapped_ms": 904.3483340064995,
+            "native_ms": 1128.5434589954093
+          },
+          {
+            "case_id": "test-512-14",
+            "mapped_ms": 986.4517499809153,
+            "native_ms": 1257.4693750357255
+          },
+          {
+            "case_id": "test-512-15",
+            "mapped_ms": 908.840042015072,
+            "native_ms": 1148.8277089665644
+          }
+        ]
+      },
+      "1024": {
+        "n": 16,
+        "median_saved_pct": 4.8604065996317445,
+        "bootstrap95_pct": [
+          0.24859971981375795,
+          11.099098791006773
+        ],
+        "median_native_ms": 2312.2159999911673,
+        "median_mapped_ms": 2143.9283335057553,
+        "pairs": [
+          {
+            "case_id": "test-1024-00",
+            "mapped_ms": 2083.75954098301,
+            "native_ms": 2807.687458000146
+          },
+          {
+            "case_id": "test-1024-01",
+            "mapped_ms": 2476.77070798818,
+            "native_ms": 2395.8595419535413
+          },
+          {
+            "case_id": "test-1024-02",
+            "mapped_ms": 2142.2417500289157,
+            "native_ms": 2322.568957984913
+          },
+          {
+            "case_id": "test-1024-03",
+            "mapped_ms": 2176.623874984216,
+            "native_ms": 2804.515458003152
+          },
+          {
+            "case_id": "test-1024-04",
+            "mapped_ms": 2053.1068749842234,
+            "native_ms": 2301.8630419974215
+          },
+          {
+            "case_id": "test-1024-05",
+            "mapped_ms": 2142.860624997411,
+            "native_ms": 2504.3386250035837
+          },
+          {
+            "case_id": "test-1024-06",
+            "mapped_ms": 2287.60954097379,
+            "native_ms": 2298.736500029918
+          },
+          {
+            "case_id": "test-1024-07",
+            "mapped_ms": 2772.6732079754584,
+            "native_ms": 2661.2226249999367
+          },
+          {
+            "case_id": "test-1024-08",
+            "mapped_ms": 2072.0612080185674,
+            "native_ms": 2264.889415993821
+          },
+          {
+            "case_id": "test-1024-09",
+            "mapped_ms": 2067.7313749911264,
+            "native_ms": 2151.070833031554
+          },
+          {
+            "case_id": "test-1024-10",
+            "mapped_ms": 3752.6649580104277,
+            "native_ms": 2428.70629200479
+          },
+          {
+            "case_id": "test-1024-11",
+            "mapped_ms": 2087.030833004974,
+            "native_ms": 2174.103582976386
+          },
+          {
+            "case_id": "test-1024-12",
+            "mapped_ms": 2107.312209031079,
+            "native_ms": 2138.1436660303734
+          },
+          {
+            "case_id": "test-1024-13",
+            "mapped_ms": 2165.657499979716,
+            "native_ms": 2296.9467919901945
+          },
+          {
+            "case_id": "test-1024-14",
+            "mapped_ms": 2144.9960420140997,
+            "native_ms": 2791.349540988449
+          },
+          {
+            "case_id": "test-1024-15",
+            "mapped_ms": 10307.844083989039,
+            "native_ms": 2228.787374973763
+          }
+        ]
+      }
+    },
+    "optimized": {
+      "90": {
+        "n": 16,
+        "median_saved_pct": 13.599104966121711,
+        "bootstrap95_pct": [
+          0.3829429231799688,
+          19.31665056409637
+        ],
+        "median_native_ms": 302.8771250101272,
+        "median_mapped_ms": 267.12047899491154,
+        "pairs": [
+          {
+            "case_id": "test-90-00",
+            "mapped_ms": 293.1825830019079,
+            "native_ms": 330.7063329848461
+          },
+          {
+            "case_id": "test-90-01",
+            "mapped_ms": 221.93837497616187,
+            "native_ms": 243.28500003321096
+          },
+          {
+            "case_id": "test-90-02",
+            "mapped_ms": 271.3108329917304,
+            "native_ms": 340.3611669782549
+          },
+          {
+            "case_id": "test-90-03",
+            "mapped_ms": 278.2208750140853,
+            "native_ms": 330.6314589572139
+          },
+          {
+            "case_id": "test-90-04",
+            "mapped_ms": 294.07608398469165,
+            "native_ms": 364.4817500025965
+          },
+          {
+            "case_id": "test-90-05",
+            "mapped_ms": 287.10783302085474,
+            "native_ms": 249.49991598259658
+          },
+          {
+            "case_id": "test-90-06",
+            "mapped_ms": 222.60316601023078,
+            "native_ms": 375.504124967847
+          },
+          {
+            "case_id": "test-90-07",
+            "mapped_ms": 230.29795795446262,
+            "native_ms": 208.2624169997871
+          },
+          {
+            "case_id": "test-90-08",
+            "mapped_ms": 250.08370802970603,
+            "native_ms": 422.2689580055885
+          },
+          {
+            "case_id": "test-90-09",
+            "mapped_ms": 249.2137910448946,
+            "native_ms": 297.25758300628513
+          },
+          {
+            "case_id": "test-90-10",
+            "mapped_ms": 252.4286659900099,
+            "native_ms": 349.8372079920955
+          },
+          {
+            "case_id": "test-90-11",
+            "mapped_ms": 288.38212497066706,
+            "native_ms": 302.01170803047717
+          },
+          {
+            "case_id": "test-90-12",
+            "mapped_ms": 248.90420894371346,
+            "native_ms": 303.74254198977724
+          },
+          {
+            "case_id": "test-90-13",
+            "mapped_ms": 311.25287496251985,
+            "native_ms": 277.855833992362
+          },
+          {
+            "case_id": "test-90-14",
+            "mapped_ms": 278.0602919519879,
+            "native_ms": 241.60691699944437
+          },
+          {
+            "case_id": "test-90-15",
+            "mapped_ms": 262.93012499809265,
+            "native_ms": 268.65987497149035
+          }
+        ]
+      },
+      "256": {
+        "n": 16,
+        "median_saved_pct": 31.88408869785217,
+        "bootstrap95_pct": [
+          24.22217480421962,
+          42.62911442725925
+        ],
+        "median_native_ms": 613.0829794856254,
+        "median_mapped_ms": 414.01266650063917,
+        "pairs": [
+          {
+            "case_id": "test-256-00",
+            "mapped_ms": 454.7955840243958,
+            "native_ms": 600.1697499887086
+          },
+          {
+            "case_id": "test-256-01",
+            "mapped_ms": 581.369708001148,
+            "native_ms": 608.7297089979984
+          },
+          {
+            "case_id": "test-256-02",
+            "mapped_ms": 373.04670800222084,
+            "native_ms": 799.1262500290759
+          },
+          {
+            "case_id": "test-256-03",
+            "mapped_ms": 440.19204197684303,
+            "native_ms": 842.1919589745812
+          },
+          {
+            "case_id": "test-256-04",
+            "mapped_ms": 374.6572910458781,
+            "native_ms": 656.4216670230962
+          },
+          {
+            "case_id": "test-256-05",
+            "mapped_ms": 381.4184999791905,
+            "native_ms": 664.8293749894947
+          },
+          {
+            "case_id": "test-256-06",
+            "mapped_ms": 357.4232080136426,
+            "native_ms": 524.0211669588462
+          },
+          {
+            "case_id": "test-256-07",
+            "mapped_ms": 390.3357079834677,
+            "native_ms": 522.4363330053166
+          },
+          {
+            "case_id": "test-256-08",
+            "mapped_ms": 490.2035419945605,
+            "native_ms": 565.1927920407616
+          },
+          {
+            "case_id": "test-256-09",
+            "mapped_ms": 383.8533749803901,
+            "native_ms": 601.3210830278695
+          },
+          {
+            "case_id": "test-256-10",
+            "mapped_ms": 392.15508301276714,
+            "native_ms": 617.4362499732524
+          },
+          {
+            "case_id": "test-256-11",
+            "mapped_ms": 472.7663329686038,
+            "native_ms": 605.3337919875048
+          },
+          {
+            "case_id": "test-256-12",
+            "mapped_ms": 408.91270799329504,
+            "native_ms": 556.7251670290716
+          },
+          {
+            "case_id": "test-256-13",
+            "mapped_ms": 744.2228340078145,
+            "native_ms": 870.5466249957681
+          },
+          {
+            "case_id": "test-256-14",
+            "mapped_ms": 419.1126250079833,
+            "native_ms": 784.3963750055991
+          },
+          {
+            "case_id": "test-256-15",
+            "mapped_ms": 479.20358303235844,
+            "native_ms": 704.4620829983614
+          }
+        ]
+      },
+      "512": {
+        "n": 16,
+        "median_saved_pct": 26.634872070816897,
+        "bootstrap95_pct": [
+          21.728365996914423,
+          36.745710242243035
+        ],
+        "median_native_ms": 1190.3625210106838,
+        "median_mapped_ms": 856.9057919958141,
+        "pairs": [
+          {
+            "case_id": "test-512-00",
+            "mapped_ms": 863.1661669933237,
+            "native_ms": 1364.5970420329832
+          },
+          {
+            "case_id": "test-512-01",
+            "mapped_ms": 810.8484579715878,
+            "native_ms": 1564.4692920031957
+          },
+          {
+            "case_id": "test-512-02",
+            "mapped_ms": 835.6679159915075,
+            "native_ms": 1067.6510419580154
+          },
+          {
+            "case_id": "test-512-03",
+            "mapped_ms": 772.6661670021713,
+            "native_ms": 1070.4357089707628
+          },
+          {
+            "case_id": "test-512-04",
+            "mapped_ms": 765.691666980274,
+            "native_ms": 1561.724792001769
+          },
+          {
+            "case_id": "test-512-05",
+            "mapped_ms": 960.2599170175381,
+            "native_ms": 1203.0717500019819
+          },
+          {
+            "case_id": "test-512-06",
+            "mapped_ms": 977.9611669946462,
+            "native_ms": 1175.273125001695
+          },
+          {
+            "case_id": "test-512-07",
+            "mapped_ms": 953.403374995105,
+            "native_ms": 1148.1916250195354
+          },
+          {
+            "case_id": "test-512-08",
+            "mapped_ms": 850.6454169983044,
+            "native_ms": 1416.6188340168446
+          },
+          {
+            "case_id": "test-512-09",
+            "mapped_ms": 901.3922920566984,
+            "native_ms": 1177.6532920193858
+          },
+          {
+            "case_id": "test-512-10",
+            "mapped_ms": 808.7281670304947,
+            "native_ms": 1106.7445420194417
+          },
+          {
+            "case_id": "test-512-11",
+            "mapped_ms": 779.7637499752454,
+            "native_ms": 1307.9147500102408
+          },
+          {
+            "case_id": "test-512-12",
+            "mapped_ms": 967.0738750137389,
+            "native_ms": 1237.4707919661887
+          },
+          {
+            "case_id": "test-512-13",
+            "mapped_ms": 923.7998750177212,
+            "native_ms": 1254.1821660124697
+          },
+          {
+            "case_id": "test-512-14",
+            "mapped_ms": 816.8009580112994,
+            "native_ms": 1137.1555419755168
+          },
+          {
+            "case_id": "test-512-15",
+            "mapped_ms": 909.8727079690434,
+            "native_ms": 1112.5588750001043
+          }
+        ]
+      },
+      "1024": {
+        "n": 16,
+        "median_saved_pct": 25.560428967563602,
+        "bootstrap95_pct": [
+          23.406208326930255,
+          32.63766911017693
+        ],
+        "median_native_ms": 2414.2521875037346,
+        "median_mapped_ms": 1712.276792008197,
+        "pairs": [
+          {
+            "case_id": "test-1024-00",
+            "mapped_ms": 1994.6288750506938,
+            "native_ms": 2533.6235419963486
+          },
+          {
+            "case_id": "test-1024-01",
+            "mapped_ms": 1819.4080830435269,
+            "native_ms": 2630.5226249969564
+          },
+          {
+            "case_id": "test-1024-02",
+            "mapped_ms": 1691.895583004225,
+            "native_ms": 2458.5082920384593
+          },
+          {
+            "case_id": "test-1024-03",
+            "mapped_ms": 1813.7264999677427,
+            "native_ms": 2467.7316669840366
+          },
+          {
+            "case_id": "test-1024-04",
+            "mapped_ms": 1795.1006249641068,
+            "native_ms": 2369.99608296901
+          },
+          {
+            "case_id": "test-1024-05",
+            "mapped_ms": 1762.189542001579,
+            "native_ms": 2687.928459024988
+          },
+          {
+            "case_id": "test-1024-06",
+            "mapped_ms": 1709.7755420254543,
+            "native_ms": 2232.263875019271
+          },
+          {
+            "case_id": "test-1024-07",
+            "mapped_ms": 1877.3882089881226,
+            "native_ms": 2248.230583034456
+          },
+          {
+            "case_id": "test-1024-08",
+            "mapped_ms": 1566.7148749926127,
+            "native_ms": 2300.8772499742918
+          },
+          {
+            "case_id": "test-1024-09",
+            "mapped_ms": 1714.7780419909395,
+            "native_ms": 2252.1416670060717
+          },
+          {
+            "case_id": "test-1024-10",
+            "mapped_ms": 1605.3413329645991,
+            "native_ms": 2652.014083985705
+          },
+          {
+            "case_id": "test-1024-11",
+            "mapped_ms": 1649.7959999833256,
+            "native_ms": 2144.80933296727
+          },
+          {
+            "case_id": "test-1024-12",
+            "mapped_ms": 1415.3609169879928,
+            "native_ms": 2566.7435830109753
+          },
+          {
+            "case_id": "test-1024-13",
+            "mapped_ms": 1671.9613330205902,
+            "native_ms": 2218.0018330109306
+          },
+          {
+            "case_id": "test-1024-14",
+            "mapped_ms": 1640.0287080323324,
+            "native_ms": 3092.952915991191
+          },
+          {
+            "case_id": "test-1024-15",
+            "mapped_ms": 15006.06612500269,
+            "native_ms": 2299.1246249875985
+          }
+        ]
+      }
+    }
+  },
+  "quality": {
+    "90": {
+      "earlier_correct": 16,
+      "earlier_n": 16,
+      "earlier_pct": 100.0,
+      "earlier_wilson95": [
+        80.63923194655635,
+        100
+      ],
+      "earlier_native_pct": 100,
+      "retrained_correct": 192,
+      "retrained_n": 192,
+      "retrained_pct": 100.0,
+      "retrained_wilson95": [
+        98.0384853933246,
+        100
+      ],
+      "retrained_native_pct": 99.47916666666667
+    },
+    "256": {
+      "earlier_correct": 11,
+      "earlier_n": 16,
+      "earlier_pct": 68.75,
+      "earlier_wilson95": [
+        44.40435583474066,
+        85.83535614521796
+      ],
+      "earlier_native_pct": 100,
+      "retrained_correct": 184,
+      "retrained_n": 192,
+      "retrained_pct": 95.83333333333333,
+      "retrained_wilson95": [
+        91.99480120522678,
+        97.87381040532078
+      ],
+      "retrained_native_pct": 100.0
+    },
+    "512": {
+      "earlier_correct": 11,
+      "earlier_n": 16,
+      "earlier_pct": 68.75,
+      "earlier_wilson95": [
+        44.40435583474066,
+        85.83535614521796
+      ],
+      "earlier_native_pct": 100,
+      "retrained_correct": 173,
+      "retrained_n": 192,
+      "retrained_pct": 90.10416666666667,
+      "retrained_wilson95": [
+        85.06207684360072,
+        93.57295831562837
+      ],
+      "retrained_native_pct": 98.95833333333333
+    },
+    "1024": {
+      "earlier_correct": 11,
+      "earlier_n": 16,
+      "earlier_pct": 68.75,
+      "earlier_wilson95": [
+        44.40435583474066,
+        85.83535614521796
+      ],
+      "earlier_native_pct": 100,
+      "retrained_correct": 178,
+      "retrained_n": 192,
+      "retrained_pct": 92.70833333333333,
+      "retrained_wilson95": [
+        88.13408114839218,
+        95.60712512507259
+      ],
+      "retrained_native_pct": 99.47916666666667
+    }
+  },
+  "sources": [
+    {
+      "path": "results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/mps-v1/raw-rows.jsonl",
+      "sha256": "66da476ec70eefe062b8767656aa7cccae772e26bae5795dfb15389bb66879ba"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/heldout-score.json",
+      "sha256": "5c9a1bb4d4ca9248af48c6db39b4ac3c9cda8c22acf6dd0fc25f0e22288b3ba1"
+    }
+  ],
+  "bootstrap_seed": 20260930,
+  "bootstrap_resamples": 20000,
+  "timing_formula": "median over 16 cases of 100*(1-mapped_pipeline_ms/native_pipeline_ms); paired by case and implementation arm",
+  "timing_scope": "Cold metadata; co-resident models; source prefill, tokenization/alignment, translation and target first-logit forward included; loading, warmups, serialization and later generation excluded",
+  "limitations": [
+    "Timing belongs to original v8 checkpoint, not later retrained step-256 checkpoint.",
+    "Quality sets differ between earlier and retrained checkpoints; no paired causal training comparison.",
+    "Each set reuses underlying documents across length variants.",
+    "Repeated-filler synthetic recall on local M2 Max, not realistic long-document language understanding.",
+    "Native-relative timing analysis is descriptive; original benchmark gate compared optimized transfer to original transfer.",
+    "Later evaluation contains instrumented raw timers but no comparable speed benchmark was established."
+  ]
+}

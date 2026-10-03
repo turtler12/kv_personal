@@ -1,0 +1,289 @@
+{
+  "development_count_gates_passed": true,
+  "documents_with_net_long_gain": 7,
+  "gates": {
+    "long_context_gain_at_least_4_of_128": true,
+    "native_at_least_61_of_64_each_bucket": true,
+    "neither_long_bucket_regresses": true,
+    "short_bucket_loss_at_most_1_of_64": true,
+    "sourcezero_original_answer_at_most_22_of_64": true,
+    "wrong_source_follows_swapped_answer_at_least_52_of_64": true,
+    "wrong_source_original_answer_at_most_22_of_64": true
+  },
+  "independent_factual_documents": 8,
+  "mapped_exact_eos_deltas": {
+    "1024": 12,
+    "256": 10,
+    "512": 18,
+    "90": 1
+  },
+  "metrics": {
+    "baseline": {
+      "1024": {
+        "mapped": {
+          "count": 64,
+          "exact_eos": 47,
+          "swapped_exact_eos": 3,
+          "terminated": 63
+        },
+        "native": {
+          "count": 64,
+          "exact_eos": 64,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "sourcezero": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 0,
+          "terminated": 0
+        },
+        "wrong_source": {
+          "count": 64,
+          "exact_eos": 3,
+          "swapped_exact_eos": 45,
+          "terminated": 64
+        }
+      },
+      "256": {
+        "mapped": {
+          "count": 64,
+          "exact_eos": 53,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "native": {
+          "count": 64,
+          "exact_eos": 64,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "sourcezero": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 0,
+          "terminated": 0
+        },
+        "wrong_source": {
+          "count": 64,
+          "exact_eos": 3,
+          "swapped_exact_eos": 49,
+          "terminated": 64
+        }
+      },
+      "512": {
+        "mapped": {
+          "count": 64,
+          "exact_eos": 42,
+          "swapped_exact_eos": 6,
+          "terminated": 64
+        },
+        "native": {
+          "count": 64,
+          "exact_eos": 64,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "sourcezero": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 0,
+          "terminated": 0
+        },
+        "wrong_source": {
+          "count": 64,
+          "exact_eos": 6,
+          "swapped_exact_eos": 35,
+          "terminated": 64
+        }
+      },
+      "90": {
+        "mapped": {
+          "count": 64,
+          "exact_eos": 63,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "native": {
+          "count": 64,
+          "exact_eos": 64,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "sourcezero": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 0,
+          "terminated": 0
+        },
+        "wrong_source": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 63,
+          "terminated": 64
+        }
+      }
+    },
+    "candidate": {
+      "1024": {
+        "mapped": {
+          "count": 64,
+          "exact_eos": 59,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "native": {
+          "count": 64,
+          "exact_eos": 64,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "sourcezero": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 0,
+          "terminated": 0
+        },
+        "wrong_source": {
+          "count": 64,
+          "exact_eos": 1,
+          "swapped_exact_eos": 58,
+          "terminated": 64
+        }
+      },
+      "256": {
+        "mapped": {
+          "count": 64,
+          "exact_eos": 63,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "native": {
+          "count": 64,
+          "exact_eos": 64,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "sourcezero": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 0,
+          "terminated": 0
+        },
+        "wrong_source": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 59,
+          "terminated": 64
+        }
+      },
+      "512": {
+        "mapped": {
+          "count": 64,
+          "exact_eos": 60,
+          "swapped_exact_eos": 1,
+          "terminated": 64
+        },
+        "native": {
+          "count": 64,
+          "exact_eos": 64,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "sourcezero": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 0,
+          "terminated": 0
+        },
+        "wrong_source": {
+          "count": 64,
+          "exact_eos": 1,
+          "swapped_exact_eos": 61,
+          "terminated": 64
+        }
+      },
+      "90": {
+        "mapped": {
+          "count": 64,
+          "exact_eos": 64,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "native": {
+          "count": 64,
+          "exact_eos": 64,
+          "swapped_exact_eos": 0,
+          "terminated": 64
+        },
+        "sourcezero": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 0,
+          "terminated": 0
+        },
+        "wrong_source": {
+          "count": 64,
+          "exact_eos": 0,
+          "swapped_exact_eos": 64,
+          "terminated": 64
+        }
+      }
+    }
+  },
+  "paired_deltas_by_underlying_document": {
+    "dev-20261002-000": {
+      "1024": 2,
+      "256": 0,
+      "512": 4,
+      "90": 0
+    },
+    "dev-20261002-001": {
+      "1024": -1,
+      "256": 2,
+      "512": 1,
+      "90": 0
+    },
+    "dev-20261002-002": {
+      "1024": 2,
+      "256": 1,
+      "512": 2,
+      "90": 0
+    },
+    "dev-20261002-003": {
+      "1024": 2,
+      "256": 0,
+      "512": 4,
+      "90": 0
+    },
+    "dev-20261002-004": {
+      "1024": 0,
+      "256": 2,
+      "512": 2,
+      "90": 0
+    },
+    "dev-20261002-005": {
+      "1024": 5,
+      "256": 0,
+      "512": -1,
+      "90": 1
+    },
+    "dev-20261002-006": {
+      "1024": 2,
+      "256": 1,
+      "512": 4,
+      "90": 0
+    },
+    "dev-20261002-007": {
+      "1024": 0,
+      "256": 4,
+      "512": 2,
+      "90": 0
+    }
+  },
+  "quality_certified": false,
+  "requires_separate_runtime_and_selection_verification": true,
+  "route_qualification": false,
+  "schema": "long-context-development-advancement/v1",
+  "statistical_significance_claim": false
+}

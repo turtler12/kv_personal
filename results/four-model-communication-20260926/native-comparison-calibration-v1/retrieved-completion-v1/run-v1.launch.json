@@ -1,0 +1,15 @@
+{
+  "pid": 266050,
+  "monitor_pid": 266049,
+  "unix": 1790803204.1809108,
+  "command": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/code-v1/native_driver.py",
+    "--protocol",
+    "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/plan-v1/protocol.json",
+    "--review",
+    "/home/ubuntu/model-mesh-20260926/native-comparison-calibration-v1/plan-v1/launch-review.json"
+  ],
+  "protocol_sha256": "48142fcd9292038194c5514fa9a69949fae6fe5cc8b7879c4d62be7c35c0d616"
+}

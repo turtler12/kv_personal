@@ -1,0 +1,22 @@
+{
+  "schema": "olmo-granite-route-preflight-failure/v1",
+  "recorded_utc": "2026-10-03T00:03:03.929932+00:00",
+  "source": "exec session29603 stderr",
+  "returncode": 1,
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/code-v1",
+  "config_sha256": "17c4a448fa8897165d4432bfa4e80993e64e8fa983a64ed4daf7c1a95a0f56a1",
+  "producer_sha256": "8a6c74527c3e04959b03c13eac7ed665aed2f5d426a1f62d2d3f8cf18f418e81",
+  "error_type": "ModuleNotFoundError",
+  "error": "No module named 'mesh_architectures'",
+  "trace_path": [
+    "capture_phase.main",
+    "capture_phase.validate_only",
+    "capture_phase.load_module",
+    "transfer_runtime.py:8 import mesh_architectures"
+  ],
+  "gpu_job_launched": false,
+  "artifacts_preserved": true,
+  "root_cause": "Bound modules loaded only under route_validate aliases; ordinary sibling imports lack their installed helper directory.",
+  "quality_certified": false,
+  "route_qualified": false
+}

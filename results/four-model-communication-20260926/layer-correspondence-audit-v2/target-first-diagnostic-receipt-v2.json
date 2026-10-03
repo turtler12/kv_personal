@@ -1,0 +1,47 @@
+{
+  "bindings": {
+    "diagnose_first_source.py": "b5dedb46a2f6345169af41e8ffc680a38cf914ddd43fa1ebfd917b03efe16dc2",
+    "diagnose_first_target.py": "7d22ac72d820d9eb698e1a78a8ebb581aa62df7038cb7d51a072b91297fa2daa"
+  },
+  "preflight": {
+    "cuda_initialized": false,
+    "modules": [
+      "architectures",
+      "metrics",
+      "rendering",
+      "roster",
+      "scoring",
+      "transfer"
+    ],
+    "validated": true
+  },
+  "command": [
+    "timeout",
+    "-k",
+    "15s",
+    "300s",
+    "env",
+    "OMP_NUM_THREADS=4",
+    "MKL_NUM_THREADS=4",
+    "CUDA_VISIBLE_DEVICES=",
+    "TOKENIZERS_PARALLELISM=false",
+    "HF_HUB_OFFLINE=1",
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2/target-diagnostic-v2/diagnose_first_target.py",
+    "--cases",
+    "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/code-v1/cases-v1.json",
+    "--v1-code",
+    "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/code-v1",
+    "--v1-model-before",
+    "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/attempt-v1/h100/run-v1/model-before.json",
+    "--output",
+    "/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2/target-diagnostic-v2/output"
+  ],
+  "started_unix": 1790901252.858351,
+  "timeout_seconds": 300,
+  "cuda_visible_devices": "",
+  "returncode": 0,
+  "stdout": "",
+  "stderr": "2026-10-02 00:34:43.158010: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.\n2026-10-02 00:34:43.170600: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:467] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered\nWARNING: All log messages before absl::InitializeLog() is called are written to STDERR\nE0000 00:00:1790901283.185051  383478 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered\nE0000 00:00:1790901283.189584  383478 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered\nW0000 00:00:1790901283.202512  383478 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.\nW0000 00:00:1790901283.202535  383478 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.\nW0000 00:00:1790901283.202538  383478 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.\nW0000 00:00:1790901283.202540  383478 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.\n2026-10-02 00:34:43.206350: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.\nTo enable the following instructions: AVX512F AVX512_VNNI AVX512_BF16 AVX512_FP16 AVX_VNNI, in other operations, rebuild TensorFlow with the appropriate compiler flags.\n\nLoading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]\nLoading checkpoint shards:  25%|\u2588\u2588\u258c       | 1/4 [00:01<00:03,  1.12s/it]\nLoading checkpoint shards:  50%|\u2588\u2588\u2588\u2588\u2588     | 2/4 [00:02<00:02,  1.13s/it]\nLoading checkpoint shards:  75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 3/4 [00:03<00:01,  1.12s/it]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:03<00:00,  1.24it/s]\nLoading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 4/4 [00:03<00:00,  1.09it/s]\n",
+  "finished_unix": 1790901383.923597
+}

@@ -1,0 +1,86 @@
+{
+  "candidates": [
+    "starting_checkpoint",
+    "unchanged_objective",
+    "kl_cache_ablation"
+  ],
+  "cases_per_candidate": 64,
+  "cohort_exposed": true,
+  "descriptive_only": true,
+  "model_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+  "original_strict_parity_gate_passed": false,
+  "parity_failures": {
+    "kl_cache_ablation": [
+      "wikitext-train-ca15696364a5ca41a975a63b"
+    ],
+    "starting_checkpoint": [
+      "wikitext-train-ca15696364a5ca41a975a63b"
+    ],
+    "unchanged_objective": [
+      "wikitext-train-ca15696364a5ca41a975a63b"
+    ]
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "94da619279e390183c88c1d2a8a52d65409f292f8be6ba3929b6758b0450c44a",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "results": {
+    "kl_cache_ablation": {
+      "candidate_manifest_sha256": "dae0e1461910918626e0895051d8db06de75b6e73aef6480b361836d49f7e79d",
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/kl_cache_ablation/step-00512.pt",
+        "sha256": "db9b3839ea1d494dee23c7ca31bd08041f86cb058fdb275141543d579b55c524"
+      },
+      "measurements": {
+        "bytes": 1087606,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/attempt-v1/gh200/run-v1/evaluation/kl_cache_ablation/measurements.jsonl",
+        "sha256": "51d73460b6816cdbe36fe8d97be8d46875d522518de0a7c308841630a83608c0"
+      },
+      "original_strict_parity_failure_case_ids": [
+        "wikitext-train-ca15696364a5ca41a975a63b"
+      ],
+      "original_strict_parity_gate_passed": false,
+      "rows": 64
+    },
+    "starting_checkpoint": {
+      "candidate_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+        "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+      },
+      "measurements": {
+        "bytes": 1087720,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/attempt-v1/gh200/run-v1/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "1d935fdbb6b2a42fee9cd2893b5f6c4fa03784b888227b4ff5a6f4049ffcb392"
+      },
+      "original_strict_parity_failure_case_ids": [
+        "wikitext-train-ca15696364a5ca41a975a63b"
+      ],
+      "original_strict_parity_gate_passed": false,
+      "rows": 64
+    },
+    "unchanged_objective": {
+      "candidate_manifest_sha256": "064d507f6d78490a86762cb93aa8410f5532476735839f07eaa8fd8a878438d3",
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/unchanged_objective/step-00512.pt",
+        "sha256": "5843ccaf3dc9dec77960d483b014619070c8e37524a59e961e18a195862b7f84"
+      },
+      "measurements": {
+        "bytes": 1087725,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/attempt-v1/gh200/run-v1/evaluation/unchanged_objective/measurements.jsonl",
+        "sha256": "8a32c9ee3efc44e993e171a633c453b9177f7d89f5bd6ff8ecf9a8f768659982"
+      },
+      "original_strict_parity_failure_case_ids": [
+        "wikitext-train-ca15696364a5ca41a975a63b"
+      ],
+      "original_strict_parity_gate_passed": false,
+      "rows": 64
+    }
+  },
+  "schema": "natural-objective-ablation-descriptive-evaluation-result/v1",
+  "source_captures_verified": 576,
+  "training_performed": false
+}

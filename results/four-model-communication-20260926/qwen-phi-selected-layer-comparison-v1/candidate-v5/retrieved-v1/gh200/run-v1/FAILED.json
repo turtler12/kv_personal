@@ -1,0 +1,9 @@
+{
+  "error": "parent must be an instance of adapter_class",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/pilot_driver.py\", line 1085, in main\n    run_recipient(protocol, payload, manifest, captures, output, torch, transformers, monitor)\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/pilot_driver.py\", line 1014, in run_recipient\n    write_failure_preserving(root / \"stage-error.json\", primary, formatted)\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-selected-layer-comparison-v1-preflight-retry-v1/code-v1/pilot_driver.py\", line 185, in write_failure_preserving\n    raise detached\ntransfer_controls.TransferControlError: parent must be an instance of adapter_class\n",
+  "winner_selected": false
+}

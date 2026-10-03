@@ -1,0 +1,113 @@
+{
+  "artifacts": {
+    "dev-cases.json": {
+      "bytes": 9564663,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/data-v1/dev-cases.json",
+      "sha256": "e1bdc3350fc0ca57b3befc2abb90b713525fb7189d295b80f42c0828587e25e8"
+    },
+    "dev-documents.json": {
+      "bytes": 1184708,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/data-v1/dev-documents.json",
+      "sha256": "a270593262ddc5eec7ad3b8211eae11c9835b890b7bf511765cc055d44edac65"
+    },
+    "manifest.json": {
+      "bytes": 172586,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/data-v1/manifest.json",
+      "sha256": "6d7613c896e72b45fdf982dadcdece9839b67953969baf8281fb9be7c44c624e"
+    },
+    "train-cases.json": {
+      "bytes": 2367425,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/data-v1/train-cases.json",
+      "sha256": "cd6149c1ae5e7a49d255a60edb81f431de88b1523686ccf3ab6f819304c9fe7c"
+    }
+  },
+  "capture_tensor_payload": {
+    "bytes_per_target_prefix_token": 169984,
+    "geometry": {
+      "dtype": "bfloat16",
+      "dtype_bytes": 2,
+      "source_layers": 22,
+      "source_width": 512,
+      "target_layers": 36,
+      "target_width": 2048
+    },
+    "scope": "exact tensor payload only; serialization and compression overhead excluded",
+    "tensor_payload_bytes_by_bucket": {
+      "1024": 11119843328,
+      "256": 2764789760,
+      "512": 5549807616,
+      "90": 1001035776
+    },
+    "tensor_payload_bytes_total": 20435476480
+  },
+  "checks": [
+    "real local tokenizer re-encoding",
+    "ordered exclusion inventory bytes and SHA256",
+    "prior/new and train/dev original+counterfactual identity disjointness",
+    "four length variants per base",
+    "stored and expanded balance",
+    "prefix/suffix token composition",
+    "source context limit",
+    "case and metadata hashes",
+    "exact BF16 capture tensor payload formula"
+  ],
+  "counts": {
+    "dev_bases": 32,
+    "dev_documents": 128,
+    "dev_questions": 1024,
+    "train_bases": 64,
+    "train_cases": 256
+  },
+  "exclusions": {
+    "factual_identities": 4186,
+    "inputs": 69,
+    "sorted_factual_identities_sha256": "93cf9e0e8db08e44d415dda199457ed67d047189ce376241209d2f14c8df4018"
+  },
+  "factual_identities": {
+    "dev_all_queries": {
+      "combined_count": 256,
+      "combined_sorted_sha256": "0ad0bfe8a517739e99ab50d19069c8b02b2c1d8f38e548e0bd802c06ab848385",
+      "counterfactual_count": 224,
+      "counterfactual_sorted_sha256": "1d721247ad6b2a6c1e4475747fec3a67e53e89b89ce0976dd4a9747f4e7da8e3",
+      "original_count": 32,
+      "original_sorted_sha256": "7552a3b6023db0293541ae02b4d0bcbb2d05c619b8be4471ff98fa02b47a566d"
+    },
+    "train": {
+      "combined_count": 128,
+      "combined_sorted_sha256": "5bba8bbdb6832b9d89e20193c16cf4f0f172d73b51055736934b0864cce2b3f1",
+      "counterfactual_count": 64,
+      "counterfactual_sorted_sha256": "05e6f4cf81fea80b59bec8aca37bcc8c1fa3d6c5b8b69cccb5606ecb3f924089",
+      "original_count": 64,
+      "original_sorted_sha256": "2f496e7017d06fe65207a8ddba618148d8d9d92ceb7526c8f99794cf30ba5c7e"
+    }
+  },
+  "generator": {
+    "bytes": 32162,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/prepare_data.py",
+    "sha256": "8c9dd0c57bedc4557d3ffd452400e1c800fb96807bddd200deec1f8b9fe3bf33"
+  },
+  "heldout_completion_audit": {
+    "bytes": 11323,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/independent-completion-review-v1.json",
+    "sha256": "aac21ee44f740981e15ed99247797cb6c7d2d8138f00804ac0e34f4031aa09eb"
+  },
+  "limitations": [
+    "tensor payload excludes torch serialization and compression overhead",
+    "no model weights loaded",
+    "no capture, training, evaluation, or GPU use",
+    "no quality certification"
+  ],
+  "quality_certified": false,
+  "schema": "cross-family-long-context-diversity-data-validation/v1",
+  "target_prefix_token_sums": {
+    "dev_documents": 60184,
+    "dev_questions": 481472,
+    "train": 120220
+  },
+  "tests": {
+    "bytes": 9135,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/test_prepare_data.py",
+    "sha256": "25c8dc151c7919f16b084ca97b3ab960485d3e248e828c31e6dc69d531f988ce"
+  },
+  "verdict": "PASS_CPU_DATA_VALIDATION"
+}

@@ -1,0 +1,91 @@
+{
+  "FAILED": {
+    "error": "frozen model specification changed",
+    "error_type": "RosterRuntimeError",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/recovery_driver.py\", line 796, in main\n    result = execute(protocol, payload, source_driver, endpoints, output)\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1/recovery_driver.py\", line 718, in execute\n    raise primary\nroster_runtime.RosterRuntimeError: frozen model specification changed\n",
+    "winner_selected": false
+  },
+  "RUN": {
+    "admission": {
+      "free_disk_bytes": 4415238094848,
+      "gpu": {
+        "free_bytes": 65639809024,
+        "total_bytes": 85520809984,
+        "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+      },
+      "host_memory": {
+        "available_bytes": 464230256640,
+        "process_rss_bytes": 499097600
+      },
+      "own_bytes": 0,
+      "processes": [
+        {
+          "pid": 68068,
+          "used_bytes": 19369295872
+        }
+      ],
+      "unix": 1790922571.4522784
+    },
+    "pid": 418460,
+    "promotion_allowed": false,
+    "protocol_sha256": "ecb60eedc055e34e20f1f11ce25de1a3f7342feedda610e3ae43b78e263632d1",
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "unix": 1790922571.4522893,
+    "winner_selected": false
+  },
+  "WORK-COMPLETE": null,
+  "dispatch": {
+    "promotion_allowed": false,
+    "protocol_sha256": "ecb60eedc055e34e20f1f11ce25de1a3f7342feedda610e3ae43b78e263632d1",
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "unix": 1790922568.6110656,
+    "winner_selected": false
+  },
+  "exit": {
+    "error": null,
+    "pid": 418460,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "returncode": 1,
+    "route_qualified": false,
+    "signals_received": [],
+    "timed_out": false,
+    "unix": 1790922572.2643764,
+    "winner_selected": false
+  },
+  "gpu_owners": [
+    "68068, /home/ubuntu/ultravox-live-venv/bin/python, 40636",
+    "68068, /home/ubuntu/ultravox-live-venv/bin/python, 18472"
+  ],
+  "latest_progress": null,
+  "launch": {
+    "monitor_pid": 418459,
+    "pid": 418460,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "started_unix": 1790922568.6442585,
+    "winner_selected": false
+  },
+  "monitor-launch": {
+    "monitor_pid": 418459,
+    "output": "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/attempt-v1/h100/run-v1",
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "unix": 1790922568.6134639,
+    "winner_selected": false
+  },
+  "observed_unix": 1790922598.6264582
+}

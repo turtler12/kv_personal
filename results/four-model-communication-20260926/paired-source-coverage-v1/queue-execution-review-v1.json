@@ -1,0 +1,51 @@
+{
+  "schema": "coverage-queue-execution-review/v1",
+  "verdict": "APPROVE_QUEUE_EXECUTION",
+  "reviewer": "/root/local_probe_review",
+  "recorded_by": "/root",
+  "config_sha256": "aafc40b2af96559c1d702ce701654732b512b92854b7e8a6715247dd825c7a27",
+  "queue_sha256": "9882e1238eeb9759e302af56d45a2826d825976d372c2aa7fa3dd09e66948f05",
+  "arms": [
+    "broad",
+    "repetition"
+  ],
+  "checks": [
+    "actual step116 reviewed endpoints",
+    "exact code/protocol/review hash and size bindings",
+    "canonical persistent lock path/device/inode",
+    "sequential launch and release before next arm",
+    "all six controls384rows each",
+    "abort on nonzero/completion/cleanup/release failure"
+  ],
+  "remote_preflight": {
+    "unix": 1790742798.336313,
+    "files": [
+      {
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad-review.json",
+        "bytes": 1092,
+        "sha256": "c4005340f0b6fa8c125324b7e4cec2888cb6a2b61422f5f575dcaa72f719f663"
+      },
+      {
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/repetition-review.json",
+        "bytes": 1102,
+        "sha256": "3f24a565503edfcc74675a9ba3d4726cf4175b21e364c00f7d343c8914641d9d"
+      },
+      {
+        "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/queue-config.json",
+        "bytes": 1970,
+        "sha256": "aafc40b2af96559c1d702ce701654732b512b92854b7e8a6715247dd825c7a27"
+      }
+    ],
+    "hashes_verified": true,
+    "preflight": {
+      "config_sha256": "aafc40b2af96559c1d702ce701654732b512b92854b7e8a6715247dd825c7a27",
+      "arms": [
+        "broad",
+        "repetition"
+      ]
+    },
+    "gpu_started": false
+  },
+  "quality_certified": false,
+  "promotion_allowed": false
+}

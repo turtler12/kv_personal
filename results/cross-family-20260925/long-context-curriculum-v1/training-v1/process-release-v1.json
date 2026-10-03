@@ -1,0 +1,20 @@
+{
+  "schema": "long-context-failed-training-release/v1",
+  "observed_unix": 1790658257.542989,
+  "owned_pids": [
+    9342,
+    9348,
+    9356,
+    10010
+  ],
+  "all_owned_processes_exited": true,
+  "exec_session_returned_exit_code": 1,
+  "local_memory_free_percent": 87,
+  "local_disk_free_gib_approx": 50,
+  "remote_protected_processes": {
+    "192.222.58.253": 25085,
+    "192.222.52.111": 68068
+  },
+  "new_gpu_job_started": false,
+  "quality_certified": false
+}

@@ -1,0 +1,20 @@
+{
+  "cleanup": {
+    "bytes": 73,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-token-alignment-probe-v1/attempt-v1/gh200/run-v1/cleanup.json",
+    "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+  },
+  "exit_status": 0,
+  "promotion_allowed": false,
+  "protocol_sha256": "090bf1ccb392a2c66587d903ccfa9863e7ee4cd6141d76512d59f5bd3c536e05",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 7050120,
+    "path": "/home/ubuntu/model-mesh-20260926/qwen-phi-token-alignment-probe-v1/attempt-v1/gh200/run-v1/result.json",
+    "sha256": "ca9408b72bbb2d0b00c10ec3a5401ef0032b0c5df4b5e2614d07a09a60567487"
+  },
+  "route_qualified": false,
+  "schema": "qwen-phi-token-alignment-probe-result/v1",
+  "winner_selected": false
+}

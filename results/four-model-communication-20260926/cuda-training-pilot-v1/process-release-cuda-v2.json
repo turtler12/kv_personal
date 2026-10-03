@@ -1,0 +1,18 @@
+{
+  "time": 1790726444.6489007,
+  "owned_pids": [
+    252132,
+    252133
+  ],
+  "owned_processes_absent": true,
+  "protected_service_present": true,
+  "gpu_processes": "25085, /home/ubuntu/inference/venv-lingbot/bin/python, 25260\n",
+  "quality_certified": false,
+  "lock": {
+    "device": 64769,
+    "inode": 19190451,
+    "acquired": true,
+    "unlinked": false
+  },
+  "released": true
+}

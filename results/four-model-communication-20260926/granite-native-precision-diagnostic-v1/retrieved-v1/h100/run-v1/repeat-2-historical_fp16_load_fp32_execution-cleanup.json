@@ -1,0 +1,13 @@
+{
+  "allocated_bytes": 0,
+  "cleanup_error": null,
+  "domain": "historical_fp16_load_fp32_execution",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "repeat": 2,
+  "reserved_bytes": 0,
+  "route_qualified": false,
+  "strict_zero": true,
+  "winner_selected": false
+}

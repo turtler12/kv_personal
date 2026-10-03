@@ -1,0 +1,12 @@
+{
+  "admission": {
+    "disk_free_bytes": 65022898176,
+    "memory_free_percent": 87,
+    "minimum_disk_free_bytes": 32212254720,
+    "minimum_memory_free_percent": 70
+  },
+  "bucket": 1024,
+  "case_id": "train-20261001-003-t1024",
+  "fresh_children": 1,
+  "pid": 3895
+}

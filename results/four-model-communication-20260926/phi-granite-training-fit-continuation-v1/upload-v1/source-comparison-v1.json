@@ -1,0 +1,431 @@
+{
+  "data": {
+    "bytes": 225236,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/upload-v1/cases-v1.json",
+    "sha256": "b9f69d52e0c9470c9784353324055524e132f53f089c6abb0345d5ca7485c316"
+  },
+  "decision": {
+    "buckets": {
+      "approximately-256": {
+        "baseline_failed_same_criterion": true,
+        "candidates": {
+          "ce_kl_cache": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 2.771918782964349,
+                "mean_nll_advantage_over_mapped": 4.3302470445632935
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 5.431719923391938,
+                "mean_nll_advantage_over_mapped": 6.8352117240428925
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.7848536688834429,
+                "mean_nll_advantage_over_mapped": 1.770160362124443
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.39286515675485134,
+            "mean_mapped_nll_delta": -1.4315315186977386,
+            "original_strict_parity_failure_count": 0
+          },
+          "kl_cache": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 3.1087605822831392,
+                "mean_nll_advantage_over_mapped": 2.8472970351576805
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 5.057975562289357,
+                "mean_nll_advantage_over_mapped": 4.7046224400401115
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.9539004061371088,
+                "mean_nll_advantage_over_mapped": 0.7538853958249092
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.056023357436060905,
+            "mean_mapped_nll_delta": 0.0514184907078743,
+            "original_strict_parity_failure_count": 0
+          },
+          "pure_kl": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 3.1062748613767326,
+                "mean_nll_advantage_over_mapped": 2.8803973495960236
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 6.188931438606232,
+                "mean_nll_advantage_over_mapped": 5.7396363615989685
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.9187466162256896,
+                "mean_nll_advantage_over_mapped": 0.758062481880188
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.058509078342467546,
+            "mean_mapped_nll_delta": 0.01831817626953125,
+            "original_strict_parity_failure_count": 0
+          },
+          "starting_checkpoint": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 2.1252510994672775,
+                "mean_nll_advantage_over_mapped": 2.2513390630483627
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 4.128444015979767,
+                "mean_nll_advantage_over_mapped": 4.199465826153755
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.3999032750725746,
+                "mean_nll_advantage_over_mapped": 0.4044290781021118
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 1.0395328402519226,
+            "mean_mapped_nll_delta": 0.6473764628171921,
+            "original_strict_parity_failure_count": 0
+          }
+        },
+        "interpretation": "FIT_NOT_DEMONSTRATED"
+      },
+      "approximately-512": {
+        "baseline_failed_same_criterion": true,
+        "candidates": {
+          "ce_kl_cache": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 3.7935854643583298,
+                "mean_nll_advantage_over_mapped": 5.329900681972504
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 5.813053473830223,
+                "mean_nll_advantage_over_mapped": 7.2284136563539505
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.5851906165480614,
+                "mean_nll_advantage_over_mapped": 1.7239660173654556
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.40438081324100494,
+            "mean_mapped_nll_delta": -1.5690007358789444,
+            "original_strict_parity_failure_count": 0
+          },
+          "kl_cache": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 4.137913607992232,
+                "mean_nll_advantage_over_mapped": 3.7544280290603638
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 4.622983478941023,
+                "mean_nll_advantage_over_mapped": 4.157971993088722
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.7338141510263085,
+                "mean_nll_advantage_over_mapped": 0.6715587824583054
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.06005266960710287,
+            "mean_mapped_nll_delta": 0.006471917033195496,
+            "original_strict_parity_failure_count": 0
+          },
+          "pure_kl": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 4.1387272528372705,
+                "mean_nll_advantage_over_mapped": 3.744353413581848
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 6.7256383947096765,
+                "mean_nll_advantage_over_mapped": 6.138067439198494
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.7494409731589258,
+                "mean_nll_advantage_over_mapped": 0.6623081266880035
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.05923902476206422,
+            "mean_mapped_nll_delta": 0.01654653251171112,
+            "original_strict_parity_failure_count": 0
+          },
+          "starting_checkpoint": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 3.145238809287548,
+                "mean_nll_advantage_over_mapped": 3.0935686975717545
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 5.834671847522259,
+                "mean_nll_advantage_over_mapped": 5.688692659139633
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.24831759184598923,
+                "mean_nll_advantage_over_mapped": 0.29802319407463074
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 1.0527274683117867,
+            "mean_mapped_nll_delta": 0.6673312485218048,
+            "original_strict_parity_failure_count": 0
+          }
+        },
+        "interpretation": "FIT_NOT_DEMONSTRATED"
+      }
+    },
+    "controls_descriptive_only": true,
+    "fit_threshold": 0.02,
+    "overall_interpretation": "FIT_NOT_DEMONSTRATED",
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "evaluation": {
+    "ce_kl_cache": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/ce_kl_cache/adapter-after.json",
+        "sha256": "c2778a6e0a6b184ca2d2c51322b65900c015f2c38629b21c2d8f4ee41bb727bf"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/ce_kl_cache/adapter-before.json",
+        "sha256": "c2778a6e0a6b184ca2d2c51322b65900c015f2c38629b21c2d8f4ee41bb727bf"
+      },
+      "candidate_manifest_sha256": "c5ad7253008ada835b590843c616dc95bbd7a5557301bf8e76d6399a98252b8f",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/ce_kl_cache/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 269709,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/ce_kl_cache/measurements.jsonl",
+        "sha256": "55681d1712a59ccabee564f80f91c007038f461b957472a97ca0b88fbdd53bae"
+      },
+      "memory_observations": {
+        "bytes": 6487,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/ce_kl_cache/memory-observations.jsonl",
+        "sha256": "ce6052c920a86d1c18a0baa7332f82b54e0266108a34c54d6ac341149e102ea4"
+      }
+    },
+    "kl_cache": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/kl_cache/adapter-after.json",
+        "sha256": "790e818c33eff865c8593189812b15c5de396b139f04f7bfe0282e5bcc100925"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/kl_cache/adapter-before.json",
+        "sha256": "790e818c33eff865c8593189812b15c5de396b139f04f7bfe0282e5bcc100925"
+      },
+      "candidate_manifest_sha256": "c74a600e3bad99c74887d046cff4b6d0e1e062df0f40e383f5b5898e3d37bc64",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/kl_cache/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 269659,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/kl_cache/measurements.jsonl",
+        "sha256": "d48e4580e0cdd348e4266adc68b1eb953b3634d11851c48cf54e3d5bd1a97110"
+      },
+      "memory_observations": {
+        "bytes": 6439,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/kl_cache/memory-observations.jsonl",
+        "sha256": "087ec65ffa5226f8d82988f12ea5d697481b2f942c8df3bb394877d6658d9745"
+      }
+    },
+    "pure_kl": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/pure_kl/adapter-after.json",
+        "sha256": "17efc3c8387d561e174a0414b14b8515b5430056f6aa2503a8787436ea26249c"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/pure_kl/adapter-before.json",
+        "sha256": "17efc3c8387d561e174a0414b14b8515b5430056f6aa2503a8787436ea26249c"
+      },
+      "candidate_manifest_sha256": "a76813d705799f2dfc4aa84e3260733d5337b725e0211a4012f1c8f75a5fc53a",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/pure_kl/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 269650,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/pure_kl/measurements.jsonl",
+        "sha256": "a063e8bfc8c57f380c105bc7845ad3186c302d37a6fd7ff08fc2c238b34025f3"
+      },
+      "memory_observations": {
+        "bytes": 6423,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/pure_kl/memory-observations.jsonl",
+        "sha256": "73ea368bf53087e5e983ac9c0b636b820ba3bea716755c6bb11b69dc820b4c04"
+      }
+    },
+    "starting_checkpoint": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/adapter-after.json",
+        "sha256": "8b846146d4f3020ffbf26e1059f704f0db9bb2ed7f22ce6464c1c7b85724c147"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/adapter-before.json",
+        "sha256": "8b846146d4f3020ffbf26e1059f704f0db9bb2ed7f22ce6464c1c7b85724c147"
+      },
+      "candidate_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 269781,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "3c853f8990a3434365020810cff67104f985c453aa6ad658588ff0b813bae4cc"
+      },
+      "memory_observations": {
+        "bytes": 6615,
+        "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/evaluation/starting_checkpoint/memory-observations.jsonl",
+        "sha256": "e0168956e340de787e4369a39e37b25e96809e6e740a1940d805b10842c2b1ce"
+      }
+    }
+  },
+  "execution_independent_acceptance_pending": true,
+  "fit_diagnostic_only": true,
+  "physical_checkpoint_bytes_retrieved": false,
+  "postprocessor_repair": {
+    "original_comparator": {
+      "bytes": 38315,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/upload-v1/compare_fit.py",
+      "sha256": "c1c8d70e3dda6d7f74dd2b6f04a4c9d1634fe8cfbb85e1fabd7a6f44fdac1752"
+    },
+    "original_failure": {
+      "bytes": 829,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/comparison-original-failure-v1.json",
+      "sha256": "0c991bc6979a0da72fab1452a437b35dfa49b68af1b1941162d177b0daa9a531"
+    },
+    "path_binding_scope": "translate_validated_local_memory_binding_to_exact_remote_receipt",
+    "repaired_comparator": {
+      "bytes": 8725,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/compare_fit_repair_v3.py",
+      "sha256": "eb35114cf6893b1beaf4eaffc28fee9b67ffc3907057df8a5d267cb5b1e9ced7"
+    },
+    "repaired_comparator_v2": {
+      "bytes": 4951,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/compare_fit_repair_v2.py",
+      "sha256": "d6122772b15f836961e4a8b6cd405166dbb34fd2d12c7fc404c754f87d81f626"
+    },
+    "scientific_gates_changed": false,
+    "scope": "accept_exact_weight_sweep_false_only",
+    "v2_failure": {
+      "bytes": 1430,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/comparison-repair-v2-failure.json",
+      "sha256": "d3e74df3ce179698c6a53b55038ef0c5d4f4468be78fedabc1b4548334c1b694"
+    }
+  },
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 11457,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/protocol-h100-v1.json",
+    "sha256": "1668e46d06ba36c2222eace73719704526675ed5f149423d2e13b48bfd64e217"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "run": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1",
+  "schema": "phi-granite-training-fit-diagnostic-retry-v2-comparison-repair/v3",
+  "training": {
+    "barrier_unix": 1790847336.9825652,
+    "ce_kl_cache": {
+      "after_manifest_sha256": "c5ad7253008ada835b590843c616dc95bbd7a5557301bf8e76d6399a98252b8f",
+      "before_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+      "checkpoints": {
+        "128": {
+          "bytes": 616454201,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/ce_kl_cache/step-00128.pt",
+          "sha256": "af415d2dc6261a78a71322fe817480a9a03e9d2f7b80cb410fbd013fa120e5e2"
+        },
+        "512": {
+          "bytes": 616454201,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/ce_kl_cache/step-00512.pt",
+          "sha256": "5002da904e0046bc83e3eb032a45660402a43dceb273b237ea3117f42dd4cd72"
+        }
+      },
+      "summary": {
+        "bytes": 1273,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/training/ce_kl_cache/training-summary.json",
+        "sha256": "f7839317028f3ba5b31bc84cba78a038bbf977aabf7795a299c165dc00654c7a"
+      },
+      "updates": {
+        "bytes": 3573677,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/training/ce_kl_cache/updates.jsonl",
+        "sha256": "17d6bb877265dcadd5f96c16e9226176a6d414f4b0c967be563bde8aa44fb51d"
+      }
+    },
+    "kl_cache": {
+      "after_manifest_sha256": "c74a600e3bad99c74887d046cff4b6d0e1e062df0f40e383f5b5898e3d37bc64",
+      "before_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+      "checkpoints": {
+        "128": {
+          "bytes": 616454201,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/kl_cache/step-00128.pt",
+          "sha256": "93466161adb36bf894ac07c65a48387b450bfbb7517cb0241e34f7fed8b746b9"
+        },
+        "512": {
+          "bytes": 616454201,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/kl_cache/step-00512.pt",
+          "sha256": "b1de49d200650a19337b1be9bfa18e5fd66723079c6b677f934c572b43ec190e"
+        }
+      },
+      "summary": {
+        "bytes": 1271,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/training/kl_cache/training-summary.json",
+        "sha256": "7d0adb652b362566e3fea41cc6b49e622572c1711e18275d0a01cf7d9dc53910"
+      },
+      "updates": {
+        "bytes": 3569487,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/training/kl_cache/updates.jsonl",
+        "sha256": "5c6b845bddb88314b576b1d70d16ed67c6bf69b0f90476c238970d584e703a30"
+      }
+    },
+    "pure_kl": {
+      "after_manifest_sha256": "a76813d705799f2dfc4aa84e3260733d5337b725e0211a4012f1c8f75a5fc53a",
+      "before_manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+      "checkpoints": {
+        "128": {
+          "bytes": 616454201,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/pure_kl/step-00128.pt",
+          "sha256": "b8cd4693f2cca98bfcff671c5722fc36c073749a54066c37324f41007fddead2"
+        },
+        "512": {
+          "bytes": 616454201,
+          "path": "/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2/h100/run-v1/recipient/training/pure_kl/step-00512.pt",
+          "sha256": "d3a9de9ea448a0fea4e43c36c589ddce1d5a07ef0bb5a92a8fef684376a6b17d"
+        }
+      },
+      "summary": {
+        "bytes": 1269,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/training/pure_kl/training-summary.json",
+        "sha256": "978e4afdd2c7f206bea9c686b6713e8825b6ec66170f471c05a3ccf9fed77d01"
+      },
+      "updates": {
+        "bytes": 3567540,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2/retrieved-v1/h100/run-v1/recipient/training/pure_kl/updates.jsonl",
+        "sha256": "af13b7cab4d2e934fe23cfece09cb94c01e435739a3bcfcf539453a87b1c4b4a"
+      }
+    }
+  },
+  "training_only": true,
+  "winner_selected": false
+}

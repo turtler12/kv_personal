@@ -1,0 +1,44 @@
+{
+  "bindings": {
+    "comparator": {
+      "bytes": 34629,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-eval-recovery-v1/compare_recovery.py",
+      "sha256": "f8db40b6f841f2c201b5332569f506160fa863a7e0512ce324e01cfad66de3e1"
+    },
+    "driver": {
+      "bytes": 30235,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-eval-recovery-v1/recovery_driver.py",
+      "sha256": "1e89f5286c23a6a708f81b740b90747c9333a092c3c6238c48854994fdcac78d"
+    },
+    "physical_closure": {
+      "bytes": 793306,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-eval-recovery-v1/original-physical-closure-v1.json",
+      "sha256": "4be79a02884363c0fc5491b661415e67bed37073a639ee2c98362ae5490dbe6d"
+    },
+    "verifier": {
+      "bytes": 13065,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-eval-recovery-v1/verify_failed_run.py",
+      "sha256": "5627befb0d1be8edded88ae2a168c032f89d2fcde651236e057e408fc6113cf6"
+    }
+  },
+  "checks": [
+    "original_failed_lifecycle_preserved",
+    "2112_source_inventory_64_hash_2048_stat",
+    "two_saved_endpoint_hashes",
+    "no_train_capture_or_init",
+    "bf16_load_fp32_granite_domain",
+    "exact_H_frozen_quality_gates",
+    "strict_source_controls_and_native_parity",
+    "unrelated416859_preserved"
+  ],
+  "conditional_tests_skipped": 1,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "phi-granite-selected-layer-recovery-code-independent-readiness/v1",
+  "tests_passed": 22,
+  "verdict": "APPROVE_CODE_PENDING_BUNDLE_CPU_PREFLIGHT_AND_CAPACITY",
+  "winner_selected": false
+}

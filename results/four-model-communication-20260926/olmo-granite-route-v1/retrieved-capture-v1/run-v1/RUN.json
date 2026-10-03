@@ -1,0 +1,11 @@
+{
+  "config_sha256": "6cd841502494ef140868dcb21915e4cb25fc296606b048359569e40dee27a921",
+  "pid": 430923,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-source-capture-run/v1",
+  "started_unix": 1790985951.9686136,
+  "winner_selected": false
+}

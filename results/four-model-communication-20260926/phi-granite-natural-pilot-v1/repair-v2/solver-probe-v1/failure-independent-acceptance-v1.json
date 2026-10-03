@@ -1,0 +1,28 @@
+{
+  "verdict": "PASS_FAILURE_EVIDENCE_EXECUTION_INVALID",
+  "reviewer": "root",
+  "unix": 1790820718.412879,
+  "report": {
+    "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v1/retrieved-v1/run-v1/solver-probe-report.json",
+    "bytes": 869,
+    "sha256": "661082b2893f385ee47e3fc95cee1c1d82a5cea9e82474bd5232c81da4cf2582"
+  },
+  "exit": {
+    "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v1/retrieved-v1/run-v1.exit.json",
+    "bytes": 774,
+    "sha256": "d86408906d2f3a9f5f7ad82140124f79ec6aef165b9cc0ccb838eb92d95f41ce"
+  },
+  "closure": {
+    "path": "results/four-model-communication-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v1/solver-completion-retrieval-v1.json",
+    "bytes": 1028,
+    "sha256": "fe9df5d01acd847701a9be301a23372a6449d2a9f3d4fce13f85810ffacd5d72"
+  },
+  "failure": "original initializer or exact first solve was not reproduced",
+  "cause_not_resolved": true,
+  "limitation": "Compound reproduction guard omitted per-predicate values and ran before numerical-input persistence; cannot identify which predicate differed. No numerical comparison outcome available.",
+  "no_training_or_dev": true,
+  "strict_zero_cleanup": true,
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "next_step": "Additive v2 instrumentation, preserving raw inputs before guard interpretation; original v1 immutable."
+}

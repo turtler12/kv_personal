@@ -1,0 +1,25 @@
+{
+  "schema": "four-model-heartbeat/v1",
+  "heartbeat_utc": "2026-09-28T21:48:51.006Z",
+  "observed_unix": 1790632488.831127,
+  "active_gpu_job": {
+    "pid": 4879,
+    "launcher_pid": 4878,
+    "assertion_pid": 4880,
+    "processes_verified_active": true,
+    "sole_local_model_job": true,
+    "observation": "results/cache-alignment-optimization-20260928/compat-dense-benchmark-v1/observation-20260928T214851Z-end.json",
+    "sha256": "a608b78f2ab8a271f087afb4dadb7ea71b08d71cfef1f5971b101b9b540321e8",
+    "complete_rows": 2395
+  },
+  "local_work": "CUDA diagnostic v2 CPU implementation independently approved after19tests; rejectedv1 preserved",
+  "private_source_upload_approved": false,
+  "private_upload_question_pending": true,
+  "uploads_performed": false,
+  "remote_actions_this_heartbeat": false,
+  "qualified_paths": 0,
+  "required_paths": 48,
+  "partial_results_scored": false,
+  "latest_observed_unix": 1790633607.3640919,
+  "cuda_diagnostic_code_review": "results/four-model-communication-20260926/cuda-native-parity-plan-v1/implementation-review-v2.json"
+}

@@ -1,0 +1,125 @@
+{
+  "bindings": {
+    "completion_retrieval": {
+      "bytes": 1057,
+      "path": "repair-v2/diagnostic-completion-retrieval-v1.json",
+      "sha256": "6c8735eb6655dd8b4a1ff021cf71335777a8d49eebb22e7a420ccdf3851c9398"
+    },
+    "diagnostic_protocol": {
+      "bytes": 3700,
+      "path": "repair-v2/diagnostic-protocol-v1.json",
+      "sha256": "9844e20a704aeb32e403cf2ce9a9470f5ff45f91337bfaa76d00b3734cf685f2"
+    },
+    "diagnostic_readiness_review": {
+      "bytes": 3397,
+      "path": "repair-v2/diagnostic-independent-readiness-v1.json",
+      "sha256": "ec8ce758a0bc821399528539947e48319bbfafb221c2380ed3633b405a7421e9"
+    },
+    "diagnostic_report": {
+      "bytes": 291359,
+      "path": "repair-v2/retrieved-diagnostic-v1/diagnostic-v1/diagnostic-report.json",
+      "sha256": "d15a7f0bf752f7851515b1d5af667fc385127994e5b1f9dc54b85bdbb344cf23"
+    },
+    "exit": {
+      "bytes": 754,
+      "path": "repair-v2/retrieved-diagnostic-v1/diagnostic-v1.exit.json",
+      "sha256": "4b2313ac6e0104a1dc99a84b4c5bf6ccf7122b6e0f7a95182d2a8e886318a2a3"
+    },
+    "failed_attempt_acceptance": {
+      "bytes": 8946,
+      "path": "failure-independent-acceptance-v1.json",
+      "sha256": "15f6a71e8128d9e098c57e19ab60e535329510a595718529046087f60de95349"
+    },
+    "launch": {
+      "bytes": 600,
+      "path": "repair-v2/retrieved-diagnostic-v1/diagnostic-v1.launch.json",
+      "sha256": "e53d5f07cd9e8a8f7032972b1a2b727072652ff139738d9bde8b7fa92699714a"
+    },
+    "log": {
+      "bytes": 503,
+      "path": "repair-v2/retrieved-diagnostic-v1/diagnostic-v1.log",
+      "sha256": "304a0e14ae8d0ecbe1001ffe3c4968717ba968ab40ffea419fe5fb217e95645e"
+    }
+  },
+  "execution_checks": {
+    "adapter_parameters_finite_and_unchanged_by_reconstruction": true,
+    "all_initialization_ids_are_train": true,
+    "canonical_lock_device": 64769,
+    "canonical_lock_free": true,
+    "canonical_lock_inode": 30718008,
+    "canonical_lock_unlinked": false,
+    "checkpoint_count": 0,
+    "declaration_count": 16,
+    "dev_accessed": false,
+    "diagnostic_complete": true,
+    "driver_running_after_exit": false,
+    "exact_original_helper_failure_reproduced": true,
+    "granite_frozen": true,
+    "granite_manifest_sha256": "4174c728a7d03a984b68e1b37131001ba772d977349a69059954116984267b3e",
+    "helper_error_message": "ridge initialization report changed",
+    "helper_error_type": "FreshAdapterInitError",
+    "initialization_ids_disjoint_from_validation": true,
+    "initialization_ids_match_frozen_payload_order": true,
+    "monitor_error": null,
+    "optimizer_created": false,
+    "owned_pids_absent": true,
+    "protected_service_preserved": true,
+    "protocol_sha256": "9844e20a704aeb32e403cf2ce9a9470f5ff45f91337bfaa76d00b3734cf685f2",
+    "retrieved_file_inventory_hashes_verified": true,
+    "returncode": 0,
+    "scratch_executed": false,
+    "selected_source_capture_files_and_prefill_proofs_verified": true,
+    "source_capture_index_count": 160,
+    "source_manifest_sha256": "3edd13708ee84df04d58f4b6da88a75da0afc9d73298379107ff6cdf44e4416d",
+    "strict_zero_cleanup": true,
+    "teacher_count": 16,
+    "timed_out": false,
+    "training_performed": false
+  },
+  "next_probe_recommendation": {
+    "decision": "If float64 Gram/RHS or stable least-squares yields bounded coefficients and materially lower finite MSE while current float32 sufficient statistics reproduce the huge solution, repair sufficient-statistic/solve precision. Otherwise treat the ridge initializer formulation/data conditioning as invalid and redesign it prospectively. Do not merely change report precision or relax the finite-report gate.",
+    "measure_per_layer": [
+      "Float32 and float64 Gram/RHS construction hashes, symmetry error, eigenvalue extrema, and condition estimate before and after ridge.",
+      "Solve residual norm, coefficient norm/max, prediction norm, and normalized MSE for the frozen current path.",
+      "A diagnostic-only float64 normal-equation construction and a stable augmented least-squares or Cholesky solve, without copying either result into the adapter."
+    ],
+    "reuse": "The exact 16 TRAIN identities, source captures, target-render bindings, and model manifests may be reused only with full hash/geometry revalidation and a new exclusive output root.",
+    "scope": "One no-update TRAIN-only replay on the same 16 bound pairs; no DEV, scratch, optimizer, or checkpoint publication."
+  },
+  "numerical_findings": {
+    "all_coefficients_finite": true,
+    "fp32_mse_finite_layers": 38,
+    "fp32_mse_overflow_layers": 2,
+    "fp64_mse_finite_layers": 40,
+    "interpretation": "FP64 reporting prevents diagnostic overflow but exposes a pathological fitted solution; the coefficient solve or its sufficient statistics must be diagnosed before any training retry.",
+    "layer_0": {
+      "coefficient_max_abs": 7.201471976947537e+22,
+      "latent_max_abs": 5.8566484451293945,
+      "mse_fp32": "Infinity",
+      "mse_fp64": 2.4875812375070538e+45,
+      "prediction_fp64_max_abs": 7.254622253154655e+23,
+      "source_layer": 0
+    },
+    "maximum_fp64_normalized_mse": 2.4875812375070538e+45,
+    "maximum_layer_max_abs_coefficient": 7.201471976947537e+22,
+    "minimum_fp64_normalized_mse": 3839896973.389166,
+    "minimum_layer_max_abs_coefficient": 61506.7578125,
+    "raw_nonfinite_report_layers": 2,
+    "report_precision_only_repair_is_valid": false,
+    "rows_per_layer": 7715,
+    "target_layers": 40
+  },
+  "reviewed_unix": 1790819888.77167,
+  "schema": "phi-granite-initializer-diagnostic-independent-acceptance/v1",
+  "scope": {
+    "diagnostic_execution_validated": true,
+    "gpu_used_by_review": false,
+    "network_used_by_review": false,
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "scientific_quality_result": false,
+    "training_execution_validated": false
+  },
+  "verdict": "PASS_DIAGNOSTIC_EXECUTION_INITIALIZER_NUMERICAL_FAILURE_CONFIRMED"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "cross-family-diversity-heldout-readiness-findings/v1",
+  "reviewer": "/root/local_probe_review",
+  "verdict": "CHANGES_REQUIRED",
+  "protocol_sha256": "ec417899a1bb9ca48c9894777113503b30c23debac4897cf1484d9566b5c82e0",
+  "findings": [
+    {
+      "priority": "HIGH",
+      "issue": "Runner dynamically imports old_driver before verifying its bytes and SHA-256.",
+      "repair": "Use runner-local independent byte/hash validation before import; regression proves invalid module side effect never executes."
+    },
+    {
+      "priority": "HIGH",
+      "issue": "Runtime accepts any homogeneous source/target device and does not check mapper device.",
+      "repair": "Require same MPS execution device for source, target and all mapper parameters; record device and retain end equality check."
+    },
+    {
+      "priority": "MEDIUM",
+      "issue": "observed_runtime Python/package versions recorded but not enforced.",
+      "repair": "Validate exact child runtime before model execution."
+    },
+    {
+      "priority": "HIGH",
+      "issue": "Supervisor reserves exclusive files then calls Popen outside guarded failure recording; spawn error lacks durable launch/exit evidence.",
+      "repair": "Wrap initial spawn, fsync launch+exit with spawn_error, exit_code1, no driver PID/group; close lock without retry."
+    }
+  ],
+  "rejected_sources": [
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/rejected-protocol-v1-sources/run.py",
+      "bytes": 49146,
+      "sha256": "e7e86454254af73feba40eeb654ec05a1358f76ae3dd7974ca52cd85a1b2cd5b"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/rejected-protocol-v1-sources/launch.py",
+      "bytes": 9097,
+      "sha256": "a081a680b49742322bf2db53f8f257c7e5abaea5b7f6dc4fe80e265df4a36d80"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/rejected-protocol-v1-sources/test_run.py",
+      "bytes": 31912,
+      "sha256": "96fca4c6acbb4bc4337fa9e45b789cec5f2a60ac411a732c37ebd2e04be35614"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/rejected-protocol-v1-sources/build_protocol.py",
+      "bytes": 5982,
+      "sha256": "7b62c4731a66356f0526d56b73a8000cf113a1a58d41a4c20713f9584e4f7e09"
+    },
+    {
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/rejected-protocol-v1-sources/protocol-v1.json",
+      "bytes": 21700,
+      "sha256": "ec417899a1bb9ca48c9894777113503b30c23debac4897cf1484d9566b5c82e0"
+    }
+  ],
+  "root_cpu_tests": "58 passed in6.90s; does not override review blockers",
+  "root_ruff": "clean",
+  "root_pyright": "0 errors/warnings",
+  "root_exact_preflight": "valid768cases8arms; blockers require repair",
+  "gpu_launched": false
+}

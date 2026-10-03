@@ -1,0 +1,47 @@
+{
+  "models_frozen": true,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "results": {
+    "endpoint": {
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+        "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+      },
+      "measurements": {
+        "bytes": 1070450,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/endpoint/measurements.jsonl",
+        "sha256": "d4916755108f025e48f6ce62c3b81b61c952c206ba32a3186347c1f90dbe3da7"
+      },
+      "rows": 64
+    },
+    "parent": {
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00000.pt",
+        "sha256": "d3807532b2826fb076213d14df670ced6696f10c9350a4acec2116ae8c19b0ea"
+      },
+      "measurements": {
+        "bytes": 1070343,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/parent/measurements.jsonl",
+        "sha256": "89c242a116c4c849ed8dd6e18b8895e8b6202f776e818205822e3682b772d2da"
+      },
+      "rows": 64
+    },
+    "reference": {
+      "checkpoint": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-coverage-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00512.pt",
+        "sha256": "2f64d70bbe3990942c641c669ba2761b339ca80fef1f54709b5db4a070c91c1c"
+      },
+      "measurements": {
+        "bytes": 1070528,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/reference/measurements.jsonl",
+        "sha256": "8d4bdf1abfd41275fac0c28a170dbba35a9555fb6ddfc8f7df2ecc74184cd16b"
+      },
+      "rows": 64
+    }
+  },
+  "source_files_unchanged": true
+}

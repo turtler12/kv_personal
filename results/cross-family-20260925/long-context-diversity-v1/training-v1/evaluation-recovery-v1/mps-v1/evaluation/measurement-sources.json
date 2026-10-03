@@ -1,0 +1,144 @@
+{
+  "measurements": [
+    {
+      "binding": {
+        "bytes": 1830432,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-selection-step-00000-mapped.json",
+        "sha256": "2045949661d64353597dbe1db4132eb8f32fdcf891d5eaf49a304c7afce16c13"
+      },
+      "label": "selection-step-00000-mapped",
+      "source": "original"
+    },
+    {
+      "binding": {
+        "bytes": 1788915,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-selection-step-00128-mapped.json",
+        "sha256": "98ffd0780c9bd1d77bebd7a0a6e283367b20a1946d4310954e850507f0653f22"
+      },
+      "label": "selection-step-00128-mapped",
+      "source": "original"
+    },
+    {
+      "binding": {
+        "bytes": 1789325,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-selection-step-00256-mapped.json",
+        "sha256": "36f7bfd37f233b41b28d57c57f82df1f943b71fbd89ea3371b5e0ad9371ec65a"
+      },
+      "label": "selection-step-00256-mapped",
+      "source": "original"
+    },
+    {
+      "binding": {
+        "bytes": 1789528,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-selection-step-00384-mapped.json",
+        "sha256": "616b4715c225817087c30d8f01ea62c9c9b506c4029c10c0f98466337cf2f828"
+      },
+      "label": "selection-step-00384-mapped",
+      "source": "original"
+    },
+    {
+      "binding": {
+        "bytes": 1789262,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-selection-step-00512-mapped.json",
+        "sha256": "c8592ba0bc014c35dbfcfa6bb0ee3566e520c9599044b26f75a15ccfbfac0cde"
+      },
+      "label": "selection-step-00512-mapped",
+      "source": "original"
+    },
+    {
+      "binding": {
+        "bytes": 1437862,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-reference-native.json",
+        "sha256": "fcd8d89b1c60d24d10026c3620b6234de5dd4977c648e880922c9bebb69c14e4"
+      },
+      "label": "reference-native",
+      "source": "original"
+    },
+    {
+      "binding": {
+        "bytes": 1809685,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-reference-split_native.json",
+        "sha256": "e1e521bb1fad14d0ff68a58db0e74d2560fe44452e7de74c9f3fbcfeab98fa13"
+      },
+      "label": "reference-split_native",
+      "source": "original"
+    },
+    {
+      "binding": {
+        "bytes": 1458806,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-reference-wrong_native.json",
+        "sha256": "0f5feda18af179c60720c6d0e6723a5b82eb7067ef3686119c11dbb53617a20b"
+      },
+      "label": "reference-wrong_native",
+      "source": "original"
+    },
+    {
+      "binding": {
+        "bytes": 4129223,
+        "path": "results/cross-family-20260925/long-context-diversity-v1/training-v1/mps-v1/training/measurement-reference-targetzero.json",
+        "sha256": "e137d539ffeebf2dc08b1140115051aaed38c706216e8feccbaab39c10189f3c"
+      },
+      "label": "reference-targetzero",
+      "source": "original"
+    },
+    {
+      "binding": {
+        "bytes": 1458556,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/measurement-reference-no_context.json",
+        "sha256": "9dbaf15c6f4cfa6ee6e798bfc2c55208c886b427bf9cf80b40637e25b9675494"
+      },
+      "label": "reference-no_context",
+      "source": "recovery"
+    },
+    {
+      "binding": {
+        "bytes": 1828099,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/measurement-baseline-wrong_source.json",
+        "sha256": "b7f7a9b4e4dba57315140eb4580db37f888fb851265202b3344519722e9fc2d4"
+      },
+      "label": "baseline-wrong_source",
+      "source": "recovery"
+    },
+    {
+      "binding": {
+        "bytes": 4108778,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/measurement-baseline-sourcezero.json",
+        "sha256": "db36aabd91914e1dfac0d83e0e84f0e9c447a900b39377d9e7b99c1b6192036b"
+      },
+      "label": "baseline-sourcezero",
+      "source": "recovery"
+    },
+    {
+      "binding": {
+        "bytes": 1792284,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/measurement-selected-wrong_source.json",
+        "sha256": "783d059cfea6a2c1d7b209c66341492ef25443f294f81104ce9bade746e664aa"
+      },
+      "label": "selected-wrong_source",
+      "source": "recovery"
+    },
+    {
+      "binding": {
+        "bytes": 4105475,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/measurement-selected-sourcezero.json",
+        "sha256": "713976d2c98a67707042b8a2238f3cb8a6b9c536df1dae571d7712f8541bd95b"
+      },
+      "label": "selected-sourcezero",
+      "source": "recovery"
+    }
+  ],
+  "new_scored_rows": 5120,
+  "parity_diagnostic": {
+    "binding": {
+      "bytes": 11468,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/training-v1/evaluation-recovery-v1/mps-v1/evaluation/measurement-runtime-parity-native.json",
+      "sha256": "753ff47ca422460f6e80ffc7d0c93162b63afa2a970b254db3b594eb6249a9a7"
+    },
+    "label": "runtime-parity-native",
+    "scored": false
+  },
+  "parity_rows": 8,
+  "reused_scored_rows": 9216,
+  "schema": "cross-family-diversity-measurement-sources/v1",
+  "total_scored_rows": 14336
+}

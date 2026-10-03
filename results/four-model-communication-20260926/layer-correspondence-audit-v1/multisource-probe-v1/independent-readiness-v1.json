@@ -1,0 +1,81 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 43001,
+      "sha256": "51dc09f99be566c126da1c14349ffe2184b97fc528112f27a204c69293912825"
+    },
+    "audit_acceptance": {
+      "bytes": 4676,
+      "sha256": "73de6da638c1712d379b66441353dc440c512991ebb15a9affdbfb4894ebd15c"
+    },
+    "operator": {
+      "bytes": 16270,
+      "sha256": "b95d6926d16a14444fb1503696e471d3d5d614ee0d363ea65a5740750be29944"
+    },
+    "plan": {
+      "bytes": 3843,
+      "sha256": "414a36b171cd876b311a67b9a01ddb383c4d7fb79a0b0f64b1808c79f1bb5796"
+    },
+    "postprocessor": {
+      "bytes": 21776,
+      "sha256": "ce66b39991fb30adfb86ffc2337165c7bbcb5dfd1b919a2e995d8f45a61bdbcc"
+    },
+    "producer": {
+      "bytes": 28798,
+      "sha256": "cc00f3687fd629d821cde1f615a3990e8170542a5cfa867f683e3720fe704eb2"
+    },
+    "protocol": {
+      "bytes": 4702,
+      "sha256": "5fe926f702954b2884ca2e5fb7b560e27e8301197134925cf4c85627bd901ee6"
+    },
+    "sample_manifest": {
+      "bytes": 280607,
+      "sha256": "5f1cc87c8c2f3e2916c1152424185cf8ae9a27cfb39f1b8d8b1553853aa13602"
+    },
+    "upload_manifest": {
+      "bytes": 2187,
+      "sha256": "dca7ea2ae942d3d7b104ac5176966be2997e84190d3d1094fa57492f27b68785"
+    }
+  },
+  "checks": {
+    "exact_archive_replay": true,
+    "fit_only_normalization_and_fixed_ridge": true,
+    "fixed_train_split_32_32_64": true,
+    "independent_raw_baseline_replay_at_most_1e_10": true,
+    "no_tensor_payload": true,
+    "operator_status_and_collection_paths_match": true,
+    "output_root_is_queue_parent": true,
+    "postprocessor_binding_exact": true,
+    "producer_appends_exactly_one_run_v1": true,
+    "publication_flags_fail_closed": true,
+    "pyright_errors": 0,
+    "resource_and_strict_cleanup_contracts": true,
+    "ruff_clean": true,
+    "selection_and_validation_support_gates_prospective": true,
+    "spec_compliance": true,
+    "tests_passed": 14,
+    "treated_targets_exact_25": true,
+    "untreated_controls_exact_7": true
+  },
+  "findings": [],
+  "launch_conditions": [
+    "Install and hash-verify the exact seven-member payload under qwen-phi-multisource-probe-v1-output-retry-v1.",
+    "Require the bound validate-only receipt with the exact protocol SHA and gpu_started false before dispatch.",
+    "Recheck the authorized GH200 UUID, protected PID 25085, persistent lock identity and availability, output absence, and at least 50 GiB free immediately before dispatch."
+  ],
+  "reviewer": "local_probe_review",
+  "schema": "qwen-phi-multisource-probe-independent-readiness/v1",
+  "scope": {
+    "historically_exposed_train": true,
+    "model_loading_authorized": false,
+    "probe_internal_only": true,
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "training_authorized": false,
+    "winner_selected": false
+  },
+  "supersedes_unlaunched_protocol_sha256": "4e165f32bfd87d49c0c36b7e3d59a68a499196f68eb90353bbc24b236ee3339a",
+  "verdict": "APPROVE_MULTISOURCE_PROBE_EXECUTION"
+}

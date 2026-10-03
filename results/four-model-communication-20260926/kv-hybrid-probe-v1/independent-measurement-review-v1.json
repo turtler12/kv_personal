@@ -1,0 +1,116 @@
+{
+  "schema": "kv-hybrid-completed-measurement-review/v1",
+  "verdict": "OKAY",
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root",
+  "recorded_unix": 1790649419.600571,
+  "evaluation_valid": true,
+  "original_terminal": "FAILED-post-measurement-integration",
+  "final_cleanup_verified": false,
+  "completion_audit_sha256": "cc249ee35cf97187a7e09cc453984c442bf51db658f4c87aacdba9f481499bcb",
+  "raw_rows_sha256": "6624e57a280a92cdd47008cb468e5fc1bfa095cc17e5aa8a1ce72dbbec39bd88",
+  "science_result_sha256": "b87f5ad5562515d2011310fe3fa73ac87022477fc036960a29d4d3d912267ac2",
+  "inventory_sha256": "6d7bb3cd8573e60f97cea52a70b111decdab2a2450b5b3d2158d3a355c4adc71",
+  "archive_sha256": "40e291e7b617ce9798a256f75f8c309a08c4c2ab92bea4e5d549225f6232917a",
+  "evidence": {
+    "files_hash_and_size_verified": 38,
+    "rows": 80,
+    "case_records": 8,
+    "unique_executions": 240,
+    "unique_fresh_cache_ids": 240,
+    "unique_execution_trace_ids": 240,
+    "unique_artifact_ids": 80,
+    "native_prefill_ids": 16,
+    "immutable_prefix_executions": 240,
+    "hybrid_parent_links_verified": 32,
+    "source_zero_exact_interventions": 16,
+    "source_zero_source_only_executions": 48,
+    "runtime_forward_batches": 256,
+    "runtime_dtype": "float32",
+    "memory_records": 409,
+    "peak_allocated_bytes": 15974806016,
+    "maximum_own_process_bytes": 16647192576,
+    "scorer_replayed_exactly": true,
+    "baseline_replay": {
+      "generation_and_stop_exact": true,
+      "max_preference_D_abs": 0.0,
+      "max_selected_token_logp_abs": 0.0,
+      "preference_D_max_abs_allowed": 0.02,
+      "rows_compared": 48,
+      "token_logp_max_abs_allowed": 0.01
+    }
+  },
+  "result": {
+    "classification": "ambiguous",
+    "eligible_cases": 7,
+    "generation": {
+      "mapped": {
+        "accepted_eos": 16,
+        "exact": 3,
+        "exact_and_eos": 3,
+        "rows": 16
+      },
+      "oracle_mapped_k_native_v": {
+        "accepted_eos": 5,
+        "exact": 1,
+        "exact_and_eos": 1,
+        "rows": 16
+      },
+      "oracle_native_k_mapped_v": {
+        "accepted_eos": 16,
+        "exact": 2,
+        "exact_and_eos": 2,
+        "rows": 16
+      },
+      "source_zero": {
+        "accepted_eos": 16,
+        "exact": 0,
+        "exact_and_eos": 0,
+        "rows": 16
+      },
+      "split_native": {
+        "accepted_eos": 16,
+        "exact": 15,
+        "exact_and_eos": 15,
+        "rows": 16
+      }
+    },
+    "bootstrap_intervals": {
+      "K_gain": {
+        "ci95_high": 0.018465666158590466,
+        "ci95_low": -0.021401094524965913,
+        "median": 0.00032117458492086914
+      },
+      "K_minus_V": {
+        "ci95_high": 0.8934504912855727,
+        "ci95_low": -0.2868580390543987,
+        "median": 0.45890722941355006
+      },
+      "V_gain": {
+        "ci95_high": 0.3053237052129892,
+        "ci95_low": -0.7302149925280903,
+        "median": -0.44936451029040353
+      },
+      "interaction": {
+        "ci95_high": 11.111382207377261,
+        "ci95_low": 8.253505618610458,
+        "median": 8.698543524831848
+      },
+      "native_mapped_gap": {
+        "ci95_high": 9.902765915430782,
+        "ci95_low": 8.25872173366459,
+        "median": 8.622705300537831
+      }
+    }
+  },
+  "limits": [
+    "The fixed subset was specified after the completed 32-case experiment and is not an independent test.",
+    "Oracle hybrids use target-native cache components and are not source-only or deployable arms.",
+    "K/V hybrids are out-of-distribution interventions; interaction can prevent either isolated component from rescuing behavior.",
+    "Two cases per category are insufficient for category-level inference.",
+    "This diagnostic does not certify quality, promotion, or a training objective."
+  ],
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "training_allowed": false
+}

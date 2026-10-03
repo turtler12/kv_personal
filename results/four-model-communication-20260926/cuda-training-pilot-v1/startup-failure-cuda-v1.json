@@ -1,0 +1,86 @@
+{
+  "schema": "cuda-training-pilot-startup-failure/v1",
+  "attempt": "cuda-v1",
+  "exit": {
+    "schema": "cuda-training-pilot-exit/v1",
+    "pid": 251432,
+    "monitor_pid": 251431,
+    "started_unix": 1790725083.5761852,
+    "finished_unix": 1790725097.307092,
+    "returncode": 1,
+    "monitor_error": null,
+    "driver_running_at_monitor_exit": false,
+    "review_sha256": "ac5160a0868fafa0c449a0e2c4427c3ca3744b09349fca6c52892a3e7512f2bc",
+    "plan_file_sha256": "6c2d877579b23b0128115b3330fe30b2b06cace555f64892bee36dd84887d32a",
+    "quality_certified": false
+  },
+  "failure": {
+    "error": "invalid binding: mesh_architectures",
+    "error_type": "DriverError",
+    "finished_unix": 1790725097.0506122,
+    "pid": 251432,
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "schema": "cuda-training-pilot/v1/failed"
+  },
+  "training_updates": 0,
+  "model_weights_loaded": false,
+  "cuda_runtime_configured": true,
+  "cause": "Frozen module loader rejects sized records; exact legacy loader view needed after full sized validation.",
+  "evidence_files": [
+    {
+      "path": "cuda-v1/FAILED.json",
+      "bytes": 245,
+      "sha256": "f91e28a96481c3b191ddbedd4f0b18ee5be97421af72747fe2229deb47a980ea"
+    },
+    {
+      "path": "cuda-v1/RUN.json",
+      "bytes": 763,
+      "sha256": "ee8d35c0421c777c03b247e7100dec6e5583c41d6dc07efe1bccbf2a96c4a3d1"
+    },
+    {
+      "path": "cuda-v1/runtime-plan.json",
+      "bytes": 48887,
+      "sha256": "dfeba428bfba8d60448b47bac990de4516b2e927fdbc084b80c0f830e58a818a"
+    },
+    {
+      "path": "cuda-v1-dispatch.json",
+      "bytes": 627,
+      "sha256": "ef8026add9a32bfbd76738e630b1f6a554c54477cdf298d86e3669d60b3016ce"
+    },
+    {
+      "path": "cuda-v1-exit.json",
+      "bytes": 458,
+      "sha256": "4b4a584f6cd4cea91d717edfb0b42aa36fd8853f0d92689bc601685eb7a0ae30"
+    },
+    {
+      "path": "cuda-v1-launch.json",
+      "bytes": 722,
+      "sha256": "70f3a20dfc26c9f2426c0f376fc4860202d1311d4db3a2c5d0f1612de2bcea4f"
+    },
+    {
+      "path": "cuda-v1-monitor.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "cuda-v1.log",
+      "bytes": 987,
+      "sha256": "2a93e5feb5b7e0f4abea3f3796ba7383a72dcb9c14a678e7be1bd0ba78d51094"
+    },
+    {
+      "path": "dispatch-result-v1.json",
+      "bytes": 797,
+      "sha256": "3f5aefba097b81be71bf712c65c207607f0944814554640977510e43d63ff12a"
+    },
+    {
+      "path": "dispatch-validation-v1.json",
+      "bytes": 967,
+      "sha256": "1f71e6f55b82b5326b203a7a11768915eff13b2a37e662c2f92c350603c60515"
+    }
+  ],
+  "processes_251431_251432_absent": true,
+  "protected_service_25085_preserved": true,
+  "quality_certified": false,
+  "failed_output_reuse_allowed": false
+}

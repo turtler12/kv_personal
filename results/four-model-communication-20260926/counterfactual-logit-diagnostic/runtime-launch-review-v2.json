@@ -1,0 +1,84 @@
+{
+  "schema": "counterfactual-logit-runtime-review/v1",
+  "observed_unix": 1790614370.092845,
+  "plan_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-plan-v2.json",
+  "plan_file_sha256": "35f194e13c3c4ebe0691c8a158a6d26cd0bdb2e811968266a05b631fdd4422bd",
+  "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+  "decision": "approved",
+  "independent_review": true,
+  "reviewer": "/root/alignment_opt_review",
+  "recorded_by": "/root from independent reviewer approval",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "reviewed_binding_sha256": {
+    "PLAN.md": "f0a34a0799fac6abc4e56c4bef224a76949dfb4c3d3956fb2accff31fdf57352",
+    "RUNTIME_DESIGN.md": "57a704b5344dd6ab635cc92ea6c062e7c98b11e81ae4decc112ce167c5300f08",
+    "checkpoint": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137",
+    "config": "3cb612e7faecce98d11aac1929333584d517a330dad7b62f9b19af944ea77539",
+    "manifest": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+    "protocol": "69c67ce2d97ee8a98f6c84275de187d116fb39e9659a924692481ec046084c46",
+    "runtime_cache.py": "f5f4c37ce08ee5cd5e022e8dbc4493052a440b61335978f0e13a78fff96cbe93",
+    "runtime_driver.py": "c003a38f3c8cd0e258dbbffc38a00a87056fae6d2cdf0d8a46266b3494c1a6d2",
+    "runtime_measure.py": "5a27cb0795794b8580d1738723aa474d914f3eed41781ec4dde78d8455dad68c",
+    "runtime_stages.py": "c41e8c77697f8d3ce11832097bcd7a58d5fd257e1f84cd09bba5f623359d62fe",
+    "runtime_validate.py": "e7331ef6bf4b103943a2f48100b2ec4a9b2b2aea38f74526e3f9d3339a83d4be",
+    "scorer.py": "2ac24109b3ded04e7f31d5da57fe17e978e965191b4261170f84cf0e9596fff8",
+    "selection": "bce5942249b645df2be16672cba1a23b1374996bc315b6263e083f8123043443",
+    "test_runtime_cache.py": "9a4dc66b60cf020e0444b4be2da1264dcf37ede0a4d4387e04d7ca1c08770713",
+    "test_runtime_driver.py": "463ce07a941b4fe99654bfe3cfcc83cb2c87812654973492ccf203891ddc809b",
+    "test_runtime_measure.py": "ef389073ba20230c02c6ddec8c4972a69329b7b39051e6edf917d75e2bf074d6",
+    "test_runtime_stages.py": "4a8bc56dfbe13fc3b78587f632d692dbc353f97049233cd425f66fb084e0d883",
+    "test_runtime_transformer.py": "ac57e68959cf8ccd708ea881cd15cd081059f9318a14c0a255c2a5ab8d27aa47",
+    "test_scorer.py": "85e67fc538e914567180a9867b48fffd14a799ed50b5196f81775d35b848dab6",
+    "test_tokenizer_prepare.py": "6249c9852cc67a8f7b28baff44316f8281a6830f121881b218e7c67968ba6605",
+    "tokenization": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186",
+    "tokenizer_prepare.py": "4d77093a389d3a66cbc103d74d8f6f8dfde082baf25501915ce9ad5bd462b10b"
+  },
+  "evidence": {
+    "driver_validate_plan": "passed",
+    "bound_plan_files": 22,
+    "execution_sources": 13,
+    "model_config_files": 4,
+    "source_cases": 32,
+    "source_artifacts": 64,
+    "source_capture_bytes": 7626424320,
+    "physical_rows": 384,
+    "descriptive_aliases": 32,
+    "manifest_sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f",
+    "token_budgets": [
+      1536,
+      2048
+    ],
+    "actual_source_prefix_total_maxima": [
+      644,
+      716
+    ],
+    "actual_target_prefix_total_maxima": [
+      669,
+      738
+    ],
+    "lock_inode_matches": true,
+    "lock_available_during_review": true,
+    "free_storage_bytes_observed": 92748087296,
+    "required_storage_bytes": 32212254720,
+    "independent_reviewer_targeted_tests_passed": 23,
+    "root_fresh_cpu_verification": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime-cpu-verification-v2.json",
+    "root_fresh_cpu_verification_sha256": "211a76d7fa9300483889e29c3aabcfdc68b711ea7fa7f2d172bd3e4d95ee1974",
+    "root_tests_passed": 73,
+    "root_ruff": "passed",
+    "root_pyright_errors": 0,
+    "startup_failure_preserved": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/startup-failure-v1.json",
+    "startup_failure_sha256": "632b57d01be2275228092a81f5fcf0ada18a135101138a33e03f407213a4a549",
+    "prior_captures": 0,
+    "prior_recipient_launched": false
+  },
+  "rationale": [
+    "Manifest is now bound to its original path and training-config file digest and validated for identity, integrity, settings and token limits before either loader.",
+    "Real archived constructor regression exercises both model aliases and rejects invalid budgets without loading.",
+    "All bound execution inputs and unchanged scientific controls match; prior startup failure remains preserved."
+  ],
+  "limits": [
+    "Provenance and preparation approval only; real pretrained MPS diagnostic remains unverified.",
+    "No quality certification, checkpoint promotion or rehabilitation of failed alignment numerical/speed gates."
+  ]
+}

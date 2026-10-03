@@ -1,0 +1,129 @@
+{
+  "arm": "repetition",
+  "base": {
+    "driver": {
+      "bytes": 19183,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/code-v4/cuda_driver.py",
+      "sha256": "5f5ce8e3dcf3a86b4d8e2918a4ef64014866fb10248b95b73589c0a15f13c8e7"
+    },
+    "plan": {
+      "bytes": 47562,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/plan.json",
+      "sha256": "094a4a5d36037afbabcef4d821f6899c39dde99da5943c3ee66cfd576c19fdda"
+    },
+    "review": {
+      "bytes": 4907,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/plan-v4/launch-review.json",
+      "sha256": "9ce2b8fa5de3345f91a756cbc4684aca84aeecf174160fadd346092e69f9c13d"
+    }
+  },
+  "both_arms_predeclared_before_training": true,
+  "capture_protocol_sha256": "e1203280380cf70839ddc96677a5b64a300ddead52dca6bc25b404a3b80221c3",
+  "case_count": 29,
+  "code": {
+    "capture_driver": {
+      "bytes": 11393,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/capture_driver.py",
+      "sha256": "ae7aab5a6a193a14417634159189cf7fa05181f6bf155431cc849b760b32e024"
+    },
+    "launch": {
+      "bytes": 3970,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/launch_study.py",
+      "sha256": "a6e4bfcde2fda8684c4177ad794ee1f9eebc536a9c7e0dc66469f3512177f5b8"
+    },
+    "pair_capture": {
+      "bytes": 14490,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/pair_capture.py",
+      "sha256": "45ee1e24d56f7b91250d33f5bb4382dcbfcb939fabe2041918d6f1b7723d3238"
+    },
+    "pair_prepare": {
+      "bytes": 25229,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/code-v1/pair_prepare.py",
+      "sha256": "ca0a6d39d20d1d4048d3c3ecea0d5f723cd4a1d0f3de175d35f7010cafc78f8a"
+    },
+    "pair_train": {
+      "bytes": 13350,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/pair_train.py",
+      "sha256": "8c18db45bed0494e2212b3cf29a91a170a2988efd9c779f0ff6170a537797287"
+    },
+    "pair_training_stage": {
+      "bytes": 34671,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/pair_training_stage.py",
+      "sha256": "49bd71b877161c0851f85b10c9c3923d5711671b3766abcba43f64f15b5f6eef"
+    },
+    "pilot_runtime": {
+      "bytes": 39978,
+      "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/code-v2/pilot_runtime_v2.py",
+      "sha256": "e50481ddd0702995a0bf83d17c7152ba2c8d89ddd443e1f097a2112c7ac3761d"
+    },
+    "study_driver": {
+      "bytes": 8109,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-code-v1/study_driver.py",
+      "sha256": "e54570625561c9a86c0d21e7c6446491889694313f7cdaf982577441bf83147e"
+    }
+  },
+  "epochs": 4,
+  "inputs": {
+    "capture_done": {
+      "bytes": 256,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/DONE.json",
+      "sha256": "6483710e02bc7a2ada5afeeff2743f95095b854d019d5b89b79e8649f2e06832"
+    },
+    "capture_exit": {
+      "bytes": 304,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1.exit.json",
+      "sha256": "51430c2c33e5676189ca5498e4e5f5bbaf8a6acad9c62a17d293e23803d3a182"
+    },
+    "capture_manifest": {
+      "bytes": 10265312,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/source/capture-manifest.json",
+      "sha256": "57d5a1f4540b979e9f71546049b4874ba7962b36ff1e2257ea4114241be25e04"
+    },
+    "capture_protocol": {
+      "bytes": 6984,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/plan-v1/protocol.json",
+      "sha256": "e1203280380cf70839ddc96677a5b64a300ddead52dca6bc25b404a3b80221c3"
+    },
+    "capture_release": {
+      "bytes": 385,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-release-v1.json",
+      "sha256": "885e58316dd4bbce6d3a0ae2ffaacfac95e84617251c5e20b19a1d857f893114"
+    },
+    "capture_result": {
+      "bytes": 1445,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-v1/result.json",
+      "sha256": "4deefc6856964dcc533fed62802703effb00648e258ac6cf36eae06af2170eea"
+    },
+    "capture_verification": {
+      "bytes": 21906,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/capture-artifact-verification-v1.json",
+      "sha256": "deb7c874bff048e274680ace7b3c8d88d7201ae80d90aa210aef3b602c42b18b"
+    },
+    "decision_contract": {
+      "bytes": 4767,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-inputs-v1/development-decision-contract-v2.json",
+      "sha256": "01ef301c799c1ce9ea4fb712a448e6df274fe03106fea578a3c45670b05d3ba6"
+    },
+    "parent_checkpoint": {
+      "bytes": 392225205,
+      "path": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/inputs/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137"
+    },
+    "prepared": {
+      "bytes": 342366,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/inputs-v1/prepared-pairs-v1.json",
+      "sha256": "8c42f5f0d63a2138519d19f3c7ff6150dddb26b7594a41e844f8cc296e863239"
+    },
+    "study_plan": {
+      "bytes": 7697,
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/inputs-v1/PLAN.md",
+      "sha256": "d2c761d5893256c4af0de96ca436fcd7301164e2fa62c4990626e1014552c854"
+    }
+  },
+  "output": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/train-repetition-v1",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "paired-source-coverage-training-protocol/v1",
+  "timeout_seconds": 1800,
+  "updates": 116
+}

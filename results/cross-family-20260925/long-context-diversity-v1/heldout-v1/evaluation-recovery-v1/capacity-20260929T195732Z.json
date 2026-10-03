@@ -1,0 +1,37 @@
+{
+  "observed_unix": 1790712060.2575989,
+  "heartbeat": "2026-09-29T19:57:32.442Z",
+  "read_only": true,
+  "servers": {
+    "ubuntu@192.222.58.253": {
+      "gpu_uuid": [
+        "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+      ],
+      "free_mib": [
+        71494
+      ],
+      "utilization_percent": [
+        0
+      ],
+      "preserved_service_pid": 25085
+    },
+    "ubuntu@192.222.52.111": {
+      "gpu_uuid": [
+        "GPU-159d274b-cc96-19b1-783a-9d5685f24c76",
+        "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+      ],
+      "free_mib": [
+        40435,
+        62599
+      ],
+      "utilization_percent": [
+        0,
+        0
+      ],
+      "preserved_service_pid": 68068
+    }
+  },
+  "remote_task_gpu_jobs": [],
+  "observer_shells_excluded": true,
+  "new_job_or_upload": false
+}

@@ -1,0 +1,354 @@
+[
+  {
+    "finite": true,
+    "manifest_sha256": "c18916e440105e2e0861e0a9092cc7b05820d80c21c20f34fc932d967a51d42b",
+    "tensor_count": 13,
+    "tensors": [
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "bias",
+        "native_sha256": "5349706b0b424d5eab89574562e7518862383bde84f077a5cb419d0651464eb1",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "count": 20971520,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "decoder",
+        "native_sha256": "d9b730a3739f1d1c352e937dc57ef13ede7c22f29722c5f385f0c6a04fe0cca0",
+        "shape": [
+          40,
+          256,
+          2048
+        ]
+      },
+      {
+        "count": 125829120,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "encoder",
+        "native_sha256": "456a5795245920d101500b6fe65f831d952c974a20639fd88966d6901e090330",
+        "shape": [
+          40,
+          12288,
+          256
+        ]
+      },
+      {
+        "count": 10240,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_scale_bias",
+        "native_sha256": "cb4b819059bb6310fe0cbfabadb5034e0e1d6487031c97873b4b3e7e84aacd80",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_scale_weight",
+        "native_sha256": "f5ac447c6c994ea8f07cd8d6196b3da0bb323d5ccae5f3524bf9d1c1c24f5c5e",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "count": 10240,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_shift_bias",
+        "native_sha256": "34ddd729f44eb59d8150b847929d31d829a36096f9265dddb4adbb5d7e3b3cd1",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_shift_weight",
+        "native_sha256": "57f4d7d326278de23c8901d27f89cbac37cc14837505bacd7fcdd88ff592e1c8",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "count": 655360,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "residual_down",
+        "native_sha256": "b978db1a93f384a2eb4adab2acd2fffaea5f06117d4448d823a4c480509dd571",
+        "shape": [
+          40,
+          256,
+          64
+        ]
+      },
+      {
+        "count": 5242880,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "residual_up",
+        "native_sha256": "b4b242bc26094742222426ba61ea6eedbac65be67f47816b474d2d89d1d32c5f",
+        "shape": [
+          40,
+          64,
+          2048
+        ]
+      },
+      {
+        "count": 491520,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "x_mean",
+        "native_sha256": "5c8d70901fd0d648b66107f454914083d65b514a958439edcbdf0f6e1750f128",
+        "shape": [
+          40,
+          1,
+          12288
+        ]
+      },
+      {
+        "count": 491520,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "x_scale",
+        "native_sha256": "b82c437b12b37c5d67e8c8548e6bf8c6a984d57fd0df96ded0ae267f4240ecf9",
+        "shape": [
+          40,
+          1,
+          12288
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "y_mean",
+        "native_sha256": "744df11da903be72252f410645e02872df42eeb16aab4bab8e1d372723d41a8d",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "y_scale",
+        "native_sha256": "a6f5ef898f7543141a002492acc8d77e74589fb477b2a999fae3e0d8de121241",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      }
+    ]
+  },
+  {
+    "finite": true,
+    "manifest_sha256": "aa43748e919917c6f54d1ab4cd281b634d5ff944342ccbf51bf8fac5c6637da6",
+    "tensor_count": 13,
+    "tensors": [
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "bias",
+        "native_sha256": "fbb0737c4c43e1165f2ba994a035e6df4f5261b110e9a8466c5f09b179a86dff",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "count": 20971520,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "decoder",
+        "native_sha256": "6a539e630e6c5b6cca9a2fb83ed677b107ef4787bb3889f60498bedf19c663c4",
+        "shape": [
+          40,
+          256,
+          2048
+        ]
+      },
+      {
+        "count": 125829120,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "encoder",
+        "native_sha256": "61a5550e80e0fa69b3c89189f1c01a998b9ca2551c33a5e8022d011512d38d5e",
+        "shape": [
+          40,
+          12288,
+          256
+        ]
+      },
+      {
+        "count": 10240,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_scale_bias",
+        "native_sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_scale_weight",
+        "native_sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "count": 10240,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_shift_bias",
+        "native_sha256": "cedebd92fee8acd4ff5854d5dc5850b237eea362ea257c6720106759e526f635",
+        "shape": [
+          40,
+          1,
+          256
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "film_shift_weight",
+        "native_sha256": "f0d4cd9cd964e27ae8452c6c36e3bfd00dd6cbd9caa9c61a46fe4a6703b6e17e",
+        "shape": [
+          40,
+          8,
+          256
+        ]
+      },
+      {
+        "count": 655360,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "residual_down",
+        "native_sha256": "360f859054ae7b26860fc62fac4793f78d0ee6fef3648a10a81c78e5f460a178",
+        "shape": [
+          40,
+          256,
+          64
+        ]
+      },
+      {
+        "count": 5242880,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "residual_up",
+        "native_sha256": "9d7853984e07c087b2de7a114c151a2ebf715c88ab5669cb988fb4c6cc11bf54",
+        "shape": [
+          40,
+          64,
+          2048
+        ]
+      },
+      {
+        "count": 491520,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "x_mean",
+        "native_sha256": "5c8d70901fd0d648b66107f454914083d65b514a958439edcbdf0f6e1750f128",
+        "shape": [
+          40,
+          1,
+          12288
+        ]
+      },
+      {
+        "count": 491520,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "x_scale",
+        "native_sha256": "b82c437b12b37c5d67e8c8548e6bf8c6a984d57fd0df96ded0ae267f4240ecf9",
+        "shape": [
+          40,
+          1,
+          12288
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "y_mean",
+        "native_sha256": "744df11da903be72252f410645e02872df42eeb16aab4bab8e1d372723d41a8d",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      },
+      {
+        "count": 81920,
+        "device": "cuda",
+        "dtype": "torch.float32",
+        "finite": true,
+        "name": "y_scale",
+        "native_sha256": "a6f5ef898f7543141a002492acc8d77e74589fb477b2a999fae3e0d8de121241",
+        "shape": [
+          40,
+          1,
+          2048
+        ]
+      }
+    ]
+  }
+]

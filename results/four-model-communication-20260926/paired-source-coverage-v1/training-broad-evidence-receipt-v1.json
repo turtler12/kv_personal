@@ -1,0 +1,34 @@
+{
+  "arm": "broad",
+  "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/training-broad-evidence-v1.tar.gz",
+  "bytes": 56534,
+  "sha256": "bd457632e7618947da1111526d4c9e87f3beed8257087f05f72b9fc28718ec1e",
+  "metadata_files": 15,
+  "checkpoint": {
+    "bytes": 392226317,
+    "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/train-broad-v1/endpoint.pt",
+    "sha256": "cf1cd7b4a3ebfb0ef3f2399da613c5def0272d68d6ae47e7e9ad73b6d330063b",
+    "source_identity": "Qwen/Qwen3-4B-Instruct-2507@cdbee75f17c01a7cc42f958dc650907174af0554",
+    "step": 116,
+    "target_identity": "microsoft/Phi-3.5-mini-instruct@2fe192450127e6a83f7441aef6e3ca586c338b77"
+  },
+  "seconds": 199.98299360275269,
+  "train_margins": {
+    "directions": 58,
+    "fully_satisfied_margins": 0,
+    "new_subset_directions": 26,
+    "new_subset_fully_satisfied_margins": 0,
+    "new_subset_positive_margins": 26,
+    "original_subset_directions": 32,
+    "original_subset_fully_satisfied_margins": 0,
+    "original_subset_positive_margins": 32,
+    "positive_margins": 58,
+    "untrained_case_count": 0
+  },
+  "train_fit_validity": {
+    "all_positive_51_of_58": true,
+    "new_subset_positive_23_of_26": true,
+    "original_subset_positive_28_of_32": true
+  },
+  "quality_certified": false
+}

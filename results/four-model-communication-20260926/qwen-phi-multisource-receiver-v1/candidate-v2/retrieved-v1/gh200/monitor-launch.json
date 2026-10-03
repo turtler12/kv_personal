@@ -1,0 +1,10 @@
+{
+  "monitor_pid": 453173,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1/attempt-v1/gh200/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "unix": 1790920332.5271719,
+  "winner_selected": false
+}

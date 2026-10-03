@@ -1,0 +1,394 @@
+{
+  "comparator": {
+    "bytes": 45133,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/compare_generalization.py",
+    "sha256": "c2017156ad23866501114dbddccbf9c4e2528c13bb4c41c6a2d2b64de9bfae15"
+  },
+  "decision": {
+    "classification": "COVERAGE_GENERALIZATION_NOT_SUPPORTED",
+    "contrast": "one-pass broad versus repeated duration schedule; diversity and exposure frequency co-vary",
+    "primary_and_secondary_combined": false,
+    "primary_coverage_vs_duration": {
+      "absolute_references_descriptive_only": true,
+      "buckets": {
+        "approximately-256": {
+          "absolute_endpoint_references": {
+            "mean_kl_at_most_0_02": false,
+            "mean_nll_delta_at_most_0_02": false
+          },
+          "absolute_references_by_candidate": {
+            "coverage_endpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            },
+            "duration_endpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            },
+            "starting_checkpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            }
+          },
+          "all_gates_passed": false,
+          "candidates": {
+            "coverage_endpoint": {
+              "mean_mapped_native_kl": 0.4553037635050714,
+              "mean_mapped_nll_delta": 0.30696241930127144,
+              "native_parity_passes": 32
+            },
+            "duration_endpoint": {
+              "mean_mapped_native_kl": 0.521217342466116,
+              "mean_mapped_nll_delta": 0.40173107758164406,
+              "native_parity_passes": 32
+            },
+            "starting_checkpoint": {
+              "mean_mapped_native_kl": 0.576829930767417,
+              "mean_mapped_nll_delta": 0.3637574538588524,
+              "native_parity_passes": 32
+            }
+          },
+          "cases_beating_all_controls": 32,
+          "gates": {
+            "beats_all_source_controls": true,
+            "large_nll_degradations": true,
+            "mean_kl_gain": false,
+            "mean_nll_preservation": true,
+            "native_parity": true,
+            "paired_kl_improvements": true
+          },
+          "large_nll_degradations": 1,
+          "mean_kl_gain": 0.06591357896104455,
+          "mean_nll_degradation": -0.09476865828037262,
+          "paired_kl_improvements": 27
+        },
+        "approximately-512": {
+          "absolute_endpoint_references": {
+            "mean_kl_at_most_0_02": false,
+            "mean_nll_delta_at_most_0_02": false
+          },
+          "absolute_references_by_candidate": {
+            "coverage_endpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            },
+            "duration_endpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            },
+            "starting_checkpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            }
+          },
+          "all_gates_passed": true,
+          "candidates": {
+            "coverage_endpoint": {
+              "mean_mapped_native_kl": 0.6019751387648284,
+              "mean_mapped_nll_delta": 0.5082592330873013,
+              "native_parity_passes": 32
+            },
+            "duration_endpoint": {
+              "mean_mapped_native_kl": 0.7036284049972892,
+              "mean_mapped_nll_delta": 0.6294216513633728,
+              "native_parity_passes": 32
+            },
+            "starting_checkpoint": {
+              "mean_mapped_native_kl": 0.7436947012320161,
+              "mean_mapped_nll_delta": 0.6145341917872429,
+              "native_parity_passes": 32
+            }
+          },
+          "cases_beating_all_controls": 32,
+          "gates": {
+            "beats_all_source_controls": true,
+            "large_nll_degradations": true,
+            "mean_kl_gain": true,
+            "mean_nll_preservation": true,
+            "native_parity": true,
+            "paired_kl_improvements": true
+          },
+          "large_nll_degradations": 1,
+          "mean_kl_gain": 0.10165326623246074,
+          "mean_nll_degradation": -0.12116241827607155,
+          "paired_kl_improvements": 29
+        }
+      },
+      "classification": "COVERAGE_GENERALIZATION_NOT_SUPPORTED",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "relative_gates": {
+        "large_nll_degradation_threshold": 0.1,
+        "maximum_large_nll_degradations": 8,
+        "maximum_mean_nll_degradation": 0.05,
+        "minimum_cases_beating_all_controls": 20,
+        "minimum_mean_kl_gain": 0.1,
+        "minimum_paired_kl_improvements": 20,
+        "required_native_parity_passes": 32
+      },
+      "route_qualified": false,
+      "winner_selected": false
+    },
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "secondary_coverage_vs_start": {
+      "absolute_references_descriptive_only": true,
+      "buckets": {
+        "approximately-256": {
+          "absolute_endpoint_references": {
+            "mean_kl_at_most_0_02": false,
+            "mean_nll_delta_at_most_0_02": false
+          },
+          "absolute_references_by_candidate": {
+            "coverage_endpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            },
+            "duration_endpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            },
+            "starting_checkpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            }
+          },
+          "all_gates_passed": true,
+          "candidates": {
+            "coverage_endpoint": {
+              "mean_mapped_native_kl": 0.4553037635050714,
+              "mean_mapped_nll_delta": 0.30696241930127144,
+              "native_parity_passes": 32
+            },
+            "duration_endpoint": {
+              "mean_mapped_native_kl": 0.521217342466116,
+              "mean_mapped_nll_delta": 0.40173107758164406,
+              "native_parity_passes": 32
+            },
+            "starting_checkpoint": {
+              "mean_mapped_native_kl": 0.576829930767417,
+              "mean_mapped_nll_delta": 0.3637574538588524,
+              "native_parity_passes": 32
+            }
+          },
+          "cases_beating_all_controls": 32,
+          "gates": {
+            "beats_all_source_controls": true,
+            "large_nll_degradations": true,
+            "mean_kl_gain": true,
+            "mean_nll_preservation": true,
+            "native_parity": true,
+            "paired_kl_improvements": true
+          },
+          "large_nll_degradations": 3,
+          "mean_kl_gain": 0.12152616726234555,
+          "mean_nll_degradation": -0.05679503455758095,
+          "paired_kl_improvements": 31
+        },
+        "approximately-512": {
+          "absolute_endpoint_references": {
+            "mean_kl_at_most_0_02": false,
+            "mean_nll_delta_at_most_0_02": false
+          },
+          "absolute_references_by_candidate": {
+            "coverage_endpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            },
+            "duration_endpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            },
+            "starting_checkpoint": {
+              "mean_kl_at_most_0_02": false,
+              "mean_nll_delta_at_most_0_02": false
+            }
+          },
+          "all_gates_passed": true,
+          "candidates": {
+            "coverage_endpoint": {
+              "mean_mapped_native_kl": 0.6019751387648284,
+              "mean_mapped_nll_delta": 0.5082592330873013,
+              "native_parity_passes": 32
+            },
+            "duration_endpoint": {
+              "mean_mapped_native_kl": 0.7036284049972892,
+              "mean_mapped_nll_delta": 0.6294216513633728,
+              "native_parity_passes": 32
+            },
+            "starting_checkpoint": {
+              "mean_mapped_native_kl": 0.7436947012320161,
+              "mean_mapped_nll_delta": 0.6145341917872429,
+              "native_parity_passes": 32
+            }
+          },
+          "cases_beating_all_controls": 32,
+          "gates": {
+            "beats_all_source_controls": true,
+            "large_nll_degradations": true,
+            "mean_kl_gain": true,
+            "mean_nll_preservation": true,
+            "native_parity": true,
+            "paired_kl_improvements": true
+          },
+          "large_nll_degradations": 1,
+          "mean_kl_gain": 0.14171956246718764,
+          "mean_nll_degradation": -0.10627495869994164,
+          "paired_kl_improvements": 32
+        }
+      },
+      "classification": "COVERAGE_GENERALIZATION_SUPPORTED",
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "relative_gates": {
+        "large_nll_degradation_threshold": 0.1,
+        "maximum_large_nll_degradations": 8,
+        "maximum_mean_nll_degradation": 0.05,
+        "minimum_cases_beating_all_controls": 20,
+        "minimum_mean_kl_gain": 0.1,
+        "minimum_paired_kl_improvements": 20,
+        "required_native_parity_passes": 32
+      },
+      "route_qualified": false,
+      "winner_selected": false
+    },
+    "winner_selected": false
+  },
+  "evaluation": {
+    "coverage_endpoint": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/coverage_endpoint/adapter-after.json",
+        "sha256": "54585d3ca7458bbd7bc4f11899f0ca679c41f4510476a90a0ee62ddbd359c538"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/coverage_endpoint/adapter-before.json",
+        "sha256": "54585d3ca7458bbd7bc4f11899f0ca679c41f4510476a90a0ee62ddbd359c538"
+      },
+      "candidate_manifest_sha256": "04f24f88a2df206f3d4798afdae71edaf8df9bc7b4078ce2fb86d3e8c72e1b2b",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/coverage_endpoint/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 1087974,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/coverage_endpoint/measurements.jsonl",
+        "sha256": "266cfbb490413f5f5bf6126edbf3148249c5db9c990a12fdddeef90416675ff2"
+      },
+      "memory_observations": {
+        "bytes": 26231,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/coverage_endpoint/memory-observations.jsonl",
+        "sha256": "73b47f03f9182ceb29d2cf8e4964c7cf661d81e07823c14b4a6b227e6c955ab7"
+      }
+    },
+    "duration_endpoint": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/duration_endpoint/adapter-after.json",
+        "sha256": "74cd3c7c947224103eb6d5f5b1503a98dc7c166f1ccc70effba678b3a38394a4"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/duration_endpoint/adapter-before.json",
+        "sha256": "74cd3c7c947224103eb6d5f5b1503a98dc7c166f1ccc70effba678b3a38394a4"
+      },
+      "candidate_manifest_sha256": "4ed78f0e02a89eb88ace45819777652b4dca86320b56bb1048a5208d798f7e96",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/duration_endpoint/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 1087994,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/duration_endpoint/measurements.jsonl",
+        "sha256": "88284a7e1e724b685f2cce582807c4acd7cc54b0cbd1aa6479dca35d17744ae6"
+      },
+      "memory_observations": {
+        "bytes": 26231,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/duration_endpoint/memory-observations.jsonl",
+        "sha256": "ec35ae61a537352010eb87c8e6f43309b32931c5df5ee6584a0f533bba33aa07"
+      }
+    },
+    "starting_checkpoint": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/adapter-after.json",
+        "sha256": "21c4141c83f4df93810be4512f3ba3c57894f93b7d5528c123472006cb753cb9"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/adapter-before.json",
+        "sha256": "21c4141c83f4df93810be4512f3ba3c57894f93b7d5528c123472006cb753cb9"
+      },
+      "candidate_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 1088142,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "19a1e06001b67d1d4058df1a726cbf99f3c7b4334e1b12ff201007097b781e8c"
+      },
+      "memory_observations": {
+        "bytes": 26359,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/memory-observations.jsonl",
+        "sha256": "df5615645e891b5bfcb74b18007e7056bb2486c75064edd6d22f58e321ee2b55"
+      }
+    }
+  },
+  "execution_independent_acceptance_pending": true,
+  "generalization_only": true,
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 11576,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/protocol-gh200-v1.json",
+    "sha256": "32f8cdc3ef3f35867e98c0d1e60ae4cec005beeb5410ac676371b8ed03a6f491"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "run": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1",
+  "schema": "natural-pure-kl-coverage-comparison/v1",
+  "source_capture_admission": {
+    "bytes": 661,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/source-capture-admission.json",
+    "sha256": "63b47449388b538eddf3bd29ebb31ca3327ef30135ec8f370bc8ef296d15c674"
+  },
+  "training": {
+    "after_manifest_sha256": "04f24f88a2df206f3d4798afdae71edaf8df9bc7b4078ce2fb86d3e8c72e1b2b",
+    "before_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+    "first2048_replay": {
+      "current_lineage_offset": 2048,
+      "descriptive_only": true,
+      "maximum_abs_kl_delta": 0.0,
+      "no_selection_or_qualification": true,
+      "prior_cumulative_step_is_new_study_counter": true,
+      "tolerance": 1e-05,
+      "within_tolerance": true
+    },
+    "mean_training_kl_by_bucket": {
+      "approximately-256": 0.4941716280682158,
+      "approximately-512": 0.5772710772907885
+    },
+    "summary": {
+      "bytes": 1829,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/training/pure_kl/training-summary.json",
+      "sha256": "7d87b6927f0eb398397ca3d0a8582b55b8cdb0b62f5777a05d7f93581d3ab337"
+    },
+    "updates": {
+      "bytes": 58085729,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-pure-kl-coverage-v1/retrieved-v1/gh200/run-v1/recipient/training/pure_kl/updates.jsonl",
+      "sha256": "3cd1906e2b720972e561d1068001704ce5a7613318ae92a3860a7f192b0e2f46"
+    }
+  },
+  "training_only": false,
+  "winner_selected": false
+}

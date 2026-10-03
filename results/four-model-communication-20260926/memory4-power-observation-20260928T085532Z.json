@@ -1,0 +1,39 @@
+{
+  "schema": "mesh-power-observation/v1",
+  "observed_unix": 1790587769.3486211,
+  "observed_utc": "2026-09-28T09:29:29.348631+00:00",
+  "heartbeat_iso": "2026-09-28T08:55:32.750Z",
+  "events": [
+    "2026-09-28 01:07:53 -0700 Sleep               \tEntering DarkWake state due to 'Clamshell Sleep':TCPKeepAlive=active Using AC (Charge:51%)           ",
+    "2026-09-28 01:38:29 -0700 Sleep               \tEntering Sleep state due to 'Clamshell Sleep':TCPKeepAlive=active Using Batt (Charge:72%) 1023 secs ",
+    "2026-09-28 01:38:31 -0700 Wake Requests       \t[process=mDNSResponder request=Maintenance deltaSecs=7199 wakeAt=2026-09-28 03:38:29 info=\"upkeep wake\"] [*process=dasd request=SleepService deltaSecs=1021 wakeAt=2026-09-28 01:55:32 info=\"com.apple.dasd:501:com.apple.filevault.healthanalytics\"] [process=powerd request=TCPKATurnOff deltaSecs=316858 wakeAt=2026-10-01 17:39:29] [process=powerd request=CSPNEvaluation deltaSecs=5422 wakeAt=2026-09-28 03:08:53] [process=powerd request=UserWake deltaSecs=23287 wakeAt=2026-09-28 08:06:38 info=\"com.apple.alarm.user-invisible-com.apple.calaccessd.travelEngine.periodicRefreshTimer,697\"]           ",
+    "2026-09-28 01:55:32 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi0.0x02 rtc/SleepService Using BATT (Charge:72%) 2 secs    ",
+    "2026-09-28 01:55:34 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:72%) 346 secs  ",
+    "2026-09-28 01:55:37 -0700 Wake Requests       \t[process=mDNSResponder request=Maintenance deltaSecs=7200 wakeAt=2026-09-28 03:55:37 info=\"upkeep wake\"] [*process=dasd request=SleepService deltaSecs=1039 wakeAt=2026-09-28 02:12:56 info=\"com.apple.dasd:501:com.apple.searchd.heartbeat\"] [process=powerd request=TCPKATurnOff deltaSecs=315832 wakeAt=2026-10-01 17:39:29] [process=powerd request=CSPNEvaluation deltaSecs=4396 wakeAt=2026-09-28 03:08:53] [process=powerd request=UserWake deltaSecs=22260 wakeAt=2026-09-28 08:06:38 info=\"com.apple.alarm.user-invisible-com.apple.calaccessd.travelEngine.periodicRefreshTimer,697\"]           ",
+    "2026-09-28 02:01:20 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to smc.sysState.Wake(0x70070000) wifibt SMC.OutboxNotEmpty/ Using BATT (Charge:72%) 6 secs    ",
+    "2026-09-28 02:01:26 -0700 Sleep               \tEntering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using Batt (Charge:72%) 982 secs  ",
+    "2026-09-28 02:01:28 -0700 Wake Requests       \t[process=mDNSResponder request=Maintenance deltaSecs=7198 wakeAt=2026-09-28 04:01:26 info=\"upkeep wake\"] [*process=dasd request=SleepService deltaSecs=981 wakeAt=2026-09-28 02:17:48 info=\"com.apple.dasd:501:com.apple.searchd.heartbeat\"] [process=powerd request=TCPKATurnOff deltaSecs=315482 wakeAt=2026-10-01 17:39:29] [process=powerd request=CSPNEvaluation deltaSecs=4045 wakeAt=2026-09-28 03:08:53] [process=powerd request=UserWake deltaSecs=21910 wakeAt=2026-09-28 08:06:38 info=\"com.apple.alarm.user-invisible-com.apple.calaccessd.travelEngine.periodicRefreshTimer,697\"]           ",
+    "2026-09-28 02:17:48 -0700 DarkWake            \tDarkWake from Deep Idle [CDNP] : due to NUB.SPMI0Sw3IRQ nub-spmi0.0x02 rtc/SleepService Using BATT (Charge:72%) 2 secs    ",
+    "2026-09-28 02:17:50 -0700 Sleep               \tEntering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using Batt (Charge:72%) 612 secs  ",
+    "2026-09-28 02:17:53 -0700 Wake Requests       \t[process=mDNSResponder request=Maintenance deltaSecs=7200 wakeAt=2026-09-28 04:17:53 info=\"upkeep wake\"] [*process=dasd request=SleepService deltaSecs=943 wakeAt=2026-09-28 02:33:36 info=\"com.apple.dasd:501:com.apple.searchd.heartbeat\"] [process=powerd request=TCPKATurnOff deltaSecs=314496 wakeAt=2026-10-01 17:39:29] [process=powerd request=CSPNEvaluation deltaSecs=3060 wakeAt=2026-09-28 03:08:53] [process=powerd request=UserWake deltaSecs=20924 wakeAt=2026-09-28 08:06:38 info=\"com.apple.alarm.user-invisible-com.apple.calaccessd.travelEngine.periodicRefreshTimer,697\"]           ",
+    "2026-09-28 02:28:02 -0700 Wake                \tWake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) lid SMC.OutboxNotEmpty RTP.multi-touch/UserActivity Assertion Using BATT (Charge:72%)           "
+  ],
+  "battery_reading": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29032547)\t72%; discharging; (no estimate) present: true\n",
+  "relevant_assertion_lines": [
+    "   PreventSystemSleep             0",
+    "   PreventUserIdleSystemSleep     1",
+    "   pid 524(coreaudiod): [0x00052cca000182cd] 00:00:28 PreventUserIdleSystemSleep named: \"com.apple.audio.AudioTap-859E60A6-E323-4584-B645-A8D378C78EC5.context.preventuseridlesleep\"  ",
+    "   pid 524(coreaudiod): [0x00052cca00019871] 00:00:28 PreventUserIdleSystemSleep named: \"com.apple.audio.BuiltInSpeakerDevice.context.preventuseridlesleep\"  ",
+    "   pid 443(powerd): [0x00052c9000018413] 00:01:26 PreventUserIdleSystemSleep named: \"Powerd - Prevent sleep while display is on\"  ",
+    "   pid 24432(caffeinate): [0x0004e43f000184db] 05:59:12 PreventUserIdleSystemSleep named: \"caffeinate command-line tool\"  ",
+    "\tCreated for PID: 24431. ",
+    "   pid 24432(caffeinate): [0x0004e43f000784dc] 05:59:12 PreventSystemSleep named: \"caffeinate command-line tool\"  ",
+    "\tCreated for PID: 24431. "
+  ],
+  "gpu_job_pid": 24431,
+  "existing_assertion_pid": 24432,
+  "global_power_preferences_modified": false,
+  "new_assertion_started": false,
+  "quality_certified": false,
+  "finding": "Host entered Clamshell Sleep at01:38:29local onbattery and returned to interactive wake at02:28:02local. Existing training survives and dev evaluation resumes; monitor gaps are not by themselves compute stalls. Current battery text is recorded literally."
+}

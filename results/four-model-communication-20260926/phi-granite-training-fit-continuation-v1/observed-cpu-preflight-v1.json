@@ -1,0 +1,44 @@
+{
+  "admission": {
+    "free_disk_bytes": 5400175923200,
+    "gpu": {
+      "free_bytes": 65639809024,
+      "total_bytes": 85520809984,
+      "uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e"
+    },
+    "host_memory": {
+      "available_bytes": 462898974720,
+      "process_rss_bytes": 462794752
+    },
+    "own_bytes": 0,
+    "processes": [
+      {
+        "pid": 68068,
+        "used_bytes": 19369295872
+      }
+    ],
+    "unix": 1790850636.886284
+  },
+  "cases": 16,
+  "cuda_initialized": false,
+  "imported_modules": [
+    "base_driver",
+    "compare_continuation",
+    "transfer_controls",
+    "mesh_adapter",
+    "mesh_architectures",
+    "mesh_rendering",
+    "objective_switch",
+    "prepare_data",
+    "resource_guard",
+    "roster_runtime",
+    "transfer_runtime",
+    "continuation_scoring",
+    "train_core"
+  ],
+  "original_lock_free": true,
+  "output_absent": true,
+  "payload_hashes_verified": true,
+  "protocol_sha256": "40cef36c0080add402322f7075204a7e1d0c2f6468be87cca8c240140137774a",
+  "unix": 1790850636.8864152
+}

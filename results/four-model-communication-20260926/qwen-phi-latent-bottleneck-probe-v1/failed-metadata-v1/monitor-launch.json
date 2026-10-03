@@ -1,0 +1,10 @@
+{
+  "monitor_pid": 464077,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-phi-latent-bottleneck-probe-v1/attempt-v1/gh200/run-v1",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "unix": 1790924474.1566296,
+  "winner_selected": false
+}

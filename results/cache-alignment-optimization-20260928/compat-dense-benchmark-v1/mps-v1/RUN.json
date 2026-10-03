@@ -1,0 +1,9 @@
+{
+  "schema": "compat-dense-benchmark-run/v1",
+  "protocol_sha256": "c7fc915a15078ddeb51a62011c80146e317038b78e3b55c134f67bffc705d6d7",
+  "quality_certified": false,
+  "latency_certified": false,
+  "promotion_allowed": false,
+  "training_allowed": false,
+  "network_allowed": false
+}

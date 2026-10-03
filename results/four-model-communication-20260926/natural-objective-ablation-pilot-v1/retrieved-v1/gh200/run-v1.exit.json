@@ -1,0 +1,14 @@
+{
+  "driver_running": false,
+  "error": {
+    "message": "Command '['/home/ubuntu/model-mesh-20260926/runtime/bin/python', '-u', '/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py', '--protocol', '/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/protocol-gh200-v1.json', '--protocol-sha256', '42825802ad9bf54b7319ec4c20f4f7f478a624997f15ecabbf2201e669760a48']' returned non-zero exit status 1.",
+    "type": "CalledProcessError"
+  },
+  "finished_unix": 1790826741.529764,
+  "monitor_pid": 298311,
+  "pid": 298312,
+  "protocol_sha256": "42825802ad9bf54b7319ec4c20f4f7f478a624997f15ecabbf2201e669760a48",
+  "quality_certified": false,
+  "returncode": 1,
+  "started_unix": 1790825912.614634
+}

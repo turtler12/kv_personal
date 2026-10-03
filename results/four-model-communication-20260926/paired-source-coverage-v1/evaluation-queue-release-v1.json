@@ -1,0 +1,32 @@
+{
+  "gpu": "25085, 25260 MiB\n",
+  "gpu_lane_released": true,
+  "owned_pids_absent": [
+    260066,
+    260067,
+    260068,
+    260467,
+    260468
+  ],
+  "persistent_lock": {
+    "acquired_after_evaluation": true,
+    "device": 64769,
+    "inode": 19190451,
+    "path": "/home/ubuntu/model-mesh-20260926/.counterfactual-cuda-fp32.lock",
+    "unlinked": false
+  },
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "queue_done": {
+    "bytes": 2225,
+    "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/queue-v1/DONE.json",
+    "sha256": "ce379a114f448d65828f92333175da4bc8ef613272a2dd09e26e02305dea3897"
+  },
+  "repetition_archive_receipt": {
+    "bytes": 10355,
+    "path": "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/repetition-evidence-archive-v1/payload/RECEIPT.json",
+    "sha256": "a6cde882b2d6b7b92ec5f1ad037cac47cd8a4964bf099a6cb580804e7d1ecae3"
+  },
+  "schema": "paired-source-coverage-global-release/v1",
+  "unix": 1790748567.4695065
+}

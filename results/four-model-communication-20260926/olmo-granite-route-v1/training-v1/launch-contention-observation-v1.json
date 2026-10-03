@@ -1,0 +1,17 @@
+{
+  "441787": {
+    "cmdline": "/home/ubuntu/model-mesh-20260926/runtime/bin/python -u -m router.research.real_kv_transfer.cross_family_sparse_experiment --source /home/ubuntu/.cache/huggingface/hub/models--NousResearch--Meta-Llama-3.1-8B-Instruct/snapshots/d10aef7999a2b5ba950ab3974312feeedbfe0b77 --target /home/ubuntu/cross-family-scale-20261001/models/models--Qwen--Qwen3-32B/snapshots/9216db5781bf21249d130ec9da846c4624c16137 --checkpoint /home/ubuntu/cross-family-scale-20261001/campaign-32b-recovery-v1/32b-full-expandable-l6/best.pt --original-manifest /home/ubuntu/cross-family-scale-20261001/campaign-32b-recovery-v1/32b-full-expandable-l6 --prior-final-cases /home/ubuntu/cross-family-speed-20261002/final-cases.json --final-cases /home/ubuntu/cross-family-sparse-scale32-20261002/final-cases.json --output /home/ubuntu/cross-family-sparse-scale32-20261002/comparison-v2 --source-device cuda:0 --mapper-device cuda:0 --target-device cuda:1 --dev-count 2 --final-count 64 --timing-repeats 3 --expected-step 512 --target-first-gpu-layers 6 --layer-chunk-size 8 --target-revision 9216db5781bf21249d130ec9da846c4624c16137 ",
+    "cwd": "/home/ubuntu/cross-family-sparse-scale32-20261002",
+    "exists": true,
+    "status": [
+      "Name:\tpython",
+      "State:\tR (running)",
+      "PPid:\t441782"
+    ]
+  },
+  "441946": {
+    "exists": false
+  },
+  "gpu": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 4557 MiB, 17 %\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 2429 MiB, 52 %\n",
+  "unix": 1790991259.1781094
+}

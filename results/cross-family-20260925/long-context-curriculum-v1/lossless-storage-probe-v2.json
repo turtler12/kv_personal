@@ -1,0 +1,102 @@
+{
+  "authorization_note": "This field describes experiment readiness gates, not user permission; local preparation and measurement were already authorized.",
+  "codec": {
+    "decompression_max_output_chunk_bytes": 524288,
+    "input_chunk_bytes": 524288,
+    "level": 1,
+    "library": "python-standard-library-zlib",
+    "nice_result": null,
+    "runtime_version": "1.2.12",
+    "single_compression_process": true,
+    "wbits": 15
+  },
+  "compressed_cache_files_written": false,
+  "gpu_used": false,
+  "measurement": {
+    "abort_reason": null,
+    "compressed_bytes": 143329314,
+    "compression_ratio": 0.8210170627958819,
+    "cpu_elapsed_seconds": 7.562998,
+    "lossless_restoration_demonstrated": true,
+    "max_compressor_output_piece_bytes": 453213,
+    "max_decompressor_output_piece_bytes": 524288,
+    "original_bytes": 174575317,
+    "original_sha256": "e64e228110e58f713583d4ca2b97b45a7d8c086a485ec3f7c5cf5ea8b9c78cd3",
+    "process_peak_rss_after_bytes": 46694400,
+    "process_peak_rss_before_bytes": 19120128,
+    "process_peak_rss_delta_bytes": 27574272,
+    "restored_bytes": 174575317,
+    "restored_sha256": "e64e228110e58f713583d4ca2b97b45a7d8c086a485ec3f7c5cf5ea8b9c78cd3",
+    "savings_bytes": 31246003,
+    "savings_fraction": 0.17898293720411806,
+    "wall_elapsed_seconds": 7.572165541991126,
+    "zlib_eof": true
+  },
+  "network_used": false,
+  "new_data_generated": false,
+  "original_capture_files_modified": false,
+  "preparation_only": true,
+  "prior_storage_receipt_clarification": {
+    "existing_receipt_modified": false,
+    "field": "training_or_capture_authorized",
+    "meaning": "The candidate was not ready to pass its execution gates at that storage snapshot. It did not mean user permission was absent; local preparation and measurement were already authorized.",
+    "path": "storage-feasibility-v1.json",
+    "recorded_value": false
+  },
+  "projected_savings_estimate": {
+    "general_corpus_guarantee": false,
+    "prior_32_prefix_1024_bucket_bytes": 5562952352,
+    "prospective_64_prefix_1024_bucket_compressed_bytes_estimate": 9134557601,
+    "prospective_64_prefix_1024_bucket_savings_bytes_estimate": 1991347103,
+    "prospective_64_prefix_1024_bucket_uncompressed_bytes_linear": 11125904704,
+    "scope": "If the future candidate 1024-bucket shards had this one shard compression ratio",
+    "warning": "One longest-bucket sample does not establish ratios for other shards, buckets, future facts, checkpoint files, journals, or total filesystem fit.",
+    "whole_candidate_fit_conclusion": false
+  },
+  "resource_snapshot": {
+    "disk_free_bytes_after": 53731651584,
+    "load_average_after": [
+      5.66455078125,
+      5.0419921875,
+      4.72998046875
+    ],
+    "load_average_before": [
+      5.98388671875,
+      5.09375,
+      4.74609375
+    ],
+    "memory_free_percent_after": 36,
+    "memory_free_percent_before": 30,
+    "peak_rss_abort_limit_bytes": 268435456
+  },
+  "schema": "long-context-curriculum-lossless-storage-probe/v2",
+  "selection": {
+    "bucket": 1024,
+    "case_id": "train-20261001-031-t1024",
+    "manifest_bytes": 174575317,
+    "manifest_sha256": "e64e228110e58f713583d4ca2b97b45a7d8c086a485ec3f7c5cf5ea8b9c78cd3",
+    "method": "Largest serialized prior capture shard in nominal 1024 bucket, lexical case ID tie-break",
+    "path": "results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/capture/shards/00127.pt",
+    "source": {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        22,
+        1027,
+        512
+      ]
+    },
+    "source_tokens": 1543,
+    "target": {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        36,
+        1027,
+        2048
+      ]
+    },
+    "target_tokens": 1027
+  },
+  "status": "completed",
+  "torch_numpy_or_models_imported": false,
+  "training_or_capture_authorized": false
+}

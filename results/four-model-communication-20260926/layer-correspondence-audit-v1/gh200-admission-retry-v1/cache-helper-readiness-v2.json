@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    "Exact --pilot --limit 256 only initially",
+    "Built-in locked fresh owner/verifier/lock/inventory gates must pass before any advice",
+    "Only after pilot exit0 and noerrors with256processed and target floor stillunmet may --all --start-index 256 run",
+    "No overlappinghelper, GPUjob, or verifier; never globaldrop_caches, kill, orthresholdreduction"
+  ],
+  "effects": "Advisory clean file-cache eviction only through readonlysourcefiledescriptors; filebytesarenotreadorwritten",
+  "helper_sha256": "5b62cc94da4c06fa5d8664c137984c858d6f38d04239613ba7e2170b3f449980",
+  "platform_syscall_skips": 1,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "recorded_unix": 1790907585.1701918,
+  "reviewer": "local_probe_review",
+  "ruff_passed": true,
+  "schema": "gh200-cache-helper-independent-readiness/v2",
+  "tests_passed": 14,
+  "tests_sha256": "ddd5cd40ce6825f0c51e212eb33f34ea741c9112f597b9257f35302cd272e9db",
+  "verdict": "APPROVE_CACHE_RECLAIM_PILOT"
+}

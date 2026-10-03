@@ -1,0 +1,200 @@
+{
+  "all_first_15_within_1e-5": true,
+  "rows": [
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-2873381208227f198f7b3ff8",
+      "passed": true,
+      "step": 1,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-4dacfc5ab5cd8beff4c3c120",
+      "passed": true,
+      "step": 2,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-45a762006584631a456a5c08",
+      "passed": true,
+      "step": 3,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-9651026ce29ff86c43605b02",
+      "passed": true,
+      "step": 4,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-3a23da8cd2547c2c14d3322f",
+      "passed": true,
+      "step": 5,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-bc4143e3f1d84746f34d53e4",
+      "passed": true,
+      "step": 6,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-f17769b6561edd6205a8e87b",
+      "passed": true,
+      "step": 7,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-1ebe93fcbf94ee1f499fc212",
+      "passed": true,
+      "step": 8,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-606a77d538643e9990e4ece7",
+      "passed": true,
+      "step": 9,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-887120bb825ed5e5e77995e0",
+      "passed": true,
+      "step": 10,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-253f7c173ce3208a959f22fc",
+      "passed": true,
+      "step": 11,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-b915d1bedddadc36f45a4d32",
+      "passed": true,
+      "step": 12,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-599db0c799083dea6c8ab255",
+      "passed": true,
+      "step": 13,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-2a32d18e9ded9bfa65b356f5",
+      "passed": true,
+      "step": 14,
+      "tolerance": 1e-05
+    },
+    {
+      "absolute_deltas": {
+        "ce": 0.0,
+        "kl_native_to_mapped": 0.0,
+        "loss": 0.0,
+        "normalized_prefix_cache_mse": 0.0,
+        "pre_clip_grad_norm": 0.0
+      },
+      "case_id": "wikitext-train-b55f55aebd4571bd14ef458d",
+      "passed": true,
+      "step": 15,
+      "tolerance": 1e-05
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "bindings": {
+    "comparator": {
+      "bytes": 36658,
+      "path": "compare_pilot.py",
+      "sha256": "be2eedfb643c89dd51d9d41f54d4eaeacff660d0a1077260e84b2bed141ef97b"
+    },
+    "comparison": {
+      "bytes": 24455,
+      "path": "comparison-v1.json",
+      "sha256": "f77329c175e309dc5a996b5f22496940a1df50f34cd063dbf1b52d20a56cc734"
+    },
+    "completion_observations": {
+      "bytes": 1493,
+      "path": "completion-observations-v1.json",
+      "sha256": "501656909cf05ec4f396574a2e8b1d344bbeec58b78209ba5b2d0bca484a0584"
+    },
+    "data": {
+      "bytes": 20019182,
+      "path": "cases-v1.json",
+      "sha256": "7ebc77796ef7769d5d9703480155c30ca313b244ad8899cd3f31eb2c3aa438bd"
+    },
+    "done": {
+      "bytes": 276,
+      "path": "retrieved-v1/gh200/run-v1/DONE.json",
+      "sha256": "6440c7c62c63dac7b007030da9f6cc4ec21da36d8e2208675daa6a2ebf887735"
+    },
+    "metadata_archive": {
+      "bytes": 34170880,
+      "path": "retrieved-v1/gh200/metadata.tar",
+      "sha256": "49331773bc6d7132e1a7e4bbfff5afd0c9c3eca57868b55a78a75f2251086989"
+    },
+    "outer_exit": {
+      "bytes": 302,
+      "path": "retrieved-v1/gh200/run-v1.exit.json",
+      "sha256": "67aa7eb0dd8e186acf3b44862335f0c96815a4c7aec26da79030af1513e71bae"
+    },
+    "protocol": {
+      "bytes": 6608,
+      "path": "protocol-gh200-v1.json",
+      "sha256": "bf9fe275783574f349df6609efcb79e1298ea9981d6780b736ba4919c8d8e428"
+    },
+    "result": {
+      "bytes": 282,
+      "path": "retrieved-v1/gh200/run-v1/result.json",
+      "sha256": "c30e2ecff165b253bf8cb1f455555b1372d27d0aa30cbd93d48f14713383cd3b"
+    },
+    "run_record": {
+      "bytes": 596,
+      "path": "retrieved-v1/gh200/run-v1/RUN.json",
+      "sha256": "651e18f8994021a093fbaaca90608d457b3e59f14fe84fb2e9b911512f46eb4a"
+    },
+    "source_capture_index": {
+      "bytes": 14477917,
+      "path": "retrieved-v1/gh200/run-v1/source/captures.json",
+      "sha256": "ead57f7b42f3a3ee2cdd138212a159a25645dbb23b54ae44132c6591ae995e84"
+    },
+    "training_summary": {
+      "bytes": 1772,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/training-summary.json",
+      "sha256": "75f2c00de81976f5eb9ac8df7dde4aa78df49ff0938809c4a3c576bba93bc279"
+    },
+    "training_updates": {
+      "bytes": 13748920,
+      "path": "retrieved-v1/gh200/run-v1/recipient/training/updates.jsonl",
+      "sha256": "efec9fc4c5ec8ee4da0bf618828f43010fb6ca444cbb795edea6e65322c56334"
+    },
+    "work_complete": {
+      "bytes": 286,
+      "path": "retrieved-v1/gh200/run-v1/WORK-COMPLETE.json",
+      "sha256": "386240517d869e4571641392384e29c24b10cdd878ffbe15ef972838cb31f3ad"
+    }
+  },
+  "checks": {
+    "blocks": 16,
+    "canonical_lock_free_and_unlinked_false": true,
+    "cases_per_block": 128,
+    "checkpoint_remote_hash_attestations": [
+      {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00000.pt",
+        "sha256": "d3807532b2826fb076213d14df670ced6696f10c9350a4acec2116ae8c19b0ea"
+      },
+      {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-01024.pt",
+        "sha256": "c5b2b1ed0cc64ae75397a82329effc10a49fdb4088e068257b5d650bd6da5e6c"
+      },
+      {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-scale-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-02048.pt",
+        "sha256": "0bbb5ecbc3182170fa43cff360ee07739add3fa8ea94c8396c0d7cf63193ad37"
+      }
+    ],
+    "child_exit_code": 0,
+    "endpoint_adapter_immutable_during_validation": true,
+    "epochs": 1,
+    "failed_record_absent": true,
+    "finite_positive_gradient_records": 2048,
+    "first_512_update_loss_component_parity": {
+      "atol": 1e-05,
+      "maximum_absolute_delta": 0.0,
+      "passed": true,
+      "rows": 512
+    },
+    "frozen_comparator_replay_byte_semantics_equal_saved_comparison": true,
+    "input_cache_gradient_tensors_per_update": 64,
+    "mapped_forward_calls": 2048,
+    "mapped_suffix_only_proof_complete": true,
+    "metadata_archive_matches_extracted_files": true,
+    "metadata_archive_regular_members": 41,
+    "outer_exit_code": 0,
+    "owned_pids_absent": true,
+    "physical_source_zero_proof_complete": true,
+    "protected_service_preserved": true,
+    "protocol_sha256": "bf9fe275783574f349df6609efcb79e1298ea9981d6780b736ba4919c8d8e428",
+    "recipient_cleanup_strict_zero": true,
+    "source_and_recipient_models_frozen": true,
+    "source_captures": 2112,
+    "source_cleanup_strict_zero": true,
+    "source_mappings": 2048,
+    "teacher_forward_calls": 2048,
+    "training_updates": 2048,
+    "unique_training_cases": 2048,
+    "validation_arms_per_case": [
+      "native_cached",
+      "mapped_correct_source",
+      "physical_source_zero",
+      "shuffled_source",
+      "frozen_untrained_mapper"
+    ],
+    "validation_cases_per_endpoint": 64,
+    "validation_endpoints": [
+      "parent",
+      "reference",
+      "endpoint"
+    ]
+  },
+  "decision_replay": {
+    "classification": "2048_UNIQUE_SCHEDULE_NOT_SUPPORTED",
+    "four_way_joint_improvement": {
+      "approximately-256": {
+        "joint_improved_cases": 24,
+        "joint_improved_cases_at_least_20": true
+      },
+      "approximately-512": {
+        "joint_improved_cases": 25,
+        "joint_improved_cases_at_least_20": true
+      }
+    },
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "scale_schedule_supported": false,
+    "versus_parent": {
+      "buckets": {
+        "approximately-256": {
+          "absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "cases_beating_all_controls": 32,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.3515765024349093,
+              "nll_advantage": 1.4979847520589828
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.4637176739051938,
+              "nll_advantage": 1.5569013766944408
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.6492771478369832,
+              "nll_advantage": 0.693640161305666
+            }
+          },
+          "joint_improved_cases": 30,
+          "mean_nll_gap_improvement": 0.15353573486208916,
+          "mean_teacher_kl_improvement": 0.14102234970778227,
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_20": true,
+            "joint_improved_cases_at_least_20": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": true,
+            "mean_teacher_kl_improvement_at_least_0_10": true
+          }
+        },
+        "approximately-512": {
+          "absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "cases_beating_all_controls": 32,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.559051876887679,
+              "nll_advantage": 1.660742036998272
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.6177856028079987,
+              "nll_advantage": 1.65322045981884
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.6756061259657145,
+              "nll_advantage": 0.6388130187988281
+            }
+          },
+          "joint_improved_cases": 31,
+          "mean_nll_gap_improvement": 0.1874847151339054,
+          "mean_teacher_kl_improvement": 0.17218427918851376,
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_20": true,
+            "joint_improved_cases_at_least_20": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": true,
+            "mean_teacher_kl_improvement_at_least_0_10": true
+          }
+        }
+      },
+      "promotion_allowed": false,
+      "quality_certified": false,
+      "relative_pilot_criteria_passed": true,
+      "route_qualified": false
+    },
+    "versus_reference": {
+      "buckets": {
+        "approximately-256": {
+          "absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "cases_beating_all_controls": 32,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.3515765024349093,
+              "nll_advantage": 1.4979847520589828
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.4637176739051938,
+              "nll_advantage": 1.5569013766944408
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.6492771478369832,
+              "nll_advantage": 0.693640161305666
+            }
+          },
+          "joint_improved_cases": 26,
+          "mean_nll_gap_improvement": 0.07450515404343605,
+          "mean_teacher_kl_improvement": 0.07362519297748804,
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_20": true,
+            "joint_improved_cases_at_least_20": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": false,
+            "mean_teacher_kl_improvement_at_least_0_10": false
+          }
+        },
+        "approximately-512": {
+          "absolute_diagnostics": {
+            "mean_nll_gap_at_most_0_02": false,
+            "mean_teacher_kl_at_most_0_02": false
+          },
+          "cases_beating_all_controls": 32,
+          "control_mean_advantages": {
+            "frozen_untrained_mapper": {
+              "kl_advantage": 1.559051876887679,
+              "nll_advantage": 1.660742036998272
+            },
+            "physical_source_zero": {
+              "kl_advantage": 1.6177856028079987,
+              "nll_advantage": 1.65322045981884
+            },
+            "shuffled_source": {
+              "kl_advantage": 0.6756061259657145,
+              "nll_advantage": 0.6388130187988281
+            }
+          },
+          "joint_improved_cases": 25,
+          "mean_nll_gap_improvement": 0.06421705707907677,
+          "mean_teacher_kl_improvement": 0.05637681484222412,
+          "relative_criteria": {
+            "cases_beating_all_controls_at_least_20": true,
+            "joint_improved_cases_at_least_20": true,
+            "mapped_mean_beats_each_control": true,
+            "mean_nll_gap_improvement_at_least_0_10": false,
+            "mean_teacher_kl_improvement_at_least_0_10": false
+          }
+        }
+      },
+      "promotion_allowed": false,
+      "quality_certified": false,
+      "relative_pilot_criteria_passed": false,
+      "route_qualified": false
+    }
+  },
+  "interpretation": {
+    "absolute_0_02_gates_passed": false,
+    "approximately_256_reference_kl_gain": 0.07362519297748804,
+    "approximately_256_reference_nll_gain": 0.07450515404343605,
+    "approximately_512_reference_kl_gain": 0.05637681484222412,
+    "approximately_512_reference_nll_gain": 0.06421705707907677,
+    "classification": "2048_UNIQUE_SCHEDULE_NOT_SUPPORTED",
+    "source_controls_cases_beaten_per_bucket": 32,
+    "versus_parent_relative_gates_passed": true,
+    "versus_reference_relative_gates_passed": false
+  },
+  "limitations": [
+    "Checkpoint tensor payloads were not downloaded; physical checkpoint identity is supported by the bound remote size/SHA attestations and completion observations.",
+    "Passing relative gains versus the parent and all source-control comparisons does not overcome the failed prospective gains versus the frozen 512-update reference or failed absolute diagnostics.",
+    "This acceptance validates execution and the negative decision; it does not certify model quality or authorize promotion."
+  ],
+  "reviewed_unix": 1790819318.529546,
+  "schema": "natural-scale-pilot-independent-completion-acceptance/v1",
+  "scope": {
+    "execution_validated": true,
+    "gpu_used_by_review": false,
+    "network_used_by_review": false,
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "route_qualified": false,
+    "scientific_result_preserved": true,
+    "user_route_qualification_progress": "0/48"
+  },
+  "verdict": "PASS_EXECUTION_VALID_NEGATIVE_SCIENTIFIC_RESULT"
+}

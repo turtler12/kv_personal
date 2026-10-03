@@ -1,0 +1,21 @@
+{
+  "config": {
+    "bytes": 6152,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-source-capacity-v1/code-v1/protocol-h100-v1.json",
+    "sha256": "190e8735e67ef646be9bf0ae44b827128cd732ec59dfadbb08e66a5f3b7499c1"
+  },
+  "pid": 426437,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "result": {
+    "bytes": 2540,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-source-capacity-v1/attempt-v1/run-v1/result.json",
+    "sha256": "b2dd7a2c8c44372cd87baa4ef20dc32f52c402133a6085e9bb4e641d70135240"
+  },
+  "route_qualified": false,
+  "schema": "olmo-granite-source-capacity-work-complete/v1",
+  "strict_zero_cleanup": true,
+  "unix": 1790979120.0262513,
+  "winner_selected": false
+}

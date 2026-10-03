@@ -1,0 +1,20 @@
+{
+  "schema": "routing-running-observation/v1",
+  "unix": 1790754002.8337111,
+  "pid": 263711,
+  "monitor_pid": 263710,
+  "protocol_sha256": "1ea4ff95bece1988befe00b76fd4b83d80a3aba88432a96806f4fc8025819939",
+  "output": "/home/ubuntu/model-mesh-20260926/learned-source-layer-routing-v1/newrun-v3",
+  "counts": {
+    "fixed": 15,
+    "routed": 0,
+    "diagnostic": 0
+  },
+  "exit": null,
+  "failed": null,
+  "done": null,
+  "own_gpu_mib": 36180,
+  "protected_service_pid": 25085,
+  "protected_gpu_mib": 25260,
+  "quality_certified": false
+}

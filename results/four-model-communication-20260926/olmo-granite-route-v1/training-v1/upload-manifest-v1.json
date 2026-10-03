@@ -1,0 +1,42 @@
+{
+  "contains_tensors": false,
+  "files": {
+    "capture-independent-acceptance-v1.json": {
+      "bytes": 932,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-v1/code-v1/capture-independent-acceptance-v1.json",
+      "sha256": "937392a4a705f9cac4ca063afab3472a767c4a743948c20b200f55c6b414764a"
+    },
+    "capture-physical-closure-v1.json": {
+      "bytes": 546994,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-v1/code-v1/capture-physical-closure-v1.json",
+      "sha256": "3fa66b3957c2a09870b808a855bb312f15d4724ae87fc73379616201f96acc61"
+    },
+    "initialized-adapter-manifest.json": {
+      "bytes": 3978,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-v1/code-v1/initialized-adapter-manifest.json",
+      "sha256": "6059cd98f343bc401bd290e9d0633a77c22f84b0e4d9ce40778a45612d01f0e9"
+    },
+    "launch_training.py": {
+      "bytes": 12871,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-v1/code-v1/launch_training.py",
+      "sha256": "0716f0fb8ce17994ee3f866b2b8d2c1634412b98e711e734950d8d004e5160f9"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 9718,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-v1/code-v1/protocol-h100-v1.json",
+      "sha256": "921b1e5c38a0ced3f46fceea7a46baa5e9b45958b48a120e8244c8fb7d31cbc0"
+    },
+    "train_phase.py": {
+      "bytes": 40447,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-v1/code-v1/train_phase.py",
+      "sha256": "9df265386893a5a261038026a168cad548e8cacb32778878fdba17aa0fd5f1cf"
+    },
+    "training-code-review-v2.json": {
+      "bytes": 1286,
+      "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-v1/code-v1/training-code-review-v2.json",
+      "sha256": "8cf674e795ddf6d03a6acd58ea971465c04ced55910a5e6cdfb7d558b4bd7c09"
+    }
+  },
+  "remote_directory": "/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-v1/code-v1",
+  "schema": "selected-layer-upload/v1"
+}

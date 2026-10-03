@@ -1,0 +1,117 @@
+{
+  "schema": "four-model-heartbeat-observation/v1",
+  "heartbeat": "2026-09-30T04:57:34.064Z",
+  "observations": {
+    "gh200": {
+      "checked_unix": 1790744418.4989538,
+      "host": "192.222.58.253",
+      "artifacts": {
+        "queue-v1/RUN.json": {
+          "arms": [
+            "broad",
+            "repetition"
+          ],
+          "config_sha256": "aafc40b2af96559c1d702ce701654732b512b92854b7e8a6715247dd825c7a27",
+          "pid": 260066,
+          "promotion_allowed": false,
+          "quality_certified": false,
+          "schema": "paired-source-coverage-evaluation-queue-run/v1",
+          "started_unix": 1790742873.5740938
+        },
+        "queue-v1/DONE.json": null,
+        "queue-v1/FAILED.json": null,
+        "queue-v1/00-broad.json": null,
+        "queue-v1/01-repetition.json": null,
+        "evaluate-broad-v1/RUN.json": {
+          "admission": {
+            "gpu": {
+              "driver_version": "580.105.08",
+              "free_bytes": 74966892544,
+              "index": 0,
+              "name": "NVIDIA GH200 480GB",
+              "total_bytes": 102625181696,
+              "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+            },
+            "processes": [
+              {
+                "name": "/home/ubuntu/inference/venv-lingbot/bin/python",
+                "pid": 25085,
+                "used_bytes": 26487029760
+              }
+            ]
+          },
+          "arm": "broad",
+          "pid": 260068,
+          "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52",
+          "unix": 1790742883.3612766
+        },
+        "evaluate-broad-v1/DONE.json": null,
+        "evaluate-broad-v1/FAILED.json": null,
+        "evaluate-broad-v1.launch.json": {
+          "pid": 260068,
+          "monitor_pid": 260067,
+          "unix": 1790742873.5967407,
+          "command": [
+            "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+            "-u",
+            "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-code-v1/evaluation_driver.py",
+            "--protocol",
+            "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad.json",
+            "--review",
+            "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad-review.json"
+          ],
+          "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52"
+        },
+        "evaluate-broad-v1.exit.json": null,
+        "evaluate-broad-v1-release.json": null,
+        "evaluate-repetition-v1/RUN.json": null,
+        "evaluate-repetition-v1/DONE.json": null,
+        "evaluate-repetition-v1/FAILED.json": null,
+        "evaluate-repetition-v1.launch.json": null,
+        "evaluate-repetition-v1.exit.json": null,
+        "evaluate-repetition-v1-release.json": null
+      },
+      "broad_progress": {
+        "rows": 240,
+        "mtime": 1790744413.584307
+      },
+      "repetition_progress": {
+        "rows": 0,
+        "mtime": null
+      },
+      "processes": "  25085   24954 32-22:31:42  0.0  0.6 /home/ubuntu/inference/venv-lingbot/bin/python -u wan_va/wan_va_server.py --config-name libero --port 29056 --save_root /home/ubuntu/inference/outputs/lingbot\n  25306   25085 32-22:31:37  0.0  0.1 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25504   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25505   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25507   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25509   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25511   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25513   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25515   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25517   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25519   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25521   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25523   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25525   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25527   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25529   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25531   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25534   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25535   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25537   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25540   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25541   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25543   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25545   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25547   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25549   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25552   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25553   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25555   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25557   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25560   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25561   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25563   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n  25565   25306 32-22:31:35  0.0  0.0 /home/ubuntu/inference/venv-lingbot/bin/python /usr/lib/python3/dist-packages/torch/_inductor/compile_worker/__main__.py --pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler --kind=fork --workers=32 --parent=25085 --read-fd=17 --write-fd=20\n 260066       1       25:45  0.0  0.0 /home/ubuntu/model-mesh-20260926/runtime/bin/python -u /home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-code-v1/queue_evaluations.py --config /home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/queue-config.json --run\n 260067  260066       25:45  0.0  0.0 /home/ubuntu/model-mesh-20260926/runtime/bin/python -u /home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-code-v1/launch_evaluate.py --protocol /home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad.json --review /home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad-review.json --protocol-sha256 3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52 --review-sha256 c4005340f0b6fa8c125324b7e4cec2888cb6a2b61422f5f575dcaa72f719f663 --monitor\n 260068  260067       25:45  211  0.5 /home/ubuntu/model-mesh-20260926/runtime/bin/python -u /home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-code-v1/evaluation_driver.py --protocol /home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad.json --review /home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad-review.json",
+      "gpu": "GPU-6921986c-762e-7cca-b03f-abc354e13109, NVIDIA GH200 480GB, 97871 MiB, 40916 MiB, 55853 MiB, 0 %\n",
+      "gpu_processes": "25085, GPU-6921986c-762e-7cca-b03f-abc354e13109, 25260 MiB\n260068, GPU-6921986c-762e-7cca-b03f-abc354e13109, 15636 MiB\n",
+      "lock": {
+        "device": 64769,
+        "inode": 19190451
+      }
+    },
+    "h100": {
+      "checked_unix": 1790744418.2633152,
+      "host": "192.222.52.111",
+      "processes": "  68068       1 21-10:35:59  0.0  0.7 /home/ubuntu/ultravox-live-venv/bin/python /home/ubuntu/ultravox_campaign/serve_live_comparison.py --port 8000 --local-files-only",
+      "gpu": "GPU-159d274b-cc96-19b1-783a-9d5685f24c76, NVIDIA H100 80GB HBM3, 81559 MiB, 40645 MiB, 40435 MiB, 0 %\nGPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, NVIDIA H100 80GB HBM3, 81559 MiB, 18481 MiB, 62599 MiB, 0 %\n",
+      "gpu_processes": "68068, GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40636 MiB\n68068, GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 18472 MiB\n"
+    },
+    "local": {
+      "checked_unix": 1790744417.3955781,
+      "processes": [
+        "  984     1 11-07:08:39   0.0  0.0 /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python /Users/medha/.jcode/phone-web/server.py --host 0.0.0.0 --port 7644"
+      ],
+      "scope": "Local research/service process inspection; unrelated IDE command lines omitted."
+    }
+  },
+  "decision": {
+    "existing_queue_alive": true,
+    "broad_rows": 240,
+    "repetition_rows": 0,
+    "action": "Continue existing sequential evaluation; no new GPU job or mutation of running evaluation.",
+    "quality_certified": false,
+    "promotion_allowed": false,
+    "qualified_paths": 0,
+    "required_paths": 48,
+    "no_new_completed_stage": true,
+    "unrelated_services_preserved": true
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "cross-family-diversity-heldout-launch/v1",
+  "supervisor_pid": 45497,
+  "started_unix": 1790702466.76633,
+  "command": [
+    "/Users/medha/Desktop/yc/kv_cache/research/kv-transfer/.venv/bin/python",
+    "-u",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/run.py",
+    "--run",
+    "--protocol",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/protocol-v2.json",
+    "--output",
+    "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/mps-v1",
+    "--lock-fd",
+    "3"
+  ],
+  "protocol_sha256": "caae13fc130bd4eec2a98625e88d360f9d7ab8c2ee90e81e6500bcfc0061c97d",
+  "review_sha256": "217796bd0b3efaae146e2666a671ff71b792140346686de3fe24b7ecccc221c1",
+  "admission": {
+    "free_bytes": 34716856320,
+    "required_bytes": 33554432000,
+    "memory_free_percent": 88
+  },
+  "quality_certified": false,
+  "driver_pid": 45501,
+  "driver_process_group": 45501,
+  "supervisor_timeout_seconds": 21900,
+  "finished_unix": 1790705131.447189,
+  "exit_code": 1,
+  "driver_exit_code": 1,
+  "launch_record_error": null,
+  "driver_wait_error": null,
+  "process_release": {
+    "owned_driver_returned": true,
+    "conflicts_after": [],
+    "released": false
+  }
+}

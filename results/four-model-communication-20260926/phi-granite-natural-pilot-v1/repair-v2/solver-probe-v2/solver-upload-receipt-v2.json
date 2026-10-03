@@ -1,0 +1,23 @@
+{
+  "action": "upload",
+  "files": [
+    {
+      "bytes": 37588,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/code-v1/solver_probe.py",
+      "sha256": "c38d6a070e60503f09b535e9fe0be4f6add9f0a183d28f117bf52272f6086490"
+    },
+    {
+      "bytes": 3974,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2/solver-probe-v2/code-v1/solver-protocol-v2.json",
+      "sha256": "1400ab93071a839b46349903e281de6a699f608ca9929c932fffb6b74a7e6f46"
+    }
+  ],
+  "host": "ubuntu@192.222.52.111",
+  "no_tensors_uploaded": true,
+  "protocol_sha256": "1400ab93071a839b46349903e281de6a699f608ca9929c932fffb6b74a7e6f46",
+  "response": {
+    "files": 2,
+    "full_payload_preimport_verified": true
+  },
+  "unix": 1790820864.9761229
+}

@@ -1,0 +1,43 @@
+{
+  "baseline_references_hard_pinned": 11,
+  "bindings": {
+    "archive": {
+      "bytes": 13598248,
+      "path": "results/four-model-communication-20260926/qwen-phi-multisource-receiver-v1/candidate-v2/code-config-data-v1.tar.gz",
+      "sha256": "3015e77877319ef34f3b932bef2e83bbc06f3b2738e7da80fa1b6442aac575df"
+    },
+    "cpu_preflight": {
+      "bytes": 2038,
+      "path": "results/four-model-communication-20260926/qwen-phi-multisource-receiver-v1/candidate-v2/local-cpu-preflight-v1.json",
+      "sha256": "f22b8ac09a791dc7c839d43442c0637084d82173d5fd469ce8ce1d5034cc10e9"
+    },
+    "manifest": {
+      "bytes": 12232,
+      "path": "results/four-model-communication-20260926/qwen-phi-multisource-receiver-v1/candidate-v2/upload-manifest-v1.json",
+      "sha256": "e58906134ec98d0bef95850d1bb0219cf0be28f1003956a6540ed18a6a16fd6d"
+    },
+    "protocol": {
+      "bytes": 15394,
+      "path": "results/four-model-communication-20260926/qwen-phi-multisource-receiver-v1/candidate-v2/protocol-gh200-v1.json",
+      "sha256": "e4fe6b0873004d72d38d6cc1a50c39809643c64e82b52742ad1dbe8771195681"
+    }
+  },
+  "code_modules": 19,
+  "comparator_tests_passed": 8,
+  "cuda_initialized_during_cpu_preflight": false,
+  "data_tests_passed": 3,
+  "endpoints_frozen_before_dev": true,
+  "exact_archive_members": 46,
+  "open_findings": [],
+  "producer_adapter_control_tests_passed": 11,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "reviewer": "local_probe_review",
+  "route_qualified": false,
+  "schema": "qwen-phi-multisource-receiver-independent-readiness/v1",
+  "source_only_and_zero_shuffle_untrained_controls_preserved": true,
+  "training_tensors_uploaded": false,
+  "verdict": "APPROVE_EXACT_CODE_CONFIG_EVALUATION_BUNDLE",
+  "winner_selected": false
+}

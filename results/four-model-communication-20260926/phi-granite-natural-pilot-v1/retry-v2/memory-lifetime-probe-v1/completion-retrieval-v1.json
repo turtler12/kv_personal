@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "bytes": 636,
+      "path": "run-v1.launch.json",
+      "sha256": "c837f70267b2b188690dbf263d7d629fa82011b8158fd9a18da664befd81e359"
+    },
+    {
+      "bytes": 790,
+      "path": "run-v1.exit.json",
+      "sha256": "d908136684d8e470379882fcebca79b41c1cb3c6a3133a3555f6259a9a638385"
+    },
+    {
+      "bytes": 503,
+      "path": "run-v1.log",
+      "sha256": "8ed2bae428040907887205e9f6113f8132075097f15700badca78a03c169beb4"
+    },
+    {
+      "bytes": 595,
+      "path": "run-v1/RUN.json",
+      "sha256": "6aabdf4041b4bb50dbd464e59bd6a12aeaf0cbf6d86804868d30d89874a407ac"
+    },
+    {
+      "bytes": 279,
+      "path": "run-v1/WORK-COMPLETE.json",
+      "sha256": "92193f505b3ac337fb7352c8e9972a9ff4a40b03112a818d4dec43e4fc677206"
+    },
+    {
+      "bytes": 73,
+      "path": "run-v1/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "bytes": 106156,
+      "path": "run-v1/observations.jsonl",
+      "sha256": "dd90245a6889d7cdfc87b0f0c564ce4ee5111220e703d0f62d22f5208d1241a5"
+    },
+    {
+      "bytes": 4966,
+      "path": "run-v1/replay.json",
+      "sha256": "091b1e8e87fa6dd3376bc6244b095519cd2c086ead3932b3952f509d2434abdb"
+    },
+    {
+      "bytes": 1692,
+      "path": "run-v1/result.json",
+      "sha256": "88ca519ff950b3b5ce87628e276bbfa35ed89de7fecf6b4416542e5139c602d9"
+    },
+    {
+      "bytes": 93,
+      "path": "run-v1/timeout-contract.json",
+      "sha256": "5d8e33c409fc2b598df0afc34fe3a734bb4b9b3cd0d69f2174fcf295b0dc6c1b"
+    }
+  ],
+  "gpu_processes": "68068, 40636 MiB\n68068, 18472 MiB\n",
+  "owned_processes": {
+    "monitor_pid": {
+      "absent": true,
+      "pid": 323222
+    },
+    "pid": {
+      "absent": true,
+      "pid": 323223
+    }
+  },
+  "persistent_lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 30718008,
+    "unlinked": false
+  },
+  "protected_service_present": true,
+  "unix": 1790830279.6077085
+}

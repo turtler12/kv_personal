@@ -1,0 +1,4 @@
+{
+  "error": "RuntimeError(\"held-out child did not complete durably: returncode=1, exit={'exit_code': 1, 'status': 'failed'}\")",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/heldout-v1/run.py\", line 951, in orchestrate\n    raise RuntimeError(f\"held-out child did not complete durably: returncode={code}, exit={child_exit}\")\nRuntimeError: held-out child did not complete durably: returncode=1, exit={'exit_code': 1, 'status': 'failed'}\n"
+}

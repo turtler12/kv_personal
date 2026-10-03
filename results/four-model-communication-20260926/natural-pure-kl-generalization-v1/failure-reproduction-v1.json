@@ -1,0 +1,16 @@
+{
+  "cause": "obj() requires dict but evaluation adapter manifests are two-element lists",
+  "evidence": {
+    "bytes": 8661,
+    "json_type": "list",
+    "path": "retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/adapter-before.json",
+    "rows": 2,
+    "rows_are_finite_dicts": true,
+    "sha256": "21c4141c83f4df93810be4512f3ba3c57894f93b7d5528c123472006cb753cb9"
+  },
+  "original_verifier_exit_code": 1,
+  "quality_certified": false,
+  "remote_exec_pid": 48632,
+  "schema": "natural-pure-kl-generalization-verifier-failure-reproduction/v1",
+  "science_affected": false
+}

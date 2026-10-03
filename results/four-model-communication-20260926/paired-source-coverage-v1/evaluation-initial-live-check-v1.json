@@ -1,0 +1,89 @@
+{
+  "unix": 1790742970.5821314,
+  "queue_launch": {
+    "pid": 260066,
+    "unix": 1790742873.5487537,
+    "command": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-code-v1/queue_evaluations.py",
+      "--config",
+      "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/queue-config.json",
+      "--run"
+    ],
+    "config_sha256": "aafc40b2af96559c1d702ce701654732b512b92854b7e8a6715247dd825c7a27",
+    "code_sha256": "9882e1238eeb9759e302af56d45a2826d825976d372c2aa7fa3dd09e66948f05",
+    "gpu_free_bytes_before_dispatch": 74966892544,
+    "gpu_processes_before_dispatch": "25085, 25260 MiB\n",
+    "protected_service_preserved": 25085,
+    "quality_certified": false
+  },
+  "queue_run": {
+    "arms": [
+      "broad",
+      "repetition"
+    ],
+    "config_sha256": "aafc40b2af96559c1d702ce701654732b512b92854b7e8a6715247dd825c7a27",
+    "pid": 260066,
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "schema": "paired-source-coverage-evaluation-queue-run/v1",
+    "started_unix": 1790742873.5740938
+  },
+  "queue_done": null,
+  "queue_failed": null,
+  "arms": {
+    "broad": {
+      "launch": {
+        "pid": 260068,
+        "monitor_pid": 260067,
+        "unix": 1790742873.5967407,
+        "command": [
+          "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+          "-u",
+          "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-code-v1/evaluation_driver.py",
+          "--protocol",
+          "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad.json",
+          "--review",
+          "/home/ubuntu/model-mesh-20260926/paired-source-coverage-v1/evaluation-plan-v1/broad-review.json"
+        ],
+        "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52"
+      },
+      "run": {
+        "admission": {
+          "gpu": {
+            "driver_version": "580.105.08",
+            "free_bytes": 74966892544,
+            "index": 0,
+            "name": "NVIDIA GH200 480GB",
+            "total_bytes": 102625181696,
+            "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+          },
+          "processes": [
+            {
+              "name": "/home/ubuntu/inference/venv-lingbot/bin/python",
+              "pid": 25085,
+              "used_bytes": 26487029760
+            }
+          ]
+        },
+        "arm": "broad",
+        "pid": 260068,
+        "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52",
+        "unix": 1790742883.3612766
+      },
+      "exit": null,
+      "failed": null,
+      "rows": 4,
+      "driver_alive": true
+    },
+    "repetition": {
+      "launch": null,
+      "run": null,
+      "exit": null,
+      "failed": null,
+      "rows": 0
+    }
+  },
+  "gpu_processes": "25085, 25260 MiB\n260068, 16440 MiB\n"
+}

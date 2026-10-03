@@ -1,0 +1,10 @@
+{
+  "verdict": "APPROVE_COLLECTION",
+  "reviewer": "/root/local_probe_review",
+  "collector_sha256": "7935c577f627a3c037091ac72a11ac451abd5069f352a00fa836565650250e22",
+  "repair": "Training DONE has no arm; validate arm from its exact bound protocol and result instead. All other checks unchanged.",
+  "ruff_clean": true,
+  "pyright_errors": 0,
+  "gpu_rerun_required": false,
+  "quality_certified": false
+}

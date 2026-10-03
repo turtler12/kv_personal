@@ -1,0 +1,192 @@
+{
+  "arm_assertions": {
+    "case_order_exact": true,
+    "decode_cache_growth_exact": true,
+    "decode_tokens_match_generated_token_ids": true,
+    "raw_rows": 768,
+    "raw_to_semantic_exact": true,
+    "scorer_row_validation_passed": true,
+    "semantic_rows": 768,
+    "source_hook_records": 768,
+    "source_prefill_batch_one_without_incoming_cache": true,
+    "source_wrong_prefix_token_id_hashes_exact": true,
+    "target_hook_records": 1536,
+    "target_suffix_only_with_translated_prefix_length_cache": true,
+    "target_suffix_token_id_hashes_exact": true,
+    "wrong_source_done_exact": {
+      "arm": "wrong_source",
+      "rows": 768,
+      "status": "done"
+    }
+  },
+  "bindings": {
+    "case_manifest": {
+      "bytes": 147877,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/data-v2/manifest.json",
+      "sha256": "3e9d6ca73b1aef88c50b3f7566598cd42911a5218695cdce3ed0f38bf0a2e4e6"
+    },
+    "cases": {
+      "bytes": 7072929,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/data-v2/heldout-cases.json",
+      "sha256": "6a300608aece3303f47537bc7501d0f17d78548708341616cc3bda9bf4974d8c"
+    },
+    "prior_mapped_reference_review": {
+      "bytes": 11239,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/independent-mapped-reference-review-v1.json",
+      "sha256": "6248235e9593aa5a7f0233eb9bd57a452f9a4a390233dbf70571e7309fa51692"
+    },
+    "protocol_v3": {
+      "bytes": 19087,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/protocol-v3.json",
+      "sha256": "05151c6fa1a750b1ae4d464645109f638346eb4e85b5621f20b5be7151982ce4"
+    },
+    "raw_wrong_source_rows": {
+      "bytes": 429328,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v2/evaluation/raw-wrong_source-rows.jsonl",
+      "sha256": "1a11d40c0242a3d5afa27f6d3ab2a792d3eabbc696e26561e2660179aed8264e"
+    },
+    "raw_wrong_source_summary": {
+      "bytes": 306,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v2/evaluation/raw-wrong_source-summary.json",
+      "sha256": "233726e6539fa1357720cbf37dd01f233c2ee726844250c0c38c7b24ca0a2048"
+    },
+    "runner": {
+      "bytes": 32651,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/run.py",
+      "sha256": "c55f74f510b768a4e471d08802f10731931fc21be5f40b9db189888187827234"
+    },
+    "scorer": {
+      "bytes": 10403,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/score_heldout.py",
+      "sha256": "3b78bc020ddfc108c93e127e2efb1f58440ec3aff7ecbad52b0191ad432b25b2"
+    },
+    "wrong_source_done": {
+      "bytes": 63,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v2/evaluation/wrong_source-DONE.json",
+      "sha256": "49f8626dd0f6348421b84336e92f0785df0bda0077e9f0fec31df8e1be29db9c"
+    }
+  },
+  "checkpoint_selection": {
+    "checkpoint_or_model_files_not_rehashed_in_this_active-run_audit": true,
+    "checkpoint_sha256": "0d5282333850621e12a6d628925738feb6e28dab4d4fb890e7c5b308092b0bf6",
+    "selection_sha256": "0871a24504241b30445a5e3ca833680d42fca5d0988944382942f5a93c2d6f7c",
+    "unchanged_protocol_bindings": true
+  },
+  "findings": [],
+  "observed_at_utc": "2026-09-29T08:43:02.417141+00:00",
+  "observed_unix": 1790671382.417141,
+  "protocol_sha256": "05151c6fa1a750b1ae4d464645109f638346eb4e85b5621f20b5be7151982ce4",
+  "quality_certified": false,
+  "reviewed_append_only_ranges": {
+    "combined_rows": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v2/evaluation/combined-rows.jsonl",
+      "snapshot_bytes": 1696745,
+      "snapshot_records": 3072,
+      "wrong_source": {
+        "bytes": 421657,
+        "cumulative_prefix_bytes": 1696745,
+        "cumulative_prefix_sha256": "58ec375dd70bd164ff56ce96463a3a41e64fb38e04988ec0a47f1852426a8297",
+        "end_byte": 1696745,
+        "first_record": 2304,
+        "records": 768,
+        "sha256": "bd5b8616de163840f2c842bc684d0009cc45831e127376f03ffe70c77c5e0274",
+        "start_byte": 1275088
+      }
+    },
+    "source_forwards": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v2/evaluation/source-forwards.jsonl",
+      "snapshot_bytes": 353664,
+      "snapshot_records": 1536,
+      "wrong_source": {
+        "bytes": 179136,
+        "cumulative_prefix_bytes": 353664,
+        "cumulative_prefix_sha256": "34964cbca63f91216609c9e1333b0409fc61ed31adefcc84a803d1c945598820",
+        "end_byte": 353664,
+        "first_record": 768,
+        "records": 768,
+        "sha256": "87861603273560bcd79eed8f91afc4ac151faa85ad3cc0e667b35053bb90d534",
+        "start_byte": 174528
+      }
+    },
+    "target_forwards": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/heldout-v1/mps-v2/evaluation/target-forwards.jsonl",
+      "snapshot_bytes": 1860344,
+      "snapshot_records": 8151,
+      "wrong_source": {
+        "bytes": 352704,
+        "cumulative_prefix_bytes": 1573824,
+        "cumulative_prefix_sha256": "8f3de6a7653270d2137042707e2033d9d9692b9833a899c177cd0251e5ff3376",
+        "end_byte": 1573824,
+        "first_record": 5376,
+        "records": 1536,
+        "sha256": "95d79083f64224d7f47d995b01683d1a09e3de09b0888ece681e204a4167e790",
+        "start_byte": 1221120
+      }
+    }
+  },
+  "reviewer": "independent local_probe_review agent",
+  "route_qualification": false,
+  "run_status_at_snapshot": {
+    "child_failed_absent": true,
+    "final_run_completion_reviewed": false,
+    "parent_failed_absent": true,
+    "wrong_native_and_later_arms_pending": true,
+    "wrong_source_complete": true
+  },
+  "schema": "cross-family-heldout-independent-wrong-source-review/v1",
+  "scope": {
+    "excluded": [
+      "partial wrong_native and all later arms",
+      "final score and lifecycle",
+      "model/checkpoint rehash",
+      "GPU execution or rerun",
+      "latency/speed",
+      "general quality or route qualification"
+    ],
+    "gpu_actions_performed": false,
+    "included": "completed wrong_source rows, wrong-source and recipient runtime hooks, immutable append-only byte ranges, strict swapped/original answer-plus-EOS thresholds",
+    "network_used": false
+  },
+  "serialized_by": "independent local_probe_review agent",
+  "strict_answer_plus_eos": {
+    "all_corresponding_gates_passed": true,
+    "original_by_bucket": {
+      "1024": 3,
+      "256": 0,
+      "512": 5,
+      "90": 0
+    },
+    "predeclared_corresponding_gates": {
+      "1024": {
+        "wrong_source_original_at_most_67": true,
+        "wrong_source_swapped_at_least_154": true
+      },
+      "256": {
+        "wrong_source_original_at_most_67": true,
+        "wrong_source_swapped_at_least_154": true
+      },
+      "512": {
+        "wrong_source_original_at_most_67": true,
+        "wrong_source_swapped_at_least_154": true
+      },
+      "90": {
+        "wrong_source_original_at_most_67": true,
+        "wrong_source_swapped_at_least_154": true
+      }
+    },
+    "stored_legacy_booleans_not_trusted": true,
+    "swapped_by_bucket": {
+      "1024": 169,
+      "256": 181,
+      "512": 176,
+      "90": 188
+    },
+    "terminated_by_bucket": {
+      "1024": 192,
+      "256": 192,
+      "512": 192,
+      "90": 192
+    }
+  },
+  "verdict": "PASS_COMPLETE_WRONG_SOURCE_ARM"
+}

@@ -1,0 +1,65 @@
+{
+  "bindings": {
+    "archive": {
+      "bytes": 13598248,
+      "sha256": "3015e77877319ef34f3b932bef2e83bbc06f3b2738e7da80fa1b6442aac575df"
+    },
+    "comparator": {
+      "bytes": 60430,
+      "sha256": "4e321317ff50c0f325a124b4f11e215679a1d2378479cdfe46f39a5622a4fa16"
+    },
+    "cpu_preflight": {
+      "bytes": 2038,
+      "sha256": "f22b8ac09a791dc7c839d43442c0637084d82173d5fd469ce8ce1d5034cc10e9"
+    },
+    "driver": {
+      "bytes": 59769,
+      "sha256": "9c05f1e90f3be1c5d7ec6a94580a7e9750d39c6cb76fce497336c918f48e3663"
+    },
+    "manifest": {
+      "bytes": 12232,
+      "sha256": "e58906134ec98d0bef95850d1bb0219cf0be28f1003956a6540ed18a6a16fd6d"
+    },
+    "multisource_adapter": {
+      "bytes": 16083,
+      "sha256": "87c4b9305170bc10bea79992e263aed040401c33632fe959f5f11529b80e8d57"
+    },
+    "multisource_initializer": {
+      "bytes": 10575,
+      "sha256": "0e01dd9d74ff6bcf8a84907ab5d200ba7020dd85126e9c2605c62c948d8b8857"
+    },
+    "protocol": {
+      "bytes": 15394,
+      "sha256": "e4fe6b0873004d72d38d6cc1a50c39809643c64e82b52742ad1dbe8771195681"
+    }
+  },
+  "checks": {
+    "archive_exact_46_unique_members": true,
+    "baseline_exact_11_bindings_and_training_lineage_replayed": true,
+    "baseline_reference_never_retrained": true,
+    "comparator_actual_protocol_and_baseline_roundtrip_passed": true,
+    "cpu_preflight_imported_exact_19_modules": true,
+    "cuda_uninitialized_during_cpu_preflight": true,
+    "deterministic_unique_index_kernel_preflight_is_model_free_and_strict_zero": true,
+    "endpoint_freeze_precedes_all_dev_evaluation": true,
+    "evaluation_controls_preserve_physical_zero_shuffle_untrained_and_source_only_contracts": true,
+    "manifest_and_archive_bind_every_protocol_file": true,
+    "multisource_initialization_preserves_base_rng_and_seven_untreated_layers": true,
+    "source_files_rehashed_before_and_after_execution": true,
+    "strict_cleanup_clears_cublas_workspace_and_requires_zero_allocation": true,
+    "treatment_and_control_companion_parameters_are_independently_seeded": true
+  },
+  "interpretation": "This receipt approves prospective execution of the exact bound candidate only. It does not certify quality, qualify a route, select a winner, or authorize promotion. Any byte change requires a new review binding.",
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "qualification_allowed": false,
+  "route_qualified": false,
+  "schema": "qwen-phi-multisource-receiver-independent-readiness/v1",
+  "scope": {
+    "gpu_execution_observed": false,
+    "launch_approved": true,
+    "prospective_only": true
+  },
+  "verdict": "APPROVE_PROSPECTIVE_EXECUTION",
+  "winner_selected": false
+}

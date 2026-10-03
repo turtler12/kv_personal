@@ -1,0 +1,736 @@
+{
+  "files": [
+    {
+      "bytes": 54805,
+      "path": "capture-artifact-verification-v2.json",
+      "sha256": "b45ccf6402a366ab66c26d2717704206c0d5f54568ab52b751f6f80bcee7f4c2"
+    },
+    {
+      "bytes": 959,
+      "path": "capture-launch-resource-check-v2.json",
+      "sha256": "353335c3d52501689e874ae7e58735dc8cb59496138bb29fc64560e5ce1129f2"
+    },
+    {
+      "bytes": 4200,
+      "path": "capture-plan-v2/protocol.json",
+      "sha256": "bface144e8f5c94aeef5e9fae61685fb0a04d3f30f9c2fd909a6a8dd2d36a855"
+    },
+    {
+      "bytes": 2883,
+      "path": "capture-plan-v2/review.json",
+      "sha256": "b0f89bfe3ce433eb544ee14ed57375d6a4badcc1bb53047d9a2c7830ba34738f"
+    },
+    {
+      "bytes": 604,
+      "path": "capture-release-v2.json",
+      "sha256": "93127b2a8ff71c02b137e1dffb8b1f8f75b7ea9f96b7617be21ff5f9081973fa"
+    },
+    {
+      "bytes": 336,
+      "path": "capture-remote-preflight-v2.json",
+      "sha256": "3e724644b3fa3a044145d9d050cf76d1f07d065230f72c800f521eb2417743ad"
+    },
+    {
+      "bytes": 161,
+      "path": "capture-upload-receipt-v2.json",
+      "sha256": "56857572a7189bafc73ccdaf5a53c7170452b04b79c470bd1a9fe4f4fce77bfd"
+    },
+    {
+      "bytes": 256,
+      "path": "capture-v2/DONE.json",
+      "sha256": "3a47872a37bf343211d1c603754200d66a2de0e360c18fb38663ea34992a2cc3"
+    },
+    {
+      "bytes": 1087,
+      "path": "capture-v2/RUN.json",
+      "sha256": "71ab1b8a5f4f65dd1df15e8abc45c59fe94c220ff21b235d33f5d4a1eccfa79f"
+    },
+    {
+      "bytes": 31544,
+      "path": "capture-v2/cuda-memory.jsonl",
+      "sha256": "a6b466b9cb12bb9509e4d8c974350b5bc4b22c98c8ecce21af93aa5d06f382df"
+    },
+    {
+      "bytes": 108026,
+      "path": "capture-v2/cuda-runtime-evidence.jsonl",
+      "sha256": "20253eafbf6bae9512ba6700becb00f419132acb25bcc473b171eeb870fa5857"
+    },
+    {
+      "bytes": 1587,
+      "path": "capture-v2/result.json",
+      "sha256": "673f94bfa9e885c29c99c32d939dc5c2c248d73a3904e8f19d484ba04e05d7b9"
+    },
+    {
+      "bytes": 20645454,
+      "path": "capture-v2/source/capture-manifest.json",
+      "sha256": "b57b8015a8959cec37dd7cea3368a7959879172d7974673440c863ca2909ce98"
+    },
+    {
+      "bytes": 41639,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-16-14ddc307c1bad9f80aa31876/counterfactual.pt.json",
+      "sha256": "287dc9e7075c1618dbf95e8eb9e681d42d953b9a02bdd745428b966a78fcc018"
+    },
+    {
+      "bytes": 41621,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-16-14ddc307c1bad9f80aa31876/original.pt.json",
+      "sha256": "38a3faba7aa844231f4b37b8f5ee0f83284ac0b51bd013392c067221fe248266"
+    },
+    {
+      "bytes": 41525,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-16-a5d03948040bf1482410e126/counterfactual.pt.json",
+      "sha256": "a500a3fa55b50ef51c600aa7357b68d27592421512f395671a44931b580642b1"
+    },
+    {
+      "bytes": 41507,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-16-a5d03948040bf1482410e126/original.pt.json",
+      "sha256": "270559b5f6b20ed838889dd8e1f7f9673113c4631283b4b937500f3084150f8c"
+    },
+    {
+      "bytes": 41317,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-16-c3d18109de90fb63af1ff1c2/counterfactual.pt.json",
+      "sha256": "4114272be383d5bdc48d6230f0f1fc4afc6423020f68cb4335838b41f4e6846f"
+    },
+    {
+      "bytes": 41299,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-16-c3d18109de90fb63af1ff1c2/original.pt.json",
+      "sha256": "69cc3b94af8c3511ef2274c0f2f49d05721aba61eab4b460254874a58f0a36bf"
+    },
+    {
+      "bytes": 76674,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-32-58b59e9ae8e1b7f29d526028/counterfactual.pt.json",
+      "sha256": "b800b72983aa887a673a54b39f3d76076adc4a9e853887890eac40ed0435efc4"
+    },
+    {
+      "bytes": 76656,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-32-58b59e9ae8e1b7f29d526028/original.pt.json",
+      "sha256": "e0c023eb7943380d4bb5c027b80a9ff9981c1fabda23f9a8dea8de71365e8718"
+    },
+    {
+      "bytes": 76064,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-32-c4017ea77cd6a6e513598781/counterfactual.pt.json",
+      "sha256": "84e634c7f0cfbb8777c49a8a878fe7d768a85f59fa9c948aafaa9f81650c721a"
+    },
+    {
+      "bytes": 76046,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-32-c4017ea77cd6a6e513598781/original.pt.json",
+      "sha256": "1bb3ab8dc270ce7f81b4eda009eea815cdcb47ce85b2d5066d2be3f7688107c6"
+    },
+    {
+      "bytes": 25030,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-8-0ef7278b7336982083ce412b/counterfactual.pt.json",
+      "sha256": "e68d2212883161aeda3f041072018343faff366f5595ad4e97f941c9f9490d59"
+    },
+    {
+      "bytes": 25011,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-8-0ef7278b7336982083ce412b/original.pt.json",
+      "sha256": "2775f05b481bc4fbdc79b06445c056f5510f56714501e785a8670feeeb0da3b8"
+    },
+    {
+      "bytes": 24968,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-8-4118877aee83a21df71b7ea0/counterfactual.pt.json",
+      "sha256": "6eed8a82074a0308bf6291d9a67141f1a06457dfcb5a01994bb113d067314a8c"
+    },
+    {
+      "bytes": 24949,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-8-4118877aee83a21df71b7ea0/original.pt.json",
+      "sha256": "270ffa65ab73f02164c1a42f8d4fc1893cccd9d12f1a67cde913462b3650fbac"
+    },
+    {
+      "bytes": 24894,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-8-86be095dc49578b454581d62/counterfactual.pt.json",
+      "sha256": "13e6719d8dc94641dc179c324fe74779d66ad3b1fa44468f54e4231e2d08cc66"
+    },
+    {
+      "bytes": 24875,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-comparison-8-86be095dc49578b454581d62/original.pt.json",
+      "sha256": "07ce31c868e60ec23b35c1022c8aa0678e3f724176c1799221032e5910e57362"
+    },
+    {
+      "bytes": 29105,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-16-0e9ce4e59d8af87436fc64b3/counterfactual.pt.json",
+      "sha256": "1fe790c11d03d2dee2e12bac14a14144722e7df58af8da3aa84383d5d631e2a1"
+    },
+    {
+      "bytes": 29086,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-16-0e9ce4e59d8af87436fc64b3/original.pt.json",
+      "sha256": "2ece5371ff081521662748814703e8fe9170d55fbff0dcefab1c4d257a7d9534"
+    },
+    {
+      "bytes": 29325,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-16-628923daa4dcb9fac8081c54/counterfactual.pt.json",
+      "sha256": "6f10f27d603b2b4195af45504d853f9f37c11239008f7280f3579032175da372"
+    },
+    {
+      "bytes": 29306,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-16-628923daa4dcb9fac8081c54/original.pt.json",
+      "sha256": "9ac27cc8388d781bf09684ce3582d535496118e18e67650ad011866b53199c5c"
+    },
+    {
+      "bytes": 28857,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-16-9ac3e892796c2bd477a57e67/counterfactual.pt.json",
+      "sha256": "bdcc86f41660b0907e17d7d98343325a1e197818d358044212760a08f81d20dd"
+    },
+    {
+      "bytes": 28836,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-16-9ac3e892796c2bd477a57e67/original.pt.json",
+      "sha256": "02d4ce082a8c088f623902478a20c09bc177067648c595206e9051695a94d958"
+    },
+    {
+      "bytes": 51959,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-32-43401d65788961f63baed077/counterfactual.pt.json",
+      "sha256": "2d2c81dadca26655d721342f55917c0bac259260d8f96e092cdeb6d8aa275042"
+    },
+    {
+      "bytes": 51931,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-32-43401d65788961f63baed077/original.pt.json",
+      "sha256": "1d9e6f4f1ae884f886bac6cda320365f4ff0b5a93c115df236cdab090c35f465"
+    },
+    {
+      "bytes": 51055,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-32-6277df1679f767184bc851d5/counterfactual.pt.json",
+      "sha256": "2727b006f743ef6506470d26c4e399e170413a6b336de404e450d030022326f0"
+    },
+    {
+      "bytes": 51037,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-32-6277df1679f767184bc851d5/original.pt.json",
+      "sha256": "2e26f3b1cb14a8b2076b5519730e238fd5bbe23adf56fe87cf142a8f68684588"
+    },
+    {
+      "bytes": 18479,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-8-710b0a67574caa5db8b3556d/counterfactual.pt.json",
+      "sha256": "32ccf8eba6f06799bf80bb23b25793644179b9e0721087cf09b57519867d5823"
+    },
+    {
+      "bytes": 18461,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-8-710b0a67574caa5db8b3556d/original.pt.json",
+      "sha256": "277b2253432b68fdb9294a6a2f5ea30b111563dca2c561b9ef3e14bc6cfa5f3a"
+    },
+    {
+      "bytes": 18513,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-8-8bb006c18d85d1d7ff97c963/counterfactual.pt.json",
+      "sha256": "ca0d2dfdd8ee7adf4c782b62d6126c2487fb125284d214aa070e3506c14bdc49"
+    },
+    {
+      "bytes": 18495,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-8-8bb006c18d85d1d7ff97c963/original.pt.json",
+      "sha256": "505684db3748378da2fe3e5cd1ea0a78fbc3f2980447378e3c0976177f05ee82"
+    },
+    {
+      "bytes": 18517,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-8-e794ea9cb72f1beab72c20ed/counterfactual.pt.json",
+      "sha256": "6b66ea3cdff98ed396e7d05c65590cd01cf3550ea68282d573e6570857e8d1c1"
+    },
+    {
+      "bytes": 18497,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-lookup-8-e794ea9cb72f1beab72c20ed/original.pt.json",
+      "sha256": "fbf6dcf3ae17b834ac9e7c12b171df883a593f08c519fa8e87034c3ecbd8b9a9"
+    },
+    {
+      "bytes": 34213,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-16-26c9146585dd4fb908710f87/counterfactual.pt.json",
+      "sha256": "72fd6ca49a1163a29135b7d634e3535f29e57e9bd893250f19eb1daf26ff6189"
+    },
+    {
+      "bytes": 34187,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-16-26c9146585dd4fb908710f87/original.pt.json",
+      "sha256": "b36bd951787537396202b909ab616714bf96f950d38851c3020fabbe1c9e213e"
+    },
+    {
+      "bytes": 34925,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-16-445539b3dcd8f42b667e094f/counterfactual.pt.json",
+      "sha256": "64d4c95c02b972248cb981b91ce1dabcc8afb9790e217ca35f06f283850225dd"
+    },
+    {
+      "bytes": 34911,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-16-445539b3dcd8f42b667e094f/original.pt.json",
+      "sha256": "ef8ac8d4c13e932009e4d8adfdeba2d079259e2dea56daa0371512ea3fd03aef"
+    },
+    {
+      "bytes": 34493,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-16-d9efb6bf74bf39094afd824b/counterfactual.pt.json",
+      "sha256": "f529d9ed0658f5fc9440bf5e845803f3a5c263b65a22d4433c207729518a1737"
+    },
+    {
+      "bytes": 34475,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-16-d9efb6bf74bf39094afd824b/original.pt.json",
+      "sha256": "ebb0114b949ed2c4caf5511d4d04d0e6cbcf0cfaff7a2ef106e963de000067b4"
+    },
+    {
+      "bytes": 63169,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-32-bdbf077f1f1d666ef601bf1b/counterfactual.pt.json",
+      "sha256": "74dd25f23fc6110b065d07a4247177b9ccc948ea02a08ca0681bfad2926d9654"
+    },
+    {
+      "bytes": 63149,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-32-bdbf077f1f1d666ef601bf1b/original.pt.json",
+      "sha256": "29047955189515fbc2d0ced0af37b565164262f67d450079215d3c43e3a3b9fe"
+    },
+    {
+      "bytes": 62757,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-32-e6b2e0b2578701f9cc0c8849/counterfactual.pt.json",
+      "sha256": "ce595374788121ab48134e276c02eefbd0cea61d1a71ab53790d43b910287dd0"
+    },
+    {
+      "bytes": 62737,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-32-e6b2e0b2578701f9cc0c8849/original.pt.json",
+      "sha256": "9ce9efc255cc62a67620ce4077defd7d4bb9ca8146b07f76ae5a73bd654e99db"
+    },
+    {
+      "bytes": 21014,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-8-652a104e2764ff49c071d74d/counterfactual.pt.json",
+      "sha256": "2aae27a55e0138974b94884d8e8053794b809bb5e5baf1d6a134673ccca069f6"
+    },
+    {
+      "bytes": 20991,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-8-652a104e2764ff49c071d74d/original.pt.json",
+      "sha256": "f61708cf595ffe27dd0b68f2de2273b85ca432d53e0a182b734bef86354537e2"
+    },
+    {
+      "bytes": 21442,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-8-b837a0d7a0b42e2f63865dc5/counterfactual.pt.json",
+      "sha256": "4edf7c13cb19de8f442c9303eb3010bffc5350104f392185dffb6c43494b37e4"
+    },
+    {
+      "bytes": 21421,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-8-b837a0d7a0b42e2f63865dc5/original.pt.json",
+      "sha256": "194d20ee4ca33ad876437b8df8bc8ca80a442318da402067e0fe3a2a1fede3ba"
+    },
+    {
+      "bytes": 21154,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-8-c3b8bbba2b76f45254bd185f/counterfactual.pt.json",
+      "sha256": "58509daf254732d456fe75d1ca6e3a67865284cb00941d5912bf1484ba2aab13"
+    },
+    {
+      "bytes": 21137,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-prose-8-c3b8bbba2b76f45254bd185f/original.pt.json",
+      "sha256": "908dde19a3900989396d018b5846e98c6d806fb588e3ac940ef788dbe3f93703"
+    },
+    {
+      "bytes": 55641,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-16-79f0b61b6d3f08db2e94f858/counterfactual.pt.json",
+      "sha256": "51cc69eedd1fb00178a98512be5da93823dacd6e43d11b067bae8bf00496a6bb"
+    },
+    {
+      "bytes": 55631,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-16-79f0b61b6d3f08db2e94f858/original.pt.json",
+      "sha256": "622a46fdf204700122b6f4ff912a73136590f0325261f0aa611ee9b76627347b"
+    },
+    {
+      "bytes": 56097,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-16-91a9fc7756434e93bc4e93f4/counterfactual.pt.json",
+      "sha256": "4873472ef5132d5d7bbdce9c76e2fa8cee26f6f72ab8d70a0cc0696712936a9c"
+    },
+    {
+      "bytes": 56075,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-16-91a9fc7756434e93bc4e93f4/original.pt.json",
+      "sha256": "96e80084f2af6ad23479edecb835e0e6c3b0c0be34c70315d9308d77f2e5bd3b"
+    },
+    {
+      "bytes": 55617,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-16-cf838c251cd3efaaa68afc0c/counterfactual.pt.json",
+      "sha256": "0d6a237a6adcd20e1ef656273f772f8c6fefa033be3cc4a754cd79ede59bddc5"
+    },
+    {
+      "bytes": 55601,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-16-cf838c251cd3efaaa68afc0c/original.pt.json",
+      "sha256": "891048d0f9313d2dde40012e9b15d1074123bada728744117b2a62f160087d5e"
+    },
+    {
+      "bytes": 107917,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-32-2e9638e8cad433b7e17930c2/counterfactual.pt.json",
+      "sha256": "eabbf831529491a07aad4c4e0070c495f2ea8f7421138976a2824ffdcc73ddc7"
+    },
+    {
+      "bytes": 107891,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-32-2e9638e8cad433b7e17930c2/original.pt.json",
+      "sha256": "d5c15296db501a78d6e94a242d7bf34acbd78c523385f8165afc2f2d1b6c6a62"
+    },
+    {
+      "bytes": 106119,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-32-865732f2c1a1b8a694fd82cc/counterfactual.pt.json",
+      "sha256": "be019049b9c45a148fadb403710fb8414daf009b1e89fce89a6922b4a1fd3705"
+    },
+    {
+      "bytes": 106101,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-32-865732f2c1a1b8a694fd82cc/original.pt.json",
+      "sha256": "9d8cf35190639c8439b3b6d5c14dcce1b7be3c744de813a68b194a766c554e0d"
+    },
+    {
+      "bytes": 31308,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-8-0818e1be1894a0295f14d6d3/counterfactual.pt.json",
+      "sha256": "ae88640d80bf7c6d756c6992afa67f9e9a2e19a3c0e88ad496bfb1d8f915d9d8"
+    },
+    {
+      "bytes": 31290,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-8-0818e1be1894a0295f14d6d3/original.pt.json",
+      "sha256": "3634fe36502381c7a426051dc73a05c7cebf9992db393802d0101371b44918cd"
+    },
+    {
+      "bytes": 31146,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-8-0a4037de2a42609264531db5/counterfactual.pt.json",
+      "sha256": "d2581d2cce5cae2d47b99fb662ec2e7e50d993d31c376581701c25c99aad9f6b"
+    },
+    {
+      "bytes": 31123,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-8-0a4037de2a42609264531db5/original.pt.json",
+      "sha256": "166b9742e8f5d9d7655c1224edfcfe82844bf70ecb5994db142a1228cb4c85ad"
+    },
+    {
+      "bytes": 31538,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-8-2e73692d3218f7dadda409d5/counterfactual.pt.json",
+      "sha256": "dc9e2dc48e0abe3aabd42463b51f5b3d9a12c05072611369175484d6cc064036"
+    },
+    {
+      "bytes": 31516,
+      "path": "capture-v2/source/captures/routing-one-use-internal-validation-relation-8-2e73692d3218f7dadda409d5/original.pt.json",
+      "sha256": "b03ee0e4eb9c7abc460102d3cc2ef64012f0d10d27618aacc9b7c36791625848"
+    },
+    {
+      "bytes": 39759,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-16-6496a4f2c99cad9af5572e63/counterfactual.pt.json",
+      "sha256": "fe650207c3412419e43c104b38244dfcdb534d541e1896057d6b8874bc323d1b"
+    },
+    {
+      "bytes": 39741,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-16-6496a4f2c99cad9af5572e63/original.pt.json",
+      "sha256": "5836f3a3788d5539124faaed798334976e2b86d7358f8b50a2e7be1c5c8d00b2"
+    },
+    {
+      "bytes": 40131,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-16-aa652df23df1411a521b54b9/counterfactual.pt.json",
+      "sha256": "309d19f94ea18fb4aa52ae213fa90e615a242a2513d50a8b16a00cfc13fa3740"
+    },
+    {
+      "bytes": 40113,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-16-aa652df23df1411a521b54b9/original.pt.json",
+      "sha256": "217d92f76a4e67e1a39803cddbf56a701d25d21f36269c54867f1d707788170b"
+    },
+    {
+      "bytes": 40419,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-16-d554e9b236861b4898c3c4b3/counterfactual.pt.json",
+      "sha256": "8cf5385c864fdea6840157071ba5289c9afd618d8d578e96f21b67eb1e6a9dd0"
+    },
+    {
+      "bytes": 40401,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-16-d554e9b236861b4898c3c4b3/original.pt.json",
+      "sha256": "4753f1be94bf489b180fa3059f4e4c347d178ec411c7abf791aa0098b846f3ae"
+    },
+    {
+      "bytes": 73727,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-32-44106547b534db0c8b4154a6/counterfactual.pt.json",
+      "sha256": "b348a251907afc2ded97e9215eb8962e057433a2da716ffbe15be8b928757571"
+    },
+    {
+      "bytes": 73709,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-32-44106547b534db0c8b4154a6/original.pt.json",
+      "sha256": "311abded2c2f074e811b62facc4d3ef2cb977214b33299a194960603d5feb337"
+    },
+    {
+      "bytes": 73135,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-32-b326a6384c356cf851c8fd17/counterfactual.pt.json",
+      "sha256": "e1824130a9657b1c7c7c32cf9505119deeff25780ecce76f65f6be65f5b53e85"
+    },
+    {
+      "bytes": 73117,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-32-b326a6384c356cf851c8fd17/original.pt.json",
+      "sha256": "eca49e55a1fa99bd1eb14160cd4c081173f139f5de9ef1ccbd5259044484c6bc"
+    },
+    {
+      "bytes": 24002,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-8-7f678702f12c06728de7aa5b/counterfactual.pt.json",
+      "sha256": "c67b13b94c2ba7b2f0a3d52f4f71c830c8ee78c22d9e4b9b438ad3bc0c9e99b4"
+    },
+    {
+      "bytes": 23983,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-8-7f678702f12c06728de7aa5b/original.pt.json",
+      "sha256": "f2fbcd581770e4ce9b6bc2583e9f33316874cb63ffa5e9e35aa6c248ad86f186"
+    },
+    {
+      "bytes": 23854,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-8-c96ccd79cf6624324da03e98/counterfactual.pt.json",
+      "sha256": "d6a49eaf4788126fea5237b8bed622633f5bd06f86c8dc342823acfc7c4d2075"
+    },
+    {
+      "bytes": 23835,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-8-c96ccd79cf6624324da03e98/original.pt.json",
+      "sha256": "46c7d50ba536bcbac83c3e76f3db3cbe35bd9fdacd133c972c7098a5b19a3192"
+    },
+    {
+      "bytes": 24062,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-8-e732d130fe59dba4fc846bd2/counterfactual.pt.json",
+      "sha256": "91419b5af0261ff6ce1d5b0506af29a87968cb1ca9ef3f9842794f116af6632f"
+    },
+    {
+      "bytes": 24043,
+      "path": "capture-v2/source/captures/routing-optimization-comparison-8-e732d130fe59dba4fc846bd2/original.pt.json",
+      "sha256": "b4365a7b126e4267dc42013fb3c22ebfe633c8e5298dd6ece52b9d80e3b43ed9"
+    },
+    {
+      "bytes": 26521,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-16-a13452b839e8ee346bf88e03/counterfactual.pt.json",
+      "sha256": "0835e0cc515f46d9714e56c3af6b2e2b699501084d992dbfa996ea2f4c3c9174"
+    },
+    {
+      "bytes": 26502,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-16-a13452b839e8ee346bf88e03/original.pt.json",
+      "sha256": "36fca8ab979b29613eb1cfb379f3ba02c174223bc28f95d95af872b8db34a3d6"
+    },
+    {
+      "bytes": 26295,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-16-bf23df2a32cc89fb9a99872f/counterfactual.pt.json",
+      "sha256": "446891f0a1c0a5c2dc9a111c7e1e04abcac4e0b2d99076af80cc62a8a925610a"
+    },
+    {
+      "bytes": 26274,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-16-bf23df2a32cc89fb9a99872f/original.pt.json",
+      "sha256": "53262409d1d88114ca5b5030a6ba9b027d9b0eb81caa702b65cccf1db08ea885"
+    },
+    {
+      "bytes": 26551,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-16-f5dbb964963333dd8083d2b8/counterfactual.pt.json",
+      "sha256": "b4ad7b716c60a815686a72ba14a1f29f27becd44408251f2b2126a8a93246487"
+    },
+    {
+      "bytes": 26530,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-16-f5dbb964963333dd8083d2b8/original.pt.json",
+      "sha256": "2843aece0d552d941adef37c6ea59b44298115945575f99214b2cf8fd733efc8"
+    },
+    {
+      "bytes": 45357,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-32-17be37fec124c1803f33487b/counterfactual.pt.json",
+      "sha256": "84eaa1ae132385f7cfc4d3ee17cd4b18ca3a2d0a53f6fed2cccdaa7f66955ab5"
+    },
+    {
+      "bytes": 45339,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-32-17be37fec124c1803f33487b/original.pt.json",
+      "sha256": "d9e9135aaef8a4779bf5f2935b1c378a453f3032bffb02eac9e0c8f43261ca5f"
+    },
+    {
+      "bytes": 45577,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-32-658c1cfc27d72af7301e52df/counterfactual.pt.json",
+      "sha256": "0404a304db294576627a7e5dbed6dff571bf6bc06fec65b7ec48a5d6b05d633d"
+    },
+    {
+      "bytes": 45563,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-32-658c1cfc27d72af7301e52df/original.pt.json",
+      "sha256": "3fc28d2c4fa30233dc00f715f1756441e26894ceeec1e35d5bcbf97519a53193"
+    },
+    {
+      "bytes": 17079,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-8-29d899dfb921a42ed91dca06/counterfactual.pt.json",
+      "sha256": "c457648a4daf10da73a54786a62b2613270002f06f3df68092fa5c340b8fc898"
+    },
+    {
+      "bytes": 17059,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-8-29d899dfb921a42ed91dca06/original.pt.json",
+      "sha256": "636165ca514c7ff4cb35b84da49dccad176fbe88643f01ed2a259c213116a801"
+    },
+    {
+      "bytes": 16757,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-8-2b9340f4a130bf367be56d50/counterfactual.pt.json",
+      "sha256": "6364cbe8482a5fe93126b0ad86e194ff48a7445801ebf54200366b49c52b1bf8"
+    },
+    {
+      "bytes": 16739,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-8-2b9340f4a130bf367be56d50/original.pt.json",
+      "sha256": "ddbf024f57496f5dc0a89d2287b1f6aa0a69f9dfdeb2771abb528f2147dbd632"
+    },
+    {
+      "bytes": 16939,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-8-e69330506924050bee1b15cf/counterfactual.pt.json",
+      "sha256": "f2d2aab00ed2e4a8dd472fb1e180e23f50c44eeac21603f57b269e2ba21e7dc9"
+    },
+    {
+      "bytes": 16921,
+      "path": "capture-v2/source/captures/routing-optimization-lookup-8-e69330506924050bee1b15cf/original.pt.json",
+      "sha256": "f3f7c44271bdf120b8f697eef4df689f6b6bcdc04577b376cb1f8996df17f1f7"
+    },
+    {
+      "bytes": 33149,
+      "path": "capture-v2/source/captures/routing-optimization-prose-16-28cdaf501e6e1dae033f4dd3/counterfactual.pt.json",
+      "sha256": "f608921f9b6ef84216332128b7f8affe895a36b31cd8ddcbc6b3be6f77ca1904"
+    },
+    {
+      "bytes": 33131,
+      "path": "capture-v2/source/captures/routing-optimization-prose-16-28cdaf501e6e1dae033f4dd3/original.pt.json",
+      "sha256": "df6159653756456768968576a04a466c741214d10a63302591723e8b09117005"
+    },
+    {
+      "bytes": 33117,
+      "path": "capture-v2/source/captures/routing-optimization-prose-16-32c87ad94f5fed3dfd840f71/counterfactual.pt.json",
+      "sha256": "28d152f0bbebe8917735ef67b4c73b85c40fc04ac42e180e831c1cc76d73f349"
+    },
+    {
+      "bytes": 33097,
+      "path": "capture-v2/source/captures/routing-optimization-prose-16-32c87ad94f5fed3dfd840f71/original.pt.json",
+      "sha256": "d0dcb921248b759efab13dcb71d10b9d373c28d192836257edd1b9632f728499"
+    },
+    {
+      "bytes": 33415,
+      "path": "capture-v2/source/captures/routing-optimization-prose-16-fec59243a2c7b4d518c63018/counterfactual.pt.json",
+      "sha256": "0aa6fe7cb60c6c90f8149e83bfb613588e60fded7a11b66a1190fc5beb6ab905"
+    },
+    {
+      "bytes": 33397,
+      "path": "capture-v2/source/captures/routing-optimization-prose-16-fec59243a2c7b4d518c63018/original.pt.json",
+      "sha256": "0ba4ca3f3f3a1c480712a3fa934fc5a320fa0e831bdeb641f44ad2d8f176a83e"
+    },
+    {
+      "bytes": 60637,
+      "path": "capture-v2/source/captures/routing-optimization-prose-32-285c8f05041e73d5737c9ea5/counterfactual.pt.json",
+      "sha256": "84af4afc3b4f7a62f45de5301511d20afc1bfd4df7f96ebc9378399a12501eb4"
+    },
+    {
+      "bytes": 60623,
+      "path": "capture-v2/source/captures/routing-optimization-prose-32-285c8f05041e73d5737c9ea5/original.pt.json",
+      "sha256": "68c844c8e1c30d054d1312155c7430b50e3f488e4e663550059a572a08825392"
+    },
+    {
+      "bytes": 60437,
+      "path": "capture-v2/source/captures/routing-optimization-prose-32-89f1f838d009c7012a7d8c97/counterfactual.pt.json",
+      "sha256": "0ea205fc276de619c1505070f5cbba21d40df4ac4719a8ef46b7b2c03288483c"
+    },
+    {
+      "bytes": 60423,
+      "path": "capture-v2/source/captures/routing-optimization-prose-32-89f1f838d009c7012a7d8c97/original.pt.json",
+      "sha256": "f6dbe99ea60c4899e8b8e7b14727b861622e657afbd66e42dfe54cbdc85ac6e4"
+    },
+    {
+      "bytes": 20534,
+      "path": "capture-v2/source/captures/routing-optimization-prose-8-3fc8482a238dd4ecb9ddcc0d/counterfactual.pt.json",
+      "sha256": "343a24570582d8fd034637b87371180a92dfef02835b0b76b0d3b444e743ff2a"
+    },
+    {
+      "bytes": 20511,
+      "path": "capture-v2/source/captures/routing-optimization-prose-8-3fc8482a238dd4ecb9ddcc0d/original.pt.json",
+      "sha256": "8c463880b8f210c152ecb0405ca7508a15e27b95674bf2dce8b8a9fd86389e92"
+    },
+    {
+      "bytes": 20424,
+      "path": "capture-v2/source/captures/routing-optimization-prose-8-6021c1d8fd836476593a4ac8/counterfactual.pt.json",
+      "sha256": "74d3d3ea3725907fdfeea7c849315a451950fc306c2340fb2dabc83ae9a0d60c"
+    },
+    {
+      "bytes": 20403,
+      "path": "capture-v2/source/captures/routing-optimization-prose-8-6021c1d8fd836476593a4ac8/original.pt.json",
+      "sha256": "35980cc3c64fe9e5e6423e758b9469f2830f707351202d16043b8e6c3dfd068b"
+    },
+    {
+      "bytes": 20640,
+      "path": "capture-v2/source/captures/routing-optimization-prose-8-8a2bc49c400fba49a4e6fbac/counterfactual.pt.json",
+      "sha256": "0f9d6f21032031d2bcd6e4805c9b04c9f0ac94c0b530d5f362a438e6c063c4f7"
+    },
+    {
+      "bytes": 20619,
+      "path": "capture-v2/source/captures/routing-optimization-prose-8-8a2bc49c400fba49a4e6fbac/original.pt.json",
+      "sha256": "e6360ef9c1eb34271025de1f3fb0c83f8bb45b3ceae5d046e3abde0f9d81e060"
+    },
+    {
+      "bytes": 55575,
+      "path": "capture-v2/source/captures/routing-optimization-relation-16-43b440c39c0c64d39047997d/counterfactual.pt.json",
+      "sha256": "779893ad1b56bc6926e3db9a5966a52020b723e36e59fef741721289281088c1"
+    },
+    {
+      "bytes": 55551,
+      "path": "capture-v2/source/captures/routing-optimization-relation-16-43b440c39c0c64d39047997d/original.pt.json",
+      "sha256": "66fa21140603bf8c917abf74a70e47fecc8d154889eab086de369dafe8c06e06"
+    },
+    {
+      "bytes": 55477,
+      "path": "capture-v2/source/captures/routing-optimization-relation-16-9f97026b8c312e2629d980b3/counterfactual.pt.json",
+      "sha256": "e4d883ec0572b33f51bcdc73f20e9a780eee693948f715d28223b3d150ae30b1"
+    },
+    {
+      "bytes": 55463,
+      "path": "capture-v2/source/captures/routing-optimization-relation-16-9f97026b8c312e2629d980b3/original.pt.json",
+      "sha256": "70616be1fc40e98d2bce3a599da8329348d4c73fdc8f082efcef915dfeb3baab"
+    },
+    {
+      "bytes": 55661,
+      "path": "capture-v2/source/captures/routing-optimization-relation-16-f32052506b4a48650c184bb5/counterfactual.pt.json",
+      "sha256": "60069cfa9b74454c3abe01827b6b1bec84157f6a5d5d8d262f39e48a44f03a7e"
+    },
+    {
+      "bytes": 55639,
+      "path": "capture-v2/source/captures/routing-optimization-relation-16-f32052506b4a48650c184bb5/original.pt.json",
+      "sha256": "7fd48bbdc35eb8724ba9687df32437ef1d1e8c0bc4cddb819a47c7100447f3d1"
+    },
+    {
+      "bytes": 105036,
+      "path": "capture-v2/source/captures/routing-optimization-relation-32-390fa689a4ca157780a18acf/counterfactual.pt.json",
+      "sha256": "3ab5b13bd83641cc98f648b6d1c29b7f694e3effcb9bf590322069fd85092283"
+    },
+    {
+      "bytes": 105014,
+      "path": "capture-v2/source/captures/routing-optimization-relation-32-390fa689a4ca157780a18acf/original.pt.json",
+      "sha256": "1bfe4950f1b47995d0d9fe4035274fe7504583d578e5689156347b6a271e30b0"
+    },
+    {
+      "bytes": 106736,
+      "path": "capture-v2/source/captures/routing-optimization-relation-32-c4ef57875e31d92a8b2b4762/counterfactual.pt.json",
+      "sha256": "b4939526c5d8fd369253f10e6aae2fe3ae1b2eb1f2ac94426ee9810da67118ac"
+    },
+    {
+      "bytes": 106722,
+      "path": "capture-v2/source/captures/routing-optimization-relation-32-c4ef57875e31d92a8b2b4762/original.pt.json",
+      "sha256": "573ba7b38d5dd8d5e54d3ba47b4da70527408dfdfc112080741d97b91159e484"
+    },
+    {
+      "bytes": 31014,
+      "path": "capture-v2/source/captures/routing-optimization-relation-8-5282ff79a5904c2cdba55261/counterfactual.pt.json",
+      "sha256": "65e65a2eae7fdf3fe5b34b2fa108e4c4565a48552a0fb1b2116d3e5dfaf5e879"
+    },
+    {
+      "bytes": 30996,
+      "path": "capture-v2/source/captures/routing-optimization-relation-8-5282ff79a5904c2cdba55261/original.pt.json",
+      "sha256": "61c363e124b6c7df5542c1b430f0a563a1732c9ac952c7c1a39a21ea1fa5e277"
+    },
+    {
+      "bytes": 31804,
+      "path": "capture-v2/source/captures/routing-optimization-relation-8-760f9697d4e7f1602a6af1c7/counterfactual.pt.json",
+      "sha256": "4afa3aaed00a82c35aaf4cb70d5310b4bea340dd6c0b6ae4cb1abb7563e85489"
+    },
+    {
+      "bytes": 31786,
+      "path": "capture-v2/source/captures/routing-optimization-relation-8-760f9697d4e7f1602a6af1c7/original.pt.json",
+      "sha256": "42ce8f62345301b00954863d4444c6db3c00df186dd9a4c22a0b75962e63f2a8"
+    },
+    {
+      "bytes": 30874,
+      "path": "capture-v2/source/captures/routing-optimization-relation-8-f1fefd1a3fe046164e6a20e9/counterfactual.pt.json",
+      "sha256": "0a3353f535fa50e217fc948f51bde500c69bbd926c66d1e4ce7b0ff361ae0d27"
+    },
+    {
+      "bytes": 30852,
+      "path": "capture-v2/source/captures/routing-optimization-relation-8-f1fefd1a3fe046164e6a20e9/original.pt.json",
+      "sha256": "f2f0b6c32b6d57068ec5f3af828eb2563f6a2cf9d6604dc5868033b9380c1e49"
+    },
+    {
+      "bytes": 642,
+      "path": "capture-v2.dispatch.json",
+      "sha256": "684c5f7049fdaef27f715f2cfa5364d4990ae65dccf10712b1ebc7abd2a1f241"
+    },
+    {
+      "bytes": 304,
+      "path": "capture-v2.exit.json",
+      "sha256": "8b170b2ed2903550c451567038eed21fbde9cb91bc78136b6862579cf1436726"
+    },
+    {
+      "bytes": 597,
+      "path": "capture-v2.launch.json",
+      "sha256": "140336209f4b494f470b0e261a44341d653b58cea296e9ed250e6552ea3d61ab"
+    },
+    {
+      "bytes": 327,
+      "path": "capture-v2.log",
+      "sha256": "b83989b188049f3da42793cf8c9339c483df1acdcda3fe8abb5f94e3165be484"
+    },
+    {
+      "bytes": 0,
+      "path": "capture-v2.monitor.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "quality_certified": false,
+  "tensor_files": 0
+}

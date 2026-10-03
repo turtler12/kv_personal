@@ -1,0 +1,6 @@
+{
+  "protocol_sha256": "b802a186a9503935d97f59c461282e5b23dbb5a4ceadaf76d28f08c7ad32d9a1",
+  "gpu_started": false,
+  "torch_imported": false,
+  "arm": "repetition"
+}

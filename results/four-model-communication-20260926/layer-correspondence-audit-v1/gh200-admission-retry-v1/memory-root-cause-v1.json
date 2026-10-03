@@ -1,0 +1,47 @@
+{
+  "created_unix": 1790907205.7938602,
+  "documentation": [
+    {
+      "supports": "When GPUs are NUMA nodes, OS-managed framebuffer usage can diverge from CUDA process accounting.",
+      "url": "https://docs.nvidia.com/deploy/nvidia-smi/index.html#fb-memory-usage"
+    },
+    {
+      "supports": "GH200 topology exposes CPU memory and GPU HBM as separate NUMA nodes.",
+      "url": "https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/system.html#checking-the-non-uniform-memory-access-settings"
+    },
+    {
+      "supports": "DONTNEED is an advisory attempt to evict specified file-cache ranges; clean page-aligned file pages can be reclaimed.",
+      "url": "https://man7.org/linux/man-pages/man2/posix_fadvise.2.html"
+    }
+  ],
+  "gpu_snapshot": {
+    "bytes": 2772,
+    "path": "results/four-model-communication-20260926/layer-correspondence-audit-v1/gh200-admission-retry-v1/memory-diagnostic-20261002T0210.txt",
+    "sha256": "6c16d81e62a8419673d6e88e35dba0ff298fb6f06e29cb85dd8e2e6ba94d2e95"
+  },
+  "mutation_performed": false,
+  "numa_snapshot": {
+    "bytes": 25252,
+    "path": "results/four-model-communication-20260926/layer-correspondence-audit-v1/gh200-admission-retry-v1/numa-memory-diagnostic-20261002T0212.txt",
+    "sha256": "545f9a703b9e9ad53e115025293098d9900278137c1f8438cd68d2de5ed14a72"
+  },
+  "observations": {
+    "compute_process_used_mib": 25260,
+    "gpu_free_mib": 33055,
+    "gpu_reserved_mib": 1103,
+    "gpu_total_mib": 97871,
+    "gpu_used_mib": 63714,
+    "node1_anon_kib": 64,
+    "node1_dirty_kib": 0,
+    "node1_filepages_kib": 40163904,
+    "node1_inactive_file_kib": 40163840,
+    "node1_memtotal_kib": 99090432,
+    "sole_gpu_compute_pid": 25085
+  },
+  "proposed_operation": "After physical verifier exits, issue POSIX_FADV_DONTNEED through read-only descriptors to page-aligned ranges of only its exact hash-bound immutable source-capture inventory. Resample free HBM and retain original admission floor. No global cache drop, file mutation, driver change, process termination, or new GPU allocation.",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "schema": "gh200-clean-file-cache-diagnosis/v1",
+  "source_inventory_sha256": "83a38f35bc46526b23ed973796db5f537355b20b4f8440e13b52de4eddc54d2a",
+  "supported_inference": "OS-managed HBM contains ~38.3GiB clean filesystem page cache, explaining most of the reported FB usage beyond the protected CUDA process. Per-inode attribution to this experiment remains to be tested."
+}

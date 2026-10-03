@@ -1,0 +1,160 @@
+{
+  "bindings": {
+    "coordinator": {
+      "bytes": 20968,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py",
+      "sha256": "7a6a5d529dec0d0ac694a5542dd0dee6d1a84677a0d158f837c8f4eb9fe2ed8d"
+    },
+    "experiment": {
+      "bytes": 6133,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/EXPERIMENT.md",
+      "sha256": "db84682deb4719e8631cf40a636240250a2342a98bcd405783e3517b38a87d46"
+    },
+    "launcher": {
+      "bytes": 9815,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/launch.py",
+      "sha256": "0f643896c0a9c563b48d984d710fda00338ea6c05a64730416d357af4fbde007"
+    },
+    "numerical_runner": {
+      "bytes": 30566,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/runner.py",
+      "sha256": "e8f0a32f6059844f3422470633c9f51ef462b66cda716f3b6aab815c6d4a8b35"
+    },
+    "plan": {
+      "bytes": 6651,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/PLAN.md",
+      "sha256": "33085983d5adfc9b560daf3562fd6e93053f5b5b4ed165ddcbbfeecf80cb0d2b"
+    },
+    "preparation_review": {
+      "bytes": 4048,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/independent-cpu-review-v1.json",
+      "sha256": "c15a72335a587e18807da6bec0f366501adbb1655985d229e57f32cd483bd34e"
+    },
+    "prepared_metadata": {
+      "bytes": 43266,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/prepared-metadata-v1.json",
+      "sha256": "72d9f5d4314b7a07561910736db3b8af56310ef840f7915b84e055a13e2e7df9"
+    },
+    "preparer": {
+      "bytes": 16528,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/prepare.py",
+      "sha256": "6677d005c1b92f1d5934ed0d459bfe91433e370be1d453d172f91fef9e72625b"
+    },
+    "prior_failure": {
+      "bytes": 1708,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/FAILED.json",
+      "sha256": "a839aa245fd0687579943a636d0558286076e8b64f8a5184918c4fd7d3360913"
+    },
+    "prior_measurements_review": {
+      "bytes": 29611,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/independent-completed-measurements-review-mps-v2.json",
+      "sha256": "6595f105f9cf2b30c0ef352550b7f71429cb2498de2a9272c890fcd04f7fa185"
+    },
+    "prior_process_release": {
+      "bytes": 2749,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/failed-process-release-mps-v2.json",
+      "sha256": "032102739ddcc6c1774e5be3167623771f455c7cb737b9d78e6b465c23d46a2a"
+    },
+    "prior_score": {
+      "bytes": 143719,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2/evaluation/heldout-score.json",
+      "sha256": "5c9a1bb4d4ca9248af48c6db39b4ac3c9cda8c22acf6dd0fc25f0e22288b3ba1"
+    },
+    "prior_supervisor_exit": {
+      "bytes": 1408,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/heldout-v1/evaluation-recovery-v1/mps-v2-supervisor-exit.json",
+      "sha256": "e02caa5cfc4cf1ec8154f9724d298b813d3b16a1af30100b68f308f7ea15b20d"
+    },
+    "protocol": {
+      "bytes": 15845,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/protocol-v1.json",
+      "sha256": "8baf0e82b1d2bce9e1d49dcfe1ec13aa5427a3acfa9bea0999e3cf38a6017dd8"
+    },
+    "scorer": {
+      "bytes": 7371,
+      "path": "results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/score.py",
+      "sha256": "076d00ce97a8c070c7666920b8d6feff69c667fa36143b4fb3ef183e715273d5"
+    }
+  },
+  "capacity": {
+    "capacity_passed": false,
+    "empirical_margin_bytes": 5943013376,
+    "launch_min_free_bytes": 39617495045,
+    "launch_must_remain_blocked_until_fresh_admission_passes": true,
+    "observed_free_bytes": 35888357376,
+    "shortfall_bytes": 3729137669,
+    "stage_floor_bytes": 33674481669
+  },
+  "capture_tensors_read": false,
+  "checks": {
+    "all_exact": true,
+    "design": {
+      "arms": 5,
+      "cases": 24,
+      "expected_rows": 240,
+      "max_new_tokens": 16,
+      "parity_tolerance": 1e-05,
+      "repeats": 2,
+      "training_performed": false
+    },
+    "exact_bindings_rehashed": 46,
+    "exclusive_output_absent_after_validation": true,
+    "implementation_files_rehashed": 4,
+    "offline_validate_only": {
+      "exit_code": 0,
+      "gpu_execution_performed": false,
+      "validated": true
+    },
+    "preparation_files_rehashed": 8,
+    "prior_evidence_closure": {
+      "exact_final_admission_failure": true,
+      "release_to_failure": true,
+      "release_to_review": true,
+      "release_to_supervisor_exit": true,
+      "review_to_failure": true,
+      "review_to_score": true,
+      "review_to_supervisor_exit": true,
+      "terminal_exit_codes_one": true
+    },
+    "prior_measurements_key": {
+      "measurements_validated": true,
+      "resource_admission_passed": false,
+      "runtime_success": false
+    },
+    "pyright": "0 errors, 0 warnings, 0 informations",
+    "ruff": "passed",
+    "target_model_inventory_files_rehashed": 10,
+    "tests": {
+      "duration_seconds": 2.84,
+      "failed": 0,
+      "passed": 70
+    }
+  },
+  "cpu_readiness_approved": true,
+  "findings": [],
+  "gpu_execution_performed": false,
+  "gpu_launch_capacity_passed": false,
+  "model_weights_loaded": false,
+  "protocol_sha256": "8baf0e82b1d2bce9e1d49dcfe1ec13aa5427a3acfa9bea0999e3cf38a6017dd8",
+  "quality_certified": false,
+  "reviewed_at_utc": "2026-09-29T21:02:48Z",
+  "route_qualification": false,
+  "schema": "cross-family-mechanism-cpu-readiness-review/v1",
+  "scope": {
+    "approved": [
+      "frozen CPU protocol closure",
+      "coordinator prerequisite semantics",
+      "numerical/scorer/preparer bindings",
+      "offline validation path"
+    ],
+    "not_approved": [
+      "GPU launch at current capacity",
+      "GPU execution",
+      "scientific outcome",
+      "quality certification",
+      "route qualification",
+      "speed claims"
+    ]
+  },
+  "verdict": "APPROVE_CPU_READINESS"
+}

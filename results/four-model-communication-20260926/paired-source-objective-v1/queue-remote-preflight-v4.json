@@ -1,0 +1,32 @@
+{
+  "records": [
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-code-v4/queue_evaluations.py",
+      "bytes": 11476,
+      "sha256": "fb684d7f7f56373ced4ace0f4212fe8a79a9b9873f1790ed72b6e646f504f31b"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v4/queue.json",
+      "bytes": 2414,
+      "sha256": "1013f12f1e462679327a626df084def13a265af418c26640f8c559179494d78e"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v2/evaluation-review-parent-v2.json",
+      "bytes": 1970,
+      "sha256": "f0eb4227b70227ac011f098061865dedd68bde3b5d74554d5b28b51cc47b611a"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v2/evaluation-review-control-v2.json",
+      "bytes": 1971,
+      "sha256": "62e30ebffd9b6e9b1437fd4049cb514a5f473144814e7902189f6d57185cca1f"
+    },
+    {
+      "path": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/evaluation-plan-v2/evaluation-review-sensitivity-v2.json",
+      "bytes": 1975,
+      "sha256": "fd821d7e9a265ccfcf90cf780f0b8063c46e50dc70525ad68c140854ecb53150"
+    }
+  ],
+  "all_hashes_verified": true,
+  "preflight": "{\"config_sha256\": \"1013f12f1e462679327a626df084def13a265af418c26640f8c559179494d78e\", \"arms\": [\"parent\", \"control\", \"sensitivity\"]}\n",
+  "gpu_started": false
+}

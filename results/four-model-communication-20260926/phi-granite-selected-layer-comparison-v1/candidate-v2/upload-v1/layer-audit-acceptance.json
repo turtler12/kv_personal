@@ -1,0 +1,196 @@
+{
+  "bindings": {
+    "collection_amendment": {
+      "bytes": 615,
+      "path": "collection-bound-amendment-v1.json",
+      "sha256": "7965e2cefaa40bed95b6e696a5a3a04959f8144cd9e2716843f5122d6b002f12"
+    },
+    "collection_receipt": {
+      "bytes": 42246,
+      "path": "collection-h100-receipt-v2.json",
+      "sha256": "7fd2c3c55d3d853bb7da30ef9f3c5a93b7612a4fcbd37c9c1caf144e2693779e"
+    },
+    "done": {
+      "bytes": 269,
+      "path": "retrieved-v1/h100/run-v1/DONE.json",
+      "sha256": "44ba77f4411d8ceaf401bf5c302ba10b4783492e1aeca366fb3bd09e3d251fd1"
+    },
+    "frozen_mappings": {
+      "bytes": 3108616,
+      "path": "retrieved-v1/h100/run-v1/FROZEN-MAPPINGS.json",
+      "sha256": "c82a2a38cc185fa40d08a1c0c3fbd1f0d7e8d7a5882f5506f33f38acc80f4ad7"
+    },
+    "independent_launch_review": {
+      "bytes": 5804,
+      "path": "audit-review-v1.json",
+      "sha256": "6ec60583b915ead4068cb57ce37fccd7c76a3984127e898a90dd37897c5d5e8e"
+    },
+    "inner_probe": {
+      "bytes": 2969814,
+      "path": "retrieved-v1/h100/run-v1/inner-probe.json",
+      "sha256": "af95a28520c9d493500acd40300670a00e825192b12b331b69e22c2106578933"
+    },
+    "model_after": {
+      "bytes": 113135,
+      "path": "retrieved-v1/h100/run-v1/model-after.json",
+      "sha256": "32a5b1429c2cb7a5e8dc7ea9ab798d2e68b43f4df9cf353b15ef794bfdc4fbe2"
+    },
+    "model_before": {
+      "bytes": 113135,
+      "path": "retrieved-v1/h100/run-v1/model-before.json",
+      "sha256": "32a5b1429c2cb7a5e8dc7ea9ab798d2e68b43f4df9cf353b15ef794bfdc4fbe2"
+    },
+    "outer_probe": {
+      "bytes": 5540676,
+      "path": "retrieved-v1/h100/run-v1/outer-probe.json",
+      "sha256": "a670c513cea28d9a447bbb4b745061de799d1911014da9b84c820b8aea1fbf20"
+    },
+    "physical_completion": {
+      "bytes": 1182,
+      "path": "completion-observations-v1.json",
+      "sha256": "7c53a18d3ccdfd3ec38c5f073ade189542e26f5ee067deca4935ccbbb1a86cf6"
+    },
+    "protocol": {
+      "bytes": 3322,
+      "path": "protocol-h100-v1.json",
+      "sha256": "f4ee454abfa27255b683a77ef3cc8fd3e8b8705bab647a592108abbb36098f6a"
+    },
+    "result": {
+      "bytes": 6340432,
+      "path": "retrieved-v1/h100/run-v1/result.json",
+      "sha256": "da0796c34898813fa484c4404b8759b35366064ea94c03b5938946519e95bc31"
+    }
+  },
+  "checks": {
+    "channel_policy": {
+      "fit_and_outer_masks_exactly_equal": true,
+      "informative_target_key_layers": 34,
+      "informative_target_value_layers": 40,
+      "outer_unsupported_variation": false,
+      "precision_specific_zero_key_layers": [
+        20,
+        23,
+        24,
+        26,
+        27,
+        29
+      ],
+      "raw_errors_for_constant_channels_persisted_and_finite": true,
+      "undefined_key_r2_and_cka_serialized_as_null": true
+    },
+    "chronology": {
+      "fit_cases": 32,
+      "frozen_mappings_precede_validation": true,
+      "progress_rows": 131,
+      "selection_cases": 32,
+      "validation_cases": 64,
+      "validation_not_read_at_freeze": true
+    },
+    "independent_replay": {
+      "descriptive_cka_independent_map_exact": true,
+      "descriptive_cka_monotone_map_exact": true,
+      "independent_map_exact": true,
+      "outer_bootstrap_intervals_exact": true,
+      "outer_document_deltas_exact": true,
+      "outer_layer_scores_exact": true,
+      "primary_monotone_map_exact": true
+    },
+    "lifecycle": {
+      "exit_returncode": 0,
+      "lock_device": 64769,
+      "lock_free": true,
+      "lock_inode": 30718008,
+      "model_manifests_unchanged_and_finite": true,
+      "owned_driver_absent": true,
+      "owned_monitor_absent": true,
+      "protected_service_present": true,
+      "strict_zero_cleanup": true,
+      "timed_out": false
+    },
+    "physical_inventory": {
+      "sample_bytes": 18253883584,
+      "sample_files": 128,
+      "source_and_sample_bindings_verified": true,
+      "source_bytes": 44937574528,
+      "source_files": 128
+    },
+    "retrieval": {
+      "all_274_files_match_declared_sha256_and_bytes": true,
+      "contains_tensors": false,
+      "expanded_bytes": 131322894,
+      "metadata_bound_amendment_preserved_initial_failure": true
+    },
+    "terminal_flags": {
+      "promotion_allowed": false,
+      "qualification_allowed": false,
+      "quality_certified": false,
+      "route_qualified": false,
+      "winner_selected": false
+    }
+  },
+  "edge": "phi3_to_granite",
+  "independent_metrics": {
+    "primary_monotone": {
+      "key_cka": {
+        "baseline": 0.7675825914330257,
+        "bootstrap_95_percent": [
+          0.04734684513918424,
+          0.05079525677064777
+        ],
+        "delta": 0.04904944124444166,
+        "layers_improved": 30,
+        "mapped": 0.816632032677467
+      },
+      "key_r2": {
+        "baseline": 0.31962338344213603,
+        "bootstrap_95_percent": [
+          0.06073367448703941,
+          0.06608914034040966
+        ],
+        "delta": 0.06339815428370893,
+        "layers_improved": 34,
+        "mapped": 0.38302153772584513
+      },
+      "value_cka": {
+        "baseline": 0.7723884521250189,
+        "bootstrap_95_percent": [
+          0.02677580496109216,
+          0.029174203627082118
+        ],
+        "delta": 0.02798563727981387,
+        "layers_improved": 35,
+        "mapped": 0.8003740894048328
+      },
+      "value_r2": {
+        "baseline": -0.01891106260989761,
+        "bootstrap_95_percent": [
+          0.04791107208010069,
+          0.051597402946509954
+        ],
+        "delta": 0.0497068632605746,
+        "layers_improved": 34,
+        "mapped": 0.03079580065067697
+      }
+    }
+  },
+  "protocol_sha256": "f4ee454abfa27255b683a77ef3cc8fd3e8b8705bab647a592108abbb36098f6a",
+  "schema": "layer-correspondence-audit-independent-acceptance/v1",
+  "scope": {
+    "execution_domain": "FP16 checkpoint load followed by FP32 eager execution",
+    "execution_valid": true,
+    "limitations": [
+      "The audit uses previously exposed TRAIN articles; its outer split is held out from probe fitting and map selection but is not fresh route-generalization data.",
+      "The six zero-key layers are specific to the accepted FP16-load execution domain. Their stored BF16 key-projection weights are nonzero and underflow when loaded as FP16.",
+      "The fixed equal K/V score treats an undefined constant key channel as a neutral zero term and does not reweight the informative value channel.",
+      "Although every primary delta and bootstrap interval is positive, absolute mapped R2 remains modest for keys and near zero for values.",
+      "Representation similarity and probe predictability do not establish continuation quality, a globally optimal mapping, route qualification, or production adoption."
+    ],
+    "promotion_allowed": false,
+    "qualification_allowed": false,
+    "quality_certified": false,
+    "representation_diagnostic_valid": true,
+    "route_qualified": false,
+    "winner_selected": false
+  },
+  "verdict": "PASS_EXECUTION_VALID_REPRESENTATION_DIAGNOSTIC"
+}

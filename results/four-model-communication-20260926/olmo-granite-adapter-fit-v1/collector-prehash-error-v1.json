@@ -1,0 +1,7 @@
+{
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 100, in <module>\nRuntimeError: capture order changed\n",
+  "diagnostic_blocks_all_tensor_hashing": true,
+  "original_collector_sha256": "90ad401a8eb2a8154da604306d77caf166f9cfad704e41bd9fe31cbec61f75f1"
+}

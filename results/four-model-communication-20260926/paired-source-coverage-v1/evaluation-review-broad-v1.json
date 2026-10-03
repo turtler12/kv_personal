@@ -1,0 +1,28 @@
+{
+  "arm": "broad",
+  "checks": {
+    "endpoint_and_lifecycle_all_hashes_verified": true,
+    "endpoint_cpu_state_and_provenance_verified": true,
+    "frozen_DEV_source_lineage_and_source_zero": true,
+    "frozen_Phi_and_adapter_state": true,
+    "independent_builder_replay_equal": true,
+    "source_and_training_processes_absent": true,
+    "strict_final_zero_cuda_cleanup": true,
+    "training812forwards_29696connected_tensors": true,
+    "training_validity_gate_passed": true
+  },
+  "promotion_allowed": false,
+  "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52",
+  "quality_certified": false,
+  "recorded_by": "/root",
+  "remote_preflight": {
+    "arm": "broad",
+    "gpu_started": false,
+    "protocol_sha256": "3b383912af086111ef29c97f6c9aa34e90e1b2c585af2427dd588adf5bb24c52",
+    "torch_imported": false
+  },
+  "reviewer": "/root/local_probe_review",
+  "schema": "coverage-evaluation-review/v1",
+  "scope": "Actual step116 endpoint; frozen32DEVcases x2variants x6controls; no quality certification",
+  "verdict": "APPROVE_EVALUATION_EXECUTION"
+}

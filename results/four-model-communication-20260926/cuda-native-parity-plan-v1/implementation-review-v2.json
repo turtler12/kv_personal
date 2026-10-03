@@ -1,0 +1,28 @@
+{
+  "schema": "cuda-native-parity-implementation-review/v2",
+  "observed_unix": 1790633528.295428,
+  "reviewers": [
+    "/root/alignment_opt_review",
+    "/root"
+  ],
+  "independent_review": true,
+  "decision": "approved for local code and protocol readiness only",
+  "bindings": {
+    "PLAN.md": "234c9304ef144bdf52a35e31aea72e1f693bfe79dfe50389c93560e9d0dfff86",
+    "runner.py": "309bc839e2f70e7fb7d35914d8681303b642943d5a944570016fa2c8e49a8748",
+    "test_runner.py": "92aea23f9e054c0807820ef33f6be202c477110cfbb59997fbc1cdd5b569574b",
+    "protocol.json": "9aa02dc84f3972f855ed8ed947208c15e0bf52eb9f4969cb27096b5cc7a1366a"
+  },
+  "cpu_verification_sha256": "aa71632da4c2a417c75fd79be7b93d8ce818f8fc859e59821170ad15025e911f",
+  "independent_pytest": {
+    "passed": 19,
+    "seconds": 4.12
+  },
+  "six_prior_findings_resolved": true,
+  "root_resource_and_authorization_review": "Reviewed fail-before-model import authorization, offline loading, bound GPU UUID/driver, persistent lock and protected process rules; 64GiB free admission, 52GiB allocator bound plus8GiB nonallocator margin,16GiB static extra reserve, own-process telemetry and allocator drain. 60GiB is an observational ceiling, not a guarantee of total transient residency.",
+  "verification_gap": "Actual CUDA model execution, runtime ABI and GPU numerical results remain untested.",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "gpu_launch_authorized": false,
+  "private_upload_authorized": false
+}

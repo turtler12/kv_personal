@@ -1,0 +1,379 @@
+{
+  "comparator": {
+    "bytes": 28306,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/compare_continuation.py",
+    "sha256": "8d5a6d9c366f7b58f7209b05ff34b7cb588de111635f2845a3ffa45c22d6ca21"
+  },
+  "decision": {
+    "buckets": {
+      "approximately-256": {
+        "candidates": {
+          "continued_pure_kl": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 1.7156930060591549,
+                "mean_nll_advantage_over_mapped": 1.6976184248924255
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 1.9965704919304699,
+                "mean_nll_advantage_over_mapped": 1.8711314648389816
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 1.378658072790131,
+                "mean_nll_advantage_over_mapped": 1.1352489441633224
+              }
+            },
+            "fit_criterion_passed": true,
+            "mean_mapped_native_kl": 0.01102668629027903,
+            "mean_mapped_nll_delta": -0.060926735401153564
+          },
+          "starting_checkpoint": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 1.6963780354708433,
+                "mean_nll_advantage_over_mapped": 1.7237360924482346
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 2.0226899813860655,
+                "mean_nll_advantage_over_mapped": 1.953682780265808
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 1.3656918089836836,
+                "mean_nll_advantage_over_mapped": 1.1408835351467133
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.030341656878590584,
+            "mean_mapped_nll_delta": -0.08704440295696259
+          }
+        },
+        "final_16_epoch_slope": -0.0001852926761357059,
+        "final_8_relative_improvement": 0.1294446095523358,
+        "plateau_consistent": false
+      },
+      "approximately-512": {
+        "candidates": {
+          "continued_pure_kl": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 2.3867337075062096,
+                "mean_nll_advantage_over_mapped": 2.1658752262592316
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 2.596608113963157,
+                "mean_nll_advantage_over_mapped": 2.3287387043237686
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 1.8299019155092537,
+                "mean_nll_advantage_over_mapped": 1.577673926949501
+              }
+            },
+            "fit_criterion_passed": true,
+            "mean_mapped_native_kl": 0.01199317304417491,
+            "mean_mapped_nll_delta": 0.014417648315429688
+          },
+          "starting_checkpoint": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 2.3634408470243216,
+                "mean_nll_advantage_over_mapped": 2.1418952234089375
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 2.584176590666175,
+                "mean_nll_advantage_over_mapped": 2.3124865628778934
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 1.7824100460857153,
+                "mean_nll_advantage_over_mapped": 1.529270950704813
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.035286033526062965,
+            "mean_mapped_nll_delta": 0.0383976511657238
+          }
+        },
+        "final_16_epoch_slope": -0.00012205268294030033,
+        "final_8_relative_improvement": 0.03825927976385896,
+        "plateau_consistent": false
+      }
+    },
+    "classification": "TRAIN_FIT_REACHED_AT_CUMULATIVE_2048",
+    "fit_threshold": 0.02,
+    "plateau_descriptive_only": true,
+    "promotion_allowed": false,
+    "quality_certified": false
+  },
+  "evaluation": {
+    "continued_pure_kl": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/continued_pure_kl/adapter-after.json",
+        "sha256": "d4489914687e53e7802c4341caf383876cebc62e642641ebba5cce8cbcf79d88"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/continued_pure_kl/adapter-before.json",
+        "sha256": "d4489914687e53e7802c4341caf383876cebc62e642641ebba5cce8cbcf79d88"
+      },
+      "candidate_manifest_sha256": "f18819566414a7435620d6b81b14130160e4506430eb9839610c5267b59ecdf8",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/continued_pure_kl/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 270564,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/continued_pure_kl/measurements.jsonl",
+        "sha256": "42ff0816119d8046bdec3fc6931cbc992afa1460fc952d74293db9b23284a0ef"
+      }
+    },
+    "starting_checkpoint": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/adapter-after.json",
+        "sha256": "ea56e02523350a6b01ddd9dfaa0bb93ddb43e8b61bb3eb91728c2fb7ebc46b72"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/adapter-before.json",
+        "sha256": "ea56e02523350a6b01ddd9dfaa0bb93ddb43e8b61bb3eb91728c2fb7ebc46b72"
+      },
+      "candidate_manifest_sha256": "87797bb8d742111c4bac3915d26ae7c7fbddda7b76b5a98c53ba387b421a4f6c",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 270584,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "c3a2feefeda08023bd1b802594c959fcfed731a872d3f6908f206c90782e1e04"
+      }
+    }
+  },
+  "execution_independent_acceptance_pending": true,
+  "fit_diagnostic_only": true,
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 9577,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/protocol-gh200-v1.json",
+    "sha256": "cbc1c9b063785fc2d4ffe105ed71f8716731026ba945513fdaf7e8d81b148f1f"
+  },
+  "quality_certified": false,
+  "route_qualified": false,
+  "run": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1",
+  "schema": "natural-training-fit-continuation-comparison/v1",
+  "training": {
+    "after_manifest_sha256": "f18819566414a7435620d6b81b14130160e4506430eb9839610c5267b59ecdf8",
+    "before_manifest_sha256": "87797bb8d742111c4bac3915d26ae7c7fbddda7b76b5a98c53ba387b421a4f6c",
+    "epoch_mean_kl_by_bucket": {
+      "approximately-256": {
+        "100": 0.01681097090477124,
+        "101": 0.01634330058004707,
+        "102": 0.015287903370335698,
+        "103": 0.013991231797263026,
+        "104": 0.014095423393882811,
+        "105": 0.014237419585697353,
+        "106": 0.015232047473546118,
+        "107": 0.016468924179207534,
+        "108": 0.016815162322018296,
+        "109": 0.017176510766148567,
+        "110": 0.015926704567391425,
+        "111": 0.01509614649694413,
+        "112": 0.013910302834119648,
+        "113": 0.013731871324125677,
+        "114": 0.014697881764732301,
+        "115": 0.014724480861332268,
+        "116": 0.016003394732251763,
+        "117": 0.015337816323153675,
+        "118": 0.017505535564851016,
+        "119": 0.014179452206008136,
+        "120": 0.014602442854084074,
+        "121": 0.014513615111354738,
+        "122": 0.014356293890159577,
+        "123": 0.013247593422420323,
+        "124": 0.013348609441891313,
+        "125": 0.012993312324397266,
+        "126": 0.013004007400013506,
+        "127": 0.012485872022807598,
+        "128": 0.012634905870072544,
+        "33": 0.030600864673033357,
+        "34": 0.07154881162568927,
+        "35": 0.04982210323214531,
+        "36": 0.04092395608313382,
+        "37": 0.036507581593468785,
+        "38": 0.03335431101731956,
+        "39": 0.031538563314825296,
+        "40": 0.03437674732413143,
+        "41": 0.03373727551661432,
+        "42": 0.0355174969881773,
+        "43": 0.032104159821756184,
+        "44": 0.028098739101551473,
+        "45": 0.0265507809817791,
+        "46": 0.029139292426407337,
+        "47": 0.0262685080524534,
+        "48": 0.02694614720530808,
+        "49": 0.02600009203888476,
+        "50": 0.028306237771175802,
+        "51": 0.026897459756582975,
+        "52": 0.025564263807609677,
+        "53": 0.026338257594034076,
+        "54": 0.024462686851620674,
+        "55": 0.026019602082669735,
+        "56": 0.024639428360387683,
+        "57": 0.024476986494846642,
+        "58": 0.02214658388402313,
+        "59": 0.021852417616173625,
+        "60": 0.02317465969827026,
+        "61": 0.023425834137015045,
+        "62": 0.02487564936745912,
+        "63": 0.02348756557330489,
+        "64": 0.022448315634392202,
+        "65": 0.021852228208445013,
+        "66": 0.022801274666562676,
+        "67": 0.021851796424016356,
+        "68": 0.020698703941889107,
+        "69": 0.01975780737120658,
+        "70": 0.019293390912935138,
+        "71": 0.01884449436329305,
+        "72": 0.018605530844070017,
+        "73": 0.01844209199771285,
+        "74": 0.019226612872444093,
+        "75": 0.0190420423168689,
+        "76": 0.019250061479397118,
+        "77": 0.01891021174378693,
+        "78": 0.018917338631581515,
+        "79": 0.018889568687882274,
+        "80": 0.0185722567839548,
+        "81": 0.01903168112039566,
+        "82": 0.020012031076475978,
+        "83": 0.021111458772793412,
+        "84": 0.01923204679042101,
+        "85": 0.019052067073062062,
+        "86": 0.018237923039123416,
+        "87": 0.018394194659776986,
+        "88": 0.017277714796364307,
+        "89": 0.01705001964000985,
+        "90": 0.01764312677551061,
+        "91": 0.017004337103571743,
+        "92": 0.018049948732368648,
+        "93": 0.01613625744357705,
+        "94": 0.016683512832969427,
+        "95": 0.01571798778604716,
+        "96": 0.0161573447403498,
+        "97": 0.01550371223129332,
+        "98": 0.015492719772737473,
+        "99": 0.016151104820892215
+      },
+      "approximately-512": {
+        "100": 0.018395908526144922,
+        "101": 0.018214538227766752,
+        "102": 0.01731097954325378,
+        "103": 0.017692645313218236,
+        "104": 0.017093905014917254,
+        "105": 0.018623050302267075,
+        "106": 0.017678011092357337,
+        "107": 0.01830405183136463,
+        "108": 0.017558773630298674,
+        "109": 0.01793985115364194,
+        "110": 0.016889207996428013,
+        "111": 0.016645432449877262,
+        "112": 0.015925616258755326,
+        "113": 0.015623842016793787,
+        "114": 0.016428987262770534,
+        "115": 0.015711170970462263,
+        "116": 0.016920953174121678,
+        "117": 0.016413971548900008,
+        "118": 0.01690871035680175,
+        "119": 0.015906489337794483,
+        "120": 0.01564854197204113,
+        "121": 0.014972046832554042,
+        "122": 0.014941257424652576,
+        "123": 0.014855975867249072,
+        "124": 0.015117206959985197,
+        "125": 0.015087948180735111,
+        "126": 0.014996098121628165,
+        "127": 0.01509433041792363,
+        "128": 0.014399227104149759,
+        "33": 0.03618233627639711,
+        "34": 0.09451427031308413,
+        "35": 0.05410734936594963,
+        "36": 0.042118788696825504,
+        "37": 0.03891193028539419,
+        "38": 0.03916427819058299,
+        "39": 0.0373310293070972,
+        "40": 0.03844207362271845,
+        "41": 0.03724502772092819,
+        "42": 0.03959807101637125,
+        "43": 0.035832567838951945,
+        "44": 0.03567884303629398,
+        "45": 0.03527420177124441,
+        "46": 0.03469266020692885,
+        "47": 0.03276258334517479,
+        "48": 0.03217593254521489,
+        "49": 0.03086123149842024,
+        "50": 0.029451969545334578,
+        "51": 0.029254146618768573,
+        "52": 0.02853007079102099,
+        "53": 0.029674180084839463,
+        "54": 0.030400934861972928,
+        "55": 0.028239372186362743,
+        "56": 0.029242418706417084,
+        "57": 0.026386838755570352,
+        "58": 0.027581945527344942,
+        "59": 0.025854733656160533,
+        "60": 0.0264905474614352,
+        "61": 0.024910488398745656,
+        "62": 0.02538982406258583,
+        "63": 0.025274864165112376,
+        "64": 0.024899483541958034,
+        "65": 0.025487363920547068,
+        "66": 0.02485174755565822,
+        "67": 0.025257206638343632,
+        "68": 0.023854364291764796,
+        "69": 0.023398860706947744,
+        "70": 0.02311994123738259,
+        "71": 0.022545945830643177,
+        "72": 0.022391887148842216,
+        "73": 0.023393791867420077,
+        "74": 0.023358482168987393,
+        "75": 0.02460421365685761,
+        "76": 0.021977679687552154,
+        "77": 0.021150045562535524,
+        "78": 0.020806900807656348,
+        "79": 0.020880513358861208,
+        "80": 0.021316159632988274,
+        "81": 0.023026197450235486,
+        "82": 0.023234195774421096,
+        "83": 0.023263042559847236,
+        "84": 0.021472223103046417,
+        "85": 0.021579228108748794,
+        "86": 0.02167439099866897,
+        "87": 0.019010782823897898,
+        "88": 0.019281434011645615,
+        "89": 0.018780013429932296,
+        "90": 0.01969305262900889,
+        "91": 0.01893298712093383,
+        "92": 0.019398039439693093,
+        "93": 0.018590897554531693,
+        "94": 0.018607657751999795,
+        "95": 0.017786832409910858,
+        "96": 0.01779228774830699,
+        "97": 0.018180530867539346,
+        "98": 0.018550874898210168,
+        "99": 0.019139911513775587
+      }
+    },
+    "summary": {
+      "bytes": 1339,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/training/pure_kl/training-summary.json",
+      "sha256": "5ef61d2e91e46a5a83ae268f2af1fd95ceae9024e5d7508c4725eddad1c87efa"
+    },
+    "updates": {
+      "bytes": 10708862,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-training-fit-continuation-v1/retrieved-v1/gh200/run-v1/recipient/training/pure_kl/updates.jsonl",
+      "sha256": "e73652d2e6f3490e253e798d8327d9a46c87416c63f52b0dd4cf28af9d7dbdff"
+    }
+  },
+  "training_only": true
+}

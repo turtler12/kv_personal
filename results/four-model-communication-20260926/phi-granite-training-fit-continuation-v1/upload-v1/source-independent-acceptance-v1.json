@@ -1,0 +1,272 @@
+{
+  "bindings": {
+    "cases": {
+      "bytes": 225236,
+      "path": "cases-v1.json",
+      "sha256": "b9f69d52e0c9470c9784353324055524e132f53f089c6abb0345d5ca7485c316"
+    },
+    "code_archive": {
+      "bytes": 178277,
+      "path": "code-config-data-v1.tar.gz",
+      "sha256": "d3f6f0343c7e42daf40cacf2a71e3042ff1317e5072263676928d7a519c81ebe"
+    },
+    "comparison": {
+      "bytes": 22981,
+      "path": "comparison-v1.json",
+      "sha256": "85878d51053fa517722a1864a57d68e80f9ccc482fdb4e1b04c1a8273e83c147"
+    },
+    "completion_observations": {
+      "bytes": 8776,
+      "path": "completion-observations-v1.json",
+      "sha256": "264a2988954c31de0eca1fdad2c990168b6858a3c798b66a12c0f67711b5aa15"
+    },
+    "endpoints_frozen": {
+      "bytes": 1358,
+      "path": "retrieved-v1/h100/run-v1/recipient/ENDPOINTS-FROZEN.json",
+      "sha256": "4f248ae45d32422b082716128024271cf2b242b76f89e3929c391808c65b5d2c"
+    },
+    "launch_readiness": {
+      "bytes": 5530,
+      "path": "launch-readiness-v1.json",
+      "sha256": "765c92f80a3f6c826aa839a4fe1453695d9a084988cc16f77544829f6818150d"
+    },
+    "original_comparator_failure": {
+      "bytes": 829,
+      "path": "comparison-original-failure-v1.json",
+      "sha256": "0c991bc6979a0da72fab1452a437b35dfa49b68af1b1941162d177b0daa9a531"
+    },
+    "protocol": {
+      "bytes": 11457,
+      "path": "protocol-h100-v1.json",
+      "sha256": "1668e46d06ba36c2222eace73719704526675ed5f149423d2e13b48bfd64e217"
+    },
+    "recipient_result": {
+      "bytes": 5737,
+      "path": "retrieved-v1/h100/run-v1/recipient/result.json",
+      "sha256": "dddc998a7ffde7a99da3ac0d444ab9547926cce08f0373af7f1e935a6d728114"
+    },
+    "repair_v2": {
+      "bytes": 4951,
+      "path": "compare_fit_repair_v2.py",
+      "sha256": "d6122772b15f836961e4a8b6cd405166dbb34fd2d12c7fc404c754f87d81f626"
+    },
+    "repair_v2_failure": {
+      "bytes": 1430,
+      "path": "comparison-repair-v2-failure.json",
+      "sha256": "d3e74df3ce179698c6a53b55038ef0c5d4f4468be78fedabc1b4548334c1b694"
+    },
+    "repair_v3": {
+      "bytes": 8725,
+      "path": "compare_fit_repair_v3.py",
+      "sha256": "eb35114cf6893b1beaf4eaffc28fee9b67ffc3907057df8a5d267cb5b1e9ced7"
+    },
+    "repair_v3_tests": {
+      "bytes": 2597,
+      "path": "test_compare_fit_repair_v3.py",
+      "sha256": "e27f6a05495b47cb30b64732e6e75e7cce5e3aec21c7a3b92df97c7a53496304"
+    },
+    "retrieval": {
+      "bytes": 13993,
+      "path": "retrieval-h100-v1.json",
+      "sha256": "2e58039a5fbe5fbcaebabd3d0df573ecf1a78e0f24a69194d213bae604a53d8f"
+    },
+    "run_receipt": {
+      "bytes": 1165,
+      "path": "run-receipt-v1.json",
+      "sha256": "166b8a06add6d17f5d31283b3cc5e8744dd02dc26e0bb3e6cda93e04729a9ee9"
+    },
+    "run_result": {
+      "bytes": 587,
+      "path": "retrieved-v1/h100/run-v1/result.json",
+      "sha256": "dd577317253cfd95ca6c5f49286033f26785a75f2373fadf9c324d0ab1c082a3"
+    },
+    "upload_manifest": {
+      "bytes": 7653,
+      "path": "upload-manifest-v1.json",
+      "sha256": "0f6688e1bb3cc9bbea41a35d295701cd5c30c15cb12d025fad85640fe4251899"
+    },
+    "work_complete": {
+      "bytes": 513,
+      "path": "retrieved-v1/h100/run-v1/WORK-COMPLETE.json",
+      "sha256": "3bb9827748eb0c14e16ead971862fe5bae744532b89bbe800769e5d149f22fd8"
+    }
+  },
+  "checks": {
+    "evaluation": {
+      "adapters_unchanged": true,
+      "candidates": [
+        "starting_checkpoint",
+        "ce_kl_cache",
+        "kl_cache",
+        "pure_kl"
+      ],
+      "case_order_exact": true,
+      "checkpoint_lineage_exact": true,
+      "frozen_untrained_control_rows": 64,
+      "native_parity_passed_rows": 64,
+      "passed": true,
+      "physical_pre_adapter_zero_rows": 64,
+      "post_case_barriers": 64,
+      "rows_per_candidate": 16,
+      "shuffled_source_derangement_rows": 64,
+      "suffix_only_mapped_and_control_rows": 256,
+      "total_rows": 64
+    },
+    "lifecycle": {
+      "driver_exit_code": 0,
+      "owned_driver_and_monitor_absent": true,
+      "passed": true,
+      "persistent_lock_free_same_inode": true,
+      "protected_service_present": true,
+      "timed_out": false
+    },
+    "postprocessor": {
+      "focused_tests": "14 passed",
+      "fresh_in_memory_replay_byte_semantically_equal": true,
+      "original_failure_preserved": true,
+      "passed": true,
+      "py_compile": "passed",
+      "pyright": "author-reported 0; local pyright/lsp executable unavailable",
+      "repair_v2_failure_preserved": true,
+      "repair_v3_scope_exact_weight_sweep_false_and_remote_memory_binding_only": true,
+      "ruff": "passed",
+      "scientific_gates_changed": false
+    },
+    "resources": {
+      "maximum_observed_owned_gpu_bytes": 36467376128,
+      "maximum_observed_process_rss_bytes": 4257525760,
+      "observations": 1616,
+      "passed": true,
+      "process_gpu_ceiling_bytes": 46170898432,
+      "process_rss_ceiling_bytes": 68719476736,
+      "stages": {
+        "evaluation": 64,
+        "source_capture": 16,
+        "training": 1536
+      }
+    },
+    "retrieval_inventory": {
+      "all_bytes_and_sha256_verified": true,
+      "archive_regular_files": 75,
+      "metadata_files": 75,
+      "passed": true,
+      "run_tree_files": 72,
+      "symlink_or_hardlink_members": 0
+    },
+    "source_capture": {
+      "article_and_file_bindings_exact": true,
+      "captures": 16,
+      "case_ids_exact": true,
+      "passed": true,
+      "source_only_prefill_traces": 16,
+      "source_parameters_unchanged": true,
+      "strict_zero_cleanup": true
+    },
+    "training": {
+      "arms": [
+        "ce_kl_cache",
+        "kl_cache",
+        "pure_kl"
+      ],
+      "base_models_unchanged": true,
+      "endpoint_freeze_before_evaluation": true,
+      "exact_32_epoch_schedule": true,
+      "finite_positive_gradient_evidence_all_rows": true,
+      "fresh_optimizer_per_arm": true,
+      "mapped_forwards": 1536,
+      "objective_formula_replayed_all_rows": true,
+      "optimizer_state_inherited": false,
+      "passed": true,
+      "source_mappings": 1536,
+      "strict_zero_cleanup_each_arm": true,
+      "teacher_forwards": 1536,
+      "total_updates": 1536,
+      "updates_per_arm": 512
+    }
+  },
+  "execution_validated": true,
+  "fit_replay": {
+    "buckets": {
+      "approximately-256": {
+        "ce_kl_cache": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.39286515675485134,
+          "mean_mapped_nll_delta": -1.4315315186977386
+        },
+        "kl_cache": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.056023357436060905,
+          "mean_mapped_nll_delta": 0.0514184907078743
+        },
+        "pure_kl": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.058509078342467546,
+          "mean_mapped_nll_delta": 0.01831817626953125
+        },
+        "starting_checkpoint": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 1.0395328402519226,
+          "mean_mapped_nll_delta": 0.6473764628171921
+        }
+      },
+      "approximately-512": {
+        "ce_kl_cache": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.40438081324100494,
+          "mean_mapped_nll_delta": -1.5690007358789444
+        },
+        "kl_cache": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.06005266960710287,
+          "mean_mapped_nll_delta": 0.006471917033195496
+        },
+        "pure_kl": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 0.05923902476206422,
+          "mean_mapped_nll_delta": 0.01654653251171112
+        },
+        "starting_checkpoint": {
+          "fit_criterion_passed": false,
+          "mean_mapped_native_kl": 1.0527274683117867,
+          "mean_mapped_nll_delta": 0.6673312485218048
+        }
+      }
+    },
+    "controls_descriptive_only": true,
+    "overall_interpretation": "FIT_NOT_DEMONSTRATED",
+    "threshold_mean_mapped_native_kl_per_bucket": 0.02
+  },
+  "limitations": [
+    "All cases are TRAIN-only and exposed; this receipt makes no DEV or held-out generalization claim.",
+    "All three trained endpoints fail the predeclared mean native-KL <= 0.02 criterion in both buckets.",
+    "Controls are descriptive only and do not convert the failed fit gates into qualification.",
+    "Checkpoint tensor bytes were physically hash/size verified on the remote host and bound by completion evidence; metadata, not checkpoint tensors, was retrieved locally."
+  ],
+  "measurements_validated": true,
+  "promotion_allowed": false,
+  "protocol_sha256": "1668e46d06ba36c2222eace73719704526675ed5f149423d2e13b48bfd64e217",
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "phi-granite-training-fit-diagnostic-retry-v2-independent-acceptance/v1",
+  "scope": {
+    "accepted": "completed execution, evidence integrity, frozen-model/source-only controls, and exact fit-gate replay",
+    "excluded": [
+      "recipient quality certification",
+      "route qualification",
+      "promotion",
+      "winner selection",
+      "generalization beyond the exposed TRAIN cohort"
+    ],
+    "study": "TRAIN-only three-objective Phi-to-Granite fitting diagnostic on the fixed 16-case cohort"
+  },
+  "strict_zero_cleanups": [
+    "source",
+    "training/ce_kl_cache",
+    "training/kl_cache",
+    "training/pure_kl",
+    "recipient"
+  ],
+  "verdict": "PASS_EXECUTION_FIT_NOT_DEMONSTRATED",
+  "winner_selected": false
+}

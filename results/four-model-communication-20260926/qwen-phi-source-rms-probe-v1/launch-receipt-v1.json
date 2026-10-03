@@ -1,0 +1,6 @@
+{
+  "monitor_pid": 479378,
+  "unix": 1790972431.6780598,
+  "output": "/home/ubuntu/model-mesh-20260926/qwen-phi-source-rms-probe-v1/attempt-v1/gh200/run-v1",
+  "cublas_workspace_config": ":4096:8"
+}

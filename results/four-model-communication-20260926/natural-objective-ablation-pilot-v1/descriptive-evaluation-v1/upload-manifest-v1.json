@@ -1,0 +1,39 @@
+{
+  "files": [
+    {
+      "bytes": 2552,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/PLAN.md",
+      "sha256": "ba1e148cd0960cd68b7af2be5551ca5a9c7f3ec6519f4dc628a0d38decadc8ae"
+    },
+    {
+      "bytes": 24344,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/compare_descriptive.py",
+      "sha256": "bdb39753b015c44e469e95e4bfbf0e2898e203498561a3d0e7c765d4ff727ac7"
+    },
+    {
+      "bytes": 5568,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/descriptive-protocol-v1.json",
+      "sha256": "94da619279e390183c88c1d2a8a52d65409f292f8be6ba3929b6758b0450c44a"
+    },
+    {
+      "bytes": 23407,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/descriptive_base.py",
+      "sha256": "42ff599c79c7681f2809564a922362c32f9e5e96600aa7f7bff42dd0fe641140"
+    },
+    {
+      "bytes": 18685,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/evaluation_driver.py",
+      "sha256": "31daedd089066c2d0703f75be1bdc0fcdecffec6584a72b25c374578588bb2b4"
+    },
+    {
+      "bytes": 6314,
+      "path": "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/descriptive-evaluation-v1/code-v1/failure-independent-acceptance-v1.json",
+      "sha256": "5edce7d2d32dd958f3687fc8a7dfc07bc910cbd7212b35624dcec0ca88a51898"
+    }
+  ],
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "natural-objective-ablation-descriptive-bundle/v1",
+  "tensor_upload": false,
+  "training_code_executed": false
+}

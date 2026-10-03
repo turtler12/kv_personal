@@ -1,0 +1,19 @@
+{
+  "observed_unix": 1790635351.2177947,
+  "verified_archives": [
+    {
+      "name": "cuda-native-parity-v2-20260928.tar.gz",
+      "sha256": "6ed321c28712df6b01d86ee758f354e7db470a0a6ca735835a1cd12fcfa21177",
+      "bytes": 90270
+    },
+    {
+      "name": "four-model-mesh-src-v9.tar.gz",
+      "sha256": "135e8fe9bd5eb95260fda312d708b0f250b488d71a2a0051c9f24c95af98a6fd",
+      "bytes": 77926
+    }
+  ],
+  "quality_certified": false,
+  "extraction_root": "/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2",
+  "extracted_files": 14,
+  "all_file_hashes_match": true
+}

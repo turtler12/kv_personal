@@ -1,0 +1,17 @@
+{
+  "schema": "paired-source-postprocessing-failure/v1",
+  "command": "research/kv-transfer/.venv/bin/python results/four-model-communication-20260926/paired-source-objective-v1/run_comparison.py --retrieved-root results/four-model-communication-20260926/paired-source-objective-v1/retrieved-evaluation-v2 --output results/four-model-communication-20260926/paired-source-objective-v1/development-comparison-v2.json --run-version 2",
+  "exit_code": 1,
+  "exception": "paired_source_approved_compare_arms.ComparisonError: parent evaluation provenance or lifecycle changed",
+  "origin": "compare_arms.py:242",
+  "output_published": false,
+  "all_gpu_evaluations_exit_zero": true,
+  "managed_ssh_session": {
+    "id": 18640,
+    "exit_code": 255,
+    "message": "Read from remote host 192.222.58.253: Operation timed out; client_loop: send disconnect: Broken pipe",
+    "authoritative_remote_queue_done": true,
+    "owned_processes_absent": true
+  },
+  "quality_certified": false
+}

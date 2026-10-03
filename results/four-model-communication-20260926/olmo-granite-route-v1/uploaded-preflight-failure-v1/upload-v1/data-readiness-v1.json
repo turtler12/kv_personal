@@ -1,0 +1,27 @@
+{
+  "candidate_selection_reperformed": false,
+  "cases_sha256": "966456dfc05d9e723e8713a9e161a1bf7d4cdcbe9fb75c397d7e2d07da81b97f",
+  "construction_sha256": "5bdeeee2818c219b7f78346c9b7142f0470bb15f0296bcf69f2ef3d0466e3796",
+  "exact_candidate_order_preserved": true,
+  "exact_training_order_preserved": true,
+  "exclusions_sha256": "5c4dc6c9ae784adbf7033d48eaa4e2903f251a65b61d10145f74fe81f4c6bf02",
+  "fit_acceptance": {
+    "bytes": 3793,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-adapter-fit-v1/completion-independent-acceptance-v1.json",
+    "sha256": "e1327b930c8384630334c6af373e79be013fd3c4939305ba4500c43bb9b45f7f"
+  },
+  "fit_config": {
+    "bytes": 7647,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-adapter-fit-v1/protocol-h100-v1.json",
+    "sha256": "6b7f792c2fa902d7f539c67490f8480ae6bfd111e384b91b31a93f6eab260230"
+  },
+  "launch_approved": false,
+  "positive_fit_classification": "FIT_IMPROVED",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-data-readiness/v1",
+  "verdict": "PASS_POSITIVE_FIT_GATED_DATA_FREEZE",
+  "winner_selected": false
+}

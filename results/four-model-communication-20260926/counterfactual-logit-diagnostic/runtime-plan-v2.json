@@ -1,0 +1,221 @@
+{
+  "alignment_gate": {
+    "completion_marker": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1/FAILED.json",
+      "sha256": "954773fb7a6d6c70e60a2826da95d5de635ae1f128f67a514aff813869fd57dd"
+    },
+    "experiment_output": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/mps-v1",
+    "review": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/alignment-release-v1.json",
+      "sha256": "0645b94cc12d6f91def9056021d0e20c437e43476004af7cce0e8c22bac85a9a"
+    }
+  },
+  "attention": "eager",
+  "bindings": {
+    "PLAN.md": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/PLAN.md",
+      "sha256": "f0a34a0799fac6abc4e56c4bef224a76949dfb4c3d3956fb2accff31fdf57352"
+    },
+    "RUNTIME_DESIGN.md": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/RUNTIME_DESIGN.md",
+      "sha256": "57a704b5344dd6ab635cc92ea6c062e7c98b11e81ae4decc112ce167c5300f08"
+    },
+    "checkpoint": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+      "sha256": "222d0a6d00551bb3e32d612b12a8a146b919e7f7ce93fc3a6911add78d96c137"
+    },
+    "config": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+      "sha256": "3cb612e7faecce98d11aac1929333584d517a330dad7b62f9b19af944ea77539"
+    },
+    "manifest": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+      "sha256": "f581761bb05631d94d65876d98b9110c4c03dba17dee3c5eed80c96da143ab3f"
+    },
+    "protocol": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+      "sha256": "69c67ce2d97ee8a98f6c84275de187d116fb39e9659a924692481ec046084c46"
+    },
+    "runtime_cache.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_cache.py",
+      "sha256": "f5f4c37ce08ee5cd5e022e8dbc4493052a440b61335978f0e13a78fff96cbe93"
+    },
+    "runtime_driver.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_driver.py",
+      "sha256": "c003a38f3c8cd0e258dbbffc38a00a87056fae6d2cdf0d8a46266b3494c1a6d2"
+    },
+    "runtime_measure.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_measure.py",
+      "sha256": "5a27cb0795794b8580d1738723aa474d914f3eed41781ec4dde78d8455dad68c"
+    },
+    "runtime_stages.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_stages.py",
+      "sha256": "c41e8c77697f8d3ce11832097bcd7a58d5fd257e1f84cd09bba5f623359d62fe"
+    },
+    "runtime_validate.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/runtime_validate.py",
+      "sha256": "e7331ef6bf4b103943a2f48100b2ec4a9b2b2aea38f74526e3f9d3339a83d4be"
+    },
+    "scorer.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/scorer.py",
+      "sha256": "2ac24109b3ded04e7f31d5da57fe17e978e965191b4261170f84cf0e9596fff8"
+    },
+    "selection": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json",
+      "sha256": "bce5942249b645df2be16672cba1a23b1374996bc315b6263e083f8123043443"
+    },
+    "test_runtime_cache.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_cache.py",
+      "sha256": "9a4dc66b60cf020e0444b4be2da1264dcf37ede0a4d4387e04d7ca1c08770713"
+    },
+    "test_runtime_driver.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_driver.py",
+      "sha256": "463ce07a941b4fe99654bfe3cfcc83cb2c87812654973492ccf203891ddc809b"
+    },
+    "test_runtime_measure.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_measure.py",
+      "sha256": "ef389073ba20230c02c6ddec8c4972a69329b7b39051e6edf917d75e2bf074d6"
+    },
+    "test_runtime_stages.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_stages.py",
+      "sha256": "4a8bc56dfbe13fc3b78587f632d692dbc353f97049233cd425f66fb084e0d883"
+    },
+    "test_runtime_transformer.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_runtime_transformer.py",
+      "sha256": "ac57e68959cf8ccd708ea881cd15cd081059f9318a14c0a255c2a5ab8d27aa47"
+    },
+    "test_scorer.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_scorer.py",
+      "sha256": "85e67fc538e914567180a9867b48fffd14a799ed50b5196f81775d35b848dab6"
+    },
+    "test_tokenizer_prepare.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/test_tokenizer_prepare.py",
+      "sha256": "6249c9852cc67a8f7b28baff44316f8281a6830f121881b218e7c67968ba6605"
+    },
+    "tokenization": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json",
+      "sha256": "b30c5c9e7bb027f0619ecc71148ef321bea32fd91806fae26931018a36302186"
+    },
+    "tokenizer_prepare.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenizer_prepare.py",
+      "sha256": "4d77093a389d3a66cbc103d74d8f6f8dfde082baf25501915ce9ad5bd462b10b"
+    }
+  },
+  "budgets": {
+    "cache_bytes": 2147483648,
+    "disk_bytes": 32212254720,
+    "expected_source_bytes": 7626424320,
+    "spool_bytes": 4294967296
+  },
+  "checkpoint_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-04608.pt",
+  "config_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/config.json",
+  "device": "mps",
+  "dtype": "float16",
+  "environment": {
+    "implementation": "CPython",
+    "packages": {
+      "safetensors": "0.7.0",
+      "torch": "2.9.1",
+      "transformers": "4.57.3"
+    },
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "python": "3.11.4"
+  },
+  "execution_files": {
+    "mesh_acceptance.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_acceptance.py",
+      "sha256": "0f128bff7defc5cd4e0b52db9b2eddbe175387d95d7e697a6606dac16275e6ce"
+    },
+    "mesh_adapter.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_adapter.py",
+      "sha256": "9ecff4481e3e849f7f1992339661f79386681f6d22b87dddf78e727b96182840"
+    },
+    "mesh_architectures.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_architectures.py",
+      "sha256": "21422064c47aa9c8616365ada997199973da93a4d8c915b353bcb75359ce7ed6"
+    },
+    "mesh_campaign.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_campaign.py",
+      "sha256": "2d2045d303bb3827c9dfb41404c78c447737712511381fd02ee6fc502073d5af"
+    },
+    "mesh_data.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_data.py",
+      "sha256": "3894321461ef97b6febf3d3046a5c0beb3d5563f5bfbbf5a57dbec3c5cbb5c40"
+    },
+    "mesh_evaluation.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_evaluation.py",
+      "sha256": "831ce64409a2a47cd1adcacc72025216eb9e675238e7017d165b467d97dc8eb9"
+    },
+    "mesh_freeze.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_freeze.py",
+      "sha256": "4d099215da88d0b1689b32f94296ffa72372c8f36abc17e8c624b6339a6268ca"
+    },
+    "mesh_manifest.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_manifest.py",
+      "sha256": "850ba9246b8b1f74895d252e5c065caa18ae151e70f136ce9f221f06dc414783"
+    },
+    "mesh_mixer.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_mixer.py",
+      "sha256": "fe2c963aec87445868244306aaf5b923151c1b3503e31037688d8f212e8911c2"
+    },
+    "mesh_receiver.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_receiver.py",
+      "sha256": "08da34f85989a87edaa3d47b038750d499c91b1fcb60fe53ebc8cdb82b8d97bc"
+    },
+    "mesh_rendering.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_rendering.py",
+      "sha256": "267cdde5f3754e62c9f2f409ea8293b53c838ae9d8011cf1e89cf5d7a3e5fded"
+    },
+    "mesh_sender.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_sender.py",
+      "sha256": "ba0cd46752db39e7c5f771003af86042022755f03a00a4833cd5ad0b92c96848"
+    },
+    "mesh_transport.py": {
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/execution-mesh_transport.py",
+      "sha256": "ed15768be2f24d58b00dd162c8187521877b6223e72a5df622eb9b7d097d21e8"
+    }
+  },
+  "lock": {
+    "device": 16777232,
+    "inode": 175999365,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/cache-alignment-optimization-20260928/.mps-benchmark.lock"
+  },
+  "manifest_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/candidate-v3-frozen-local.json",
+  "max_new_tokens": 32,
+  "model_configs": {
+    "phi3": {
+      "config": {
+        "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/62d1ca8d4b3c8ab21ac9a30775e1a224be66ef58",
+        "sha256": "224de4f6a15b9d2a89695ec04b7f7ab2dd93a008a506979925e5a88cb5804974"
+      },
+      "generation_config": {
+        "path": "/private/tmp/four-model-communication-models/models--microsoft--Phi-3.5-mini-instruct/blobs/93dfd6366eab0bbae1613c5deab3a43bc989e5f8",
+        "sha256": "71ff75d883319b53e16cbb8c7b61363a5138e3d342fc79dd96c2b1cb208d8ff8"
+      }
+    },
+    "qwen3": {
+      "config": {
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/6988f134db143052042f2bd6e0c897bc6a605189",
+        "sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba"
+      },
+      "generation_config": {
+        "path": "/Users/medha/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507/blobs/432531a002c181a19de338313d2375e9d7494d7e",
+        "sha256": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48"
+      }
+    }
+  },
+  "mps_memory_fraction": 0.75,
+  "network_allowed": false,
+  "plan_sha256": "6333d07a903f6ac97469c6fb1ee47b6f46341f35bcc8447e120704a68b5fbded",
+  "promotion_allowed": false,
+  "protocol_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/protocol-v4.json",
+  "quality_certified": false,
+  "schema": "counterfactual-logit-runtime-plan/v1",
+  "selection_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/selection-v4.json",
+  "source_capture": {
+    "artifact_count": 64,
+    "bytes": 7626424320,
+    "case_count": 32
+  },
+  "tokenization_path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/counterfactual-logit-diagnostic/tokenization-v1.json"
+}

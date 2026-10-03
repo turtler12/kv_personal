@@ -1,0 +1,12 @@
+{
+  "worker": "gh200",
+  "host": "192.222.58.253",
+  "unix": 1790811232.9968169,
+  "protocol_sha256": "437a028d6df133cfe20908fa44c44402963e9b74b6e0e02844cbca96defda505",
+  "full_payload_preimport_verified": true,
+  "entrypoint_sha256": "d48fc47660fd91ddc0f1aaee3cf65632a2bcd33074d1ef4caf77529d944d6bec",
+  "launch": {
+    "monitor_pid": 269235,
+    "output": "/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/attempt-v1/gh200/run-v1"
+  }
+}

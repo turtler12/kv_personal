@@ -1,0 +1,45 @@
+{
+  "bindings": {
+    "coordinator": "fc41b80825d66a537df196cac6a36fd0e0b0498b029fbe4d5013ca2fbd27d435",
+    "device_adapter": "38fd56448b7052e42af620d5842dad97f38711ba2ccca8e4cab593b252db96de",
+    "frozen_numerical_runner": "e8f0a32f6059844f3422470633c9f51ef462b66cda716f3b6aab815c6d4a8b35",
+    "frozen_scorer": "076d00ce97a8c070c7666920b8d6feff69c667fa36143b4fb3ef183e715273d5",
+    "input_mapping": "a13edc5cb93672d635c43da8159bf6de8b119dad036ba54b93da61d00cbe118d",
+    "launcher": "6e100d68736ceece85d05ec86e11c7e225f1e3b7833bb380579bc5082927fdb7",
+    "plan": "b029117120a4ebaf488ca9258cd4d8594dc1e23d9f494da63bbefcfb0166df35",
+    "port_runner": "dd790196de4e98659b528b975425a8450c5e4f5563288a4b6b2a5108d3ba715c",
+    "test_coordinator": "b0c94d94f1275d7672581e6a6f17c5b485bc8fafedad45d1774097fed0701300",
+    "test_runner": "560c865bd958df60f1d3190b24ece6832bfccc2b560685d586edc2f1a4c12a6a"
+  },
+  "checks": {
+    "all_50_admission_points_enforced": true,
+    "cuda_uuid_process_and_memory_guards": true,
+    "exclusive_outputs_and_failure_evidence": true,
+    "frozen_mapper_and_target_checks": true,
+    "full_capture_verified_before_source_clone": true,
+    "independent_cpu_bf16_source_clone_verified": true,
+    "one_file_backed_raw_spool": true,
+    "owned_process_group_cleanup": true,
+    "pyright_errors": 0,
+    "ruff_passed": true,
+    "scientific_schedule_preserved": true,
+    "source_model_absent": true,
+    "source_only_recipient_hooks_preserved": true,
+    "tests_passed": 23,
+    "train_only_24_cases_240_rows": true
+  },
+  "resolved_findings": [
+    "PLAN now matches the frozen FP32 mapper placement on the active GPU.",
+    "The adapter now releases mmap-backed capture tensors and removes the decoded spool before yielding an independently cloned source tensor."
+  ],
+  "reviewed_utc": "2026-09-30T00:11:49Z",
+  "schema": "cross-family-mechanism-cuda-implementation-review/v1",
+  "scope": {
+    "cpu_implementation_readiness_only": true,
+    "gpu_execution_performed": false,
+    "protocol_reviewed": false,
+    "quality_certified": false,
+    "remote_capacity_reviewed": false
+  },
+  "verdict": "APPROVE_CPU_READINESS"
+}

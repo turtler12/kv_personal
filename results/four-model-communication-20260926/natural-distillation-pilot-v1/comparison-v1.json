@@ -1,0 +1,204 @@
+{
+  "data": {
+    "bytes": 1526712,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/cases-v1.json",
+    "sha256": "5e52e26f26b68112676fd335ea82e3aee2bff8fd830c972d099f0f8ba701b420"
+  },
+  "decision": {
+    "buckets": {
+      "approximately-256": {
+        "cases_beating_all_controls": 16,
+        "control_mean_advantages": {
+          "frozen_untrained_mapper": {
+            "kl_advantage": 1.0636356808245182,
+            "nll_advantage": 1.1440706476569176
+          },
+          "physical_source_zero": {
+            "kl_advantage": 0.8632367961108685,
+            "nll_advantage": 0.9675621464848518
+          },
+          "shuffled_source": {
+            "kl_advantage": 0.7645226158201694,
+            "nll_advantage": 0.7596229091286659
+          }
+        },
+        "joint_improved_cases": 3,
+        "mean_nll_gap_improvement": -0.010196119546890259,
+        "mean_teacher_kl_improvement": -0.02862660028040409,
+        "old_absolute_diagnostics": {
+          "mean_nll_gap_at_most_0_02": false,
+          "mean_teacher_kl_at_most_0_02": false
+        },
+        "relative_criteria": {
+          "cases_beating_all_controls_at_least_10": true,
+          "joint_improved_cases_at_least_10": false,
+          "mapped_mean_beats_each_control": true,
+          "mean_nll_gap_improvement_at_least_0_10": false,
+          "mean_teacher_kl_improvement_at_least_0_10": false
+        }
+      },
+      "approximately-512": {
+        "cases_beating_all_controls": 16,
+        "control_mean_advantages": {
+          "frozen_untrained_mapper": {
+            "kl_advantage": 1.0007964726537466,
+            "nll_advantage": 0.993647001683712
+          },
+          "physical_source_zero": {
+            "kl_advantage": 1.2207545097917318,
+            "nll_advantage": 1.1746217831969261
+          },
+          "shuffled_source": {
+            "kl_advantage": 0.7020650636404753,
+            "nll_advantage": 0.6590317189693451
+          }
+        },
+        "joint_improved_cases": 3,
+        "mean_nll_gap_improvement": -0.04725421965122223,
+        "mean_teacher_kl_improvement": -0.05693821609020233,
+        "old_absolute_diagnostics": {
+          "mean_nll_gap_at_most_0_02": false,
+          "mean_teacher_kl_at_most_0_02": false
+        },
+        "relative_criteria": {
+          "cases_beating_all_controls_at_least_10": true,
+          "joint_improved_cases_at_least_10": false,
+          "mapped_mean_beats_each_control": true,
+          "mean_nll_gap_improvement_at_least_0_10": false,
+          "mean_teacher_kl_improvement_at_least_0_10": false
+        }
+      }
+    },
+    "promotion_allowed": false,
+    "quality_certified": false,
+    "relative_pilot_criteria_passed": false,
+    "route_qualified": false
+  },
+  "lifecycle": {
+    "done": {
+      "bytes": 276,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/DONE.json",
+      "sha256": "27dab2cdc04422fed882c322648c37ca1d435f65c257470b99984a5d94cb8f08"
+    },
+    "outer_exit": {
+      "bytes": 304,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1.exit.json",
+      "sha256": "dd1b89d34d9c083b4c7ecee487c26b6819433e080cc2549bd832c56cc2272cc3"
+    },
+    "result": {
+      "bytes": 287,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/result.json",
+      "sha256": "3389dfc23cc2bfab77e1d3dd7aa2ebfa7a3835f5475ee6aa45283b9c5897ab6c"
+    },
+    "work_complete": {
+      "bytes": 286,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/WORK-COMPLETE.json",
+      "sha256": "dd682cf8a1a267d3c69adc0bb7d265f108fe8324dfd314ab40ba2da51dd142f0"
+    }
+  },
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 6061,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/protocol-gh200-v1.json",
+    "sha256": "94a4776e58902477a9763b40f293762c3a54bf2847751969d88fd1fe8b48542d"
+  },
+  "quality_certified": false,
+  "recipient_manifest_sha256": "a4c0d9a9b633fe53489ca04a47654f945001d8db91546afd25143c560e6d7b64",
+  "route_qualified": false,
+  "run": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1",
+  "schema": "natural-distillation-pilot-comparison/v1",
+  "source": {
+    "captures": {
+      "bytes": 1101611,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/source/captures.json",
+      "sha256": "664017a6b0d2450917f4a4f54cb34bb8c9c36c62266e2b9fca3a6c34d33c693b"
+    },
+    "parameter_manifest_sha256": "b8db8912ff4f6c8b14effd2fd5fc50eb1483f580fe10927450acdf281e1a9ce6"
+  },
+  "training": {
+    "barrier": {
+      "bytes": 367,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/ENDPOINT-FROZEN.json",
+      "sha256": "55cf9c6010ecca9a5ee6c29863f8cb17fc104ed3f372695b4246d13084b04097"
+    },
+    "barrier_unix": 1790814194.9631348,
+    "checkpoints": {
+      "0": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-distillation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00000.pt",
+        "sha256": "51c7f89810154b58628dd21253496d8d82467c9ab79cacae73abd1edba81dba7"
+      },
+      "256": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-distillation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00256.pt",
+        "sha256": "d6d84fea09f35e47ee0886c1f97f456c1c5fd685736550e3259049cffc101df9"
+      },
+      "512": {
+        "bytes": 392225017,
+        "path": "/home/ubuntu/model-mesh-20260926/natural-distillation-pilot-v1/attempt-v1/gh200/run-v1/recipient/training/step-00512.pt",
+        "sha256": "63b19995cc09555c3fa471c910f4c7bb7332c207f980974d95263e4d8c2b6046"
+      }
+    },
+    "summary": {
+      "bytes": 1360,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/training-summary.json",
+      "sha256": "f7ea060cf6ffd40b453597e79e6dec56743ccbfdc2b77c854c449fd7ce5aaece"
+    },
+    "updates": {
+      "bytes": 3442885,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/training/updates.jsonl",
+      "sha256": "5fe2f4b13ec791e9befffe46fa2e35aa2485c94d2e8d44b0ed4e08f1a0ded83d"
+    }
+  },
+  "validation": {
+    "endpoint": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/adapter-after.json",
+        "sha256": "2849c10d984fee912eb3b710276b84a976580d6cd83b9ef38cf9f233e368715e"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/adapter-before.json",
+        "sha256": "2849c10d984fee912eb3b710276b84a976580d6cd83b9ef38cf9f233e368715e"
+      },
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 536818,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/endpoint/measurements.jsonl",
+        "sha256": "4fd30a23a84baa0e93f1b7b642fe2a182ee18370e8ed7aec0c84b8ffef0e14a7"
+      }
+    },
+    "parent": {
+      "adapter_after": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/adapter-after.json",
+        "sha256": "adb5aa6f2f1dab74c6946944f0c2bb22a291f33b9877372e3ec0ec0729d5321d"
+      },
+      "adapter_before": {
+        "bytes": 8661,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/adapter-before.json",
+        "sha256": "adb5aa6f2f1dab74c6946944f0c2bb22a291f33b9877372e3ec0ec0729d5321d"
+      },
+      "default_weight_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/default-weight-control.json",
+        "sha256": "f2e0e797cdfff09e96823832c204adf6d30f39ed49c443c1551a33d1abb27160"
+      },
+      "measurements": {
+        "bytes": 536772,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/parent/measurements.jsonl",
+        "sha256": "508e552782b6b170cb40874c26e932dcf572767ee46184a6f4c17c0716f962bc"
+      }
+    },
+    "recipient_result": {
+      "bytes": 1361,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/natural-distillation-pilot-v1/retrieved-v1/gh200/run-v1/recipient/result.json",
+      "sha256": "159755595bc4a2ac99882fbdca2b574077f860f2d03eaf99d23e9d9a9f3198b2"
+    }
+  }
+}

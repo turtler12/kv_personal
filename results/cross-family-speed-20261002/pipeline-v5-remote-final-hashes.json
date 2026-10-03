@@ -1,0 +1,34 @@
+{
+  "pipeline-v5/config.json": {
+    "sha256": "ed2a2994329bb6aa27661b5beb9fa2c3266d11f1bdfb089809f0d428f4a44173",
+    "size": 2695
+  },
+  "pipeline-v5/selection.json": {
+    "sha256": "c36a5aa5f2a1817b2488728f8c2debfbe691f42af1ab57431b8124a2dc4d7aae",
+    "size": 392
+  },
+  "pipeline-v5/DONE.json": {
+    "sha256": "755afedacd3ebb670c644d412862da8be91aa2f77200237330e3d65ba2a67662",
+    "size": 180
+  },
+  "pipeline-v5/final/manifest.json": {
+    "sha256": "662abc8d2640ea24d676cf28b8bc300fb1bdb9ec81c92516adc7aac624194a44",
+    "size": 16250
+  },
+  "pipeline-v5/final/rows.jsonl": {
+    "sha256": "aa4f8f012dae075850f0aa0014e8647a3374a09983117c5aeb11a000ec1acd65",
+    "size": 4835962
+  },
+  "pipeline-v5/final/summary.json": {
+    "sha256": "0777c0bec4ff4ba6bf896e2663497e20e22520b7f39b3f755864ea3a7cbd176e",
+    "size": 17050
+  },
+  "pipeline-v5.exit.json": {
+    "sha256": "3c3bb132b584984e47ee84de1905d3c18e3123b5aedeca86265ae2fab80e549e",
+    "size": 1319
+  },
+  "pipeline-recovery-v5-status.json": {
+    "sha256": "868944f53f184aeb154a1f42507867a792ed0d3db3c80dbb4e8a9242f1341b35",
+    "size": 3095
+  }
+}

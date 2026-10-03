@@ -1,0 +1,9 @@
+{
+  "schema": "counterfactual-logit-cuda-stage-complete/v1",
+  "stage": "recipient",
+  "pid": 244200,
+  "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367",
+  "quality_certified": false,
+  "promotion_allowed": false,
+  "finished_unix": 1790644902.9211934
+}

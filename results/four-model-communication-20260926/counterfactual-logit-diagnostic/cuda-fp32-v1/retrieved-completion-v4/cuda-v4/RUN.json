@@ -1,0 +1,30 @@
+{
+  "schema": "counterfactual-logit-run/v1",
+  "plan_sha256": "a40275d148cc6b275260c31ae0e1b23c9fa53076639ed460eb1814908d711367",
+  "supervisor_pid": 243818,
+  "started_unix": 1790640798.9396775,
+  "lock": {
+    "fd": 3,
+    "device": 64769,
+    "inode": 19190451
+  },
+  "admission": {
+    "gpu": {
+      "index": 0,
+      "name": "NVIDIA GH200 480GB",
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109",
+      "driver_version": "580.105.08",
+      "total_bytes": 102625181696,
+      "free_bytes": 74966892544
+    },
+    "processes": [
+      {
+        "pid": 25085,
+        "name": "/home/ubuntu/inference/venv-lingbot/bin/python",
+        "used_bytes": 26487029760
+      }
+    ]
+  },
+  "quality_certified": false,
+  "promotion_allowed": false
+}

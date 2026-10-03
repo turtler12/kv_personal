@@ -1,0 +1,15 @@
+{
+  "config_sha256": "8bd74ecef1f566065c864db3529cd06a57a48d151812185665d266a326d81387",
+  "findings": [
+    "bind active queue implementation to config",
+    "remove unsafe detached publication path",
+    "remove competing outer timeout that may kill monitor and orphan its separately grouped driver",
+    "reject FAILED coexistence and verify actual row/score file hashes"
+  ],
+  "gpu_started": false,
+  "planned_repair": "Foreground --run queue with code selfbinding, sole timeout owned by reviewed per-arm launch monitor, exact completionfile checks. Preserve unexecuted v1 remote files; stage repaired queue under code-v2.",
+  "queue_code_sha256": "71387a357b90557715f94ee5b392398f21aac6149bbc00a16a13cc800bb9f4ab",
+  "reviewer": "/root/local_probe_review",
+  "schema": "paired-source-evaluation-queue-review/v1",
+  "verdict": "REQUEST_CHANGES"
+}

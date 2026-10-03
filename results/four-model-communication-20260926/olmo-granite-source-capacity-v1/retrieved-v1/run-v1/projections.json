@@ -1,0 +1,16 @@
+{
+  "cohort_cases": 2112,
+  "conservative_all_prefix_storage_bytes": 2494517005517,
+  "current_free_disk_bytes": 4415175516160,
+  "disk_reserve_bytes": 32212254720,
+  "inventory_scope": "capacity-reference-only-2048TRAIN-plus-64DEV-no-future-use-authorized",
+  "maximum_runtime_seconds": 21600,
+  "measured_bytes_per_token_maximum": 1048576.0,
+  "measured_seconds_per_token_maximum": 0.0006510724018716332,
+  "model_load_seconds": 36.59310368588194,
+  "observed_prefix_token_sum": 830987,
+  "projected_runtime_seconds": 2852.7260450037993,
+  "projected_storage_bytes": 958488326964,
+  "runtime_gate_passed": true,
+  "storage_gate_passed": true
+}

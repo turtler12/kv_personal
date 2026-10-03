@@ -1,0 +1,391 @@
+{
+  "comparator": {
+    "bytes": 34242,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/compare_continuation.py",
+    "sha256": "dac5c0e42d4abbabebf1e648470535d13ef1b2402c6223b53f05b950cace13a4"
+  },
+  "decision": {
+    "buckets": {
+      "approximately-256": {
+        "candidates": {
+          "continued_pure_kl": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 3.150817333953455,
+                "mean_nll_advantage_over_mapped": 2.9345063269138336
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 3.657158895628527,
+                "mean_nll_advantage_over_mapped": 3.367635101079941
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 1.0612417899537832,
+                "mean_nll_advantage_over_mapped": 0.9188761115074158
+              }
+            },
+            "fit_criterion_passed": true,
+            "mean_mapped_native_kl": 0.013966605765745044,
+            "mean_mapped_nll_delta": -0.03579080104827881
+          },
+          "starting_checkpoint": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 3.1062748613767326,
+                "mean_nll_advantage_over_mapped": 2.8803973495960236
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 6.188931438606232,
+                "mean_nll_advantage_over_mapped": 5.7396363615989685
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.9187466162256896,
+                "mean_nll_advantage_over_mapped": 0.758062481880188
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.058509078342467546,
+            "mean_mapped_nll_delta": 0.01831817626953125
+          }
+        },
+        "final_16_epoch_slope": -0.000178744677310426,
+        "final_8_relative_improvement": 0.12282399280186473,
+        "plateau_consistent": false
+      },
+      "approximately-512": {
+        "candidates": {
+          "continued_pure_kl": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 4.182458509458229,
+                "mean_nll_advantage_over_mapped": 3.776959538459778
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 3.7495957806240767,
+                "mean_nll_advantage_over_mapped": 3.2980484068393707
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.8668123974930495,
+                "mean_nll_advantage_over_mapped": 0.7232570797204971
+              }
+            },
+            "fit_criterion_passed": true,
+            "mean_mapped_native_kl": 0.015507768141105771,
+            "mean_mapped_nll_delta": -0.016059592366218567
+          },
+          "starting_checkpoint": {
+            "control_advantages": {
+              "frozen_untrained_mapper": {
+                "mean_kl_advantage_over_mapped": 4.1387272528372705,
+                "mean_nll_advantage_over_mapped": 3.744353413581848
+              },
+              "physical_source_zero": {
+                "mean_kl_advantage_over_mapped": 6.7256383947096765,
+                "mean_nll_advantage_over_mapped": 6.138067439198494
+              },
+              "shuffled_source": {
+                "mean_kl_advantage_over_mapped": 0.7494409731589258,
+                "mean_nll_advantage_over_mapped": 0.6623081266880035
+              }
+            },
+            "fit_criterion_passed": false,
+            "mean_mapped_native_kl": 0.05923902476206422,
+            "mean_mapped_nll_delta": 0.01654653251171112
+          }
+        },
+        "final_16_epoch_slope": -1.8041235435863627e-05,
+        "final_8_relative_improvement": 0.010945326186253835,
+        "plateau_consistent": false
+      }
+    },
+    "classification": "TRAIN_FIT_REACHED_AT_CUMULATIVE_2048",
+    "fit_threshold": 0.02,
+    "plateau_descriptive_only": true,
+    "promotion_allowed": false,
+    "quality_certified": false
+  },
+  "evaluation": {
+    "continued_pure_kl": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/continued_pure_kl/adapter-after.json",
+        "sha256": "0af4b8b4b7b8fb8a5bdf6b71ab60e303ab522eb4579b09310abeb0452ad987e3"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/continued_pure_kl/adapter-before.json",
+        "sha256": "0af4b8b4b7b8fb8a5bdf6b71ab60e303ab522eb4579b09310abeb0452ad987e3"
+      },
+      "candidate_manifest_sha256": "1c3f56bb2d8e70dccee2b9e935fea97fb5c086bc49463d8bc4027b22cdc22cde",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/continued_pure_kl/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 269836,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/continued_pure_kl/measurements.jsonl",
+        "sha256": "13b5f1cc644152fa20be6eff1b363a16ed88812b63513b908d2d9aff2caab85f"
+      },
+      "memory_observations": {
+        "bytes": 6583,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/continued_pure_kl/memory-observations.jsonl",
+        "sha256": "787ace268a5d64af3c21c24b70553892af2dc1593b89bc779532f9aeea55dc76"
+      }
+    },
+    "starting_checkpoint": {
+      "adapter_after": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/adapter-after.json",
+        "sha256": "17efc3c8387d561e174a0414b14b8515b5430056f6aa2503a8787436ea26249c"
+      },
+      "adapter_before": {
+        "bytes": 8665,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/adapter-before.json",
+        "sha256": "17efc3c8387d561e174a0414b14b8515b5430056f6aa2503a8787436ea26249c"
+      },
+      "candidate_manifest_sha256": "a76813d705799f2dfc4aa84e3260733d5337b725e0211a4012f1c8f75a5fc53a",
+      "default_control": {
+        "bytes": 1143,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/default-weight-control.json",
+        "sha256": "55cbedd3f1423ab5db6274a656c1770504babf8101eabefdd37ed0ff75466359"
+      },
+      "measurements": {
+        "bytes": 269838,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/measurements.jsonl",
+        "sha256": "5449ba306a500fb8cac6ae4ac7f5df49b52c3bc7cd81266ccba3ad74d4377334"
+      },
+      "memory_observations": {
+        "bytes": 6615,
+        "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/evaluation/starting_checkpoint/memory-observations.jsonl",
+        "sha256": "4c6927d667f4a30ef580be9c0aa0768c03e7ea91e895155e110f2678b0c18efc"
+      }
+    }
+  },
+  "execution_independent_acceptance_pending": true,
+  "fit_diagnostic_only": true,
+  "promotion_allowed": false,
+  "protocol": {
+    "bytes": 8905,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/protocol-h100-v1.json",
+    "sha256": "40cef36c0080add402322f7075204a7e1d0c2f6468be87cca8c240140137774a"
+  },
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "run": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1",
+  "schema": "phi-granite-training-fit-continuation-comparison/v1",
+  "training": {
+    "after_manifest_sha256": "1c3f56bb2d8e70dccee2b9e935fea97fb5c086bc49463d8bc4027b22cdc22cde",
+    "before_manifest_sha256": "a76813d705799f2dfc4aa84e3260733d5337b725e0211a4012f1c8f75a5fc53a",
+    "epoch_mean_kl_by_bucket": {
+      "approximately-256": {
+        "100": 0.020373344654217362,
+        "101": 0.02071802888531238,
+        "102": 0.01898032648023218,
+        "103": 0.019975889939814806,
+        "104": 0.021406125277280807,
+        "105": 0.019199620059225708,
+        "106": 0.019014189776498824,
+        "107": 0.018461099360138178,
+        "108": 0.017454731627367437,
+        "109": 0.0177245432860218,
+        "110": 0.017123616649769247,
+        "111": 0.017263515095692128,
+        "112": 0.018817043863236904,
+        "113": 0.019266668474301696,
+        "114": 0.018803631770424545,
+        "115": 0.018431262054946274,
+        "116": 0.01713661220856011,
+        "117": 0.017176938999909908,
+        "118": 0.01662586157908663,
+        "119": 0.015611077018547803,
+        "120": 0.015945195103995502,
+        "121": 0.017713039531372488,
+        "122": 0.017990109394304454,
+        "123": 0.01739017537329346,
+        "124": 0.016135997255332768,
+        "125": 0.016282773052807897,
+        "126": 0.01586878835223615,
+        "127": 0.01609776192344725,
+        "128": 0.015537453291472048,
+        "33": 0.0583594492636621,
+        "34": 0.11329735349863768,
+        "35": 0.06175973638892174,
+        "36": 0.059515118366107345,
+        "37": 0.057775221299380064,
+        "38": 0.05625367001630366,
+        "39": 0.05670482921414077,
+        "40": 0.0531942043453455,
+        "41": 0.05131555441766977,
+        "42": 0.05126056773588061,
+        "43": 0.051993969129398465,
+        "44": 0.047791531309485435,
+        "45": 0.051768956473097205,
+        "46": 0.04737412114627659,
+        "47": 0.041469199350103736,
+        "48": 0.04363028169609606,
+        "49": 0.04217884037643671,
+        "50": 0.039349593222141266,
+        "51": 0.04166327859275043,
+        "52": 0.04188274289481342,
+        "53": 0.039781313855201006,
+        "54": 0.038871644297614694,
+        "55": 0.03866368136368692,
+        "56": 0.03546983457636088,
+        "57": 0.037667161552235484,
+        "58": 0.03874240908771753,
+        "59": 0.03855532291345298,
+        "60": 0.03759441676083952,
+        "61": 0.03622362203896046,
+        "62": 0.03603015060070902,
+        "63": 0.034842876018956304,
+        "64": 0.033988211886025965,
+        "65": 0.02997431601397693,
+        "66": 0.0291440321598202,
+        "67": 0.02955853519961238,
+        "68": 0.026937104761600494,
+        "69": 0.027872471953742206,
+        "70": 0.028575130738317966,
+        "71": 0.02891397662460804,
+        "72": 0.02706352178938687,
+        "73": 0.029402184183709323,
+        "74": 0.029288707301020622,
+        "75": 0.033068646444007754,
+        "76": 0.030530825490131974,
+        "77": 0.029673513025045395,
+        "78": 0.02970667032059282,
+        "79": 0.028667293139733374,
+        "80": 0.02738223527558148,
+        "81": 0.027221840573474765,
+        "82": 0.026528746471740305,
+        "83": 0.02332789311185479,
+        "84": 0.023605752736330032,
+        "85": 0.024688361445441842,
+        "86": 0.02472879842389375,
+        "87": 0.02400273212697357,
+        "88": 0.023452720954082906,
+        "89": 0.022914534201845527,
+        "90": 0.022809423739090562,
+        "91": 0.022137561347335577,
+        "92": 0.02159220038447529,
+        "93": 0.021629186463542283,
+        "94": 0.020917436049785465,
+        "95": 0.020564620615914464,
+        "96": 0.020408805808983743,
+        "97": 0.020135659317020327,
+        "98": 0.019638519326690584,
+        "99": 0.019768057391047478
+      },
+      "approximately-512": {
+        "100": 0.02190777112264186,
+        "101": 0.023606253322213888,
+        "102": 0.022206836147233844,
+        "103": 0.022824910236522555,
+        "104": 0.02216364536434412,
+        "105": 0.01979509461671114,
+        "106": 0.019628659705631435,
+        "107": 0.020814430667087436,
+        "108": 0.02255995385348797,
+        "109": 0.022756802616640925,
+        "110": 0.02126346528530121,
+        "111": 0.020150626311078668,
+        "112": 0.021807690267451108,
+        "113": 0.020632534637115896,
+        "114": 0.01982463093008846,
+        "115": 0.018483146326616406,
+        "116": 0.017990653519518673,
+        "117": 0.0180808532750234,
+        "118": 0.018771595670841634,
+        "119": 0.01916304766200483,
+        "120": 0.01889908197335899,
+        "121": 0.01953510008752346,
+        "122": 0.01887784292921424,
+        "123": 0.018082928843796253,
+        "124": 0.018276428687386215,
+        "125": 0.01898667961359024,
+        "126": 0.018721038359217346,
+        "127": 0.019679523538798094,
+        "128": 0.0193212820449844,
+        "33": 0.056873591616749763,
+        "34": 0.1129024289548397,
+        "35": 0.06183523964136839,
+        "36": 0.06305527267977595,
+        "37": 0.05923732090741396,
+        "38": 0.06280162557959557,
+        "39": 0.057811209466308355,
+        "40": 0.053530135191977024,
+        "41": 0.05954566644504666,
+        "42": 0.0569346216507256,
+        "43": 0.05731548881158233,
+        "44": 0.05076300725340843,
+        "45": 0.05044854339212179,
+        "46": 0.05049671605229378,
+        "47": 0.04773054039105773,
+        "48": 0.046137492172420025,
+        "49": 0.04809779208153486,
+        "50": 0.04666057089343667,
+        "51": 0.04432228673249483,
+        "52": 0.04838478472083807,
+        "53": 0.04436288774013519,
+        "54": 0.044944459572434425,
+        "55": 0.044472633861005306,
+        "56": 0.04349597543478012,
+        "57": 0.042900340631604195,
+        "58": 0.04026732477359474,
+        "59": 0.03944429801777005,
+        "60": 0.044363848865032196,
+        "61": 0.03889816836453974,
+        "62": 0.03983042039908469,
+        "63": 0.03648652695119381,
+        "64": 0.03586383815854788,
+        "65": 0.03331541549414396,
+        "66": 0.03122368617914617,
+        "67": 0.03204352734610438,
+        "68": 0.03477612626738846,
+        "69": 0.03459131228737533,
+        "70": 0.03171198256313801,
+        "71": 0.031086321221664548,
+        "72": 0.03173760138452053,
+        "73": 0.031012148363515735,
+        "74": 0.03106896602548659,
+        "75": 0.03430881584063172,
+        "76": 0.03718673950061202,
+        "77": 0.03343695285730064,
+        "78": 0.03272807574830949,
+        "79": 0.032069179229438305,
+        "80": 0.02922529843635857,
+        "81": 0.02805707696825266,
+        "82": 0.0270463686902076,
+        "83": 0.02582944300957024,
+        "84": 0.026850382331758738,
+        "85": 0.028170026605948806,
+        "86": 0.02621520310640335,
+        "87": 0.028354128357023,
+        "88": 0.02600325969979167,
+        "89": 0.024607891915366054,
+        "90": 0.024341019801795483,
+        "91": 0.023158962605521083,
+        "92": 0.02300831489264965,
+        "93": 0.02249822113662958,
+        "94": 0.021020290907472372,
+        "95": 0.020592181594111025,
+        "96": 0.021020129090175033,
+        "97": 0.021137682837434113,
+        "98": 0.02110679424367845,
+        "99": 0.021398338256403804
+      }
+    },
+    "summary": {
+      "bytes": 1341,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/training/pure_kl/training-summary.json",
+      "sha256": "a889f00c8b13ab4d850423acab8b3d559f1949b9456e335907071b2c36156b3d"
+    },
+    "updates": {
+      "bytes": 10790207,
+      "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/phi-granite-training-fit-continuation-v1/retrieved-v1/h100/run-v1/recipient/training/pure_kl/updates.jsonl",
+      "sha256": "62d6a105ac2c99335ceaa45aa18b2101bd950944b562bf2ae26c1d80626712cd"
+    }
+  },
+  "training_only": true,
+  "winner_selected": false
+}

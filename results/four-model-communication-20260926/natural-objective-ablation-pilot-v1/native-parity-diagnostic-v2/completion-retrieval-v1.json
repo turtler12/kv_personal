@@ -1,0 +1,144 @@
+{
+  "collection_only": true,
+  "execution_successful": true,
+  "exit": {
+    "command": [
+      "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v2/code-v1/parity_probe.py",
+      "--protocol",
+      "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v2/code-v1/protocol-gh200-v1.json",
+      "--protocol-sha256",
+      "0e00eeeeb91697c72df69286609096a4724a9c797f4a8ba0e2445744a570a4ae"
+    ],
+    "driver_running": false,
+    "error": null,
+    "finished_unix": 1790829659.8222485,
+    "monitor_pid": 305594,
+    "pid": 305595,
+    "protocol_sha256": "0e00eeeeb91697c72df69286609096a4724a9c797f4a8ba0e2445744a570a4ae",
+    "quality_certified": false,
+    "returncode": 0,
+    "started_unix": 1790829632.22228,
+    "timed_out": false
+  },
+  "files": [
+    {
+      "bytes": 635,
+      "path": "run-v1.launch.json",
+      "sha256": "f9a7917af6c853e2be98f1109309ba5e3e03f6e5b8244ad0db7b392aa6fc1f23"
+    },
+    {
+      "bytes": 789,
+      "path": "run-v1.exit.json",
+      "sha256": "6b5cf9960bd8b514fa0bfbb2f4fef5799eecca9562109432396d5600b4bacd7e"
+    },
+    {
+      "bytes": 335,
+      "path": "run-v1.log",
+      "sha256": "edd00b63a71b8f571ecf0dc0c33ed62a921c75cd37e17832bd8caefd1ea35d9d"
+    },
+    {
+      "bytes": 567,
+      "path": "run-v1/RUN.json",
+      "sha256": "f1d154a5e065235bbb48ef8ea980ea38bd39641880fc77a286bb6df9d1fd64f3"
+    },
+    {
+      "bytes": 488,
+      "path": "run-v1/WORK-COMPLETE.json",
+      "sha256": "59e829336d09604fd5530562a99feea463d80fc78efa9be9a4407ad466a45b3a"
+    },
+    {
+      "bytes": 73,
+      "path": "run-v1/cleanup.json",
+      "sha256": "645830e964e745608c2db7efb061196358d562ccdee4c29b4fc630aa0c607e4b"
+    },
+    {
+      "bytes": 477,
+      "path": "run-v1/final-resources.json",
+      "sha256": "2447e765e6e9b0c275cad558b81da3e1458bf84afce764dad7865ee422f39a1f"
+    },
+    {
+      "bytes": 60675,
+      "path": "run-v1/parameter-after.json",
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    {
+      "bytes": 60675,
+      "path": "run-v1/parameter-before.json",
+      "sha256": "e508d49a001ed075ce9c5ddca1f77290bc4ad55e373eb37e09f233c4b51f6e64"
+    },
+    {
+      "bytes": 2317,
+      "path": "run-v1/render.json",
+      "sha256": "b0f4adad95380e88e376309d4128ed2258deed15d5d907ed2842e8b394d8c888"
+    },
+    {
+      "bytes": 8210153,
+      "path": "run-v1/repeat-01-cached.pt",
+      "sha256": "2fa8d7bc67e8f1b16bfa9dadc565a5d65ffcaaa566ba092cc8ff919f5bb8dec5"
+    },
+    {
+      "bytes": 8210153,
+      "path": "run-v1/repeat-01-full.pt",
+      "sha256": "248117c529b99904d56e1033653f59a5efcd61478305bf337ef76fb5c442b25a"
+    },
+    {
+      "bytes": 8210153,
+      "path": "run-v1/repeat-02-cached.pt",
+      "sha256": "c9b6dc9d76678e067db848d3f728e3e7377c41d494ed9b616d6aa8d35345ad71"
+    },
+    {
+      "bytes": 8210153,
+      "path": "run-v1/repeat-02-full.pt",
+      "sha256": "5fb50817ff06d707222e453378c2a0701452305bbecebb7fb3af6c37b89b0598"
+    },
+    {
+      "bytes": 8210153,
+      "path": "run-v1/repeat-03-cached.pt",
+      "sha256": "4ea4cf6cec6ac0ed3be38aaa92fcfd8220a28f1f8f73d2dca0f7d982001db2e3"
+    },
+    {
+      "bytes": 8210153,
+      "path": "run-v1/repeat-03-full.pt",
+      "sha256": "90c59cb1de6033d3bb485fcb1c1515b68949abe6ab11065ea5a93a02017e59de"
+    },
+    {
+      "bytes": 224660,
+      "path": "run-v1/result.json",
+      "sha256": "d889fa058411330e497ee41813ead8e5e1549f0bfa1f65ef4c2fdfc7eac30aa0"
+    },
+    {
+      "bytes": 674,
+      "path": "run-v1/runtime-controls.json",
+      "sha256": "e10ea6db6f6b653419bd69a1e0ff1c749329eb641775c7510b9d0950f2923e68"
+    },
+    {
+      "bytes": 133,
+      "path": "run-v1/timeout-contract.json",
+      "sha256": "4ed1ca2a8a4714957898934f5b410bba29e371cd134b231ac9c5d756eb5f3bfa"
+    }
+  ],
+  "gpu_processes": "25085, 25260 MiB\n",
+  "owned_processes": {
+    "monitor_pid": {
+      "absent": true,
+      "pid": 305594
+    },
+    "pid": {
+      "absent": true,
+      "pid": 305595
+    }
+  },
+  "persistent_lock": {
+    "device": 64769,
+    "free": true,
+    "inode": 19190451,
+    "unlinked": false
+  },
+  "protected_service_present": true,
+  "protocol_sha256": "0e00eeeeb91697c72df69286609096a4724a9c797f4a8ba0e2445744a570a4ae",
+  "raw_tensor_inventory_complete": true,
+  "scientific_acceptance_pending": true,
+  "unix": 1790829713.97917
+}

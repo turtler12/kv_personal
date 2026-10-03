@@ -1,0 +1,6 @@
+{
+  "step": 0,
+  "accuracy": -1.0,
+  "mean_gold_first_token_nll": Infinity,
+  "rule": "accuracy, then lower first-token NLL; earliest exact tie"
+}

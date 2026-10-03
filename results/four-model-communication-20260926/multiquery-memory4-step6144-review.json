@@ -1,0 +1,560 @@
+{
+  "bindings": {
+    "completed_memory_summary": {
+      "path": "results/four-model-communication-20260926/multiquery-memory4-train-v1-memory-summary.json",
+      "scope": "descriptive operational evidence only",
+      "sha256": "9b8f163ca49a12f56c000403ea9cfc5e34f9f57754c37de1a80ac902c719a396"
+    },
+    "done_marker": {
+      "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/DONE.json",
+      "sha256": "ef04698c9d1c2de8cd6d425d397fa93c82ae10155ee13905667de7febfb9855a"
+    },
+    "exit_record": {
+      "path": "results/four-model-communication-20260926/multiquery-memory4-train-v1-exit.json",
+      "sha256": "6d41b16366d57a71fa19c40b8260dc9ed0a4bf4b381c9be7d0a20e2f05df7fb2"
+    },
+    "frozen_hypothesis": {
+      "path": "results/four-model-communication-20260926/iteration-multiquery-v1-hypothesis.json",
+      "sha256": "5dbb75c950a883a9e2fac635f606597cdfc9447f1f7825ed945a548ee0848b01"
+    },
+    "official_progress_through_step06144": {
+      "path": "results/four-model-communication-20260926/multiquery-memory4-screen-progress-through-step06144.json",
+      "sha256": "9b1a47d21b5b1f666bb3373c8c021afa435a3488b31c0a47751cf952c489aedb"
+    },
+    "official_scorer": {
+      "path": "results/four-model-communication-20260926/score-multiquery-memory4-run.py",
+      "sha256": "21967bfe3089bcfb926df01f9149d125a7ea3e6ea2ae89b3ad3cc7336a05eabb"
+    },
+    "prior_independent_step4608_review": {
+      "path": "results/four-model-communication-20260926/multiquery-memory4-step4608-review.json",
+      "sha256": "6f382c032fda5394239fd25eb54086730315b1b923768fc2f670471e0d9d8640"
+    },
+    "rows": {
+      "0": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-00000.jsonl",
+        "sha256": "c4e687b98f152a22a865f245efb5128f74efa8d9b12d2f17d9f4fcf632974c0e"
+      },
+      "1536": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-01536.jsonl",
+        "sha256": "584047fa1883614fcf4aa3b1f6e875734a55dc9ad8ca6e94de76068523469584"
+      },
+      "3072": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-03072.jsonl",
+        "sha256": "f04d67e7560a7dd6e340277c5b6a473c7d9c3663e6607978609dadadfea35b0e"
+      },
+      "4608": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-04608.jsonl",
+        "sha256": "e184258a7d44a3f3bcfe7c9ddfae33b654e1c36fc4a9ac1dcfac16b8c7538aa1"
+      },
+      "6144": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-06144.jsonl",
+        "sha256": "4f0c0d18db5ea072d63b27e196f477081ee69e921d8f3ea523eed02f686c8fd4"
+      }
+    },
+    "step06144_checkpoint": {
+      "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/step-06144.pt",
+      "sha256": "8a85eacfdf274d608672c9e81a6efd6d77a798ee89ff874ce89bb7b4f71f03bc"
+    },
+    "summaries": {
+      "0": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-00000-summary.json",
+        "sha256": "4bdf971795ee9ad205551928e58f58282e3f733e3977ae41f827fc56b598aa5d"
+      },
+      "1536": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-01536-summary.json",
+        "sha256": "f8480c73b5095da20ff0f9a850754fcd6968f76d1b12e5e7b0c893d7a40c1d56"
+      },
+      "3072": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-03072-summary.json",
+        "sha256": "6c403d711775a26e80bf31733aecbb2cee5fe267d231d37deffbcbc0250c7ff1"
+      },
+      "4608": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-04608-summary.json",
+        "sha256": "a9ab365f133b96b79f0e1f36bfdae6ac66ac793bf7a39203209101bcbdf91c74"
+      },
+      "6144": {
+        "path": "results/four-model-communication-20260926/mps-qwen-phi-train-multiquery-v1-memory4/dev-step-06144-summary.json",
+        "sha256": "85dce685204a3e039839935f1426ae6fe60e52416586c4e06878cf384535afe3"
+      }
+    }
+  },
+  "checkpoint_promotion_allowed": false,
+  "created_utc": "2026-09-28T14:36:35.809768+00:00",
+  "decision": {
+    "final_development_result": "no_scheduled_checkpoint_passed_joint_screen",
+    "joint_development_screen_passed": false,
+    "promotion_candidate": null,
+    "run_action": "preserve completed evidence and inspect next bounded hypothesis",
+    "selected_step_among_completed_evaluations": 4608
+  },
+  "full_run_complete": true,
+  "held_out_qualification_allowed": false,
+  "independent_evaluations": [
+    {
+      "conditions": {
+        "native_regressions": false,
+        "natural_documents_improved": false,
+        "natural_mean_nll": false
+      },
+      "exact_mapped_response_histogram": {
+        "lilac": 8,
+        "olive": 120
+      },
+      "exact_mapped_terminated": 128,
+      "exact_native_response_histogram": {
+        "amber": 25,
+        "azure": 24,
+        "coral": 20,
+        "ivory": 11,
+        "lilac": 13,
+        "olive": 12,
+        "peach": 12,
+        "umber": 11
+      },
+      "exact_native_terminated": 128,
+      "joint_development_screen_passed": false,
+      "mapped_correct": 11,
+      "mapped_forward_calls": 648,
+      "mapped_prefix_tokens_forwarded": 0,
+      "mean_nll_delta": 1.2573407574091107,
+      "native_correct": 122,
+      "native_regressions": 111,
+      "natural_documents_improved": 0,
+      "per_exact_category": {
+        "comparison": {
+          "count": 32,
+          "mapped_correct": 2,
+          "mapped_terminated": 32,
+          "native_correct": 26,
+          "native_regressions": 24,
+          "native_terminated": 32
+        },
+        "lookup": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        },
+        "prose": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        },
+        "relation": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        }
+      },
+      "rows_sha256": "c4e687b98f152a22a865f245efb5128f74efa8d9b12d2f17d9f4fcf632974c0e",
+      "step": 0,
+      "stored_correctness_mismatches": 0,
+      "summary_sha256": "4bdf971795ee9ad205551928e58f58282e3f733e3977ae41f827fc56b598aa5d"
+    },
+    {
+      "conditions": {
+        "native_regressions": false,
+        "natural_documents_improved": true,
+        "natural_mean_nll": true
+      },
+      "exact_mapped_response_histogram": {
+        "peach": 128
+      },
+      "exact_mapped_terminated": 128,
+      "exact_native_response_histogram": {
+        "amber": 25,
+        "azure": 24,
+        "coral": 20,
+        "ivory": 11,
+        "lilac": 13,
+        "olive": 12,
+        "peach": 12,
+        "umber": 11
+      },
+      "exact_native_terminated": 128,
+      "joint_development_screen_passed": false,
+      "mapped_correct": 12,
+      "mapped_forward_calls": 640,
+      "mapped_prefix_tokens_forwarded": 0,
+      "mean_nll_delta": 0.5821135600563139,
+      "native_correct": 122,
+      "native_regressions": 112,
+      "natural_documents_improved": 251,
+      "per_exact_category": {
+        "comparison": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 26,
+          "native_regressions": 25,
+          "native_terminated": 32
+        },
+        "lookup": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        },
+        "prose": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        },
+        "relation": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        }
+      },
+      "rows_sha256": "584047fa1883614fcf4aa3b1f6e875734a55dc9ad8ca6e94de76068523469584",
+      "step": 1536,
+      "stored_correctness_mismatches": 0,
+      "summary_sha256": "f8480c73b5095da20ff0f9a850754fcd6968f76d1b12e5e7b0c893d7a40c1d56"
+    },
+    {
+      "conditions": {
+        "native_regressions": false,
+        "natural_documents_improved": true,
+        "natural_mean_nll": true
+      },
+      "exact_mapped_response_histogram": {
+        "coral": 1,
+        "umber": 127
+      },
+      "exact_mapped_terminated": 128,
+      "exact_native_response_histogram": {
+        "amber": 25,
+        "azure": 24,
+        "coral": 20,
+        "ivory": 11,
+        "lilac": 13,
+        "olive": 12,
+        "peach": 12,
+        "umber": 11
+      },
+      "exact_native_terminated": 128,
+      "joint_development_screen_passed": false,
+      "mapped_correct": 12,
+      "mapped_forward_calls": 640,
+      "mapped_prefix_tokens_forwarded": 0,
+      "mean_nll_delta": 0.5414573980960995,
+      "native_correct": 122,
+      "native_regressions": 111,
+      "natural_documents_improved": 252,
+      "per_exact_category": {
+        "comparison": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 26,
+          "native_regressions": 24,
+          "native_terminated": 32
+        },
+        "lookup": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        },
+        "prose": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        },
+        "relation": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        }
+      },
+      "rows_sha256": "f04d67e7560a7dd6e340277c5b6a473c7d9c3663e6607978609dadadfea35b0e",
+      "step": 3072,
+      "stored_correctness_mismatches": 0,
+      "summary_sha256": "6c403d711775a26e80bf31733aecbb2cee5fe267d231d37deffbcbc0250c7ff1"
+    },
+    {
+      "conditions": {
+        "native_regressions": false,
+        "natural_documents_improved": true,
+        "natural_mean_nll": true
+      },
+      "exact_mapped_response_histogram": {
+        "azure": 80,
+        "olive": 48
+      },
+      "exact_mapped_terminated": 128,
+      "exact_native_response_histogram": {
+        "amber": 25,
+        "azure": 24,
+        "coral": 20,
+        "ivory": 11,
+        "lilac": 13,
+        "olive": 12,
+        "peach": 12,
+        "umber": 11
+      },
+      "exact_native_terminated": 128,
+      "joint_development_screen_passed": false,
+      "mapped_correct": 21,
+      "mapped_forward_calls": 560,
+      "mapped_prefix_tokens_forwarded": 0,
+      "mean_nll_delta": 0.49339694366790354,
+      "native_correct": 122,
+      "native_regressions": 101,
+      "natural_documents_improved": 255,
+      "per_exact_category": {
+        "comparison": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 26,
+          "native_regressions": 23,
+          "native_terminated": 32
+        },
+        "lookup": {
+          "count": 32,
+          "mapped_correct": 6,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 26,
+          "native_terminated": 32
+        },
+        "prose": {
+          "count": 32,
+          "mapped_correct": 6,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 26,
+          "native_terminated": 32
+        },
+        "relation": {
+          "count": 32,
+          "mapped_correct": 6,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 26,
+          "native_terminated": 32
+        }
+      },
+      "rows_sha256": "e184258a7d44a3f3bcfe7c9ddfae33b654e1c36fc4a9ac1dcfac16b8c7538aa1",
+      "step": 4608,
+      "stored_correctness_mismatches": 0,
+      "summary_sha256": "a9ab365f133b96b79f0e1f36bfdae6ac66ac793bf7a39203209101bcbdf91c74"
+    },
+    {
+      "conditions": {
+        "native_regressions": false,
+        "natural_documents_improved": true,
+        "natural_mean_nll": true
+      },
+      "exact_mapped_response_histogram": {
+        "azure": 3,
+        "coral": 85,
+        "ivory": 40
+      },
+      "exact_mapped_terminated": 128,
+      "exact_native_response_histogram": {
+        "amber": 25,
+        "azure": 24,
+        "coral": 20,
+        "ivory": 11,
+        "lilac": 13,
+        "olive": 12,
+        "peach": 12,
+        "umber": 11
+      },
+      "exact_native_terminated": 128,
+      "joint_development_screen_passed": false,
+      "mapped_correct": 16,
+      "mapped_forward_calls": 637,
+      "mapped_prefix_tokens_forwarded": 0,
+      "mean_nll_delta": 0.4999178370926529,
+      "native_correct": 122,
+      "native_regressions": 107,
+      "natural_documents_improved": 253,
+      "per_exact_category": {
+        "comparison": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 26,
+          "native_regressions": 24,
+          "native_terminated": 32
+        },
+        "lookup": {
+          "count": 32,
+          "mapped_correct": 5,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 27,
+          "native_terminated": 32
+        },
+        "prose": {
+          "count": 32,
+          "mapped_correct": 5,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 27,
+          "native_terminated": 32
+        },
+        "relation": {
+          "count": 32,
+          "mapped_correct": 3,
+          "mapped_terminated": 32,
+          "native_correct": 32,
+          "native_regressions": 29,
+          "native_terminated": 32
+        }
+      },
+      "rows_sha256": "4f0c0d18db5ea072d63b27e196f477081ee69e921d8f3ea523eed02f686c8fd4",
+      "step": 6144,
+      "stored_correctness_mismatches": 0,
+      "summary_sha256": "85dce685204a3e039839935f1426ae6fe60e52416586c4e06878cf384535afe3"
+    }
+  ],
+  "interpretation": [
+    "The final step 6144 passes both natural-NLL gates but fails the native-regression gate by 52 cases.",
+    "Final exact behavior is 16/128 and concentrated in three answers (85 coral, 40 ivory, 3 azure); it regresses from the best completed exact count at step 4608.",
+    "Step 4608 is selected by the frozen ordering but is ineligible because it also failed the joint screen; no checkpoint is promotable to held-out qualification.",
+    "Native baselines, recomputed answer/EOS correctness, and mapped source-only traces remain internally stable.",
+    "The completed full development run failed its joint promotion screen. This does not certify route quality or authorize held-out qualification."
+  ],
+  "native_baseline_stability": {
+    "case_signature_mismatches_vs_step0": {
+      "1536": 0,
+      "3072": 0,
+      "4608": 0,
+      "6144": 0
+    },
+    "stable": true,
+    "step6144_native_correct_total": 122,
+    "step6144_natural_native_nll_max_abs_difference_vs_step0": 0.0
+  },
+  "official_progress_agrees": true,
+  "quality_certified": false,
+  "reviewer": "/root/alignment_opt_review",
+  "schema": "mesh-multiquery-step-review/v1",
+  "scope": "independent final development screen at completed step 6144",
+  "selection": {
+    "eligible_promotion_steps": [],
+    "ordering": [
+      "minimize native_regressions",
+      "minimize mean_nll_delta",
+      "maximize mapped_correct",
+      "earliest exact tie"
+    ],
+    "promotion_candidate": null,
+    "selected_joint_development_screen_passed": false,
+    "selected_step_from_completed_evaluations": 4608
+  },
+  "source_only_contract": {
+    "all_mapped_calls_valid": true,
+    "generated_native_prefix_calls": 0,
+    "step6144_mapped_forward_calls": 637,
+    "step6144_prefix_tokens_forwarded": 0,
+    "used_native_prefix_calls": 0
+  },
+  "step4608_to_step6144_transitions": {
+    "aggregate_changes": {
+      "mapped_correct": -5,
+      "mean_nll_delta": 0.006520893424749374,
+      "native_regressions": 6,
+      "natural_documents_improved": -2
+    },
+    "exact_mapped_correctness": {
+      "False -> False": 91,
+      "False -> True": 16,
+      "True -> False": 21
+    },
+    "exact_mapped_correctness_by_category": {
+      "comparison": {
+        "False -> False": 26,
+        "False -> True": 3,
+        "True -> False": 3
+      },
+      "lookup": {
+        "False -> False": 21,
+        "False -> True": 5,
+        "True -> False": 6
+      },
+      "prose": {
+        "False -> False": 21,
+        "False -> True": 5,
+        "True -> False": 6
+      },
+      "relation": {
+        "False -> False": 23,
+        "False -> True": 3,
+        "True -> False": 6
+      }
+    },
+    "exact_mapped_response": {
+      "azure -> azure": 3,
+      "azure -> coral": 65,
+      "azure -> ivory": 12,
+      "olive -> coral": 20,
+      "olive -> ivory": 28
+    },
+    "natural_paired_nll_delta": {
+      "improved_vs_4608": 128,
+      "maximum_change": 0.608126163482666,
+      "mean_delta_change_6144_minus_4608": 0.006520893424749374,
+      "median_change": -0.00018012523651123047,
+      "minimum_change": -1.0123276710510254,
+      "unchanged_vs_4608": 0,
+      "worsened_vs_4608": 128
+    }
+  },
+  "step6144_gate_margin": {
+    "mean_nll_delta_below_maximum": 0.3802206930937245,
+    "native_regressions_over_maximum": 52,
+    "natural_documents_improved_over_minimum": 61
+  },
+  "terminal_evidence": {
+    "done_marker_present": true,
+    "exit_code": 0,
+    "failed_marker_present": false,
+    "monitor_final_process": null,
+    "monitor_final_reason": "pid_gone",
+    "monitor_last_completed_step": 6144,
+    "verified": true
+  },
+  "thresholds": {
+    "mean_nll_delta_maximum": 0.8801385301863774,
+    "native_regressions_formula": {
+      "fraction": 0.5,
+      "operation": "floor",
+      "step0_native_regressions": 111
+    },
+    "native_regressions_maximum": 55,
+    "natural_documents_improved_minimum": 192,
+    "natural_mean_nll_formula": {
+      "fraction": 0.7,
+      "step0_mean_nll_delta": 1.2573407574091107
+    }
+  }
+}

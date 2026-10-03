@@ -1,0 +1,50 @@
+{
+  "cases_per_epoch": 8192,
+  "checkpoint": {
+    "bytes": 392225273,
+    "path": "/home/ubuntu/model-mesh-20260926/natural-pure-kl-coverage-v1-publication-retry-v2/attempt-v1/gh200/run-v1/recipient/training/pure_kl/endpoint-08192.pt",
+    "sha256": "2f02a8915ba3c03a9bebee73e629291bb4e388dfb369882f4a2cf77f8c1fb1d7"
+  },
+  "continuation_epochs": 1,
+  "cumulative_endpoint_step": 10240,
+  "cumulative_epochs": 1,
+  "early_stopping_used": false,
+  "endpoint_manifest_sha256": "04f24f88a2df206f3d4798afdae71edaf8df9bc7b4078ce2fb86d3e8c72e1b2b",
+  "epoch_kl_summaries": [
+    {
+      "case_ids_sha256": "aa2cf2c628b57ff02f7859038d93c85659101f3b0ef83f6ba208183f92128206",
+      "cases": 8192,
+      "descriptive_only": true,
+      "early_stopping_allowed": false,
+      "epoch": 1,
+      "mean_kl_native_to_mapped": 0.5357213526795022,
+      "mean_same_case_kl_improvement_vs_epoch_1": 0.0
+    }
+  ],
+  "first_loss": 0.6111131310462952,
+  "last_loss": 0.4050542712211609,
+  "mapped_forward_calls": 8192,
+  "maximum_pre_clip_grad_norm": 1877.2374267578125,
+  "minimum_pre_clip_grad_norm": 0.8905664682388306,
+  "objective": {
+    "ce_coefficient": 0.0,
+    "kl_native_to_mapped_coefficient": 1.0,
+    "label": "pure_kl",
+    "normalized_prefix_cache_mse_coefficient": 0.0,
+    "weight_sweep": false
+  },
+  "optimizer_updates": 8192,
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schedule_sha256": "dd1451f78353efb7012065fce6259face1f8a5e39d16d98c07906edf9714ae7c",
+  "source_mappings": 8192,
+  "starting_cumulative_step": 2048,
+  "starting_epoch": 0,
+  "starting_manifest_sha256": "d56b224072955a5330c8b553f6e32ad97ad262a2191339029b27aa31c28467fb",
+  "teacher_forward_calls": 8192,
+  "unique_cases": 8192,
+  "updates": 8192,
+  "winner_selected": false
+}

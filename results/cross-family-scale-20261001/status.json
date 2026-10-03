@@ -1,0 +1,32 @@
+{
+  "updated_at": 1790908375.7464478,
+  "status": "running",
+  "host": "192.222.52.111",
+  "remote_root": "/home/ubuntu/cross-family-scale-20261001",
+  "campaign": "campaign-32b-recovery-v1",
+  "source_version": "src-v4",
+  "supervisor_pid": 394048,
+  "sequence": [
+    "14b-full",
+    "32b-pilot",
+    "32b-full"
+  ],
+  "automation_id": "finish-llama-to-qwen-scaling-runs",
+  "validation": "26 local tests passed; CUDA cache-gradient test passed; 14B 1024-token pilot completed",
+  "phase": "32b-full-training",
+  "verified_step": 384,
+  "total_steps": 512,
+  "initial_ridge_dev_accuracy": 0.900390625,
+  "final_results_pending": true,
+  "heldout_rows": 4429,
+  "expected_heldout_rows": 6144,
+  "selected_step": 256,
+  "completed": [
+    "14b-full"
+  ],
+  "result_14b_validated": true,
+  "child_pid": 394220,
+  "current_output": "32b-full-expandable-l6",
+  "allocator": "expandable_segments:True",
+  "result_14b_path": "campaign-v2/14b-full"
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "heldout-progress-observation/v1",
+  "heartbeat": "2026-09-29T08:17:29.746Z",
+  "observed_at": "2026-09-29T08:19:45.586049+00:00",
+  "owned_pids_verified_active": [
+    59037,
+    59040,
+    59052
+  ],
+  "frozen_bindings_verified": {
+    "runner": "c55f74f510b768a4e471d08802f10731931fc21be5f40b9db189888187827234",
+    "supervisor": "f945fee60a36380be50b069ac6928bb967659c826b31b4350806a937ab126c28",
+    "scorer": "3b78bc020ddfc108c93e127e2efb1f58440ec3aff7ecbad52b0191ad432b25b2",
+    "cases": "6a300608aece3303f47537bc7501d0f17d78548708341616cc3bda9bf4974d8c",
+    "case_manifest": "3e9d6ca73b1aef88c50b3f7566598cd42911a5218695cdce3ed0f38bf0a2e4e6",
+    "selection": "0871a24504241b30445a5e3ca833680d42fca5d0988944382942f5a93c2d6f7c"
+  },
+  "protocol_sha256": "05151c6fa1a750b1ae4d464645109f638346eb4e85b5621f20b5be7151982ce4",
+  "rows": {
+    "combined-rows.jsonl": {
+      "complete_rows": 2304,
+      "prefix_bytes": 1275088,
+      "prefix_sha256": "cf01d23635821af772e8f8dfcd516cd5d0bfd740679efe26839969f3392c06ec",
+      "trailing_partial_bytes": 0
+    },
+    "raw-mapped-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 429197,
+      "prefix_sha256": "c545113b3125c4e5ea3d9741b8a5601867b427ce46c860a8d28a6c1635506ccd",
+      "trailing_partial_bytes": 0
+    },
+    "raw-native-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 442995,
+      "prefix_sha256": "7dfc789d2997b976e7cef20eee72558614a17e363c26152d2d7a9f8d20cfcfe7",
+      "trailing_partial_bytes": 0
+    },
+    "raw-split_native-rows.jsonl": {
+      "complete_rows": 768,
+      "prefix_bytes": 435592,
+      "prefix_sha256": "8d702007cbd5c914e02a7398c9ecd931fee0884d3661a34dcb8ff70a458964e7",
+      "trailing_partial_bytes": 0
+    },
+    "raw-wrong_source-rows.jsonl": {
+      "complete_rows": 153,
+      "prefix_bytes": 85663,
+      "prefix_sha256": "19f5266a6c6fb37f19a234a674f9a8b29cbfade79ca4d70d1ed2d41eb71c118e",
+      "trailing_partial_bytes": 0
+    }
+  },
+  "arm_done": [
+    "mapped-DONE.json",
+    "native-DONE.json",
+    "split_native-DONE.json"
+  ],
+  "final_done": false,
+  "no_FAILED": true,
+  "new_gpu_job_launched": false,
+  "full_quality_controls_pending": true,
+  "quality_certified": false,
+  "route_qualification": false
+}

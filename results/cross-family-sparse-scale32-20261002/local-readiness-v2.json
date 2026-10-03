@@ -1,0 +1,15 @@
+{
+  "source_files": 40,
+  "archive_sha256": "d0da1fdf58bddcfb3cb664221b2aae127579a59f04f3772d5b16ca1818e5f9cf",
+  "manifest_sha256": "7f7f6218672a61a8a7a7d113c15409e04f314aaba0e769f9540962fc4d4d271f",
+  "bindings_sha256": "ca4f12ef0cf9599b4a3e3cd730957ce86f8b742b3472bb23e74880d8940d5c9b",
+  "supervisor_sha256": "208ea2dfee8768ae33dda15100af064e8aaae3568f6d7d76ed64646b3a9c7036",
+  "tests": {
+    "implementation_pass": 53,
+    "cuda_only_skip": 1,
+    "validator_pass": 12,
+    "ruff": "passed",
+    "pyright_errors": 0
+  },
+  "parent_review": "chunk gather precedes concat; preallocated output; per-device chunk cache preserves layer order and one RoPE call per device; frozen configuration shared by dense/sparse"
+}

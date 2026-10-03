@@ -1,0 +1,41 @@
+{
+  "models": {
+    "phi3": {
+      "bytes": 1752,
+      "path": "/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2/gh200/parity-v1/phi3/result.json",
+      "sha256": "7f417d364ac1213b6d6201a3025c79f8ded8eb06ca1840f523da07818be2b976"
+    }
+  },
+  "parity_gate": null,
+  "phase": "parity",
+  "promotion_allowed": false,
+  "protocol_sha256": "2ce582436420527b78c5364fd578a2f6f764ec8cbc96c2d7d68d19cb5340d90d",
+  "quality_certified": false,
+  "resources_final": {
+    "free_disk_bytes": 4001746034688,
+    "gpu": {
+      "free_bytes": 74252812288,
+      "total_bytes": 102625181696,
+      "uuid": "GPU-6921986c-762e-7cca-b03f-abc354e13109"
+    },
+    "host_memory": {
+      "available_bytes": 480428032000,
+      "process_rss_bytes": 1825374208
+    },
+    "own_bytes": 708837376,
+    "processes": [
+      {
+        "pid": 25085,
+        "used_bytes": 26487029760
+      },
+      {
+        "pid": 267582,
+        "used_bytes": 708837376
+      }
+    ],
+    "unix": 1790809062.632576
+  },
+  "schema": "native-roster-worker-result/v1",
+  "training_performed": false,
+  "worker_id": "gh200"
+}

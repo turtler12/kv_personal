@@ -1,0 +1,17 @@
+{
+  "draft_test_race_excluded": "A reviewer invocation during ongoing API edits was not a validation of frozen source; final review used announced immutable hashes.",
+  "findings": [
+    "Capture geometry/order checks did not bind full manifest identity or the raw training/data/capture inputs.",
+    "Fact-disjoint tokens were incorrectly called filler even when they included headers/instructions; bucket90 has no inserted filler.",
+    "Literal Qwen special tokens have nonzero character offsets and special_tokens_mask0, so masks must exclude explicit all_special_ids.",
+    "Cache transplant accepted coercible row indices and implicit dtype/device conversion; offsets needed strict bounds/type checks."
+  ],
+  "gpu_execution_performed": false,
+  "initial_helper_sha256": "65993eed0c37c5dde2bdc37af7a92afad2b24503084df0691dc8156f9a13f041",
+  "initial_verdict": "REQUEST_CHANGES",
+  "recorded_unix": 1790712836.906568,
+  "repairs_in_helper_sha256": "6677d005c1b92f1d5934ed0d459bfe91433e370be1d453d172f91fef9e72625b",
+  "research_outcomes_produced": false,
+  "schema": "cross-family-mechanism-preparation-review-history/v1",
+  "scope": "CPU preparation drafts only; no experiment was launched from rejected helpers"
+}

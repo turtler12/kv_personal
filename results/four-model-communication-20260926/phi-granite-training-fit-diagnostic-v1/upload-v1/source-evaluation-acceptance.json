@@ -1,0 +1,88 @@
+{
+  "bindings": {
+    "comparison": {
+      "bytes": 6935,
+      "sha256": "c5bda842db672ffa15e88fcb7d263a1523eb69f47ae7d10f0c48dbbfa50d57f6"
+    },
+    "completion_observations": {
+      "bytes": 1650,
+      "sha256": "be738c743036258d7232ee28a2e7129417baf22831eb1315625aa9510c25a33c"
+    },
+    "endpoint_measurements": {
+      "bytes": 533976,
+      "rows": 32,
+      "sha256": "742703e5da7634ea30509f29149241a05a8d689aef11882a1213363f2593239c"
+    },
+    "parent_measurements": {
+      "bytes": 533766,
+      "rows": 32,
+      "sha256": "74c139a53953b3eb44ec5054f5ee191a2abb64958a33989c1b033833eb1a40cd"
+    },
+    "protocol": {
+      "bytes": 7212,
+      "sha256": "b37e60e2bf12ad6799929f9bb86f334ca22e38d93c9faefa8520db4a7ccf479e"
+    },
+    "result": {
+      "bytes": 2469,
+      "sha256": "09398a4b4e7c750838181390cce6e1cc3e2258d127a3b3123843761c82d1d4dc"
+    },
+    "retrieval": {
+      "files": 20,
+      "sha256": "97a45d29d6ae5e69173187c8eb8f7bf74a79d66b1d3fa7f83c6b2a1825f0b262"
+    },
+    "run_receipt": {
+      "sha256": "0058fa3863524debc364df34c483bcf93854435fdf978b533fda004fd4780eb4"
+    }
+  },
+  "checks": {
+    "all_retrieved_file_hashes_match": true,
+    "checkpoint_files_unchanged_by_root_observation": true,
+    "comparison_byte_exact_independent_replay": true,
+    "endpoint_and_parent_adapter_manifests_unchanged": true,
+    "frozen_native_reference_replayed": true,
+    "original_source_execution_failure_retained": true,
+    "owned_processes_absent": true,
+    "persistent_lock_released_without_replacement": true,
+    "post_case_memory_barrier_inventory_complete": true,
+    "protected_service_preserved": true,
+    "result_and_work_protocol_linkage_exact": true,
+    "strict_zero_cleanup": true,
+    "training_capture_and_initialization_not_repeated": true
+  },
+  "descriptive_results": {
+    "approximately-256": {
+      "absolute_mean_kl_at_most_0_02": false,
+      "absolute_mean_nll_gap_at_most_0_02": false,
+      "cases_beating_all_controls": 16,
+      "endpoint_mean_native_kl": 1.0785558447241783,
+      "endpoint_mean_nll_gap": 0.6178776621818542,
+      "joint_improved_cases": 16,
+      "mean_kl_improvement": 4.497414715588093,
+      "mean_nll_gap_improvement": 4.360377073287964
+    },
+    "approximately-512": {
+      "absolute_mean_kl_at_most_0_02": false,
+      "absolute_mean_nll_gap_at_most_0_02": false,
+      "cases_beating_all_controls": 16,
+      "endpoint_mean_native_kl": 1.1055649444460869,
+      "endpoint_mean_nll_gap": 0.6574547961354256,
+      "joint_improved_cases": 16,
+      "mean_kl_improvement": 4.33375159651041,
+      "mean_nll_gap_improvement": 4.2845351323485374
+    }
+  },
+  "execution_validated": true,
+  "findings": [],
+  "limitations": [
+    "The cohort was exposed by the failed original execution, so this continuation is descriptive only.",
+    "Both predeclared absolute 0.02 diagnostics fail in both buckets.",
+    "The result does not qualify a route, certify quality, authorize promotion, or repair the failed original run."
+  ],
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "phi-granite-natural-evaluation-retry-independent-acceptance/v1",
+  "source_execution_failed": true,
+  "verdict": "PASS_EXPOSED_COHORT_EVALUATION_EXECUTION"
+}

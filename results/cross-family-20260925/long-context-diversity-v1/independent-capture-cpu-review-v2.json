@@ -1,0 +1,64 @@
+{
+  "schema": "independent-diversity-capture-cpu-review/v1",
+  "reviewer": "/root/local_probe_review",
+  "recorded_by": "/root from independent final and detailed supporting message",
+  "recorded_unix": 1790676508.240724,
+  "verdict": "APPROVE_CPU_READINESS",
+  "protocol_sha256": "cfb3ba60d6f9020c76f257c268448b4b66068ef69c00ea956ce080d84c8b69b5",
+  "protocol_bytes": 104953,
+  "bindings": {
+    "capture_run.py": "758a94bc3893a2af3899372dbefa75b6b113d4b760d003837f0dffd6836b5a83",
+    "launch.py": "bc8af807fa503d61fea280de231747b5f8567d02ed66cc78df425cde20efab39",
+    "test_capture_run.py": "747531387b797e9043d7f7d2d976c261cd05923156c37463dc9aaaf99f6f772d",
+    "capture_storage.py": "d9ca2035df50da6305583965ca735faff02f7617922fcae1603a65c6d42f902f",
+    "test_capture_storage.py": "802a5e1e2a276c53b4dc99b500fb61c2a25a10daca0144b9b70cc948c77fde55",
+    "independent-data-review-v1.json": "ddb44107e5406a22d4bdc8c4f495392c89a2d0f2cab6edc69f694e6663397c2e",
+    "independent-storage-review-v2.json": "9346a230b8cfdcc6e5b2cb6c5f217797169ac6d9b08077b15c8ac0b7fa8e56f9"
+  },
+  "findings": [],
+  "independent_validation": {
+    "pytest_passed": 33,
+    "pytest_seconds": 0.98,
+    "ruff": "passed",
+    "pyright_errors": 0,
+    "offline_validate_only_exit_code": 0,
+    "binding_occurrences_verified": 134,
+    "unique_files_verified_by_size_sha256": 124,
+    "ordered_unique_cases": 256,
+    "geometry": [
+      22,
+      512,
+      36,
+      2048
+    ],
+    "compressed_corpus_max_bytes": 20710233905,
+    "max_raw_spool_bytes": 175622144,
+    "max_compressed_partial_bytes_included_in_corpus": 175675757,
+    "phase_peak_bytes": 55566004489,
+    "lock_device": 16777232,
+    "lock_inode": 175999365,
+    "output_absent": true,
+    "bindings_unchanged_after_checks": true
+  },
+  "resolved_v1_findings": [
+    "Post-append bound/progress/metadata failures preserve committed entry, destination, codec/raw metadata and no-retry status without deleting shard",
+    "Full decode verification, provisional cleanup, frozen parameter/checkpoint checks and exact prospective metadata budget now precede exclusive final manifest publication"
+  ],
+  "root_corroboration": {
+    "receipt": "root-cpu-validation-v2.json",
+    "sha256": "1a26fd2daeb86bf7ef9adb3ba84cf19c925bcdcbbff7264e8d41a3677648091a",
+    "reported_validate_only_exit_code": 0,
+    "reported_pytest_passed": 33
+  },
+  "nonblocking_provenance_caveat": {
+    "path": "protocol-v2-builder-report-failure.json",
+    "sha256": "837be22ea49a9a51c6d656567962d7cad0d0dcb255429f459669e3e50bf3c854",
+    "meaning": "Valid complete protocol was closed before only relative-output console reporting failed; runtime bindings unchanged; no model or GPU execution occurred"
+  },
+  "scope": "CPU readiness for exact capture-only protocol and lifecycle; dynamic capacity rechecked at launch",
+  "gpu_execution_verified": false,
+  "training_performed": false,
+  "quality_certified": false,
+  "route_qualification": false,
+  "speed_claim": false
+}

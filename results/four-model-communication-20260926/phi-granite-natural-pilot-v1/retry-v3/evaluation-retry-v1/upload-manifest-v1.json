@@ -1,0 +1,36 @@
+{
+  "decision_authorized": false,
+  "files": [
+    {
+      "bytes": 9587,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v1/code-v1/compare_evaluation.py",
+      "sha256": "1f6d88035cf995f237471a0e011c648bc8dd52aef407dfd74983868c4e0672e7"
+    },
+    {
+      "bytes": 6536,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v1/code-v1/evaluation-protocol-v1.json",
+      "sha256": "7926fc51a663c410c4488d2eaa9d3c2f943d399603bbdd25acb6215e9c6bf21e"
+    },
+    {
+      "bytes": 20078,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v1/code-v1/evaluation_driver.py",
+      "sha256": "bb59dae8e135f5d006d35914234220ad5fad70a01f9a4c4db58c4ba2fbb250b8"
+    },
+    {
+      "bytes": 3866,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v1/code-v1/failure-completion-observations-v1.json",
+      "sha256": "5c881825c813afd46cee23378b9f1557a625a8bc5e6cadfc449fe0f05488a5ee"
+    },
+    {
+      "bytes": 7787,
+      "path": "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/evaluation-retry-v1/code-v1/training-completion-independent-acceptance-v1.json",
+      "sha256": "d6d21eca7dccff5e41060936666488086b514823c576054868a9c479ae76eb50"
+    }
+  ],
+  "physical_checkpoints_uploaded": false,
+  "promotion_allowed": false,
+  "quality_certified": false,
+  "schema": "phi-granite-natural-evaluation-retry-bundle/v1",
+  "source_tensors_uploaded": false,
+  "training_authorized": false
+}

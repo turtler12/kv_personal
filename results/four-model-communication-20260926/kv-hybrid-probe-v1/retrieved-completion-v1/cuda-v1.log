@@ -1,0 +1,15 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.44s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.04s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.10s/it]
+Traceback (most recent call last):
+  File "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py", line 270, in <module>
+    main()
+  File "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py", line 266, in main
+    run(args.protocol, args.review, args.output)
+  File "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py", line 197, in run
+    validate_science_result(result, output)
+  File "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py", line 156, in validate_science_result
+    bound = {check_binding(record).resolve() for record in records}
+  File "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py", line 156, in <setcomp>
+    bound = {check_binding(record).resolve() for record in records}
+  File "/home/ubuntu/model-mesh-20260926/kv-hybrid-probe-v1/code-v1/probe_driver.py", line 63, in check_binding
+    raise ValueError("binding must have exactly path, sha256, and bytes")
+ValueError: binding must have exactly path, sha256, and bytes

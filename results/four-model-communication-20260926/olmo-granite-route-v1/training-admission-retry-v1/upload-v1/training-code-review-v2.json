@@ -1,0 +1,30 @@
+{
+  "approved": true,
+  "collector": {
+    "bytes": 49336,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/collect_training_admission_retry.py",
+    "sha256": "ec4555ce8a8e554da21afbd7ab1d5808fdba350a64e9da7e113917cdc32bb8ed"
+  },
+  "driver": {
+    "bytes": 40463,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/train_phase_admission_retry.py",
+    "sha256": "0e27bfc692015f54df436bfde020de71c2471889c1b4e69fb90f099ba203692d"
+  },
+  "launcher": {
+    "bytes": 12887,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/launch_training_admission_retry.py",
+    "sha256": "ee441d3cc67806d64ca5c959d3e81fa58fa87203f08529fdf378e0bfb2c79945"
+  },
+  "operator": {
+    "bytes": 6389,
+    "path": "/Users/medha/Desktop/yc/kv_cache/results/four-model-communication-20260926/olmo-granite-route-v1/operate_training_admission_retry.py",
+    "sha256": "d09b638f00bbbbe438cb864688ca8da90d3f754905013025bd3b130e07f4f9e4"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-route-training-code-review/v1",
+  "verdict": "APPROVE_FIXED_TRAINING_CODE",
+  "winner_selected": false
+}

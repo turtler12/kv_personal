@@ -1,0 +1,13 @@
+{
+  "schema": "cuda-training-pilot-exit/v1",
+  "pid": 252133,
+  "monitor_pid": 252132,
+  "started_unix": 1790726193.8054812,
+  "finished_unix": 1790726349.2487552,
+  "returncode": 0,
+  "monitor_error": null,
+  "driver_running_at_monitor_exit": false,
+  "review_sha256": "f75db4ee24f7c1e9d5335b6292e9b6c756bc81dbde3fc553c3963afe2f569b7d",
+  "plan_file_sha256": "c113f64831323290d7ea2994130461adbe3d06d0bd7a3315f3c40527b9fa3da0",
+  "quality_certified": false
+}

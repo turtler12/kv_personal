@@ -1,0 +1,13 @@
+{
+  "coefficient_sha256_after": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+  "coefficient_sha256_before": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+  "coefficient_unchanged": true,
+  "current_float32_normalized_mse": "Infinity",
+  "current_is_finite": false,
+  "passed": true,
+  "real_report_structural_contract": true,
+  "repaired_float64_normalized_mse": 1.0000000400817551e+40,
+  "repaired_is_finite": true,
+  "schema": "phi-granite-ridge-report-overflow-repro/v1",
+  "torch_version": "2.9.1"
+}

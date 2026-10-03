@@ -1,0 +1,19 @@
+{
+  "allocated_after_cublas_clear": 0,
+  "capture_protocol_sha256": "bface144e8f5c94aeef5e9fae61685fb0a04d3f30f9c2fd909a6a8dd2d36a855",
+  "driver_running": false,
+  "evidence_unix": 1790752300.603787,
+  "gpu_lane_released": true,
+  "lock_device": 64769,
+  "lock_free": true,
+  "lock_inode": 19190451,
+  "monitor_pid": 262809,
+  "monitor_process_absent": true,
+  "quality_certified": false,
+  "reserved_after_cleanup": 0,
+  "schema": "learned-source-layer-routing-capture-release/v2",
+  "source_exit_returncode": 0,
+  "source_pid": 262810,
+  "source_process_absent": true,
+  "strict_zero_cleanup": true
+}

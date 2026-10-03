@@ -1,0 +1,56 @@
+{
+  "actual_staged_imported_modules": 15,
+  "bindings": {
+    "code-config-data-v1.tar.gz": {
+      "bytes": 10888009,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-comparison-v1/admission-retry-v1/code-config-data-v1.tar.gz",
+      "sha256": "64254a8f9a629ff50d70a6963097516e41cd89dee5bbde6f856f7126cf838280"
+    },
+    "delta-evidence-v1.json": {
+      "bytes": 1121,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-comparison-v1/admission-retry-v1/delta-evidence-v1.json",
+      "sha256": "9e524b951273a9a9d303ff52c51152ee43977ed6d005f3d829809e422075ae9e"
+    },
+    "local-staged-preflight-v1.json": {
+      "bytes": 1565,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-comparison-v1/admission-retry-v1/local-staged-preflight-v1.json",
+      "sha256": "bf7e4816b8d5f8c4d361f8b8a70ad35d107199884f3055f7a8196ef9cab8e47d"
+    },
+    "operate.py": {
+      "bytes": 16397,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-comparison-v1/admission-retry-v1/operate.py",
+      "sha256": "f8a027f31e1a20b235cfafff011a5ea41c9fb686ac0acadeccb39ddf37671387"
+    },
+    "protocol-h100-v1.json": {
+      "bytes": 11821,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-comparison-v1/admission-retry-v1/protocol-h100-v1.json",
+      "sha256": "897c966857d85f10e0a8ac278258f700593d177dc953f3e81134fb577ee4b432"
+    },
+    "upload-manifest-v1.json": {
+      "bytes": 10254,
+      "path": "results/four-model-communication-20260926/phi-granite-selected-layer-comparison-v1/admission-retry-v1/upload-manifest-v1.json",
+      "sha256": "6ed187ddb104bd95e64e9647a325efe7322b9e7bac3cafd197bee1bbe714a9d0"
+    }
+  },
+  "changed_staged_files": [
+    "pilot_driver.py",
+    "protocol-h100-v1.json"
+  ],
+  "execution_accepted": false,
+  "fresh_original_resource_admission_required_before_run": true,
+  "gpu_started": false,
+  "normalized_protocol_equals_accepted_candidate_v3": true,
+  "other_staged_files_byte_identical": 33,
+  "py_compile_passed": true,
+  "pyright_errors": 0,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "remote_cpu_preflight_required_before_run": true,
+  "reviewer": "rank4_comparator",
+  "ruff_passed": true,
+  "schema": "selected-layer-admission-retry-independent-review/v1",
+  "science_unchanged": true,
+  "tests_passed": 13,
+  "unix": 1790910917.260512,
+  "verdict": "APPROVE_UPLOAD_AND_CPU_PREFLIGHT_READINESS"
+}

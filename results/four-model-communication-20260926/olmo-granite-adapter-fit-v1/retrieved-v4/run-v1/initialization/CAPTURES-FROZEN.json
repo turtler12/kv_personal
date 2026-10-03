@@ -1,0 +1,28 @@
+{
+  "initialization_observed": false,
+  "native_logit_cases": 4,
+  "native_logits": {
+    "bytes": 37756,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/initialization/native-logits.json",
+    "sha256": "ce411f2ff7f4bc23cb1e4a73531151723e6a299b8d268001ea4ec2890fb92d4a"
+  },
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-adapter-fit-captures-frozen/v1",
+  "source_captures": {
+    "bytes": 1012592,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/source/captures.json",
+    "sha256": "55cc87c751f163238cf46d37ff99ed7e1f89bf79543a3e8b65f0bb2c42523aaa"
+  },
+  "source_cases": 20,
+  "target_captures": {
+    "bytes": 985532,
+    "path": "/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1/run-v1/initialization/target-captures.json",
+    "sha256": "c1291365ec9c26c298eae020d102576937af09300767576232605a2cb1ad81dc"
+  },
+  "target_cases": 16,
+  "training_observed": false,
+  "winner_selected": false
+}

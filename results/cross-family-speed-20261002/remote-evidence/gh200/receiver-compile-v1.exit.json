@@ -1,0 +1,30 @@
+{
+  "name": "receiver-compile-v1",
+  "argv": [
+    "/home/ubuntu/model-mesh-20260926/runtime/bin/python",
+    "-u",
+    "-m",
+    "router.research.real_kv_transfer.cross_family_receiver_speed",
+    "--target",
+    "/home/ubuntu/cross-family-speed-20261002/models/models--Qwen--Qwen3-14B/snapshots/40c069824f4251a91eefaf281ebe4c544efd3e18",
+    "--output",
+    "/home/ubuntu/cross-family-speed-20261002/receiver-compile-v1",
+    "--cases",
+    "/home/ubuntu/cross-family-speed-20261002/receiver-cases.json",
+    "--count",
+    "4",
+    "--repeats",
+    "5",
+    "--warmups",
+    "2",
+    "--mode",
+    "compile",
+    "--device",
+    "cuda:0",
+    "--profile"
+  ],
+  "pid": 429726,
+  "started": 1790909606.5178876,
+  "exit_code": 1,
+  "finished": 1790909609.7357872
+}

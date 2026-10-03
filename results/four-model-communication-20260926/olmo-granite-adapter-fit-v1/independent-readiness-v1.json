@@ -1,0 +1,16 @@
+{
+  "approved": true,
+  "archive_sha256": "1dcbdf6fef932bca9a10b93b6beb3149abe28a9465a50b1ab107ba7589e94c7e",
+  "collector_sha256": "90ad401a8eb2a8154da604306d77caf166f9cfad704e41bd9fe31cbec61f75f1",
+  "config_sha256": "6b7f792c2fa902d7f539c67490f8480ae6bfd111e384b91b31a93f6eab260230",
+  "driver_sha256": "363e8ae276d0e7c1e9cee5a744001d6eee3185f1c88d0a7d9718a6427cb977f4",
+  "launcher_sha256": "00db3fcb469bab84e0b98f101c831bc7fe62481059034eb7d2a281e84ced8afe",
+  "manifest_sha256": "a123fc6ae19f13c3a08acc6a85fb2f1ac2d6c2047bad24e647d4bd37f55cd029",
+  "promotion_allowed": false,
+  "qualification_allowed": false,
+  "quality_certified": false,
+  "route_qualified": false,
+  "schema": "olmo-granite-adapter-fit-independent-readiness/v1",
+  "verdict": "APPROVE_BOUNDED_TRAIN_FIT_RUN",
+  "winner_selected": false
+}
