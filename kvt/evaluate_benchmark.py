@@ -338,8 +338,10 @@ def evaluate_benchmark(
                     ).floor_normalized_retention
             report_rows.append(row_out)
 
-        _dst.pop("model", None)
-        _dst.pop("artifact", None)
+        # Drop EVERYTHING for this decode model -- the rotary adapter also references the model
+        # (a cycle), so leaving it pinned the previous decode model through the next load (OOM
+        # in fan-out runs, e.g. 0.6B -> {4B, 8B}).
+        _dst.clear()
         empty_cuda()
 
     return {
