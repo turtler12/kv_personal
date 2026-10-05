@@ -133,7 +133,7 @@ def _native_result(
 
 def _transfer_split_result(
     pmodel: Any, dmodel: Any, dtok: Any, artifact: Any, row: BenchmarkRow, prefixes: _PrefixCache,
-    *, split: str, bridge: str, srope: Any, trope: Any,
+    *, split: str, bridge: str, srope: Any, trope: Any, sink: int = 0, window: int = 0,
 ) -> dict[str, Any]:
     """A->B on a split row with the context prefill amortized across the document's questions.
 
@@ -142,6 +142,13 @@ def _transfer_split_result(
     "full": A's context cache is reused; A extends it with tail[:-1], the whole prefix is
             bridged (per question, since it includes the question), and B decodes the final token.
             Identical split to the non-amortized `run_bridged` default (all-but-last on A).
+
+    Optional native anchoring for "ctx" (both cheap, both exact for the tokens they cover):
+      sink=S:   B computes the first S context tokens itself and they replace the mapped KV at
+                positions [0, S) -- by causality B's KV there depends only on those S tokens.
+                Targets attention sinks, which every query attends to heavily in every layer.
+      window=W: hand off W tokens earlier -- A prefills context[:-W], and B natively processes
+                the last W context tokens + the question on top of the mapped prefix.
     """
 
     ctx_ids, tail_ids = _split_tokens(dtok, row)
@@ -152,8 +159,22 @@ def _transfer_split_result(
                                     bridge=bridge, source_rope=srope, target_rope=trope)
 
     if split == "ctx":
-        bridged = prefixes.get(row.context, f"bridged:{bridge}", lambda: _bridge(a_ctx))
-        logits, cache = _decode_tail(dmodel, tail_ids, bridged)
+        w = min(window, len(ctx_ids) - max(sink, 1)) if window else 0
+        pre_ids, b_ids = (ctx_ids[:-w], ctx_ids[-w:] + tail_ids) if w else (ctx_ids, tail_ids)
+        a_pre = a_ctx if not w else prefixes.get(row.context, f"A:-{w}", lambda: _prefill(pmodel, pre_ids))
+
+        def _anchored() -> tuple:
+            bridged = _bridge(a_pre)
+            if not sink:
+                return bridged
+            native = prefixes.get(row.context, f"Bsink:{sink}", lambda: _prefill(dmodel, ctx_ids[:sink]))
+            torch = _torch()
+            return tuple((torch.cat([nk.to(bk.device), bk[:, :, sink:]], dim=2),
+                          torch.cat([nv.to(bv.device), bv[:, :, sink:]], dim=2))
+                         for (nk, nv), (bk, bv) in zip(native, bridged))
+
+        bridged = prefixes.get(row.context, f"bridged:{bridge}:s{sink}:w{w}", _anchored)
+        logits, cache = _decode_tail(dmodel, b_ids, bridged)
     else:
         a_prefix = a_ctx if len(tail_ids) == 1 else _decode_tail(pmodel, tail_ids[:-1], a_ctx)[1]
         logits, cache = _decode_tail(dmodel, tail_ids[-1:], _bridge(a_prefix))
@@ -169,6 +190,8 @@ def evaluate_benchmark(
     include_direct: bool = False,
     transfer_splits: Sequence[str] = ("ctx", "full"),
     option_format: str = "text",
+    native_sink: int = 0,
+    native_window: int = 0,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
 ) -> dict[str, Any]:
@@ -183,6 +206,9 @@ def evaluate_benchmark(
     if option_format not in ("text", "letters"):
         raise ValueError(f"option_format must be 'text' or 'letters', got {option_format!r}")
     specs = get_specs(benchmarks)
+    # Native-anchored ctx variants get their own arm label (and so their own cache entries).
+    anchors = [f"sink{native_sink}"] * bool(native_sink) + [f"win{native_window}"] * bool(native_window)
+    ctx_arm = f"A->B(ctx+{'+'.join(anchors)})" if anchors else "A->B(ctx)"
     if option_format == "letters":  # same rows, options listed A-D, cached as <name>_abcd
         specs = [with_letter_options(s) for s in specs]
     rows_by_bench = {s.name: load_benchmark_rows(s, examples=examples) for s in specs}
@@ -276,7 +302,7 @@ def evaluate_benchmark(
                 #             last-token boundary). Non-split benchmarks have only the "full" arm.
                 arm_plan: list[tuple[str, str, str]] = []
                 if row.context is not None and "ctx" in transfer_splits:
-                    arm_plan.append(("A->B(ctx)", "mapped", "ctx"))
+                    arm_plan.append((ctx_arm, "mapped", "ctx"))
                 if row.context is None or "full" in transfer_splits:
                     arm_plan.append(("A->B", "mapped", "full"))
                 if include_direct:
@@ -295,6 +321,8 @@ def evaluate_benchmark(
                             val = _transfer_split_result(
                                 pmodel, dmodel, dtok, get_mapper(), row, prefixes,
                                 split=split, bridge=bridge, srope=srope, trope=trope,
+                                sink=native_sink if split == "ctx" else 0,
+                                window=native_window if split == "ctx" else 0,
                             )
                         else:
                             prompt = torch.tensor([_encode(dtok, row.prompt)], dtype=torch.long)
@@ -326,11 +354,11 @@ def evaluate_benchmark(
             row_out: dict[str, Any] = {
                 "decode": decode_name, "benchmark": spec.name, "n": len(rows), "chance": chance,
             }
-            for arm in ("A->A", "A->B(ctx)", "A->B", "A->B(direct)", "B->B"):
+            for arm in ("A->A", "A->B(ctx)", ctx_arm, "A->B", "A->B(direct)", "B->B"):
                 if arm in acc:
                     row_out[arm] = acc[arm]
                     row_out[f"{arm}_ci"] = _ci(correct[arm])
-            for arm, field in (("A->B", "retention"), ("A->B(ctx)", "retention_ctx")):
+            for arm, field in (("A->B", "retention"), (ctx_arm, "retention_ctx")):
                 if arm in acc:
                     row_out[field] = compute_task_retention(
                         spec.name, oracle_score=acc["B->B"], candidate_score=acc[arm],

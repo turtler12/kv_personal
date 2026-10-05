@@ -44,6 +44,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="score each option's text (default) or list options A-D in the prompt and score "
              "the letter; letters results cache under <benchmark>_abcd",
     )
+    p_bench.add_argument("--native-sink", type=int, default=0,
+                         help="ctx mode: B computes the first S context tokens natively (attention sink)")
+    p_bench.add_argument("--native-window", type=int, default=0,
+                         help="ctx mode: B natively processes the last W context tokens (earlier hand-off)")
 
     p_lat = sub.add_parser("latency", help="transfer vs baseline-prefill latency")
     p_lat.add_argument("--prefill", required=True)
@@ -121,6 +125,7 @@ def main(argv: list[str] | None = None) -> int:
             include_direct=args.include_direct, device=args.device, dtype=args.dtype,
             transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
             option_format=args.option_format,
+            native_sink=args.native_sink, native_window=args.native_window,
         )
         _emit(report, tables.render_benchmark_table(report), as_json=args.json,
               command="evaluate-benchmark")
