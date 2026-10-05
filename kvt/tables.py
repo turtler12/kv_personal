@@ -43,9 +43,10 @@ def render_benchmark_table(report: dict) -> str:
         return any(arm in r for r in rows)
 
     ctx_arms = sorted({k for r in rows for k in r if k.startswith("A->B(ctx") and not k.endswith("_ci")})
-    arms = ["A->A"] + ctx_arms + [a for a in ("A->B", "A->B(direct)") if present(a)] + ["B->B"]
+    full_arms = sorted({k for r in rows for k in r if k.startswith("A->B@") and not k.endswith("_ci")})
+    arms = ["A->A"] + ctx_arms + [a for a in ("A->B", "A->B(direct)") if present(a)] + full_arms + ["B->B"]
     rets = ([("retention(ctx)", "retention_ctx")] if ctx_arms else []) + \
-        ([("retention", "retention")] if present("A->B") else [])
+        ([("retention", "retention")] if present("A->B") or full_arms else [])
     headers = ["decode", "benchmark", *arms, *[label for label, _ in rets], "n"]
     table_rows = []
     for r in rows:

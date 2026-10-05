@@ -24,7 +24,7 @@ from . import cache as cache_mod
 from . import store
 from .benchmarks import get_specs, load_benchmark_rows
 from .benchmarks.spec import BenchmarkRow, with_letter_options
-from .calibration import CalibrationSpec
+from .calibration import CALIBRATIONS, DEFAULT_CALIBRATION
 from .cache_adapter import to_legacy_cache
 from .decode import _torch, decode_boundary, empty_cuda, model_device, score_continuation
 from .evaluate import bootstrap_ci, compute_task_retention
@@ -192,6 +192,7 @@ def evaluate_benchmark(
     option_format: str = "text",
     native_sink: int = 0,
     native_window: int = 0,
+    calibration: str = DEFAULT_CALIBRATION,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
 ) -> dict[str, Any]:
@@ -208,12 +209,16 @@ def evaluate_benchmark(
     specs = get_specs(benchmarks)
     # Native-anchored ctx variants get their own arm label (and so their own cache entries).
     anchors = [f"sink{native_sink}"] * bool(native_sink) + [f"win{native_window}"] * bool(native_window)
-    ctx_arm = f"A->B(ctx+{'+'.join(anchors)})" if anchors else "A->B(ctx)"
+    ctx_arm = (f"A->B(ctx+{'+'.join(anchors)})" if anchors else "A->B(ctx)") + at
+    full_arm = "A->B" + at
     if option_format == "letters":  # same rows, options listed A-D, cached as <name>_abcd
         specs = [with_letter_options(s) for s in specs]
     rows_by_bench = {s.name: load_benchmark_rows(s, examples=examples) for s in specs}
     source_pin = resolve(prefill_name)
-    calib_key = CalibrationSpec(capture_stride=_STRIDE).key()
+    calib = CALIBRATIONS[calibration]
+    calib_key = calib.key()
+    # Transfer arms from a non-default calibration get an "@name" suffix: own labels, own results.
+    at = "" if calibration == DEFAULT_CALIBRATION else f"@{calibration}"
 
     _src: dict[str, Any] = {}
 
@@ -228,7 +233,7 @@ def evaluate_benchmark(
     report_rows: list[dict[str, Any]] = []
     for decode_name in decode_names:
         target_pin = resolve(decode_name)
-        rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=_STRIDE,
+        rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=calib.capture_stride,
                          standardize=_STANDARDIZE, calib_key=calib_key)
         _dst: dict[str, Any] = {"digest": rec.digest if rec else None}
 
@@ -248,8 +253,8 @@ def evaluate_benchmark(
                     _dst["artifact"] = load_mapper_artifact(rec.path, device=device)
                     _dst["digest"] = rec.digest
                 else:
-                    lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA,
-                               capture_stride=_STRIDE, device=device, dtype=dtype)
+                    lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA, calibration=calib,
+                               device=device, dtype=dtype)
                     _dst["artifact"] = lm.artifact
                     _dst["digest"] = lm.artifact.digest()
             return _dst["artifact"]
@@ -304,7 +309,7 @@ def evaluate_benchmark(
                 if row.context is not None and "ctx" in transfer_splits:
                     arm_plan.append((ctx_arm, "mapped", "ctx"))
                 if row.context is None or "full" in transfer_splits:
-                    arm_plan.append(("A->B", "mapped", "full"))
+                    arm_plan.append((full_arm, "mapped", "full"))
                 if include_direct:
                     arm_plan.append(("A->B(direct)", "direct", "full"))
 
@@ -354,11 +359,11 @@ def evaluate_benchmark(
             row_out: dict[str, Any] = {
                 "decode": decode_name, "benchmark": spec.name, "n": len(rows), "chance": chance,
             }
-            for arm in ("A->A", "A->B(ctx)", ctx_arm, "A->B", "A->B(direct)", "B->B"):
+            for arm in ("A->A", "A->B(ctx)", ctx_arm, "A->B", full_arm, "A->B(direct)", "B->B"):
                 if arm in acc:
                     row_out[arm] = acc[arm]
                     row_out[f"{arm}_ci"] = _ci(correct[arm])
-            for arm, field in (("A->B", "retention"), (ctx_arm, "retention_ctx")):
+            for arm, field in ((full_arm, "retention"), (ctx_arm, "retention_ctx")):
                 if arm in acc:
                     row_out[field] = compute_task_retention(
                         spec.name, oracle_score=acc["B->B"], candidate_score=acc[arm],

@@ -21,6 +21,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--prefill", required=True)
     p_learn.add_argument("--decode", required=True, action="append")
     p_learn.add_argument("--k", type=int, default=None, help="fix k (skip held-out selection)")
+    p_learn.add_argument("--calibration", default="fineweb-1k",
+                         help="calibration preset (kvt.calibration.CALIBRATIONS), e.g. quality-4k")
 
     p_lm = sub.add_parser("evaluate-lm", help="LM metrics A->B vs B->B")
     p_lm.add_argument("--prefill", required=True)
@@ -48,6 +50,8 @@ def build_parser() -> argparse.ArgumentParser:
                          help="ctx mode: B computes the first S context tokens natively (attention sink)")
     p_bench.add_argument("--native-window", type=int, default=0,
                          help="ctx mode: B natively processes the last W context tokens (earlier hand-off)")
+    p_bench.add_argument("--calibration", default="fineweb-1k",
+                         help="mapper calibration preset; non-default arms are labelled A->B...@<name>")
 
     p_lat = sub.add_parser("latency", help="transfer vs baseline-prefill latency")
     p_lat.add_argument("--prefill", required=True)
@@ -100,7 +104,10 @@ def main(argv: list[str] | None = None) -> int:
 
         records = []
         for decode in args.decode:
-            lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype)
+            from .calibration import CALIBRATIONS
+
+            lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
+                       calibration=CALIBRATIONS[args.calibration])
             records.append({"prefill": args.prefill, "decode": decode, "k": lm.selected_k, "path": lm.path})
             print(f"{args.prefill} -> {decode}: k={lm.selected_k} {lm.path}")
         _emit({"command": "learn", "mappers": records}, None, as_json=args.json, command="learn")
@@ -126,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
             option_format=args.option_format,
             native_sink=args.native_sink, native_window=args.native_window,
+            calibration=args.calibration,
         )
         _emit(report, tables.render_benchmark_table(report), as_json=args.json,
               command="evaluate-benchmark")

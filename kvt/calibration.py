@@ -37,6 +37,7 @@ class CalibrationSpec:
     capture_stride: int = 4            # transfer.capture_stride
     scan_limit: int = 10_000           # data.scan_limit
     namespace: str = "qwen3-kv-transfer-v1"  # data.py default (original passed none)
+    dedupe: bool = False               # drop repeated documents (datasets with one row per question)
 
     def key(self) -> str:
         payload = {
@@ -51,6 +52,8 @@ class CalibrationSpec:
             "capture_stride": self.capture_stride,
             "namespace": self.namespace,
         }
+        if self.dedupe:  # only non-default fields enter the key, so existing mapper keys are unchanged
+            payload["dedupe"] = True
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:12]
 
     def to_dict(self) -> dict[str, Any]:
@@ -83,8 +86,12 @@ def select_calibration_tokens(
         loader_kwargs={"revision": spec.dataset.revision},
         max_rows=spec.scan_limit,
     )
+    samples = manifest.samples
+    if spec.dedupe:
+        seen: set[str] = set()
+        samples = tuple(x for x in samples if not (x.content_hash in seen or seen.add(x.content_hash)))
     tokenized = tokenize_samples(
-        manifest.samples,
+        samples,
         tokenizer,
         sequence_length=spec.sequence_length,
         add_special_tokens=False,
@@ -131,3 +138,19 @@ def capture_content_cache(
     keys = torch.stack([torch.cat(chunks, dim=2) for chunks in per_layer_keys])
     values = torch.stack([torch.cat(chunks, dim=2) for chunks in per_layer_values])
     return keys, values
+
+
+# Long-document, in-domain calibration: QuALITY TRAIN articles (disjoint from the validation
+# questions we score), 4096-token sequences. Stride 16 keeps the same number of fitted positions
+# as the default (50 x 4096 / 16 = 50 x 1024 / 4) and 6 held-out articles keep the stride-1
+# selection capture the same size, so memory matches the default fit.
+QUALITY_TRAIN = DatasetPin(
+    dataset_id="tasksource/QuALITY", name=None, split="train",
+    revision="4892b065e6a40f44fa61bc406df4c35fe91e9290", text_key="article",
+)
+CALIBRATIONS: dict[str, CalibrationSpec] = {
+    "fineweb-1k": CalibrationSpec(),
+    "quality-4k": CalibrationSpec(dataset=QUALITY_TRAIN, train_sequences=50, selection_prompts=6,
+                                  sequence_length=4096, capture_stride=16, scan_limit=2523, dedupe=True),
+}
+DEFAULT_CALIBRATION = "fineweb-1k"
