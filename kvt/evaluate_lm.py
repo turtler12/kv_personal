@@ -150,6 +150,7 @@ def evaluate_lm(
                 "rollout_ab": token_agreement(bb_roll, ab_roll),
             }
             store_cache.put(cache_key, components, value)
+            store_cache.flush()  # per-chunk durability -> resumable
             empty_cuda()
         for key in keys:
             if value.get(key) is not None:

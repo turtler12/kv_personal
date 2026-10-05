@@ -175,6 +175,8 @@ def evaluate_benchmark(
                         store_cache.put(key, components, value)
                     c = value.get("correct")
                     correct[arm_name].append(float("nan") if c is None else float(c))
+                # Persist after every prompt so the eval is resumable to the last prompt.
+                store_cache.flush()
 
             store_cache.flush()
             acc = {arm: float(np.nanmean(v)) for arm, v in correct.items()}
