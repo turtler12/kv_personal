@@ -24,6 +24,7 @@ from .evaluate import (
     perplexity_from_nll, top1_agreement, top_k_overlap,
 )
 from .learn import learn
+from .mapper import load_mapper_artifact
 from .modeling import QwenRotaryAdapter
 from .registry import WIKITEXT, load_model, resolve
 
@@ -97,12 +98,16 @@ def evaluate_lm(
         _state["source_rope"] = QwenRotaryAdapter(_state["prefill"])
         _state["target_rope"] = QwenRotaryAdapter(_state["decode"])
         _state["chunks"] = _wikitext_chunks(decode.tokenizer, count=prompts)
-        lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA,
-                   capture_stride=_STRIDE, device=device, dtype=dtype)
-        _state["artifact"] = lm.artifact
-        _state["digest"] = lm.artifact.digest()
+        if rec is not None:
+            _state["artifact"] = load_mapper_artifact(rec.path, device=device)
+            _state["digest"] = rec.digest
+        else:
+            lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA,
+                       capture_stride=_STRIDE, device=device, dtype=dtype)
+            _state["artifact"] = lm.artifact
+            _state["digest"] = lm.artifact.digest()
 
-    # If a mapper digest is unknown we must fit (A->B uncached); do it so keys are stable.
+    # If no mapper is cached we must fit it (so A->B keys use a stable digest).
     if digest is None:
         ensure_loaded()
         digest = _state["digest"]

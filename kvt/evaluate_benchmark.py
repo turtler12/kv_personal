@@ -28,6 +28,7 @@ from .calibration import CalibrationSpec
 from .decode import _torch, empty_cuda, model_device, score_continuation
 from .evaluate import compute_task_retention
 from .learn import learn
+from .mapper import load_mapper_artifact
 from .modeling import QwenRotaryAdapter
 from .registry import load_model, resolve
 
@@ -102,11 +103,17 @@ def evaluate_benchmark(
             return _dst["model"], _dst["tok"], _dst["rope"]
 
         def get_mapper() -> Any:
+            # Use the already-selected cached mapper; only run learn() (candidate sweep)
+            # if no mapper is cached for this pair yet. Evaluation never expands candidates.
             if "artifact" not in _dst:
-                lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA,
-                           capture_stride=_STRIDE, device=device, dtype=dtype)
-                _dst["artifact"] = lm.artifact
-                _dst["digest"] = lm.artifact.digest()
+                if rec is not None:
+                    _dst["artifact"] = load_mapper_artifact(rec.path, device=device)
+                    _dst["digest"] = rec.digest
+                else:
+                    lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA,
+                               capture_stride=_STRIDE, device=device, dtype=dtype)
+                    _dst["artifact"] = lm.artifact
+                    _dst["digest"] = lm.artifact.digest()
             return _dst["artifact"]
 
         if _dst["digest"] is None:  # no cached mapper -> fit so A->B keys use the real digest
