@@ -60,7 +60,7 @@ def _items(suite: str, tok: Any, samples: int, lengths: Sequence[int]) -> list[d
 
     if suite == "lengths":
         train, _ = select_calibration_tokens(CalibrationSpec(), tok)
-        stream = [t for doc in train for t in doc.token_ids]
+        stream = [int(t) for doc in train for t in getattr(doc, "token_ids", doc)]
         if max(lengths) > len(stream):
             raise ValueError(f"only {len(stream)} calibration tokens for length {max(lengths)}")
         return [{"id": f"L{n}", "ids": stream[:n], "ctx": None} for n in lengths]
