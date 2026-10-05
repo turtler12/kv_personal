@@ -19,6 +19,7 @@ class MapperRecord:
     k: int
     ridge_lambda: float
     capture_stride: int
+    standardize: bool
     calib_key: str
     source_model_id: str
     source_revision: str
@@ -38,8 +39,11 @@ def pair_dir(prefill: str, decode: str) -> Path:
     return MAPPER_ROOT / _pair(prefill, decode)
 
 
-def mapper_path(prefill: str, decode: str, *, k: int, lam: float, stride: int, calib_key: str) -> Path:
-    name = f"mapper-k{k}-l{lam}-s{stride}-{calib_key}.safetensors"
+def mapper_path(
+    prefill: str, decode: str, *, k: int, lam: float, stride: int, standardize: bool, calib_key: str
+) -> Path:
+    std = "std1" if standardize else "std0"
+    name = f"mapper-k{k}-l{lam}-s{stride}-{std}-{calib_key}.safetensors"
     return pair_dir(prefill, decode) / name
 
 
@@ -58,7 +62,7 @@ def _load_manifest(prefill: str, decode: str) -> list[dict]:
 
 
 def find(
-    prefill: str, decode: str, *, k: int, lam: float, stride: int, calib_key: str
+    prefill: str, decode: str, *, k: int, lam: float, stride: int, standardize: bool, calib_key: str
 ) -> MapperRecord | None:
     """Return a validated matching record, or None (also None if the file is missing)."""
 
@@ -67,6 +71,7 @@ def find(
             row.get("k") == k
             and float(row.get("ridge_lambda", -1)) == float(lam)
             and row.get("capture_stride") == stride
+            and bool(row.get("standardize")) == standardize
             and row.get("calib_key") == calib_key
         ):
             path = Path(row["path"])

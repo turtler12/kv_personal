@@ -59,8 +59,9 @@ class TestTables(unittest.TestCase):
 
 class TestStorePaths(unittest.TestCase):
     def test_mapper_path(self) -> None:
-        p = store.mapper_path("0.6B", "1.7B", k=4, lam=0.01, stride=4, calib_key="abc123")
-        self.assertTrue(str(p).endswith("0.6B-to-1.7B/mapper-k4-l0.01-s4-abc123.safetensors"))
+        p = store.mapper_path("0.6B", "1.7B", k=4, lam=0.01, stride=4, standardize=False,
+                              calib_key="abc123")
+        self.assertTrue(str(p).endswith("0.6B-to-1.7B/mapper-k4-l0.01-s4-std0-abc123.safetensors"))
 
 
 class TestBenchmarkLoading(unittest.TestCase):

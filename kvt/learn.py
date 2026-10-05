@@ -41,7 +41,7 @@ def learn(
     k: int = 4,
     ridge_lambda: float = 0.01,
     capture_stride: int = 4,
-    standardize: bool = True,
+    standardize: bool = False,  # matches the original config default
     reuse: bool = True,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
@@ -58,7 +58,8 @@ def learn(
 
     if reuse:
         hit = store.find(
-            prefill, decode, k=k, lam=ridge_lambda, stride=spec.capture_stride, calib_key=calib_key
+            prefill, decode, k=k, lam=ridge_lambda, stride=spec.capture_stride,
+            standardize=standardize, calib_key=calib_key,
         )
         if hit is not None:
             artifact = load_mapper_artifact(hit.path, device=device)
@@ -111,7 +112,8 @@ def learn(
         target_revision=target_pin.revision,
     )
     path = store.mapper_path(
-        prefill, decode, k=k, lam=ridge_lambda, stride=spec.capture_stride, calib_key=calib_key
+        prefill, decode, k=k, lam=ridge_lambda, stride=spec.capture_stride,
+        standardize=standardize, calib_key=calib_key,
     )
     save_mapper_artifact(artifact, path)
     store.record(
@@ -121,6 +123,7 @@ def learn(
             k=k,
             ridge_lambda=ridge_lambda,
             capture_stride=spec.capture_stride,
+            standardize=standardize,
             calib_key=calib_key,
             source_model_id=source_pin.model_id,
             source_revision=source_pin.revision,

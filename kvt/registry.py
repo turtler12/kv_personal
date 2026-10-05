@@ -20,6 +20,7 @@ class DatasetPin:
     split: str
     revision: str
     text_key: str = "text"
+    id_key: str | None = None
 
 
 # short name -> pinned checkpoint. Revisions are immutable 40-hex commit SHAs.
@@ -51,12 +52,14 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
 }
 
 # Calibration corpus the ridge mapper is always trained on.
+# id_key matches the original config (configs/kv-transfer/*.yaml data.calibration.id_key).
 FINEWEB = DatasetPin(
     dataset_id="HuggingFaceFW/fineweb-edu",
     name="sample-10BT",
     split="train",
     revision="87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
     text_key="text",
+    id_key="id",
 )
 
 # WikiText-2 for the LM-metric prompts.

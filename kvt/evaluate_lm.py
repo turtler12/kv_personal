@@ -32,6 +32,7 @@ CONTINUATION_LENGTH = 1024
 _K_MAPPER = 4
 _LAMBDA = 0.01
 _STRIDE = 4
+_STANDARDIZE = False
 
 
 def _wikitext_chunks(tokenizer: Any, *, count: int) -> list[list[int]]:
@@ -81,7 +82,7 @@ def evaluate_lm(
     target_pin = resolve(decode_name)
     calib_key = CalibrationSpec(capture_stride=_STRIDE).key()
     rec = store.find(prefill_name, decode_name, k=_K_MAPPER, lam=_LAMBDA, stride=_STRIDE,
-                     calib_key=calib_key)
+                     standardize=_STANDARDIZE, calib_key=calib_key)
     digest = rec.digest if rec else None
 
     _state: dict[str, Any] = {}

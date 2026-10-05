@@ -23,12 +23,20 @@ from .registry import FINEWEB, DatasetPin
 
 @dataclass(frozen=True, slots=True)
 class CalibrationSpec:
+    """Calibration selection matching the original config (configs/kv-transfer/*.yaml).
+
+    Defaults reproduce the research fit: 50 train docs (train_prompts) selected from a
+    600-candidate deterministic window (requested = train+selection = 75, candidate = 75*8)
+    under the DEFAULT namespace, tokenized to exactly 1024 tokens, strided by 4.
+    """
+
     dataset: DatasetPin = FINEWEB
-    train_sequences: int = 64
-    sequence_length: int = 1024
-    capture_stride: int = 4
-    scan_limit: int = 10_000
-    namespace: str = "kvt-fineweb-v1"
+    train_sequences: int = 50          # counts.train_prompts
+    selection_prompts: int = 25        # data.selection_prompts (affects candidate window)
+    sequence_length: int = 1024        # data.calibration_sequence_length
+    capture_stride: int = 4            # transfer.capture_stride
+    scan_limit: int = 10_000           # data.scan_limit
+    namespace: str = "qwen3-kv-transfer-v1"  # data.py default (original passed none)
 
     def key(self) -> str:
         payload = {
@@ -36,7 +44,9 @@ class CalibrationSpec:
             "name": self.dataset.name,
             "split": self.dataset.split,
             "revision": self.dataset.revision,
+            "id_key": self.dataset.id_key,
             "train_sequences": self.train_sequences,
+            "selection_prompts": self.selection_prompts,
             "sequence_length": self.sequence_length,
             "capture_stride": self.capture_stride,
             "namespace": self.namespace,
@@ -53,13 +63,17 @@ class CalibrationSpec:
 def select_calibration_tokens(spec: CalibrationSpec, tokenizer: Any) -> list[list[int]]:
     """Deterministically select + tokenize calibration documents to exact length."""
 
-    # Overscan: exact-length tokenization drops short docs, so select extra.
+    # Overscan: exact-length tokenization drops short docs, so select extra. The
+    # candidate window (requested*8) and the first-N-eligible selection match the
+    # original pipeline so the SAME documents are chosen.
+    requested = spec.train_sequences + spec.selection_prompts
     manifest = load_and_select_dataset_samples(
         path=spec.dataset.dataset_id,
         name=spec.dataset.name,
         split=spec.dataset.split,
-        count=min(spec.train_sequences * 8, spec.scan_limit),
+        count=min(requested * 8, spec.scan_limit),
         text_key=spec.dataset.text_key,
+        id_key=spec.dataset.id_key,
         namespace=spec.namespace,
         streaming=True,
         loader_kwargs={"revision": spec.dataset.revision},

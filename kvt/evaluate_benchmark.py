@@ -34,6 +34,7 @@ from .registry import load_model, resolve
 _K = 4
 _LAMBDA = 0.01
 _STRIDE = 4
+_STANDARDIZE = False
 
 
 def _encode(tokenizer: Any, text: str) -> list[int]:
@@ -89,7 +90,7 @@ def evaluate_benchmark(
     for decode_name in decode_names:
         target_pin = resolve(decode_name)
         rec = store.find(prefill_name, decode_name, k=_K, lam=_LAMBDA, stride=_STRIDE,
-                         calib_key=calib_key)
+                         standardize=_STANDARDIZE, calib_key=calib_key)
         _dst: dict[str, Any] = {"digest": rec.digest if rec else None}
 
         def get_decode() -> tuple[Any, Any, Any]:
