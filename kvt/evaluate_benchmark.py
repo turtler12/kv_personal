@@ -208,6 +208,8 @@ def evaluate_benchmark(
         raise ValueError(f"option_format must be 'text' or 'letters', got {option_format!r}")
     specs = get_specs(benchmarks)
     # Native-anchored ctx variants get their own arm label (and so their own cache entries).
+    # Transfer arms from a non-default calibration get an "@name" suffix: own labels, own results.
+    at = "" if calibration == DEFAULT_CALIBRATION else f"@{calibration}"
     anchors = [f"sink{native_sink}"] * bool(native_sink) + [f"win{native_window}"] * bool(native_window)
     ctx_arm = (f"A->B(ctx+{'+'.join(anchors)})" if anchors else "A->B(ctx)") + at
     full_arm = "A->B" + at
@@ -217,8 +219,6 @@ def evaluate_benchmark(
     source_pin = resolve(prefill_name)
     calib = CALIBRATIONS[calibration]
     calib_key = calib.key()
-    # Transfer arms from a non-default calibration get an "@name" suffix: own labels, own results.
-    at = "" if calibration == DEFAULT_CALIBRATION else f"@{calibration}"
 
     _src: dict[str, Any] = {}
 
