@@ -79,6 +79,7 @@ def learn(
     device: str = "cuda:0",
     dtype: str = "bfloat16",
     calibration: CalibrationSpec | None = None,
+    fit_device: str | None = None,
 ) -> LearnedMapper:
     """Fit (or reuse) a ridge mapper for prefill(A)->decode(B), selecting k on held-out FineWeb.
 
@@ -127,7 +128,9 @@ def learn(
     del target
     empty_cuda()
 
-    dev = torch.device(device)
+    # Captures run on `device`; the ridge fit + held-out scoring can run elsewhere (e.g. CPU RAM
+    # for large calibration sets that don't fit beside the GPU's working set).
+    dev = torch.device(fit_device or device)
     src_train_k, src_train_v = src_train_k.to(dev), src_train_v.to(dev)
     tgt_train_k, tgt_train_v = tgt_train_k.to(dev), tgt_train_v.to(dev)
     src_sel_k, src_sel_v = src_sel_k.to(dev), src_sel_v.to(dev)

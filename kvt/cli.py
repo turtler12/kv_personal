@@ -23,6 +23,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--k", type=int, default=None, help="fix k (skip held-out selection)")
     p_learn.add_argument("--calibration", default="fineweb-1k",
                          help="calibration preset (kvt.calibration.CALIBRATIONS), e.g. quality-4k")
+    p_learn.add_argument("--fit-device", default=None,
+                         help="device for the ridge fit (default: --device); 'cpu' for large calibration sets")
 
     p_lm = sub.add_parser("evaluate-lm", help="LM metrics A->B vs B->B")
     p_lm.add_argument("--prefill", required=True)
@@ -107,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
             from .calibration import CALIBRATIONS
 
             lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
-                       calibration=CALIBRATIONS[args.calibration])
+                       calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device)
             records.append({"prefill": args.prefill, "decode": decode, "k": lm.selected_k, "path": lm.path})
             print(f"{args.prefill} -> {decode}: k={lm.selected_k} {lm.path}")
         _emit({"command": "learn", "mappers": records}, None, as_json=args.json, command="learn")
