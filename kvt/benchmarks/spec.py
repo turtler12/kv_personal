@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -54,6 +55,10 @@ class BenchmarkSpec:
     # documents (all their questions, deterministic doc order) so the context prefill can be
     # amortized across questions; `--examples N` is still N questions (last doc truncated).
     group_key: str | None = None
+    # Lettered MC format: list the options as "A. ... B. ..." before the answer cue and score
+    # the letters (" A", " B", ...) instead of each option's text. Set via
+    # `with_letter_options`, which also renames the spec so results cache separately.
+    lettered: bool = False
 
 
 # ---- registry: benchmark modules self-register; the package auto-imports them ----
@@ -151,25 +156,56 @@ def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> 
             if spec.build_label is not None
             else int(sample.metadata[spec.label_key])
         )
+        choices = spec.build_choices(sample.metadata)
         if spec.build_context is not None:
             assert spec.build_tail is not None  # mc_benchmark enforces both-or-neither
             context = spec.build_context(sample.metadata)
             tail = spec.build_tail(sample.metadata)
+            if spec.lettered:  # options go in the tail, so a ctx-split still shares the context
+                tail, choices = _letter_options(tail, choices)
             prompt = context + tail
         else:
             context = tail = None
             prompt = spec.prompt_template.format(text=sample.text)
+            if spec.lettered:
+                prompt, choices = _letter_options(prompt, choices)
         rows.append(
             BenchmarkRow(
                 exact_id=sample.exact_id,
                 prompt=prompt,
-                choices=spec.build_choices(sample.metadata),
+                choices=choices,
                 label=label,
                 context=context,
                 tail=tail,
             )
         )
     return rows
+
+
+_ANSWER_CUE = "\nAnswer:"
+_LETTERS = "ABCDEFGHIJ"
+
+
+def _letter_options(text: str, choices: list[str]) -> tuple[str, list[str]]:
+    """List `choices` as "A. ..." lines before the trailing answer cue; score letters instead.
+
+    Scoring a single letter avoids continuation-NLL's weakness on long option sentences and
+    its length bias between multi-token options.
+    """
+
+    if len(choices) > len(_LETTERS):
+        raise ValueError(f"too many options to letter: {len(choices)}")
+    letters = _LETTERS[: len(choices)]
+    listing = "".join(f"\n{letter}. {choice.strip()}" for letter, choice in zip(letters, choices))
+    body = text[: -len(_ANSWER_CUE)] if text.endswith(_ANSWER_CUE) else text
+    return f"{body}{listing}{_ANSWER_CUE}", [f" {letter}" for letter in letters]
+
+
+def with_letter_options(spec: BenchmarkSpec) -> BenchmarkSpec:
+    """The lettered-MC variant of `spec`: same rows (same selection namespace), options listed
+    A-D in the prompt and scored by letter, cached under `<name>_abcd`."""
+
+    return dataclasses.replace(spec, name=f"{spec.name}_abcd", lettered=True)
 
 
 def _whole_documents(samples: Sequence[Any], group_key: str, namespace: str, count: int) -> list[Any]:

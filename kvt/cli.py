@@ -39,6 +39,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="for context+question benchmarks: A prefills the context only (ctx), the whole "
              "prompt (full), or run both A->B arms",
     )
+    p_bench.add_argument(
+        "--option-format", choices=["text", "letters"], default="text",
+        help="score each option's text (default) or list options A-D in the prompt and score "
+             "the letter; letters results cache under <benchmark>_abcd",
+    )
 
     p_lat = sub.add_parser("latency", help="transfer vs baseline-prefill latency")
     p_lat.add_argument("--prefill", required=True)
@@ -99,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
             args.benchmarks, args.prefill, args.decode, examples=args.examples,
             include_direct=args.include_direct, device=args.device, dtype=args.dtype,
             transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
+            option_format=args.option_format,
         )
         _emit(report, tables.render_benchmark_table(report), as_json=args.json,
               command="evaluate-benchmark")

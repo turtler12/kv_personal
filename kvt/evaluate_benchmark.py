@@ -23,7 +23,7 @@ from . import arm as arm_mod
 from . import cache as cache_mod
 from . import store
 from .benchmarks import get_specs, load_benchmark_rows
-from .benchmarks.spec import BenchmarkRow
+from .benchmarks.spec import BenchmarkRow, with_letter_options
 from .calibration import CalibrationSpec
 from .cache_adapter import to_legacy_cache
 from .decode import _torch, decode_boundary, empty_cuda, model_device, score_continuation
@@ -168,6 +168,7 @@ def evaluate_benchmark(
     examples: int | None = None,
     include_direct: bool = False,
     transfer_splits: Sequence[str] = ("ctx", "full"),
+    option_format: str = "text",
     device: str = "cuda:0",
     dtype: str = "bfloat16",
 ) -> dict[str, Any]:
@@ -179,7 +180,11 @@ def evaluate_benchmark(
     if unknown or not transfer_splits:
         raise ValueError(f"transfer_splits must be a non-empty subset of ctx/full, got {transfer_splits}")
     torch = _torch()
+    if option_format not in ("text", "letters"):
+        raise ValueError(f"option_format must be 'text' or 'letters', got {option_format!r}")
     specs = get_specs(benchmarks)
+    if option_format == "letters":  # same rows, options listed A-D, cached as <name>_abcd
+        specs = [with_letter_options(s) for s in specs]
     rows_by_bench = {s.name: load_benchmark_rows(s, examples=examples) for s in specs}
     source_pin = resolve(prefill_name)
     calib_key = CalibrationSpec(capture_stride=_STRIDE).key()
@@ -341,5 +346,6 @@ def evaluate_benchmark(
         "command": "evaluate-benchmark", "prefill": prefill_name,
         "decode_names": list(decode_names), "benchmarks": [s.name for s in specs],
         "examples": examples, "include_direct": include_direct,
-        "transfer_splits": list(transfer_splits), "rows": report_rows,
+        "transfer_splits": list(transfer_splits), "option_format": option_format,
+        "rows": report_rows,
     }

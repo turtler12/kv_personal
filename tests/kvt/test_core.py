@@ -149,6 +149,24 @@ class TestBenchmarkLoading(unittest.TestCase):
         # N=80 extends N=40 (same prefix) so the eval cache composes
         self.assertEqual([r.exact_id for r in big[:40]], [r.exact_id for r in small])
 
+    def test_letter_options_same_rows_letters_scored(self) -> None:
+        from kvt.benchmarks.spec import with_letter_options
+
+        records = [{"premise": f"Contract {d}. " * 30, "hypothesis": f"hyp {h}", "label": h % 3}
+                   for d in range(3) for h in range(17)]
+        text = self._load("contractnli", records, 20)
+        spec = dataclasses.replace(with_letter_options(BENCHMARKS["contractnli"]),
+                                   load_records=lambda: records)
+        lettered = load_benchmark_rows(spec, examples=20)
+        self.assertEqual(spec.name, "contractnli_abcd")
+        self.assertEqual([r.exact_id for r in lettered], [r.exact_id for r in text])
+        self.assertEqual([r.label for r in lettered], [r.label for r in text])
+        row = lettered[0]
+        self.assertEqual(row.choices, [" A", " B", " C"])
+        self.assertEqual(row.context, text[0].context)  # options live in the tail -> ctx stays shared
+        self.assertTrue(row.tail.endswith("\nA. No\nB. Yes\nC. Not mentioned\nAnswer:"))
+        self.assertEqual(row.prompt, row.context + row.tail)
+
     def test_contractnli_rows(self) -> None:
         records = [{"premise": "The Receiving Party shall not disclose. " * 20,
                     "hypothesis": f"hypothesis {i}", "label": i % 3} for i in range(17)]
