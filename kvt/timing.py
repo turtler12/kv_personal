@@ -75,9 +75,10 @@ def _items(suite: str, tok: Any, samples: int, lengths: Sequence[int]) -> list[d
             ctx = tok.encode(row.context, add_special_tokens=False)
             items.append({"id": row.exact_id, "ctx": len(ctx),
                           "ids": ctx + tok.encode(row.tail, add_special_tokens=False)})
-        else:
-            items.append({"id": row.exact_id, "ctx": None,
-                          "ids": tok.encode(row.prompt, add_special_tokens=False)})
+        else:  # same tokenization as evaluate_benchmark (incl. its <2-token fallback)
+            from .evaluate_benchmark import _encode
+
+            items.append({"id": row.exact_id, "ctx": None, "ids": _encode(tok, row.prompt)})
     return items
 
 
@@ -179,7 +180,7 @@ def run_timing(
             out = [("full", len(it["ids"]) - 1)]
             if it["ctx"] is not None:
                 out.append(("ctx", it["ctx"]))
-            return out
+            return [(s, n) for s, n in out if 1 <= n < len(it["ids"])]  # both sides non-empty
 
         def b_missing(it: dict[str, Any]) -> bool:
             return any(ph.get(it["id"], f"{p}_{s}", pair) is None
