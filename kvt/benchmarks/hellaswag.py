@@ -24,7 +24,6 @@ HELLASWAG_SPEC = BenchmarkSpec(
     hf_name=None,
     metadata_keys=("endings", "label"),
     label_key="label",
-    chance_floor=0.25,
     num_choices=4,
     default_examples=500,
     build_choices=lambda m: [" " + str(e) for e in m["endings"]],

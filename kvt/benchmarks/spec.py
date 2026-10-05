@@ -28,8 +28,7 @@ class BenchmarkSpec:
     hf_name: str | None  # dataset config name
     metadata_keys: tuple[str, ...]
     label_key: str
-    chance_floor: float
-    num_choices: int
+    num_choices: int  # nominal option count (informational); true chance is computed per-row
     default_examples: int
     build_choices: Callable[[Mapping[str, Any]], list[str]]
     namespace: str

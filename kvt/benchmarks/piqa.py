@@ -24,7 +24,6 @@ PIQA_SPEC = BenchmarkSpec(
     hf_name=None,
     metadata_keys=("sol1", "sol2", "label"),
     label_key="label",
-    chance_floor=0.50,
     num_choices=2,
     default_examples=500,
     build_choices=lambda m: [" " + str(m["sol1"]), " " + str(m["sol2"])],

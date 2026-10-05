@@ -188,9 +188,12 @@ def evaluate_benchmark(
                 empty_cuda()
 
             acc = {arm: float(np.nanmean(v)) for arm, v in correct.items()}
+            # Chance = mean of 1/n_options over the actual rows (exact for variable-option
+            # benchmarks like ARC), not a hardcoded floor.
+            chance = float(np.mean([1.0 / len(row.choices) for row in rows]))
             retention = compute_task_retention(
                 spec.name, oracle_score=acc["B->B"], candidate_score=acc["A->B"],
-                chance_floor=spec.chance_floor, min_oracle_margin=0.01,
+                chance_floor=chance, min_oracle_margin=0.01,
             )
             row_out = {
                 "decode": decode_name, "benchmark": spec.name, "A->A": acc["A->A"],
