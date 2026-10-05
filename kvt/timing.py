@@ -204,6 +204,8 @@ def run_timing(
                         del out
             del a_model
             empty_cuda()
+            print(f"[timing] {suite}: freed {prefill_name}; "
+                  f"{torch.cuda.memory_allocated(device) / 2**30:.2f} GB still allocated", flush=True)
 
         # ---- B phase: B + mapper alone on the GPU -----------------------------------------
         need_b = [it for it in items if b_missing(it) or ph.get(it["id"], "native", decode_name) is None]
