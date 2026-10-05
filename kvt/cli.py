@@ -71,8 +71,8 @@ def main(argv: list[str] | None = None) -> int:
         records = []
         for decode in args.decode:
             lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype)
-            records.append({"prefill": args.prefill, "decode": decode, "k": lm.k, "path": lm.path})
-            print(f"{args.prefill} -> {decode}: {lm.path}")
+            records.append({"prefill": args.prefill, "decode": decode, "k": lm.selected_k, "path": lm.path})
+            print(f"{args.prefill} -> {decode}: k={lm.selected_k} {lm.path}")
         _emit({"command": "learn", "mappers": records}, None, as_json=args.json, command="learn")
         return 0
     if args.command == "evaluate-lm":
