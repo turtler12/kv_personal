@@ -29,7 +29,7 @@ from .registry import WIKITEXT, load_model, resolve
 
 PREFIX_LENGTH = 1024
 CONTINUATION_LENGTH = 1024
-_K_MAPPER = 4
+_K_MAPPER = 1
 _LAMBDA = 0.01
 _STRIDE = 4
 _STANDARDIZE = False

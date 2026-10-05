@@ -38,7 +38,7 @@ def learn(
     prefill: str,
     decode: str,
     *,
-    k: int = 4,
+    k: int = 1,
     ridge_lambda: float = 0.01,
     capture_stride: int = 4,
     standardize: bool = False,  # matches the original config default

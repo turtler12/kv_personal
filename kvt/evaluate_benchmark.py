@@ -31,7 +31,7 @@ from .learn import learn
 from .modeling import QwenRotaryAdapter
 from .registry import load_model, resolve
 
-_K = 4
+_K = 1
 _LAMBDA = 0.01
 _STRIDE = 4
 _STANDARDIZE = False

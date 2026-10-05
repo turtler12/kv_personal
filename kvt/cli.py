@@ -20,7 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn = sub.add_parser("learn", help="cache or fit a ridge mapper for A->B")
     p_learn.add_argument("--prefill", required=True)
     p_learn.add_argument("--decode", required=True, action="append")
-    p_learn.add_argument("--k", type=int, default=4)
+    p_learn.add_argument("--k", type=int, default=1)
 
     p_lm = sub.add_parser("evaluate-lm", help="LM metrics A->B vs B->B")
     p_lm.add_argument("--prefill", required=True)
