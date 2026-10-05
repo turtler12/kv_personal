@@ -14,25 +14,16 @@ from typing import Any
 
 import numpy as np
 
-from . import cache as cache_mod
-
-
-def _mean_correct(rows: list[dict[str, Any]]) -> float | None:
-    vals = [r["value"].get("correct") for r in rows]
-    vals = [float(v) for v in vals if isinstance(v, bool)]
-    return float(np.mean(vals)) if vals else None
+from . import results
 
 
 def native_accuracy(model: str, benchmark: str) -> float | None:
-    return _mean_correct(list(cache_mod.native_cache(model, benchmark).data.values()))
+    return results.mean_or_none(results.native_correct(model, benchmark))
 
 
 def transfer_accuracy(prefill: str, decode: str, benchmark: str, *, arm: str = "A->B") -> float | None:
-    rows = [
-        r for r in cache_mod.transfer_cache(prefill, decode, benchmark).data.values()
-        if r.get("components", {}).get("arm") == arm
-    ]
-    return _mean_correct(rows)
+    # Only the currently selected mapper's results (a re-selected k must not mix with old ones).
+    return results.mean_or_none(results.transfer_correct(prefill, decode, benchmark, arm))
 
 
 def accuracy_matrix(models: Sequence[str], benchmark: str) -> np.ndarray:

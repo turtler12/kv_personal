@@ -7,7 +7,7 @@ import json
 from typing import Any
 
 from . import runs, tables
-from .benchmarks import list_benchmarks
+from .benchmarks import get_specs, list_benchmarks, load_benchmark_rows
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -51,6 +51,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_lat.add_argument("--prefix-lengths", nargs="+", type=int, default=[128, 512, 2048, 8192])
     p_lat.add_argument("--warmups", type=int, default=50)
     p_lat.add_argument("--repetitions", type=int, default=100)
+
+    p_time = sub.add_parser(
+        "timing", help="cached end-to-end TTFT per arm (incl. A prefill) on real prompts / lengths")
+    p_time.add_argument("--prefill", required=True)
+    p_time.add_argument("--decode", required=True, action="append")
+    p_time.add_argument("--suites", nargs="+", default=["lengths"],
+                        help="'lengths' and/or benchmark names (their real prompts)")
+    p_time.add_argument("--samples", type=int, default=12, help="prompts per benchmark suite")
+    p_time.add_argument("--lengths", nargs="+", type=int, default=[128, 512, 2048, 4096, 8192, 16384])
+    p_time.add_argument("--warmups", type=int, default=5)
+    p_time.add_argument("--repetitions", type=int, default=20)
+
+    p_front = sub.add_parser("frontier", help="accuracy-vs-latency frontier plot per benchmark")
+    p_front.add_argument("--benchmarks", nargs="+", required=True)
+    p_front.add_argument("--models", nargs="+", default=["0.6B", "1.7B", "4B", "8B"])
+    p_front.add_argument("--out-dir", default="/workspace/kvt/plots")
 
     p_plot = sub.add_parser("plot", help="heatmap of (prefill x decode) accuracy per benchmark")
     p_plot.add_argument("--benchmarks", nargs="+", default=["piqa", "hellaswag"])
@@ -118,6 +134,29 @@ def main(argv: list[str] | None = None) -> int:
             device=args.device, dtype=args.dtype,
         )
         _emit(report, tables.render_latency_table(report), as_json=args.json, command="latency")
+        return 0
+    if args.command == "timing":
+        from .timing import run_timing
+
+        for decode in args.decode:
+            report = run_timing(
+                args.prefill, decode, args.suites, samples=args.samples, lengths=args.lengths,
+                warmups=args.warmups, repetitions=args.repetitions, device=args.device, dtype=args.dtype,
+            )
+            _emit(report, tables.render_timing_table(report), as_json=args.json, command="timing")
+        return 0
+    if args.command == "frontier":
+        from .frontier import frontier_points, plot_frontier
+
+        for bench in args.benchmarks:
+            spec_name = bench[: -len("_abcd")] if bench.endswith("_abcd") else bench
+            rows = load_benchmark_rows(get_specs([spec_name])[0], examples=10)
+            chance = sum(1 / len(r.choices) for r in rows) / len(rows)
+            path = plot_frontier(bench, args.models, f"{args.out_dir}/frontier-{bench}.png",
+                                 chance=chance, subtitle="Qwen3, RTX 4090, bf16")
+            print(path or f"{bench}: no points (missing accuracy or timing)")
+            for p in frontier_points(bench, args.models):
+                print(f"  {p['kind']:6s} {p['name']:12s} acc={p['acc']:.3f} n={p['n']:4d} ttft={p['ms']:.1f}ms")
         return 0
     if args.command == "plot":
         from .plot import plot_benchmarks
