@@ -49,7 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
              "prompt (full), or run both A->B arms",
     )
     p_bench.add_argument(
-        "--option-format", choices=["text", "letters"], default="text",
+        "--option-format", choices=["text", "letters", "chat"], default="text",
         help="score each option's text (default) or list options A-D in the prompt and score "
              "the letter; letters results cache under <benchmark>_abcd",
     )

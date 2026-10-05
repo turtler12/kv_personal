@@ -59,6 +59,9 @@ class BenchmarkSpec:
     # the letters (" A", " B", ...) instead of each option's text. Set via
     # `with_letter_options`, which also renames the spec so results cache separately.
     lettered: bool = False
+    # Chat format (Qwen3 chat template, thinking off): question/options as a user turn, score the
+    # bare answer letter after the assistant header. Set via `with_chat_options`.
+    chat: bool = False
 
 
 # ---- registry: benchmark modules self-register; the package auto-imports them ----
@@ -161,13 +164,19 @@ def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> 
             assert spec.build_tail is not None  # mc_benchmark enforces both-or-neither
             context = spec.build_context(sample.metadata)
             tail = spec.build_tail(sample.metadata)
-            if spec.lettered:  # options go in the tail, so a ctx-split still shares the context
+            if spec.chat:  # user-turn header opens the context; options + assistant header end the tail
+                context = CHAT_OPEN + context
+                tail, choices = _chat_options(tail, choices)
+            elif spec.lettered:  # options go in the tail, so a ctx-split still shares the context
                 tail, choices = _letter_options(tail, choices)
             prompt = context + tail
         else:
             context = tail = None
             prompt = spec.prompt_template.format(text=sample.text)
-            if spec.lettered:
+            if spec.chat:
+                body, choices = _chat_options(prompt, choices)
+                prompt = CHAT_OPEN + body
+            elif spec.lettered:
                 prompt, choices = _letter_options(prompt, choices)
         rows.append(
             BenchmarkRow(
@@ -199,6 +208,30 @@ def _letter_options(text: str, choices: list[str]) -> tuple[str, list[str]]:
     listing = "".join(f"\n{letter}. {choice.strip()}" for letter, choice in zip(letters, choices))
     body = text[: -len(_ANSWER_CUE)] if text.endswith(_ANSWER_CUE) else text
     return f"{body}{listing}{_ANSWER_CUE}", [f" {letter}" for letter in letters]
+
+
+# Qwen3 chat template (identical across 0.6B-32B), generation prompt with thinking disabled.
+CHAT_OPEN = "<|im_start|>user\n"
+CHAT_CLOSE = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+CHAT_INSTRUCTION = "\n\nAnswer with the letter of the correct option."
+
+
+def _chat_options(text: str, choices: list[str]) -> tuple[str, list[str]]:
+    """Question text (answer cue dropped) + lettered options + instruction + assistant header;
+    choices become the bare letter tokens the assistant would emit first."""
+
+    if len(choices) > len(_LETTERS):
+        raise ValueError(f"too many options to letter: {len(choices)}")
+    letters = _LETTERS[: len(choices)]
+    listing = "".join(f"\n{letter}. {choice.strip()}" for letter, choice in zip(letters, choices))
+    body = text[: -len(_ANSWER_CUE)] if text.endswith(_ANSWER_CUE) else text.rstrip()
+    return f"{body}{listing}{CHAT_INSTRUCTION}{CHAT_CLOSE}", list(letters)
+
+
+def with_chat_options(spec: BenchmarkSpec) -> BenchmarkSpec:
+    """Chat-template variant of `spec` (same rows), cached under `<name>_chat`."""
+
+    return dataclasses.replace(spec, name=f"{spec.name}_chat", lettered=True, chat=True)
 
 
 def with_letter_options(spec: BenchmarkSpec) -> BenchmarkSpec:

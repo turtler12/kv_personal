@@ -38,6 +38,9 @@ class CalibrationSpec:
     scan_limit: int = 10_000           # data.scan_limit
     namespace: str = "qwen3-kv-transfer-v1"  # data.py default (original passed none)
     dedupe: bool = False               # drop repeated documents (datasets with one row per question)
+    # Chat-format calibration: each sequence = user-turn header + document + end-of-turn + assistant
+    # header (Qwen3 template, thinking off), so the mapper sees every chat special token.
+    chat_wrap: bool = False
 
     def key(self) -> str:
         payload = {
@@ -54,6 +57,8 @@ class CalibrationSpec:
         }
         if self.dedupe:  # only non-default fields enter the key, so existing mapper keys are unchanged
             payload["dedupe"] = True
+        if self.chat_wrap:
+            payload["chat_wrap"] = True
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:12]
 
     def to_dict(self) -> dict[str, Any]:
@@ -98,6 +103,13 @@ def select_calibration_tokens(
         require_exact_length=True,
     )
     docs = [list(sample.token_ids) for sample in tokenized[:requested]]
+    if spec.chat_wrap:  # keep length exact: header + document[:L - header - footer] + footer
+        from .benchmarks.spec import CHAT_CLOSE, CHAT_OPEN
+
+        head = tokenizer.encode(CHAT_OPEN, add_special_tokens=False)
+        foot = tokenizer.encode(CHAT_CLOSE, add_special_tokens=False)
+        body = spec.sequence_length - len(head) - len(foot)
+        docs = [head + doc[:body] + foot for doc in docs]
     if len(docs) < requested:
         raise ValueError(
             f"only {len(docs)} calibration docs reached {spec.sequence_length} tokens; "
@@ -159,5 +171,8 @@ CALIBRATIONS: dict[str, CalibrationSpec] = {
     # 16x: only practical with the streamed fit (`kvt learn --stream`).
     "fineweb-16x": CalibrationSpec(train_sequences=800, selection_prompts=10),
     "stream-smoke": CalibrationSpec(train_sequences=6, selection_prompts=2),  # end-to-end test only
+    # Same 800 FineWeb docs as fineweb-16x, chat-wrapped -> isolates the effect of the format.
+    "fineweb-chat-16x": CalibrationSpec(train_sequences=800, selection_prompts=10, chat_wrap=True),
+    "chat-smoke": CalibrationSpec(train_sequences=6, selection_prompts=2, chat_wrap=True),
 }
 DEFAULT_CALIBRATION = "fineweb-1k"

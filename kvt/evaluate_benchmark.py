@@ -23,7 +23,7 @@ from . import arm as arm_mod
 from . import cache as cache_mod
 from . import store
 from .benchmarks import get_specs, load_benchmark_rows
-from .benchmarks.spec import BenchmarkRow, with_letter_options
+from .benchmarks.spec import BenchmarkRow, with_chat_options, with_letter_options
 from .calibration import CALIBRATIONS, DEFAULT_CALIBRATION
 from .cache_adapter import to_legacy_cache
 from .decode import _torch, decode_boundary, empty_cuda, model_device, score_continuation
@@ -204,8 +204,8 @@ def evaluate_benchmark(
     if unknown or not transfer_splits:
         raise ValueError(f"transfer_splits must be a non-empty subset of ctx/full, got {transfer_splits}")
     torch = _torch()
-    if option_format not in ("text", "letters"):
-        raise ValueError(f"option_format must be 'text' or 'letters', got {option_format!r}")
+    if option_format not in ("text", "letters", "chat"):
+        raise ValueError(f"option_format must be 'text', 'letters' or 'chat', got {option_format!r}")
     specs = get_specs(benchmarks)
     # Native-anchored ctx variants get their own arm label (and so their own cache entries).
     # Transfer arms from a non-default calibration get an "@name" suffix: own labels, own results.
@@ -215,6 +215,8 @@ def evaluate_benchmark(
     full_arm = "A->B" + at
     if option_format == "letters":  # same rows, options listed A-D, cached as <name>_abcd
         specs = [with_letter_options(s) for s in specs]
+    elif option_format == "chat":  # same rows, Qwen3 chat template, cached as <name>_chat
+        specs = [with_chat_options(s) for s in specs]
     rows_by_bench = {s.name: load_benchmark_rows(s, examples=examples) for s in specs}
     source_pin = resolve(prefill_name)
     calib = CALIBRATIONS[calibration]

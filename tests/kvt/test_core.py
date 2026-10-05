@@ -167,6 +167,25 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertTrue(row.tail.endswith("\nA. No\nB. Yes\nC. Not mentioned\nAnswer:"))
         self.assertEqual(row.prompt, row.context + row.tail)
 
+    def test_chat_options_same_rows_letters_after_assistant_header(self) -> None:
+        from kvt.benchmarks.spec import CHAT_CLOSE, CHAT_OPEN, with_chat_options
+
+        records = [{"premise": f"Contract {d}. " * 30, "hypothesis": f"hyp {h}", "label": h % 3}
+                   for d in range(3) for h in range(17)]
+        text = self._load("contractnli", records, 20)
+        spec = dataclasses.replace(with_chat_options(BENCHMARKS["contractnli"]), load_records=lambda: records)
+        chat = load_benchmark_rows(spec, examples=20)
+        self.assertEqual(spec.name, "contractnli_chat")
+        self.assertEqual([r.exact_id for r in chat], [r.exact_id for r in text])
+        self.assertEqual([r.label for r in chat], [r.label for r in text])
+        row = chat[0]
+        self.assertEqual(row.choices, ["A", "B", "C"])  # bare letters: first assistant token
+        self.assertEqual(row.context, CHAT_OPEN + text[0].context)
+        self.assertTrue(row.tail.endswith("\nA. No\nB. Yes\nC. Not mentioned"
+                                          "\n\nAnswer with the letter of the correct option." + CHAT_CLOSE))
+        self.assertNotIn("\nAnswer:", row.tail)
+        self.assertEqual(row.prompt, row.context + row.tail)
+
     def test_contractnli_rows(self) -> None:
         records = [{"premise": "The Receiving Party shall not disclose. " * 20,
                     "hypothesis": f"hypothesis {i}", "label": i % 3} for i in range(17)]
