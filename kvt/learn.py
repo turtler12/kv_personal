@@ -143,27 +143,40 @@ def learn(
         src_train_k, src_train_v, tgt_train_k, tgt_train_v, regularization=_LAYER_SCORING_REGULARIZATION
     )
 
-    # Fit ONLY the missing candidates; cache every one with its held-out NRMSE.
-    for candidate in missing:
-        artifact = fit_transfer_map(
-            src_train_k, src_train_v, tgt_train_k, tgt_train_v, layer_scores=scores, k=candidate,
-            ridge_lambda=ridge_lambda, solve_dtype="float32", standardize=standardize,
-            source_model_id=source_pin.model_id, source_revision=source_pin.revision,
-            target_model_id=target_pin.model_id, target_revision=target_pin.revision,
-        )
-        nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
-        path = store.mapper_path(prefill, decode, k=candidate, **find_kw)
-        save_mapper_artifact(artifact, path)
-        store.record(
-            store.MapperRecord(
-                prefill=prefill, decode=decode, k=candidate, nrmse=nrmse, ridge_lambda=ridge_lambda,
-                capture_stride=spec.capture_stride, standardize=standardize, calib_key=calib_key,
+    # Walk candidates in ASCENDING k. Fit the missing ones (cache each with its held-out
+    # NRMSE), reuse cached NRMSE for the rest, and EARLY-STOP once NRMSE worsens 3 in a
+    # row (e.g. k=2<4<8) so we don't pay for larger k that only overfits this calib budget.
+    trend: list[float] = []
+    for candidate in sorted(candidates):
+        if candidate in cached_ks:
+            rec_c = store.find(prefill, decode, k=candidate, **find_kw)
+            nrmse = rec_c.nrmse if rec_c else float("inf")
+        else:
+            artifact = fit_transfer_map(
+                src_train_k, src_train_v, tgt_train_k, tgt_train_v, layer_scores=scores, k=candidate,
+                ridge_lambda=ridge_lambda, solve_dtype="float32", standardize=standardize,
                 source_model_id=source_pin.model_id, source_revision=source_pin.revision,
                 target_model_id=target_pin.model_id, target_revision=target_pin.revision,
-                path=str(path), sha256=sha256_file(path), digest=artifact.digest(),
             )
-        )
-        print(f"learn {prefill}->{decode}: fit k={candidate} held-out NRMSE={nrmse:.4f}")
+            nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
+            path = store.mapper_path(prefill, decode, k=candidate, **find_kw)
+            save_mapper_artifact(artifact, path)
+            store.record(
+                store.MapperRecord(
+                    prefill=prefill, decode=decode, k=candidate, nrmse=nrmse, ridge_lambda=ridge_lambda,
+                    capture_stride=spec.capture_stride, standardize=standardize, calib_key=calib_key,
+                    source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+                    target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+                    path=str(path), sha256=sha256_file(path), digest=artifact.digest(),
+                )
+            )
+            print(f"learn {prefill}->{decode}: fit k={candidate} held-out NRMSE={nrmse:.4f}")
+        trend.append(nrmse)
+        if len(trend) >= 3 and trend[-1] > trend[-2] > trend[-3]:
+            print(f"learn {prefill}->{decode}: early-stop (NRMSE rose 3 in a row "
+                  f"{trend[-3]:.4f}<{trend[-2]:.4f}<{trend[-1]:.4f}) after k={candidate}; "
+                  f"skipping larger k")
+            break
     selected = _select()
     print(f"learn {prefill}->{decode}: SELECTED k={selected.selected_k}")
     return selected
