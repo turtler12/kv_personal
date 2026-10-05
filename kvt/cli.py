@@ -1,0 +1,113 @@
+"""kvt command-line interface: learn | evaluate-lm | evaluate-benchmark | latency."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from typing import Any
+
+from . import runs, tables
+from .benchmarks import list_benchmarks
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="kvt", description=__doc__)
+    parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--dtype", default="bfloat16")
+    parser.add_argument("--json", action="store_true", help="print compact JSON instead of a table")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_learn = sub.add_parser("learn", help="cache or fit a ridge mapper for A->B")
+    p_learn.add_argument("--prefill", required=True)
+    p_learn.add_argument("--decode", required=True, action="append")
+    p_learn.add_argument("--k", type=int, default=4)
+
+    p_lm = sub.add_parser("evaluate-lm", help="LM metrics A->B vs B->B")
+    p_lm.add_argument("--prefill", required=True)
+    p_lm.add_argument("--decode", required=True)
+    p_lm.add_argument("--prompts", type=int, default=50)
+    p_lm.add_argument("--k", type=int, default=5)
+
+    p_bench = sub.add_parser("evaluate-benchmark", help="QA accuracy A-A / A-B / B-B")
+    p_bench.add_argument("--prefill", required=True)
+    p_bench.add_argument("--decode", required=True, action="append")
+    p_bench.add_argument("--benchmarks", nargs="+", default=["piqa"])
+    p_bench.add_argument("--examples", type=int, default=None)
+    p_bench.add_argument("--include-direct", action="store_true")
+
+    p_lat = sub.add_parser("latency", help="transfer vs baseline-prefill latency")
+    p_lat.add_argument("--prefill", required=True)
+    p_lat.add_argument("--decode", required=True)
+    p_lat.add_argument("--prefix-lengths", nargs="+", type=int, default=[128, 512, 2048, 8192])
+    p_lat.add_argument("--warmups", type=int, default=50)
+    p_lat.add_argument("--repetitions", type=int, default=100)
+    return parser
+
+
+def _emit(payload: dict[str, Any], table: str | None, *, as_json: bool, command: str) -> None:
+    run_dir = runs.new_run_dir(command)
+    runs.write_result(run_dir, payload)
+    if table is not None:
+        runs.write_table(run_dir, table)
+    if as_json:
+        print(json.dumps(payload, sort_keys=True))
+    else:
+        if table is not None:
+            print(table)
+        print(f"\nwrote {run_dir}/result.json")
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    # imports deferred so `kvt --help` / unit tests don't require torch
+    if args.command == "learn":
+        from .learn import learn
+
+        records = []
+        for decode in args.decode:
+            lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype)
+            records.append({"prefill": args.prefill, "decode": decode, "k": lm.k, "path": lm.path})
+            print(f"{args.prefill} -> {decode}: {lm.path}")
+        _emit({"command": "learn", "mappers": records}, None, as_json=args.json, command="learn")
+        return 0
+    if args.command == "evaluate-lm":
+        from .evaluate_lm import evaluate_lm
+
+        report = evaluate_lm(
+            args.prefill, args.decode, prompts=args.prompts, k=args.k,
+            device=args.device, dtype=args.dtype,
+        )
+        _emit(report, tables.render_lm_table(report), as_json=args.json, command="evaluate-lm")
+        return 0
+    if args.command == "evaluate-benchmark":
+        from .evaluate_benchmark import evaluate_benchmark
+
+        unknown = [b for b in args.benchmarks if b not in list_benchmarks()]
+        if unknown:
+            raise SystemExit(f"unknown benchmark(s): {unknown}; available: {list_benchmarks()}")
+        report = evaluate_benchmark(
+            args.benchmarks, args.prefill, args.decode, examples=args.examples,
+            include_direct=args.include_direct, device=args.device, dtype=args.dtype,
+        )
+        _emit(report, tables.render_benchmark_table(report), as_json=args.json,
+              command="evaluate-benchmark")
+        return 0
+    if args.command == "latency":
+        from .run_latency import run_latency
+
+        report = run_latency(
+            args.prefill, args.decode, prefix_lengths=args.prefix_lengths,
+            warmups=args.warmups, repetitions=args.repetitions,
+            device=args.device, dtype=args.dtype,
+        )
+        _emit(report, tables.render_latency_table(report), as_json=args.json, command="latency")
+        return 0
+    return 1
+
+
+def entrypoint() -> None:
+    raise SystemExit(main())
+
+
+if __name__ == "__main__":
+    entrypoint()
