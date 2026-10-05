@@ -7,6 +7,7 @@ geometry valid across every pair here.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -85,6 +86,22 @@ def resolve(name: str) -> PinnedCheckpoint:
         ) from None
 
 
+def gpu_budget_gb(name: str) -> float | None:
+    """Per-model GPU memory cap from ``KVT_MAX_GPU_GB`` (e.g. ``"8B=12,14B=18"``), or None.
+
+    Lets a model that doesn't fit beside its partner (e.g. 4B->8B, or 14B on a 24 GB card)
+    keep its first layers on the GPU and stream the rest from CPU RAM. Execution stays on
+    the GPU (accelerate offload hooks), so results are the same as fully-resident -- only
+    slower.
+    """
+
+    for item in os.environ.get("KVT_MAX_GPU_GB", "").split(","):
+        model, _, gb = item.partition("=")
+        if model.strip() == name and gb.strip():
+            return float(gb)
+    return None
+
+
 def load_model(
     name: str,
     *,
@@ -92,11 +109,44 @@ def load_model(
     dtype: str = "bfloat16",
     local_files_only: bool = False,
 ) -> LoadedCheckpoint:
-    """Load a registered model pinned to one GPU (not device_map='auto')."""
+    """Load a registered model pinned to one GPU, or GPU+CPU-offloaded if it has a
+    ``KVT_MAX_GPU_GB`` budget."""
 
+    budget = gpu_budget_gb(name)
+    if budget is None:
+        return load_pinned_checkpoint(
+            resolve(name),
+            torch_dtype=dtype,
+            device_map={"": device},
+            local_files_only=local_files_only,
+        )
     return load_pinned_checkpoint(
         resolve(name),
         torch_dtype=dtype,
-        device_map={"": device},
+        device_map=_offload_device_map(name, device, budget),
         local_files_only=local_files_only,
     )
+
+
+def _offload_device_map(name: str, device: str, budget_gb: float) -> dict[str, str]:
+    """Explicit GPU/CPU split: embeddings, final norm, rotary and lm_head always on `device`,
+    then as many leading decoder layers as fit in `budget_gb`; trailing layers on "cpu"
+    (accelerate streams them to `device` per forward)."""
+
+    from transformers import AutoConfig  # lazy
+
+    spec = resolve(name)
+    cfg = AutoConfig.from_pretrained(spec.model_id, revision=spec.revision)
+    h, m, layers = cfg.hidden_size, cfg.intermediate_size, cfg.num_hidden_layers
+    q, kv = cfg.num_attention_heads * cfg.head_dim, cfg.num_key_value_heads * cfg.head_dim
+    bytes_per = 2  # bf16
+    layer_gb = (2 * h * q + 2 * h * kv + 3 * h * m) * bytes_per / 2**30
+    embed_gb = cfg.vocab_size * h * bytes_per / 2**30 * (1 if cfg.tie_word_embeddings else 2)
+    headroom_gb = 1.5  # activations / KV / allocator slack
+    on_gpu = max(0, min(layers, int((budget_gb - embed_gb - headroom_gb) / layer_gb)))
+    dmap = {"model.embed_tokens": device, "model.norm": device, "model.rotary_emb": device,
+            "lm_head": device}
+    dmap.update({f"model.layers.{i}": device if i < on_gpu else "cpu" for i in range(layers)})
+    print(f"[offload] {name}: {on_gpu}/{layers} layers on {device} (~{layer_gb:.2f} GB each), "
+          f"{layers - on_gpu} streamed from CPU")
+    return dmap
