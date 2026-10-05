@@ -66,7 +66,7 @@ class TestStorePaths(unittest.TestCase):
 
 class TestBenchmarkLoading(unittest.TestCase):
     def test_list_and_specs(self) -> None:
-        self.assertEqual(set(list_benchmarks()), {"piqa", "hellaswag"})
+        self.assertEqual(set(list_benchmarks()), {"piqa", "hellaswag", "arc_challenge", "arc_easy"})
         self.assertEqual([s.name for s in get_specs(["piqa"])], ["piqa"])
         with self.assertRaises(KeyError):
             get_specs(["nope"])
