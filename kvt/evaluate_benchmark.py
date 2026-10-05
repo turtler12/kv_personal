@@ -45,12 +45,31 @@ def _encode(tokenizer: Any, text: str) -> list[int]:
     return ids
 
 
+def _row_tokens(tokenizer: Any, row: BenchmarkRow) -> tuple[list[int], int | None]:
+    """Full-prompt token ids, plus the context boundary (in tokens) when the row is split.
+
+    For a split row the ids are enc(context) + enc(tail), so the native and both transfer arms
+    operate on an IDENTICAL token sequence and the boundary is exactly len(enc(context)). For a
+    non-split row the ids are enc(prompt) and the boundary is None (bridge uses its last-token
+    default).
+    """
+
+    if row.context is not None and row.tail is not None:
+        ctx_ids = tokenizer.encode(row.context, add_special_tokens=False)
+        tail_ids = tokenizer.encode(row.tail, add_special_tokens=False)
+        if not ctx_ids or not tail_ids:
+            raise ValueError(f"split row {row.exact_id} has empty context or tail after tokenization")
+        return ctx_ids + tail_ids, len(ctx_ids)
+    return _encode(tokenizer, row.prompt), None
+
+
 def _native_result(model: Any, tokenizer: Any, row: BenchmarkRow) -> dict[str, Any]:
     """Native prefill+decode+score on one model (used for both A->A and B->B)."""
 
     torch = _torch()
     dev = model_device(model)
-    prompt = torch.tensor([_encode(tokenizer, row.prompt)], dtype=torch.long)
+    ids, _ = _row_tokens(tokenizer, row)
+    prompt = torch.tensor([ids], dtype=torch.long)
     choices = [
         torch.tensor([tokenizer.encode(c, add_special_tokens=False)], device=dev, dtype=torch.long)
         for c in row.choices
@@ -125,7 +144,10 @@ def evaluate_benchmark(
             aa_store = cache_mod.native_cache(prefill_name, spec.name)
             bb_store = cache_mod.native_cache(decode_name, spec.name)
             ab_store = cache_mod.transfer_cache(prefill_name, decode_name, spec.name)
+            has_ctx = any(r.context is not None for r in rows)
             correct: dict[str, list[float]] = {"A->A": [], "A->B": [], "B->B": []}
+            if has_ctx:  # context-only prefill arm (A sees context, B runs the tail)
+                correct["A->B(ctx)"] = []
             if include_direct:
                 correct["A->B(direct)"] = []
 
@@ -157,9 +179,21 @@ def evaluate_benchmark(
                     aa_store.put(aa_key, aa_comp, aa)
                 correct["A->A"].append(float("nan") if aa.get("correct") is None else float(aa["correct"]))
 
-                # A->B (mapped) and optional A->B(direct)
-                for arm_label, bridge in ([("A->B", "mapped")] +
-                                          ([("A->B(direct)", "direct")] if include_direct else [])):
+                # A->B transfer arms. `split` sets where prefill (A) hands off to decode (B):
+                #   "ctx"  -> A prefills the context only; B runs the tail (question) + scores.
+                #   "full" -> A prefills the whole prompt; B only decodes the answer (historical
+                #             last-token boundary). Non-split benchmarks have only the "full" arm.
+                arm_plan: list[tuple[str, str, str]] = (
+                    [("A->B(ctx)", "mapped", "ctx")] if row.context is not None else []
+                )
+                arm_plan.append(("A->B", "mapped", "full"))
+                if include_direct:
+                    arm_plan.append(("A->B(direct)", "direct", "full"))
+
+                prompt = None  # tokenized once, only if an arm is uncached (cached runs load no models)
+                choices: list[Any] = []
+                ctx_prefix_len: int | None = None
+                for arm_label, bridge, split in arm_plan:
                     comp = {**base, "arm": arm_label, "prefill_id": source_pin.model_id,
                             "prefill_rev": source_pin.revision, "decode_id": target_pin.model_id,
                             "decode_rev": target_pin.revision, "mapper_digest": digest}
@@ -168,12 +202,16 @@ def evaluate_benchmark(
                     if val is None:
                         pmodel, _, srope = get_prefill()
                         dmodel, dtok, trope = get_decode()
-                        dev = model_device(dmodel)
-                        prompt = torch.tensor([_encode(dtok, row.prompt)], dtype=torch.long)
-                        choices = [torch.tensor([dtok.encode(c, add_special_tokens=False)],
-                                                device=dev, dtype=torch.long) for c in row.choices]
+                        if prompt is None:
+                            ids, ctx_prefix_len = _row_tokens(dtok, row)
+                            dev = model_device(dmodel)
+                            prompt = torch.tensor([ids], dtype=torch.long)
+                            choices = [torch.tensor([dtok.encode(c, add_special_tokens=False)],
+                                                    device=dev, dtype=torch.long) for c in row.choices]
+                        prefix_len = ctx_prefix_len if split == "ctx" else None
                         res = arm_mod.run_bridged(pmodel, dmodel, get_mapper(), prompt,
-                                                  bridge=bridge, source_rope=srope, target_rope=trope)
+                                                  bridge=bridge, source_rope=srope, target_rope=trope,
+                                                  prefix_len=prefix_len)
                         nlls = [score_continuation(dmodel, res.logits, res.cache, c) for c in choices]
                         pred = int(np.argmin(np.asarray(nlls)))
                         val = {"choice_nll": nlls, "predicted": pred, "label": row.label,
@@ -210,6 +248,13 @@ def evaluate_benchmark(
                 "B->B_ci": _ci(correct["B->B"]),
                 "retention": retention.floor_normalized_retention, "n": len(rows),
             }
+            if has_ctx:
+                row_out["A->B(ctx)"] = acc["A->B(ctx)"]
+                row_out["A->B(ctx)_ci"] = _ci(correct["A->B(ctx)"])
+                row_out["retention_ctx"] = compute_task_retention(
+                    spec.name, oracle_score=acc["B->B"], candidate_score=acc["A->B(ctx)"],
+                    chance_floor=chance, min_oracle_margin=0.01,
+                ).floor_normalized_retention
             if include_direct:
                 row_out["A->B(direct)"] = acc["A->B(direct)"]
                 row_out["A->B(direct)_ci"] = _ci(correct["A->B(direct)"])

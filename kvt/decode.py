@@ -46,7 +46,11 @@ def clone_legacy(cache: Any) -> tuple[tuple[Any, Any], ...]:
 
 
 def decode_boundary(model: Any, boundary: Any, legacy_cache: Any) -> Any:
-    """Decode one boundary token on ``legacy_cache``; returns the model output.
+    """Decode the boundary span ``boundary`` (shape [1, T], T>=1) on ``legacy_cache``.
+
+    Supports a multi-token boundary so the transfer arm can run a whole tail (e.g. a question)
+    on the decode model after the prefix cache was bridged from the prefill model. Positions
+    continue right after the prefix, so a T=1 boundary is identical to the old single-token path.
 
     The cache is moved to the boundary device before building the DynamicCache so a
     CPU-serialized prefix cache does not get concatenated with CUDA decode updates.
@@ -59,13 +63,15 @@ def decode_boundary(model: Any, boundary: Any, legacy_cache: Any) -> Any:
         (key.to(device=boundary.device), value.to(device=boundary.device)) for key, value in legacy
     )
     cache = create_dynamic_cache(device_legacy)
-    position = torch.tensor([prefix_length], device=boundary.device, dtype=torch.long)
+    positions = torch.arange(
+        prefix_length, prefix_length + boundary.shape[1], device=boundary.device, dtype=torch.long
+    )
     with torch.inference_mode():
         return model(
             input_ids=boundary,
             past_key_values=cache,
-            cache_position=position,
-            position_ids=position.unsqueeze(0),
+            cache_position=positions,
+            position_ids=positions.unsqueeze(0),
             use_cache=True,
         )
 

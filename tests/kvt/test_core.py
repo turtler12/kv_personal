@@ -66,7 +66,10 @@ class TestStorePaths(unittest.TestCase):
 
 class TestBenchmarkLoading(unittest.TestCase):
     def test_list_and_specs(self) -> None:
-        self.assertEqual(set(list_benchmarks()), {"piqa", "hellaswag", "arc_challenge", "arc_easy"})
+        self.assertEqual(
+            set(list_benchmarks()),
+            {"piqa", "hellaswag", "arc_challenge", "arc_easy", "quality"},
+        )
         self.assertEqual([s.name for s in get_specs(["piqa"])], ["piqa"])
         with self.assertRaises(KeyError):
             get_specs(["nope"])
@@ -90,6 +93,36 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertEqual(len(first[0].choices), 2)
         self.assertTrue(first[0].choices[0].startswith(" "))
         self.assertIn(first[0].label, (0, 1))
+
+    def test_quality_rows_context_and_label(self) -> None:
+        rows = [
+            {"question": f"what happens in chapter {i}?",
+             "options": [f"opt {i}a", f"opt {i}b", f"opt {i}c", f"opt {i}d"],
+             "gold_label": (i % 4) + 1,  # QuALITY gold_label is 1-indexed
+             "article": f"Long article number {i}. " * 50,
+             "question_unique_id": f"q{i}",
+             "difficult": i % 2}
+            for i in range(20)
+        ]
+        fake = types.ModuleType("datasets")
+        fake.load_dataset = lambda *a, **k: rows  # type: ignore[attr-defined]
+        sys.modules["datasets"] = fake
+        try:
+            got = load_benchmark_rows(BENCHMARKS["quality"], examples=5)
+        finally:
+            del sys.modules["datasets"]
+        self.assertEqual(len(got), 5)
+        self.assertEqual(len(got[0].choices), 4)
+        self.assertTrue(got[0].choices[0].startswith(" "))
+        self.assertIn(got[0].label, (0, 1, 2, 3))
+        # context/tail split: article -> context (prefill on A), question -> tail (runs on B),
+        # and prompt == context + tail so native prefills the same tokens.
+        self.assertIsNotNone(got[0].context)
+        self.assertIsNotNone(got[0].tail)
+        self.assertIn("Long article number", got[0].context)
+        self.assertTrue(got[0].tail.startswith("Question:"))
+        self.assertTrue(got[0].tail.rstrip().endswith("Answer:"))
+        self.assertEqual(got[0].prompt, got[0].context + got[0].tail)
 
 
 if __name__ == "__main__":

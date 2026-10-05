@@ -9,7 +9,8 @@ always picks the same N rows, and `N` composes with the per-prompt cache.
 Chance is computed per benchmark as the **mean of 1/n_options over the rows** (exact for
 variable-option sets like ARC) — used only for the floor-normalized retention column.
 
-Built-in: `piqa` (2 opts), `hellaswag` (4), `arc_challenge` (~4), `arc_easy` (~4).
+Built-in: `piqa` (2 opts), `hellaswag` (4), `arc_challenge` (~4), `arc_easy` (~4),
+`quality` (4; long-context reading comprehension, ~5k-token articles).
 
 ## Adding a benchmark (drop ONE file — no other edits)
 
@@ -46,6 +47,20 @@ kvt plot --benchmarks piqa hellaswag arc_challenge openbookqa --models 0.6B 1.7B
 Pin the dataset `revision` to a real commit (e.g. from
 `https://huggingface.co/api/datasets/<id>` → `sha`) so selection is reproducible.
 
+**Context + question prompts (split prefill).** When the prompt spans more than the single
+`question_key` field (reading comprehension: article **and** question), pass `context=lambda m: ...`
+and `tail=lambda m: ...` (both or neither) instead of `prompt_template`. The prompt becomes
+`context + tail`; the fields they read must be listed in `metadata_keys`. Carrying the two
+spans lets the transfer arm choose **where model A hands off to model B**:
+- **A→B(ctx)** — A prefills the **context** only (e.g. the article); B runs the **tail** (the
+  question) and then scores the options. The long context is computed once on the cheap model.
+- **A→B** — A prefills the **whole prompt**; B only decodes the answer (the historical boundary).
+
+Both arms are reported automatically for any split benchmark. See `quality.py` for a worked
+example (it also shows decoding a 1-indexed `gold_label` and a defensive article-length cap).
+
 ## Arms reported (prefill → decode)
-- **A→A** native small (floor) · **A→B** mapped transfer · **A→B(direct)** optional raw copy ·
-  **B→B** native big (ceiling). `retention` = (A→B − chance)/(B→B − chance).
+- **A→A** native small (floor) · **A→B(ctx)** mapped transfer, context-only prefill (split
+  benchmarks only) · **A→B** mapped transfer, full prefill · **A→B(direct)** optional raw copy ·
+  **B→B** native big (ceiling). `retention` = (A→B − chance)/(B→B − chance); split benchmarks
+  also report `retention(ctx)` for the context-only arm.

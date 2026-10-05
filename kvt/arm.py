@@ -85,17 +85,30 @@ def run_bridged(
     bridge: Bridge,
     source_rope: Any,
     target_rope: Any,
+    prefix_len: int | None = None,
     capture_attention: bool = False,
 ) -> BoundaryResult:
-    """Cross-model arm A->B: prefill on A, bridge the cache, decode boundary on B."""
+    """Cross-model arm A->B: prefill the first ``prefix_len`` tokens on A, bridge the cache,
+    decode the remaining boundary span on B.
+
+    ``prefix_len`` sets where A hands off to B. Default (None) keeps the historical split --
+    all but the last token on A, last token on B. Passing e.g. the context length prefills the
+    context on A and runs the tail (question) on B; passing ``len-1`` prefills the whole prompt
+    on A so B only decodes the answer. Must satisfy 1 <= prefix_len < prompt length.
+    """
 
     torch = _torch()
     if prompt_tokens.shape[1] < 2:
         raise ValueError("a transfer prompt must contain at least two tokens")
+    split = prompt_tokens.shape[1] - 1 if prefix_len is None else prefix_len
+    if not 1 <= split < prompt_tokens.shape[1]:
+        raise ValueError(
+            f"prefix_len must satisfy 1 <= prefix_len < {prompt_tokens.shape[1]}, got {split}"
+        )
     source_device = model_device(prefill_model)
     target_device = model_device(decode_model)
-    prefix = prompt_tokens[:, :-1]
-    boundary = prompt_tokens[:, -1:].to(target_device)
+    prefix = prompt_tokens[:, :split]
+    boundary = prompt_tokens[:, split:].to(target_device)
 
     with torch.inference_mode():
         source_output = prefill_model(input_ids=prefix.to(source_device), use_cache=True)
