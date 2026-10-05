@@ -15,13 +15,18 @@ live on the RunPod **network volume**.
 
 | Layer | What it is | Persists? | Speed | Put here |
 |---|---|---|---|---|
-| `/workspace` | **network volume**, `fuse.geesefs` (S3-backed) | ✅ survives pod termination; re-attaches to new pods | slow for many small files; **no hardlinks, no chmod** | git checkout, HF model cache, uv wheel cache, run artifacts |
-| `/` , `/opt` | local container SSD (overlay) | ❌ wiped when the pod is terminated | fast | the Python **venv** (required — geesefs can't do uv linking), hot scratch |
+| `/` , `/opt` | local container SSD (overlay) | ❌ wiped when the pod is terminated | fast | the **git clone of the code**, the Python **venv**, hot scratch |
+| `/workspace` | **network volume**, `fuse.geesefs` (S3-backed) | ✅ survives pod termination; re-attaches to new pods | slow for many small files; **no hardlinks, no chmod, can't host a git repo** | HF model cache, uv wheel cache, run artifacts, env/script files |
 | GitHub (`TrustAI-Inc/kv_cache`) | remote | ✅ | — | **code only** |
 
-The geesefs quirks drive every non-obvious decision below: the venv must sit on
-local disk, the wheel cache sits on the volume so rebuilds skip re-downloading,
-and anything the repo writes with many small files is slow on `/workspace`.
+The geesefs limitations drive every non-obvious decision here:
+- **no chmod** → git can't create a repo on it (`chmod .git/config.lock failed`),
+  so the **code clone lives on local disk** and is re-cloned/pulled per pod. The
+  code is tiny (~6 MB with a sparse checkout) and always one clone from source of
+  truth, so making it ephemeral is a feature, not a cost.
+- **no hardlinks** → the uv venv also lives on local disk.
+- **slow small-file IO** → keep the volume for a few big things (model cache, wheel
+  cache, run outputs), not for a working tree.
 
 ## The env file (lives on the volume, persists)
 
@@ -34,71 +39,84 @@ export UV_PROJECT_ENVIRONMENT=/opt/kv-venv   # venv on LOCAL disk (geesefs can't
 export UV_CACHE_DIR=/workspace/uv-cache      # wheel cache on the volume (no re-download on new pods)
 export TOKENIZERS_PARALLELISM=false
 export PYTORCH_ALLOC_CONF=expandable_segments:True
-export PYTHONPATH=/workspace/kv_cache/research
+export PYTHONPATH=/opt/kv_cache/research     # the local git clone
 ```
+
+## GitHub auth from the pod: SSH agent forwarding (no secrets on the pod)
+
+The pod authenticates to GitHub using **your Mac's key, forwarded over SSH** — so
+no private key or token is ever stored on the pod or the volume.
+
+One-time on your Mac:
+- Load your key into the agent (passphrase saved to Keychain):
+  `ssh-add --apple-use-keychain ~/.ssh/id_ed25519`
+- Add the **public** key at GitHub → Settings → SSH keys, and **authorize it for
+  the TrustAI-Inc SAML SSO** (org private repos reject unauthorized keys).
+
+Then always connect to the pod with **`-A`** (agent forwarding):
+```bash
+ssh -A root@<IP> -p <PORT>
+```
+On the pod, `git clone git@github.com:...` / `git pull` then just work.
+(Alternatives if you can't forward an agent: a PAT in an HTTPS URL, or a deploy
+key copied to local disk and `chmod 600`'d — neither can live on geesefs.)
 
 ## First-time setup (brand-new network volume)
 
-Do this once per volume. Later pods skip to the fast path.
+Do this once per volume. Later pods use the fast path.
 
-1. **Create a Network Volume** in your region (e.g. 150–250 GB), then deploy a pod
+1. **Create a Network Volume** in your region (~150–250 GB), then deploy a pod
    **with that volume attached**. Image: a **CUDA 12.8** PyTorch image
-   (e.g. `runpod/pytorch:...-cu1281-...-ubuntu2404`) — the repo pins the `cu128`
-   torch wheel. GPU: any **≥ 24 GB** card for small pairs; bigger for larger ones.
-2. **Connect** (see SSH section below).
-3. **Get the code onto the volume via git** (source of truth). Easiest auth for a
-   private repo is a PAT embedded in the clone URL (the volume is private to you):
-   ```bash
-   cd /workspace
-   git clone -b lily https://<GITHUB_PAT>@github.com/TrustAI-Inc/kv_cache.git kv_cache
-   ```
-   (Alternative: a GitHub **deploy key**. Because geesefs files are world-readable
-   and un-chmod-able, ssh will reject a private key stored on `/workspace`; copy it
-   to local disk and `chmod 600` it at pod start, then
-   `GIT_SSH_COMMAND="ssh -i /opt/gh_deploy -o IdentitiesOnly=yes" git ...`.)
-4. **Write `/workspace/kvenv.sh`** (contents above) and **`/workspace/setup-pod.sh`**
+   (e.g. `runpod/pytorch:...-cu1281-...-ubuntu2404`); GPU **≥ 24 GB**.
+2. **Connect with agent forwarding**: `ssh -A root@<IP> -p <PORT>`
+   (see the SSH gotcha below if the key is rejected).
+3. **Write `/workspace/kvenv.sh`** (contents above) and **`/workspace/setup-pod.sh`**
    (contents below).
-5. **Build the env** — first time downloads wheels into the volume cache:
+4. **Run the setup script** — clones the code to local disk and builds the env
+   (first time downloads wheels into the volume cache):
    ```bash
-   source /workspace/kvenv.sh
-   cd /workspace/kv_cache && uv sync --project research/kv-transfer --locked
+   bash /workspace/setup-pod.sh
    ```
 
 ## Fast path (every subsequent pod)
 
-Because the volume already has the code, the wheel cache, and the model cache:
-
 1. Deploy a pod with the **same network volume** attached + the cu128 image.
-2. Connect, then:
-   ```bash
-   bash /workspace/setup-pod.sh
-   ```
-   That sources the env, `git pull`s, and rebuilds the local-disk venv from the
-   cached wheels (~1 min, no downloads). It prints `READY ...` when done.
-3. Run your task (see below).
-4. **Stop or terminate the pod** when done — the volume and everything on it
-   persist. Terminating also wipes `/opt/kv-venv`, which `setup-pod.sh` rebuilds.
+2. `ssh -A root@<IP> -p <PORT>` and fix SSH perms if needed (below).
+3. `bash /workspace/setup-pod.sh` — clones/pulls the code to `/opt/kv_cache` and
+   rebuilds the local venv from the cached wheels (~1 min, no downloads). Prints
+   `READY ...`.
+4. Run your task (below).
+5. **Stop or terminate** the pod — the volume persists; `setup-pod.sh` rebuilds the
+   local-disk pieces next time.
 
-`/workspace/setup-pod.sh` (invoke with `bash`, since geesefs can't mark it +x):
+`/workspace/setup-pod.sh` (invoke with `bash`; geesefs can't mark it +x):
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
 source /workspace/kvenv.sh
-mkdir -p /opt "$HF_HOME" "$UV_CACHE_DIR"
-cd /workspace/kv_cache
-[ -d .git ] && { git pull --ff-only || echo "WARN: git pull skipped; resolve manually"; }
+mkdir -p "$HF_HOME" "$UV_CACHE_DIR"
+# Code on LOCAL disk (geesefs can't host a .git). Clone once, pull thereafter.
+# Requires agent forwarding (ssh -A) so git can auth to GitHub as you.
+if [ -d /opt/kv_cache/.git ]; then
+  git -C /opt/kv_cache pull --ff-only || echo "WARN: git pull skipped; resolve manually"
+else
+  git clone --filter=blob:none --no-checkout -b lily \
+    git@github.com:TrustAI-Inc/kv_cache.git /opt/kv_cache
+  git -C /opt/kv_cache sparse-checkout init --cone
+  git -C /opt/kv_cache sparse-checkout set research configs docs
+  git -C /opt/kv_cache checkout lily
+fi
+cd /opt/kv_cache
 uv sync --project research/kv-transfer --locked
-echo "READY  venv=$UV_PROJECT_ENVIRONMENT  code=$(pwd)  HF_HOME=$HF_HOME"
+echo "READY  code=/opt/kv_cache  venv=$UV_PROJECT_ENVIRONMENT  HF_HOME=$HF_HOME"
 ```
 
 ## Running commands
 
-Always source the env and run through uv:
-
 ```bash
 source /workspace/kvenv.sh
-cd /workspace/kv_cache
+cd /opt/kv_cache
 uv run --project research/kv-transfer python -m <module> ...
 ```
 
@@ -106,45 +124,31 @@ Two repo-specific flags that bite on RunPod:
 - Pass **`--allow-24gb`** to the `real_kv_transfer` CLI on a 24 GB card (otherwise
   it enforces the 48 GB acceptance profile).
 - The CLI's `doctor` wants **≥ 95 GiB free local disk at the run dir's parent**.
-  The container disk may be just under that, so put the run dir on the volume:
-  `--run-dir /workspace/runs/<name>`.
+  Put the run dir on the volume: `--run-dir /workspace/runs/<name>`.
 
 ## Code sync workflow (no more rsync)
 
-The initial code copy was a one-time `rsync`/`tar` bootstrap. Steady state is git:
-
 - **Edit locally** (your Mac, with agents) on branch **`lily`** → `git commit` →
   `git push`.
-- **On the pod**: `git pull` (or just `bash /workspace/setup-pod.sh`) → run.
-- **Code flows one direction**: Mac → git → pod. The pod *pulls* and produces
+- **On the pod**: `bash /workspace/setup-pod.sh` (or `git -C /opt/kv_cache pull`) →
+  run.
+- **Code flows one direction**: Mac → git → pod. The pod *pulls* code and produces
   **artifacts**, not code. This is what prevents conflicts.
 
-### Avoiding the "local agent changed code vs. pod version" problem
+### Avoiding "local agent changed code vs. pod version"
 - Commit before you sync; don't leave uncommitted edits on both sides.
-- If you must hotfix **on the pod**, `commit` + `push` from the pod, then `pull`
-  on the Mac — never edit the same files in both places uncommitted.
-- Record the **commit SHA** a run was produced from (`git rev-parse HEAD`); the
-  pipeline's manifests already capture run provenance, so pair them.
-- Conflicts then surface as explicit `git` conflicts, not silent drift.
+- If you must hotfix **on the pod**, `commit` + `push` from the pod, then `pull` on
+  the Mac — never edit the same files in both places uncommitted.
+- Record the **commit SHA** a run came from (`git -C /opt/kv_cache rev-parse HEAD`);
+  the pipeline's manifests already capture run provenance, so pair them.
 
 Artifacts (`/workspace/hf`, `/workspace/runs`, mappers) stay on the volume and are
-**not** gitted. Pull select results down to your Mac with `scp`/`rsync` when needed.
+**not** gitted. Pull select results to your Mac with `scp`/`rsync` when needed.
 
 ## Connecting via SSH
 
-RunPod shows two SSH lines under the pod's **Connect** tab. Use the **"SSH over
-exposed TCP"** one (`ssh root@<IP> -p <PORT> ...`) — it supports `scp`/`rsync`;
-the proxy one does not.
-
-One-time on your Mac — if your key has a passphrase, load it into the agent (the
-`--apple-use-keychain` saves it so you're not re-prompted after reboots):
-```bash
-ssh-add --apple-use-keychain ~/.ssh/id_ed25519
-ssh-add -l   # confirm it's listed
-```
-
-Add your **public** key in RunPod → **Settings → SSH Public Keys** *before* the
-pod boots (keys are injected at boot; add-then-restart if you forgot).
+Use the pod's **"SSH over exposed TCP"** line (`ssh root@<IP> -p <PORT>`), and add
+**`-A`** so git on the pod can use your forwarded key.
 
 **Gotcha — "Permission denied (publickey)" right after `Server accepts key`:** the
 key is present but `~/.ssh` perms are too open for sshd's StrictModes (common on
@@ -153,34 +157,35 @@ fresh pods). Fix from the RunPod **web terminal**:
 mkdir -p /root/.ssh && chmod 700 /root/.ssh
 chmod 600 /root/.ssh/authorized_keys && chown -R root:root /root/.ssh
 ```
-Then SSH works without a restart. (`authorized_keys` lives on local disk, so this
-may recur on a brand-new pod; the web-terminal one-liner is the reliable fix.)
+Then SSH works without a restart. (`authorized_keys` is on local disk, so this can
+recur on a brand-new pod.)
 
 ## Costs & lifecycle
 
-- **Network volume bills continuously** (storage) even with no pod running — that's
-  the price of persistence and fast spin-ups. Delete the volume to stop that.
-- A pod bills per second while running; **stop** pauses compute billing (volume
-  persists), **terminate** frees the pod entirely (local `/`, `/opt` wiped).
+- **Network volume bills continuously** (storage) even with no pod running — the
+  price of persistence and fast spin-ups. Delete the volume to stop that.
+- A pod bills per second while running; **stop** pauses compute (volume persists),
+  **terminate** frees the pod (local `/`, `/opt` wiped).
 - The volume is **single-attach** (one pod at a time) and **region-locked** (only
-  attaches in the region it was created). Pick a region with the GPUs you want.
+  attaches in the region it was created).
 
 ## geesefs gotchas (why things are the way they are)
 
-- **No hardlinks** → uv can't build a venv on `/workspace`; venv goes on `/opt`.
-- **No chmod** → scripts on the volume run via `bash script.sh`, not `./script.sh`;
-  and private SSH keys can't live there (ssh rejects world-readable keys).
-- **Slow for many small files** → keep the venv and any hot scratch on local disk;
-  the volume is for the git checkout, model cache, wheel cache, and run outputs.
-- **Files show as `nobody:nogroup`, mode `0666`** — expected, not a bug.
+- **No chmod** → git can't host a repo on `/workspace`; code clone goes on local
+  disk. Scripts run via `bash x.sh`, not `./x.sh`. Private SSH keys can't live
+  there (ssh rejects world-readable keys).
+- **No hardlinks** → uv venv goes on local disk too.
+- **Slow for many small files** → volume is for the model cache, wheel cache, and
+  run outputs; not a working tree.
+- Files show as `nobody:nogroup`, mode `0666` — expected.
 
 ## Current state of this volume (as provisioned)
 
-Already on `/workspace` and ready to reuse:
-- `kv_cache/` — code (currently a bootstrapped subset: `research/` + `configs/`;
-  convert to a full `git clone -b lily` per "First-time setup" step 3 for the git
-  workflow).
+On `/workspace` (persists, reuse on any new pod):
 - `kvenv.sh`, `setup-pod.sh` — env + fast-path script.
-- `uv-cache/` — ~7 GB of preseeded wheels (torch cu128, transformers, …).
-- `hf/` — Hugging Face model cache.
+- `uv-cache/` — ~7 GB preseeded wheels (torch cu128, transformers, …).
+- `hf/` — Hugging Face model cache (Qwen3-0.6B / 1.7B already downloaded).
 - `runs/` — put run dirs here (`--run-dir /workspace/runs/<name>`).
+
+Code lives on local disk at `/opt/kv_cache` (git clone of `lily`), recreated per
+pod by `setup-pod.sh`.
