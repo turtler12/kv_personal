@@ -41,6 +41,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_lat.add_argument("--prefix-lengths", nargs="+", type=int, default=[128, 512, 2048, 8192])
     p_lat.add_argument("--warmups", type=int, default=50)
     p_lat.add_argument("--repetitions", type=int, default=100)
+
+    p_plot = sub.add_parser("plot", help="heatmap of (prefill x decode) accuracy per benchmark")
+    p_plot.add_argument("--benchmarks", nargs="+", default=["piqa", "hellaswag"])
+    p_plot.add_argument("--models", nargs="+", default=["0.6B", "1.7B", "4B"])
+    p_plot.add_argument("--out-dir", default="/workspace/kvt/plots")
     return parser
 
 
@@ -101,6 +106,15 @@ def main(argv: list[str] | None = None) -> int:
             device=args.device, dtype=args.dtype,
         )
         _emit(report, tables.render_latency_table(report), as_json=args.json, command="latency")
+        return 0
+    if args.command == "plot":
+        from .plot import plot_benchmarks
+
+        paths = plot_benchmarks(args.benchmarks, args.models, args.out_dir)
+        for path in paths:
+            print(path)
+        if args.json:
+            print(json.dumps({"command": "plot", "paths": paths}, sort_keys=True))
         return 0
     return 1
 
