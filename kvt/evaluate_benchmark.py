@@ -89,7 +89,7 @@ def evaluate_benchmark(
     report_rows: list[dict[str, Any]] = []
     for decode_name in decode_names:
         target_pin = resolve(decode_name)
-        rec = store.find(prefill_name, decode_name, k=_K, lam=_LAMBDA, stride=_STRIDE,
+        rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=_STRIDE,
                          standardize=_STANDARDIZE, calib_key=calib_key)
         _dst: dict[str, Any] = {"digest": rec.digest if rec else None}
 
@@ -103,7 +103,7 @@ def evaluate_benchmark(
 
         def get_mapper() -> Any:
             if "artifact" not in _dst:
-                lm = learn(prefill_name, decode_name, k=_K, ridge_lambda=_LAMBDA,
+                lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA,
                            capture_stride=_STRIDE, device=device, dtype=dtype)
                 _dst["artifact"] = lm.artifact
                 _dst["digest"] = lm.artifact.digest()

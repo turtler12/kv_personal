@@ -60,12 +60,16 @@ class CalibrationSpec:
         return out
 
 
-def select_calibration_tokens(spec: CalibrationSpec, tokenizer: Any) -> list[list[int]]:
-    """Deterministically select + tokenize calibration documents to exact length."""
+def select_calibration_tokens(
+    spec: CalibrationSpec, tokenizer: Any
+) -> tuple[list[list[int]], list[list[int]]]:
+    """Return (train, selection) token batches, disjoint, matching the original pipeline.
 
-    # Overscan: exact-length tokenization drops short docs, so select extra. The
-    # candidate window (requested*8) and the first-N-eligible selection match the
-    # original pipeline so the SAME documents are chosen.
+    Overscan (requested*8 candidates), tokenize to exact length, take the first
+    `requested` = train+selection eligible docs, then split: first train_sequences for
+    fitting, next selection_prompts held out for k-selection.
+    """
+
     requested = spec.train_sequences + spec.selection_prompts
     manifest = load_and_select_dataset_samples(
         path=spec.dataset.dataset_id,
@@ -86,13 +90,13 @@ def select_calibration_tokens(spec: CalibrationSpec, tokenizer: Any) -> list[lis
         add_special_tokens=False,
         require_exact_length=True,
     )
-    batches = [list(sample.token_ids) for sample in tokenized[: spec.train_sequences]]
-    if len(batches) < spec.train_sequences:
+    docs = [list(sample.token_ids) for sample in tokenized[:requested]]
+    if len(docs) < requested:
         raise ValueError(
-            f"only {len(batches)} calibration docs reached {spec.sequence_length} tokens; "
-            f"needed {spec.train_sequences} (raise scan_limit)"
+            f"only {len(docs)} calibration docs reached {spec.sequence_length} tokens; "
+            f"needed {requested} (raise scan_limit)"
         )
-    return batches
+    return docs[: spec.train_sequences], docs[spec.train_sequences : requested]
 
 
 def capture_content_cache(

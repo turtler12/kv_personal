@@ -1,7 +1,13 @@
-"""learn(prefill, decode) -> a ridge mapper, fitting on FineWeb or reusing a cached one."""
+"""learn(prefill, decode) -> a ridge mapper, selecting k on a held-out calibration split.
+
+Mirrors the original pipeline: fit a mapper for each k candidate on the train split
+(FineWeb docs), then pick the k with the lowest reconstruction NRMSE on a disjoint
+held-out "selection" split of FineWeb (task-agnostic). Results are cached on disk.
+"""
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -13,12 +19,14 @@ from .mapper import (
     TransferMapArtifact,
     fit_transfer_map,
     load_mapper_artifact,
+    map_source_cache_to_target_cache,
     save_mapper_artifact,
 )
 from .registry import load_model, resolve
 from . import store
 
 _LAYER_SCORING_REGULARIZATION = 1e-6
+_DEFAULT_K_CANDIDATES = (1, 2, 4, 8, 16, 24)
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,7 +34,7 @@ class LearnedMapper:
     artifact: TransferMapArtifact
     prefill: str
     decode: str
-    k: int
+    selected_k: int
     path: str
 
     @property
@@ -34,106 +42,133 @@ class LearnedMapper:
         return {lm.target_layer: lm.source_layers for lm in self.artifact.layer_maps}
 
 
+def _stack_to_layers(keys: Any, values: Any) -> tuple:
+    # keys/values: [layers, 1, heads, seq, dim] -> legacy list [(k_l, v_l), ...]
+    return tuple((keys[layer], values[layer]) for layer in range(keys.shape[0]))
+
+
+def _heldout_nrmse(artifact: TransferMapArtifact, src_k: Any, src_v: Any, tgt_k: Any, tgt_v: Any) -> float:
+    """Content-space reconstruction NRMSE of the mapper on the held-out selection split."""
+
+    torch = _torch()
+    source_cache = _stack_to_layers(src_k, src_v)
+    positions = torch.arange(src_k.shape[3], device=src_k.device)
+    mapped = map_source_cache_to_target_cache(
+        source_cache, artifact, positions=positions, source_rope=None, target_rope=None
+    )
+    num = torch.zeros((), dtype=torch.float64, device=src_k.device)
+    den = torch.zeros((), dtype=torch.float64, device=src_k.device)
+    for layer, cl in enumerate(mapped):
+        for pred, ref in ((cl.keys, tgt_k[layer]), (cl.values, tgt_v[layer])):
+            diff = (pred.double() - ref.double())
+            num = num + (diff * diff).sum()
+            den = den + (ref.double() * ref.double()).sum()
+    return float((num / den.clamp_min(1e-12)).sqrt().item())
+
+
 def learn(
     prefill: str,
     decode: str,
     *,
-    k: int = 1,
+    k: int | None = None,
+    k_candidates: Sequence[int] = _DEFAULT_K_CANDIDATES,
     ridge_lambda: float = 0.01,
     capture_stride: int = 4,
-    standardize: bool = False,  # matches the original config default
+    standardize: bool = False,
     reuse: bool = True,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
     calibration: CalibrationSpec | None = None,
 ) -> LearnedMapper:
-    """Return a ready mapper for prefill(A) -> decode(B); fit on FineWeb if not cached."""
+    """Fit (or reuse) a ridge mapper for prefill(A)->decode(B), selecting k on held-out FineWeb.
+
+    Pass ``k`` to force a fixed value (skips selection); otherwise every candidate in
+    ``k_candidates`` is fit and the best held-out reconstruction is kept.
+    """
 
     if prefill == decode:
         raise ValueError("learn() needs distinct prefill and decode models (A != B)")
     spec = calibration or CalibrationSpec(capture_stride=capture_stride)
     calib_key = spec.key()
+    candidates = (k,) if k is not None else tuple(k_candidates)
     source_pin = resolve(prefill)
     target_pin = resolve(decode)
+    find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize, calib_key=calib_key)
 
-    if reuse:
-        hit = store.find(
-            prefill, decode, k=k, lam=ridge_lambda, stride=spec.capture_stride,
-            standardize=standardize, calib_key=calib_key,
-        )
-        if hit is not None:
-            artifact = load_mapper_artifact(hit.path, device=device)
-            return LearnedMapper(artifact, prefill, decode, k, hit.path)
+    def _select() -> LearnedMapper:
+        # Pick the best among the requested candidates (or the specific k) from cache.
+        if k is not None:
+            rec = store.find(prefill, decode, k=k, **find_kw)
+        else:
+            cached = [store.find(prefill, decode, k=c, **find_kw) for c in candidates]
+            cached = [r for r in cached if r is not None]
+            rec = min(cached, key=lambda r: r.nrmse) if cached else None
+        if rec is None:
+            raise RuntimeError("mapper selection found no cached candidate")
+        return LearnedMapper(load_mapper_artifact(rec.path, device=device), prefill, decode, rec.k, rec.path)
+
+    cached_ks = store.cached_ks(prefill, decode, **find_kw) if reuse else set()
+    missing = [c for c in candidates if c not in cached_ks]
+    if not missing:
+        return _select()  # every requested k already fitted -> no models loaded
 
     torch = _torch()
-    # Capture source, free it, then capture target — bounds peak VRAM to one model.
+    train_tokens, selection_tokens = select_calibration_tokens(spec, _tokenizer(prefill, device, dtype))
+
+    # Capture source (train strided + selection full), free; then target; then fit (models freed).
     source = load_model(prefill, device=device, dtype=dtype)
-    tokens = select_calibration_tokens(spec, source.tokenizer)
-    src_keys, src_values = capture_content_cache(
-        source.model, tokens, stride=spec.capture_stride, dtype=dtype
-    )
+    src_train_k, src_train_v = capture_content_cache(source.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    src_sel_k, src_sel_v = capture_content_cache(source.model, selection_tokens, stride=1, dtype=dtype)
     del source
     empty_cuda()
-
     target = load_model(decode, device=device, dtype=dtype)
-    tgt_keys, tgt_values = capture_content_cache(
-        target.model, tokens, stride=spec.capture_stride, dtype=dtype
-    )
+    tgt_train_k, tgt_train_v = capture_content_cache(target.model, train_tokens, stride=spec.capture_stride, dtype=dtype)
+    tgt_sel_k, tgt_sel_v = capture_content_cache(target.model, selection_tokens, stride=1, dtype=dtype)
     del target
     empty_cuda()
 
-    if src_keys.shape[1:4] != tgt_keys.shape[1:4]:
-        raise ValueError(
-            "prefill/decode caches disagree on (batch, kv-heads, seq) "
-            f"{tuple(src_keys.shape[1:4])} vs {tuple(tgt_keys.shape[1:4])}; "
-            "same-family capture must use identical tokens and stride"
-        )
-
     dev = torch.device(device)
-    src_keys, src_values = src_keys.to(dev), src_values.to(dev)
-    tgt_keys, tgt_values = tgt_keys.to(dev), tgt_values.to(dev)
+    src_train_k, src_train_v = src_train_k.to(dev), src_train_v.to(dev)
+    tgt_train_k, tgt_train_v = tgt_train_k.to(dev), tgt_train_v.to(dev)
+    src_sel_k, src_sel_v = src_sel_k.to(dev), src_sel_v.to(dev)
+    tgt_sel_k, tgt_sel_v = tgt_sel_k.to(dev), tgt_sel_v.to(dev)
+
+    if src_train_k.shape[1:4] != tgt_train_k.shape[1:4]:
+        raise ValueError(
+            f"prefill/decode caches disagree on (batch, kv-heads, seq) "
+            f"{tuple(src_train_k.shape[1:4])} vs {tuple(tgt_train_k.shape[1:4])}"
+        )
 
     scores = score_source_target_layer_matrix(
-        src_keys, src_values, tgt_keys, tgt_values, regularization=_LAYER_SCORING_REGULARIZATION
+        src_train_k, src_train_v, tgt_train_k, tgt_train_v, regularization=_LAYER_SCORING_REGULARIZATION
     )
-    artifact = fit_transfer_map(
-        src_keys,
-        src_values,
-        tgt_keys,
-        tgt_values,
-        layer_scores=scores,
-        k=k,
-        ridge_lambda=ridge_lambda,
-        solve_dtype="float32",
-        standardize=standardize,
-        source_model_id=source_pin.model_id,
-        source_revision=source_pin.revision,
-        target_model_id=target_pin.model_id,
-        target_revision=target_pin.revision,
-    )
-    path = store.mapper_path(
-        prefill, decode, k=k, lam=ridge_lambda, stride=spec.capture_stride,
-        standardize=standardize, calib_key=calib_key,
-    )
-    save_mapper_artifact(artifact, path)
-    store.record(
-        store.MapperRecord(
-            prefill=prefill,
-            decode=decode,
-            k=k,
-            ridge_lambda=ridge_lambda,
-            capture_stride=spec.capture_stride,
-            standardize=standardize,
-            calib_key=calib_key,
-            source_model_id=source_pin.model_id,
-            source_revision=source_pin.revision,
-            target_model_id=target_pin.model_id,
-            target_revision=target_pin.revision,
-            path=str(path),
-            sha256=sha256_file(path),
-            digest=artifact.digest(),
+
+    # Fit ONLY the missing candidates; cache every one with its held-out NRMSE.
+    for candidate in missing:
+        artifact = fit_transfer_map(
+            src_train_k, src_train_v, tgt_train_k, tgt_train_v, layer_scores=scores, k=candidate,
+            ridge_lambda=ridge_lambda, solve_dtype="float32", standardize=standardize,
+            source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+            target_model_id=target_pin.model_id, target_revision=target_pin.revision,
         )
-    )
-    # Reload on the requested device for immediate use (fit tensors were fp32 on GPU).
-    artifact = load_mapper_artifact(str(path), device=device)
-    return LearnedMapper(artifact, prefill, decode, k, str(path))
+        nrmse = _heldout_nrmse(artifact, src_sel_k, src_sel_v, tgt_sel_k, tgt_sel_v)
+        path = store.mapper_path(prefill, decode, k=candidate, **find_kw)
+        save_mapper_artifact(artifact, path)
+        store.record(
+            store.MapperRecord(
+                prefill=prefill, decode=decode, k=candidate, nrmse=nrmse, ridge_lambda=ridge_lambda,
+                capture_stride=spec.capture_stride, standardize=standardize, calib_key=calib_key,
+                source_model_id=source_pin.model_id, source_revision=source_pin.revision,
+                target_model_id=target_pin.model_id, target_revision=target_pin.revision,
+                path=str(path), sha256=sha256_file(path), digest=artifact.digest(),
+            )
+        )
+        print(f"learn {prefill}->{decode}: fit k={candidate} held-out NRMSE={nrmse:.4f}")
+    selected = _select()
+    print(f"learn {prefill}->{decode}: SELECTED k={selected.selected_k}")
+    return selected
+
+
+def _tokenizer(name: str, device: str, dtype: str) -> Any:
+    # The tokenizer is tiny; load just it for calibration selection without holding the model.
+    return load_model(name, device=device, dtype=dtype).tokenizer

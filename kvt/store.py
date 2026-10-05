@@ -17,6 +17,7 @@ class MapperRecord:
     prefill: str
     decode: str
     k: int
+    nrmse: float  # held-out reconstruction NRMSE (lower = better; selection picks the min)
     ridge_lambda: float
     capture_stride: int
     standardize: bool
@@ -42,6 +43,7 @@ def pair_dir(prefill: str, decode: str) -> Path:
 def mapper_path(
     prefill: str, decode: str, *, k: int, lam: float, stride: int, standardize: bool, calib_key: str
 ) -> Path:
+    # Every fitted k is cached; selection (min held-out NRMSE) is resolved at read time.
     std = "std1" if standardize else "std0"
     name = f"mapper-k{k}-l{lam}-s{stride}-{std}-{calib_key}.safetensors"
     return pair_dir(prefill, decode) / name
@@ -61,26 +63,50 @@ def _load_manifest(prefill: str, decode: str) -> list[dict]:
         return []
 
 
-def find(
-    prefill: str, decode: str, *, k: int, lam: float, stride: int, standardize: bool, calib_key: str
-) -> MapperRecord | None:
-    """Return a validated matching record, or None (also None if the file is missing)."""
+def _row_to_record(row: dict) -> MapperRecord | None:
+    path = Path(row["path"])
+    if not path.exists() or sha256_file(path) != row.get("sha256"):
+        return None
+    return MapperRecord(**{key: row[key] for key in MapperRecord.__dataclass_fields__})
 
-    for row in _load_manifest(prefill, decode):
-        if (
-            row.get("k") == k
-            and float(row.get("ridge_lambda", -1)) == float(lam)
-            and row.get("capture_stride") == stride
-            and bool(row.get("standardize")) == standardize
-            and row.get("calib_key") == calib_key
-        ):
-            path = Path(row["path"])
-            if not path.exists():
-                return None
-            if sha256_file(path) != row.get("sha256"):
-                return None
-            return MapperRecord(**{key: row[key] for key in MapperRecord.__dataclass_fields__})
+
+def find(
+    prefill: str, decode: str, *, lam: float, stride: int, standardize: bool, calib_key: str,
+    k: int | None = None,
+) -> MapperRecord | None:
+    """Return a cached mapper for this pair+settings.
+
+    With ``k`` -> that specific candidate. Without ``k`` -> the SELECTED one
+    (lowest held-out NRMSE among cached candidates). None if nothing valid is cached.
+    """
+
+    matches = [
+        row for row in _load_manifest(prefill, decode)
+        if float(row.get("ridge_lambda", -1)) == float(lam)
+        and row.get("capture_stride") == stride
+        and bool(row.get("standardize")) == standardize
+        and row.get("calib_key") == calib_key
+    ]
+    if k is not None:
+        matches = [row for row in matches if row.get("k") == k]
+    else:
+        matches = sorted(matches, key=lambda r: r.get("nrmse", float("inf")))
+    for row in matches:  # best-first; skip any whose file/sha is stale
+        rec = _row_to_record(row)
+        if rec is not None:
+            return rec
     return None
+
+
+def cached_ks(prefill: str, decode: str, *, lam: float, stride: int, standardize: bool, calib_key: str) -> set[int]:
+    return {
+        row["k"] for row in _load_manifest(prefill, decode)
+        if float(row.get("ridge_lambda", -1)) == float(lam)
+        and row.get("capture_stride") == stride
+        and bool(row.get("standardize")) == standardize
+        and row.get("calib_key") == calib_key
+        and _row_to_record(row) is not None
+    }
 
 
 def record(rec: MapperRecord) -> None:

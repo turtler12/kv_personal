@@ -81,7 +81,7 @@ def evaluate_lm(
     source_pin = resolve(prefill_name)
     target_pin = resolve(decode_name)
     calib_key = CalibrationSpec(capture_stride=_STRIDE).key()
-    rec = store.find(prefill_name, decode_name, k=_K_MAPPER, lam=_LAMBDA, stride=_STRIDE,
+    rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=_STRIDE,
                      standardize=_STANDARDIZE, calib_key=calib_key)
     digest = rec.digest if rec else None
 
@@ -97,7 +97,7 @@ def evaluate_lm(
         _state["source_rope"] = QwenRotaryAdapter(_state["prefill"])
         _state["target_rope"] = QwenRotaryAdapter(_state["decode"])
         _state["chunks"] = _wikitext_chunks(decode.tokenizer, count=prompts)
-        lm = learn(prefill_name, decode_name, k=_K_MAPPER, ridge_lambda=_LAMBDA,
+        lm = learn(prefill_name, decode_name, ridge_lambda=_LAMBDA,
                    capture_stride=_STRIDE, device=device, dtype=dtype)
         _state["artifact"] = lm.artifact
         _state["digest"] = lm.artifact.digest()
