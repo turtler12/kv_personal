@@ -33,6 +33,8 @@ class BenchmarkSpec:
     default_examples: int
     build_choices: Callable[[Mapping[str, Any]], list[str]]
     namespace: str
+    prompt_template: str = "{text}"  # e.g. "Question: {text}\nAnswer:" for QA datasets
+    build_label: Callable[[Mapping[str, Any]], int] | None = None  # for non-int labels (ARC answerKey)
 
 
 def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> list[BenchmarkRow]:
@@ -56,12 +58,17 @@ def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> 
     )
     rows: list[BenchmarkRow] = []
     for sample in manifest.samples:
+        label = (
+            spec.build_label(sample.metadata)
+            if spec.build_label is not None
+            else int(sample.metadata[spec.label_key])
+        )
         rows.append(
             BenchmarkRow(
                 exact_id=sample.exact_id,
-                prompt=sample.text,
+                prompt=spec.prompt_template.format(text=sample.text),
                 choices=spec.build_choices(sample.metadata),
-                label=int(sample.metadata[spec.label_key]),
+                label=label,
             )
         )
     return rows
