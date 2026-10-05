@@ -63,11 +63,11 @@ def run_native(model: Any, prompt_tokens: Any, *, capture_attention: bool = Fals
     tokens = prompt_tokens.to(model_device(model))
     if capture_attention:
         with AttentionCapture(model) as captured, torch.inference_mode():
-            output = model(input_ids=tokens, use_cache=True)
+            output = model(input_ids=tokens, use_cache=True, logits_to_keep=1)
         attentions = list(captured)
     else:
         with torch.inference_mode():
-            output = model(input_ids=tokens, use_cache=True)
+            output = model(input_ids=tokens, use_cache=True, logits_to_keep=1)
         attentions = None
     return BoundaryResult(
         logits=output.logits[:, -1, :].detach(),
@@ -152,7 +152,10 @@ def run_bridged(
     boundary = prompt_tokens[:, split:].to(target_device)
 
     with torch.inference_mode():
-        source_output = prefill_model(input_ids=prefix.to(source_device), use_cache=True)
+        # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
+        # would otherwise materialize ~4.6 GB of full-vocab logits).
+        source_output = prefill_model(input_ids=prefix.to(source_device), use_cache=True,
+                                      logits_to_keep=1)
     bridged_cache = bridge_cache(
         prefill_model, decode_model, artifact, source_output.past_key_values,
         bridge=bridge, source_rope=source_rope, target_rope=target_rope,
