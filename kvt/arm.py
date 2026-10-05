@@ -76,6 +76,47 @@ def run_native(model: Any, prompt_tokens: Any, *, capture_attention: bool = Fals
     )
 
 
+def bridge_cache(
+    prefill_model: Any,
+    decode_model: Any,
+    artifact: Any,
+    source_cache: Any,
+    *,
+    bridge: Bridge,
+    source_rope: Any,
+    target_rope: Any,
+) -> tuple:
+    """Bridge a prefill-model (A) cache covering positions [0, L) into a decode-model (B)
+    legacy cache on B's device. Split out of `run_bridged` so a context prefix can be
+    prefilled + bridged ONCE and reused across every question that shares it."""
+
+    torch = _torch()
+    source_device = model_device(prefill_model)
+    target_device = model_device(decode_model)
+    layers = cache_to_device(source_cache, target_device)
+    source = tuple((layer.keys, layer.values) for layer in layers)
+
+    if bridge == "mapped":
+        positions = torch.arange(source[0][0].shape[2], device=target_device)
+        mapping_rope = source_cache_rope_for_device(
+            source_model=prefill_model,
+            target_model=decode_model,
+            source_rope=source_rope,
+            target_rope=target_rope,
+            source_device=str(source_device),
+            target_device=str(target_device),
+        )
+        mapped = map_source_cache_to_target_cache(
+            source, artifact, positions=positions,
+            source_rope=mapping_rope, target_rope=target_rope,
+        )
+        return tuple((layer.keys, layer.values) for layer in mapped)
+    if bridge == "direct":
+        copied = nearest_layer_copy(source, decode_model.config.num_hidden_layers)
+        return tuple((layer.keys, layer.values) for layer in copied)
+    raise ValueError(f"unknown bridge {bridge!r}")  # pragma: no cover - guarded by typing
+
+
 def run_bridged(
     prefill_model: Any,
     decode_model: Any,
@@ -112,30 +153,10 @@ def run_bridged(
 
     with torch.inference_mode():
         source_output = prefill_model(input_ids=prefix.to(source_device), use_cache=True)
-    source_cache = cache_to_device(source_output.past_key_values, target_device)
-    source_cache = tuple((layer.keys, layer.values) for layer in source_cache)
-
-    if bridge == "mapped":
-        positions = torch.arange(prefix.shape[1], device=target_device)
-        mapping_rope = source_cache_rope_for_device(
-            source_model=prefill_model,
-            target_model=decode_model,
-            source_rope=source_rope,
-            target_rope=target_rope,
-            source_device=str(source_device),
-            target_device=str(target_device),
-        )
-        mapped = map_source_cache_to_target_cache(
-            source_cache, artifact, positions=positions,
-            source_rope=mapping_rope, target_rope=target_rope,
-        )
-        bridged_cache = tuple((layer.keys, layer.values) for layer in mapped)
-    elif bridge == "direct":
-        target_layers = decode_model.config.num_hidden_layers
-        copied = nearest_layer_copy(source_cache, target_layers)
-        bridged_cache = tuple((layer.keys, layer.values) for layer in copied)
-    else:  # pragma: no cover - guarded by typing
-        raise ValueError(f"unknown bridge {bridge!r}")
+    bridged_cache = bridge_cache(
+        prefill_model, decode_model, artifact, source_output.past_key_values,
+        bridge=bridge, source_rope=source_rope, target_rope=target_rope,
+    )
 
     if capture_attention:
         with AttentionCapture(decode_model) as captured:

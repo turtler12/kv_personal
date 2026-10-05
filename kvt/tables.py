@@ -39,16 +39,18 @@ def _acc_pm(report_row: dict, arm: str) -> str:
 def render_benchmark_table(report: dict) -> str:
     """Rows carry per-arm accuracy + bootstrap CI ({arm}_ci=[lo,hi]); shown as acc ±half-CI."""
     rows = report["rows"]
-    has_ctx = any("A->B(ctx)" in r for r in rows)
-    has_direct = any("A->B(direct)" in r for r in rows)
-    arms = (["A->A"] + (["A->B(ctx)"] if has_ctx else []) + ["A->B"]
-            + (["A->B(direct)"] if has_direct else []) + ["B->B"])
-    ret_cols = (["retention(ctx)", "retention"] if has_ctx else ["retention"])
-    headers = ["decode", "benchmark", *arms, *ret_cols, "n"]
+    def present(arm: str) -> bool:
+        return any(arm in r for r in rows)
+
+    arms = ["A->A"] + [a for a in ("A->B(ctx)", "A->B", "A->B(direct)") if present(a)] + ["B->B"]
+    rets = [(label, field) for label, field, arm in
+            (("retention(ctx)", "retention_ctx", "A->B(ctx)"), ("retention", "retention", "A->B"))
+            if present(arm)]
+    headers = ["decode", "benchmark", *arms, *[label for label, _ in rets], "n"]
     table_rows = []
     for r in rows:
-        rets = [r.get("retention_ctx"), r.get("retention")] if has_ctx else [r.get("retention")]
-        row = [r["decode"], r["benchmark"], *[_acc_pm(r, a) for a in arms], *rets, r.get("n")]
+        row = [r["decode"], r["benchmark"], *[_acc_pm(r, a) for a in arms],
+               *[r.get(field) for _, field in rets], r.get("n")]
         table_rows.append(row)
     title = f"prefill={report['prefill']}  examples={report.get('examples')}  (acc ± 95% bootstrap half-CI)"
     return f"{title}\n{_grid(headers, table_rows)}"

@@ -72,7 +72,8 @@ register(mc_benchmark(
     label=_label,                     # fn -> 0-indexed correct option
     context=_context,                 # article -> prefill on A
     tail=_tail,                       # question -> runs on B in the context-only split
-    metadata_keys=("article", "question", "options", "gold_label", "difficult"),
+    group_key="article_id",           # whole articles -> one context prefill per article
+    metadata_keys=("article", "article_id", "question", "options", "gold_label", "difficult"),
     num_choices=4,
     examples=500,
 ))

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -46,6 +47,13 @@ class BenchmarkSpec:
     # and the two spans are carried on the row so the transfer arm can split prefill there.
     build_context: Callable[[Mapping[str, Any]], str] | None = None
     build_tail: Callable[[Mapping[str, Any]], str] | None = None
+    # Custom record source (replaces `datasets.load_dataset`) for data not loadable as a
+    # plain HF dataset -- e.g. raw GitHub JSONL or an HF parquet-convert branch.
+    load_records: Callable[[], Sequence[Mapping[str, Any]]] | None = None
+    # Metadata field identifying the shared document. When set, selection takes WHOLE
+    # documents (all their questions, deterministic doc order) so the context prefill can be
+    # amortized across questions; `--examples N` is still N questions (last doc truncated).
+    group_key: str | None = None
 
 
 # ---- registry: benchmark modules self-register; the package auto-imports them ----
@@ -75,6 +83,8 @@ def mc_benchmark(
     prompt_template: str = "{text}",
     context: Callable[[Mapping[str, Any]], str] | None = None,
     tail: Callable[[Mapping[str, Any]], str] | None = None,
+    load_records: Callable[[], Sequence[Mapping[str, Any]]] | None = None,
+    group_key: str | None = None,
 ) -> BenchmarkSpec:
     """Concise constructor for a multiple-choice benchmark (auto namespace + defaults).
 
@@ -87,6 +97,8 @@ def mc_benchmark(
     """
     if (context is None) != (tail is None):
         raise ValueError("pass both `context` and `tail` for a split prompt, or neither")
+    if group_key is not None and group_key not in metadata_keys:
+        raise ValueError(f"group_key {group_key!r} must be listed in metadata_keys")
     return BenchmarkSpec(
         name=name, dataset_id=dataset_id, revision=revision, split=split,
         text_key=question_key, id_key=id_key, hf_name=hf_name,
@@ -96,30 +108,44 @@ def mc_benchmark(
         namespace=f"qwen3-kv-transfer-{name}-v1", prompt_template=prompt_template,
         build_label=None if isinstance(label, str) else label,
         build_context=context, build_tail=tail,
+        load_records=load_records, group_key=group_key,
     )
 
 
 def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> list[BenchmarkRow]:
     """Deterministically select rows for one benchmark (identical to the research selection)."""
 
-    from datasets import load_dataset  # lazy
+    if spec.load_records is not None:
+        dataset: Sequence[Mapping[str, Any]] = spec.load_records()
+    else:
+        from datasets import load_dataset  # lazy
 
-    dataset = load_dataset(
-        spec.dataset_id, name=spec.hf_name, split=spec.split, revision=spec.revision
+        dataset = load_dataset(
+            spec.dataset_id, name=spec.hf_name, split=spec.split, revision=spec.revision
+        )
+    eligible = sum(
+        1 for r in dataset if isinstance(r.get(spec.text_key), str) and r[spec.text_key].strip()
     )
     count = examples or spec.default_examples
+    if count > eligible:  # small benchmarks (e.g. BAMBOO ~85 rows): use them all
+        print(f"[{spec.name}] requested {count} examples but only {eligible} exist; using {eligible}")
+        count = eligible
     manifest = select_deterministic_samples(
         dataset,
         dataset_name=spec.dataset_id,
         split=spec.split,
-        count=count,
+        count=eligible if spec.group_key else count,
         text_key=spec.text_key,
         id_key=spec.id_key,
         namespace=spec.namespace,
         metadata_keys=spec.metadata_keys,
     )
+    samples = (
+        _whole_documents(manifest.samples, spec.group_key, spec.namespace, count)
+        if spec.group_key else manifest.samples
+    )
     rows: list[BenchmarkRow] = []
-    for sample in manifest.samples:
+    for sample in samples:
         label = (
             spec.build_label(sample.metadata)
             if spec.build_label is not None
@@ -144,3 +170,26 @@ def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> 
             )
         )
     return rows
+
+
+def _whole_documents(samples: Sequence[Any], group_key: str, namespace: str, count: int) -> list[Any]:
+    """Order eligible samples document-by-document and keep the first `count` questions.
+
+    Documents are ordered by a stable hash of (namespace, document key); questions within a
+    document by their selection key. Taking a prefix keeps `--examples N` composable (N=500
+    extends N=100) while consecutive rows share a context, so its prefill is amortized.
+    """
+
+    by_doc: dict[str, list[Any]] = {}
+    for sample in samples:
+        by_doc.setdefault(str(sample.metadata[group_key]), []).append(sample)
+
+    def doc_order(doc: str) -> str:
+        return hashlib.sha256(f"{namespace}\0{doc}".encode()).hexdigest()
+
+    ordered = [
+        sample
+        for doc in sorted(by_doc, key=doc_order)
+        for sample in sorted(by_doc[doc], key=lambda s: s.selection_key)
+    ]
+    return ordered[:count]

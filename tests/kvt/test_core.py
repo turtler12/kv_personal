@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import sys
 import types
 import unittest
@@ -68,7 +69,9 @@ class TestBenchmarkLoading(unittest.TestCase):
     def test_list_and_specs(self) -> None:
         self.assertEqual(
             set(list_benchmarks()),
-            {"piqa", "hellaswag", "arc_challenge", "arc_easy", "quality"},
+            {"piqa", "hellaswag", "arc_challenge", "arc_easy", "quality", "contractnli",
+             "bamboo_paperqa_16k", "bamboo_meetingqa_16k", "bamboo_paperqa_4k",
+             "bamboo_meetingqa_4k"},
         )
         self.assertEqual([s.name for s in get_specs(["piqa"])], ["piqa"])
         with self.assertRaises(KeyError):
@@ -99,7 +102,8 @@ class TestBenchmarkLoading(unittest.TestCase):
             {"question": f"what happens in chapter {i}?",
              "options": [f"opt {i}a", f"opt {i}b", f"opt {i}c", f"opt {i}d"],
              "gold_label": (i % 4) + 1,  # QuALITY gold_label is 1-indexed
-             "article": f"Long article number {i}. " * 50,
+             "article": f"Long article number {i // 4}. " * 50,
+             "article_id": i // 4,  # 4 questions per article
              "question_unique_id": f"q{i}",
              "difficult": i % 2}
             for i in range(20)
@@ -123,6 +127,60 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertTrue(got[0].tail.startswith("Question:"))
         self.assertTrue(got[0].tail.rstrip().endswith("Answer:"))
         self.assertEqual(got[0].prompt, got[0].context + got[0].tail)
+
+    def _load(self, name: str, records: list[dict], examples: int) -> list:
+        spec = dataclasses.replace(BENCHMARKS[name], load_records=lambda: records)
+        return load_benchmark_rows(spec, examples=examples)
+
+    def test_whole_document_selection_is_contiguous_and_composable(self) -> None:
+        records = [
+            {"premise": f"Contract {d} text. " * 30, "hypothesis": f"hyp {h} about doc {d}",
+             "label": h % 3}
+            for d in range(6) for h in range(17)
+        ]
+        small = self._load("contractnli", records, 40)
+        big = self._load("contractnli", records, 80)
+        # 40 questions = two whole contracts (17 + 17) + 6 of the third, contiguous by document
+        contexts = [r.context for r in small]
+        self.assertEqual(len(set(contexts)), 3)
+        runs = [c for i, c in enumerate(contexts) if i == 0 or c != contexts[i - 1]]
+        self.assertEqual(len(runs), 3)  # each document appears as one contiguous block
+        self.assertEqual([contexts.count(c) for c in runs], [17, 17, 6])
+        # N=80 extends N=40 (same prefix) so the eval cache composes
+        self.assertEqual([r.exact_id for r in big[:40]], [r.exact_id for r in small])
+
+    def test_contractnli_rows(self) -> None:
+        records = [{"premise": "The Receiving Party shall not disclose. " * 20,
+                    "hypothesis": f"hypothesis {i}", "label": i % 3} for i in range(17)]
+        row = self._load("contractnli", records, 5)[0]
+        self.assertEqual(row.choices, [" No", " Yes", " Not mentioned"])
+        self.assertTrue(row.context.startswith("Contract:\n"))
+        self.assertTrue(row.tail.startswith("Hypothesis: "))
+        self.assertEqual(row.prompt, row.context + row.tail)
+
+    def test_bamboo_parse_and_rows(self) -> None:
+        from kvt.benchmarks.bamboo import parse_records
+
+        good = ('{"question": "Q%d?", "evidence": "e", "options": ["A. one", "B. two", "C. three", '
+                '"D. four"], "answer": "C", "content": "Paper body %d\\twith tab"}')
+        text = "\n".join([
+            good % (0, 0), good % (1, 0),
+            '{"question": "bad", "options": ["A. x"], "answer": "A", "content": "c"}',   # 1 option
+            '{"question": "bad", "options": ["A. a", "B. b", "C. c", "D. d"], "answer": "B,", '
+            '"content": "c"}',                                                          # bad answer
+            '{"question": "q", "content": "unescaped "quote" breaks json"}',            # not JSON
+            '{"question": "Q2?", "options": ["A. a", "B. b", "C. c", "D. d"], "answer": "A", '
+            '"content": "raw\ttab is tolerated"}',                                       # strict=False
+        ])
+        recs = parse_records(text)
+        self.assertEqual(len(recs), 3)
+        self.assertEqual(recs[0]["options"], ["one", "two", "three", "four"])
+        self.assertEqual(recs[0]["label"], 2)
+        rows = self._load("bamboo_paperqa_16k", recs, 500)  # capped at the 3 available
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(rows[0].context.startswith("Paper:\n"))
+        self.assertTrue(all(c.startswith(" ") and not c.strip().startswith(("A.", "B."))
+                            for r in rows for c in r.choices))
 
 
 if __name__ == "__main__":

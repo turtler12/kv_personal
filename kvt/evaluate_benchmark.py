@@ -25,7 +25,8 @@ from . import store
 from .benchmarks import get_specs, load_benchmark_rows
 from .benchmarks.spec import BenchmarkRow
 from .calibration import CalibrationSpec
-from .decode import _torch, empty_cuda, model_device, score_continuation
+from .cache_adapter import to_legacy_cache
+from .decode import _torch, decode_boundary, empty_cuda, model_device, score_continuation
 from .evaluate import bootstrap_ci, compute_task_retention
 from .learn import learn
 from .mapper import load_mapper_artifact
@@ -45,39 +46,118 @@ def _encode(tokenizer: Any, text: str) -> list[int]:
     return ids
 
 
-def _row_tokens(tokenizer: Any, row: BenchmarkRow) -> tuple[list[int], int | None]:
-    """Full-prompt token ids, plus the context boundary (in tokens) when the row is split.
+# Cache-key tag for split rows: their context prefill is computed once per document and the
+# tail decoded on top (all arms), which is numerically ~equal to -- but not bit-identical
+# with -- a single full-prompt pass, so these results get their own cache entries.
+_AMORTIZED = "amortized-ctx-v1"
 
-    For a split row the ids are enc(context) + enc(tail), so the native and both transfer arms
-    operate on an IDENTICAL token sequence and the boundary is exactly len(enc(context)). For a
-    non-split row the ids are enc(prompt) and the boundary is None (bridge uses its last-token
-    default).
+
+class _PrefixCache:
+    """Context-prefix KV caches for the CURRENT document only, keyed by role.
+
+    Roles: "A" (prefill model's native context cache, shared by A->A and both transfer arms),
+    "B" (decode model's native context cache, for B->B) and "bridged:<bridge>" (A's context
+    cache mapped into B, shared by every A->B(ctx) question). Rows arrive grouped by document
+    (`group_key` selection), so holding one document at a time gives full reuse at bounded
+    memory; a new context evicts the old one.
     """
 
-    if row.context is not None and row.tail is not None:
-        ctx_ids = tokenizer.encode(row.context, add_special_tokens=False)
-        tail_ids = tokenizer.encode(row.tail, add_special_tokens=False)
-        if not ctx_ids or not tail_ids:
-            raise ValueError(f"split row {row.exact_id} has empty context or tail after tokenization")
-        return ctx_ids + tail_ids, len(ctx_ids)
-    return _encode(tokenizer, row.prompt), None
+    def __init__(self) -> None:
+        self.context: str | None = None
+        self.caches: dict[str, Any] = {}
+
+    def get(self, context: str, role: str, compute: Any) -> Any:
+        if context != self.context:
+            self.context, self.caches = context, {}
+        if role not in self.caches:
+            self.caches[role] = compute()
+        return self.caches[role]
+
+    def clear(self) -> None:
+        self.context, self.caches = None, {}
 
 
-def _native_result(model: Any, tokenizer: Any, row: BenchmarkRow) -> dict[str, Any]:
-    """Native prefill+decode+score on one model (used for both A->A and B->B)."""
+def _split_tokens(tokenizer: Any, row: BenchmarkRow) -> tuple[list[int], list[int]]:
+    ctx_ids = tokenizer.encode(row.context, add_special_tokens=False)
+    tail_ids = tokenizer.encode(row.tail, add_special_tokens=False)
+    if not ctx_ids or not tail_ids:
+        raise ValueError(f"split row {row.exact_id} has empty context or tail after tokenization")
+    return ctx_ids, tail_ids
+
+
+def _prefill(model: Any, ids: list[int]) -> tuple:
+    torch = _torch()
+    return arm_mod.run_native(model, torch.tensor([ids], dtype=torch.long)).cache
+
+
+def _decode_tail(model: Any, tail_ids: list[int], prefix_cache: tuple) -> tuple[Any, tuple]:
+    """Run `tail_ids` on `model` over a (reused) prefix cache -> (next-token logits, full cache).
+    The prefix cache is not mutated, so it can serve the next question of the document."""
 
     torch = _torch()
+    tail = torch.tensor([tail_ids], device=model_device(model), dtype=torch.long)
+    out = decode_boundary(model, tail, prefix_cache)
+    cache = tuple((k.detach(), v.detach()) for k, v in to_legacy_cache(out.past_key_values))
+    return out.logits[:, -1, :].detach(), cache
+
+
+def _score(model: Any, tokenizer: Any, row: BenchmarkRow, logits: Any, cache: tuple) -> dict[str, Any]:
+    torch = _torch()
     dev = model_device(model)
-    ids, _ = _row_tokens(tokenizer, row)
-    prompt = torch.tensor([ids], dtype=torch.long)
     choices = [
         torch.tensor([tokenizer.encode(c, add_special_tokens=False)], device=dev, dtype=torch.long)
         for c in row.choices
     ]
-    res = arm_mod.run_native(model, prompt)
-    nlls = [score_continuation(model, res.logits, res.cache, c) for c in choices]
+    nlls = [score_continuation(model, logits, cache, c) for c in choices]
     pred = int(np.argmin(np.asarray(nlls)))
     return {"choice_nll": nlls, "predicted": pred, "label": row.label, "correct": pred == row.label}
+
+
+def _native_result(
+    model: Any, tokenizer: Any, row: BenchmarkRow, prefixes: _PrefixCache, role: str
+) -> dict[str, Any]:
+    """Native prefill+decode+score on one model (A->A or B->B).
+
+    Split rows reuse the document's context cache (`role` "A"/"B") and decode only the tail.
+    """
+
+    torch = _torch()
+    if row.context is None:
+        res = arm_mod.run_native(model, torch.tensor([_encode(tokenizer, row.prompt)], dtype=torch.long))
+        return _score(model, tokenizer, row, res.logits, res.cache)
+    ctx_ids, tail_ids = _split_tokens(tokenizer, row)
+    ctx_cache = prefixes.get(row.context, role, lambda: _prefill(model, ctx_ids))
+    logits, cache = _decode_tail(model, tail_ids, ctx_cache)
+    return _score(model, tokenizer, row, logits, cache)
+
+
+def _transfer_split_result(
+    pmodel: Any, dmodel: Any, dtok: Any, artifact: Any, row: BenchmarkRow, prefixes: _PrefixCache,
+    *, split: str, bridge: str, srope: Any, trope: Any,
+) -> dict[str, Any]:
+    """A->B on a split row with the context prefill amortized across the document's questions.
+
+    "ctx":  A's context cache is bridged into B ONCE per document; B decodes each question's
+            tail on that shared bridged cache.
+    "full": A's context cache is reused; A extends it with tail[:-1], the whole prefix is
+            bridged (per question, since it includes the question), and B decodes the final token.
+            Identical split to the non-amortized `run_bridged` default (all-but-last on A).
+    """
+
+    ctx_ids, tail_ids = _split_tokens(dtok, row)
+    a_ctx = prefixes.get(row.context, "A", lambda: _prefill(pmodel, ctx_ids))
+
+    def _bridge(source: tuple) -> tuple:
+        return arm_mod.bridge_cache(pmodel, dmodel, artifact, source,
+                                    bridge=bridge, source_rope=srope, target_rope=trope)
+
+    if split == "ctx":
+        bridged = prefixes.get(row.context, f"bridged:{bridge}", lambda: _bridge(a_ctx))
+        logits, cache = _decode_tail(dmodel, tail_ids, bridged)
+    else:
+        a_prefix = a_ctx if len(tail_ids) == 1 else _decode_tail(pmodel, tail_ids[:-1], a_ctx)[1]
+        logits, cache = _decode_tail(dmodel, tail_ids[-1:], _bridge(a_prefix))
+    return _score(dmodel, dtok, row, logits, cache)
 
 
 def evaluate_benchmark(
@@ -87,9 +167,17 @@ def evaluate_benchmark(
     *,
     examples: int | None = None,
     include_direct: bool = False,
+    transfer_splits: Sequence[str] = ("ctx", "full"),
     device: str = "cuda:0",
     dtype: str = "bfloat16",
 ) -> dict[str, Any]:
+    """`transfer_splits` picks the A->B hand-off for split (context+tail) benchmarks: "ctx"
+    (A prefills context, B runs the question) and/or "full" (A prefills everything, B decodes
+    the answer). Non-split benchmarks always run their single (full) A->B arm."""
+
+    unknown = set(transfer_splits) - {"ctx", "full"}
+    if unknown or not transfer_splits:
+        raise ValueError(f"transfer_splits must be a non-empty subset of ctx/full, got {transfer_splits}")
     torch = _torch()
     specs = get_specs(benchmarks)
     rows_by_bench = {s.name: load_benchmark_rows(s, examples=examples) for s in specs}
@@ -144,15 +232,13 @@ def evaluate_benchmark(
             aa_store = cache_mod.native_cache(prefill_name, spec.name)
             bb_store = cache_mod.native_cache(decode_name, spec.name)
             ab_store = cache_mod.transfer_cache(prefill_name, decode_name, spec.name)
-            has_ctx = any(r.context is not None for r in rows)
-            correct: dict[str, list[float]] = {"A->A": [], "A->B": [], "B->B": []}
-            if has_ctx:  # context-only prefill arm (A sees context, B runs the tail)
-                correct["A->B(ctx)"] = []
-            if include_direct:
-                correct["A->B(direct)"] = []
+            correct: dict[str, list[float]] = {"A->A": [], "B->B": []}
+            prefixes = _PrefixCache()  # one document's context caches, reused across its questions
 
             for row in rows:
                 base = {"benchmark": spec.name, "exact_id": row.exact_id, "dtype": dtype}
+                if row.context is not None:
+                    base["prefill"] = _AMORTIZED
 
                 # B->B == native(decode)
                 bb_comp = {**base, "arm": "native", "model_id": target_pin.model_id,
@@ -161,7 +247,7 @@ def evaluate_benchmark(
                 bb = bb_store.get(bb_key)
                 if bb is None:
                     model, tok, _ = get_decode()
-                    bb = _native_result(model, tok, row)
+                    bb = _native_result(model, tok, row, prefixes, "B")
                     bb_store.put(bb_key, bb_comp, bb)
                 correct["B->B"].append(float(bb["correct"]))
 
@@ -173,7 +259,7 @@ def evaluate_benchmark(
                 if aa is None:
                     try:
                         model, tok, _ = get_prefill()
-                        aa = _native_result(model, tok, row)
+                        aa = _native_result(model, tok, row, prefixes, "A")
                     except Exception as exc:  # noqa: BLE001 - A->A must not sink the eval
                         aa = {"error": str(exc), "correct": None}
                     aa_store.put(aa_key, aa_comp, aa)
@@ -183,16 +269,14 @@ def evaluate_benchmark(
                 #   "ctx"  -> A prefills the context only; B runs the tail (question) + scores.
                 #   "full" -> A prefills the whole prompt; B only decodes the answer (historical
                 #             last-token boundary). Non-split benchmarks have only the "full" arm.
-                arm_plan: list[tuple[str, str, str]] = (
-                    [("A->B(ctx)", "mapped", "ctx")] if row.context is not None else []
-                )
-                arm_plan.append(("A->B", "mapped", "full"))
+                arm_plan: list[tuple[str, str, str]] = []
+                if row.context is not None and "ctx" in transfer_splits:
+                    arm_plan.append(("A->B(ctx)", "mapped", "ctx"))
+                if row.context is None or "full" in transfer_splits:
+                    arm_plan.append(("A->B", "mapped", "full"))
                 if include_direct:
                     arm_plan.append(("A->B(direct)", "direct", "full"))
 
-                prompt = None  # tokenized once, only if an arm is uncached (cached runs load no models)
-                choices: list[Any] = []
-                ctx_prefix_len: int | None = None
                 for arm_label, bridge, split in arm_plan:
                     comp = {**base, "arm": arm_label, "prefill_id": source_pin.model_id,
                             "prefill_rev": source_pin.revision, "decode_id": target_pin.model_id,
@@ -202,28 +286,25 @@ def evaluate_benchmark(
                     if val is None:
                         pmodel, _, srope = get_prefill()
                         dmodel, dtok, trope = get_decode()
-                        if prompt is None:
-                            ids, ctx_prefix_len = _row_tokens(dtok, row)
-                            dev = model_device(dmodel)
-                            prompt = torch.tensor([ids], dtype=torch.long)
-                            choices = [torch.tensor([dtok.encode(c, add_special_tokens=False)],
-                                                    device=dev, dtype=torch.long) for c in row.choices]
-                        prefix_len = ctx_prefix_len if split == "ctx" else None
-                        res = arm_mod.run_bridged(pmodel, dmodel, get_mapper(), prompt,
-                                                  bridge=bridge, source_rope=srope, target_rope=trope,
-                                                  prefix_len=prefix_len)
-                        nlls = [score_continuation(dmodel, res.logits, res.cache, c) for c in choices]
-                        pred = int(np.argmin(np.asarray(nlls)))
-                        val = {"choice_nll": nlls, "predicted": pred, "label": row.label,
-                               "correct": pred == row.label}
+                        if row.context is not None:
+                            val = _transfer_split_result(
+                                pmodel, dmodel, dtok, get_mapper(), row, prefixes,
+                                split=split, bridge=bridge, srope=srope, trope=trope,
+                            )
+                        else:
+                            prompt = torch.tensor([_encode(dtok, row.prompt)], dtype=torch.long)
+                            res = arm_mod.run_bridged(pmodel, dmodel, get_mapper(), prompt,
+                                                      bridge=bridge, source_rope=srope, target_rope=trope)
+                            val = _score(dmodel, dtok, row, res.logits, res.cache)
                         ab_store.put(key, comp, val)
-                    correct[arm_label].append(float(val["correct"]))
+                    correct.setdefault(arm_label, []).append(float(val["correct"]))
 
                 # Per-prompt durability -> resumable.
                 aa_store.flush()
                 bb_store.flush()
                 ab_store.flush()
                 empty_cuda()
+            prefixes.clear()
 
             acc = {arm: float(np.nanmean(v)) for arm, v in correct.items()}
 
@@ -237,27 +318,19 @@ def evaluate_benchmark(
             # Chance = mean of 1/n_options over the actual rows (exact for variable-option
             # benchmarks like ARC), not a hardcoded floor.
             chance = float(np.mean([1.0 / len(row.choices) for row in rows]))
-            retention = compute_task_retention(
-                spec.name, oracle_score=acc["B->B"], candidate_score=acc["A->B"],
-                chance_floor=chance, min_oracle_margin=0.01,
-            )
-            row_out = {
-                "decode": decode_name, "benchmark": spec.name, "A->A": acc["A->A"],
-                "A->B": acc["A->B"], "B->B": acc["B->B"],
-                "A->A_ci": _ci(correct["A->A"]), "A->B_ci": _ci(correct["A->B"]),
-                "B->B_ci": _ci(correct["B->B"]),
-                "retention": retention.floor_normalized_retention, "n": len(rows),
+            row_out: dict[str, Any] = {
+                "decode": decode_name, "benchmark": spec.name, "n": len(rows), "chance": chance,
             }
-            if has_ctx:
-                row_out["A->B(ctx)"] = acc["A->B(ctx)"]
-                row_out["A->B(ctx)_ci"] = _ci(correct["A->B(ctx)"])
-                row_out["retention_ctx"] = compute_task_retention(
-                    spec.name, oracle_score=acc["B->B"], candidate_score=acc["A->B(ctx)"],
-                    chance_floor=chance, min_oracle_margin=0.01,
-                ).floor_normalized_retention
-            if include_direct:
-                row_out["A->B(direct)"] = acc["A->B(direct)"]
-                row_out["A->B(direct)_ci"] = _ci(correct["A->B(direct)"])
+            for arm in ("A->A", "A->B(ctx)", "A->B", "A->B(direct)", "B->B"):
+                if arm in acc:
+                    row_out[arm] = acc[arm]
+                    row_out[f"{arm}_ci"] = _ci(correct[arm])
+            for arm, field in (("A->B", "retention"), ("A->B(ctx)", "retention_ctx")):
+                if arm in acc:
+                    row_out[field] = compute_task_retention(
+                        spec.name, oracle_score=acc["B->B"], candidate_score=acc[arm],
+                        chance_floor=chance, min_oracle_margin=0.01,
+                    ).floor_normalized_retention
             report_rows.append(row_out)
 
         _dst.pop("model", None)
@@ -267,5 +340,6 @@ def evaluate_benchmark(
     return {
         "command": "evaluate-benchmark", "prefill": prefill_name,
         "decode_names": list(decode_names), "benchmarks": [s.name for s in specs],
-        "examples": examples, "include_direct": include_direct, "rows": report_rows,
+        "examples": examples, "include_direct": include_direct,
+        "transfer_splits": list(transfer_splits), "rows": report_rows,
     }

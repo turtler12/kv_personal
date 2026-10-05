@@ -34,6 +34,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--benchmarks", nargs="+", default=["piqa"])
     p_bench.add_argument("--examples", type=int, default=None)
     p_bench.add_argument("--include-direct", action="store_true")
+    p_bench.add_argument(
+        "--transfer-split", choices=["ctx", "full", "both"], default="both",
+        help="for context+question benchmarks: A prefills the context only (ctx), the whole "
+             "prompt (full), or run both A->B arms",
+    )
 
     p_lat = sub.add_parser("latency", help="transfer vs baseline-prefill latency")
     p_lat.add_argument("--prefill", required=True)
@@ -93,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         report = evaluate_benchmark(
             args.benchmarks, args.prefill, args.decode, examples=args.examples,
             include_direct=args.include_direct, device=args.device, dtype=args.dtype,
+            transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
         )
         _emit(report, tables.render_benchmark_table(report), as_json=args.json,
               command="evaluate-benchmark")
