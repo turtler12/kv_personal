@@ -23,6 +23,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("--k", type=int, default=None, help="fix k (skip held-out selection)")
     p_learn.add_argument("--calibration", default="fineweb-1k",
                          help="calibration preset (kvt.calibration.CALIBRATIONS), e.g. quality-4k")
+    p_learn.add_argument("--stream", action="store_true",
+                         help="streamed sufficient-statistics fit (any amount of calibration data, constant "
+                              "memory; both models must fit on the GPU)")
+    p_learn.add_argument("--k-candidates", nargs="+", type=int, default=[1, 2, 4],
+                         help="k values for --stream (no early stop; all are fit and the best kept)")
     p_learn.add_argument("--fit-device", default=None,
                          help="device for the ridge fit (default: --device); 'cpu' for large calibration sets")
 
@@ -112,8 +117,14 @@ def main(argv: list[str] | None = None) -> int:
         for decode in args.decode:
             from .calibration import CALIBRATIONS
 
-            lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
-                       calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device)
+            if args.stream:
+                from .learn_stream import learn_streamed
+
+                lm = learn_streamed(args.prefill, decode, calibration=CALIBRATIONS[args.calibration],
+                                    k_candidates=args.k_candidates, device=args.device, dtype=args.dtype)
+            else:
+                lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
+                           calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device)
             records.append({"prefill": args.prefill, "decode": decode, "k": lm.selected_k, "path": lm.path})
             print(f"{args.prefill} -> {decode}: k={lm.selected_k} {lm.path}")
         _emit({"command": "learn", "mappers": records}, None, as_json=args.json, command="learn")

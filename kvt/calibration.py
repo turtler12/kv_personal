@@ -156,5 +156,8 @@ CALIBRATIONS: dict[str, CalibrationSpec] = {
     # held-out NRMSE rises from k=2 on (overfitting), i.e. the ridge map is data-limited. 10
     # selection docs keep the stride-1 held-out capture small enough to fit beside 4x train data.
     "fineweb-4x": CalibrationSpec(train_sequences=200, selection_prompts=10),
+    # 16x: only practical with the streamed fit (`kvt learn --stream`).
+    "fineweb-16x": CalibrationSpec(train_sequences=800, selection_prompts=10),
+    "stream-smoke": CalibrationSpec(train_sequences=6, selection_prompts=2),  # end-to-end test only
 }
 DEFAULT_CALIBRATION = "fineweb-1k"
