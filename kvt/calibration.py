@@ -152,5 +152,9 @@ CALIBRATIONS: dict[str, CalibrationSpec] = {
     "fineweb-1k": CalibrationSpec(),
     "quality-4k": CalibrationSpec(dataset=QUALITY_TRAIN, train_sequences=50, selection_prompts=6,
                                   sequence_length=4096, capture_stride=16, scan_limit=2523, dedupe=True),
+    # 4x the default's fitted positions (200 vs 50 FineWeb docs, same length/stride): the k-sweep's
+    # held-out NRMSE rises from k=2 on (overfitting), i.e. the ridge map is data-limited. 10
+    # selection docs keep the stride-1 held-out capture small enough to fit beside 4x train data.
+    "fineweb-4x": CalibrationSpec(train_sequences=200, selection_prompts=10),
 }
 DEFAULT_CALIBRATION = "fineweb-1k"
