@@ -1,31 +1,16 @@
-"""PIQA benchmark spec.
-
-PIQA (Physical Interaction QA): pick the more sensible of two solutions to a goal.
-- dataset: nthngdy/piqa @ 467437b6..., split=validation
-- prompt  = the `goal` field
-- choices = [" " + sol1, " " + sol2]  (2 choices)
-- label   = 0 or 1
-- chance floor = 0.50
-- default examples = 500 (override with --examples)
-Scoring: per-choice continuation NLL under the decode model; prediction = argmin NLL.
-"""
+"""PIQA: pick the more sensible of two solutions to a physical goal. 2 options, chance 0.5."""
 
 from __future__ import annotations
 
-from .spec import BenchmarkSpec
+from .spec import mc_benchmark, register
 
-PIQA_SPEC = BenchmarkSpec(
-    name="piqa",
+register(mc_benchmark(
+    "piqa",
     dataset_id="nthngdy/piqa",
     revision="467437b6dc793b01c07946dd3e800b9bd3199993",
-    split="validation",
-    text_key="goal",
-    id_key=None,
-    hf_name=None,
+    question_key="goal",
+    choices=lambda m: [" " + str(m["sol1"]), " " + str(m["sol2"])],
+    label="label",
     metadata_keys=("sol1", "sol2", "label"),
-    label_key="label",
     num_choices=2,
-    default_examples=500,
-    build_choices=lambda m: [" " + str(m["sol1"]), " " + str(m["sol2"])],
-    namespace="qwen3-kv-transfer-piqa-v1",
-)
+))

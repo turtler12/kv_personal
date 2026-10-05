@@ -1,32 +1,51 @@
 # kvt QA benchmarks
 
-Each benchmark scores an arm by **per-choice continuation NLL**: the prompt is prefilled
-(on the decode model, or bridged from the prefill model), each answer choice is scored as a
-continuation, and the prediction is the **argmin-NLL** choice. Accuracy = fraction correct.
+Each benchmark is scored by **per-option continuation NLL**: the prompt is prefilled
+(on the decode model, or bridged from the prefill model), each answer option is scored as
+a continuation, and the prediction is the **argmin-NLL** option. Accuracy = fraction
+correct. Examples are selected **deterministically** (fixed namespace), so `--examples N`
+always picks the same N rows, and `N` composes with the per-prompt cache.
 
-Examples are selected **deterministically** (`data.select_deterministic_samples`, seeded by a
-fixed namespace), so a given `--examples N` always picks the same N rows.
+Chance is computed per benchmark as the **mean of 1/n_options over the rows** (exact for
+variable-option sets like ARC) — used only for the floor-normalized retention column.
 
-| Field | PIQA | HellaSwag |
-|---|---|---|
-| dataset | `nthngdy/piqa` | `Rowan/hellaswag` |
-| revision | `467437b6…` | `218ec52e…` |
-| split | `validation` | `validation` |
-| prompt | `goal` | `ctx` |
-| choices | `[" "+sol1, " "+sol2]` | `[" "+e for e in endings]` |
-| #choices | 2 | 4 |
-| label | 0/1 | 0–3 |
-| chance floor | 0.50 | 0.25 |
-| **default #examples** | **500** | **500** |
+Built-in: `piqa` (2 opts), `hellaswag` (4), `arc_challenge` (~4), `arc_easy` (~4).
 
-Override the example count with `--examples N` (e.g. `--examples 8` for a smoke run).
+## Adding a benchmark (drop ONE file — no other edits)
+
+Create `kvt/benchmarks/<name>.py` that calls `register(mc_benchmark(...))`. It
+auto-registers on import, so `kvt evaluate-benchmark --benchmarks <name>` and the heatmaps
+pick it up immediately. Template:
+
+```python
+from .spec import mc_benchmark, register
+
+register(mc_benchmark(
+    "openbookqa",                      # <- becomes the --benchmarks name
+    dataset_id="allenai/openbookqa",
+    revision="<pin a 40-hex commit sha>",
+    hf_name="main",                    # dataset config name (or omit)
+    split="test",                      # or "validation"
+    question_key="question_stem",      # metadata field used as the prompt
+    choices=lambda m: [" " + t for t in m["choices"]["text"]],   # -> list[str], space-prefixed
+    label="answerKey",                 # int-label metadata key, OR a fn(m)->correct index:
+    #   label=lambda m: list(m["choices"]["label"]).index(m["answerKey"]),
+    metadata_keys=("question_stem", "choices", "answerKey"),      # fields to carry through
+    num_choices=4,                     # nominal (informational)
+    examples=500,                      # default; override with --examples
+    prompt_template="{text}",          # or "Question: {text}\nAnswer:" for QA-style
+))
+```
+
+Then run, e.g.:
+```bash
+kvt evaluate-benchmark --prefill 0.6B --decode 1.7B --benchmarks openbookqa --examples 100
+kvt plot --benchmarks piqa hellaswag arc_challenge openbookqa --models 0.6B 1.7B 4B
+```
+
+Pin the dataset `revision` to a real commit (e.g. from
+`https://huggingface.co/api/datasets/<id>` → `sha`) so selection is reproducible.
 
 ## Arms reported (prefill → decode)
-
-- **A→A** — native small model (prefill and decode on A). The floor.
-- **A→B** — prefill on A, KV mapped (learned ridge) → decode on B. The transfer.
-- **A→B(direct)** — optional (`--include-direct`): raw nearest-layer KV copy, no ridge.
-- **B→B** — native big model (prefill and decode on B). The ceiling / reference.
-
-`retention` in the output table is floor-normalized retention of A→B vs B→B:
-`(acc_AB − floor) / (acc_BB − floor)`.
+- **A→A** native small (floor) · **A→B** mapped transfer · **A→B(direct)** optional raw copy ·
+  **B→B** native big (ceiling). `retention` = (A→B − chance)/(B→B − chance).

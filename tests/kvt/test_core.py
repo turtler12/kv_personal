@@ -13,7 +13,7 @@ if str(REPO) not in sys.path:
 
 from kvt import cache as cache_mod  # noqa: E402
 from kvt import store, tables  # noqa: E402
-from kvt.benchmarks import PIQA_SPEC, get_specs, list_benchmarks, load_benchmark_rows  # noqa: E402
+from kvt.benchmarks import BENCHMARKS, get_specs, list_benchmarks, load_benchmark_rows  # noqa: E402
 
 
 class TestCacheKey(unittest.TestCase):
@@ -81,8 +81,8 @@ class TestBenchmarkLoading(unittest.TestCase):
         fake.load_dataset = lambda *a, **k: rows  # type: ignore[attr-defined]
         sys.modules["datasets"] = fake
         try:
-            first = load_benchmark_rows(PIQA_SPEC, examples=5)
-            second = load_benchmark_rows(PIQA_SPEC, examples=5)
+            first = load_benchmark_rows(BENCHMARKS["piqa"], examples=5)
+            second = load_benchmark_rows(BENCHMARKS["piqa"], examples=5)
         finally:
             del sys.modules["datasets"]
         self.assertEqual(len(first), 5)

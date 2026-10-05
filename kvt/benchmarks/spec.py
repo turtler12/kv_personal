@@ -36,6 +36,48 @@ class BenchmarkSpec:
     build_label: Callable[[Mapping[str, Any]], int] | None = None  # for non-int labels (ARC answerKey)
 
 
+# ---- registry: benchmark modules self-register; the package auto-imports them ----
+BENCHMARKS: dict[str, "BenchmarkSpec"] = {}
+
+
+def register(spec: BenchmarkSpec) -> BenchmarkSpec:
+    """Register a benchmark so `--benchmarks <name>` and the heatmaps can use it."""
+    BENCHMARKS[spec.name] = spec
+    return spec
+
+
+def mc_benchmark(
+    name: str,
+    dataset_id: str,
+    revision: str,
+    *,
+    question_key: str,
+    choices: Callable[[Mapping[str, Any]], list[str]],
+    label: Callable[[Mapping[str, Any]], int] | str = "label",
+    metadata_keys: Sequence[str],
+    split: str = "validation",
+    hf_name: str | None = None,
+    id_key: str | None = None,
+    num_choices: int = 4,
+    examples: int = 500,
+    prompt_template: str = "{text}",
+) -> BenchmarkSpec:
+    """Concise constructor for a multiple-choice benchmark (auto namespace + defaults).
+
+    `choices` maps a row's metadata -> list of option strings (prefix each with a space).
+    `label` is either the int-label metadata key (str) or a function -> correct option index.
+    """
+    return BenchmarkSpec(
+        name=name, dataset_id=dataset_id, revision=revision, split=split,
+        text_key=question_key, id_key=id_key, hf_name=hf_name,
+        metadata_keys=tuple(metadata_keys),
+        label_key=label if isinstance(label, str) else "label",
+        num_choices=num_choices, default_examples=examples, build_choices=choices,
+        namespace=f"qwen3-kv-transfer-{name}-v1", prompt_template=prompt_template,
+        build_label=None if isinstance(label, str) else label,
+    )
+
+
 def load_benchmark_rows(spec: BenchmarkSpec, *, examples: int | None = None) -> list[BenchmarkRow]:
     """Deterministically select rows for one benchmark (identical to the research selection)."""
 
