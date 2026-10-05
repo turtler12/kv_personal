@@ -25,22 +25,28 @@ def _grid(headers: list[str], rows: list[list[Any]]) -> str:
     return f"{line}\n{sep}\n{body}"
 
 
+def _acc_pm(report_row: dict, arm: str) -> str:
+    """Render 'acc ±half-CI' using the arm's bootstrap CI when present."""
+    acc = report_row.get(arm)
+    if acc is None:
+        return "-"
+    ci = report_row.get(f"{arm}_ci")
+    if ci:
+        return f"{acc:.3f} ±{(ci[1] - ci[0]) / 2:.3f}"
+    return f"{acc:.3f}"
+
+
 def render_benchmark_table(report: dict) -> str:
-    """report: {prefill, decode_names, examples, rows:[{decode,benchmark,A->A,A->B,A->B(direct)?,B->B,retention}]}"""
+    """Rows carry per-arm accuracy + bootstrap CI ({arm}_ci=[lo,hi]); shown as acc ±half-CI."""
     rows = report["rows"]
     has_direct = any("A->B(direct)" in r for r in rows)
-    headers = ["decode", "benchmark", "A->A", "A->B"]
-    if has_direct:
-        headers.append("A->B(direct)")
-    headers += ["B->B", "retention", "n"]
+    arms = ["A->A", "A->B"] + (["A->B(direct)"] if has_direct else []) + ["B->B"]
+    headers = ["decode", "benchmark", *arms, "retention", "n"]
     table_rows = []
     for r in rows:
-        row = [r["decode"], r["benchmark"], r.get("A->A"), r.get("A->B")]
-        if has_direct:
-            row.append(r.get("A->B(direct)"))
-        row += [r.get("B->B"), r.get("retention"), r.get("n")]
+        row = [r["decode"], r["benchmark"], *[_acc_pm(r, a) for a in arms], r.get("retention"), r.get("n")]
         table_rows.append(row)
-    title = f"prefill={report['prefill']}  examples={report.get('examples')}"
+    title = f"prefill={report['prefill']}  examples={report.get('examples')}  (acc ± 95% bootstrap half-CI)"
     return f"{title}\n{_grid(headers, table_rows)}"
 
 

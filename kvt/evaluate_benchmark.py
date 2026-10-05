@@ -26,7 +26,7 @@ from .benchmarks import get_specs, load_benchmark_rows
 from .benchmarks.spec import BenchmarkRow
 from .calibration import CalibrationSpec
 from .decode import _torch, empty_cuda, model_device, score_continuation
-from .evaluate import compute_task_retention
+from .evaluate import bootstrap_ci, compute_task_retention
 from .learn import learn
 from .mapper import load_mapper_artifact
 from .modeling import QwenRotaryAdapter
@@ -188,6 +188,14 @@ def evaluate_benchmark(
                 empty_cuda()
 
             acc = {arm: float(np.nanmean(v)) for arm, v in correct.items()}
+
+            def _ci(vals: list[float]) -> list[float] | None:
+                finite = [x for x in vals if x == x]  # drop NaN (e.g. A->A errors)
+                if not finite:
+                    return None
+                c = bootstrap_ci(finite, n_resamples=2000)
+                return [round(c.lower, 4), round(c.upper, 4)]
+
             # Chance = mean of 1/n_options over the actual rows (exact for variable-option
             # benchmarks like ARC), not a hardcoded floor.
             chance = float(np.mean([1.0 / len(row.choices) for row in rows]))
@@ -198,10 +206,13 @@ def evaluate_benchmark(
             row_out = {
                 "decode": decode_name, "benchmark": spec.name, "A->A": acc["A->A"],
                 "A->B": acc["A->B"], "B->B": acc["B->B"],
+                "A->A_ci": _ci(correct["A->A"]), "A->B_ci": _ci(correct["A->B"]),
+                "B->B_ci": _ci(correct["B->B"]),
                 "retention": retention.floor_normalized_retention, "n": len(rows),
             }
             if include_direct:
                 row_out["A->B(direct)"] = acc["A->B(direct)"]
+                row_out["A->B(direct)_ci"] = _ci(correct["A->B(direct)"])
             report_rows.append(row_out)
 
         _dst.pop("model", None)
