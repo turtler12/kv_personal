@@ -95,7 +95,10 @@ def score_continuation(
     token_count = 1
     if continuation.shape[1] == 1:
         return float(total_nll.item())
-    cache = create_dynamic_cache(clone_legacy(boundary_cache))
+    # create_dynamic_cache already copies (DynamicCache concatenates into new tensors and
+    # never writes into the source), so the boundary cache stays intact for the next choice
+    # without an extra clone -- which on a 15k-token prefix cost another ~2 GB.
+    cache = create_dynamic_cache(to_legacy_cache(boundary_cache))
     prefix_length = int(to_legacy_cache(boundary_cache)[0][0].shape[2])
     feed = continuation[:, :-1]
     labels = continuation[:, 1:]
