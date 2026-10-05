@@ -215,8 +215,12 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
             rollout=rollout,
         )
 
+    # QA arms viewed as (prefill -> decode): oracle/reinjection = B->B, direct/mapped
+    # = A->B (raw copy / learned map), native_source = A->A (small-model floor). The
+    # A->A arm is QA-only; LM metrics stay A->B (mapped) vs B->B (oracle).
+    _QA_ARMS = (*_VARIANTS, "native_source")
     task_correct: dict[str, dict[str, list[float]]] = {
-        name: {variant: [] for variant in _VARIANTS} for name in ("hellaswag", "piqa")
+        name: {arm: [] for arm in _QA_ARMS} for name in ("hellaswag", "piqa")
     }
     task_details: dict[str, list[dict[str, Any]]] = {name: [] for name in ("hellaswag", "piqa")}
     task_ids: dict[str, list[str]] = {}
@@ -269,6 +273,50 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
                     "predicted_choice": predicted,
                     "correct": predicted == row["label"],
                 }
+            # A->A baseline: the source (small) model prefills AND decodes natively.
+            # Independent of the transfer machinery; uses the source tokenizer/device.
+            try:
+                src_prompt_ids = source_loaded.tokenizer.encode(
+                    row["prompt"], add_special_tokens=False
+                )
+                if len(src_prompt_ids) < 2:
+                    src_prompt_ids = source_loaded.tokenizer.encode(
+                        "Question: " + row["prompt"], add_special_tokens=False
+                    )
+                src_device = _model_device(source_model)
+                src_prompt = torch.tensor([src_prompt_ids], device=src_device, dtype=torch.long)
+                with torch.inference_mode():
+                    src_out = source_model(input_ids=src_prompt, use_cache=True)
+                src_logits = src_out.logits[:, -1, :].detach()
+                src_cache = tuple(
+                    (key.detach(), value.detach())
+                    for key, value in to_legacy_cache(src_out.past_key_values)
+                )
+                src_scores = [
+                    _score_continuation(
+                        source_model,
+                        src_logits,
+                        src_cache,
+                        torch.tensor(
+                            [source_loaded.tokenizer.encode(choice, add_special_tokens=False)],
+                            device=src_device,
+                            dtype=torch.long,
+                        ),
+                    )
+                    for choice in row["choices"]
+                ]
+                src_predicted = int(np.argmin(np.asarray(src_scores)))
+                src_correct = float(src_predicted == row["label"])
+                sample_detail["variants"]["native_source"] = {
+                    "choice_nll": src_scores,
+                    "predicted_choice": src_predicted,
+                    "correct": src_predicted == row["label"],
+                }
+                del src_prompt, src_out, src_logits, src_cache
+            except Exception as exc:  # never let the A->A baseline sink the whole eval
+                src_correct = float("nan")
+                sample_detail["variants"]["native_source"] = {"error": str(exc)}
+            task_correct[task_name]["native_source"].append(src_correct)
             task_details[task_name].append(sample_detail)
             del prompt, variants, choices
             _empty_cuda()
@@ -293,6 +341,9 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
     task_scores = {
         variant: {task: float(np.mean(values[variant])) for task, values in task_correct.items()}
         for variant in _VARIANTS
+    }
+    native_source_task_scores = {
+        task: float(np.nanmean(values["native_source"])) for task, values in task_correct.items()
     }
     evaluations: dict[str, VariantEvaluation] = {}
     for name in _VARIANTS:
@@ -328,7 +379,19 @@ def run_evaluation(pipeline: RealKvTransferPipeline) -> StageResult:
         chance_floors={"hellaswag": 0.25, "piqa": 0.50},
         min_oracle_margin=0.01,
     )
-    write_artifact_json(pipeline.run_dir / "evaluation.json", evaluation.to_dict())
+    eval_dict = evaluation.to_dict()
+    eval_dict["native_source_task_scores"] = native_source_task_scores
+    # Clean (prefill -> decode) view of the QA arms, for direct A->A / A->B / B->B comparison.
+    eval_dict["qa"] = {
+        task: {
+            "B->B": task_scores["oracle"][task],
+            "A->B_mapped": task_scores["mapped"][task],
+            "A->B_direct": task_scores["direct"][task],
+            "A->A": native_source_task_scores[task],
+        }
+        for task in task_scores["oracle"]
+    }
+    write_artifact_json(pipeline.run_dir / "evaluation.json", eval_dict)
     write_artifact_json(
         pipeline.run_dir / "evaluation_sample_ids.json",
         {"wikitext": wiki_ids, **task_ids},
