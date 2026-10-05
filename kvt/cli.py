@@ -54,6 +54,10 @@ def build_parser() -> argparse.ArgumentParser:
                          help="ctx mode: B natively processes the last W context tokens (earlier hand-off)")
     p_bench.add_argument("--calibration", default="fineweb-1k",
                          help="mapper calibration preset; non-default arms are labelled A->B...@<name>")
+    p_bench.add_argument("--with-timing", action="store_true",
+                         help="after scoring, also run `kvt timing` (end-to-end TTFT) for the same pair(s) "
+                              "and benchmarks; skipped for CPU-offloaded models (timings would be meaningless)")
+    p_bench.add_argument("--timing-samples", type=int, default=12)
 
     p_lat = sub.add_parser("latency", help="transfer vs baseline-prefill latency")
     p_lat.add_argument("--prefill", required=True)
@@ -139,6 +143,22 @@ def main(argv: list[str] | None = None) -> int:
         )
         _emit(report, tables.render_benchmark_table(report), as_json=args.json,
               command="evaluate-benchmark")
+        if args.with_timing:
+            from .decode import empty_cuda
+            from .registry import gpu_budget_gb
+            from .timing import run_timing
+
+            empty_cuda()  # scoring models are already released per decode model
+            suites = list(dict.fromkeys(b.removesuffix("_abcd") for b in args.benchmarks))
+            for decode in args.decode:
+                offloaded = [m for m in (args.prefill, decode) if gpu_budget_gb(m) is not None]
+                if offloaded:
+                    print(f"[timing] skipped {args.prefill}->{decode}: {offloaded} CPU-offloaded "
+                          f"(rerun `kvt timing` without KVT_MAX_GPU_GB)")
+                    continue
+                timing = run_timing(args.prefill, decode, suites, samples=args.timing_samples,
+                                    device=args.device, dtype=args.dtype)
+                _emit(timing, tables.render_timing_table(timing), as_json=args.json, command="timing")
         return 0
     if args.command == "latency":
         from .run_latency import run_latency
