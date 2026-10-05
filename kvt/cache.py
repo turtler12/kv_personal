@@ -56,9 +56,25 @@ class ResultCache:
             self._dirty = False
 
 
-def benchmark_cache(prefill: str, decode: str, benchmark: str) -> ResultCache:
-    safe = lambda s: s.replace("/", "_")  # noqa: E731
-    path = CACHE_ROOT / "benchmark" / f"{safe(prefill)}-to-{safe(decode)}" / f"{benchmark}.json"
+def _safe(name: str) -> str:
+    return name.replace("/", "_")
+
+
+def native_cache(model: str, benchmark: str) -> ResultCache:
+    """Native (prefill==decode) results, keyed by MODEL only.
+
+    A->A and B->B are the same computation ("native model M"), so this store is shared:
+    native(A) is reused as A->A across every decode model in a fan-out, and native(B)
+    as B->B wherever B appears.
+    """
+
+    return ResultCache(CACHE_ROOT / "native" / _safe(model) / f"{benchmark}.json")
+
+
+def transfer_cache(prefill: str, decode: str, benchmark: str) -> ResultCache:
+    """A->B (mapped/direct) results, keyed by the (prefill, decode) pair."""
+
+    path = CACHE_ROOT / "transfer" / f"{_safe(prefill)}-to-{_safe(decode)}" / f"{benchmark}.json"
     return ResultCache(path)
 
 
