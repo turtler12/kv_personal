@@ -235,7 +235,7 @@ def run_timing(
                     tail = full[:, n:]
                     ph.run(it["id"], f"decode_{split}", pair,
                            lambda mapped, t=tail: decode_boundary(b_model, t, mapped), setup=bridge)
-            del b_model, artifact
+            del b_model, artifact, rope  # the rotary adapter holds a model reference
             empty_cuda()
 
         report["suites"][suite] = summarize(ph, items, prefill_name, decode_name, pair)
