@@ -286,3 +286,19 @@ mostly FIT-DATA VOLUME (ridge 1k had 12.8k samples / 51k text tokens). 16k−4k 
 ⇒ Lever = a RICHER closed-form base fit (more/denser samples over long FineWeb docs) + a learned stage.
 ### Iter 9 (queued 16:10): QA gate for the dense HeteroFold leader; density 3rd point (stride 8: hf + ridge);
 doc sweeps + fairness controls REBASED onto fineweb-16k-s16; ridge diagnostics moved to the back.
+
+#### Adversarial audit of iter 4b (16:25) → outcomes
+- Verified: hf_d50_cs4k@fineweb-16k-s16 = stride-16 16k base (key aa2ed4917fc9), calibration 4k docs from
+  the same 160k-row window; no needle2 leak (scans stop at 160k < 200k).
+- **Clean stride-only contrast** (same base docs, same calibration docs): dense − hf16k_d50_cs4k
+  **Δacc +.125 [+.07,+.19], Δlog p +.334 [+.20,+.47]** → base-fit density is a real lever for HeteroFold.
+  (Report this instead of "dense − hf4k", which changes length + density + calibration docs at once.)
+- Learned stage not yet isolated for HeteroFold → hf_d50_nocal@fineweb-16k-s16 (queued) + cs1k variant
+  (in the HeteroFold doc sweep).
+- Winner's curse: best of ~25 configs on the same 40 SCREEN variations → frozen **needle2c** (20 var × 6
+  lengths) queued for dense HF, hf4k, ridge16k_s16, kv_r16_d200_B16k. Natives = 1.000 → fidelity only.
+- Disjointness caveat: when calibration-doc length ≠ base length, the "skip mapper_total docs" trick skips
+  4k-eligible docs, not the 16k base docs → calibration text may overlap base text (no eval leakage).
+- Soften ridge sample-count claim: pattern is an interaction (1k: more samples help .487→.719; 4k: no gain
+  .744 vs .738) consistent with ridge saturating near ~.74 and 1k/12.8k being a low draw → added
+  ridge@fineweb-1k-ns2 reseed (+ queued 4k/8k reseeds).
