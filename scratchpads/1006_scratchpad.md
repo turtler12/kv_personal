@@ -180,3 +180,16 @@ kv_r16_d200_B16k (16k relative-depth ridge base + 1k distillation).
   REBASED onto the winning long base (kv_r16_d{200,500,1000}_B<L>k, hf<L>k_d{50,200,500}_cs1k).
 - Watch: kv_r16_d200_B16k distills on 1k docs with held-out KL on 1k docs → may pull the map back
   toward short-position behaviour; compare against its own step −1 base.
+
+**Convention (user, 14:50): after EVERY iteration send one ADVERSARIAL AUDITOR subagent** to check
+assumptions and flag weird/weak results (separate from planning debates). Snapshot of the summary
+it audits goes to `scratchpads/1006/summary_<iter>.md`.
+
+#### Iter 3 results (14:48) — base length × stride (needle2 pooled acc / 32k)
+ridge: 1k .487/.12 · 4k .744/.57 · **8k .550/.42 (dip!)** · 16k(stride 64) .719/.55 · 16k(stride 16) **.800/.70**
+HeteroFold: 1k .750/.30 · 4k .863/.70 · 8k(h10) .838/.65 · 16k base + 4k calib (cs4k) .838/.57 (1k needle 1.00)
+- All ridge presets select k=4 (selection on 6 docs for ≥4k presets) → not a k artifact.
+- Suspicion: every strided preset fits on ~12.8k positions (50 docs × 256) vs a 4096-dim design
+  (k=4) → high-variance fit; 4× denser capture (16k, stride 16) .719→.800. Base length and SAMPLE COUNT
+  are confounded; the 8k dip may be fit variance on a different 50-doc set.
+- 1k→4k is the big jump; beyond 4k it plateaus for HeteroFold; 32k stays ≈.6–.7 (not ≈1.0).
