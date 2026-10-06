@@ -262,6 +262,11 @@ def run_timing(
     return report
 
 
+def model_size(name: str) -> float:
+    """Parameter count in billions from a registry short name ("1.7B" -> 1.7)."""
+    return float(name.rstrip("Bb"))
+
+
 def summarize(ph: _Phases, items: list[dict[str, Any]], a: str, b: str, pair: str) -> dict[str, Any]:
     """Per-item arm totals (p50 sums) and medians over items."""
 
@@ -285,9 +290,14 @@ def summarize(ph: _Phases, items: list[dict[str, Any]], a: str, b: str, pair: st
         return float(np.median(vals)) if vals else None
 
     summary = {k: med(k) for k in ("native_A", "native_B", "A->B(full)", "A->B(ctx)")}
+    # Speedup is ALWAYS relative to running the bigger model end to end ("always-big"):
+    # small->big compares with native B, big->small with native A (big->big).
+    big_key = "native_A" if model_size(a) > model_size(b) else "native_B"
+    summary["big_model"] = a if big_key == "native_A" else b
+    summary["native_big"] = summary[big_key]
     for arm in ("A->B(full)", "A->B(ctx)"):
-        if summary[arm] and summary["native_B"]:
-            summary[f"speedup_vs_B[{arm}]"] = summary["native_B"] / summary[arm]
-            summary[f"ms_saved_vs_B[{arm}]"] = summary["native_B"] - summary[arm]
+        if summary[arm] and summary["native_big"]:
+            summary[f"speedup_vs_big[{arm}]"] = summary["native_big"] / summary[arm]
+            summary[f"ms_saved_vs_big[{arm}]"] = summary["native_big"] - summary[arm]
     summary["median_tokens"] = float(np.median([r["tokens"] for r in per_item]))
     return {"summary": summary, "items": per_item}

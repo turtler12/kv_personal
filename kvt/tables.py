@@ -74,13 +74,14 @@ def render_lm_table(report: dict) -> str:
 def render_timing_table(report: dict) -> str:
     """End-to-end TTFT (ms, p50; medians over items) per suite: native A/B and A->B arms."""
     headers = ["suite", "med tokens", "native A", "native B", "A->B(full)", "A->B(ctx)",
-               "speedup full", "speedup ctx"]
+               "speedup vs big (full)", "speedup vs big (ctx)"]
     rows = []
     for suite, block in report["suites"].items():
         s = block["summary"]
         rows.append([suite, s.get("median_tokens"), s.get("native_A"), s.get("native_B"),
                      s.get("A->B(full)"), s.get("A->B(ctx)"),
-                     s.get("speedup_vs_B[A->B(full)]"), s.get("speedup_vs_B[A->B(ctx)]")])
+                     s.get("speedup_vs_big[A->B(full)]"), s.get("speedup_vs_big[A->B(ctx)]")])
     title = (f"TTFT p50 ms  {report['prefill']}->{report['decode']}  (mapper k={report.get('mapper_k')}, "
-             f"incl. A prefill; {report.get('gpu')}; warmups={report['warmups']} reps={report['repetitions']})")
+             f"incl. A prefill; speedup = native(bigger model) / transfer; {report.get('gpu')}; "
+             f"warmups={report['warmups']} reps={report['repetitions']})")
     return f"{title}\n{_grid(headers, rows)}"
