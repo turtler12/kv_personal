@@ -228,3 +228,15 @@ differs from the 1k runs — not comparable). Paired vs hf4k_d50: Δacc +.037 [�
 .71 (2–4k) / .57 (8–16k) / .89 (16–32k) → mid-depth still the weak spot.
 Queued (iter 4a, ahead of iter 4/5): full short+long QA for it + **kv_r16_d200_B16k_nod** (same 16k
 relative-depth base, no distillation) to isolate what Stage-2 distillation adds.
+
+#### Position-drift falsifier result (15:00, tools/pos_drift.py; 3 × 32k FineWeb haystacks)
+Relative squared reconstruction error by ABSOLUTE position is FLAT for every map:
+K: ridge .069/.062/.061/.060/.068/.059/.061 (0–512, …, 16–32k) — no cliff at 1k; ridge4k no cliff at 4k.
+→ **position-drift hypothesis FALSIFIED** (consistent with the audit retraction).
+**Reconstruction error does not predict retrieval:** ridge 1k/4k/8k have identical K error (≈.06, V ≈.6)
+yet needle .487/.744/.550; HeteroFold maps have HIGHER error (K ≈.08–.10, V ≈.70–.80) yet better needle
+(.75–.86); KVLingo-16k K ≈.06–.07 with the best needle (.900). Only denser sampling (ridge16k_s16: K .045,
+V .42) lowers error and helps. ⇒ needle fidelity depends on attention/logit-relevant structure that MSE
+doesn't measure (KV-Lingo paper: reconstruction and continuation quality "can disagree sharply"), which
+is what HeteroFold (attention-output calibration) and KVLingo (logit-KL) optimise. V is poorly
+reconstructed by all maps (40–80% relative error). Plot: plots/posdrift_1.7B-4B.png.
