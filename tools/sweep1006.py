@@ -616,6 +616,8 @@ def main() -> None:
     ap.add_argument("cfgs", nargs="*")
     ap.add_argument("--pair", default="1.7B-4B")
     ap.add_argument("--what", default="fit,needle")
+    ap.add_argument("--ref", default="A", help="qadelta reference: A, B or a cfg id")
+    ap.add_argument("--set", default="n2", choices=["n2", "n2c"], help="needle set for delta")
     args = ap.parse_args()
     a, b = args.pair.split("-")
     if args.cmd == "jobs":
@@ -625,11 +627,11 @@ def main() -> None:
     elif args.cmd == "require":
         require(args.cfgs[0], a, b)
     elif args.cmd == "qadelta":
-        qadelta_cmd(args.cfgs, a, b)
+        qadelta_cmd(args.cfgs, a, b, ref=args.ref)
     elif args.cmd == "abspos":
         abspos_cmd(args.cfgs, a, b)
     elif args.cmd == "delta":
-        delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2)
+        delta_cmd(args.cfgs[0], args.cfgs[1], a, b, NEEDLE2 if args.set == "n2" else NEEDLE2C)
     elif args.cmd in ("n2", "n2c"):
         print("\n".join(needle2_table(a, b, args.cfgs, NEEDLE2 if args.cmd == "n2" else NEEDLE2C)))
     elif args.cmd == "final_needle":
