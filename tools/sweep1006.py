@@ -372,6 +372,10 @@ def default_cfgs() -> list[str]:
         for line in jobs.read_text().splitlines():
             if line and not line.startswith("#"):
                 cfg = line.split("\t", 1)[0].split("__", 1)[0]
+                try:
+                    parse(cfg)
+                except SystemExit:  # non-config jobs (e.g. posdrift diagnostics)
+                    continue
                 if cfg not in seen:
                     seen.append(cfg)
     return seen
