@@ -329,3 +329,21 @@ doc sweeps + fairness controls REBASED onto fineweb-16k-s16; ridge diagnostics m
   ⇒ No individual benchmark survives Holm. The pooled long gain for dense HF is significant only when ContractNLI
   is included (its A→A is near majority-class). Report it as **suggestive**, not established.
   KVLingo-16k's HellaSwag gain does not survive Holm (p=.057).
+
+### Iter 10 (17:45): debate → queue reorder + PRE-REGISTERED finals rule
+Reorder: qonly → nocal n2 → needle2c ×4 → kv_r16_d200@16k-s16 QA → **4B→8B dense-HF fit probe** → qonly 4B→8B
+→ kv docs d500/d1000/d50 (dense base) → hf docs d50/200/500 cs1k (dense base) → base reseed → kv rank r4/r64 (dense base).
+Dropped: ridge reseeds, kv_ctr (diagnostic of a paper deviation; low value). 4B→8B natives are already cached
+(ridge@1k 4→8 sits well below A→A on long QA: −.113 [−.156,−.073]).
+RAM check: calibration stores the target's full K/V per doc (n_kv·seq·128 × layers). 4B and 8B both have 36 layers,
+so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry does not apply. Probe the fit anyway.
+**Pre-registered finals rule (decided before the doc/rank sweeps finish):**
+- One finalist per family, chosen on the 1.7→4 needle2 SCREEN (pooled log p) with the 3-point shape rule.
+  Ties within the CI go to the cheapest config. Never select on QA. needle2c is reported, never used to re-select.
+  Flag a finalist whose needle2c acc falls more than .10 below its screen acc.
+- Finalists: dense HF (hf_d50_cs4k@fineweb-16k-s16 unless the doc sweep clearly wins), KVLingo
+  kv_r16_d{D*}@fineweb-16k-s16, and ridge16k_s16 as the closed-form control.
+- Endpoints on 4→8: pooled SHORT/LONG Δ vs A→A (4B), stratified doc-clustered CIs, Holm over 3 methods × 2 pools.
+  Also report the gap to B→B and to B's question-only (qonly) floor.
+- Report caveats: the HF doc sweep is cs1k while the leader is cs4k (compare within cs1k); single distillation
+  seed; the KV docs sweep holds steps fixed; 4→8 is an untouched replication.
