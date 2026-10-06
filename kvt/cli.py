@@ -68,6 +68,11 @@ def build_parser() -> argparse.ArgumentParser:
                          help="after scoring, also run `kvt timing` (end-to-end TTFT) for the same pair(s) "
                               "and benchmarks; skipped for CPU-offloaded models (timings would be meaningless)")
     p_bench.add_argument("--timing-samples", type=int, default=12)
+    p_bench.add_argument("--gpus", default="all",
+                         help="'all' (default) or N: shard this eval's questions (whole documents) over the "
+                              "first N visible GPUs, one worker each, then report from the merged cache. "
+                              "1 = single-process on --device")
+    p_bench.add_argument("--shard", default=None, help=argparse.SUPPRESS)  # "i/n": internal worker mode
 
     p_time = sub.add_parser(
         "timing", help="cached end-to-end TTFT per arm (incl. A prefill) on exactly the scored prompts")
@@ -112,6 +117,73 @@ def _emit(payload: dict[str, Any], table: str | None, *, as_json: bool, command:
         print(f"\nwrote {run_dir}/result.json")
 
 
+def _gpu_count(spec: str) -> int:
+    from .decode import _torch
+
+    available = _torch().cuda.device_count()
+    wanted = available if spec == "all" else int(spec)
+    return max(1, min(wanted, available))
+
+
+def _strip_flags(argv: list[str], flags: dict[str, bool]) -> list[str]:
+    """Drop `flags` (name -> takes a value) from argv, in both `--f v` and `--f=v` forms."""
+
+    out, skip = [], False
+    for tok in argv:
+        if skip:
+            skip = False
+            continue
+        name = tok.split("=", 1)[0]
+        if name in flags:
+            skip = flags[name] and "=" not in tok
+            continue
+        out.append(tok)
+    return out
+
+
+def _run_shards(argv: list[str] | None, args: argparse.Namespace, gpus: int) -> None:
+    """Multi-GPU evaluate-benchmark: one worker per GPU (cuda:0..gpus-1), each on a disjoint
+    document-grouped shard, writing private cache shard files; then merge them into the cache.
+
+    Workers never write a shared file (see kvt.cache), and mappers are fitted here first, so
+    nothing races. Results are per-question identical to a single-GPU run.
+    """
+
+    import os
+    import subprocess
+    import sys
+    import uuid
+
+    from . import cache as cache_mod
+    from .evaluate_benchmark import ensure_mappers
+
+    ensure_mappers(args.prefill, args.decode, calibration=args.calibration, k=args.k,
+                   device=args.device, dtype=args.dtype)
+    run = uuid.uuid4().hex[:8]
+    log_dir = runs.new_run_dir(f"evaluate-benchmark-shards-{run}")
+    base = _strip_flags(list(sys.argv[1:] if argv is None else argv),
+                        {"--device": True, "--gpus": True, "--shard": True, "--with-timing": False,
+                         "--json": False})
+    procs = []
+    for i in range(gpus):
+        cmd = [sys.executable, "-m", "kvt", "--device", f"cuda:{i}", *base, "--gpus", "1",
+               "--shard", f"{i}/{gpus}"]
+        log = open(log_dir / f"shard-{i}.log", "w")  # noqa: SIM115 - closed after wait()
+        env = {**os.environ, "KVT_CACHE_SHARD": f"{run}-{i}", "PYTHONUNBUFFERED": "1"}
+        procs.append((i, subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env), log))
+    print(f"[gpus] {gpus} shard workers, run {run}, logs {log_dir}", flush=True)
+    failed = []
+    for i, proc, log in procs:
+        if proc.wait() != 0:
+            failed.append(i)
+        log.close()
+    merged = cache_mod.merge_shards(run)
+    print(f"[gpus] merged {merged} cached results from {gpus} shards", flush=True)
+    if failed:
+        print(f"[gpus] shard(s) {failed} FAILED (see {log_dir}); their remaining rows run on "
+              f"{args.device} now", flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     # imports deferred so `kvt --help` / unit tests don't require torch
@@ -149,14 +221,25 @@ def main(argv: list[str] | None = None) -> int:
         unknown = [b for b in args.benchmarks if b not in list_benchmarks()]
         if unknown:
             raise SystemExit(f"unknown benchmark(s): {unknown}; available: {list_benchmarks()}")
-        report = evaluate_benchmark(
-            args.benchmarks, args.prefill, args.decode, examples=args.examples,
-            include_direct=args.include_direct, device=args.device, dtype=args.dtype,
+        eval_kw = dict(
+            examples=args.examples, include_direct=args.include_direct, dtype=args.dtype,
             transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
             option_format=args.option_format,
             native_sink=args.native_sink, native_window=args.native_window,
             calibration=args.calibration, key_renorm=args.key_renorm, k=args.k,
         )
+        if args.shard:  # worker: compute + cache this shard's rows, report nothing
+            index, count = (int(x) for x in args.shard.split("/"))
+            evaluate_benchmark(args.benchmarks, args.prefill, args.decode, device=args.device,
+                               shard=(index, count), **eval_kw)
+            print(f"[shard {index}/{count}] done on {args.device}", flush=True)
+            return 0
+        gpus = _gpu_count(args.gpus)
+        if gpus > 1:
+            _run_shards(argv, args, gpus)
+        # Single GPU, or the report pass after sharding (fully cached -> loads no models; it also
+        # finishes any rows a failed worker left behind).
+        report = evaluate_benchmark(args.benchmarks, args.prefill, args.decode, device=args.device, **eval_kw)
         _emit(report, tables.render_benchmark_table(report), as_json=args.json,
               command="evaluate-benchmark")
         if args.with_timing:

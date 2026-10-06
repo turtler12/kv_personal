@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import json
 import sys
 import types
 import unittest
@@ -264,6 +265,75 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertTrue(rows[0].context.startswith("Paper:\n"))
         self.assertTrue(all(c.startswith(" ") and not c.strip().startswith(("A.", "B."))
                             for r in rows for c in r.choices))
+
+
+class TestMultiGpuSharding(unittest.TestCase):
+    """CPU exactness checks for `evaluate-benchmark --gpus N` (shards + cache merge)."""
+
+    def test_shard_cache_merge_equals_single_writer(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            single = cache_mod.ResultCache(root / "single" / "piqa.json", shard="")
+            main = root / "sharded" / "piqa.json"
+            seed = cache_mod.ResultCache(main, shard="")  # pre-existing cached result
+            seed.put("pre", {"c": 0}, {"correct": True})
+            seed.flush()
+            single.put("pre", {"c": 0}, {"correct": True})
+            workers = [cache_mod.ResultCache(main, shard=f"run1-{i}") for i in range(3)]
+            for n in range(9):
+                key, comp, val = f"k{n}", {"c": n}, {"correct": n % 2 == 0}
+                workers[n % 3].put(key, comp, val)
+                single.put(key, comp, val)
+            for w in workers:
+                w.flush()
+            self.assertEqual(json.loads(main.read_text()), {"pre": {"components": {"c": 0}, "value": {"correct": True}}})
+            self.assertEqual(cache_mod.merge_shards("run1", root=root), 9)
+            single.flush()
+            self.assertEqual(json.loads(main.read_text()), json.loads((root / "single" / "piqa.json").read_text()))
+            self.assertEqual(list(main.parent.glob("*.shard-*")), [])
+
+    def test_main_flush_keeps_concurrent_writers_entries(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "x.json"
+            a, b = cache_mod.ResultCache(path, shard=""), cache_mod.ResultCache(path, shard="")
+            a.put("a", {}, 1)
+            b.put("b", {}, 2)
+            a.flush()
+            b.flush()  # b loaded before a wrote: must not drop a's entry
+            self.assertEqual(set(json.loads(path.read_text())), {"a", "b"})
+
+    def test_shard_rows_partition_keeps_documents_whole_and_balances(self) -> None:
+        from kvt.benchmarks.spec import BenchmarkRow
+        from kvt.evaluate_benchmark import shard_rows
+
+        rows = [BenchmarkRow(exact_id=f"d{d}q{q}", prompt="p", choices=[" A"], label=0,
+                             context=f"doc{d}", tail="t") for d, n in enumerate([7, 1, 3, 3, 2, 5]) for q in range(n)]
+        rows += [BenchmarkRow(exact_id=f"s{i}", prompt="p", choices=[" A"], label=0) for i in range(4)]
+        for count in (1, 2, 3, 8):
+            shards = [shard_rows(rows, i, count) for i in range(count)]
+            ids = [r.exact_id for s in shards for r in s]
+            self.assertEqual(sorted(ids), sorted(r.exact_id for r in rows))  # disjoint + complete
+            for s in shards:  # original order kept within a shard
+                self.assertEqual([r.exact_id for r in s], [r.exact_id for r in rows if r in s])
+                docs = {r.context for r in s if r.context}
+                for other in shards:
+                    if other is not s:
+                        self.assertFalse(docs & {r.context for r in other if r.context})
+            self.assertEqual(shards, [shard_rows(rows, i, count) for i in range(count)])  # deterministic
+        sizes = [len(shard_rows(rows, i, 3)) for i in range(3)]
+        self.assertLessEqual(max(sizes) - min(sizes), 1)  # 25 questions -> 9/8/8
+
+    def test_strip_flags(self) -> None:
+        from kvt.cli import _strip_flags
+
+        argv = ["--device", "cuda:3", "--json", "evaluate-benchmark", "--gpus=4", "--prefill", "0.6B",
+                "--with-timing", "--shard", "0/2", "--decode", "1.7B"]
+        flags = {"--device": True, "--gpus": True, "--shard": True, "--with-timing": False, "--json": False}
+        self.assertEqual(_strip_flags(argv, flags), ["evaluate-benchmark", "--prefill", "0.6B", "--decode", "1.7B"])
 
 
 if __name__ == "__main__":

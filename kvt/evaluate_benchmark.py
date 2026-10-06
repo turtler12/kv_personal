@@ -111,6 +111,39 @@ def _decode_tail(model: Any, tail_ids: list[int], prefix_cache: tuple) -> tuple[
     return out.logits[:, -1, :].detach(), cache
 
 
+def shard_rows(rows: Sequence[BenchmarkRow], index: int, count: int) -> list[BenchmarkRow]:
+    """Rows of shard `index` of `count` for multi-GPU evaluation, in their original order.
+
+    A document's questions stay together (one shared context prefill per document, exactly as
+    on one GPU); short rows are their own group. Groups go largest-first to the least-loaded
+    shard (by question count), deterministically, so every worker computes the same partition.
+    """
+
+    keys = [row.context if row.context is not None else f"\0{i}" for i, row in enumerate(rows)]
+    sizes: dict[str, int] = {}
+    for key in keys:
+        sizes[key] = sizes.get(key, 0) + 1
+    load, owner = [0] * count, {}
+    for key in sorted(sizes, key=lambda g: -sizes[g]):  # stable: ties keep first-seen order
+        target = min(range(count), key=lambda s: (load[s], s))
+        load[target] += sizes[key]
+        owner[key] = target
+    return [row for row, key in zip(rows, keys) if owner[key] == index]
+
+
+def ensure_mappers(prefill_name: str, decode_names: Sequence[str], *, calibration: str = DEFAULT_CALIBRATION,
+                   k: int | None = None, device: str = "cuda:0", dtype: str = "bfloat16") -> None:
+    """Fit (canonical sweep + selection) any missing mapper up front, so parallel shard workers
+    only ever read the mapper store and never race on `learn`."""
+
+    calib = CALIBRATIONS[calibration]
+    for decode_name in decode_names:
+        if store.find(prefill_name, decode_name, lam=_LAMBDA, stride=calib.capture_stride,
+                      standardize=_STANDARDIZE, calib_key=calib.key(), k=k) is None:
+            learn(prefill_name, decode_name, ridge_lambda=_LAMBDA, calibration=calib,
+                  device=device, dtype=dtype, k=k)
+
+
 def parse_choice(text: str, letters: str, options: Sequence[str] = (), *, final: bool = True) -> str | None:
     """Which option letter does a generated reply pick? Most explicit evidence first.
 
@@ -277,8 +310,12 @@ def evaluate_benchmark(
     k: int | None = None,
     device: str = "cuda:0",
     dtype: str = "bfloat16",
+    shard: tuple[int, int] | None = None,
 ) -> dict[str, Any]:
-    """`transfer_splits` picks the A->B hand-off for split (context+tail) benchmarks: "ctx"
+    """`shard=(i, n)` (multi-GPU worker): compute + cache only this shard's rows (`shard_rows`)
+    and return no report rows; the parent merges the shards and re-runs fully cached.
+
+    `transfer_splits` picks the A->B hand-off for split (context+tail) benchmarks: "ctx"
     (A prefills context, B runs the question) and/or "full" (A prefills everything, B decodes
     the answer). Non-split benchmarks always run their single (full) A->B arm."""
 
@@ -303,6 +340,8 @@ def evaluate_benchmark(
     elif option_format == "chat":  # same rows, Qwen3 chat template, cached as <name>_chat
         specs = [with_chat_options(s) for s in specs]
     rows_by_bench = {s.name: load_benchmark_rows(s, examples=examples) for s in specs}
+    if shard is not None:
+        rows_by_bench = {name: shard_rows(rows, *shard) for name, rows in rows_by_bench.items()}
     source_pin = resolve(prefill_name)
     calib = CALIBRATIONS[calibration]
     calib_key = calib.key()
@@ -434,6 +473,8 @@ def evaluate_benchmark(
                 ab_store.flush()
                 empty_cuda()
             prefixes.clear()
+            if shard is not None:  # partial rows: the parent reports from the merged cache
+                continue
 
             acc = {arm: float(np.nanmean(v)) for arm, v in correct.items()}
 

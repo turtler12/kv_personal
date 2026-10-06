@@ -76,30 +76,39 @@ split, whole-document sampling). Formats: `--option-format text|letters|chat` (`
 A–D in the prompt, score the single letter token — use for long context; `chat` = Qwen3 chat
 template + generative answer parsing). Results cache per question under
 `/workspace/kvt/cache/{native,transfer}/...`, keyed by everything incl. the **mapper digest** — a
-re-selected k recomputes automatically; nothing stale mixes in.
+re-selected k recomputes automatically; nothing stale mixes in. (`/workspace/kvt/...` = RunPod;
+on Lambda the roots are under `/lambda/nfs/OT/kvt/`.)
 
 **Analysis**: `kvt plot` (heatmaps), `kvt frontier` (accuracy vs latency), and
 `/workspace/kvt/{analyze,grid_report,doclen}.py` (paired, document-clustered CIs). Reports go in
 `reports/`, scratch notes in `scratchpads/`.
 
-## GPU runs → read `docs/runpod-setup.md` FIRST (and follow it exactly)
+## GPU runs → read `docs/lambda-setup.md` FIRST (and follow it exactly)
 
-All GPU work runs on **RunPod**; **[docs/runpod-setup.md](docs/runpod-setup.md)** is authoritative.
-Essentials:
+All GPU work runs on **Lambda** (multi-GPU node, e.g. `ssh -A ubuntu@192.222.55.85`, 2× H100);
+**[docs/lambda-setup.md](docs/lambda-setup.md)** is authoritative. RunPod is legacy
+([docs/runpod-setup.md](docs/runpod-setup.md)) — its `/workspace` paths in older notes/reports map
+to `/lambda/nfs/OT` on Lambda. Essentials:
 - **Git is the single source of truth; branch `lily`.** Edit locally → commit → push →
-  `git pull` on the pod. Never sync machine↔machine. Artifacts never go in git.
+  `bash /lambda/nfs/OT/setup-node.sh` on the node (pulls + syncs the venv). Never sync
+  machine↔machine. Artifacts never go in git.
 - **Push over port 443**: `git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily`.
-  Connect with **`ssh -A`** so the pod can pull.
-- **Pod storage:** code + venv on local disk (`/opt/kv_cache`, `/opt/kv-venv`); models, mappers,
-  caches, runs on the network volume `/workspace` (geesefs: no chmod/hardlinks/.git).
-- **Run:** `source /workspace/kvenv.sh && cd /opt/kv_cache` then
+  Connect with **`ssh -A`** so the node can pull.
+- **Storage:** code + venv on local disk (`~/kv_cache`, `~/kv-venv`); models, mappers, caches,
+  runs, queue on the persistent NFS `/lambda/nfs/OT` (`kvenv.sh` sets every `KVT_*` root).
+- **Run:** `source /lambda/nfs/OT/kvenv.sh && cd ~/kv_cache` then
   `uv run --project research/kv-transfer python -m kvt <learn|select-k|evaluate-benchmark|evaluate-lm|timing|frontier|plot> …`.
-- **Overnight queue:** `/workspace/kvt/queue.sh` runs `/workspace/kvt/queue.txt` line by line
-  (append lines anytime; finished lines go to `queue.done`; log `queue.log`). **`git pull` inside a
-  queue line does NOT work** (the forwarded SSH agent dies with the launching session) — pull by
-  hand after every push. A line whose exact text is already in `queue.done` is skipped.
-- **Killing pod procs:** bracket trick (`pkill -f '[k]vt evaluate'`).
-- Progress: poll cache counts, not nohup stdout (buffered).
+- **All GPUs per eval:** `evaluate-benchmark` shards its questions (whole documents) over every
+  visible GPU by default (`--gpus all`; `--gpus 1` = single process). Workers write private cache
+  shards that the parent merges, then the normal report pass runs fully cached — results are
+  per-question identical to one GPU. Don't run two queues/evals side by side to "use" GPUs.
+- **GPU type changes numbers slightly** (bf16 kernels; the λ=0.01 ridge amplifies it): never mix
+  caches/mappers from different GPU types (RunPod 4090 vs Lambda H100) in one comparison.
+- **Overnight queue:** `/lambda/nfs/OT/kvt/queue.sh` runs `/lambda/nfs/OT/kvt/queue.txt` line by
+  line (append anytime; success → `queue.done`, failure → `queue.failed`, both skipped on rerun;
+  log `queue.log`). **`git pull` inside a queue line does NOT work** — pull by hand after every push.
+- **Killing procs:** bracket trick (`pkill -f '[k]vt evaluate'`).
+- Progress: poll cache counts (and `*.shard-*.json` during a multi-GPU eval), not nohup stdout.
 
 ## Other docs
 - **[STARTUP.md](STARTUP.md)** — what the repo/kvt is, the arms, simplest ways to test.
