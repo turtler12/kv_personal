@@ -97,7 +97,7 @@ def main() -> None:
         ax.annotate(name, (xs[-1] + 0.15, label_y[name]), va="center", fontsize=9, color=ink,
                     annotation_clip=False)
     ax.axhline(0.1, color=muted, linewidth=1, linestyle=(0, (4, 3)), zorder=1)
-    ax.annotate("chance (0.1)", (np.log2(32768) + 0.15, 0.1), va="center", fontsize=8, color=muted)
+    ax.annotate("chance (0.1)", (np.log2(32768) + 0.15, 0.1), va="bottom", fontsize=8, color=muted)
     ax.set_xticks([np.log2(x) for x in LENGTHS], [f"{x // 1024}k" for x in LENGTHS])
     ax.set_xlim(np.log2(1024) - 0.4, np.log2(32768) + 1.3)
     ax.set_ylim(0, 1.08)
