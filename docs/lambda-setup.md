@@ -25,8 +25,63 @@ for speed and `UV_LINK_MODE=copy` avoids cross-filesystem hardlink warnings.
 ssh-add --apple-use-keychain ~/.ssh/id_ed25519      # once on the Mac
 ssh -A ubuntu@<IP>                                    # -A: the node's git uses your GitHub key
 ```
-Current node: `ubuntu@192.222.55.85` (2× H100 80GB). The IP changes per instance — take it from
-the Lambda dashboard. Your GitHub key must be authorized for TrustAI-Inc SSO.
+The node IP **changes per instance** — take the current one from the user or the Lambda dashboard.
+The `ubuntu@192.222.55.85` baked into this doc and into `tools/lambda.sh`'s `KVT_NODE` default is
+**stale** (connections to it just time out); always override it. Your GitHub key must be authorized
+for TrustAI-Inc SSO.
+
+## 1b. Running from the ORCD login node (no ssh-agent) — READ THIS IF SSH IS FAILING
+
+Home base is now `xqsun@orcd-login.mit.edu`, **not** the Mac. ORCD has **no running ssh-agent and no
+Keychain**, and each shell (every agent Bash call is a fresh shell) starts with no keys loaded. So
+every ssh/rsync/`git push` that touches Lambda or GitHub must **start an agent and load the key
+inside that same command**. This is the #1 cause of "ssh thrashing" — a bare `ssh ubuntu@<IP>` from
+ORCD has no key and no agent to forward, so both the login *and* the node's `git pull` fail.
+
+The one key does double duty: `~/.ssh/id_ed25519_github` both authenticates you to the node **and**,
+forwarded via `-A`, is what the node uses to `git pull` from GitHub. Pattern for **every** command:
+
+```bash
+eval "$(ssh-agent -s)" >/dev/null && ssh-add ~/.ssh/id_ed25519_github >/dev/null
+NODE=ubuntu@192.222.54.176     # <-- current IP (ask the user); export KVT_NODE for tools/lambda.sh
+ssh -A -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 "$NODE" 'bash /lambda/nfs/OT/setup-node.sh'
+ssh-agent -k >/dev/null         # optional: reap the agent so they don't pile up
+```
+
+Rules that make this reliable:
+- **`-A` on every `ssh`/`rsync`** (`rsync -e "ssh -o StrictHostKeyChecking=accept-new"` reuses the
+  agent already in the shell's env). Without `-A`, the node's `git pull`/`setup-node.sh` fails auth.
+- **`git pull` only works under a live `-A` session.** Do the pull in the *same* `ssh -A` call,
+  *before* launching any detached job — a forwarded agent dies the instant the SSH session ends
+  (same reason `git pull` inside a queue line fails, §3). Never `git pull` inside the `nohup`'d body.
+- **Push to GitHub over 443, inside the agent** (443 tunnels SSH past firewalls; wrap exactly like
+  above): `git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily`.
+
+Long run that survives an ORCD disconnect — pull first (live `-A`), then `nohup` on the node writing
+its log to the **NFS** (so you can read it from any later ssh), then poll by re-ssh'ing:
+
+```bash
+eval "$(ssh-agent -s)" >/dev/null && ssh-add ~/.ssh/id_ed25519_github >/dev/null
+NODE=ubuntu@192.222.54.176; LOG=/lambda/nfs/OT/kvt/myrun.log
+ssh -A -o StrictHostKeyChecking=accept-new "$NODE" '
+  cd ~/kv_cache && git pull -q      # under the live forwarded agent
+  nohup bash -lc "source /lambda/nfs/OT/kvenv.sh && cd ~/kv_cache && \
+    uv run -q --project research/kv-transfer python -m kvt <cmd...>" > '"$LOG"' 2>&1 &
+  echo launched pid $!'
+# poll later (each poll re-wraps the agent); the process keeps running even if ORCD drops:
+ssh -A "$NODE" "tail -8 $LOG"
+```
+Pull plots back to the ORCD checkout (agent already in this shell):
+```bash
+rsync -a -e "ssh -o StrictHostKeyChecking=accept-new" \
+  "$NODE:/lambda/nfs/OT/kvt/plots/needle_1.7B-to-4B.png" ~/kv_cache/plots/
+```
+
+This exact workflow is how the HeteroFold runs (learn + needle eval + plot) were driven from ORCD
+on 2026-10-06; `setup-node.sh` fast-forwarded `lily` and `uv sync`'d, each `kvt learn/evaluate` ran
+under `nohup` with its log on the NFS, and `needle_1.7B-to-4B.png` was `rsync`'d back.
+
+Current node: `ubuntu@192.222.54.176` (H100 80GB), region us-south-3 — **will change**; confirm it.
 
 ## 2. One command to make a node ready
 
@@ -139,8 +194,10 @@ Tables: re-run the eval through `tools/lambda.sh` (fully cached → instant) or
 `scp ubuntu@<IP>:/lambda/nfs/OT/kvt/runs/<ts>-*/result.json .`.
 
 ## 5. Code sync
-Edit on the Mac on `lily` → commit → `git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily`
-→ `ssh -A ubuntu@<IP> 'bash /lambda/nfs/OT/setup-node.sh'`. Never edit code on the node.
+Edit locally on `lily` → commit → `git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily`
+→ `ssh -A <NODE> 'bash /lambda/nfs/OT/setup-node.sh'` (or `cd ~/kv_cache && git pull -q` under a live
+`ssh -A`). Never edit code on the node. **From ORCD, wrap the push and both ssh calls in an
+ssh-agent per §1b** — a bare `git push`/`ssh` there has no key loaded and fails.
 
 ## 6. Gotchas
 - **GPU type changes the numbers slightly.** bf16 kernels differ across GPU models (RTX 4090 vs
