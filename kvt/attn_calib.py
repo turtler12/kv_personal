@@ -53,6 +53,7 @@ class AttnCalibConfig:
     # documents. cal_train docs train B,G; cal_heldout docs pick the best checkpoint.
     cal_train: int = 50
     cal_heldout: int = 25
+    cal_seq_len: int | None = None  # calibration-doc length (tokens); None = the base preset's length
     max_train_docs: int | None = None  # cap cal_train docs (smoke); None = all
     # Captured activations are stored in their native (bf16) dtype and upcast to fp32 at use --
     # bit-identical to storing fp32, at half the host RAM (needed for cal_train ~500 docs).
@@ -307,7 +308,8 @@ def calibrate_artifact(
     # Disjoint docs: enlarge the request so the stream yields the mapper's docs PLUS a fresh block,
     # then take only the block after the mapper's train+selection set (deterministic ordering).
     mapper_total = spec.train_sequences + spec.selection_prompts
-    big = replace(spec, train_sequences=mapper_total + cfg.cal_train, selection_prompts=cfg.cal_heldout)
+    big = replace(spec, train_sequences=mapper_total + cfg.cal_train, selection_prompts=cfg.cal_heldout,
+                  sequence_length=cfg.cal_seq_len or spec.sequence_length)
     head_docs, heldout_docs = select_calibration_tokens(big, src.tokenizer)
     train_docs = head_docs[mapper_total:]  # cal_train docs, disjoint from the mapper's documents
     if cfg.max_train_docs is not None:

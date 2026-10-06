@@ -64,6 +64,8 @@ def build_parser() -> argparse.ArgumentParser:
                               "well with a longer-context calibration preset")
     p_learn.add_argument("--attn-cal-train", type=int, default=None,
                          help="heterofold: number of (disjoint) calibration training docs (default 50)")
+    p_learn.add_argument("--attn-cal-seq-len", type=int, default=None,
+                         help="heterofold: calibration-doc length in tokens (default: the base preset's)")
     p_learn.add_argument("--attn-cal-heldout", type=int, default=None,
                          help="heterofold: number of held-out calibration docs for checkpoint selection "
                               "(default 25)")
@@ -260,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
                         overrides["cal_train"] = args.attn_cal_train
                     if args.attn_cal_heldout is not None:
                         overrides["cal_heldout"] = args.attn_cal_heldout
+                    if args.attn_cal_seq_len is not None:
+                        overrides["cal_seq_len"] = args.attn_cal_seq_len
                     attn_cfg = overrides or None
                 import dataclasses as _dc
 
