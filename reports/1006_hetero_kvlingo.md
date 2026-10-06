@@ -32,7 +32,8 @@ Every needle number below is labelled with its set. Natives score 1.00 on both.
    - **Nominal only:** HeteroFold-dense base-only SHORT on 4B→8B is +.021 [+.003, +.039], p=.021; Holm-adj
      .084. KVLingo-dense SHORT on 1.7B→4B is +.022 [+.002, +.041], p=.030; Holm-adj ~.12.
    - **Long QA:** the dense HeteroFold/KVLingo maps **hold A→A** on both pairs (Δ within ±.035, n.s.).
-     The 1k-base originals and dense ridge **lose** long QA on 4B→8B (−.04 to −.11).
+     Ridge-1k, HeteroFold-1k and dense ridge **lose** long QA on 4B→8B (−.04 to −.11). KVLingo-1k holds it
+     (+.008), i.e. distillation rescues the 1k base on 4B→8B QA.
    - **Per benchmark (Holm over 6 per config):** the surviving gains are HellaSwag on 4B→8B for all three
      dense learned/Recolor maps, and ContractNLI for KVLingo-1k on 1.7B→4B (+.082). The ContractNLI gain
      is against a degenerate A→A (§3).
@@ -139,8 +140,11 @@ All CIs below are **benchmark-stratified bootstraps**: questions for short QA, w
 | HeteroFold-dense base only | +.003 [−.015,+.023] | +.000 [−.041,+.043] | +.033 [−.012,+.079] | — |
 | HeteroFold-dense +calib | +.007 [−.012,+.027] | +.054 [+.006,+.105] | +.036 [−.005,+.078] | — |
 | KVLingo-dense (500) | +.022 [+.002,+.041] | +.032 [−.008,+.078] | +.024 [−.018,+.068] | — |
+| Ridge-dense16k | +.005 [−.014,+.023] | −.006 [−.054,+.042] | −.029 [−.074,+.015] | — |
 
-- Ridge-dense16k 1.7B→4B QA ran last; see the addendum.
+- **Finals Holm on 1.7B→4B** (3 finalists × {SHORT, LONG}): nothing survives. The smallest p is
+  KVLingo-dense SHORT, p=.030, adj .18.
+- Dense ridge improves needle over Ridge-1k (.842 vs .600 confirm) but not QA.
 - The one nominally significant pooled-long gain (HeteroFold +calib, +.054) disappears without
   ContractNLI. Treat it as suggestive.
 
@@ -150,6 +154,7 @@ All CIs below are **benchmark-stratified bootstraps**: questions for short QA, w
 |---|---|---|---|---|
 | Ridge-1k | −.005 [−.023,+.013] | **−.113 [−.156,−.073]** | −.091 [−.136,−.048] | ARC-C −, QuALITY −, CNLI − |
 | HeteroFold-1k | +.002 [−.017,+.021] | −.039 [−.070,−.007] | −.022 [−.058,+.015] | — |
+| KVLingo-1k (d200) | +.020 [+.002,+.038] | +.008 [−.021,+.037] | −.021 [−.061,+.019] | — |
 | Ridge-dense16k | +.004 [−.015,+.023] | **−.075 [−.111,−.039]** | −.034 [−.075,+.005] | CNLI − |
 | HeteroFold-dense base only | +.021 [+.003,+.039] | +.004 [−.024,+.030] | +.012 [−.021,+.046] | HellaSwag +.050 |
 | HeteroFold-dense +calib | +.021 [+.003,+.039] | −.011 [−.042,+.019] | +.014 [−.022,+.052] | HellaSwag +.046 |
@@ -162,10 +167,10 @@ All CIs below are **benchmark-stratified bootstraps**: questions for short QA, w
 - HeteroFold base-only SHORT (p=.021, adj .084): does not survive.
 
 **Reading 4B→8B.**
-- The 1k-base maps and dense ridge lose 4–11 points of long QA.
+- Ridge-1k, HeteroFold-1k and dense ridge lose 4–11 points of long QA. Both KVLingo maps (1k and dense) and
+  both dense HeteroFold maps keep A→A.
 - The dense Recolor/KVLingo maps keep A→A on long QA, and all three nominally beat it on short QA.
 - Long-QA headroom (B→B − A→A) is only ~.03 here, so holding A→A is the meaningful outcome.
-- KVLingo-1k on 4B→8B: see the addendum.
 
 ## 3. Controls and caveats
 
@@ -207,10 +212,11 @@ All CIs below are **benchmark-stratified bootstraps**: questions for short QA, w
   - "base length is the lever": it is dense sampling over long docs; ridge is non-monotone in length.
   - "+.44 from distillation": +.10 to +.18 vs the best undistilled maps.
 
-## Addendum (jobs finishing after this was written)
+## Not finished by morning (fillers, still in the queue)
 
-_Done since writing: KVLingo d1000 and HeteroFold base-only stride 8 (both folded into §1 above). Pending at 22:10 UTC:_
-- Ridge-dense16k QA on 1.7B→4B.
-- KVLingo-1k on 4B→8B.
-- Then fillers: HeteroFold calib-docs sweep (cs1k d50/200/500), KVLingo rank r4/r64 on the dense base,
-  KVLingo base-only on the dense base.
+- HeteroFold calibration-docs sweep on the dense base (cs1k: d50/200/500; d200 was fitting at 22:50 UTC).
+- KVLingo rank r4/r64 on the dense base.
+- KVLingo base-only on the dense base.
+
+These don't change the recommendation: calibration adds nothing on the dense base, and rank was flat
+on the 1k base. Read them with `python tools/sweep1006.py n2 <cfg>` on the node.
