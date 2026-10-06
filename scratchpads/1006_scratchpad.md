@@ -122,3 +122,26 @@ hf4k_d50_t256 (wider 256-token calibration tail), hf8k_d50 (8k calibration), kv_
   user-requested 1k sweeps (hf_d200/d500, kv_r16_d500/d1000) kept at the back of the queue.
 - Rule: any config whose pooled needle Δlog p CI vs hf4k_d50 is >0 gets short+long QA; finalists then
   get needle2c (frozen, all 6 lengths) and finally 4B→8B.
+
+#### Iter 1 concluded (13:05) — rank sweep + correctness fix + mechanism
+- **BUG FIXED**: `_cluster` regex never matched the real exact_id
+  (`kvt/needle-v2s:test:26:needle-v2-32768-26:<hash>`) → earlier "clustered" CIs were per-row.
+  Now clustered by variation (40 clusters). Conclusions unchanged:
+  hf4k_d50 − hf_d50 pooled Δlog p +0.254 [+0.03,+0.45], Δacc +0.113 [+0.04,+0.18];
+  kv_r16 − hf_d50 −0.05 [−0.25,+0.13]; ridge − hf_d50 −0.73 [−0.96,−0.51].
+- **KV rank sweep (d200, 1k): FLAT** → r4 .731 / r16 .713 / r64 .719 pooled acc; log p −.776/−.762/−.771
+  (all Δ CIs straddle 0). Held-out KL monotone but tiny (.139/.134/.129, paired). Decision (pre-reg rule):
+  flat → rank is not the bottleneck; keep r16 (default) / r4 is equally good and 4× fewer params.
+- **Mechanism (needle2 by depth, 32k ctx; ~13 rows/cell):**
+  | | 10% (pos≈3k) | 50% (≈16k) | 90% (≈29k) |
+  |---|---|---|---|
+  | hf_d50 (1k calib) | .36 | .23 | .31 |
+  | hf4k_d50 (4k calib) | **1.00** | .38 | .69 |
+  | kv_r16_d200 (1k distill) | .21 | .15 | .46 |
+  HeteroFold-4k is perfect while the needle sits inside the positions it was calibrated on (<4k) and
+  degrades beyond → the RoPE-free map does NOT generalise across ABSOLUTE POSITION: the source model's
+  content-space K/V drift with position, so a map fit only on positions < L fails past L (90% depth
+  beats 50% via recency). Prediction: longer FineWeb training contexts (8k/16k) extend the good range.
+  Constraints: HeteroFold RAM cap (~60 docs @8k, ~25 @16k incl. held-out); KVLingo streams docs
+  (compute ∝ length). Leak guard: fineweb_at(32768) scans 320k rows > needle2's 200k offset → don't
+  use 32k presets; 16k (160k rows) is safe.
