@@ -89,3 +89,23 @@ Low-rank KVLingo r16/d200 (new): held-out KL **0.249 (ridge base, shared by all 
 ### Iter 1b (queued 12:35): needle2 screening of baselines + the 3-point sweeps
 hf_d50, ridge, hf4k_d50, kv_r16_d200, kv_r4_d200 (n2 only) → kv_r64 → hf_d200 → kv_d500 → hf_d500
 → kv_d1000 (fit + n2) → QA for kv_r16_d200 and hf4k_d50.
+
+#### Iter 1b results (12:45, needle2 screening, 40 rows/length, 1.7B→4B)
+| config | 1k | 8k | 16k | 32k | pooled acc | pooled log p | Δlog p vs hf_d50 [CI] |
+|---|---|---|---|---|---|---|---|
+| natives 1.7B / 4B | 1.00 | 1.00 | 1.00 | 1.00 | 1.000 | ≈0.00 | |
+| ridge | .90 | .50 | .42 | .12 | .487 | -1.44 | -0.73 [-0.91,-0.55] |
+| hf_d50 | .97 | .90 | .82 | .30 | .750 | -0.71 | ref |
+| **hf4k_d50** | .97 | .95 | .82 | **.70** | **.863** | -0.46 | **+0.25 [+0.05,+0.46]** |
+| kv_r16_d200 | .95 | .93 | .70 | .28 | .713 | -0.76 | -0.05 [-0.21,+0.11] |
+| kv_r4_d200 | .97 | .90 | .72 | .33 | .731 | -0.78 | -0.07 [-0.24,+0.10] |
+- **Finding 1: calibration context length is the lever.** HeteroFold calibrated at 4k doubles 32k
+  retrieval (.30→.70); v1 had hidden this (noise + contaminated hf4k haystacks).
+- Finding 2: KVLingo-1k ≈ HeteroFold-1k on needle; both collapse at 32k (trained on 1k docs).
+- Finding 3: KV rank 4 vs 16 flat on needle (pooled Δlog p +0.013 [-0.04,+0.07]) and in held-out KL
+  (0.139 vs 0.134, paired same docs); both plateau by step ~100–150 → data-limited, not rank-limited.
+- Note: HeteroFold attn-calib caches activations in RAM (~1.2 GB/doc at 4k, ~2.4 GB/doc at 8k) →
+  at 4k it is capped at ~100 docs, at 8k at ~60 docs on this 221 GB node.
+### Iter 2 (queued 12:47, after kv_r64 n2): context-length lever
+hf4k_d50_t256 (wider 256-token calibration tail), hf8k_d50 (8k calibration), kv_r16_d200_L4k_s200
+(KVLingo distilled on 4k FineWeb docs; 200 steps since 1k fits plateau by ~150).
