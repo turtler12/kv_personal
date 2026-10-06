@@ -103,7 +103,7 @@ checkpoint was always the ridge init, so the trained map equalled its base.
   - Part of the 1k→4k jump is fit-sample volume: 1k with 4× docs gives .719.
   - So the claim is "**dense sampling over long docs**", not "longer is always better".
 - **HeteroFold learned stage:** base-only .969 vs +4k calib .963 (Δlog p −.023 [−.075, +.023]).
-  - The planned HeteroFold calibration-docs sweep (50/200/500) runs after the finals; see the addendum.
+  - The planned HeteroFold calibration-docs sweep (50/200/500) ran after the finals and was not finished by morning (last section).
   - With calibration adding nothing on the dense base, more calibration docs are unlikely to matter for
     needle.
 - **Density for HeteroFold base-only:** stride 16 .969 vs stride 8 .950 (Δlog p −.087 [−.173, −.021]).
