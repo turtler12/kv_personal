@@ -63,20 +63,24 @@ def parse(cfg: str) -> dict:
     if cfg == "hf4k_d50":
         return dict(method="heterofold", calib="fineweb-4k", learn=[], family="hf4k", docs=50, L=4)
     # HeteroFold: hf_d<N> (1k calibration) or hf<L>k_d<N>, optional _t<T> attention-calibration tail
-    m = re.fullmatch(r"hf(?:(\d+)k)?_d(\d+)(?:_t(\d+))?(?:_h(\d+))?(?:_cs(\d+)k)?", cfg)
+    # optional _nocal: Recolor base only (--no-calibrate) -- isolates the learned attention calibration
+    m = re.fullmatch(r"hf(?:(\d+)k)?_d(\d+)(?:_t(\d+))?(?:_h(\d+))?(?:_cs(\d+)k)?(_nocal)?", cfg)
     if m:
         L, n, t = int(m[1] or 1), int(m[2]), int(m[3]) if m[3] else None
         h, cs = (int(m[4]) if m[4] else None), (int(m[5]) if m[5] else None)
         base = "fineweb-1k" if L == 1 else f"fineweb-{L}k"
-        plain = t is None and h is None and cs is None
+        nocal = bool(m[6])
+        plain = t is None and h is None and cs is None and not nocal
         if n == 50 and plain:
             calib = base
         elif L == 1 and plain:
             calib = f"fineweb-1k-docs{n}"  # (historical name; same as the generic tag scheme)
         else:
-            calib = f"{base}-hf-d{n}" + (f"-t{t}" if t else "") + (f"-h{h}" if h else "") + (f"-cs{cs}k" if cs else "")
+            calib = f"{base}-hf-d{n}" + (f"-t{t}" if t else "") + (f"-h{h}" if h else "") + (f"-cs{cs}k" if cs else "") \
+                + ("-nocal" if nocal else "")
         learn = ([] if n == 50 else ["--attn-cal-train", str(n)]) + (["--attn-tail", str(t)] if t else []) \
-            + (["--attn-cal-heldout", str(h)] if h else []) + (["--attn-cal-seq-len", str(cs * 1024)] if cs else [])
+            + (["--attn-cal-heldout", str(h)] if h else []) + (["--attn-cal-seq-len", str(cs * 1024)] if cs else []) \
+            + (["--no-calibrate"] if nocal else [])
         return dict(method="heterofold", calib=calib, learn=learn, family="hf" if L == 1 else "hf4k",
                     docs=n, L=L, tail=t or 64)
     # KVLingo: kv_r<R>_d<D>, optional _L<L>k (distill doc length), _c<C> (continuation), _s<S> (steps)
