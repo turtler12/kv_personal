@@ -314,3 +314,18 @@ doc sweeps + fairness controls REBASED onto fineweb-16k-s16; ridge diagnostics m
 - KVLingo on the same dense base (kv_r16_d200@fineweb-16k-s16) is slightly worse on needle than dense
   HeteroFold: Δacc −.050 [−.09,−.01]. KVLingo-16k QA: SHORT +.009 (n.s.), LONG +.018 (n.s.).
 - ⇒ **Current overall leader: HeteroFold on a dense 16k FineWeb base + 4k calibration.**
+
+#### Adversarial audit of iter 9 (17:30) → outcomes
+- Added `kvt/benchmarks/qonly.py` (question-only variants of the 3 long-QA benches with a fixed "(document
+  omitted)" context) → null-context floors for A→A/B→B. Queued `qonly__1.7B-4B` right after the current job.
+  This checks whether the long-QA gains need the transferred document at all (the arm-confound worry).
+- Base-doc reseed queued: hf_d50_cs4k@fineweb-16k-s16-ns2 (fit, n2) right after the n2c confirmations.
+- qadelta upgraded (Holm across 6 per-benchmark tests, benchmark-stratified doc bootstrap, LONG
+  without ContractNLI, cluster-coverage check: quality 28 docs, contractnli 29, bamboo 22, 0 rows missing a doc).
+  | config | SHORT strat | LONG strat | LONG w/o ContractNLI | Holm-min p |
+  |---|---|---|---|---|
+  | dense HF (hf_d50_cs4k@16k-s16) | +.007 [−.012,+.027] p=.48 | **+.054 [+.006,+.105] p=.029** | +.036 [−.005,+.078] p=.089 | .86 |
+  | kv_r16_d200_B16k | +.009 [−.011,+.028] | +.018 [−.017,+.056] p=.33 | +.005 [−.033,+.044] | hellaswag .057 |
+  ⇒ No individual benchmark survives Holm. The pooled long gain for dense HF is significant only when ContractNLI
+  is included (its A→A is near majority-class). Report it as **suggestive**, not established.
+  KVLingo-16k's HellaSwag gain does not survive Holm (p=.057).
