@@ -2,7 +2,7 @@
 
 Follows the research END-TO-END TTFT protocol (research/router/research/real_kv_transfer/
 four_way_ttft.py, split_gpu_ttft_cost.py) -- the one behind the headline 8B->32B tables --
-rather than the earlier POC latency stage (`kvt latency`, which excludes source prefill):
+(the earlier POC latency stage, which excluded source prefill and used random tokens, is gone):
 
   * perf_counter around torch.cuda.synchronize (kvt.latency is a verbatim copy of the
     research timer), warmups + repetitions, p50 / p95 / mean, peak VRAM per phase;
@@ -10,12 +10,14 @@ rather than the earlier POC latency stage (`kvt latency`, which excludes source 
   * the transfer arm INCLUDES the source (A) prefill:
 
         native(M)   = M prefills the full prompt
-        A->B(full)  = A prefills prompt[:-1] + map into B + B decodes the last token
+        A->B(full)  = A prefills up to the full hand-off (all but the last token; chat: the whole
+                      user turn) + map into B + B decodes the rest
         A->B(ctx)   = A prefills the context  + map into B + B decodes the tail (question)
 
-Two suites: `lengths` (real FineWeb text at 128..16384 tokens, like the research sweep) and
-any registered benchmark (a sample of its real prompts, one per document for split ones); a
-`_abcd` / `_chat` suffix times exactly that scored variant's prompts (option listing etc.).
+Timing ALWAYS uses exactly the prompts evaluate-benchmark scores: same benchmark spec, same
+--option-format and --examples (so the same rows), the evaluation's own tokenization and A/B
+hand-off points; `samples` documents are drawn from those scored rows (one question per document
+for split benchmarks).
 
 Single-GPU adaptation: each model is timed while resident ALONE (A phase, then B+mapper) and
 the transfer phases are summed; same-GPU the A->B cache hand-off is a no-op, so it is not
@@ -39,14 +41,13 @@ from . import store
 from .benchmarks import get_specs, load_benchmark_rows
 from .benchmarks.spec import with_chat_options, with_letter_options
 from .cache_adapter import to_legacy_cache
-from .calibration import CalibrationSpec, select_calibration_tokens
+from .calibration import CalibrationSpec
 from .decode import _torch, decode_boundary, empty_cuda
 from .latency import _benchmark_with_setup, torch_cuda_synchronizer
 from .mapper import load_mapper_artifact
 from .modeling import QwenRotaryAdapter
 from .registry import gpu_budget_gb, load_model, resolve
 
-DEFAULT_LENGTHS = (128, 512, 2048, 4096, 8192, 16384)
 _LAMBDA, _STRIDE, _STANDARDIZE = 0.01, 4, False  # same mapper settings as evaluate_benchmark
 
 
@@ -57,36 +58,43 @@ def _tokenizer(name: str) -> Any:
     return AutoTokenizer.from_pretrained(pin.model_id, revision=pin.revision)
 
 
-def _items(suite: str, tok: Any, samples: int, lengths: Sequence[int]) -> list[dict[str, Any]]:
-    """Items to time: {'id', 'ids' (full prompt tokens), 'ctx' (context length or None)}."""
+def scored_spec(benchmark: str, option_format: str) -> Any:
+    """The exact spec evaluate-benchmark scores for (benchmark, option_format)."""
 
-    if suite == "lengths":
-        train, _ = select_calibration_tokens(CalibrationSpec(), tok)
-        stream = [int(t) for doc in train for t in getattr(doc, "token_ids", doc)]
-        if max(lengths) > len(stream):
-            raise ValueError(f"only {len(stream)} calibration tokens for length {max(lengths)}")
-        return [{"id": f"L{n}", "ids": stream[:n], "ctx": None} for n in lengths]
-    # "<name>_abcd" / "<name>_chat" time exactly the prompts of that scored variant.
-    base = suite.removesuffix("_abcd").removesuffix("_chat")
-    (spec,) = get_specs([base])
-    if suite.endswith("_abcd"):
-        spec = with_letter_options(spec)
-    elif suite.endswith("_chat"):
-        spec = with_chat_options(spec)
-    rows = load_benchmark_rows(spec, examples=500)
-    if rows[0].context is not None:  # one question per document, spread across documents
+    (spec,) = get_specs([benchmark])
+    if option_format == "letters":
+        return with_letter_options(spec)
+    if option_format == "chat":
+        return with_chat_options(spec)
+    if option_format != "text":
+        raise ValueError(f"unknown option_format {option_format!r}")
+    return spec
+
+
+def _items(spec: Any, tok: Any, *, examples: int | None, samples: int) -> list[dict[str, Any]]:
+    """Items to time, drawn from EXACTLY the rows evaluate-benchmark scores (same spec, same
+    --examples), tokenized and split by the evaluation's own helpers:
+    {'id', 'ids' (full prompt tokens), 'ctx' (ctx-mode hand-off) or None, 'full' (full-mode hand-off)}.
+    Split benchmarks: one question per document, spread across documents."""
+
+    from .evaluate_benchmark import _encode, _split_tokens, _user_turn_end
+
+    rows = load_benchmark_rows(spec, examples=examples)
+    if rows[0].context is not None:
         seen: set[str] = set()
         rows = [r for r in rows if not (r.context in seen or seen.add(r.context))]
     items = []
     for row in rows[:samples]:
         if row.context is not None:
-            ctx = tok.encode(row.context, add_special_tokens=False)
-            items.append({"id": row.exact_id, "ctx": len(ctx),
-                          "ids": ctx + tok.encode(row.tail, add_special_tokens=False)})
-        else:  # same tokenization as evaluate_benchmark (incl. its <2-token fallback)
-            from .evaluate_benchmark import _encode
-
-            items.append({"id": row.exact_id, "ctx": None, "ids": _encode(tok, row.prompt)})
+            ctx, tail = _split_tokens(tok, row)
+            cut = _user_turn_end(tok, tail)
+            cut = len(tail) - 1 if cut is None else cut
+            items.append({"id": row.exact_id, "ids": ctx + tail, "ctx": len(ctx), "full": len(ctx) + cut})
+        else:
+            ids = _encode(tok, row.prompt)
+            cut = _user_turn_end(tok, ids)
+            items.append({"id": row.exact_id, "ids": ids, "ctx": None,
+                          "full": len(ids) - 1 if cut is None else cut})
     return items
 
 
@@ -155,10 +163,11 @@ def _rope_compatible(a: str, b: str) -> None:
 def run_timing(
     prefill_name: str,
     decode_name: str,
-    suites: Sequence[str],
+    benchmarks: Sequence[str],
     *,
+    option_format: str = "text",
+    examples: int | None = None,
     samples: int = 12,
-    lengths: Sequence[int] = DEFAULT_LENGTHS,
     warmups: int = 5,
     repetitions: int = 20,
     device: str = "cuda:0",
@@ -179,13 +188,15 @@ def run_timing(
                               "mapper_k": rec.k, "warmups": warmups, "repetitions": repetitions,
                               "suites": {}}
 
-    for suite in suites:
-        items = _items(suite, tok, samples, lengths)
+    for benchmark in benchmarks:
+        spec = scored_spec(benchmark, option_format)
+        suite = spec.name  # cache/report under the scored variant's name (e.g. quality_abcd)
+        items = _items(spec, tok, examples=examples, samples=samples)
         ph = _Phases(suite, device, dtype, warmups, repetitions)
         report["gpu"] = ph.gpu
 
         def splits(it: dict[str, Any]) -> list[tuple[str, int]]:
-            out = [("full", len(it["ids"]) - 1)]
+            out = [("full", it["full"])]
             if it["ctx"] is not None:
                 out.append(("ctx", it["ctx"]))
             return [(s, n) for s, n in out if 1 <= n < len(it["ids"])]  # both sides non-empty

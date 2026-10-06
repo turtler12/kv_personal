@@ -69,20 +69,6 @@ def render_lm_table(report: dict) -> str:
     return f"{title}\n{_grid(headers, rows)}"
 
 
-def render_latency_table(report: dict) -> str:
-    """report: {prefill, decode, cells:[{prefix_length, mapper_p50, boundary_p50, transfer_p50, transfer_p95, baseline_p50, speedup_p50, speedup_p95}]}"""
-    headers = [
-        "prefix", "mapper p50", "boundary p50", "transfer p50", "transfer p95",
-        "baseline p50", "speedup p50", "speedup p95",
-    ]
-    rows = []
-    for c in report["cells"]:
-        rows.append([
-            c["prefix_length"], c["mapper_p50"], c["boundary_p50"], c["transfer_p50"],
-            c["transfer_p95"], c["baseline_p50"], c["speedup_p50"], c["speedup_p95"],
-        ])
-    title = f"prefill={report['prefill']} -> decode={report['decode']}  (ms)"
-    return f"{title}\n{_grid(headers, rows)}"
 
 
 def render_timing_table(report: dict) -> str:
@@ -95,12 +81,6 @@ def render_timing_table(report: dict) -> str:
         rows.append([suite, s.get("median_tokens"), s.get("native_A"), s.get("native_B"),
                      s.get("A->B(full)"), s.get("A->B(ctx)"),
                      s.get("speedup_vs_B[A->B(full)]"), s.get("speedup_vs_B[A->B(ctx)]")])
-        if suite == "lengths":
-            for it in block["items"]:
-                rows.append([f"  L={it['tokens']}", it["tokens"], it["native_A"], it["native_B"],
-                             it["A->B(full)"], None,
-                             (it["native_B"] / it["A->B(full)"]) if it["native_B"] and it["A->B(full)"] else None,
-                             None])
     title = (f"TTFT p50 ms  {report['prefill']}->{report['decode']}  (mapper k={report.get('mapper_k')}, "
              f"incl. A prefill; {report.get('gpu')}; warmups={report['warmups']} reps={report['repetitions']})")
     return f"{title}\n{_grid(headers, rows)}"

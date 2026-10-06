@@ -187,6 +187,32 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertNotIn("\nAnswer:", row.tail)
         self.assertEqual(row.prompt, row.context + row.tail)
 
+    def test_timing_items_are_exactly_the_scored_prompts(self) -> None:
+        import importlib
+
+        timing = importlib.import_module("kvt.timing")
+        records = [{"premise": f"Contract {d}. " * 30, "hypothesis": f"hyp {h}", "label": h % 3}
+                   for d in range(4) for h in range(17)]
+
+        class Tok:
+            def encode(self, text, add_special_tokens=False):
+                return [ord(c) for c in text]
+
+            def convert_tokens_to_ids(self, t):  # pretend '\x01' is <|im_end|> (absent here)
+                return 1
+
+        for fmt in ("letters", "chat"):
+            spec = dataclasses.replace(timing.scored_spec("contractnli", fmt), load_records=lambda: records)
+            scored = load_benchmark_rows(spec, examples=40)
+            items = timing._items(spec, Tok(), examples=40, samples=3)
+            self.assertEqual(spec.name, {"letters": "contractnli_abcd", "chat": "contractnli_chat"}[fmt])
+            first_per_doc = list({r.context: r for r in reversed(scored)}.values())[::-1][:3]
+            for it, row in zip(items, first_per_doc):
+                self.assertEqual(it["id"], row.exact_id)          # drawn from the scored rows
+                self.assertEqual(it["ids"], [ord(c) for c in row.context + row.tail])
+                self.assertEqual(it["ctx"], len(row.context))     # same ctx hand-off as the eval
+                self.assertEqual(it["full"], len(it["ids"]) - 1)  # no end-of-turn token -> last token
+
     def test_parse_choice(self) -> None:
         import importlib
 

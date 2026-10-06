@@ -1,4 +1,4 @@
-"""kvt command-line interface: learn | evaluate-lm | evaluate-benchmark | latency."""
+"""kvt command-line interface: learn | evaluate-lm | evaluate-benchmark | timing | frontier | plot."""
 
 from __future__ import annotations
 
@@ -64,21 +64,15 @@ def build_parser() -> argparse.ArgumentParser:
                               "and benchmarks; skipped for CPU-offloaded models (timings would be meaningless)")
     p_bench.add_argument("--timing-samples", type=int, default=12)
 
-    p_lat = sub.add_parser("latency", help="transfer vs baseline-prefill latency")
-    p_lat.add_argument("--prefill", required=True)
-    p_lat.add_argument("--decode", required=True)
-    p_lat.add_argument("--prefix-lengths", nargs="+", type=int, default=[128, 512, 2048, 8192])
-    p_lat.add_argument("--warmups", type=int, default=50)
-    p_lat.add_argument("--repetitions", type=int, default=100)
-
     p_time = sub.add_parser(
-        "timing", help="cached end-to-end TTFT per arm (incl. A prefill) on real prompts / lengths")
+        "timing", help="cached end-to-end TTFT per arm (incl. A prefill) on exactly the scored prompts")
     p_time.add_argument("--prefill", required=True)
     p_time.add_argument("--decode", required=True, action="append")
-    p_time.add_argument("--suites", nargs="+", default=["lengths"],
-                        help="'lengths' and/or benchmark names (their real prompts)")
-    p_time.add_argument("--samples", type=int, default=12, help="prompts per benchmark suite")
-    p_time.add_argument("--lengths", nargs="+", type=int, default=[128, 512, 2048, 4096, 8192, 16384])
+    p_time.add_argument("--benchmarks", nargs="+", required=True,
+                        help="time exactly the prompts evaluate-benchmark scores for these benchmarks")
+    p_time.add_argument("--option-format", choices=["text", "letters", "chat"], default="text")
+    p_time.add_argument("--examples", type=int, default=None, help="same as evaluate-benchmark --examples")
+    p_time.add_argument("--samples", type=int, default=12, help="scored prompts timed per benchmark")
     p_time.add_argument("--warmups", type=int, default=5)
     p_time.add_argument("--repetitions", type=int, default=20)
 
@@ -160,33 +154,25 @@ def main(argv: list[str] | None = None) -> int:
             from .timing import run_timing
 
             empty_cuda()  # scoring models are already released per decode model
-            suites = list(dict.fromkeys(b.removesuffix("_abcd") for b in args.benchmarks))
+
             for decode in args.decode:
                 offloaded = [m for m in (args.prefill, decode) if gpu_budget_gb(m) is not None]
                 if offloaded:
                     print(f"[timing] skipped {args.prefill}->{decode}: {offloaded} CPU-offloaded "
                           f"(rerun `kvt timing` without KVT_MAX_GPU_GB)")
                     continue
-                timing = run_timing(args.prefill, decode, suites, samples=args.timing_samples,
+                timing = run_timing(args.prefill, decode, args.benchmarks, option_format=args.option_format,
+                                    examples=args.examples, samples=args.timing_samples,
                                     device=args.device, dtype=args.dtype)
                 _emit(timing, tables.render_timing_table(timing), as_json=args.json, command="timing")
-        return 0
-    if args.command == "latency":
-        from .run_latency import run_latency
-
-        report = run_latency(
-            args.prefill, args.decode, prefix_lengths=args.prefix_lengths,
-            warmups=args.warmups, repetitions=args.repetitions,
-            device=args.device, dtype=args.dtype,
-        )
-        _emit(report, tables.render_latency_table(report), as_json=args.json, command="latency")
         return 0
     if args.command == "timing":
         from .timing import run_timing
 
         for decode in args.decode:
             report = run_timing(
-                args.prefill, decode, args.suites, samples=args.samples, lengths=args.lengths,
+                args.prefill, decode, args.benchmarks, option_format=args.option_format,
+                examples=args.examples, samples=args.samples,
                 warmups=args.warmups, repetitions=args.repetitions, device=args.device, dtype=args.dtype,
             )
             _emit(report, tables.render_timing_table(report), as_json=args.json, command="timing")

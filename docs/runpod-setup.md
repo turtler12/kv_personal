@@ -104,7 +104,7 @@ $KV evaluate-benchmark --prefill 0.6B --decode 1.7B --benchmarks hellaswag piqa 
 
 # LM metrics (A-B vs B-B on WikiText); latency (CUDA-synced transfer vs baseline prefill).
 $KV evaluate-lm --prefill 0.6B --decode 1.7B --prompts 50
-$KV latency    --prefill 0.6B --decode 1.7B
+$KV timing     --prefill 0.6B --decode 1.7B --benchmarks piqa   # TTFT on exactly the scored prompts
 
 # Heatmaps (prefill x decode accuracy per benchmark), read from the cache.
 $KV plot --benchmarks hellaswag piqa arc_challenge --models 0.6B 1.7B 4B
