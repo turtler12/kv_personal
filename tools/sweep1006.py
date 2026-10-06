@@ -174,8 +174,10 @@ def rows_native(model: str, bench: str) -> dict:
 
 
 def _cluster(eid: str) -> str:
-    m = re.search(r"-(\d+)$", str(eid))
-    return m.group(1) if m else str(eid)
+    """Bootstrap cluster of a row: needle -> its variation (one haystack shared across lengths).
+    exact_id looks like 'kvt/needle-v2s:test:26:needle-v2-32768-26:<hash>'."""
+    m = re.search(r"needle-v\d+-\d+-(\d+)", str(eid))
+    return f"v{m.group(1)}" if m else str(eid)
 
 
 def paired_delta(xa: dict, xb: dict, idx: int, n_boot: int = 4000) -> tuple[float, float, float, int]:
