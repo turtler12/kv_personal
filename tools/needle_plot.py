@@ -28,18 +28,32 @@ B, RNG = 5000, np.random.default_rng(0)
 # fixed entity colors (categorical slots 1-4); S->G full = slot 4 so earlier series keep their hue.
 # S->G (direct) = the no-ridge control: A's KV cache copied straight into B (nearest-depth layer
 # map, no learned ridge) — bridge="direct"/--include-direct, arm label "A->B(direct)" (full split).
-ARMS = (("S→S", "#2a78d6", "o"), ("S→G (ctx)", "#eb6834", "s"), ("S→G (ctx, hetero)", "#b5179e", "P"),
-        ("S→G (ctx, hetero-4k)", "#118ab2", "X"), ("S→G (full)", "#eda100", "D"),
-        ("S→G (direct)", "#8e63c9", "v"), ("G→G", "#1baf7a", "^"))
+# HeteroFold calibration-length sweep: one ctx line per FineWeb calibration preset. Run
+# `kvt learn --map-method heterofold --calibration fineweb-<N>k ...` and this plot auto-adds the
+# line (series with no fitted+selected mapper are dropped). All FineWeb -- never a narrow domain.
+HETERO_CALIBS = (("h1k", "fineweb-1k", "#b5179e", "P"), ("h2k", "fineweb-2k", "#7209b7", "*"),
+                 ("h4k", "fineweb-4k", "#118ab2", "X"), ("h8k", "fineweb-8k", "#06d6a0", "d"))
+
 # name -> (cache arm label, mapper method, calibration preset). The arm label encodes the A->B
-# hand-off (ctx/full/direct) AND, for a non-default calibration, an "@preset" suffix; the method +
-# preset pick which canonical selection digest the rows are filtered to. So the three ctx series
-# (ridge fineweb-1k, heterofold fineweb-1k, heterofold quality-4k) are told apart by (arm, digest).
-TRANSFER = {"S→G (ctx)": ("A->B(ctx)", "ridge", "fineweb-1k"),
-            "S→G (ctx, hetero)": ("A->B(ctx)", "heterofold", "fineweb-1k"),
-            "S→G (ctx, hetero-4k)": ("A->B(ctx)@quality-4k", "heterofold", "quality-4k"),
-            "S→G (full)": ("A->B", "ridge", "fineweb-1k"),
-            "S→G (direct)": ("A->B(direct)", "ridge", "fineweb-1k")}
+# hand-off (ctx/full/direct) AND, for a non-default calibration, an "@preset" suffix; method + preset
+# pick the canonical selection digest the rows are filtered to, so same-arm series (e.g. several ctx
+# lines) are told apart by digest.
+ARMS = [("S→S", "#2a78d6", "o"), ("S→G (ctx)", "#eb6834", "s")]
+TRANSFER = {"S→G (ctx)": ("A->B(ctx)", "ridge", "fineweb-1k")}
+for _tag, _preset, _color, _marker in HETERO_CALIBS:
+    _name = f"S→G (ctx, {_tag})"
+    _arm = "A->B(ctx)" if _preset == "fineweb-1k" else f"A->B(ctx)@{_preset}"
+    ARMS.append((_name, _color, _marker))
+    TRANSFER[_name] = (_arm, "heterofold", _preset)
+# KV-Lingo ("kvlingo", --map-method ridge_distill): ridge init + logit-KL self-distillation, ctx
+# arm, FineWeb-1k calibration (ridge_distill only ever calibrates on FineWeb generic text). Auto-
+# added once `kvt learn --map-method ridge_distill --calibration fineweb-1k` + its ctx eval are run.
+ARMS.append(("S→G (ctx, kvlingo)", "#d11149", ">"))
+TRANSFER["S→G (ctx, kvlingo)"] = ("A->B(ctx)", "ridge_distill", "fineweb-1k")
+ARMS += [("S→G (full)", "#eda100", "D"), ("S→G (direct)", "#8e63c9", "v"), ("G→G", "#1baf7a", "^")]
+ARMS = tuple(ARMS)
+TRANSFER["S→G (full)"] = ("A->B", "ridge", "fineweb-1k")
+TRANSFER["S→G (direct)"] = ("A->B(direct)", "ridge", "fineweb-1k")
 
 
 def correct(path: Path, want: dict) -> dict[str, float]:

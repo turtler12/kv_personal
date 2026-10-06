@@ -118,6 +118,28 @@ def select_calibration_tokens(
     return docs[: spec.train_sequences], docs[spec.train_sequences : requested]
 
 
+def split_prefix_continuation(
+    doc_tokens: list[int], continuation_len: int
+) -> tuple[list[int], list[int], int]:
+    """Split one calibration document into (prefix, continuation, split_index).
+
+    The prefix is translated / prefilled; the continuation is the supervised span (the
+    decode model's next-token distribution is compared over these positions). The split
+    index ``s = len(doc) - continuation_len`` is the handoff point. Shared by every method
+    that needs a prefix/continuation split so they agree on the lengths (``ridge_distill``
+    uses it now; heterofold's attention-output calibration tail window is the same concept
+    and can adopt this helper in a later, coordinated change).
+    """
+
+    total = len(doc_tokens)
+    if continuation_len < 1 or continuation_len >= total:
+        raise ValueError(
+            f"continuation_len must satisfy 1 <= continuation_len < {total}, got {continuation_len}"
+        )
+    split = total - continuation_len
+    return doc_tokens[:split], doc_tokens[split:], split
+
+
 def capture_content_cache(
     model: Any, token_batches: list[list[int]], *, stride: int, dtype: str
 ) -> tuple[Any, Any]:
@@ -152,18 +174,37 @@ def capture_content_cache(
     return keys, values
 
 
-# Long-document, in-domain calibration: QuALITY TRAIN articles (disjoint from the validation
-# questions we score), 4096-token sequences. Stride 16 keeps the same number of fitted positions
-# as the default (50 x 4096 / 16 = 50 x 1024 / 4) and 6 held-out articles keep the stride-1
-# selection capture the same size, so memory matches the default fit.
-QUALITY_TRAIN = DatasetPin(
-    dataset_id="tasksource/QuALITY", name=None, split="train",
-    revision="4892b065e6a40f44fa61bc406df4c35fe91e9290", text_key="article",
-)
+def fineweb_at(length: int, *, train_sequences: int = 50, selection_prompts: int = 25,
+               scan_limit: int | None = None) -> CalibrationSpec:
+    """FineWeb-Edu calibration at an arbitrary sequence length (the SAME corpus as fineweb-1k).
+
+    ``capture_stride`` scales with ``length`` to keep ~256 fitted positions per document (matching
+    fineweb-1k's 1024/4), and ``scan_limit`` scales up because fewer FineWeb documents reach a
+    longer target length (shorter docs are skipped by the exact-length filter). This is the knob for
+    sweeping the HeteroFold calibration context length on one consistent, broad-domain corpus --
+    never a narrow-domain set. ``fineweb_at(1024)`` is identical to the default ``CalibrationSpec()``.
+    """
+
+    if length % 256 != 0:
+        raise ValueError("length must be a multiple of 256 to keep an integer capture stride")
+    return CalibrationSpec(
+        sequence_length=length,
+        capture_stride=length // 256,
+        train_sequences=train_sequences,
+        selection_prompts=selection_prompts,
+        scan_limit=scan_limit if scan_limit is not None else max(10_000, (length // 1024) * 10_000),
+    )
+
+
 CALIBRATIONS: dict[str, CalibrationSpec] = {
     "fineweb-1k": CalibrationSpec(),
-    "quality-4k": CalibrationSpec(dataset=QUALITY_TRAIN, train_sequences=50, selection_prompts=6,
-                                  sequence_length=4096, capture_stride=16, scan_limit=2523, dedupe=True),
+    # FineWeb-Edu at longer contexts (same corpus) -- sweep the HeteroFold calibration length by
+    # picking a longer preset: `kvt learn --map-method heterofold --calibration fineweb-4k ...`.
+    # Longer presets scan more documents to find enough that reach the target length; very long
+    # presets may run out of eligible FineWeb docs (learn raises a clear error if so).
+    "fineweb-2k": fineweb_at(2048),
+    "fineweb-4k": fineweb_at(4096),
+    "fineweb-8k": fineweb_at(8192),
     # 4x the default's fitted positions (200 vs 50 FineWeb docs, same length/stride): the k-sweep's
     # held-out NRMSE rises from k=2 on (overfitting), i.e. the ridge map is data-limited. 10
     # selection docs keep the stride-1 held-out capture small enough to fit beside 4x train data.

@@ -45,8 +45,10 @@ slower). Short names are used everywhere (`--prefill 1.7B --decode 4B`).
 **Mapper fit** (`kvt/learn.py`, `kvt/learn_stream.py`, `kvt/calibration.py`):
 - Calibration text: FineWeb-Edu sample-10BT (pinned), default preset `fineweb-1k` = 50 train +
   25 held-out selection docs × 1024 tokens, capture stride 4 (identical to the original pipeline).
-  Other presets: `fineweb-4x` (200 docs), `fineweb-16x` (800 docs), `quality-4k` (QuALITY train
-  articles, 4096 tok), `fineweb-chat-16x` (chat-wrapped). Non-default presets get their own mapper
+  Other presets: `fineweb-{2k,4k,8k}` (same FineWeb corpus at longer sequence lengths, via
+  `fineweb_at(length)` — the knob for sweeping HeteroFold calibration length; never calibrate on a
+  narrow domain), `fineweb-4x` (200 docs), `fineweb-16x` (800 docs), `fineweb-chat-16x`
+  (chat-wrapped). Non-default presets get their own mapper
   records and their arms are labelled `A->B...@<preset>`.
 - Captured keys are Qwen3's cached keys `RoPE(k_norm(k))` with RoPE stripped (post-k_norm,
   position-free); values as-is.
