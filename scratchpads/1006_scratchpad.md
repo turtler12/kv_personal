@@ -365,3 +365,17 @@ so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry 
 **Queue (finals interleaved so they finish by ~22:00 UTC):** nocal QA 1.7→4 → qonly 4→8 → cs4k QA 4→8 → kv d500, d50
 (3-point docs shape with d200) → nocal fit+QA 4→8 → kv d200 dense fit+QA 4→8 (provisional D*; swap if d500 clearly wins)
 → ridge16k_s16 4→8 → fillers: kv d1000, hf cs1k d200/50/500, reseed, kv r4/r64.
+
+#### Adversarial audit of iter 11 (18:10 UTC) → outcomes
+- nocal is verified in code as the same base spec, Recolor only. The cs4k calibration really trained: its fit log picks
+  epoch 3 on 34/36 layers and epoch 1 on 2, never epoch −1.
+- Paired, screen: **nocal − cs4k Δlog p −.023 [−.075,+.023], Δacc +.006 [−.019,+.031]** → "no detectable needle gain
+  from the learned stage". By the pre-registered "ties → cheapest" rule **the HF finalist = nocal**, with cs4k
+  secondary. nocal n2c queued. Needle null ≠ QA null: nocal QA 1.7→4 queued (reporting only).
+- ContractNLI histograms (gold 0/1/2 = 53/240/207):
+  1.7B with doc predicts 1 on 492/500 (degenerate); 1.7B qonly predicts {1: 293, 2: 207}.
+  4B with doc {0: 47, 1: 263, 2: 190}; 4B qonly {1: 148, 2: 352}.
+  ⇒ A_qonly .540 is a label-prior/cue artifact ("(document omitted)" + "Not mentioned"-style options), NOT a meaningful
+  floor. ContractNLI's A→A baseline is degenerate either way → lead with LONG w/o ContractNLI.
+- Queue (11b): nocal 4→8 fit+QA moved ahead of cs4k 4→8 QA. Reseed switched to nocal (-ns2, key a3ac61d87617).
+  Cheap simpler baselines added as fillers: nocal@16k-s8 (density without calibration) and kv_nod dense (KVLingo base only).
