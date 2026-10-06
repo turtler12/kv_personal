@@ -81,6 +81,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_time.add_argument("--warmups", type=int, default=5)
     p_time.add_argument("--repetitions", type=int, default=20)
 
+    p_sel = sub.add_parser("select-k", help="canonical k selection (held-out boundary NLL, original pipeline)")
+    p_sel.add_argument("--prefill", required=True)
+    p_sel.add_argument("--decode", required=True, action="append")
+    p_sel.add_argument("--candidates", nargs="+", type=int, default=[1, 2, 4])
+    p_sel.add_argument("--calibration", default="fineweb-1k")
+
     p_front = sub.add_parser("frontier", help="accuracy-vs-latency frontier plot per benchmark")
     p_front.add_argument("--benchmarks", nargs="+", required=True)
     p_front.add_argument("--models", nargs="+", default=["0.6B", "1.7B", "4B", "8B"])
@@ -181,6 +187,14 @@ def main(argv: list[str] | None = None) -> int:
                 warmups=args.warmups, repetitions=args.repetitions, device=args.device, dtype=args.dtype,
             )
             _emit(report, tables.render_timing_table(report), as_json=args.json, command="timing")
+        return 0
+    if args.command == "select-k":
+        from .select_k import select_k
+
+        for decode in args.decode:
+            res = select_k(args.prefill, decode, candidates=args.candidates, calibration=args.calibration,
+                           device=args.device, dtype=args.dtype)
+            print(json.dumps({k: res[k] for k in ("selected_k", "selection_rule")}))
         return 0
     if args.command == "frontier":
         from .frontier import frontier_points, plot_frontier

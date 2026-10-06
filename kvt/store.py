@@ -49,6 +49,12 @@ def mapper_path(
     return pair_dir(prefill, decode) / name
 
 
+def selection_path(prefill: str, decode: str, *, lam: float, stride: int, standardize: bool, calib_key: str) -> Path:
+    """Canonical k decision (kvt.select_k: lowest held-out boundary NLL, ...) for these settings."""
+    std = "std1" if standardize else "std0"
+    return pair_dir(prefill, decode) / f"selection-l{lam}-s{stride}-{std}-{calib_key}.json"
+
+
 def manifest_path(prefill: str, decode: str) -> Path:
     return pair_dir(prefill, decode) / "manifest.json"
 
@@ -76,9 +82,18 @@ def find(
 ) -> MapperRecord | None:
     """Return a cached mapper for this pair+settings.
 
-    With ``k`` -> that specific candidate. Without ``k`` -> the SELECTED one
-    (lowest held-out NRMSE among cached candidates). None if nothing valid is cached.
+    With ``k`` -> that specific candidate. Without ``k`` -> the SELECTED one: the canonical
+    selection (selection-*.json written by kvt.select_k) when present, else -- legacy, for pairs
+    never canonically selected -- the lowest held-out NRMSE. None if nothing valid is cached.
     """
+
+    if k is None:
+        sel = selection_path(prefill, decode, lam=lam, stride=stride, standardize=standardize, calib_key=calib_key)
+        if sel.exists():
+            try:
+                k = int(json.loads(sel.read_text())["selected_k"])
+            except (json.JSONDecodeError, OSError, KeyError, ValueError):
+                k = None
 
     matches = [
         row for row in _load_manifest(prefill, decode)
