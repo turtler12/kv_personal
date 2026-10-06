@@ -35,6 +35,9 @@ def build_parser() -> argparse.ArgumentParser:
                               "+ attention-output calibration). Not supported with --stream.")
     p_learn.add_argument("--no-calibrate", dest="calibrate", action="store_false", default=True,
                          help="heterofold: fit the Recolor base only, skip the (slow) attention calibration")
+    p_learn.add_argument("--attn-smoke", action="store_true",
+                         help="heterofold: tiny attention-calibration config (few docs/epochs) for a "
+                              "fast GPU pipeline check; not a real calibration")
 
     p_lm = sub.add_parser("evaluate-lm", help="LM metrics A->B vs B->B")
     p_lm.add_argument("--prefill", required=True)
@@ -217,9 +220,11 @@ def main(argv: list[str] | None = None) -> int:
                 lm = learn_streamed(args.prefill, decode, calibration=CALIBRATIONS[args.calibration],
                                     k_candidates=args.k_candidates, device=args.device, dtype=args.dtype)
             else:
+                attn_cfg = ({"cal_train": 4, "cal_heldout": 2, "epochs": 1, "tail_window": 16,
+                             "max_train_docs": 4} if args.attn_smoke else None)
                 lm = learn(args.prefill, decode, k=args.k, device=args.device, dtype=args.dtype,
                            calibration=CALIBRATIONS[args.calibration], fit_device=args.fit_device,
-                           map_method=args.map_method, calibrate=args.calibrate)
+                           map_method=args.map_method, calibrate=args.calibrate, attn_calib_config=attn_cfg)
             records.append({"prefill": args.prefill, "decode": decode, "k": lm.selected_k, "path": lm.path})
             print(f"{args.prefill} -> {decode}: k={lm.selected_k} {lm.path}")
         _emit({"command": "learn", "mappers": records}, None, as_json=args.json, command="learn")
