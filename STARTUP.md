@@ -2,14 +2,21 @@
 
 A get-oriented-fast guide for a new engineer. Goal of this doc: explain what this
 codebase *is*, give you the **simplest possible way to see a KV-cache transfer
-run end to end**, and lay out how to run it on your own box (RunPod) vs. the
-existing Lambda node.
+run end to end**, and lay out where that runs (Lambda).
 
-> TL;DR for day 1: run the **no-GPU probe** first (works on your Mac right now),
-> then run the **0.6B → 1.7B pilot** on a single GPU to get a real small→big
-> transfer with a side-by-side benchmark. Use the **existing Lambda node** for
-> day 1; set up RunPod later only if you want your own cheaper/controlled box.
-> See [§5](#5-simplest-way-to-test-a-transfer-three-tiers) and [§6](#6-infra-lambda-vs-runpod).
+> **Which code do I use?** The current, clean toolkit is **`kvt/`** — one CLI
+> (`python -m kvt <learn|evaluate-benchmark|…>`) that fits a mapper and scores the
+> arms. The original staged research pipeline under
+> `research/router/research/real_kv_transfer/` still exists and is where the math
+> came from (kvt lifts it and must match its protocol), but for new work **use
+> `kvt`.** Day-1 reading pair: this file + [`CLAUDE.md`](CLAUDE.md).
+
+> TL;DR for day 1: run the **no-GPU probe** first (works anywhere with NumPy),
+> then on the **Lambda node** fit the **0.6B → 1.7B** mapper with `kvt learn` and
+> score it with `kvt evaluate-benchmark` — a real small→big transfer with a
+> paired, CI'd benchmark in two commands. All GPU work runs on Lambda; follow
+> [`docs/lambda-setup.md`](docs/lambda-setup.md) verbatim.
+> See [§5](#5-simplest-way-to-test-a-transfer-three-tiers) and [§6](#6-infra-lambda).
 
 ---
 
@@ -61,9 +68,25 @@ mapping to your "small-prefill+small-decode VS small-prefill+big-decode" framing
 | `mapped` | small | big | `small prefill + big decode`, small K/V **run through the learned map** (the actual method) |
 
 So your requested comparison is literally **native-small vs. `mapped`** (and
-`oracle` is the quality ceiling). The code name for the arm set is in
+`oracle` is the quality ceiling). Those legacy code names live in
 [`research/router/research/real_kv_transfer/evaluate.py`](research/router/research/real_kv_transfer/evaluate.py)
 (`VariantName = "oracle" | "reinjection" | "direct" | "mapped"`).
+
+**In `kvt` the same arms are renamed by their (prefill→decode) pair** (A = prefill
+model, B = decode model), which is the vocabulary CLAUDE.md and every current
+report use:
+
+| Legacy name | kvt arm | Meaning |
+|---|---|---|
+| native small | **A→A** | small prefill + small decode (baseline) |
+| `oracle` | **B→B** | big prefill + big decode (ceiling) |
+| `mapped` | **A→B (full)** | A prefills the whole user turn, cache mapped, B decodes |
+| `mapped` (ctx only) | **A→B (ctx)** | A prefills only the document; B processes the question itself |
+| `direct` | **A→B (direct)** | raw copy, **no learned map** (`--include-direct`; usually ~chance) |
+| `reinjection` | — | plumbing control; not a default kvt arm |
+
+For small→big the question is "does **A→B** beat **A→A**?"; for big→small (e.g.
+4B→1.7B) it's "does **A→B** stay above **B→B** without losing A→A's quality?"
 
 ### How the map works (one paragraph)
 
@@ -114,8 +137,17 @@ is still an open research question.
 
 ```
 kv_cache/
+├─ kvt/                             # ← THE CURRENT TOOLKIT (use this for new work)
+│  ├─ __main__.py, cli.py          # `python -m kvt <learn|select-k|evaluate-benchmark|evaluate-lm|timing|frontier|plot>`
+│  ├─ learn.py, learn_stream.py    # fit the mapper grid (k=1,2,4) + canonical held-out selection
+│  ├─ select_k.py, layer_selection.py  # the canonical k rule (held-out FineWeb boundary-NLL)
+│  ├─ mapper.py                    # fit/apply the centered ridge map; bridge="mapped"/"direct"
+│  ├─ arm.py, evaluate_benchmark.py # the A→A / A→B / B→B arms + paired, doc-clustered CIs
+│  ├─ benchmarks/                  # drop-in benchmark files (hellaswag, piqa, arc, quality, needle, …)
+│  ├─ registry.py, calibration.py, store.py, cache.py  # models, calib presets, mapper store, result cache
+│  └─ plot.py, frontier.py         # heatmaps / accuracy-vs-latency (also tools/needle_plot.py)
 ├─ research/
-│  ├─ router/research/
+│  ├─ router/research/             # ← LEGACY staged pipeline (origin of the math; kvt supersedes it)
 │  │  ├─ kv_transfer.py            # ← no-GPU deterministic NumPy probe (START HERE)
 │  │  ├─ kv_transfer_economics.py  # cost model: is a transfer worth it?
 │  │  └─ real_kv_transfer/         # the real-checkpoint engine (GPU)
@@ -152,7 +184,7 @@ transfers the cache, and prints direct-vs-mapped quality. It's the fastest way t
 *see the mechanism and the numbers* without downloading a model.
 
 ```bash
-cd /Users/xq/Desktop/ot/kv_cache
+cd kv_cache            # repo root — anywhere with NumPy (ORCD login, Mac, or the Lambda node)
 export PYTHONPATH="$PWD/research"
 python3 -m router.research.kv_transfer          # human-readable
 python3 -m router.research.kv_transfer --json   # machine-readable; exits nonzero if a control fails
@@ -177,143 +209,117 @@ degrades as layers diverge; the learned map (`mapped`) claws most of it back —
 python3 -m router.research.kv_transfer_economics --tokens 100000 --json
 ```
 
-### Tier 1 — Real small→big on one GPU (your day-1 deliverable)
+### Tier 1 — Real small→big with `kvt` on Lambda (your day-1 deliverable)
 
-Pair: **`Qwen3-0.6B` (small) → `Qwen3-1.7B` (big)** — config
-[`configs/kv-transfer/qwen3-0p6b-to-1p7b.yaml`](configs/kv-transfer/qwen3-0p6b-to-1p7b.yaml).
-Fits on a single 24 GB GPU (RTX 4090 / L4 / A10G) with the undersized flag; the
-"official" latency gate wants an L40S (48 GB), but for *replicating a transfer and
-printing a benchmark* the 24 GB path is fine.
+Pair: **`Qwen3-0.6B` (small, A) → `Qwen3-1.7B` (big, B)**. This is the full
+small→big transfer with a paired, document-clustered, CI'd benchmark — in two
+`kvt` commands. **All GPU work is on Lambda; read
+[`docs/lambda-setup.md`](docs/lambda-setup.md) first** (git push → `setup-node.sh`
+pull on the node → run → plots auto-sync). Get onto the node and set the env:
 
 ```bash
-cd kv_cache
-# 1. Build the pinned environment (CPU torch on mac, CUDA 12.8 wheel on linux x86-64)
-uv sync --project research/kv-transfer --locked
-export PYTHONPATH="$PWD/research"
-
-KV='uv run --project research/kv-transfer python -m router.research.real_kv_transfer'
-CFG='configs/kv-transfer/qwen3-0p6b-to-1p7b.yaml'
-export RUN_DIR="artifacts/kv-transfer/day1-$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p "$RUN_DIR"
-
-# 2. Sanity (no download): toy controls
-$KV --config "$CFG" --run-dir "$RUN_DIR" stage0
-
-# 3. Download pinned checkpoints + verify compatibility + tiny capture
-$KV --config "$CFG" --run-dir "$RUN_DIR" --allow-24gb smoke
-
-# 4. The actual transfer: capture K/V, fit the map, evaluate all 4 arms
-$KV --config "$CFG" --run-dir "$RUN_DIR" --allow-24gb capture
-$KV --config "$CFG" --run-dir "$RUN_DIR" --allow-24gb fit
-$KV --config "$CFG" --run-dir "$RUN_DIR" --allow-24gb evaluate   # ← the benchmark
-$KV --config "$CFG" --run-dir "$RUN_DIR" --allow-24gb latency    # ← timing
-$KV --config "$CFG" --run-dir "$RUN_DIR" --allow-24gb report     # ← one-page verdict
+ssh -A ubuntu@<lambda-ip>                 # IP from the Lambda dashboard; -A forwards your GitHub key
+source /lambda/nfs/OT/kvenv.sh && cd ~/kv_cache
+KV="uv run --project research/kv-transfer python -m kvt"
 ```
 
-`evaluate` is the benchmark you want: it runs **`oracle` (big prefill+big decode)
-vs `direct` vs `mapped` (small prefill→big decode)** on held-out prompts and
-writes per-arm perplexity, next-token top-1 agreement, KL divergence, and cosine
-to `$RUN_DIR`. `latency` gives CUDA-synchronized TTFT at 128/512/2048/8192 tokens.
-`report` checks every threshold in the YAML's `thresholds:` block and emits
-`verdict.md`.
+**0. CPU exactness test first** (torch-free, <1 s — the pre-GPU gate from CLAUDE.md rule 4):
 
-Shortcut: `$KV --config "$CFG" --run-dir "$RUN_DIR" --allow-24gb pilot` runs the
-whole chain fail-fast.
+```bash
+uv run --project research/kv-transfer python -m pytest tests/kvt/test_core.py -q
+```
 
-> Direction note: this pair is **small→big** (what you were asked for). If you see
-> `qwen3_three_arm_benchmark.py` / `qwen3-32b-to-8b-*`, that's the **reverse**
-> (big 32B prefill → small 8B decode) — different experiment, don't confuse them.
-> The `3-arm` script is, however, the one that actually **generates and prints
-> text** per arm, if your goal is to eyeball outputs rather than metrics.
+**1. Two-example smoke** (cheapest possible end-to-end; uses the throwaway
+`stream-smoke` calibration so it finishes in ~2 min incl. model download):
+
+```bash
+$KV learn --prefill 0.6B --decode 1.7B --calibration stream-smoke --stream
+$KV evaluate-benchmark --prefill 0.6B --decode 1.7B --benchmarks piqa --examples 2 --gpus 1
+```
+
+**2. The real mapper + benchmark.** `learn` fits the canonical grid (k = 1, 2, 4
+on 50 FineWeb train docs) and selects k by the held-out boundary-NLL rule;
+`evaluate-benchmark` shards its questions over **every visible GPU by default** and
+prints a paired table (A→A vs A→B vs B→B with 95 % bootstrap CIs over documents):
+
+```bash
+$KV learn --prefill 0.6B --decode 1.7B                   # fit + canonical k-selection (writes the mapper)
+$KV evaluate-benchmark --prefill 0.6B --decode 1.7B \
+    --benchmarks hellaswag piqa arc_challenge --examples 500          # ← the benchmark
+$KV timing --prefill 0.6B --decode 1.7B --benchmarks piqa --examples 500   # ← TTFT, same rows
+```
+
+Results cache per question under `/lambda/nfs/OT/kvt/cache/...` keyed by the mapper
+digest, so re-runs are instant and a re-selected k recomputes automatically. The
+`evaluate-benchmark` table **is** your "native-small (A→A) vs mapped (A→B) vs
+native-big / oracle (B→B)" comparison; `retention` = A→B / B→B. Add
+`--include-direct` to also print the raw no-map control **A→B(direct)** (§2).
+Analysis/plots: `kvt plot` / `kvt frontier` / `tools/needle_plot.py` — write them
+under `/lambda/nfs/OT/kvt/plots` and they rsync to `./plots/` via `tools/lambda.sh`.
+
+> Direction note: this pair is **small→big** (what you were asked for). The reverse
+> (e.g. `4B→1.7B`, big prefill → small decode) is a *different* question — "does
+> A→B stay above B→B?" — fit as its own mapper (`--prefill 4B --decode 1.7B`).
+
+> Origin: the previous version of this guide drove the legacy staged pipeline
+> (`python -m router.research.real_kv_transfer --config <yaml> <stage>` with
+> `stage0 → smoke → capture → fit → evaluate → latency → report`). That still runs
+> and is where the ridge math came from, but `kvt` is the maintained path and
+> reproduces its 0.6B→1.7B numbers on the identical rows.
 
 ### Tier 2 — Cross-family
 
-Only after Tier 1 makes sense. Follow
-[`docs/cross-family-prefill-usage.md`](docs/cross-family-prefill-usage.md)
+Only after Tier 1 makes sense, and note this still lives in the **legacy** pipeline,
+not `kvt`. Follow [`docs/cross-family-prefill-usage.md`](docs/cross-family-prefill-usage.md)
 (TinyLlama-1.1B → Qwen3-4B). It adds a `capture` → `train` (adapter) → eval flow
 and token alignment. Expect more setup and, per current results, no speedup yet.
 
 ---
 
-## 6. Infra: Lambda vs. RunPod
+## 6. Infra: Lambda
 
-### What's running today
+**Lambda is the GPU platform; [`docs/lambda-setup.md`](docs/lambda-setup.md) is
+authoritative — follow it verbatim.** Nothing is provider-locked (it's just SSH +
+a cloned repo + the `uv`-pinned CUDA env on an Ubuntu H100 host), but the workflow,
+paths, and multi-GPU behavior are all pinned there. The essentials:
 
-The live experiments run on a **plain Ubuntu GPU host** (`PROGRESS.md` shows
-`ubuntu@<ip>`, 2× H100 80GB). It's not using any Lambda-specific SDK — it's just
-SSH + a cloned repo + the `uv`-pinned CUDA env. The demo servers
-(`serve_live_text_comparison.py`, `demos/deepseek-compare/server.py`) bind to
-`127.0.0.1` and are reached via SSH port-forward. **This matters:** because
-nothing is provider-locked, "the pipeline" is literally *clone repo → build env →
-run the CLI*. Any GPU box works.
+- **Git is the only code channel; branch `lily`.** Edit locally → commit →
+  `git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily` →
+  `ssh -A ubuntu@<ip> 'bash /lambda/nfs/OT/setup-node.sh'` (pulls + syncs the venv).
+  Never edit code on the node; never sync machine↔machine.
+- **Storage split:** code + venv on the node's local disk (`~/kv_cache`,
+  `~/kv-venv`, wiped on terminate); models, mappers, caches, runs on the persistent
+  NFS `/lambda/nfs/OT` (`kvenv.sh` sets every `KVT_*` root). Artifacts never go in git.
+- **The IP changes per instance** — take it from the Lambda dashboard. If you drive
+  this from the ORCD login node (no ssh-agent there), wrap node pulls in a one-shot
+  agent so the node can reach GitHub:
+  `ssh-agent bash -c 'ssh-add ~/.ssh/id_ed25519_github; ssh -A ubuntu@<ip> "bash /lambda/nfs/OT/setup-node.sh"'`,
+  and pass `KVT_NODE=ubuntu@<ip>` to `tools/lambda.sh` (its default IP is stale).
+- **Every eval uses all visible GPUs** (`--gpus all`); plots written under
+  `/lambda/nfs/OT/kvt/plots` rsync back to `./plots/` through `tools/lambda.sh`.
 
-### Day-1 recommendation: **use the existing Lambda node.**
-
-Reasons: the env is already built, the pinned checkpoints are likely cached, and
-the trained mapper artifacts referenced in `PROGRESS.md`
-(`artifacts/qwen3-8b-to-32b-.../mapper-k1.safetensors`) live there. For "replicate
-a transfer and print a benchmark today," you do not want to spend the day
-provisioning. Ask the team for SSH access, then:
-
-```bash
-ssh <you>@<lambda-host>
-cd kv_cache && git pull
-export PYTHONPATH="$PWD/research"
-# run the Tier-1 commands from §5
-```
-
-### Setting up your own RunPod pipeline (do this later, for cost/control)
-
-There's no Lambda lock-in, so RunPod is a drop-in. Steps:
-
-1. **Launch a pod** from a PyTorch/CUDA template. Requirements that matter:
-   NVIDIA driver compatible with the **CUDA 12.8** PyTorch wheel this repo pins
-   (see `research/kv-transfer/pyproject.toml` / `uv.lock`), Ubuntu 22.04/24.04
-   x86-64. For the 0.6B→1.7B pilot a single **24 GB** GPU (RTX 4090/A5000) is
-   enough; for 8B→32B or the L40S latency gate, go bigger (L40S 48 GB, or H100).
-2. **Attach a persistent network volume** mounted somewhere like `/workspace`
-   (and point HF cache at it: `export HF_HOME=/workspace/hf`). Checkpoints are
-   many GB; you don't want to re-download every pod restart. The runbook assumes
-   ~200 GB disk and expects a scratch mount (`/mnt/kv-transfer` by default,
-   overridable in `research/kv-transfer/.env`).
-3. **Clone + build:**
-   ```bash
-   git clone <repo-url> kv_cache && cd kv_cache
-   cp research/kv-transfer/env.example research/kv-transfer/.env   # edit mount path if needed
-   research/kv-transfer/bootstrap.sh     # checks GPU/VRAM/CUDA then builds the locked env
-   # (bootstrap.sh is linux-GPU only; it hard-fails if the box is undersized)
-   ```
-   If `bootstrap.sh`'s hardware check is too strict for a smaller pod, you can
-   instead `uv sync --project research/kv-transfer --locked` directly and pass
-   `--allow-24gb` to the CLI.
-4. **Run** the Tier-1 commands from §5.
-5. **Demos/UI:** servers bind to localhost by design — reach them with
-   `ssh -L 8000:127.0.0.1:8000 <pod>` (RunPod gives you SSH), not by changing the
-   bind address.
-
-**Lambda vs. RunPod, bluntly:** functionally identical for this repo (both are
-"a GPU box with SSH"). RunPod tends to be cheaper and has easy spot/community
-pods + persistent volumes; Lambda is what's already set up. **Day 1: Lambda.**
-Once you want your own cost-controlled iteration loop, spin up a RunPod pod per
-the steps above — budget ~30–45 min the first time (driver/env/checkpoint
-download), near-instant after the volume is warm.
+> **RunPod is legacy** ([`docs/runpod-setup.md`](docs/runpod-setup.md)). Older notes
+> and reports say `/workspace/...`; on Lambda that maps to `/lambda/nfs/OT`. Never
+> mix caches/mappers across GPU types (RunPod 4090 vs Lambda H100) in one comparison.
 
 ---
 
 ## 7. Your first-day checklist
 
-1. `python3 -m router.research.kv_transfer` on your Mac — see the mechanism &
-   the 79% → 98% direct-vs-mapped jump. *(No GPU; ~10s.)* ✅ verified working.
-2. Get on the **Lambda node**, run the **Tier-1** `stage0 → smoke → capture →
-   fit → evaluate → report` chain for `qwen3-0p6b-to-1p7b` (small→big).
-3. Open `$RUN_DIR/` and read the per-arm metrics + `verdict.md`. That's your
-   "`oracle` (big prefill+big decode) vs `mapped` (small prefill→big decode)"
-   benchmark. Expect it to *not* pass the 80% gate at default sample counts —
-   that's the known current state, not your mistake.
-4. If you want to literally print generated text per arm, run
-   `qwen3_three_arm_benchmark.py` (note: that one is the 32B→8B direction).
-5. Skim `docs/kv-cache-transfer.md` and `PROGRESS.md` so you understand *why* the
-   gates exist before touching the mapper.
+1. `python3 -m router.research.kv_transfer` (anywhere with NumPy) — see the
+   mechanism & the 79% → 98% direct-vs-mapped jump. *(No GPU; ~10s.)* ✅ verified.
+2. Read [`docs/lambda-setup.md`](docs/lambda-setup.md), get on the **Lambda node**,
+   and run the **Tier-1** `kvt learn` → `kvt evaluate-benchmark` flow for
+   `0.6B → 1.7B` (small→big). Run the CPU test + 2-example smoke first.
+3. Read the `evaluate-benchmark` table: **A→A (native small) vs A→B (mapped) vs
+   B→B (native big / oracle)** with paired CIs and `retention` = A→B / B→B. Expect
+   it to *not* clear the quality bar at modest sample counts — that's the known
+   current state, not your mistake.
+4. Want more arms? `--include-direct` adds the raw no-map control **A→B(direct)**;
+   `--option-format chat` gives generative answers; `kvt plot`/`frontier` visualize.
+5. Skim [`CLAUDE.md`](CLAUDE.md) (hard rules + how the pipeline works),
+   `docs/kv-cache-transfer.md`, and `PROGRESS.md` so you understand *why* the gates
+   exist before touching the mapper.
 
 ## 8. Gotchas
 
