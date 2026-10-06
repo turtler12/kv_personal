@@ -392,3 +392,8 @@ so the per-doc RAM at 4→8 ≈ 1.7→4. The debate's hidden-size-scaling worry 
   KV finalist D*=500 (best so far; d1000 lands after the 4→8 deadline-critical jobs). The 4→8 KV final is switched to d500.
 - **nocal on 4B→8B vs A→A (4B)**: SHORT **+.021 [+.003,+.039] p=.021** (hellaswag +.050, Holm p=.009);
   LONG +.004 [−.024,+.030]. The transfer matches the 4B native on long QA, where headroom to 8B is only ~.03.
+#### 19:55 UTC
+- KV docs (dense base), needle2s log p: d50 −.345 (.894) → d200 −.274 (.912) → d500 −.204 (.925). Monotone increasing
+  → shape rule: continue; d1000 queued right after the 4→8 finals.
+- cs4k on 4B→8B: SHORT +.021 [+.003,+.039] (hellaswag Holm p=.033); LONG −.011 (n.s.; ContractNLI −.040).
+  Same as nocal on 4→8 (+.021 / +.004) ⇒ calibration adds nothing on 4→8 either.
