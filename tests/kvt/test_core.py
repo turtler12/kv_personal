@@ -168,7 +168,7 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertEqual(row.prompt, row.context + row.tail)
 
     def test_chat_options_same_rows_letters_after_assistant_header(self) -> None:
-        from kvt.benchmarks.spec import CHAT_CLOSE, CHAT_OPEN, CHAT_PREFILL, with_chat_options
+        from kvt.benchmarks.spec import CHAT_CLOSE, CHAT_OPEN, with_chat_options
 
         records = [{"premise": f"Contract {d}. " * 30, "hypothesis": f"hyp {h}", "label": h % 3}
                    for d in range(3) for h in range(17)]
@@ -179,13 +179,32 @@ class TestBenchmarkLoading(unittest.TestCase):
         self.assertEqual([r.exact_id for r in chat], [r.exact_id for r in text])
         self.assertEqual([r.label for r in chat], [r.label for r in text])
         row = chat[0]
-        self.assertEqual(row.choices, ["A", "B", "C"])  # bare letters, scored after the prefill
+        self.assertEqual(row.choices, ["A", "B", "C"])  # option letters the reply is parsed into
         self.assertEqual(row.context, CHAT_OPEN + text[0].context)
         self.assertTrue(row.tail.endswith("\nA. No\nB. Yes\nC. Not mentioned"
-                                          "\n\nAnswer with the letter of the correct option."
-                                          + CHAT_CLOSE + CHAT_PREFILL))
+                                          "\n\nAnswer with the letter of the correct option." + CHAT_CLOSE))
+        self.assertTrue(row.generative and not text[0].generative)
         self.assertNotIn("\nAnswer:", row.tail)
         self.assertEqual(row.prompt, row.context + row.tail)
+
+    def test_parse_choice(self) -> None:
+        import importlib
+
+        parse = importlib.import_module("kvt.evaluate_benchmark").parse_choice
+        cases = {
+            "The correct answer is **B. Mars**": "B",
+            "**C**": "C",
+            "B. Because the moon orbits": "B",
+            "(A) is right": "A",
+            "Let me think. The planets differ, so the answer is D.": "D",
+            "A bunch of things happened and nothing else.": None,   # article "A" is not an answer
+            "I think it's Mars.": "B",                               # option text, unique match
+        }
+        for text, want in cases.items():
+            self.assertEqual(parse(text, "ABCD", ["Earth", "Mars", "Venus", "Jupiter"]), want, text)
+        # early stop (final=False) must not fire on a bare leading letter that may be an article
+        self.assertIsNone(parse("A", "ABCD", final=False))
+        self.assertEqual(parse("A.", "ABCD", final=False), "A")
 
     def test_contractnli_rows(self) -> None:
         records = [{"premise": "The Receiving Party shall not disclose. " * 20,

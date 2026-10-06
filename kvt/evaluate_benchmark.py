@@ -14,6 +14,7 @@ Scoring = per-choice continuation NLL, prediction = argmin.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -25,7 +26,7 @@ from . import store
 from .benchmarks import get_specs, load_benchmark_rows
 from .benchmarks.spec import BenchmarkRow, with_chat_options, with_letter_options
 from .calibration import CALIBRATIONS, DEFAULT_CALIBRATION
-from .cache_adapter import to_legacy_cache
+from .cache_adapter import create_dynamic_cache, to_legacy_cache
 from .decode import _torch, decode_boundary, empty_cuda, model_device, score_continuation
 from .evaluate import bootstrap_ci, compute_task_retention
 from .learn import learn
@@ -110,7 +111,67 @@ def _decode_tail(model: Any, tail_ids: list[int], prefix_cache: tuple) -> tuple[
     return out.logits[:, -1, :].detach(), cache
 
 
+def parse_choice(text: str, letters: str, options: Sequence[str] = (), *, final: bool = True) -> str | None:
+    """Which option letter does a generated reply pick? Most explicit evidence first.
+
+    Explicit forms ("answer is B", "**B**", a leading "B." / "(B)") are safe to stop generation on;
+    with final=True also: a reply that is just the letter, a delimited letter anywhere ("B)" /
+    "B."), or exactly one option's text appearing verbatim.
+    """
+
+    L = f"[{letters}]"
+    explicit = [rf"answer is\W{{0,4}}\(?\**({L})\b", rf"\*\*\(?({L})[\).:*\s]", rf"^\W*\(?({L})[\).:]"]
+    tail = [rf"^\W*({L})\W*$", rf"(?<![A-Za-z])\(?({L})[\).]"]
+    for pattern in explicit + (tail if final else []):
+        m = re.search(pattern, text)
+        if m:
+            return m.group(1)
+    if final and options:
+        low = text.lower()
+        hits = [letters[i] for i, o in enumerate(options) if o and o.lower() in low]
+        if len(hits) == 1:
+            return hits[0]
+    return None
+
+
+def _generate_and_parse(model: Any, tokenizer: Any, row: BenchmarkRow, logits: Any, cache: tuple,
+                        *, max_new_tokens: int = 48) -> dict[str, Any]:
+    """Greedy-generate the reply from (logits, cache) and parse the chosen option. Stops at the end
+    of turn or as soon as an explicit answer appears. Parse failure counts as incorrect."""
+
+    torch = _torch()
+    letters = "".join(row.choices)
+    options = [t for _, t in re.findall(r"\n([A-J])\. (.*)", row.prompt)][-len(letters):]
+    stop = {tokenizer.eos_token_id}
+    convert = getattr(tokenizer, "convert_tokens_to_ids", None)
+    if convert is not None:
+        stop.add(convert("<|im_end|>"))
+    dynamic = create_dynamic_cache(to_legacy_cache(cache))
+    position = int(to_legacy_cache(cache)[0][0].shape[2])
+    next_logits, out = logits, []
+    for step in range(max_new_tokens):
+        token = int(next_logits.argmax(-1))
+        if token in stop:
+            break
+        out.append(token)
+        if parse_choice(tokenizer.decode(out, skip_special_tokens=True), letters, final=False):
+            break
+        ids = torch.tensor([[token]], device=next_logits.device)
+        pos = torch.tensor([position + step], device=next_logits.device)
+        with torch.inference_mode():
+            o = model(input_ids=ids, past_key_values=dynamic, cache_position=pos,
+                      position_ids=pos.unsqueeze(0), use_cache=True)
+        dynamic, next_logits = o.past_key_values, o.logits[:, -1, :]
+    text = tokenizer.decode(out, skip_special_tokens=True)
+    letter = parse_choice(text, letters, options)
+    pred = letters.index(letter) if letter else None
+    return {"generated": text, "predicted": pred, "label": row.label, "correct": pred == row.label,
+            "parse_failed": letter is None, "gen_tokens": len(out)}
+
+
 def _score(model: Any, tokenizer: Any, row: BenchmarkRow, logits: Any, cache: tuple) -> dict[str, Any]:
+    if row.generative:  # chat format: generate the reply, parse the chosen option
+        return _generate_and_parse(model, tokenizer, row, logits, cache)
     torch = _torch()
     dev = model_device(model)
     choices = [
